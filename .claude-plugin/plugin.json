@@ -1,0 +1,37 @@
+{
+  "name": "project-supervisor",
+  "version": "0.1.0",
+  "description": "Plugin bundling orquestar subagents, ai-native-sdlc workflows and intent hook, and jam-noctura unattended tools.",
+  "author": {
+    "name": "Denis Hugo Perafan",
+    "url": "https://github.com/Ranteck"
+  },
+  "homepage": "https://github.com/Ranteck/project-supervisor",
+  "repository": "https://github.com/Ranteck/project-supervisor",
+  "license": "MIT",
+  "skills": [
+    "./orquestar/skills/",
+    "./ai-native-sdlc/skills/",
+    "./jam-noctura/skills/"
+  ],
+  "agents": [
+    "./orquestar/agents/ejecutor.md",
+    "./orquestar/agents/explorador.md",
+    "./orquestar/agents/mecanico.md",
+    "./orquestar/agents/navegador.md",
+    "./orquestar/agents/verificador.md"
+  ],
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/ai-native-sdlc/skills/ai-native-sdlc/scripts/load-intent.sh\""
+          }
+        ]
+      }
+    ]
+  }
+}
