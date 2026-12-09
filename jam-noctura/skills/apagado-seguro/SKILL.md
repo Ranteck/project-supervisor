@@ -20,7 +20,7 @@ Antes de invocar esta skill:
    - Avisá solo por `SendMessage` a las sesiones de Claude que puedan recibir mensajes, informando que el turno terminó y que la máquina se va a apagar si están libres. Si no hay ninguna sesión de Claude que reciba mensajes, no se avisa (nunca escribas en la terminal ajena).
 
 2. **Ejecutar el chequeo y apagado:**
-   - Corré `bash scripts/apagar.sh` (o `~/.claude/skills/apagado-seguro/scripts/apagar.sh`, agregando `--simulacro` si estás probando o se pidió no apagar físicamente).
+   - Corré `bash scripts/apagar.sh` (o `${CLAUDE_SKILL_DIR}/scripts/apagar.sh`, agregando `--simulacro` si estás probando o se pidió no apagar físicamente).
 
 3. **Interpretar el resultado:**
    - `apagar.sh` imprime en TSV todas las terminales que no están libres (`trabajando`, `esperando-reset`, `trabado`).
