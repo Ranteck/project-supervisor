@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+die() {
+    printf '%s\n' "$*" >&2
+    exit 1
+}
+
+case ${1:-} in
+    --verificar|--publicar) [[ $# -eq 1 ]] || die 'Uso: scripts/espejos --verificar|--publicar' ;;
+    *) die 'Uso: scripts/espejos --verificar|--publicar' ;;
+esac
+
+[[ -r espejos.txt ]] || die 'No se puede leer espejos.txt desde la raíz del monorepo'
+entry='^[[:space:]]*([a-zA-Z0-9][a-zA-Z0-9._-]*)[[:space:]]+([a-zA-Z0-9][a-zA-Z0-9-]*/[a-zA-Z0-9_.-]+)[[:space:]]*$'
+folders=() repos=() line_number=0
+while IFS= read -r line || [[ -n $line ]]; do
+    ((line_number += 1))
+    line=${line%%#*}
+    [[ $line =~ ^[[:space:]]*$ ]] && continue
+    [[ $line =~ $entry ]] || die "espejos.txt:$line_number: se esperaba <carpeta> <owner>/<repo>"
+    folder=${BASH_REMATCH[1]} repo=${BASH_REMATCH[2]}
+    [[ $repo != */. && $repo != */.. ]] || die "espejos.txt:$line_number: repositorio inválido"
+    [[ -d $folder && $(git cat-file -t "HEAD:$folder") == tree ]] ||
+        die "espejos.txt:$line_number: la carpeta no existe en el checkout o en HEAD"
+    folders+=("$folder")
+    repos+=("$repo")
+done < espejos.txt
+
+base=${ESPEJOS_URL_BASE:-https://github.com/}
+export GIT_TERMINAL_PROMPT=0
+transport=(git)
+if [[ -n ${MIRROR_TOKEN:-} ]]; then
+    # A get-only helper keeps the credential out of URLs, arguments and persistent storage.
+    transport+=(-c credential.helper= -c 'credential.helper=!f() {
+        if test "$1" = get; then
+            printf "username=x-access-token\npassword=%s\n" "$MIRROR_TOKEN"
+        fi
+    }; f')
+fi
+
+status=0
+for i in "${!folders[@]}"; do
+    folder=${folders[i]} url="${base%/}/${repos[i]}.git"
+    result=ok
+    if ! split=$(git subtree split --quiet --prefix="$folder" HEAD); then
+        result=falla reason=split_fallido
+    elif [[ $1 == --publicar ]]; then
+        if "${transport[@]}" push --quiet --no-follow-tags "$url" "$split:refs/heads/main" >&2; then
+            reason=push_aceptado
+        else
+            result=falla reason=push_fallido
+        fi
+    elif ! "${transport[@]}" fetch --quiet --no-tags "$url" refs/heads/main >&2; then
+        result=falla reason=fetch_fallido
+    elif ! mirror=$(git rev-parse --verify FETCH_HEAD); then
+        result=falla reason=revision_del_espejo_invalida
+    elif [[ $mirror == "$split" ]]; then
+        reason=igual
+    elif git merge-base --is-ancestor "$mirror" "$split" &&
+        ahead=$(git rev-list --count "$mirror..$split"); then
+        reason="avance rápido ($ahead commits)"
+    else
+        result=falla reason=sin_avance_rapido
+    fi
+    printf '%s %s %s\n' "$folder" "$result" "$reason"
+    [[ $result == ok ]] || status=1
+done
+exit "$status"

@@ -1,0 +1,5 @@
+# Carpeta del monorepo y repositorio espejo en GitHub
+orquestar Ranteck/claude-orquestador
+ai-native-sdlc Ranteck/ai-native-sdlc
+jam-noctura Ranteck/jam-noctura
+house-rules Ranteck/house-rules

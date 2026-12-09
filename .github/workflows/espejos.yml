@@ -1,0 +1,38 @@
+name: Sincronizar espejos
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: espejos-main
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Comprobar git subtree
+        run: |
+          # Ubuntu Noble incluye git-subtree en el paquete git.
+          # https://packages.ubuntu.com/noble/amd64/git/filelist
+          if [[ ! -x "$(git --exec-path)/git-subtree" ]]; then
+            echo "::error::El Git del runner no incluye git subtree"
+            exit 1
+          fi
+      - name: Publicar espejos
+        env:
+          MIRROR_TOKEN: ${{ secrets.MIRROR_TOKEN }}
+        run: |
+          if [[ -z "$MIRROR_TOKEN" ]]; then
+            echo "::error::Falta el secreto MIRROR_TOKEN"
+            exit 1
+          fi
+          scripts/espejos --publicar
