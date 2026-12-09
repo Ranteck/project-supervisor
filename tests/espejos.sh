@@ -100,3 +100,19 @@ run_mirrors falla --publicar
 [[ ! -s "$tmp/stdout" && $(mirror_main jam-noctura) == "$updated" ]] ||
     fail 'se procesaron espejos con configuración inválida'
 printf 'ok configuración inválida sin publicar\n'
+
+cp "$root/espejos.txt" .
+sed -i 's|Ranteck/house-rules|Ranteck/jam-noctura|' espejos.txt
+declare -A before_dup
+for folder in "${!mirrors[@]}"; do
+    before_dup[$folder]=$(mirror_main "$folder")
+done
+run_mirrors falla --publicar
+[[ ! -s "$tmp/stdout" ]] || fail 'se procesaron espejos con destino duplicado'
+grep -qxF 'espejos.txt:5: destino duplicado' "$tmp/stderr" ||
+    fail 'mensaje esperado para destino duplicado'
+for folder in "${!mirrors[@]}"; do
+    [[ $(mirror_main "$folder") == "${before_dup[$folder]}" ]] ||
+        fail "el espejo bare de $folder cambió con destino duplicado"
+done
+printf 'ok destino duplicado sin publicar\n'
