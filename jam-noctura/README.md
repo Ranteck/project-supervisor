@@ -1,5 +1,7 @@
 # jam-noctura
 
+> **Espejo:** este repositorio es un espejo de la carpeta `jam-noctura/` en [Ranteck/project-supervisor](https://github.com/Ranteck/project-supervisor). Los cambios y pull requests se hacen allá; el resto de este README sigue valiendo para instalarlo suelto.
+
 Skills de Claude Code para dejar un agente trabajando cuando no estás, de noche o cuando salís, y que apague la PC al terminar.
 
 ## Para qué sirve
