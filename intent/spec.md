@@ -3,8 +3,8 @@ Estado: aceptado
 
 ## Requisitos
 - REQ-1 MUST: `Ranteck/project-supervisor` tiene una carpeta por repo (`supervisar`, `orquestar`,
-  `handoff-clear`, `ai-native-sdlc`, `jam-noctura`, `house-rules`) cuyo `git log` muestra los
-  commits originales. Origen: Resultado esperado.
+  `handoff-clear`, `ai-native-sdlc`, `jam-noctura`, `house-rules`) cuyos commits originales
+  siguen en el historial, idénticos. Origen: Resultado esperado.
 - REQ-2 MUST: el README raíz parte del de `supervisor-orchestrator` y lista cada skill, qué hace y
   su espejo. Origen: Resultado esperado.
 - REQ-3 MUST: la raíz es un marketplace con un solo plugin, `project-supervisor`, que expone las
@@ -38,8 +38,11 @@ Estado: aceptado
 
 ## Capacidades y escenarios
 ### Historial (REQ-1)
-- GIVEN el monorepo migrado WHEN Denis corre `git log -- handoff-clear/`
-- THEN ve los 10 commits de `handoff-clear`, con autores y fechas.
+- GIVEN el monorepo migrado WHEN Denis corre
+  `git log $(git subtree split --prefix=jam-noctura HEAD)`
+- THEN ve los 32 commits originales de `jam-noctura` (autores, fechas y SHA intactos) y los posteriores. (`git log --
+  <carpeta>/` no los muestra: conservan sus rutas sin prefijo; enmienda 2026-12-09,
+  msg_45a56f4e3528.)
 
 ### Plugin en vivo (REQ-3, REQ-4, REQ-5, REQ-6)
 - GIVEN el plugin instalado desde la carpeta local en los dos perfiles
