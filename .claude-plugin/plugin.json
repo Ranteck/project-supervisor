@@ -1,6 +1,5 @@
 {
   "name": "project-supervisor",
-  "version": "0.1.0",
   "description": "Plugin bundling orquestar subagents, ai-native-sdlc workflows and intent hook, and jam-noctura unattended tools.",
   "author": {
     "name": "Denis Hugo Perafan",
