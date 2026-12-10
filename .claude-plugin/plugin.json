@@ -1,6 +1,6 @@
 {
   "name": "project-supervisor",
-  "description": "Plugin bundling orquestar subagents, ai-native-sdlc workflows and intent hook, and jam-noctura unattended tools.",
+  "description": "Plugin bundling supervisar orchestration, orquestar skill and subagents, handoff-clear session handoffs, ai-native-sdlc workflows and intent hook, and jam-noctura unattended tools.",
   "author": {
     "name": "Denis Hugo Perafan",
     "url": "https://github.com/Ranteck"

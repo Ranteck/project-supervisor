@@ -54,7 +54,7 @@ ln -s ~/Proyectos/project-supervisor/ai-native-sdlc/AI-NATIVE-SDLC.md ~/.claude/
 | --- | --- | --- | --- |
 | [`supervisar-orca`](supervisar-orca/README.md) | Adds the **Preguntas pendientes** panel and status bar counter for open supervisor questions and reply conflicts across local Git projects (via `supervisar`'s `scripts/estado --json`), plus the **Vigía** watchdog that detects stalled, busy, blocked, or missing orchestrator tabs past the wait threshold (default 15 min) and sends a `handoff` notification to an available supervisor (`dryRun` enabled by default) | [`supervisar-orca/`](supervisar-orca/) | [Ranteck/supervisar-orca](https://github.com/Ranteck/supervisar-orca) |
 
-See [`supervisar-orca/README.md`](supervisar-orca/README.md) for development loading, permissions, and configuration (`skillPath`, `thresholdMinutes`, `dryRun`).
+See [`supervisar-orca/README.md`](supervisar-orca/README.md) for development loading, permissions, and configuration (`skillPath`, `thresholdMinutes`, `dryRun`). When using the `project-supervisor` Claude Code plugin, set `skillPath` to `<clone>/supervisar/skills/supervisar`, because the default `~/.claude/skills/supervisar` does not exist without a manual symlink.
 
 ## Installation
 

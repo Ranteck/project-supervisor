@@ -9,7 +9,7 @@
     {
       "name": "project-supervisor",
       "source": "./",
-      "description": "Plugin bundling orquestar subagents, ai-native-sdlc workflows and intent hook, and jam-noctura unattended tools."
+      "description": "Plugin bundling supervisar orchestration, orquestar skill and subagents, handoff-clear session handoffs, ai-native-sdlc workflows and intent hook, and jam-noctura unattended tools."
     }
   ]
 }
