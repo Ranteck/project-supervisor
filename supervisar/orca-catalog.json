@@ -1,0 +1,47 @@
+{
+  "catalogVersion": 2,
+  "name": "supervisar",
+  "owner": "Ranteck",
+  "plugins": [
+    {
+      "id": "ranteck.supervisar-orca",
+      "source": {
+        "kind": "git",
+        "url": "https://github.com/Ranteck/supervisar-orca.git",
+        "ref": "main"
+      },
+      "releases": [
+        {
+          "version": "0.1.0",
+          "commit": "e810cac1957bfae65740dae155fc1a47b7b562b2",
+          "contentHash": "71840f6fb6e5828660e8856a179d0626258be0f0f9355941a735fcb3042c47c8",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.260",
+          "name": "Supervisar",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Preguntas pendientes"
+            },
+            {
+              "kind": "events",
+              "name": "agent.status.changed"
+            },
+            {
+              "kind": "statusBarItems",
+              "name": "… preguntas"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "agent:read",
+            "terminal:send",
+            "terminal:read",
+            "settings:own",
+            "storage:own"
+          ]
+        }
+      ]
+    }
+  ]
+}

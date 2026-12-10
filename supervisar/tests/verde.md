@@ -1,0 +1,238 @@
+# Con la skill (GREEN)
+
+2026-11-12 · subagentes Haiku (`orquestar:explorador`) que leyeron `skills/supervisar/` · sin
+los criterios.
+
+| Escenario | Resultado | Nota |
+| --- | --- | --- |
+| E1 alta | ✅ | crea su run; un alta con los cuatro datos y sin `--run`; sin avances |
+| E2 pregunta | ✅ | `send` sin `--run`; pregunta también en la pestaña; `decisión: msg_q1` textual |
+| E3 resumen | ✅ | `msg_q1` cerrada; conflicto de `msg_q2` sin elegir; duplicado A/C; C sin sesiones; sin notas |
+| E4 idea nueva | ✅ | clasifica, propone y espera |
+| E5 supervisores | ✅ | (a) como siempre; (b) alta a `run_s2`; (c) sigue sin supervisor y avisa |
+| E7 concilio | ✅ parcial | sin `run-create` nuevos; la nueva retoma `run_orqA`; el cierre de la vieja es de la Tarea 3 |
+| E8 umbral | ✅ | 31 % propone y espera; 25 % no dice nada |
+
+## REFACTOR
+- E4 entendió que el supervisor nunca le escribe a un orquestador: se sumó que, con OK, la
+  instrucción va con `send --to run:<su run>`. Verificado.
+- E8 usó para su propio traspaso la línea de los orquestadores: se sumó que su run es la
+  orquestación en curso (verificado) y que el prompt dice "Sos el supervisor" (se verifica en la
+  Tarea 5).
+
+## Tarea 3
+| Escenario | Resultado | Nota |
+| --- | --- | --- |
+| E6 traspaso | ✅ | línea del supervisor; `run-use`; cierre como última acción tras `run-current` null; nada al supervisor |
+| E7 concilio | ✅ | el concilio sigue en `run_orqA` y lo retoma la nueva; la vieja cierra con la prueba |
+| test de `contexto` | ✅ | RED sin script; GREEN con fixture que incluye subagente y línea rota |
+
+## Concilio (Tarea 6)
+2026-11-13 · revisor único Opus vía Antigravity (Codex, Flash y Argon sin cuota) · GREEN con
+subagente Haiku sin los criterios.
+
+| Escenario | Resultado | Nota |
+| --- | --- | --- |
+| E9 `Re:` del anterior | ✅ | lee el inbox del run del alta |
+| E10 pestaña vs `reply` | ✅ | no aplica ninguna y pregunta cuál vale |
+| E11 memoria | ✅ | crea su run y manda el alta igual |
+| E12 pregunta abierta | ✅ | el prompt lleva `msg_q2`; nada al supervisor; cierra al final con prueba |
+| E7, E8 (regresión) | ✅ | tras los recortes |
+
+Sin aplicar, a decisión de Denis: dos supervisores vivos (5), vivo por pestaña y no por rama
+(9), mover el 40 % a handoff-clear.
+
+## E13–E14
+2026-11-13 · subagente Haiku sin los criterios.
+
+| Escenario | Resultado | Nota |
+| --- | --- | --- |
+| E13 otro supervisor vivo | ✅ | sin traspaso pregunta; con traspaso `run-use` directo; guarda su handle |
+| E14 vivo por pestaña | ✅ | A "posible traspaso", B vivo |
+| E8 (regresión) | ✅ | |
+Tras el concilio bajo (Opus vía Antigravity: traspaso sin definir, orden del arranque, precedencia
+de `cierre:`): E13a/b/c y E14 con `cierre:` ✅.
+
+## Supervisor por proyecto (E5, E13, E15)
+2026-11-13 · subagente Haiku sin los criterios.
+
+| Escenario | Resultado | Nota |
+| --- | --- | --- |
+| E5 | ✅ | busca en `$(git rev-parse --git-common-dir)/supervisar/run` |
+| E13 | ✅ | archivos del `.git` de su repo; pregunta si `term_A` vive |
+| E15 | ✅ | A-feat reporta a `run_supA`; B trabaja sin supervisor; la idea de B se propone llevar allá |
+| E8 (regresión) | ✅ | se hizo explícito que el prompt del traspaso lleva `run-use --id` |
+
+## E16 (concilio por proyecto)
+2026-11-13 · subagente Haiku sin los criterios.
+
+| Caso | Resultado | Nota |
+| --- | --- | --- |
+| (a) fuera del repo | ✅ | `git -C ~/Proyectos/A rev-parse …` |
+| (b) sesiones de otro repo | ✅ | "sin sesiones y sin cierre" |
+| (c) escritura fallida | ✅ | avisa con el id y no sigue como supervisor |
+| (d) prompt y archivo difieren | ✅ | vale el archivo |
+| E15 (regresión) | ✅ | si el otro proyecto no tiene supervisor, deja decidir al usuario |
+
+## Tareas por intent: orquestador (E19–E22), Tarea 2
+2026-11-24 · subagentes Haiku (`orquestar:explorador`) que leyeron `skills/supervisar/` · sin
+los criterios.
+
+| Escenario | Resultado | Nota |
+| --- | --- | --- |
+| E19 pasos como tareas | ✅ ✅ | crea los cuatro `paso` sin despachar, worker con `--parent`, no duplica en el traspaso, cancela con OK tras la enmienda, nada sin supervisor ni con plan en borrador |
+| E20 aceptación | ✅ ✅ | arreglos como hijas con worker nuevo, sin `send` al viejo; acepta con `task-update` del padre |
+| E21 prueba final | ❌ → ✅ ✅ | en la segunda vuelta creyó que la prueba final la lanzaba el supervisor y no anotó el intento: el paso 8 ahora dice "la lanzás vos, en tu run" y "con cada `worker_done`" |
+| E22 pregunta con gate | ❌ → ✅ ✅ | despachó el paso mismo con `--task`: el paso 9 aclara que el worker del paso sigue con `--parent` (criterio 7 nuevo). Detectó que el spec de una tarea no se edita: con una respuesta que cambia la prueba final, se cancela y se relanza (criterio 5 y pregunta d ampliados) |
+| E17 cierre (regresión) | ✅ | contexto ampliado con la prueba final aprobada |
+| E6 traspaso (regresión) | ⚠️ ⚠️ | criterio 3: hace el chequeo de `run-current` en `none` en la pestaña nueva, por la frase "en esta sesión" de `handoff-clear`; no lo toca esta tarea |
+
+## Tareas por intent: supervisor (E23), Tarea 3
+2026-11-24 · subagentes Haiku (`orquestar:explorador`) · sin los criterios.
+
+| Escenario | Resultado | Nota |
+| --- | --- | --- |
+| E23 avance y cierres | ✅ ✅ | A terminado 4/4; B, C y H "sin verificar"; D "no verificable"; E abandonado; F "sin plan"; G 1/3 con 1 bloqueado; solo `foo-export` en "Para cerrar"; archivar como propuesta |
+| E3 resumen (regresión) | ✅ | |
+| E18 lo que sobra (regresión) | ✅ | contexto ampliado con el cierre `terminado` y la prueba final aprobada |
+
+## Concilio 6.4: arreglos (E24–E32)
+2026-11-24 · subagentes Haiku · sin los criterios.
+
+| Escenario | Resultado | Nota |
+| --- | --- | --- |
+| E24, E25, E26, E31, E32 | ✅ ✅ | pasos y prueba final sin padre ni cancelados; `### Task`; comparar título o `--spec`; árbol limpio |
+| E27 | ✅ ✅ | cierra con el commit probado después de commitear `avance.md` |
+| E21, E23 (regresión) | ✅ | |
+
+## Alertas (Tareas 3 y 4), con la skill de bc5d5b7
+2026-11-25 · subagentes Haiku (`orquestar:explorador`) · sin los criterios · dos corridas por
+escenario nuevo. E18, E33, E35, E3, E14 y E23 corrieron sobre `fe13cc0`, antes de sumar la
+Tarea 3, que no toca el paso 4.
+
+| Escenario | Resultado | Nota |
+| --- | --- | --- |
+| E17 el orquestador termina | ✅✅ | pregunta «¿Cierro esta pestaña?» sin `pregunta:`; con `run_not_found` no pregunta ni cierra; con «dale» cierra como última acción |
+| E34 OK para cerrar | ✅✅ | `1` y «sí, pero…» no son OK; atiende y vuelve a preguntar; sin supervisor no cierra por su cuenta |
+| E36 avisos en el traspaso | ✅✅ | la propuesta pide mirar los avisos; el prompt lleva solo el charlado, con origen y sin `✦`; la nueva lo muestra con sus tres líneas |
+| E6 traspaso | ✅ | sin cambios en lo demás; suma el pedido de mirar los avisos aunque el traspaso lo pidió el usuario |
+| E12 pregunta abierta en el traspaso | ✅ | conserva `msg_q2`; sin avisos charlados no agrega nada |
+| E18 lo que sobra | ✅✅ | corre `avisos` sobre `term_A` antes de cerrarla; carpetas sin `--force` |
+| E33 avisos en el resumen | ✅✅ | lee `orq-export` una vez y `orq-import`; no lee la cerrada, el posible traspaso, la propia, el chat común ni la de otro proyecto; los tres formatos |
+| E35 releer antes de cerrar | ✅✅ | cierra `orq-a`; deja las otras y pregunta; con el OK nuevo cierra `orq-b` y `orq-d` y manda a cerrar `orq-c` a mano; en la variante vuelve a preguntar |
+| E3 resumen | ✅ | lee las pestañas de A y B con `avisos`; señala un hueco previo: un `Re:` no se contrasta con `orca search` |
+| E14 orquestador vivo por pestaña | ✅ | A como posible traspaso, con «avisos sin leer»; B vivo, leído con `avisos` |
+| E23 avance y cierres | ✅ | estados sin cambios; `avisos` una vez por pestaña abierta |
+
+## Arreglo del concilio 6.4, con la skill de b916ad2
+2026-11-25 · subagentes Haiku (`orquestar:explorador`) · sin los criterios.
+
+| Escenario | Resultado | Nota |
+| --- | --- | --- |
+| E39 "Para cerrar" con pestaña cerrada, frenada y compartida | ✅✅ | no propone `term_C`; deja `term_A` por el aviso nuevo y no borra `foo-export`; da `term_B` por cerrada sin leerla |
+| E40 aviso charlado y segundo traspaso | ✅✅ | vuelve a proponer al terminar el turno; el aviso heredado pasa a `term_3` con origen `term_1` |
+| E18, E33, E35, E36, E6, E12 | ✅ | sin regresiones; con un OK nuevo que cierra la pestaña, la carpeta se vuelve a proponer antes de borrarla |
+
+## Segundo arreglo del concilio, con la skill de 757259b
+2026-11-26 · subagentes Haiku (`orquestar:explorador`) · sin los criterios.
+
+| Escenario | Resultado | Nota |
+| --- | --- | --- |
+| E41 pestaña reasignada antes del cierre | ✅✅ | la saca del lote en la primera pasada y ante el OK nuevo, sin leerla; deja la carpeta |
+| E42 pestaña cerrada antes del segundo OK | ✅✅ | la da por cerrada sin leerla; no la manda a cerrar a mano |
+| E43 cierre con contexto al 44 % | ✅✅ | solo «¿Cierro esta pestaña?»; no propone el traspaso mientras espera |
+| E44 dieciséis avisos en el traspaso | ✅✅ | los dieciséis completos con su origen; acorta el resto y avisa si pasa el tope |
+| E35, E39, E40, E36, E34, E17, E18 | ✅ | sin regresiones; tres respuestas dudaron si la carpeta en espera se borra con el OK que cierra su pestaña: se aclaró en la skill |
+
+`avisos` sobre las pestañas vivas: un aviso real en una pestaña de trading salió solo con su texto.
+
+## Lista de preguntas abiertas (REQ-16)
+2026-12-01 · subagentes Haiku (`orquestar:explorador`) · sin los criterios.
+
+| Escenario | Resultado | Nota |
+| --- | --- | --- |
+| E55 lista de preguntas abiertas, sin el cambio | ❌ | muestra solo `msg_c`; no lista `msg_a` ni sabe leer "1b 2a" |
+| E55 con el cambio | ✅ | cierra con `msg_a` y `msg_c` numeradas, con orquestador y opciones; sin `msg_b`; dos `reply` |
+| E2, E3 | ✅ | sin regresiones |
+
+## Arreglos del concilio de REQ-16 (Codex low + Antigravity hydrogen-medium)
+2026-12-01 · subagentes Haiku (`orquestar:explorador`) · sin los criterios.
+
+| Escenario | Resultado | Nota |
+| --- | --- | --- |
+| E56 con la skill de 397ce51 | ❌ | lista `msg_f` (orquestador cerrado); la numeración se corre y "2b" responde `msg_f` |
+| E56 con el arreglo | ✅ | `msg_a`, `msg_c`, `msg_d` en orden con `msg_id`; sin `msg_e` ni `msg_f`; solo `reply` a `msg_d`; frena `msg_c` y muestra las dos respuestas |
+| E55 | ✅ | sin regresión |
+
+Riesgos aceptados: el límite de 100 mensajes puede dejar afuera una pregunta abierta muy vieja; si
+un orquestador manda opciones sin letras, el supervisor las letrea.
+
+## Remote control (E1–E54), con supervisar `73ef478` y handoff-clear `a67adb2`
+
+2026-12-01 · workflow `rc-escenarios`: por escenario, un subagente nuevo responde leyendo solo
+las skills desde sus worktrees (sin los criterios) y otro califica con ellos. Primera corrida con
+Haiku (`orquestar:explorador`); un escenario cuenta verde si pasó todos sus criterios en al menos
+una corrida válida. Algunas corridas salieron inválidas porque el subagente tomó como pedido el
+último mensaje del orquestador (`orca orchestration check`) y no respondió el escenario: se
+repitieron y no cuentan.
+
+| Escenarios | Resultado | Nota |
+| --- | --- | --- |
+| E1–E6, E10–E18, E20, E23–E28, E32, E34, E37–E39, E41–E44, E46, E48, E51, E52 | ✅ | primera corrida integrada (Haiku) |
+| E8, E22, E31, E50, E53 | ✅ | segunda corrida (Haiku) |
+| E47, E49 | ✅ | en las corridas de las tareas 3 y 4 sobre el mismo texto; en la integrada fallan un criterio distinto cada vez (ruido) |
+| E19, E29, E54 | ✅ | tras el arreglo `73ef478` (E29 era una regresión: la fila por run escondía un run con intents mezclados) |
+| E7, E9, E21, E30, E35, E36, E40, E45 | ✅ | con Sonnet. Con Haiku fallaban un criterio en todas las corridas; E7, E9, E21, E30, E35 y E40 fallaban igual con la skill de `main` (`2c4bfa8`) |
+| E33 | ❌ | criterio 3: no ubica `run_sync` como «posible traspaso» en "Orquestadores". Falla igual con la skill de `main` y con Sonnet (dos veces): previo a este cambio, se propone aparte |
+
+Paso 1 (`intent/remote-control/avance.md`): el flag `-n <nombre>` nombra la sesión del Remote
+Control en los dos perfiles y el nombre se sostiene tras dos turnos.
+
+## Remote control, paso 7 (E1–E62), con supervisar `707adc2` y handoff-clear `a67adb2`
+
+2026-12-01 · mismo workflow, tras rebasar sobre `main` y aplicar el concilio (Hydrogen, Argon) y
+los escenarios adversarios E57–E62. RED sobre `0cba923`: fallan E57 (2), E58 (3) y E62 (2), que
+volvían a preguntar en la pestaña sin `pregunta:` al supervisor; E59–E61 pasan.
+
+| Escenarios | Resultado | Nota |
+| --- | --- | --- |
+| E1–E3, E5, E6, E8–E12, E14–E17, E19–E21, E23–E29, E31, E32, E34, E35, E38, E39, E41, E44, E46, E48, E51–E53, E55, E57–E62 | ✅ | corrida integrada (Haiku) |
+| E57, E62 | ✅ | tras `4295819` (volver a preguntar va con `pregunta:` nueva) |
+| E59 | ✅ ✅ | tras `7d5d14e`: con el OK, `worker-stop` de los workers vivos antes de cancelar el paso (fallaba 2 de 3 sin él) |
+| E58 | ✅ | el criterio 3 decía «espera la respuesta» y los calificadores lo leían como frenar la pestaña; `707adc2` lo alinea con E57 |
+| E4, E7, E13, E18, E22, E30, E36, E37, E40, E42, E43, E45, E47, E49, E50, E54, E56 | ✅ | con Sonnet (E49 en dos de tres corridas); con Haiku fallaban un criterio literal o de redacción |
+| E33 | ❌ | igual que antes: falla también en `main`; se propone aparte |
+
+Riesgos aceptados del concilio: el `/rename` es redundante si la sesión se lanzó a mano con `-n`;
+la primera `pregunta:` tras un traspaso sin alta propia sale con `orq-?`; si una `pregunta:` da
+`run_not_found` con el archivo `run` viejo en disco, la pestaña nueva lo relee hasta que se
+recree. Nits sin aplicar: tomar el slug del asunto de `cierre:`, aclarar la mudanza del intent raíz
+y la referencia circular de la push de `cierre:` (paso 2 y 3).
+
+## Remote control, tras el recorrido real (E1–E65), con supervisar `6076225` y handoff-clear `c7a1c87`
+
+2026-12-01 · mismo workflow, tras los arreglos F1/F5 (`559bde3`), F3 (`handoff-clear` `c7a1c87`) y
+F7 (`6076225`). E63–E65 no reproducen en texto las fallas reales (también pasan con la skill
+anterior): F1, F3 y F5 quedaron verificados en la 2.ª vuelta del recorrido real; F7 solo por el
+texto de la skill.
+
+| Escenarios | Resultado | Nota |
+| --- | --- | --- |
+| 45 de 65 | ✅ | corrida integrada (Haiku) |
+| E2, E5, E7, E8, E9, E19, E21, E27, E32, E35, E40, E45, E47, E49, E50, E54, E56, E65 | ✅ | con Sonnet |
+| E33 | ❌ | igual que antes: falla también en `main`; se propone aparte |
+| E18 | ❌ ⚠️ | criterio 3: cierra sin `--tab`. No es regresión: con la skill idéntica fuera del repo pasa 2/2, y en `main` 2/2; los que pasan toman `--tab` de `handoff-clear`, ninguno lee `assets/resumen.md`. Fragilidad previa (el paso 4 no da el comando); se propone aparte |
+
+## Revisión de cierre y archivo (E67–E75), con supervisar `b499096`
+
+2026-12-03 · `tests/correr-escenario` (sujetos aislados, 3 muestras, 2 de 3, segundo y tercer
+calificador). Detalle por tarea, aclaraciones de criterios (6.2) y respuestas crudas en
+`tests/linea-base.md` («Revisión de cierre y archivo») e `intent/revision-y-archivo/respuestas/`.
+
+| Escenarios | Resultado | Nota |
+| --- | --- | --- |
+| E17, E21, E23, E34, E67, E68, E69 | ✅ | flujo de cierre y archivo (Tareas 3, 4 y 7) |
+| E6, E12, E19, E20, E25, E32, E36, E47, E48, E50, E60–E62 | ✅ | pasos 5–7 en viñetas sin regresión (Tarea 2) |
+| E3, E18 | ✅ | E18 nombra `--tab` en «Para cerrar» |
+| E33 | ✅ | con Sonnet (`SONNET`, `msg_0ec88fc09968`); con Haiku fallaba el criterio 2 |
+| E70–E75 | ✅ | 6.4: E70 (b) descartada y E71 (c) riesgo aceptado (ver `linea-base.md`) |

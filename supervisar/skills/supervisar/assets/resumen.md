@@ -1,0 +1,38 @@
+# Estado de <proyecto>: <AAAA-MM-DD HH:MM>
+
+## Preguntas abiertas
+1. `<msg_id>` (<orquestador>) · <pregunta> · <opciones>
+
+## Conflictos
+- `<msg_id>` (<orquestador>) · <pregunta> · supervisor: <a> · pestaña: <b>. ¿Cuál vale?
+
+## Orquestadores
+| Run | Intent | Rama | Avance | Estado |
+| --- | --- | --- | --- | --- |
+| <run> | <ruta> | <rama> | <aceptados>/<total> · <n> bloqueados · prueba final: falla · sin plan · no verificable | vivo · posible traspaso · sin sesiones y sin cierre · terminado · sin verificar · no verificable · abandonado |
+
+## Sesiones
+- `<run>` (<intent>) · pestaña <viva o ausente> · en `<carpeta>`: `<perfil> --resume <sesión>`
+- `<run>` (<intent>) · pestaña <viva o ausente> · en `<carpeta>`: `orca orchestration run-use --id <run>` · sin sesión
+
+## Orquestadores caídos
+- `<run>` · pestaña registrada ausente · en `<worktree>` · <perfil y sesión, o sin sesión>
+
+## Duplicados y bloqueos
+- <runs> sobre <el mismo intent, o la misma rama>
+- <run>: <qué lo bloquea>
+
+## Avisos
+- `<pestaña>` (<intent>): <aviso>
+- `<pestaña>` (<intent>): no se pudo leer
+- <run> (<intent>): avisos sin leer (posible traspaso)
+
+## Para cerrar (un OK corre el lote, releyendo cada pestaña; una con aviso nuevo pide otro OK)
+- pestaña `<handle>` de <run>, cerrado: `orca terminal close --terminal <handle> --tab`
+- worktree `<nombre>` (<rama>), sin sesiones: `orca worktree rm --worktree <selector>`
+
+## Propuestas (esperan tu OK)
+- <acción concreta>
+
+<!-- Las secciones vacías no se muestran. Cada posible traspaso figura en Estado de
+Orquestadores y en Avisos, con el mismo run e intent. -->
