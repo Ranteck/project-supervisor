@@ -1,0 +1,42 @@
+export type Question = {
+  msg_id: string
+  orchestrator: string
+  created_at: string
+  question: string
+  options: string
+}
+
+export type Conflict = Question & {
+  supervisor_answers: string[]
+  tab_answers: string[]
+}
+
+export type Fallen = {
+  run: string
+  msg_id: string
+  created_at: string
+  session: string | null
+  profile: 'claude' | 'claude-personal' | null
+  worktree: string
+  status: string | null
+}
+
+export type ProjectView = {
+  id: string
+  name: string
+  questions: Question[]
+  conflicts: Conflict[]
+  caidos: Fallen[]
+  error?: string
+}
+
+export type Snapshot = { projects: ProjectView[]; incomplete: boolean }
+
+declare module 'orca' {
+  interface PluginRequests {
+    pendientes: { input: { refresh?: boolean }; output: Snapshot }
+  }
+  interface PluginPanelEvents {
+    'pendientes.changed': { ok: boolean }
+  }
+}
