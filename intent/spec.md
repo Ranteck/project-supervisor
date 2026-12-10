@@ -3,7 +3,7 @@ Estado: aceptado
 
 ## Requisitos
 - REQ-1 MUST: `Ranteck/project-supervisor` tiene una carpeta por repo (`supervisar`, `orquestar`,
-  `handoff-clear`, `ai-native-sdlc`, `jam-noctura`, `house-rules`) cuyos commits originales
+  `handoff-clear`, `ai-native-sdlc`, `jam-noctura`, `house-rules`, `supervisar-orca`) cuyos commits originales
   siguen en el historial, idénticos. Origen: Resultado esperado.
 - REQ-2 MUST: el README raíz parte del de `supervisor-orchestrator` y lista cada skill, qué hace y
   su espejo. Origen: Resultado esperado.
@@ -17,7 +17,8 @@ Estado: aceptado
 - REQ-5 MUST: terminada la migración, ninguna skill ni agente del flujo aparece dos veces. Origen:
   Resultado esperado.
 - REQ-6 MUST: cada skill responde a su nombre suelto y hace lo mismo que antes, incluidos los
-  scripts de otra skill y el hook que carga el intent. Los agentes pasan a
+  scripts de otra skill y el hook que carga el intent; la excepción es el bug de ventana de
+  `contexto` (intent, Cambios 2026-12-10). Los agentes pasan a
   `project-supervisor:<agente>`. Origen: Fuera de alcance; Cambios 2026-12-09.
 - REQ-7 MUST: `HOUSE-RULES.md` y `AI-NATIVE-SDLC.md` siguen cargándose desde `~/.claude`, pero
   apuntando al monorepo. Origen: Resultado esperado.

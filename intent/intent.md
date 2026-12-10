@@ -12,7 +12,7 @@ una en su repo, desperdigadas en `~/Proyectos/` y en GitHub (`Ranteck`). Ningún
   otros repos […] los agrupaba"): lista cada skill, qué hace y su repo.
 - Una carpeta por repo de hoy, con su historial (`git subtree`): `supervisar`, `orquestar`
   (hoy `claude-orquestador`), `handoff-clear`, `ai-native-sdlc`, `jam-noctura` (`turno-noche`,
-  `apagado-seguro`, `despertador-limite`) y `house-rules`.
+  `apagado-seguro`, `despertador-limite`), `house-rules` y `supervisar-orca` (plugin de Orca).
 - El monorepo es un plugin de Claude Code, `project-supervisor`, con un marketplace en la raíz:
   "tiene que ir todo en un plugin […] en vez de tener todo suelto como handoff, etc.". Instala
   todas las skills y `orquestar` con sus agentes, y reemplaza los symlinks de `~/.claude/skills` y
@@ -38,7 +38,7 @@ repos públicos y quien instaló `orquestar` desde el marketplace `Ranteck/claud
 
 ## Fuera de alcance
 - Otras skills de Denis (`daily-flock`, `backoffice-flock`, `graph-engineer`) y las de terceros.
-- Cambiar qué hace cada skill.
+- Cambiar qué hace cada skill, salvo arreglar bugs que Denis apruebe (ver Cambios 2026-12-10).
 - Una CLI del entorno: va en un intent de feature aparte (`intent/cli/`), después de migrar.
 - Borrar o archivar repos en GitHub.
 
@@ -65,3 +65,8 @@ Ninguna.
   todas las skills y `orquestar` con sus agentes, en vez de symlinks sueltos; resuelve de dónde
   se instala `orquestar`. Denis eligió la opción a (msg_4376821be3d5) sabiendo que los agentes
   pasan a `project-supervisor:<agente>` y que el espejo `claude-orquestador` conserva su plugin.
+- 2026-12-10: Denis: `project-supervisor` es un conglomerado de sus skills y plugins; ante la
+  duda, lo nuevo entra como carpeta del monorepo con su historial y espejo, y los repos
+  originales nunca se borran ni se archivan. Por eso entra `supervisar-orca` (plugin de Orca, hoy
+  solo local) con espejo nuevo `Ranteck/supervisar-orca` (msg_eaf7d7b44676, a), y en la fase B se
+  arregla `handoff-clear/scripts/contexto`, que fija la ventana en 1M en vez de leer la real.
