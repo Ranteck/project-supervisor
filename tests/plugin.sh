@@ -10,12 +10,13 @@ claude plugin validate .
 echo "=== claude plugin validate orquestar ==="
 claude plugin validate orquestar
 
-echo "=== check no .claude/skills/ in skills ==="
-if grep -rnF '.claude/skills/' orquestar/skills ai-native-sdlc/skills jam-noctura/skills; then
-  echo "FAIL: found '.claude/skills/' in skill files" >&2
+echo "=== check no bare .claude/skills/ in skills ==="
+if bad_refs=$(grep -rnF '.claude/skills/' orquestar/skills ai-native-sdlc/skills jam-noctura/skills supervisar/skills handoff-clear/skills | grep -vF '${CLAUDE_PLUGIN_ROOT}'); then
+  printf '%s\n' "$bad_refs" >&2
+  echo "FAIL: found '.claude/skills/' without '\${CLAUDE_PLUGIN_ROOT}' on the same line" >&2
   exit 1
 fi
-echo "OK: no '.claude/skills/' found"
+echo "OK: no bare '.claude/skills/' found"
 
 jam_tests=(jam-noctura/skills/**/*.test.sh)
 if [[ ${#jam_tests[@]} -eq 0 ]]; then
@@ -30,3 +31,6 @@ done
 
 echo "=== orquestar/tests/check.sh ==="
 sh orquestar/tests/check.sh
+
+echo "=== supervisar/tests ==="
+python3 -m unittest discover -s supervisar/tests
