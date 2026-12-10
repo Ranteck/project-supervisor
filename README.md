@@ -1,6 +1,6 @@
 # project-supervisor
 
-A Claude Code plugin and marketplace (`project-supervisor`) that groups the skills, agents, and rules for the supervision workflow in one monorepo.
+A Claude Code plugin and marketplace (`project-supervisor`) that groups the skills, agents, rules, and Orca plugin for the supervision workflow in one monorepo.
 
 Each folder keeps its original git history and mirrors to its standalone repository under `Ranteck/`.
 
@@ -8,15 +8,13 @@ Each folder keeps its original git history and mirrors to its standalone reposit
 
 | Skill | What it does | Folder | Mirror |
 | --- | --- | --- | --- |
-| `supervisar` *(pending)* | Coordinates parallel intent orchestrators on a project from a single Orca supervisor session | `supervisar/` *(pending)* | [Ranteck/supervisor-orchestrator](https://github.com/Ranteck/supervisor-orchestrator) |
+| [`supervisar`](supervisar/skills/supervisar/SKILL.md) | Coordinates parallel intent orchestrators on a project from a single Orca supervisor session | [`supervisar/`](supervisar/) | [Ranteck/supervisor-orchestrator](https://github.com/Ranteck/supervisor-orchestrator) |
 | [`orquestar`](orquestar/skills/orquestar/SKILL.md) | Plans and reviews in the main session (Opus) while delegating reads, searches, mechanical edits, and checks to cheaper Haiku/Sonnet subagents | [`orquestar/`](orquestar/) | [Ranteck/claude-orquestador](https://github.com/Ranteck/claude-orquestador) |
-| `handoff-clear` *(pending)* | Builds a short prompt (up to 250 words) to continue work in a fresh session after `/clear` or in a new Orca tab | `handoff-clear/` *(pending)* | [Ranteck/handoff-clear](https://github.com/Ranteck/handoff-clear) |
+| [`handoff-clear`](handoff-clear/skills/handoff-clear/SKILL.md) | Builds a short prompt (up to 250 words) to continue work in a fresh session after `/clear` or in a new Orca tab | [`handoff-clear/`](handoff-clear/) | [Ranteck/handoff-clear](https://github.com/Ranteck/handoff-clear) |
 | [`ai-native-sdlc`](ai-native-sdlc/skills/ai-native-sdlc/SKILL.md) | Templates and rules for the `intent.md` → `spec.md` → `plan.md` chain in `intent/`, gating each stage on explicit approval and flagging scope drift | [`ai-native-sdlc/`](ai-native-sdlc/) | [Ranteck/ai-native-sdlc](https://github.com/Ranteck/ai-native-sdlc) |
 | [`turno-noche`](jam-noctura/skills/turno-noche/SKILL.md) | Runs unattended work sessions on approved tasks without asking questions, isolating changes per branch and optionally shutting down when done | [`jam-noctura/`](jam-noctura/) | [Ranteck/jam-noctura](https://github.com/Ranteck/jam-noctura) |
 | [`apagado-seguro`](jam-noctura/skills/apagado-seguro/SKILL.md) | Checks all Orca agent terminals to confirm none are working or waiting on reset before scheduling `shutdown +5` | [`jam-noctura/`](jam-noctura/) | [Ranteck/jam-noctura](https://github.com/Ranteck/jam-noctura) |
 | [`despertador-limite`](jam-noctura/skills/despertador-limite/SKILL.md) | Queries Claude/Codex token usage and schedules automatic wake-up crons after quota resets during unattended runs | [`jam-noctura/`](jam-noctura/) | [Ranteck/jam-noctura](https://github.com/Ranteck/jam-noctura) |
-
-`supervisar` and `handoff-clear` will be imported together later once the active `supervisar-orca` work closes; until then, they live in their standalone repositories listed above.
 
 The plugin also installs the `SessionStart` hook from `ai-native-sdlc` (`load-intent.sh`), which injects `intent/intent.md` and lists active feature intents at session start, resume, `/clear`, and compaction.
 
@@ -48,6 +46,16 @@ ln -s ~/Proyectos/project-supervisor/house-rules/HOUSE-RULES.md ~/.claude/HOUSE-
 ln -s ~/Proyectos/project-supervisor/ai-native-sdlc/AI-NATIVE-SDLC.md ~/.claude/AI-NATIVE-SDLC.md
 ```
 
+## Orca plugin
+
+[`supervisar-orca/`](supervisar-orca/) is an [Orca](https://onorca.dev) plugin (`Supervisar`, id `supervisar-orca`, requires Orca `>=1.4.260`), **not** part of the Claude Code plugin.
+
+| Plugin | What it does | Folder | Mirror |
+| --- | --- | --- | --- |
+| [`supervisar-orca`](supervisar-orca/README.md) | Adds the **Preguntas pendientes** panel and status bar counter for open supervisor questions and reply conflicts across local Git projects (via `supervisar`'s `scripts/estado --json`), plus the **Vigía** watchdog that detects stalled, busy, blocked, or missing orchestrator tabs past the wait threshold (default 15 min) and sends a `handoff` notification to an available supervisor (`dryRun` enabled by default) | [`supervisar-orca/`](supervisar-orca/) | [Ranteck/supervisar-orca](https://github.com/Ranteck/supervisar-orca) |
+
+See [`supervisar-orca/README.md`](supervisar-orca/README.md) for development loading, permissions, and configuration (`skillPath`, `thresholdMinutes`, `dryRun`).
+
 ## Installation
 
 Inside Claude Code:
@@ -74,7 +82,7 @@ Then inside Claude Code:
 
 ## Mirrors
 
-Each folder (`orquestar/`, `ai-native-sdlc/`, `jam-noctura/`, `house-rules/`) is published to its standalone mirror on GitHub (`Ranteck/claude-orquestador`, `Ranteck/ai-native-sdlc`, `Ranteck/jam-noctura`, `Ranteck/house-rules`), keeping its original git history, stars, forks, and URL (including `Ranteck/claude-orquestador`'s standalone plugin).
+Each folder (`supervisar/`, `orquestar/`, `handoff-clear/`, `ai-native-sdlc/`, `jam-noctura/`, `house-rules/`, `supervisar-orca/`) is published to its standalone mirror on GitHub (`Ranteck/supervisor-orchestrator`, `Ranteck/claude-orquestador`, `Ranteck/handoff-clear`, `Ranteck/ai-native-sdlc`, `Ranteck/jam-noctura`, `Ranteck/house-rules`, `Ranteck/supervisar-orca`), keeping its original git history, stars, forks, and URL (including `Ranteck/claude-orquestador` and `Ranteck/supervisor-orchestrator`'s standalone plugins).
 
 - All changes and pull requests are made here in `Ranteck/project-supervisor`.
 - Direct commits to the mirror repositories are not accepted: publishing splits each folder and fast-forwards the mirror's `main`, so direct commits on a mirror break synchronization.
