@@ -11,7 +11,9 @@
   "skills": [
     "./orquestar/skills/",
     "./ai-native-sdlc/skills/",
-    "./jam-noctura/skills/"
+    "./jam-noctura/skills/",
+    "./supervisar/skills/",
+    "./handoff-clear/skills/"
   ],
   "agents": [
     "./orquestar/agents/ejecutor.md",
