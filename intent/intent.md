@@ -77,3 +77,8 @@ Ninguna.
   se verifica que nada de los perfiles ni de Orca apunte a un clon viejo y que ninguno tenga
   trabajo sin copiar; los repos de GitHub no se tocan. Reemplaza "los clones viejos se conservan"
   de 2026-12-07.
+- 2026-12-11: `house-rules` y `AI-NATIVE-SDLC.md` salen del monorepo. Denis: "House rules act as
+  a main rules about what agents do", "own repo, and AI-NATIVE-SDLC goes out too"
+  (msg_c57ea984cf7d, a). `Ranteck/house-rules` vuelve a ser el repo principal, deja de ser espejo
+  y conserva su historial; la skill `ai-native-sdlc` sigue en el monorepo. Detalle en
+  `intent/house-rules-fuera/`. Reemplaza `house-rules` en la lista de carpetas de arriba.
