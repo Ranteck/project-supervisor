@@ -1,5 +1,5 @@
 # Spec: house-rules fuera del monorepo (desde intent.md 2026-12-11)
-Estado: borrador · Fecha: 2026-12-11
+Estado: aceptado · Fecha: 2026-12-11
 
 ## Requisitos
 - REQ-1 MUST: `main` de `Ranteck/house-rules` tiene `HOUSE-RULES.md` y `AI-NATIVE-SDLC.md`, y su
@@ -63,3 +63,8 @@ Estado: borrador · Fecha: 2026-12-11
 
 ## Fuera de alcance
 El del intent: partir el marketplace o hacer de las reglas un plugin, y cambiar su contenido.
+
+## Cambios
+- 2026-12-11: aceptado (msg_de215e909a6c, a). Denis acepta que quien quiera solo `ai-native-sdlc`
+  tenga que instalar el plugin `project-supervisor` entero; un marketplace aparte va en otro
+  intent.
