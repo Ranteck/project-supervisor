@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verifies root README.md (all 7 skills, 7 folders, and 7 mirror repos) and folder README mirror notices.
+# Verifies root README.md (all 7 skills, 6 folders, and 6 mirror repos) and folder README mirror notices.
 # Exits non-zero if any check fails.
 
 set -u
@@ -36,7 +36,6 @@ else
     "handoff-clear/"
     "ai-native-sdlc/"
     "jam-noctura/"
-    "house-rules/"
     "supervisar-orca/"
   )
   for folder in "${folders[@]}"; do
@@ -51,7 +50,6 @@ else
     "Ranteck/claude-orquestador"
     "Ranteck/ai-native-sdlc"
     "Ranteck/jam-noctura"
-    "Ranteck/house-rules"
     "Ranteck/supervisor-orchestrator"
     "Ranteck/handoff-clear"
     "Ranteck/supervisar-orca"
@@ -67,7 +65,6 @@ folder_readmes=(
   "handoff-clear/README.md"
   "ai-native-sdlc/README.md"
   "jam-noctura/README.md"
-  "house-rules/README.md"
   "supervisar-orca/README.md"
 )
 link="https://github.com/Ranteck/project-supervisor"
@@ -84,4 +81,4 @@ if [ "$fails" -gt 0 ]; then
   exit 1
 fi
 
-printf 'OK: root README and 7 folder READMEs verified\n'
+printf 'OK: root README and 6 folder READMEs verified\n'

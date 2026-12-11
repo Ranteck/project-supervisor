@@ -84,14 +84,14 @@ base=${initial[orquestar]}
 own=$(git --git-dir="${mirrors[orquestar]}" commit-tree "$base^{tree}" -p "$base" -m 'Mirror-only commit')
 git --git-dir="${mirrors[orquestar]}" update-ref refs/heads/main "$own"
 change_folder orquestar 'Change orquestar in the monorepo'
-change_folder house-rules 'Change house-rules in the monorepo'
+change_folder supervisar 'Change supervisar in the monorepo'
 run_mirrors falla --verificar
 expect_statuses orquestar
 run_mirrors falla --publicar
 expect_statuses orquestar
 [[ $(mirror_main orquestar) == "$own" ]] || fail 'orquestar perdió su commit'
-[[ $(mirror_main house-rules) == "$(git subtree split --quiet --prefix=house-rules HEAD)" ]] ||
-    fail 'house-rules no avanzó después del rechazo'
+[[ $(mirror_main supervisar) == "$(git subtree split --quiet --prefix=supervisar HEAD)" ]] ||
+    fail 'supervisar no avanzó después del rechazo'
 printf 'ok rechazo aislado y continuación\n'
 
 change_folder jam-noctura 'Change jam-noctura before invalid configuration'
@@ -102,7 +102,7 @@ run_mirrors falla --publicar
 printf 'ok configuración inválida sin publicar\n'
 
 cp "$root/espejos.txt" .
-sed -i 's|Ranteck/house-rules|Ranteck/jam-noctura|' espejos.txt
+sed -i 's|Ranteck/supervisor-orchestrator|Ranteck/jam-noctura|' espejos.txt
 declare -A before_dup
 for folder in "${!mirrors[@]}"; do
     before_dup[$folder]=$(mirror_main "$folder")
