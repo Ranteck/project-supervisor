@@ -14,15 +14,18 @@ Además, la lista es casi todo ruido: de las 15 preguntas abiertas de `project-s
 Denis pidió "something similar to this" (el bot) y crítica: "If in the design my idea it wasn't
 entirely a good idea, please be critical and change it." Propuesta:
 1. La lista muestra solo preguntas que alguien espera: deja fuera las de orquestadores con
-   `cierre:` o reemplazados por un alta más nueva del mismo intent, en el panel y en el resumen
-   del supervisor.
-2. Cada pregunta se responde desde el panel con un botón por opción o con texto libre, viendo la
+   `cierre:` o reemplazados por un alta más nueva del mismo intent, y las de remitentes sin alta
+   cuya pestaña ya no existe, en el panel y en el resumen del supervisor.
+2. Cada pregunta se responde desde el panel eligiendo una opción y enviando, o con texto libre, viendo la
    pregunta completa, sus opciones, el archivo de contexto y el orquestador. La respuesta le llega
    al orquestador igual que la del supervisor (`reply` al `msg_id`).
 3. Antes de enviar, el panel verifica que siga abierta y sin otra respuesta; si la hay, muestra
    ambas y no envía.
 4. "Ir a la pestaña" del orquestador, para responder ahí con todo el contexto.
-5. "Descartar" una pregunta vieja que quede, avisándole al orquestador que se descartó.
+5. "Ya resuelta" saca una pregunta que ya se resolvió por otro lado, sin escribirle al
+   orquestador.
+6. Al abrir, el panel es compacto: cuántas preguntas esperan, proyectos plegables con su contador
+   y una línea por pregunta; un solo estado vacío si no hay ninguna.
 
 ## Usuarios y sistemas afectados
 Denis en Orca de escritorio; el plugin `supervisar-orca`, el script `estado` de `supervisar` (lo
@@ -39,8 +42,15 @@ usan el panel y el supervisor) y los orquestadores que reciben las respuestas.
   ofrece (tiene `Input`, `Textarea`, `RadioGroup` y `plugin.request`, sin Activity Center); solo
   un bot vivo los crea, y en la prueba del 2026-12-10 el envío desde el celular no llegó.
 - Cambiar el protocolo de mensajes (alta, pregunta, decisión, cierre).
+- Retomar orquestadores caídos desde el panel, y evitar que una respuesta en la pestaña quede sin
+  `decisión:`: van en otros intents.
 
 ## Preguntas abiertas
 Ninguna, si Denis acepta la propuesta.
 
 ## Cambios
+- 2026-12-11: Denis rechazó el primer spec: "in the way I answered the questions, these questions
+  should be deleted" y "I have an enormous list where I have to scroll down […] It's not
+  practical". Rediseño consultado a Fable 5.2 y aprobado (msg_4f3956f7dfdc, a): lista compacta
+  (6), opción más Enviar (2), "Ya resuelta" en vez de descartar con aviso (5) y limpieza de `orq-?`
+  sin pestaña (1).

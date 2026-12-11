@@ -1,5 +1,5 @@
 # Spec: responder desde el panel de Supervisar (desde intent.md 2026-12-11, con enmienda propuesta)
-Estado: borrador
+Estado: aceptado
 
 Diseño de Fable 5.2; depende de la enmienda propuesta del intent.
 
