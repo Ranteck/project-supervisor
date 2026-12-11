@@ -70,3 +70,10 @@ Ninguna.
   originales nunca se borran ni se archivan. Por eso entra `supervisar-orca` (plugin de Orca, hoy
   solo local) con espejo nuevo `Ranteck/supervisar-orca` (msg_eaf7d7b44676, a), y en la fase B se
   arregla `handoff-clear/scripts/contexto`, que fija la ventana en 1M en vez de leer la real.
+- 2026-12-11: tras la prueba final, los clones locales ya migrados se borran. Denis: "If you want
+  to, you can delete all the older files, the old skills, when you finish the entire project, even
+  when Claude Code, both accounts, for example, main and personal, have the new implemented. Even
+  if it's needed Orca. On the last step, if you want to, it is deleted." (msg_fdb735785d68). Antes
+  se verifica que nada de los perfiles ni de Orca apunte a un clon viejo y que ninguno tenga
+  trabajo sin copiar; los repos de GitHub no se tocan. Reemplaza "los clones viejos se conservan"
+  de 2026-12-07.

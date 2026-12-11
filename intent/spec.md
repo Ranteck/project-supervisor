@@ -35,7 +35,8 @@ Estado: aceptado
   Denis, uno por uno; ningún repo se borra ni archiva en GitHub. Origen: Restricciones; Fuera de
   alcance.
 - REQ-12 MUST: los intents de cada repo quedan dentro de su carpeta (`supervisar/intent/`), y los
-  clones viejos se conservan. Origen: Cambios 2026-12-07.
+  clones viejos se conservan hasta el cierre; después de la prueba final se borran (Cambios
+  2026-12-11). Origen: Cambios 2026-12-07 y 2026-12-11.
 
 ## Capacidades y escenarios
 ### Historial (REQ-1)
