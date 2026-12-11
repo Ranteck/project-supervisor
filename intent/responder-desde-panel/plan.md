@@ -1,5 +1,5 @@
 # Plan: responder desde el panel (desde spec.md 2026-12-11 e intent.md 2026-12-11)
-Estado: borrador
+Estado: aceptado
 
 ## Archivos que cambian
 Existentes (verificados):
