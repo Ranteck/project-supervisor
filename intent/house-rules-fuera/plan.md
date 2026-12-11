@@ -1,5 +1,5 @@
 # Plan: house-rules fuera del monorepo (desde spec.md 2026-12-11 e intent.md 2026-12-11)
-Estado: borrador · Fecha: 2026-12-11
+Estado: aceptado · Fecha: 2026-12-11
 
 ## Tests a escribir
 | Test (comportamiento observable) | REQ que cubre |
