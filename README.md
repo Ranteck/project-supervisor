@@ -1,6 +1,6 @@
 # project-supervisor
 
-A Claude Code plugin and marketplace (`project-supervisor`) that groups the skills, agents, rules, and Orca plugin for the supervision workflow in one monorepo.
+A Claude Code plugin and marketplace (`project-supervisor`) that groups the skills, agents, and Orca plugin for the supervision workflow in one monorepo.
 
 Each folder keeps its original git history and mirrors to its standalone repository under `Ranteck/`.
 
@@ -30,20 +30,27 @@ Provided by [`orquestar/`](orquestar/). When installed from this plugin, agents 
 | [`project-supervisor:ejecutor`](orquestar/agents/ejecutor.md) | Sonnet (`medium` effort) | Implements bounded code changes with a clear spec, writes or updates tests, and runs verification |
 | [`project-supervisor:navegador`](orquestar/agents/navegador.md) | Sonnet (`medium` effort) | Controls Chrome via the Claude in Chrome extension for specified tasks, stopping before saving or submitting unless approved |
 
-## Rules (linked separately)
+## Rules (installed separately)
 
-`HOUSE-RULES.md` and `AI-NATIVE-SDLC.md` are **not** part of the plugin: rules are `@`-imported from `CLAUDE.md` so they stay in context in every session, whereas skills load on demand.
+`HOUSE-RULES.md` and `AI-NATIVE-SDLC.md` live in [Ranteck/house-rules](https://github.com/Ranteck/house-rules) and are **not** part of this monorepo or plugin: rules are `@`-imported from `CLAUDE.md` so they stay in context in every session, whereas skills load on demand.
 
-| Rule | What it sets | Folder | Mirror |
-| --- | --- | --- | --- |
-| [`HOUSE-RULES.md`](house-rules/HOUSE-RULES.md) | Language-agnostic coding rules for AI agents (search before writing, stay in scope, never swallow errors, structured logging, upfront config validation, never weaken tests) | [`house-rules/`](house-rules/) | [Ranteck/house-rules](https://github.com/Ranteck/house-rules) |
-| [`AI-NATIVE-SDLC.md`](ai-native-sdlc/AI-NATIVE-SDLC.md) | Default AI-Native SDLC process rule (`intent.md` → `spec.md` → `plan.md` chain, explicit approvals, scope-drift guard) | [`ai-native-sdlc/`](ai-native-sdlc/) | [Ranteck/ai-native-sdlc](https://github.com/Ranteck/ai-native-sdlc) |
+| Rule | What it sets |
+| --- | --- |
+| `HOUSE-RULES.md` | Language-agnostic coding rules for AI agents (search before writing, stay in scope, never swallow errors, structured logging, upfront config validation, never weaken tests) |
+| `AI-NATIVE-SDLC.md` | Default AI-Native SDLC process rule (`intent.md` → `spec.md` → `plan.md` chain, explicit approvals, scope-drift guard) |
 
-Link them into your Claude Code profile (`~/.claude`, or each `CLAUDE_CONFIG_DIR`) from a local clone and import `@HOUSE-RULES.md` and `@AI-NATIVE-SDLC.md` in `CLAUDE.md`:
+Install and `@`-import both rules into your Claude Code profile (`~/.claude`, or set `CLAUDE_CONFIG_DIR`):
 
 ```sh
-ln -s ~/Proyectos/project-supervisor/house-rules/HOUSE-RULES.md ~/.claude/HOUSE-RULES.md
-ln -s ~/Proyectos/project-supervisor/ai-native-sdlc/AI-NATIVE-SDLC.md ~/.claude/AI-NATIVE-SDLC.md
+curl -fsSL https://raw.githubusercontent.com/Ranteck/house-rules/main/install.sh | sh
+```
+
+Or, if you prefer symlinks from a local clone (`~/Proyectos/house-rules`), link both files and import `@HOUSE-RULES.md` and `@AI-NATIVE-SDLC.md` in `CLAUDE.md`:
+
+```sh
+git clone https://github.com/Ranteck/house-rules.git ~/Proyectos/house-rules
+ln -s ~/Proyectos/house-rules/HOUSE-RULES.md ~/.claude/HOUSE-RULES.md
+ln -s ~/Proyectos/house-rules/AI-NATIVE-SDLC.md ~/.claude/AI-NATIVE-SDLC.md
 ```
 
 ## Orca plugin
@@ -82,7 +89,7 @@ Then inside Claude Code:
 
 ## Mirrors
 
-Each folder (`supervisar/`, `orquestar/`, `handoff-clear/`, `ai-native-sdlc/`, `jam-noctura/`, `house-rules/`, `supervisar-orca/`) is published to its standalone mirror on GitHub (`Ranteck/supervisor-orchestrator`, `Ranteck/claude-orquestador`, `Ranteck/handoff-clear`, `Ranteck/ai-native-sdlc`, `Ranteck/jam-noctura`, `Ranteck/house-rules`, `Ranteck/supervisar-orca`), keeping its original git history, stars, forks, and URL (including `Ranteck/claude-orquestador` and `Ranteck/supervisor-orchestrator`'s standalone plugins).
+Each folder (`supervisar/`, `orquestar/`, `handoff-clear/`, `ai-native-sdlc/`, `jam-noctura/`, `supervisar-orca/`) is published to its standalone mirror on GitHub (`Ranteck/supervisor-orchestrator`, `Ranteck/claude-orquestador`, `Ranteck/handoff-clear`, `Ranteck/ai-native-sdlc`, `Ranteck/jam-noctura`, `Ranteck/supervisar-orca`), keeping its original git history, stars, forks, and URL (including `Ranteck/claude-orquestador` and `Ranteck/supervisor-orchestrator`'s standalone plugins).
 
 - All changes and pull requests are made here in `Ranteck/project-supervisor`.
 - Direct commits to the mirror repositories are not accepted: publishing splits each folder and fast-forwards the mirror's `main`, so direct commits on a mirror break synchronization.

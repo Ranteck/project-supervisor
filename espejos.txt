@@ -2,7 +2,6 @@
 orquestar Ranteck/claude-orquestador
 ai-native-sdlc Ranteck/ai-native-sdlc
 jam-noctura Ranteck/jam-noctura
-house-rules Ranteck/house-rules
 supervisar Ranteck/supervisor-orchestrator
 handoff-clear Ranteck/handoff-clear
 supervisar-orca Ranteck/supervisar-orca
