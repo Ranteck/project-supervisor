@@ -27,8 +27,8 @@ quien instala las reglas desde `Ranteck/house-rules`.
 
 ## Restricciones
 - No se pierde historial ni estrellas de `Ranteck/house-rules`.
-- `house-rules` sale del workflow de espejos antes de editar el repo suelto, para que un push al
-  monorepo no lo pise.
+- `house-rules` sale del workflow de espejos antes de publicar cambios en el repo suelto, para
+  que un push al monorepo no los pise.
 - Las reglas nunca quedan sin cargar: los enlaces se cambian a un archivo ya existente.
 - Push, crear o renombrar repos, borrar y cambiar instrucciones globales piden OK de Denis (texto
   concreto en este último caso).
@@ -42,3 +42,6 @@ quien instala las reglas desde `Ranteck/house-rules`.
 Ninguna.
 
 ## Cambios
+- 2026-12-11: «antes de editar el repo suelto» pasa a «antes de publicar cambios en el repo
+  suelto», como ya precisaban REQ-4 y el plan: el riesgo es el push, no el commit local (prueba
+  final task_8f1ee50ec86f; msg_482710a24fe0, a).
