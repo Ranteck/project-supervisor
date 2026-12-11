@@ -1,5 +1,5 @@
 import { mock } from 'node:test'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -168,11 +168,17 @@ print(pathlib.Path("estado.json").read_text())
   const orcaLog = join(root, 'orca-commands.jsonl')
   writeFileSync(join(binDir, 'orca'), `#!/usr/bin/env python3
 import json, os, pathlib, sys
+body_index = sys.argv.index("--body") if "--body" in sys.argv else None
+if sys.argv[1:3] == ["orchestration", "reply"] and body_index is not None and sys.argv[body_index + 1].startswith("--"):
+    sys.exit(1)
 pathlib.Path(os.environ["ORCA_LOG"]).open("a").write(json.dumps(sys.argv[1:]) + "\\n")
 sys.exit(int(os.environ.get("ORCA_EXIT", "0")))
 `)
   chmodSync(join(binDir, 'orca'), 0o755)
   let sendExit = 0
+  let failSendClose = false
+  let beforeSend: (() => void) | undefined
+  let closeFails = false
   let lines: string[] = []
   const host = mockHost({
     capabilities,
@@ -183,7 +189,10 @@ sys.exit(int(os.environ.get("ORCA_EXIT", "0")))
         workspaces: [{ id: 'local-folder', projectId: null, path: root, name: 'local folder', kind: 'folder', branch: null, hostId: null }],
         truncated: false
       },
-      'terminal.create': ({ command }: { command: string }) => {
+      'terminal.create': ({ command, title }: { command: string; title: string }) => {
+        const sending = title === 'Supervisar · respuesta' || title === 'Supervisar · resuelta'
+        if (sending) beforeSend?.()
+        closeFails = sending && failSendClose
         lines = execFileSync('sh', ['-c', command], {
           cwd: root,
           encoding: 'utf8',
@@ -192,7 +201,12 @@ sys.exit(int(os.environ.get("ORCA_EXIT", "0")))
         return { terminalId: 'term_tmp_' + Math.random().toString(16).slice(2, 8) }
       },
       'terminal.read': () => ({ lines, truncated: false }),
-      'terminal.close': { closed: true }
+      'terminal.close': () => {
+        if (closeFails) throw new Error('fixture: terminal close failed')
+        return { closed: true }
+      },
+      'statusBar.update': {},
+      'storage.keys': { keys: [] }
     }
   })
   const readCommands = () => {
@@ -207,10 +221,62 @@ sys.exit(int(os.environ.get("ORCA_EXIT", "0")))
     alpha,
     host,
     setSendExit: (code: number) => { sendExit = code },
+    failSendClose: () => { failSendClose = true },
+    beforeSend: (callback: () => void) => { beforeSend = callback },
     readCommands,
     cleanup: () => rmSync(root, { recursive: true, force: true })
   }
 }
+
+test('reply reports success when delivery is confirmed but terminal cleanup fails', async () => {
+  const env = setupPanelEnv()
+  const worker = await mountWorker(main, { host: env.host })
+  try {
+    env.failSendClose()
+    const result = await worker.request('responder', {
+      project: 'alpha', msg_id: 'msg_alpha', action: 'reply', body: 'a) CSV'
+    }).catch((error: Error) => ({ error: error.message }))
+    assert.equal(env.readCommands().length, 1)
+    assert.deepEqual(result, { ok: true })
+  } finally {
+    await worker.deactivate()
+    env.cleanup()
+  }
+})
+
+test('reply sends plain text beginning with two hyphens as the body', async () => {
+  const env = setupPanelEnv()
+  const worker = await mountWorker(main, { host: env.host })
+  try {
+    const result = await worker.request('responder', {
+      project: 'alpha', msg_id: 'msg_alpha', action: 'reply', body: '--pendiente'
+    }).catch((error: Error) => ({ error: error.message }))
+    assert.deepEqual(result, { ok: true })
+    assert.equal(env.readCommands().length, 1)
+  } finally {
+    await worker.deactivate()
+    env.cleanup()
+  }
+})
+
+test('reply updates the status bar as soon as the last question disappears', async () => {
+  const env = setupPanelEnv()
+  writeFileSync(join(env.alpha, 'estado.json'), JSON.stringify({ ...fixture.alpha, conflicts: [] }))
+  const worker = await mountWorker(main, { host: env.host })
+  try {
+    await worker.request('pendientes')
+    await worker.request('responder', {
+      project: 'alpha', msg_id: 'msg_alpha', action: 'reply', body: 'a) CSV'
+    })
+    assert.deepEqual(env.host.callsOf('statusBar.update'), [
+      { id: 'preguntas', text: '1 pregunta', visible: true, tone: 'neutral' },
+      { id: 'preguntas', text: '0 preguntas', visible: false, tone: 'neutral' }
+    ])
+  } finally {
+    await worker.deactivate()
+    env.cleanup()
+  }
+})
 
 test('responder rereads estado and rejects closed or conflicted questions without running commands', async () => {
   const env = setupPanelEnv()
@@ -409,5 +475,43 @@ test('ir-a-pestana focuses valid terminals and rejects invalid ones', async () =
     assert.equal(host.refusals.length, 0)
   } finally {
     await worker.deactivate()
+  }
+})
+
+test('responder passes --help body safely so orca CLI does not print help and exit 0 without sending', async () => {
+  const env = setupPanelEnv()
+  const worker = await mountWorker(main, { host: env.host })
+  try {
+    await worker.request('pendientes')
+    const res = await worker.request('responder', { project: 'alpha', msg_id: 'msg_alpha', action: 'reply', body: '--help' })
+    assert.deepEqual(res, { ok: true })
+    const [argv] = env.readCommands()
+    assert.ok(argv, 'expected an orca command to be executed')
+    const cli = spawnSync('orca', argv, { input: '--help', encoding: 'utf8' })
+    assert.notEqual(cli.status, 0, `orca CLI treated "--help" body as --help flag and exited 0:\n${cli.stdout}`)
+  } finally {
+    await worker.deactivate()
+    env.cleanup()
+  }
+})
+
+test('responder updates the status bar count immediately and hides it at zero', async () => {
+  const env = setupPanelEnv()
+  writeFileSync(join(env.alpha, 'estado.json'), JSON.stringify({ ...fixture.alpha, conflicts: [] }))
+  const worker = await mountWorker(main, { host: env.host })
+  try {
+    await worker.request('pendientes')
+    assert.deepEqual(env.host.callsOf('statusBar.update').at(-1), {
+      id: 'preguntas', text: '1 pregunta', visible: true, tone: 'neutral'
+    })
+
+    await worker.request('responder', { project: 'alpha', msg_id: 'msg_alpha', action: 'resuelta' })
+    await worker.request('pendientes')
+    assert.deepEqual(env.host.callsOf('statusBar.update').at(-1), {
+      id: 'preguntas', text: '0 preguntas', visible: false, tone: 'neutral'
+    })
+  } finally {
+    await worker.deactivate()
+    env.cleanup()
   }
 })

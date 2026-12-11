@@ -135,17 +135,35 @@ def identify(messages):
 
 
 def question_fields(body):
-    parts = re.split(r"(?:^| · )\s*(opciones|contexto)\s*:", body)
+    parts = re.split(r"(?:^| · )\s*([^\W\d][\w-]*)\s*:", body)
     data = dict(zip(parts[1::2], parts[2::2]))
-    options = re.split(r" · |[,;]\s*(?=[a-zA-Z0-9]+\)\s)", data.get("opciones", ""))
+    raw_options = data.get("opciones", "")
+    options = raw_options.split(" · ")
+    if len(options) == 1:
+        options = []
+        start = depth = 0
+        for token in re.finditer(r"[()]|[,;](?=\s*[a-zA-Z0-9]+\)\s)", raw_options):
+            if token[0] == "(":
+                depth += 1
+            elif token[0] == ")":
+                depth = max(0, depth - 1)
+            elif depth == 0:
+                options.append(raw_options[start:token.start()])
+                start = token.end()
+        options.append(raw_options[start:])
     return [option.strip() for option in options if option.strip()], data.get("contexto", "").strip()
 
 
 def questions(messages, replies, registrations, excluded_runs, senders, live_handles, project):
     decisions = defaultdict(set)
+    resolved_in_panel = set()
     for msg in messages:
         if msg["subject"].startswith("decisión: "):
-            decisions[msg["subject"].removeprefix("decisión: ")].add(msg["body"].strip())
+            target = msg["subject"].removeprefix("decisión: ")
+            if msg["body"] == "ya resuelta (panel)":
+                resolved_in_panel.add(target)
+            else:
+                decisions[target].add(msg["body"].strip())
 
     answers_by_thread = defaultdict(set)
     for reply in replies:
@@ -198,7 +216,7 @@ def questions(messages, replies, registrations, excluded_runs, senders, live_han
         if len(answers | from_tab) > 1:
             conflicts.append(dict(question, supervisor_answers=sorted(answers),
                                   tab_answers=sorted(from_tab)))
-        elif not (answers or from_tab):
+        elif not (answers or from_tab or msg_id in resolved_in_panel):
             opened.append(dict(question, number=len(opened) + 1))
     return opened, conflicts
 
@@ -321,8 +339,7 @@ def snapshot():
             terminals[row["handle"]] = path
     superseded = {run_id for run_id, (intent, _, _, alta) in registered.items()
                   if order(alta) < order(latest_intent[intent])}
-    opened, conflicts = questions(messages, mail, registered, closed.keys() | superseded,
-                                  senders, live_handles, root.name)
+    excluded_runs = closed.keys() | superseded
     paths = {Path(line).resolve() for field in git("worktree", "list", "--porcelain", "-z").split("\0")
              if (line := field.removeprefix("worktree ")) != field}
     worktrees = {Path(row["path"]).resolve(): row for row in worktrees}
@@ -332,7 +349,7 @@ def snapshot():
     own_handles = {supervisor_handle, os.environ.get("ORCA_TERMINAL_HANDLE")}
     stamp = messages[-1]["created_at"] if messages else None
     report = {
-        "project": root.name, "as_of": stamp, "questions": opened, "conflicts": conflicts,
+        "project": root.name, "as_of": stamp,
         "orchestrators": [], "sessions": [], "caidos": [], "duplicates_and_blocks": [],
         "notices": [], "close_candidates": [], "proposals": [],
     }
@@ -364,7 +381,9 @@ def snapshot():
                 order(msg) > order(alta) and task_status(tasks, msg, False, False)[1] == "terminado"
                 for msg in historical_closures[intent]
             )
-            if not verified_close:
+            if verified_close:
+                excluded_runs.add(run_id)
+            else:
                 report["caidos"].append(dict(run=run_id, msg_id=alta["id"], created_at=alta["created_at"],
                                              session=session, profile=profile, worktree=str(path),
                                              status=tree.get("status") if tree else None))
@@ -416,6 +435,9 @@ def snapshot():
         dict(label=label, command=command) for command, label in close_candidates.items()
     ]
     report["proposals"] = sorted(set(report["proposals"]))
+    report["questions"], report["conflicts"] = questions(
+        messages, mail, registered, excluded_runs, senders, live_handles, root.name
+    )
     return report, unreadable, invalid
 
 
