@@ -19,3 +19,10 @@ prueba final: falla · commit 8c9b757f21fe5a5818b5000dd0ccd8799ed1637a
 git rev-parse HEAD → exit 0 · HEAD del repo principal es 3657d044107e5c1ee55fd49bddc2e3203282fce8 y no coincide con el SHA requerido.
 git status --porcelain → exit 0 · Salida vacía. Los escenarios, las suites y la revisión quedaron pendientes porque falló el control inicial.
 (Causa del entorno: el worktree de la prueba se creó en main y no en el SHA pedido.)
+
+## 2026-12-12 · prueba final · run run_608c2525052a · prueba final 2
+prueba final: falla · commit 1e5e8f66704938c77ef635ecb4ec12abc03774ed
+git rev-parse HEAD → exit 0 · HEAD del repo principal: 3657d044107e5c1ee55fd49bddc2e3203282fce8, distinto del SHA requerido.
+git status --porcelain → exit 0 · salida vacía.
+Quedaron pendientes los demás chequeos, escenarios, suites y la revisión de cierre por la discrepancia de SHA.
+(Causa del spec: nombraba la carpeta principal del repo, en main, en vez de la carpeta de la prueba.)
