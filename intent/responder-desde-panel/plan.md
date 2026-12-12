@@ -1,5 +1,5 @@
 # Plan: responder desde el panel (desde spec.md e intent.md, enmienda 2026-12-12)
-Estado: borrador
+Estado: aceptado
 
 Reemplaza el plan del 2026-12-11 (aceptado en d900d63, ejecutado hasta c09e524). Parte de
 c09e524 más la propuesta `propuesta-rediseno.md`.
@@ -51,7 +51,7 @@ Se borran, explicando por qué (6.2), los tests de la compatibilidad con el form
 (c09e524) y los de proyectos plegables, "Otra respuesta" y expansión en línea.
 
 ## Orden de trabajo
-Pasos 1, 2 y 3 en paralelo con los contratos de arriba, cada uno en su worktree desde 8f1512e.
+Pasos 1, 2 y 3 en paralelo con los contratos de arriba, cada uno en su worktree desde el commit que acepta este plan.
 1. `estado` y skill: REQ-1 ampliado, REQ-13, `recommended`, `options_text`, serie; frase de REQ-17
    en `SKILL.md`; texto del supervisor con ★ y opciones crudas cuando no hay serie.
 2. Worker: primero comprobar que la instalación desde carpeta copia `scripts/` y que
