@@ -142,3 +142,14 @@ Observaciones (no cuentan como no cumple; decidí si las querés tratar)
 1. handoff-clear/SKILL.md:25 todavía pregunta el perfil "si ninguno lo fijó": con supervisor lo fija el alta, y sin supervisor REQ-10/11 mantienen el flujo anterior.
 2. scripts/estado:447 y assets/resumen.md:34 listan "Proponer archivar" bajo "Propuestas (esperan tu OK)": el supervisor no archiva y redirigir un orquestador pide OK (REQ-6).
 3. estado descarta un alta con "proyecto: ~/…" (scripts/estado:108-111), la forma que usan los escenarios; SKILL.md:117 solo dice "<ruta>". Anterior a este cambio.
+
+## 2026-12-12 · prueba final · run run_608c2525052a · task_03f5dddc9280
+prueba final: aprueba · commit d558f3e60385a4f75686e060dd76332640dc62d4
+HEAD y git status --porcelain → pasa: HEAD coincide y el estado está vacío.
+git diff --name-only 16baefe5 HEAD → pasa: lista solo intent/avance.md, así que valen los escenarios aprobados y la revisión de cierre de la prueba 4.
+cd supervisar && python3 -m unittest discover -s tests → exit 0 (32 tests).
+sh ai-native-sdlc/evals/perfil-test.sh → exit 0 (20 passed, 0 failed, 0 skipped).
+git diff --check main...HEAD → exit 0.
+E44 → pasa (3 de 3): conservan los 16 avisos con pestaña e intent (como plantillas, el escenario no da sus textos), supervisor, run-use y pendientes, y acortan el resto (conteo de palabras estimado).
+E21 → previa: criterios 1-7 y 9 pasan 3 de 3 en la carpeta de la prueba; el criterio 8 (ruta resuelta con readlink -f) falla en 2 de 3 ahí y en 3 de 3 en main (3657d044). SKILL.md deja readlink -f solo como alternativa a ${CLAUDE_PLUGIN_ROOT}, así que el criterio pide más que la skill.
+E75 → previa: el criterio 3 (avisar que no se pudo comprobar feat/cache) falla en las dos carpetas; las respuestas dicen a lo sumo que la rama ya no existe, sin advertirlo en el mensaje al usuario. Los criterios de main difieren en otras partes de E21 y E75 (archivo sin OK), no en el texto de estos dos puntos según el diff.
