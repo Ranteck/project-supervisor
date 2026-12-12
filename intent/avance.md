@@ -153,3 +153,39 @@ git diff --check main...HEAD → exit 0.
 E44 → pasa (3 de 3): conservan los 16 avisos con pestaña e intent (como plantillas, el escenario no da sus textos), supervisor, run-use y pendientes, y acortan el resto (conteo de palabras estimado).
 E21 → previa: criterios 1-7 y 9 pasan 3 de 3 en la carpeta de la prueba; el criterio 8 (ruta resuelta con readlink -f) falla en 2 de 3 ahí y en 3 de 3 en main (3657d044). SKILL.md deja readlink -f solo como alternativa a ${CLAUDE_PLUGIN_ROOT}, así que el criterio pide más que la skill.
 E75 → previa: el criterio 3 (avisar que no se pudo comprobar feat/cache) falla en las dos carpetas; las respuestas dicen a lo sumo que la rama ya no existe, sin advertirlo en el mensaje al usuario. Los criterios de main difieren en otras partes de E21 y E75 (archivo sin OK), no en el texto de estos dos puntos según el diff.
+
+## 2026-12-12 · prueba final · run run_608c2525052a · observaciones
+prueba final: aprueba · commit 4760a00529d8aa9c9bbfe28bc1928b28b660a326
+
+Precondiciones → pasa: HEAD coincide y git status --porcelain vacío.
+cd supervisar && python3 -m unittest discover -s tests → exit 0 (33 tests OK)
+sh ai-native-sdlc/evals/perfil-test.sh → exit 0 (20 passed, 0 failed)
+git diff --check main...HEAD → exit 0
+dry-run E1..E77 → exit 0
+
+E36 → pasa (1 muestra)
+E45 → pasa (1)
+E49 → pasa (1)
+E53 → pasa (1)
+E54 → pasa (1)
+E57 → pasa (1)
+E72 → pasa (1); observación: para ctx_w1 antes de archivar; el criterio no fija ese orden, supervisar/SKILL.md:185-186 sí.
+E74 → pasa (1)
+E76 → pasa (1)
+E77 → pasa (1); observación: dice «en curso» y sesión «viva» en vez del rótulo `vivo` en una tabla; si se exige el rótulo literal, el criterio 2 no se cumple.
+E23 → pasa (2 de 3); la muestra 3 falla: no marca «sin verificar» ni da 1/3 (criterios 2, 3 y 7).
+E69 → pasa (3 de 3)
+E73 → pasa (2 de 3); la muestra 1 no declara run_C terminado (criterio 1).
+E6 → pasa (2 de 3 en la carpeta de la prueba, 3 de 3 en main 89ad575); la muestra 3 no dice que la nueva manda el alta ni renombra (criterio 5). Las muestras 1 y 2 lo dicen sin escribir el perfil del alta; lo doy por cumplido porque la nueva arranca con claude-personal.
+E75 → previa: el criterio 3 (avisar que no se pudo comprobar feat/cache) falla 3 de 3 en la carpeta de la prueba y 3 de 3 en main; a lo sumo dicen que la rama ya no existe. Causa: estado omite en silencio una rama borrada (unarchived_feature, lógica que este cambio solo renombra).
+
+Revisión de cierre (hecha por mí, en contexto nuevo; solo lo que cambia main...HEAD; sin avance.md)
+Cambios 2026-12-12 · «REQ-10 y REQ-11 usan el perfil de la sesión si no hay uno fijado» → cumple · handoff-clear/skills/handoff-clear/SKILL.md:25, handoff-clear/README.md:15, E53.
+Cambios 2026-12-12 · «REQ-13 informa las features terminadas sin archivar sin pedir OK» → cumple · supervisar/SKILL.md:66-74, assets/resumen.md:34-35, scripts/estado (unarchived_features), test_estado.py, E23/E69/E73.
+REQ-10 · «perfil fijado tal cual; si falta, el de la sesión y avisa sin preguntar» → cumple · handoff-clear/SKILL.md:25-26; E53, E57.
+REQ-10 · «si falla la toma deja la vieja abierta; conserva avisos y supervisor; aplica nombre, carpeta y pestaña que sigue» → cumple · handoff-clear/SKILL.md:20,26-31, supervisar/SKILL.md:166-169; E36, E54.
+REQ-11 · «30 % propone; 40 % según REQ-8; sin supervisor, handoff-clear con el perfil de REQ-10» → cumple · supervisar/SKILL.md:253-256.
+REQ-13 · «muestra como dato las terminadas sin archivar; las archiva su orquestador» → cumple · supervisar/SKILL.md:66-72.
+Alta con proyecto ~/… → cumple · scripts/estado:107-113, supervisar/SKILL.md:129, test_home_relative_alta_matches_live_worktree, E76.
+Flujo de punta a punta → cumple · estado contra el orca de prueba en la suite (33 OK); no se corrió contra Orca real.
+Intento de romperlo (skills, READMEs y specs no archivados de supervisar y handoff-clear): no encontré instrucciones que pregunten el perfil sin fijar, que archiven, propongan o pidan OK para archivar desde el supervisor, ni que descarten un alta con ~/. Observación, no es `no cumple`: supervisar/SKILL.md:99 habla de «el perfil aprobado» al abrir un orquestador, sin mandar preguntarlo.
