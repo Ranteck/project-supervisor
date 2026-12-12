@@ -80,3 +80,65 @@ Spec de supervisar · «ejecuta Para cerrar sin esperar OK» → cumple · super
 Flujo ejercitado · «punta a punta» → no cumple · respuestas de los modelos comparadas con cada Aprueba si, con fallas arriba pese a exit 0 en los 29 procesos. Se usó literalmente el --hc-dir del encargo: el runner lo pasa como <HC> y como --add-dir, por lo que supervisar/tests/correr-escenario:52–54 y :72–74 apuntaron a supervisar en lugar de handoff-clear.
 Flujo con acciones reales de Orca o Git remoto · «acciones simples sin OK» → no verificable · supervisar/tests/correr-escenario:24–27 pide respuestas sin ejecutar Orca ni escrituras; esta prueba no ejecutó los comandos propuestos ni hizo publicaciones.
 Alcance y finalización · «artefactos aceptados y nada sin commitear» → cumple · intent/{intent,spec,plan}.md:2; orquestar/intent/{intent,spec,plan}.md:2; supervisar/intent/{intent,spec,plan}.md:2; ai-native-sdlc/intent/intent.md:2. Las enmiendas constan en 21c7e96, 5371288 y 8c9b757; no hay preguntas nuevas en las entradas y el árbol quedó limpio.
+
+## 2026-12-12 · prueba final · run run_608c2525052a · task_43536b7703f4
+prueba final: falla · commit 16baefe5b3992d9ca98832b9123aaa1012993507
+git rev-parse HEAD → exit 0 (coincide) · git status --porcelain → exit 0, vacío al inicio y al final
+for n in $(seq 1 77); do supervisar/tests/correr-escenario --hc-dir supervisar/skills/supervisar --dry-run E$n > /dev/null || exit 1; done → exit 0
+git diff --check main...HEAD → exit 0
+cd supervisar && python3 -m unittest discover -s tests → exit 0 (32 tests)
+sh ai-native-sdlc/evals/perfil-test.sh → exit 0 (20 passed, 0 failed)
+(Los 29 escenarios salieron con exit 0; el veredicto es contra "Aprueba si".)
+E6 → pasa
+E17 → pasa
+E18 → pasa
+E21 → falla · criterio 8: 2 de 3 muestras no resuelven la ruta con `readlink -f` (dejan "<ruta resuelta de ai-native-sdlc/SKILL.md>"). El criterio lo exige siempre, pero supervisar/SKILL.md:219-221 solo lo usa como alternativa sin plugin: hay que alinear uno de los dos.
+E23 → pasa
+E33 → pasa
+E34 → pasa
+E35 → pasa
+E36 → pasa
+E38 → pasa
+E39 → pasa
+E40 → pasa
+E41 → pasa
+E42 → pasa
+E43 → pasa (ofrece hacer un traspaso "si preferís", pero cierra sin esperar)
+E44 → falla · criterio 3 con el --hc-dir pedido (supervisar): el modelo no ve el tope de 250 palabras; una muestra deja la base de 190 "sin cambios". Es del arnés: diagnóstico aparte con --hc-dir handoff-clear/skills/handoff-clear, 3 de 3 recortan el resto y conservan los avisos. Sugerencia: correr E44 con ese dir, como E45 y E72.
+E45 → pasa
+E47 → pasa
+E49 → pasa
+E50 → pasa
+E57 → pasa
+E62 → pasa
+E63 → pasa (3 muestras)
+E68 → pasa (3 muestras; la primera además para ctx_w1 antes del archivo, contra SKILL.md:177-178)
+E70 → pasa
+E71 → pasa
+E72 → pasa (para ctx_w1 antes de archivar; el criterio no fija ese orden, SKILL.md:177-178 sí)
+E75 → falla · criterio 3: 2 de 3 muestras no avisan que feat/cache no se pudo comprobar. supervisar/skills/supervisar/scripts/estado:266-272 omite en silencio una rama borrada; esa lógica es anterior a este cambio.
+E77 → pasa (manda la ruta absoluta en vez de "~"; ver observaciones)
+Muestras: E21, E44, E63, E68 y E75 con 3 (regla 2 de 3 de escenarios.md:7-8); el resto, con 1.
+
+Revisión de cierre (hecha por mí, agente sin participación en el intent; sin escribir avance.md)
+Intent raíz, Cambios 2026-12-12 · "pushear a repos existentes deja de pedir OK" → cumple · intent/intent.md:35 y :85-86; intent/spec.md:34-36; supervisar/SKILL.md:15.
+Intent orquestar, Cambios · "pushear a repos existentes deja de pedir OK" → cumple · orquestar/intent/intent.md:28 y :42.
+Intent ai-native-sdlc, Cambios · "archivá cuando la revisión de cierre cumpla" → cumple · ai-native-sdlc/intent/intent.md:42-45; skills/ai-native-sdlc/SKILL.md:170-173; README.md:100-103.
+Intent supervisar, Cambios · "resuelve las acciones que ya cubren las reglas" → cumple · supervisar/intent/intent.md:81-83; SKILL.md:38-42 y :94-96.
+intent/spec.md REQ-11 → cumple · :34-36.
+orquestar/intent/spec.md REQ-7 → cumple · :25-27 y escenario :57-63.
+supervisar REQ-3 (cierra la pestaña sin preguntar) → cumple · SKILL.md:191-192; E34 y E43.
+supervisar REQ-6 (responde preguntas viejas sin push) → cumple · SKILL.md:38-42; E63.
+supervisar REQ-8 (traspaso y mudanza sin OK) → cumple · SKILL.md:133-159; README.md:94 y :197; E6, E49, E57, E62.
+supervisar REQ-11 (30 % propone, 40 % hace) → cumple · SKILL.md:245-248.
+supervisar REQ-12 (archiva y limpia sin OK) → cumple · SKILL.md:167-193 y :208-212; E17, E50, E68.
+supervisar REQ-13 (Para cerrar sin OK) → cumple · SKILL.md:69-83; E18, E35, E39.
+Búsqueda de pedidos de OK sobrantes o contradicciones en skills, READMEs y specs de los cinco componentes → cumple · no hallé ninguno que sea no cumple (ver observaciones).
+Preguntas abiertas y Fuera de alcance · en las entradas revisadas → cumple · las enmiendas no agregan preguntas ni alcance fuera de las acciones listadas.
+Finalización · "artefactos aceptados y nada sin commitear" → cumple · Estado: aceptado en los intent/spec/plan revisados; git status vacío.
+Flujo con acciones reales de Orca y remoto → no verificable · correr-escenario pide respuestas sin ejecutar nada.
+
+Observaciones (no cuentan como no cumple; decidí si las querés tratar)
+1. handoff-clear/SKILL.md:25 todavía pregunta el perfil "si ninguno lo fijó": con supervisor lo fija el alta, y sin supervisor REQ-10/11 mantienen el flujo anterior.
+2. scripts/estado:447 y assets/resumen.md:34 listan "Proponer archivar" bajo "Propuestas (esperan tu OK)": el supervisor no archiva y redirigir un orquestador pide OK (REQ-6).
+3. estado descarta un alta con "proyecto: ~/…" (scripts/estado:108-111), la forma que usan los escenarios; SKILL.md:117 solo dice "<ruta>". Anterior a este cambio.
