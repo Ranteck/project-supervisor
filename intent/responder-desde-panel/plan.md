@@ -1,74 +1,81 @@
-# Plan: responder desde el panel (desde spec.md 2026-12-11 e intent.md 2026-12-11)
-Estado: aceptado
+# Plan: responder desde el panel (desde spec.md e intent.md, enmienda 2026-12-12)
+Estado: borrador
+
+Reemplaza el plan del 2026-12-11 (aceptado en d900d63, ejecutado hasta c09e524). Parte de
+c09e524 más la propuesta `propuesta-rediseno.md`.
 
 ## Archivos que cambian
 Existentes (verificados):
-- `supervisar/skills/supervisar/scripts/estado`: `fields()` corta opciones; `questions()` filtra.
-- `supervisar/tests/test_estado.py`.
-- `supervisar-orca/src/protocol.ts`, `fuentes.ts` (parseo de preguntas, `withTemporaryTerminal`),
-  `worker.ts` (handlers), `panel.tsx` (rediseño), `vigia-worker.ts` (barra de estado).
+- `supervisar/skills/supervisar/scripts/estado` (`questions()`, `question_fields()`, caídos,
+  `proposal()` ya calcula `intent/archivo/`), `supervisar/tests/test_estado.py`.
+- `supervisar/skills/supervisar/SKILL.md` (frase de REQ-17, paso 3 "Preguntas").
+- `supervisar-orca/src/fuentes.ts` (`loadHostContext` usa `settings.skillPath`; compatibilidad
+  de c09e524 en `question()`), `protocol.ts`, `worker.ts`, `panel.tsx`, `vigia-worker.ts`.
+- `supervisar-orca/orca-plugin.json` (se va el setting `skillPath`), `README.md`.
 - `supervisar-orca/test/worker.test.ts`, `panel.test.tsx`, `vigia-worker.test.ts`,
   `test/fixtures/estado.json`.
-- `supervisar-orca/README.md` (comportamiento y permisos), `orca-plugin.json` solo si
-  `terminal.focus` pide una capacidad nueva.
-Nuevos: ninguno.
+- `supervisar/orca-catalog.json` (nueva entrada de release al final).
+Nuevos: `supervisar-orca/scripts/estado` y `supervisar-orca/scripts/avisos` (copias exactas) y
+`tests/supervisar-orca-copia.sh` (falla si difieren del canónico, como `tests/espejos.sh`).
 
 ## Contratos fijos entre pasos
-- Fila de pregunta de `estado --json`: se agregan `options: list[str]` (una por opción, en lugar
-  del string), `context: str` (vacío si no hay) y `terminal: str | null` (pestaña viva del
-  remitente). El texto del supervisor sigue mostrando `a) … · b) …`.
-- Pedidos del panel al worker: `responder` con `{ project, msg_id, action: 'reply' | 'resuelta',
-  body? }` → `{ ok: true }` o error con `code` y mensaje; `ir-a-pestana` con `{ terminal }` →
-  `{ focused }`.
-- "Ya resuelta" = `orca orchestration send --to run:<supervisor> --subject "decisión: <msg_id>"
-  --body "ya resuelta (panel)"`; responder = `orca orchestration reply --id <msg_id> --body …`.
+- Fila de pregunta de `estado --json` (se suma a lo de hoy): `options: list[str]` solo si forman
+  una serie `a)`/`1)`, sin la marca de recomendada; si no, `[]`; `options_text: str` (texto crudo
+  de las opciones); `recommended: int | null` (índice en `options`).
+- Fila de caído: se suman `intent: str` y `questions: list[<fila de pregunta>]`; solo aparecen los
+  de REQ-13. Las preguntas de caídos ya no están en `questions` ni cuentan.
+- Pedidos del panel al worker: sin cambios (`responder`, `ir-a-pestana`).
+- El worker corre `<carpeta del plugin>/scripts/estado`, con la carpeta resuelta desde
+  `import.meta.url`; no lee settings.
 
 ## Tests a escribir
 | Test (comportamiento observable) | REQ |
 | --- | --- |
-| `estado` devuelve todas las opciones separadas por ` · ` y el contexto (escrito antes del arreglo; falla por el bug) | REQ-2 |
-| `estado` excluye la pregunta de un run reemplazado y conserva la del nuevo | REQ-1 |
-| `estado` excluye `orq-?` con pestaña cerrada y conserva `orq-?` con pestaña viva | REQ-1 |
-| una `decisión:` de otro remitente cierra la pregunta en `estado` (texto y JSON) | REQ-7, REQ-11 |
-| `responder` relee y rechaza si ya no está abierta, sin correr comandos | REQ-8 |
-| `reply` exitoso: la pregunta no vuelve en la próxima vista aunque `estado` la siga trayendo; falla: error con código y sigue | REQ-5, REQ-8 |
-| `resuelta` manda `decisión:` al run del supervisor y nada al orquestador | REQ-7 |
-| texto libre con caracteres de control o sobre el tope se rechaza | REQ-6 |
-| un evento de log por envío con `msg_id`, acción, resultado y código, sin el texto | REQ-12 |
-| panel: "Te esperan N", estado vacío único, sin proyectos vacíos | REQ-3 |
-| barra con el mismo número y oculta en cero | REQ-3 |
-| panel: proyectos plegables con contador, filas de una línea, una expandida | REQ-4 |
-| panel: expandida muestra texto, contexto, orquestador, opciones y "Enviar" | REQ-5 |
-| panel: controles deshabilitados al enviar; con error, texto conservado | REQ-8 |
-| panel: "Ir a la pestaña" deshabilitado sin `terminal` | REQ-9 |
-| panel: conflictos y caídos como filas compactas del proyecto | REQ-10 |
+| `estado` excluye la pregunta de un intent archivado | REQ-1 |
+| `estado` saca de `questions` la pregunta de un caído y la pone en su caído | REQ-1, REQ-13 |
+| `estado` omite caídos archivados, con run desconocido para Orca o con alta de más de 7 días | REQ-13 |
+| `estado` marca `recommended` y quita la marca; sin marca, `null` | REQ-5 |
+| `estado` con opciones que no forman serie: `options` vacío y `options_text` crudo | REQ-16 |
+| `tests/supervisar-orca-copia.sh` falla si la copia difiere | REQ-14 |
+| worker: lee con su copia, sin `skillPath`; con la copia de trabajo en otra rama da el mismo N | REQ-14 |
+| panel: lista "Te necesitan N", filas de una línea bajo su proyecto, antigüedad en aviso > 24 h | REQ-3, REQ-4 |
+| panel: detalle con texto, contexto, proyecto, orquestador, opciones numeradas y ★ | REQ-5 |
+| panel: tocar opción llena el compositor editable; Enter o Enviar manda | REQ-6 |
+| panel: "i / n", anterior y siguiente; tras enviar pasa a la siguiente o vuelve | REQ-15 |
+| panel: opciones no en serie como texto | REQ-16 |
+| panel: conflicto como fila con distintivo y ambas respuestas en el detalle | REQ-10 |
+| panel: "Sin nadie esperando · N" plegado, sin sumar | REQ-13 |
+| Los de REQ-7, 8, 9, 11 y 12 del plan anterior siguen en verde. | |
+
+Se borran, explicando por qué (6.2), los tests de la compatibilidad con el formato viejo
+(c09e524) y los de proyectos plegables, "Otra respuesta" y expansión en línea.
 
 ## Orden de trabajo
-Los pasos 1, 2 y 3 corren en paralelo con los contratos de arriba; cada uno en su worktree.
-1. `estado`: test del bug de opciones (6.3) y arreglo; exclusiones de REQ-1; campos `context` y
-   `terminal`. REQ-1, REQ-2, REQ-7 (lectura), REQ-11.
-2. Worker y protocolo: parseo de los campos nuevos (con la fixture), handlers `responder` e
-   `ir-a-pestana` sobre `withTemporaryTerminal`, relectura previa, validación del texto, filtro
-   del `msg_id` enviado, log. Primero comprobar a mano que `reply` funciona desde una terminal
-   temporal y qué capacidad pide `terminal.focus`. REQ-5 a REQ-9, REQ-12.
-3. Panel y barra: rediseño de `panel.tsx` según el boceto de Fable (Collapsible por proyecto con
-   `persist: 'plugin'`, filas expandibles, `RadioGroup` + "Enviar", "Otra respuesta", "Ya
-   resuelta", "Ir a la pestaña"), barra oculta en cero, README. REQ-3, REQ-4, REQ-5, REQ-8 a
-   REQ-10.
-4. Integración en `feat/responder-desde-panel`, suites completas y concilio (6.4) sobre el
-   envío y las exclusiones.
+Pasos 1, 2 y 3 en paralelo con los contratos de arriba, cada uno en su worktree desde 8f1512e.
+1. `estado` y skill: REQ-1 ampliado, REQ-13, `recommended`, `options_text`, serie; frase de REQ-17
+   en `SKILL.md`; texto del supervisor con ★ y opciones crudas cuando no hay serie.
+2. Worker: primero comprobar que la instalación desde carpeta copia `scripts/` y que
+   `import.meta.url` da una ruta de archivo (si no, frenar y preguntar); después copia de
+   `estado`/`avisos`, `tests/supervisar-orca-copia.sh`, quitar `skillPath` y la compatibilidad de
+   c09e524, parseo de los campos nuevos y de `caidos[].questions`. REQ-14.
+3. Panel: lista y detalle según el boceto de `propuesta-rediseno.md`, con los componentes de su
+   tabla; comprobar con `orca plugin shot` si el compositor puede quedar fijo abajo (si no, al
+   final del detalle). REQ-3 a REQ-6, REQ-10, REQ-13, REQ-15, REQ-16.
+4. Integración: copiar el `estado` del paso 1 a `scripts/`, suites, capturas de lista, detalle,
+   opción tocada, plegado y vacío (claro y oscuro), concilio (6.4) sobre filtros y envío, entrada
+   del catálogo, reinstalar desde el worktree (permisos ya aprobados) y prueba final.
 
 ## Riesgos
-- `reply` desde una terminal temporal puede no valer como el del supervisor: se verifica al
-  empezar el paso 2; si falla, se frena y se pregunta.
-- `terminal.focus` puede pedir un permiso nuevo: queda esperando tu OK en Orca.
-- Cambiar `options` a lista rompe a quien lea el string (`fuentes.ts`, vigía): lo cubren los tests
-  de los pasos 2 y 3.
-- REQ-1 oculta preguntas de runs paralelos a propósito sobre el mismo intent.
+- Si Orca no copia `scripts/` o el worker no puede ubicar su carpeta, REQ-14 necesita otro camino:
+  se frena en el paso 2 y se pregunta.
+- La caja fija abajo puede no ser posible con la API: queda al final del detalle.
+- Supervisor y panel con copias de `estado` distintas pueden listar distinto un tiempo.
 
 ## Prueba
-- `python3 -m unittest discover -s supervisar/tests` en verde.
-- En `supervisar-orca/`: `orca plugin test . --json` y `orca plugin check . --json` en verde.
-- Manual en Orca, instalando el plugin desde el worktree (con tu OK): abre compacto con el número
-  real; una pregunta de un run de prueba se responde con opción y con texto y llega como `Re:`;
-  "Ya resuelta" la saca también del resumen del supervisor; "Ir a la pestaña" enfoca la pestaña.
+- `python3 -m unittest discover -s supervisar/tests`, `tests/*.sh`, y en `supervisar-orca/`
+  `orca plugin test . --json` y `orca plugin check . --json` en verde.
+- Con `~/Proyectos/project-supervisor` en `main`: `panel.refresh` sin `failures` en
+  `orca plugin logs` y el N igual al del `estado` de la feature.
+- Envío real con `orca plugin shot --act` sobre una pregunta de prueba nueva: llega el `Re:` y la
+  fila no vuelve. Después, retirar las dos preguntas de prueba viejas con `decisión:`.
+- Manual en Orca: Denis abre el panel, ve "Te necesitan N" y responde una desde el detalle.
