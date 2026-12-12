@@ -74,3 +74,65 @@ Preguntas abiertas · «Ninguna, si Denis acepta la propuesta» → cumple · in
 Cambios · «lista compacta, opción más Enviar, Ya resuelta y limpieza de orq-? sin pestaña» → cumple · componentes y lógica observados en panel.tsx:94-113,126-152, fuentes.ts:372 y estado:208-209; interacción visual en Orca sin verificación directa.
 Flujo de punta a punta · «panel → orquestador y resumen del supervisor» → no verificable · lectura del inbox real y pruebas con host simulado ejecutadas, sin mensajes de prueba reales.
 Finalización · «artefactos aceptados, plan ejecutado y nada sin commitear» → cumple · intent, spec y plan aceptados; 4/4 en estado para el run de la feature; HEAD solicitado y git status --porcelain vacío al cierre.
+
+## Prueba final (2026-12-12, d53a4a6)
+
+**No aprobada.** REQ-8 pierde de vista el borrador cuando una actualización convierte la pregunta en conflicto durante el envío. REQ-12 omite `code` en el evento de éxito. La prueba real se limitó a lectura y captura.
+
+### Comandos y resultados
+
+- `python3 -m unittest discover -s supervisar/tests` → exit 0, 49 tests, `OK`.
+- `bash tests/espejos.sh` → exit 0, seis casos OK: espejos iguales, avance rápido, token ausente, rechazo aislado, configuración inválida y destino duplicado.
+- `bash tests/plugin.sh` → exit 0, validadores Claude y suites de `quien-trabaja`, `cron-despertar`, `orquestar`, `handoff-clear` y `supervisar` en verde.
+- `bash tests/readme.sh` → exit 0, `OK: root README and 7 folder READMEs verified`.
+- `bash tests/supervisar-orca-copia.sh` → exit 0, `ok estado idéntico`, `ok avisos idéntico`.
+- `cd supervisar-orca && orca plugin test .` → exit 0, 57/57 tests, 4 archivos.
+- `cd supervisar-orca && orca plugin check . --json` → exit 0, `ok: true`, `valid: true`, `errors: []`; sin incidencias ni advertencias del árbol. El host de comprobación mostró el estado de error de listado.
+- `claude plugin validate .` → exit 0, `Validation passed with warnings` (versión ausente en marketplace y plugin, icono ausente; hosts de hooks y skills sin declarar).
+- `python3 <worktree>/supervisar-orca/scripts/estado --json` → exit 0 en los tres repos. Preguntas/conflictos/caídos: `project-supervisor` (`main`, `3657d04`) 3/1/0; `trading-engine_v3` (`develop`) 0/0/1; `website-personal` (`main`) 0/0/0. stderr registró altas inválidas en los primeros dos repos y éxito en el tercero.
+- `orca plugin logs local.supervisar-orca` → último `panel.refresh` a las 20:55:08.449 UTC, `outcome: success`, `projects: 4`, `caidos: 1`, `failures: []`, un `project_directory_missing` en `skipped`.
+- `orca plugin shot local.supervisar-orca --panel pendientes --width 420 --out /tmp/claude-1000/s/844899890458/scratchpad/shots/final-lista.png --json` → exit 0, 420 × 925, oscuro, `settled: true`, `errors: []`, `pendingRequests: 0`. Imagen inspeccionada: «Te necesitan 4» = 3 preguntas + 1 conflicto; cuatro filas compactas, distintivo de conflicto, antigüedad de 1d en aviso y «Sin nadie esperando · 1» plegado.
+- `cd supervisar-orca && orca plugin shot . --scenario lista --out /tmp/rdp2-final-results/lista.png --json` → exit 1, `invalid_argument`: `src/panel.tsx has no scenarios: add src/panel.check.ts beside it.` El worktree carece de escenarios declarados. Los casos del spec se contrastaron con la captura instalada y los tests indicados abajo.
+- Reproducción aislada en `/tmp/rdp2-conflict.SzbqTJ`: en una copia del test «keeps the pending and rejected reply visible when a refresh removes the question», reemplazar el snapshot vacío por un conflicto con el mismo `msg_id` y ambas respuestas. `orca plugin test .` sale 1: al llegar el conflicto desaparece `Input/Respuesta` en vez de quedar deshabilitado durante el envío. Una segunda ejecución, comprobando directamente el estado tras el rechazo, devuelve `null` para el compositor cuando debería mostrar `CSV por ahora`. La copia y su salida quedan en `/tmp`; los tests del repo quedan intactos.
+
+### Resultados esperados del intent
+
+1. Lista solo preguntas vigentes y separa caídos → **cumple** · `test_estado.py:147,487,497,517,542` y captura instalada con caído fuera del contador.
+2. Responder con opción o texto y entregar al orquestador → **no verificable** · `panel.test.tsx:51,159,209` y `worker.test.ts:472` comprueban detalle, payload y comando; falta observar el `Re:` real desde Orca instalado.
+3. Releer y mostrar ambas respuestas ante rechazo → **no cumple** · la relectura y el rechazo pasan en `worker.test.ts:373,441`; si llega un conflicto con el mismo ID, `panel.tsx:145,182-187` da prioridad al detalle del conflicto y oculta el compositor con el borrador (reproducción aislada).
+4. Ir a la pestaña → **no verificable** · `panel.test.tsx:51,197` y `worker.test.ts:613` ejercitan el destino y el caso sin pestaña; falta observar el foco real en Orca.
+5. Ya resuelta sin escribir al orquestador → **no verificable** · `panel.test.tsx:51`, `worker.test.ts:526` y `test_estado.py:108` cubren acción, destinatario y exclusión; falta ejecutar la resolución real y releer ambos lados.
+6. Lista compacta, detalle navegable y vacío único → **cumple** · captura instalada a 420 px y `panel.test.tsx:31,51,159,209`.
+7. El plugin funciona con su copia instalada → **cumple** · copias idénticas, `worker.test.ts:35` ignora el `skillPath` viejo y la captura coincide con el conteo de la feature mientras el checkout principal está en `main`.
+
+### Requisitos del spec
+
+- REQ-1 · **cumple** · `test_estado.py:147,366,437,487,497,542` y captura del filtro en el panel instalado; `supervisar/SKILL.md:41-43` usa el resumen de `estado`.
+- REQ-2 · **cumple** · `test_estado.py:54,93,127,239,566,586` y `panel.test.tsx:159` cubren opciones y contexto.
+- REQ-3 · **cumple** · captura con N=4, `panel.test.tsx:31` para vacío único y `worker.test.ts:659` para ocultar la barra en cero.
+- REQ-4 · **cumple** · filas compactas, proyecto y aviso de antigüedad observados a 420 px; `panel.test.tsx:159` abre la fila y valida truncado y tono.
+- REQ-5 · **cumple** · `panel.test.tsx:159` verifica detalle, contexto y ★; `test_estado.py:566` verifica marca y ausencia de marca; controles en `panel.tsx:109-159`.
+- REQ-6 · **no verificable** · `panel.test.tsx:51,209` y `worker.test.ts:472,544` cubren compositor, ambos disparadores, validación y comando; falta confirmar la entrega real al `msg_id`.
+- REQ-7 · **no verificable** · `panel.test.tsx:51`, `worker.test.ts:526` y `test_estado.py:108` cubren los componentes; falta una resolución real y comprobar la desaparición en ambos lados sin mensaje al orquestador.
+- REQ-8 · **no cumple** · `worker.test.ts:373,441,472,506` y `panel.test.tsx:81,117` pasan; la reproducción aislada pierde el compositor y el borrador visibles si el refresh trae un conflicto del mismo ID antes del rechazo.
+- REQ-9 · **no verificable** · `panel.test.tsx:51,197` y `worker.test.ts:613`; falta comprobar el foco de la pestaña con una acción en Orca instalado.
+- REQ-10 · **cumple** · captura con distintivo y `panel.test.tsx:159` abre el detalle y comprueba las dos respuestas.
+- REQ-11 · **no verificable** · `test_estado.py:180,405,598` y `worker.test.ts:441,472` cubren mail y exclusión en arnés; faltan un reply real desde cada lado y la relectura cruzada.
+- REQ-12 · **no cumple** · `worker.test.ts:577-606` confirma un evento por intento y ausencia del texto, pero su propio esperado exige `code: undefined` en éxito. `worker.ts:253-269` omite el campo, obligatorio según el spec.
+- REQ-13 · **cumple** · `test_estado.py:497,517`, `panel.test.tsx:159` y captura validan filtros, preguntas dentro del grupo, pliegue inicial y exclusión del contador.
+- REQ-14 · **cumple** · `tests/supervisar-orca-copia.sh`, `worker.test.ts:35`, resolución de la ruta en `worker.ts:101` y captura instalada con checkout principal en `main`.
+- REQ-15 · **cumple** · `panel.test.tsx:51,159,209` verifica contador, anterior/siguiente y avance o vuelta luego de resolver.
+- REQ-16 · **cumple** · `test_estado.py:586` y `panel.test.tsx:159,209` muestran opciones sin serie como texto y permiten escribir.
+- REQ-17 · **no verificable** · `supervisar/skills/supervisar/SKILL.md:43-48` instruye búsqueda y decisión al propio run; `test_estado.py:598` verifica el efecto de la decisión recibida. Falta observar la búsqueda y el envío reales del supervisor sobre una respuesta dada en la pestaña.
+
+### Resto de la revisión de cierre
+
+- Restricciones · «el supervisor sigue respondiendo como hoy; una respuesta del panel nunca pisa otra» → **cumple** en el contrato probado · `SKILL.md:39-52` conserva reply, `worker.test.ts:373,441` verifica rechazo y `test_estado.py:598` verifica la decisión al propio run.
+- Restricciones · «permisos nuevos, push, merge, publicar y borrar piden OK» → **cumple** en esta prueba · solo comandos locales, lecturas y captura instalada; el test de espejos usa repos temporales de archivo.
+- Restricciones · «Denis aprueba intent, spec y plan» → **cumple** · los tres están aceptados y el intent cita las aprobaciones de las enmiendas.
+- Cambios · «2026-12-11, lista compacta, opción más Enviar, Ya resuelta, limpieza de orq-?» → **cumple** en arnés y captura · resultados 1 y 6, `panel.test.tsx:51`.
+- Cambios · «2026-12-12, lista mínima, detalle, filtros, estado propio y decisión del supervisor» → **no verificable** para la decisión real del supervisor · resto cubierto por la captura y los resultados 1, 6 y 7; falta el flujo de REQ-17.
+- Fuera de alcance · «Activity Center/celular, cambios de protocolo, retomar caídos o detección automática de respuestas en pestaña» → **cumple** · `panel.tsx:109-163,208-216`, `worker.ts:232-237` y `SKILL.md:43-54`.
+- Preguntas abiertas · «Ninguna» → **cumple** · intent aceptado sin decisión abierta en el documento.
+- Flujo de punta a punta → **no verificable** · faltan el `Re:` real de una pregunta nueva, comprobar que la fila no vuelve, retirar las dos preguntas de prueba y la comprobación manual de Denis según el plan.
+- Finalización → **no cumple** · intent, spec y plan aceptados y base inicial limpia en `d53a4a6`; quedan los incumplimientos y la parte real de la sección «Prueba».
