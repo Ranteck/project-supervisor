@@ -136,3 +136,39 @@ Finalización · «artefactos aceptados, plan ejecutado y nada sin commitear» �
 - Preguntas abiertas · «Ninguna» → **cumple** · intent aceptado sin decisión abierta en el documento.
 - Flujo de punta a punta → **no verificable** · faltan el `Re:` real de una pregunta nueva, comprobar que la fila no vuelve, retirar las dos preguntas de prueba y la comprobación manual de Denis según el plan.
 - Finalización → **no cumple** · intent, spec y plan aceptados y base inicial limpia en `d53a4a6`; quedan los incumplimientos y la parte real de la sección «Prueba».
+
+## Prueba final (2026-12-12, ff2b486)
+Resultado: aprobada, con lo no verificable abajo.
+
+Corridas (todas verdes): `python3 -m unittest discover -s supervisar/tests` 49 OK; `tests/espejos.sh`,
+`plugin.sh`, `readme.sh`, `supervisar-orca-copia.sh` OK; `orca plugin test .` 59/59 (4 archivos);
+`orca plugin check . --json` valid, sin errores, `needsApproval: true`; `claude plugin validate .` pasa
+con advertencias.
+
+En real (solo lectura): `estado --json` con la copia del plugin da project-supervisor 3 preguntas + 1
+conflicto, trading-engine_v3 0 y 1 caído, website-personal 0. Último `panel.refresh`: success, 4
+proyectos, 1 caído, `failures: []`. Captura `shots/final-lista.png`: "Te necesitan 4" (3 filas + 1 con
+"Conflicto") y "Sin nadie esperando · 1": coincide con 3+1 y con el caído. Sin `panel.check.ts` no hay
+escenarios con `--scenario`; los cubren `test/panel.test.tsx` y `test/worker.test.ts`.
+
+Fallas de la prueba anterior (d53a4a6):
+- REQ-8, conflicto durante el envío: corregido. `panel.tsx` usa `submittedEntry` para mantener el detalle y
+  el compositor mientras envía o hay error, aunque la fila pase a conflicto; test
+  `keeps the reply draft and both answers when a conflict arrives during the send / after rejection`.
+- REQ-12, evento de éxito sin `code`: corregido. `worker.ts` emite `code: 'sent'` en `panel.responder`;
+  el test de log lo afirma (`outcome: success, code: sent`) y que no aparece el texto.
+
+Revisión de cierre
+- Resultado 1 (solo lo que alguien espera): cumple. Tests de estado (archivados, reemplazados, caídos, `orq-?`) y N real = 4.
+- Resultado 2 (elegir opción y enviar o texto libre, con contexto y orquestador): cumple. Tests de panel y `reply` al `msg_id` en worker. Entrega real: ver no verificable.
+- Resultado 3 (releer y mostrar ambas): cumple. Tests de worker y de panel con conflicto.
+- Resultado 4 (Ir a la pestaña): cumple en el arnés (`ir-a-pestana`); foco real, no verificable.
+- Resultado 5 (Ya resuelta sin escribir al orquestador): cumple. Test `resuelta sends decisión to supervisor run and nothing to orchestrator`.
+- Resultado 6 (modelo del Activity Center): cumple en la captura de lista; detalle y estado vacío solo por tests.
+- Resultado 7 (sin depender de otra rama): cumple. `tests/supervisar-orca-copia.sh` y test de worker con copia propia.
+- REQ-1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16: cumplen (tests de `test_estado.py`, `worker.test.ts`, `panel.test.tsx`; REQ-3/4/13 además en la captura).
+- REQ-7: cumple por test. REQ-8: cumple (arriba). REQ-9: cumple en el arnés.
+- REQ-17: cumple por texto de `SKILL.md` (líneas 45-46, 109) y test de decisión; no hay test que ejecute al supervisor.
+
+No cumple: ninguno.
+No verificable: (a) envío real desde el panel (`orca plugin shot --act` sobre una pregunta nueva: llega el `Re:` y la fila no vuelve); (b) foco real de pestaña; (c) detalle, estado vacío y compositor en pantalla con Orca abierto (falta `panel.check.ts` o una persona); (d) REQ-17 con `orca search` real; (e) la prueba manual de Denis. Pendiente del plan: retirar con `decisión:` las dos preguntas de prueba viejas ("prueba del panel 1/2", aún en la lista).
