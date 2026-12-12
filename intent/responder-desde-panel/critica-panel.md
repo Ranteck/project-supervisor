@@ -136,3 +136,75 @@ Al terminar, avisar a `term_ef0ee133-48b8-4074-bd59-4313d1e306ca` (la sesión de
 crítica, mientras siga abierta; si no, una consulta nueva a Fable con este archivo) con el diff
 contra b618c42, las capturas, la salida de los tests y qué quedó sin verificar. Fable revisa contra
 este archivo antes de la prueba manual de Denis y del merge.
+
+## Anexo: el resto de la crítica
+Denis, 2026-12-12: "Don't forget to tell him everything what you find in the table. all the fixes
+and design." Esto es lo que la crítica encontró además de la tabla de hallazgos. No agrega tareas,
+salvo el `Separator` de la comparación.
+
+### Puntaje por heurística (21/40)
+La revisión posterior vuelve a puntuar con esta misma tabla.
+
+| # | Heurística | Puntaje | Problema principal | Suben un punto con |
+|---|---|---|---|---|
+| 1 | Visibilidad del estado | 2 | Sin confirmación tras enviar; el spinner corre la lista | F27, F28, F6 |
+| 2 | Lenguaje del usuario | 3 | "Te necesitan 1", ids de run, "sin perfil" | F9, F10 |
+| 3 | Control y libertad | 2 | "Ya resuelta" sin deshacer; el conflicto no tiene salida | F26, F30 |
+| 4 | Consistencia | 3 | Opciones que parecen texto; glifos donde el kit tiene íconos | F4, F24, F32 |
+| 5 | Prevención de errores | 2 | "Sin preguntas abiertas" con una lectura fallida; ocultar con un clic | F5, F26 |
+| 6 | Reconocer antes que recordar | 2 | Filas indistinguibles; ★ sin etiqueta; sin antigüedad en el detalle | F1, F20, F25 |
+| 7 | Eficiencia | 2 | Muchos Tab hasta el campo; el compositor se va de la vista | F31, F33 |
+| 8 | Diseño minimalista | 2 | Toda la prosa en el título; una `Card` para una ruta; énfasis mal puesto | F19, F22, F23, F3 |
+| 9 | Recuperación de errores | 2 | Mensaje crudo, sin paso siguiente | F7, F29 |
+| 10 | Ayuda | 1 | El placeholder es la única pista | F12, F26 (tooltip), F30 |
+
+### Carga cognitiva: fallan 5 de 8
+- Foco único: "Ir a la pestaña" es el control habilitado más fuerte (F22).
+- Agrupación: las opciones y "Ya resuelta" no se agrupan ni se distinguen (F24, F26).
+- Jerarquía visual: en la fila, orquestador y pregunta pesan igual; debajo del título nada dice
+  dónde actuar (F1, F19).
+- Pocas opciones: el detalle muestra 7 controles más uno por opción (F21, F22).
+- Memoria de trabajo: hay que abrir las filas para identificarlas, y la antigüedad de la lista no
+  está en el detalle (F1, F20).
+
+### Qué funciona: no romperlo
+- Una pregunta por pantalla con ←, "i / n", ↑ ↓ y avance automático tras enviar.
+- Un solo compositor: tocar una opción lo llena, se puede editar y "a" + Enter funciona. "Enviar"
+  se deshabilita si está vacío, el doble envío está bloqueado y los borradores se guardan por
+  pregunta y sobreviven a un error.
+- Las reglas de triage: aviso pasadas 24 h, los caídos no suman, un conflicto bloquea una segunda
+  respuesta y las rutas se detectan y van como código.
+
+### Comparación con el panel del bot de Orca (la referencia de Denis)
+- Chip, antigüedad y contexto en una sola línea atenuada: se alcanza con `Row` y `RelativeTime`
+  (F20, línea de datos del diseño objetivo).
+- Título corto y la prosa en una tarjeta de peso normal: se alcanza (F19).
+- Línea divisoria entre la cabecera y el contenido: se alcanza con `Separator`. Ponerla debajo de
+  la línea de datos, además de la que va sobre el compositor.
+- Compositor fijo abajo: la ubicación se alcanza; fijarlo está sin verificar (F33).
+- "2 / 2 ↑ ↓" dentro del compositor: acá queda arriba a la derecha, como en el mock que Denis
+  aprobó.
+- Número en la pestaña del panel: no está en los tipos del kit.
+- Avatar, id corto "#7" y chip "En respuesta a ×": no, ya descartados en `propuesta-rediseno.md` §3.
+
+### Personas
+- Usuario experto e impaciente: no distingue las filas (F1); la lista salta en cada refresco (F6);
+  no hay autofoco ni teclas para Esc o siguiente, porque el kit no tiene manejadores de teclas;
+  responder la recomendada lleva dos pasos salvo que sepa "a" + Enter; nada confirma el envío (F27).
+- Teclado y lector de pantalla: ●, ★, ↑ y ↓ se leen como glifos (F17, F25, F32); las listas no
+  tienen etiqueta (F16); el título de seis líneas (F19); ~6 Tab hasta el campo (F31). Sin arreglo
+  propuesto: el cambio de pantalla tras enviar y los errores no se anuncian, y "Enviar"
+  deshabilitado no dice por qué.
+
+### Recorrido de Denis
+Un vistazo a la lista tranquiliza, porque el número es claro, y enseguida frustra: tres filas dicen
+lo mismo (F1). En el detalle no se sabe si tocar una opción envía ni qué hace "Ya resuelta" (F24,
+F26). Tras enviar, la pantalla cambia en silencio (F27). La tarea termina en duda.
+
+### Preguntas de la revisión, con su respuesta
+1. Si todas las filas "te necesitan", ¿para qué sirve el tono de aviso? Para nada: lo resuelve F3.
+2. ¿La lista debería ser una `Table` del kit? No: REQ-4 pide filas bajo la etiqueta de su proyecto.
+   La revisión dice que `Table` trae flechas, Enter y ocultar columnas; no lo verifiqué.
+3. Con el supervisor dejando `decisión:` (REQ-17), ¿"Ya resuelta" sigue haciendo falta? Sí: REQ-7 la
+   pide y el spec dice que una respuesta que el supervisor no llega a comprobar sigue abierta hasta
+   "Ya resuelta".
