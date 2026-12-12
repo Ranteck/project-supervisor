@@ -31,9 +31,9 @@ Estado: aceptado
 - REQ-10 MUST: `supervisar` y `handoff-clear` entran juntas, y `supervisor-orchestrator` pasa a
   espejo, tras cerrar `supervisar-orca`; hasta entonces funciona desde su lugar y su `.git/supervisar/` no se toca.
   Origen: Restricciones.
-- REQ-11 MUST: crear, renombrar o pushear un repo, y cambiar el CLAUDE.md global, piden OK de
-  Denis, uno por uno; ningún repo se borra ni archiva en GitHub. Origen: Restricciones; Fuera de
-  alcance.
+- REQ-11 MUST: crear o renombrar un repo y cambiar el CLAUDE.md global piden OK de Denis,
+  uno por uno. Pushear a un repo existente se hace sin pedir OK. Ningún repo se borra ni
+  archiva en GitHub. Origen: Restricciones, Fuera de alcance, Cambios 2026-12-12.
 - REQ-12 MUST: los intents de cada repo quedan dentro de su carpeta (`supervisar/intent/`), y los
   clones viejos se conservan hasta el cierre; después de la prueba final se borran (Cambios
   2026-12-11). Origen: Cambios 2026-12-07 y 2026-12-11.
@@ -79,3 +79,7 @@ Estado: aceptado
   traerlo a mano al monorepo.
 - **Dos prefijos:** `orquestar/SKILL.md` sirve al plugin (`project-supervisor:`) y al espejo
   (`orquestar:`). Ya pide el nombre exacto de la lista de agentes; solo cambia el ejemplo.
+
+## Cambios
+2026-12-12: el push a repos existentes deja de pedir OK en REQ-11 porque el harness lo controla.
+Denis: "This is why I have a harness to manage all this."
