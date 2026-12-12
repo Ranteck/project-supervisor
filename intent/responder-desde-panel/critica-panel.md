@@ -95,8 +95,8 @@ Opciones · tocá una para completar la respuesta
 | F31 | P2 | detalle | Llegar al campo lleva ~6 Tab. ←, anterior y siguiente dentro de `Toolbar label="Navegación"` (sin verificar que sea una sola parada); el compositor queda inmediatamente después de las opciones. |
 | F32 | P2 | :115-118 | "↑" y "↓" son botones de glifo. `IconButton icon="collapse" label="Anterior"` e `icon="expand" label="Siguiente"` si en la captura se leen como arriba y abajo; si no, quedan como están (ya tienen `tooltip`). |
 | F33 | P2 | :110-164 | El compositor se mueve con el contenido. Ver "Diseño objetivo". |
-| F34 | P3 | :149 | En espera de Denis (ver abajo). |
-| F35 | P3 | :91 | En espera de Denis (ver abajo). |
+| F34 | P3 | :149 | No se implementa: Denis eligió b (ver abajo). |
+| F35 | P3 | :91 | No se implementa: Denis eligió b (ver abajo). |
 | F36 | P2 | :10-17 | Borradores y selección viven en átomos sin nombre. Verificar si el panel se vuelve a montar al cambiar de pestaña del lateral; si se pierden, usar átomos con nombre y el `persist` más acotado que sobreviva al cambio. |
 
 ## Sin cambio de código
@@ -105,11 +105,11 @@ Opciones · tocá una para completar la respuesta
   responder desde el plegado" de `propuesta-rediseno.md` §2 es un error de ese borrador.
 - F15: el tono de 24 h se recalcula en cada refresco (`pendientes.changed`); no se agrega un timer.
 
-## En espera de Denis: no implementar
-- F34 (`Textarea` en vez de `Input`): enmienda REQ-6 y cuesta Enter para enviar, porque el
-  `Textarea` del kit envía con Ctrl+Enter. Fable recomienda no hacerlo.
-- F35 (tras responder la última, ir a una anterior pendiente): REQ-15 dice que vuelve a la lista.
-  Fable recomienda no hacerlo.
+## Resueltos por Denis: no se implementan
+Denis (2026-12-12, msg_2f96aa82152c) eligió b en los dos; REQ-6 y REQ-15 quedan sin cambios.
+- F34 (`Textarea` en vez de `Input`): sigue el `Input` de una línea, que envía con Enter.
+- F35 (tras responder la última, ir a una anterior pendiente): vuelve a la lista, como dice
+  REQ-15.
 
 ## Sin verificar: comprobar antes de construir encima
 - Que `Box height="100%"` tome el alto del panel y que `Box grow scroll="y"` haga scroll.
