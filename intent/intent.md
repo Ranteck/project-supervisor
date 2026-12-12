@@ -32,7 +32,7 @@ repos públicos y quien instaló `orquestar` desde el marketplace `Ranteck/claud
   Orca `~/orca/workspaces/supervisar/supervisar-orca`) ni el estado del supervisor en
   `.git/supervisar/`. `supervisar` se migra, y `supervisor-orchestrator` pasa a espejo, recién
   después de cerrar `supervisar-orca`.
-- Renombrar, archivar, crear repos y pushear piden el OK de Denis, uno por uno.
+- Renombrar, archivar y crear repos piden el OK de Denis, uno por uno.
 - Cambiar la convención `~/Proyectos/skills/<nombre>/` del CLAUDE.md global, o sus referencias a
   estas skills y agentes, pide su OK sobre el texto concreto.
 
@@ -77,3 +77,10 @@ Ninguna.
   se verifica que nada de los perfiles ni de Orca apunte a un clon viejo y que ninguno tenga
   trabajo sin copiar; los repos de GitHub no se tocan. Reemplaza "los clones viejos se conservan"
   de 2026-12-07.
+- 2026-12-11: `house-rules` y `AI-NATIVE-SDLC.md` salen del monorepo. Denis: "House rules act as
+  a main rules about what agents do", "own repo, and AI-NATIVE-SDLC goes out too"
+  (msg_c57ea984cf7d, a). `Ranteck/house-rules` vuelve a ser el repo principal, deja de ser espejo
+  y conserva su historial; la skill `ai-native-sdlc` sigue en el monorepo. Detalle en
+  `intent/house-rules-fuera/`. Reemplaza `house-rules` en la lista de carpetas de arriba.
+- 2026-12-12: pushear a repos existentes deja de pedir OK porque el harness lo controla.
+  Denis: "Just do it by yourself. Don't ask me. This is why I have a harness to manage all this."
