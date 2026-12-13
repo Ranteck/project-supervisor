@@ -1,5 +1,5 @@
 # Plan: descartar conflictos (desde spec.md 2026-12-13 e intent.md 2026-12-13)
-Estado: borrador · Spec: `intent/descartar-conflictos/spec.md` (aceptado, 6e953b9)
+Estado: aceptado (msg_80dd09ea83ac, a) · Spec: `intent/descartar-conflictos/spec.md` (aceptado, 6e953b9)
 
 > **Para workers:** leé plan, spec y `fable-respuesta-*.md`. TDD.
 
