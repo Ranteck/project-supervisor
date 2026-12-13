@@ -45,27 +45,25 @@ lector de ítems).
   Denis decide.
 - Avisos al bot y borrado de marcas solo con lectura completa del proyecto (si `estado` de ese
   proyecto falla, no se avisa ni se borra nada).
-- Chat de preguntas (REQ-12, Fable 2026-12-13 18:45): todas las preguntas van a un mismo chat del
-  bot, registrado en storage como `bot:chat = { subject, at, first, id?, count }`. Lo abre la primera
-  pregunta con `--chat new --type handoff --subject "Preguntas · <ISO de at>"` (corto: Orca trunca el título del chat con `…`, prueba 0b)
-  (registro escrito antes del envío); las demás van con `--chat <id> --type handoff --subject
-  <msg_id>`. Siempre `handoff`, nunca `question`. Sin `id` no sale otra pregunta; a los 10 min sin
-  `id` el registro se borra y `first` queda `envio_sin_confirmar`. Cada `Sent` guarda el asunto
-  del chat al que fue (`chatSubject`) hasta conocer su `chatId`, aunque el chat vigente rote: su
-  ítem se vincula si aparece tarde, y nunca hay un segundo envío automático, se pierda el chat o el
-  ítem. Chat nuevo cuando: no hay
-  registro, ya recibió `QUESTIONS_PER_CHAT = 12` preguntas (`shortcut:` medido en la 0b, 3,3 mil por pregunta
-  corta sobre 103 mil de base; bajarlo si un chat rotado pasa de 150 mil en el transcript del bot), `findBotChat` no lo trae abierto, o Denis toca «Chat nuevo del bot». El chat es propio, nunca el Inicio. Un ítem solo se vincula si su evento `made` trae como `description` la
-  descripción enviada (sin contar el espacio final) y no tiene ningún evento `edited` (`shortcut:`
-  cualquier edición lo descarta; si el bot reedita sin cambiar el texto, comparar
-  `fields.description.to`). Las pruebas (también la final)
-  usan el chat vigente: no abren uno por corrida ni por pregunta (Denis, 19:17). El worker nunca cierra
-  chats; los ítems abiertos del chat anterior se siguen respondiendo y avisando en ese chat.
+- Inicio del bot (REQ-12, Fable 2026-12-13 20:15): todas las preguntas van al Inicio con `--chat
+  <id> --type handoff --subject <msg_id>`; nunca `--chat new`, nunca `question`. El id sale de
+  `homeChat`, leído antes de cada tanda de envíos, y cada `Sent` lo guarda como `chatId` antes del
+  envío. Storage `bot:chat = { id, count }`. Sin registro, con `count` ≥ `QUESTIONS_PER_CHAT = 12`
+  (`shortcut:` medido en la 0b, 3,3 mil por pregunta corta sobre 103 mil de base; cuenta preguntas,
+  no lo que Denis converse en el Inicio; si un Inicio pasa de 150 mil, bajarlo) o tras «Reiniciar
+  chat del bot», el worker corre `orca bot new-chat --bot <bot>` y registra el Inicio nuevo con
+  `count` 0, salvo que algún `Sent` esté `enviado` sin ítem dentro de su plazo de 10 min: entonces
+  espera (el reinicio descarta el correo sin leer). Si el reinicio falla, la pregunta sale al Inicio
+  vigente y se reintenta en la tanda siguiente. Si el id del Inicio no es el del registro, se adopta
+  con `count` 0 sin reiniciar. Un ítem solo se vincula si su evento `made` trae como `title` y
+  `description` los enviados (sin contar el espacio final) y no tiene ningún evento `edited`
+  (`shortcut:` cualquier edición lo descarta; si el bot reedita sin cambiar el texto, comparar
+  `fields.description.to`). Las pruebas (también la final) usan el Inicio. El worker nunca abre ni
+  cierra chats; los ítems del Inicio anterior se siguen respondiendo y avisando por `--item`.
 - Envío al bot (compuerta del paso 0, Fable 2026-12-13): el
   botón de cada opción es `optionButton(opción)` y la elección vale solo por igualdad exacta con
   ese botón (el `body` es la opción completa). Orca 1.4.306 (paso 0 y 0b; hoy 1.4.309, `engines.orca` ≥ 1.4.306): botón ≤150, 8 opciones, `|` parte el
-  botón. El `chatId` sale solo de `findBotChat` (título de `orca bot chats` que termina en el
-  asunto del chat), nunca de `item.chat.id`.
+  botón. El `chatId` sale solo de `homeChat`, nunca de `item.chat.id`.
 - Terminales temporales con títulos que empiezan con `Supervisar · ` (`estado` los ignora todos).
 - `dryRun` frena solo al vigía. Sin dependencias nuevas. Logs JSON con `orca.log`, un evento por
   operación, sin cuerpos de preguntas ni respuestas.
@@ -98,8 +96,8 @@ lector de ítems).
 7. Dos preguntas con las mismas opciones en el mismo chat y el bot publica la segunda sobre el ítem
    de la primera, o reescribe con la segunda el ítem de la primera (antes o después de la elección,
    también si las dos salieron antes de que existiera el ítem): la elección nunca va a la segunda.
-8. Rotación con ítems abiertos en el chat anterior: su elección se manda, y ninguna pregunta tiene
-   un segundo envío automático por un chat cerrado o sin `id`.
+8. Reinicio del Inicio, propio o ajeno, con ítems abiertos en el anterior: su elección se manda, y
+   ninguna pregunta tiene un segundo envío automático.
 
 ---
 
@@ -161,6 +159,34 @@ Si (e) falla, consulta al arquitecto con el JSON. Si en (d) lo escrito a mano no
 del concilio (un comentario suelto en una pregunta sin opciones se tomaría como respuesta). Según el resultado: (a) por comillado → se arregla en `optionButton`; (b) o (c)
 fallan → consulta al arquitecto con el JSON.
 
+### Tarea 0c: prueba corta en el Inicio (frena la 4b)
+Antes, el orquestador agrega al `SOUL.md` del bot (`~/.orca/bots/supervisor/SOUL.md`), con el OK
+de Denis: en `## How I work`, «Los ítems cuya descripción empieza con `Mensaje original: msg_` son
+preguntas de orquestadores que me reenvía el plugin `supervisar-orca`. Los publico como me los
+piden. Cuando Denis elige o comenta en uno, o me llega un aviso sobre uno, anoto el motivo si lo
+trae, cierro el ítem y nada más: la respuesta la manda el plugin.»; en `## Never`, «Responderle o
+escribirle a un orquestador o supervisor por uno de esos ítems, ni cambiarles el título o la
+descripción.» Un despacho desde la PC más un toque de Denis; ninguna pestaña nueva; brief final (el
+de la 0b más la frase del título).
+1. **(frena)** Leer el id del Inicio y mandar dos preguntas de prueba, A y B, con `--chat <id>
+   --type handoff`: dos ítems «Needs you» con `chat.id` igual a ese id y `made` con el título y la
+   descripción enviados. Si Orca rechaza `--chat` con el id del Inicio, repetir sin `--chat` y
+   anotarlo (el envío queda sin `--chat`).
+2. **(frena)** `orca bot new-chat --bot Supervisor --json` desde la terminal temporal: corre, `orca
+   bot chats` trae un Inicio con otro id y el anterior `closed: true`.
+3. **(frena)** A y B siguen abiertos, con `chat.id` del Inicio anterior, y `item list --chat <id
+   anterior> --all` los trae. Denis confirma que siguen en «Te necesita» y que no apareció ninguna
+   pestaña.
+4. **(frena)** Denis toca una opción de A: `show --json` trae el evento del dueño con `answers`
+   igual al id del `ask`. El Inicio nuevo solo cierra el ítem: en su transcript, los comandos de ese
+   turno (solo nombres) no incluyen `orchestration send` ni `reply`, ni `item set` de título o
+   descripción.
+5. **(frena)** Aviso `--item <B> --type handoff` con motivo `respondida`: llega al Inicio nuevo, el
+   bot anota el motivo y cierra B, sin escribirle a nadie.
+6. Anotar, solo números, el contexto del Inicio nuevo en su primera llamada y después de 4 y 5.
+Si falla 2, la alternativa es pedirle el reinicio al bot por `handoff` y vuelve al arquitecto; si
+en 4 o 5 el bot le escribe a alguien, también.
+
 ### Tarea 1: primera respuesta válida y títulos en `estado` (REQ-11)
 **Archivos:** `supervisar/skills/supervisar/scripts/estado` (`questions` y el filtro de títulos
 de ~línea 373), `supervisar/tests/test_estado.py`, copia idéntica en `supervisar-orca/scripts/estado`.
@@ -194,8 +220,8 @@ conflicto; `test_estado.py:609` espera `["a) CSV"]`). `bot-worker` no lee `super
 ### Tarea 3: lógica pura del relé (REQ-1 a 4, 7, 10)
 **Archivos:** crear `supervisar-orca/src/bot.ts` y `supervisar-orca/test/bot.test.ts`.
 **Consume:** el contrato compartido y el brief y el aviso de la Tarea 0. **Produce:**
-- `type Sent = { msgId: string; project: string; chatId?: string; item?: number; at: number; trigger: 'fuera' | 'umbral'; state: 'enviando' | 'enviado' | 'envio_sin_confirmar'; choiceEventId?: string; answer?: 'respondiendo' | 'respondida' | 'respuesta_sin_confirmar' | 'rechazada'; reason?: Reason; noted?: boolean; closedAt?: number; chatSubject?: string }`
-  (`chatSubject` lo agrega la 4b en `bot.ts`)
+- `type Sent = { msgId: string; project: string; chatId?: string; item?: number; at: number; trigger: 'fuera' | 'umbral'; state: 'enviando' | 'enviado' | 'envio_sin_confirmar'; choiceEventId?: string; answer?: 'respondiendo' | 'respondida' | 'respuesta_sin_confirmar' | 'rechazada'; reason?: Reason; noted?: boolean; closedAt?: number }`
+  (ya integrado; la 4b cambia `relayChat` y `RelayChat` para el Inicio)
 - `dueForward(questions: Question[], sent: Map<string, Sent>, items: BotItem[], away: boolean, thresholdMs: number, now: number): { msgId: string; trigger: 'fuera' | 'umbral' }[]`
   (recibe las preguntas ya filtradas por `answered`)
 - `nextDeadline(questions, sent, away, thresholdMs, now): number | undefined` — el menor entre
@@ -272,7 +298,7 @@ conflicto; `test_estado.py:609` espera `["a) CSV"]`). `bot-worker` no lee `super
   `feat(supervisar-orca): read and write bot items through Orca`.
 
 ### Tarea 4b: cableado (REQ-1 a 6, 9, 10)
-**Archivos:** crear `supervisar-orca/src/bot-worker.ts`; modificar `bot.ts` (`Sent.chatSubject`), `worker.ts`, `protocol.ts`,
+**Archivos:** crear `supervisar-orca/src/bot-worker.ts`; modificar `bot.ts` y `fuentes.ts` (cambios de abajo sobre lo integrado en 3 y 4a), `worker.ts`, `protocol.ts`,
 `orca-plugin.json`, `test/worker.test.ts`, `src/panel.check.ts` (fixtures).
 **Consume:** Tareas 1, 3 y 4a. **Produce:** request de panel `bot`
 (`{ away?: boolean; retry?: string; newChat?: true }` → `{ away: boolean; pending: { msgId: string; state: 'envio_sin_confirmar' | 'respuesta_sin_confirmar' | 'rechazada' | 'sin_chat'; reason?: Reason }[] }`)
@@ -286,11 +312,19 @@ y el campo opcional `bot?` en `Snapshot`.
 - [ ] En `bot-worker`, mapeo a `Reason`: `answered`/`resolved` → `respondida`;
   `replaced`/`superseded` → `reemplazada`; `fallen`/`missing_tab`/`closed`/`archived` y sin
   `closed_question` (caídos) → `caida`; `conflict` → `conflicto`.
-- [ ] Envíos (chat de preguntas de las Restricciones globales, con `relayChat`): `bot:sent:<msg_id>`
-  (un `Sent` con su `project` y el `chatId` del chat al que fue) en `enviando` antes de `sendToBot`.
-  `findBotChat` se lee antes de cada tanda de envíos y mientras falte el `id` del chat, no en cada
-  `read()`; si falla, no se envía ni se rota. Al arrancar, un `enviando` es `envio_sin_confirmar`,
-  salvo el `first` de un `bot:chat` sin `id`, que espera la búsqueda; un `enviado` sin ítem, o con
+- [ ] Inicio (Restricciones globales), sobre lo integrado: en `bot.ts`, `RelayChat = { id: string;
+  count: number }` y `relayChat(chat, homeId: string | undefined, awaitingItem: boolean): { use:
+  string; adopt?: true } | { restart: true } | { wait: true }` (sin `homeId` → `wait`; sin registro
+  o `count` ≥ 12 → `restart`, o `wait` con `awaitingItem`; `chat.id !== homeId` → `use` con `adopt`;
+  si no, `use`), con tests de esas ramas y `count` 11 y 12 en lugar de los de las cuatro causas y
+  del `id` pendiente; `Sent` sin `chatSubject`. En `fuentes.ts`, `findBotChat` pasa a
+  `homeChat(bot): Promise<string | undefined>` (la única fila abierta de `orca bot chats --bot <bot>
+  --json` con `home: true` y `homeOf: "owner"`; cero o más de una → `undefined`), `restartHome(bot):
+  Promise<void>` con `orca bot new-chat --bot <bot> --json`, que lanza si falla, y `sendToBot` sin
+  `'new'`. Tests: un Inicio → su id; ninguno, cerrado o dos → `undefined`; `restartHome` que falla.
+- [ ] Envíos: `bot:sent:<msg_id>` (un `Sent` con su `project` y el `chatId` del Inicio al que va) en
+  `enviando` antes de `sendToBot`. `homeChat` se lee antes de cada tanda; si falla, no se envía ni
+  se reinicia. Al arrancar, un `enviando` es `envio_sin_confirmar`; un `enviado` sin ítem, o con
   ítem cuyo último `ask` o descripción completa (`trimEnd()`) no coincide con lo enviado, a los 10 min (constante) también, y vuelve a
   `enviado` si el ítem aparece. Un solo envío automático. `retry` valida el `msg_id`, lee la lista
   completa, verifica que la pregunta siga abierta y recién entonces envía.
@@ -323,7 +357,7 @@ y el campo opcional `bot?` en `Snapshot`.
   título del brief, y no hay ningún `edited`; `BotEvent.title?: string` desde `data.title` del
   `made`, como `description`. El brief fija el título: «Usá como título exactamente el valor de
   «Título»», con «Título» = `ask` en los datos citados. `linkedItem` pasa a devolver el ítem de
-  menor número entre los del chat autorizado (el del `Sent`, y el de `chatSubject` mientras falte)
+  menor número entre los del chat del `Sent`
   que cumplen el predicado; si ninguno cumple, el de menor número para mostrar el motivo, y una sola
   elección por `msg_id` (concilio 2026-12-13). `fuentes`: `show` recorre todas las páginas de
   eventos con `--after <último id>` hasta que no queden (un show de más de 50 eventos trae la
@@ -337,13 +371,10 @@ y el campo opcional `bot?` en `Snapshot`.
   final, sin `edited` → vale; segunda pregunta igual enviada después de respondida la primera y el
   ítem de la primera reescrito → nada se envía y `envio_sin_confirmar` a los 10 min; `fuentes`:
   `made` con `data.description` → `description`, no string → `invalid_output`.
-- [ ] `Sent.chatSubject` se guarda antes del envío; mientras falte `chatId`, `findBotChat` busca por
-  ese asunto aunque el chat vigente sea otro. Tests: rotación manual antes de conocer el `id` y el
-  ítem que aparece después → se vincula y no hay reenvío; chat perdido → sin reenvío automático.
 - [ ] `sin_chat` queda para un ítem con esa primera línea fuera del chat de su `Sent`. `newChat`
   borra `bot:chat`.
-- [ ] Logs: `bot.chat` (`outcome`: `created`, `registered` o `rotated`; `reason`: `count`,
-  `closed`, `manual` o `unconfirmed`), `bot.refresh` por ciclo (`outcome`, pendientes, y `operation` y `code` si falla),
+- [ ] Logs: `bot.chat` (`outcome`: `restarted`, `adopted` o `restart_failed`; `reason`: `first`,
+  `count` o `manual`), `bot.refresh` por ciclo (`outcome`, pendientes, y `operation` y `code` si falla),
   `bot.forward` (`msg_id`, `trigger`, `outcome`), `bot.answer` (`msg_id`, `outcome`, `code`),
   `bot.note` (`msg_id`, `reason`).
 - [ ] Manifiesto: settings `botName` y `botThresholdMinutes`; `engines.orca` con la versión que
@@ -353,13 +384,12 @@ y el campo opcional `bot?` en `Snapshot`.
   una hora después → un aviso `respondida`, a las 25 h → marca borrada sin aviso, lectura de
   ítems fallida seguida de una buena → la elección se manda una vez, ítem ya `done` en la primera
   lectura → su elección se procesa, respuesta del panel en curso → el bot difiere y responde o
-  avisa en la lectura siguiente, falla de `chats` seguida de una lectura buena → `enviado` con su
-  `chatId`, reintento → va al chat vigente y el `Sent` toma ese `chatId`; dos preguntas → un
-  `--chat new` y un `--chat <id>`; segunda pregunta sin `id` todavía → espera; decimotercera pregunta →
-  chat nuevo, y la elección de un ítem del anterior se manda; chat cerrado → chat nuevo; `newChat` →
-  chat nuevo; chat sin `id` a los 10 min → `first` en `envio_sin_confirmar` y registro borrado, y si su ítem
-  aparece después (también ya cerrado) se vincula sin reenvío;
-  falla de `findBotChat` → no se envía ni se rota.
+  avisa en la lectura siguiente, reintento → va al Inicio vigente y el `Sent` toma ese `chatId`; dos preguntas → un `new-chat`
+  antes de la primera y las dos con el mismo `--chat <id>`; decimotercera → reinicio antes de
+  enviarla, y la elección de un ítem del Inicio anterior se manda; decimotercera con una enviada sin
+  ítem → espera; Inicio con otro id → se adopta sin reinicio; `newChat` → reinicio antes de la
+  siguiente; reinicio que falla → la pregunta sale igual; falla de `homeChat` → no se envía ni se
+  reinicia.
 - [ ] `orca plugin test` y `orca plugin check`; commit `feat(supervisar-orca): relay questions to the bot and send owner choices`.
 
 ### Tarea 5: panel (REQ-6, 9)
@@ -369,11 +399,11 @@ y el campo opcional `bot?` en `Snapshot`.
 - [ ] Parte del `main` con `responder-desde-panel` ya mergeado (4f74281): el bloque nuevo va arriba
   de la lista, fuera del envío y del bloque Opciones; tests al final de `panel.test.tsx`; README
   en sección nueva al final, sin tocar la línea 7.
-- [ ] Botón «Fuera de la PC» con su estado y, junto a él, «Chat nuevo del bot» (request `bot` con
+- [ ] Botón «Fuera de la PC» con su estado y, junto a él, «Reiniciar chat del bot» (request `bot` con
   `newChat: true`); pendientes por estado: envío sin confirmar (con
   «Reintentar»), respuesta sin confirmar, elección rechazada e ítem sin chat, con su motivo.
 - [ ] Escenario de captura nuevo en `panel.check.ts`; tests de los dos botones y del reintento.
-- [ ] README: modo fuera, umbral, `botName`, costo, el chat de preguntas y cuándo se abre otro, y que en la app se responde tocando la opción.
+- [ ] README: modo fuera, umbral, `botName`, costo, que las preguntas van al Inicio del bot, cuándo se reinicia y la regla de `SOUL.md`, y que en la app se responde tocando la opción.
 - [ ] `orca plugin test` y `orca plugin check`; commit `feat(supervisar-orca): add the away toggle and bot status`.
 
 ### Tarea 6: release del plugin
@@ -383,7 +413,7 @@ Después del merge a `main` y del espejo `Ranteck/supervisar-orca`: entrada nuev
 
 ## Orden y paralelismo
 Tarea 0 primero (compuerta). Después el orquestador commitea el contrato compartido en
-`protocol.ts`, y en paralelo van 1, 2, 3, 4a y 0b. La 4b tras 1, 3 y 4a y el OK de Denis a la enmienda REQ-12 del spec, y no se cierra sin la 0b; la 5 tras la 4b; la 6 tras el
+`protocol.ts`, y en paralelo van 1, 2, 3, 4a y 0b. La 4b tras 1, 3 y 4a, el OK de Denis a la enmienda REQ-12 del spec, la regla en `SOUL.md` y la 0c; la 5 tras la 4b; la 6 tras el
 merge. Al final, prueba final de `supervisar` y prueba manual de Denis desde el celular.
 
 ## Decisiones de Denis al aprobar (opción a)
