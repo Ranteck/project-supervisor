@@ -50,12 +50,17 @@ lector de ítems).
   `homeChat`, leído antes de cada tanda de envíos, y cada `Sent` lo guarda como `chatId` antes del
   envío. Storage `bot:chat = { id, count }`. Sin registro, con `count` ≥ `QUESTIONS_PER_CHAT = 12`
   (`shortcut:` medido en la 0b, 3,3 mil por pregunta corta sobre 103 mil de base; cuenta preguntas,
-  no lo que Denis converse en el Inicio; si un Inicio pasa de 150 mil, bajarlo) o tras «Reiniciar
-  chat del bot», el worker corre `orca bot new-chat --bot <bot>` y registra el Inicio nuevo con
-  `count` 0, salvo que algún `Sent` esté `enviado` sin ítem dentro de su plazo de 10 min: entonces
-  espera (el reinicio descarta el correo sin leer). Si el reinicio falla, la pregunta sale al Inicio
-  vigente y se reintenta en la tanda siguiente. Si el id del Inicio no es el del registro, se adopta
-  con `count` 0 sin reiniciar. Un ítem solo se vincula si su evento `made` trae como `title` y
+  no lo que Denis converse en el Inicio; si un Inicio pasa de 150 mil, bajarlo) o con el pedido de
+  «Reiniciar chat del bot» (guardado aparte, `bot:restart`), el worker corre `orca bot new-chat --bot
+  <bot>`, vuelve a leer `homeChat` (haya funcionado o no) y registra ese Inicio con `count` 0. Antes
+  de contar, si el id del Inicio no es el del registro, se adopta con `count` 0 sin reiniciar. El
+  reinicio espera si algún `Sent` está `enviado` sin ítem dentro de su plazo de 10 min, y el
+  automático (primera vez y `count`) además si el Inicio tuvo actividad (`lastActivityAt`) en los
+  últimos 5 min: así no corta una conversación de Denis ni descarta correo sin leer (el reinicio lo
+  descarta). Si el reinicio falla, la pregunta sale al Inicio que se leyó después y se reintenta en
+  la tanda siguiente. Un envío a un Inicio que ya no es el vigente (carrera con un reinicio ajeno)
+  queda `envio_sin_confirmar`, sin reenvío (riesgo aceptado, igual que un aviso `noteBotItem` sin
+  leer descartado por un reinicio: su ítem ya está cerrado en `estado`). Un ítem solo se vincula si su evento `made` trae como `title` y
   `description` los enviados (sin contar el espacio final) y no tiene ningún evento `edited`
   (`shortcut:` cualquier edición lo descarta; si el bot reedita sin cambiar el texto, comparar
   `fields.description.to`). Las pruebas (también la final) usan el Inicio. El worker nunca abre ni
@@ -170,8 +175,8 @@ descripción.» Un despacho desde la PC más un toque de Denis; ninguna pestaña
 de la 0b más la frase del título).
 1. **(frena)** Leer el id del Inicio y mandar dos preguntas de prueba, A y B, con `--chat <id>
    --type handoff`: dos ítems «Needs you» con `chat.id` igual a ese id y `made` con el título y la
-   descripción enviados. Si Orca rechaza `--chat` con el id del Inicio, repetir sin `--chat` y
-   anotarlo (el envío queda sin `--chat`).
+   descripción enviados. Si Orca rechaza `--chat` con el id del Inicio, frena: no se prueba sin
+   `--chat` (dejaría la pregunta ligada a un Inicio que puede no ser el que la recibe).
 2. **(frena)** `orca bot new-chat --bot Supervisor --json` desde la terminal temporal: corre, `orca
    bot chats` trae un Inicio con otro id y el anterior `closed: true`.
 3. **(frena)** A y B siguen abiertos, con `chat.id` del Inicio anterior, y `item list --chat <id
@@ -313,13 +318,17 @@ y el campo opcional `bot?` en `Snapshot`.
   `replaced`/`superseded` → `reemplazada`; `fallen`/`missing_tab`/`closed`/`archived` y sin
   `closed_question` (caídos) → `caida`; `conflict` → `conflicto`.
 - [ ] Inicio (Restricciones globales), sobre lo integrado: en `bot.ts`, `RelayChat = { id: string;
-  count: number }` y `relayChat(chat, homeId: string | undefined, awaitingItem: boolean): { use:
-  string; adopt?: true } | { restart: true } | { wait: true }` (sin `homeId` → `wait`; sin registro
-  o `count` ≥ 12 → `restart`, o `wait` con `awaitingItem`; `chat.id !== homeId` → `use` con `adopt`;
-  si no, `use`), con tests de esas ramas y `count` 11 y 12 en lugar de los de las cuatro causas y
+  count: number }` y `relayChat(chat, home: { id: string; lastActivityAt: number } | undefined, awaitingItem:
+  boolean, restartRequested: boolean, now: number): { use: string; adopt?: true } | { restart: true }
+  | { wait: true }`, en este orden: sin `home` → `wait`; registro con otro id → `use` con `adopt`
+  (también si tenía 12); pedido manual → `restart`, o `wait` con `awaitingItem`; sin registro o
+  `count` ≥ 12 → `restart`, o `wait` con `awaitingItem` o actividad en los últimos 5 min; si no,
+  `use`. Tests de esas ramas, con `count` 11 y 12, actividad a los 4 y 5 min y reinicio ajeno sobre
+  un registro con 12 → adopta sin reiniciar, en lugar de los de las cuatro causas y
   del `id` pendiente; `Sent` sin `chatSubject`. En `fuentes.ts`, `findBotChat` pasa a
-  `homeChat(bot): Promise<string | undefined>` (la única fila abierta de `orca bot chats --bot <bot>
-  --json` con `home: true` y `homeOf: "owner"`; cero o más de una → `undefined`), `restartHome(bot):
+  `homeChat(bot): Promise<{ id: string; lastActivityAt: number } | undefined>` (la única fila
+  abierta de `orca bot chats --bot <bot> --json` con `home: true` y `homeOf: "owner"`; cero o más de
+  una → `undefined`), `restartHome(bot):
   Promise<void>` con `orca bot new-chat --bot <bot> --json`, que lanza si falla, y `sendToBot` sin
   `'new'`. Tests: un Inicio → su id; ninguno, cerrado o dos → `undefined`; `restartHome` que falla.
 - [ ] Envíos: `bot:sent:<msg_id>` (un `Sent` con su `project` y el `chatId` del Inicio al que va) en
@@ -372,7 +381,7 @@ y el campo opcional `bot?` en `Snapshot`.
   ítem de la primera reescrito → nada se envía y `envio_sin_confirmar` a los 10 min; `fuentes`:
   `made` con `data.description` → `description`, no string → `invalid_output`.
 - [ ] `sin_chat` queda para un ítem con esa primera línea fuera del chat de su `Sent`. `newChat`
-  borra `bot:chat`.
+  guarda `bot:restart`, que se borra al reiniciar.
 - [ ] Logs: `bot.chat` (`outcome`: `restarted`, `adopted` o `restart_failed`; `reason`: `first`,
   `count` o `manual`), `bot.refresh` por ciclo (`outcome`, pendientes, y `operation` y `code` si falla),
   `bot.forward` (`msg_id`, `trigger`, `outcome`), `bot.answer` (`msg_id`, `outcome`, `code`),
@@ -388,7 +397,9 @@ y el campo opcional `bot?` en `Snapshot`.
   antes de la primera y las dos con el mismo `--chat <id>`; decimotercera → reinicio antes de
   enviarla, y la elección de un ítem del Inicio anterior se manda; decimotercera con una enviada sin
   ítem → espera; Inicio con otro id → se adopta sin reinicio; `newChat` → reinicio antes de la
-  siguiente; reinicio que falla → la pregunta sale igual; falla de `homeChat` → no se envía ni se
+  siguiente; reinicio que falla → la pregunta sale al Inicio releído; reinicio → `Sent.chatId` y
+  `--chat` con el id releído, nunca el anterior; Inicio con actividad hace 4 min → no se reinicia
+  solo; envío al id de un Inicio reemplazado → `envio_sin_confirmar` sin reenvío; falla de `homeChat` → no se envía ni se
   reinicia.
 - [ ] `orca plugin test` y `orca plugin check`; commit `feat(supervisar-orca): relay questions to the bot and send owner choices`.
 
