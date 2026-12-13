@@ -52,3 +52,6 @@ instant by default" (msg_695baabb40d1). Corrige los 5 min del cambio anterior.
 worker del plugin leyendo la elección en el ítem, para que ningún LLM apruebe algo por Denis
 (diseño de Fable). El bot usa Sonnet: "approve it but use sonnet" (msg_9a09c6e8185f).
 Reemplaza "solo publica y reenvía" de Fuera de alcance.
+2026-12-13: al aprobar el plan (msg_7f51c4e65b1d, opción a), Denis suma que el bot cierre el ítem
+de una pregunta respondida en la PC (un despertar más) y acepta que en la app hay que tocar el
+botón de la opción.

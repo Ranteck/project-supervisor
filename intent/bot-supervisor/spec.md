@@ -27,7 +27,9 @@ por Fable (arquitecto) y dos rondas de concilio (Codex y Antigravity) el 2026-12
 - REQ-5 MUST: cada elección se procesa una vez. Antes de responder, el worker verifica que la
   pregunta siga abierta; si se cerró por otra vía (respondida, reemplazada, caída o en
   conflicto), no responde, lo registra, lo muestra en el panel y le avisa al bot para que anote
-  el motivo en el ítem. Origen: Restricciones.
+  el motivo en el ítem. Si la pregunta se cierra por otra vía sin elección en la app, el worker
+  también le avisa una vez al bot para que cierre el ítem (enmienda 2026-12-13, Denis al aprobar
+  el plan, msg_7f51c4e65b1d). Origen: Restricciones.
 - REQ-6 MUST: el modo fuera se prende y apaga con un botón del panel que muestra su estado;
   arranca apagado y sobrevive a reiniciar Orca. Origen: msg_b534bd5ff225.
 - REQ-7 MUST: el bot solo publica y cierra ítems: nunca responde ni escribe a orquestadores o
@@ -97,7 +99,10 @@ que Denis igual respondió en la PC, sobra; si alguna esperó sin el modo fuera 
 estaba, el umbral se queda. Decide Denis.
 
 ## Concerns
-- Costo: dos despertares del bot por pregunta (publicar y cerrar), tres si ya estaba cerrada.
+- Costo: dos despertares del bot por pregunta (publicar y cerrar), tres si ya estaba cerrada;
+  una pregunta respondida en la PC suma uno para cerrar su ítem.
+- Riesgo aceptado por Denis: en la app hay que tocar el botón de la opción; escribir la respuesta
+  a mano en una pregunta con opciones se rechaza y esa pregunta ya no se responde desde la app.
   Los dos turnos son mecánicos: el bot pasa a Sonnet ("approve it but use sonnet", msg_9a09c6e8185f).
 - Riesgos aceptados: al instalar con umbral 0 se reenvían juntas las preguntas abiertas; perder
   el storage con un envío sin confirmar puede duplicar un ítem, nunca una respuesta.
