@@ -130,7 +130,7 @@ fallan → consulta al arquitecto con el JSON.
 de ~línea 373), `supervisar/tests/test_estado.py`, copia idéntica en `supervisar-orca/scripts/estado`.
 **Contrato con la Tarea 4b:** `closed_questions[…].answers`, `supervisor_answers` y `tab_answers`
 siguen con el texto crudo, uno por rótulo distinto (`worker.ts:225` toma `answers.length > 1` como
-conflicto; `test_estado.py:609` espera `["a) CSV"]`).
+conflicto; `test_estado.py:609` espera `["a) CSV"]`). `bot-worker` no lee `supervisor_answers` ni `tab_answers` (descartar-conflictos los reemplaza): de un conflicto usa solo `{ closed: 'conflict' }` de `answerQuestion`.
 - [ ] Tests que fallan: `test_respuesta_ambigua_no_cierra` (`Re:` "no sé" a `a) sí · b) no` → sigue
   abierta); `test_misma_opcion_distinto_texto_no_es_conflicto` (`a` y `A) sí, dale` → `answered`,
   sin conflicto); `test_opciones_distintas_conflicto` (`a` y `b`); `test_sin_opciones_cualquier_texto_vale`;
