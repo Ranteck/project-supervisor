@@ -42,3 +42,7 @@ orquestadores de cada proyecto) y el plugin `supervisar-orca` (panel y vigía).
 - Qué modelo usa el bot, por el costo de cada despertar.
 
 ## Cambios
+2026-12-13: el reenvío al bot por umbral no espera los 15 min del vigía: usa un umbral propio,
+por defecto 5 min, con 0 = al instante, que se cambia sin tocar código. Denis: "Don't wait 15
+minutes. A little closer, maybe 5 minutes or even instantly. When I say so, perhaps we should
+change in an environment file, for example." (msg_3bdce97bdba9).

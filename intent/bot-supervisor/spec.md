@@ -10,7 +10,10 @@ el modo fuera es un botón del panel).
   proyecto se reenvía al bot `Supervisor` en un chat nuevo y aparece en la app como ítem
   «Needs you» con su pregunta y opciones. Origen: Resultado esperado; msg_971268fff914.
 - REQ-2 MUST: con el modo fuera apagado, una `pregunta:` que sigue sin responder al vencer el
-  umbral del vigía también se reenvía. Origen: Preguntas abiertas; msg_971268fff914.
+  umbral del bot también se reenvía. Ese umbral es propio, no el de 15 min del vigía: por
+  defecto 5 min, 0 = al instante, y Denis lo cambia sin tocar código, en los settings de Orca del
+  plugin, donde ya vive el umbral del vigía. Origen: Preguntas abiertas; msg_971268fff914;
+  Cambios 2026-12-13.
 - REQ-3 MUST: cuando Denis elige en la app, la respuesta vuelve textual al mensaje original y el
   orquestador la aplica igual que una respuesta del supervisor. Origen: Resultado esperado.
 - REQ-4 MUST: cada pregunta se reenvía como mucho una vez, también tras reiniciar Orca o el
@@ -34,8 +37,8 @@ el modo fuera es un botón del panel).
 - GIVEN el modo fuera prendido WHEN un orquestador manda `pregunta: ¿A o B?` con `opciones: a, b`
   THEN aparece un ítem «Needs you» con esa pregunta y las opciones a y b, una sola vez.
 ### Reenvío por umbral (REQ-2)
-- GIVEN el modo fuera apagado WHEN una pregunta sigue sin respuesta al vencer el umbral THEN se
-  reenvía con disparador `umbral`.
+- GIVEN el modo fuera apagado y el umbral del bot en 5 min WHEN una pregunta sigue sin respuesta
+  a los 5 min THEN se reenvía con disparador `umbral`; con 0, al llegar.
 ### Respuesta desde la app (REQ-3, REQ-5)
 - GIVEN un ítem abierto WHEN Denis elige b THEN el orquestador recibe `b` como respuesta al
   mensaje original y la aplica.
