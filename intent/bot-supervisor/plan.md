@@ -54,13 +54,16 @@ lector de ítems).
   del chat al que fue (`chatSubject`) hasta conocer su `chatId`, aunque el chat vigente rote: su
   ítem se vincula si aparece tarde, y nunca hay un segundo envío automático, se pierda el chat o el
   ítem. Chat nuevo cuando: no hay
-  registro, ya recibió `QUESTIONS_PER_CHAT = 8` preguntas (`shortcut:` estimado, se ajusta con la
-  0b), `findBotChat` no lo trae abierto, o Denis toca «Chat nuevo del bot». Las pruebas (también la final)
+  registro, ya recibió `QUESTIONS_PER_CHAT = 12` preguntas (`shortcut:` medido en la 0b, 3,3 mil por pregunta
+  corta sobre 103 mil de base; bajarlo si un chat rotado pasa de 150 mil en el transcript del bot), `findBotChat` no lo trae abierto, o Denis toca «Chat nuevo del bot». El chat es propio, nunca el Inicio. Cada `Sent` guarda `afterItem`: el número de ítem más alto
+  de la lista completa leída antes de enviar (0 si no hay), escrito una vez con el `Sent` y antes de
+  `sendToBot` (`retry` no lo cambia); solo se le vincula un ítem con `number > afterItem`. Si la
+  lista se recorta algún día, el máximo sale de una lectura que incluya el ítem más nuevo. Las pruebas (también la final)
   usan el chat vigente: no abren uno por corrida ni por pregunta (Denis, 19:17). El worker nunca cierra
   chats; los ítems abiertos del chat anterior se siguen respondiendo y avisando en ese chat.
 - Envío al bot (compuerta del paso 0, Fable 2026-12-13): el
   botón de cada opción es `optionButton(opción)` y la elección vale solo por igualdad exacta con
-  ese botón (el `body` es la opción completa). Orca 1.4.306: botón ≤150, 8 opciones, `|` parte el
+  ese botón (el `body` es la opción completa). Orca 1.4.306 (paso 0 y 0b; hoy 1.4.309, `engines.orca` ≥ 1.4.306): botón ≤150, 8 opciones, `|` parte el
   botón. El `chatId` sale solo de `findBotChat` (título de `orca bot chats` que termina en el
   asunto del chat), nunca de `item.chat.id`.
 - Terminales temporales con títulos que empiezan con `Supervisar · ` (`estado` los ignora todos).
@@ -93,7 +96,8 @@ lector de ítems).
 6. Texto escrito a mano que empieza con un rótulo válido («a) pero sin el paso 2»), o un botón que
    el bot alteró: `opcion_invalida`, nunca la opción limpia.
 7. Dos preguntas con las mismas opciones en el mismo chat y el bot publica la segunda sobre el ítem
-   de la primera: no se envía nada a ninguna.
+   de la primera, o reescribe con la segunda un ítem anterior ya respondido: no se envía nada a
+   ninguna.
 8. Rotación con ítems abiertos en el chat anterior: su elección se manda, y ninguna pregunta tiene
    un segundo envío automático por un chat cerrado o sin `id`.
 
@@ -131,6 +135,12 @@ en una opción de 40 caracteres; alcanza con repetirlo desde la terminal tempora
   y del aviso que funcionaron: la Tarea 3 los usa tal cual.
 
 ### Tarea 0b: corrida corta con `optionButton` (frena el cierre de la 4b)
+Resultado (2026-12-13, task_bfa51af0d9f1 y task_3a251de27119): pasan (a), (c), (d) y (e); lo escrito a
+mano también trae `data.answers`, así que vale una sola regla de elección; el `Tip` no se
+reprodujo. Contexto del bot: 103 k tras la primera pregunta, ~3,3 k por pregunta entre publicar y
+cerrar. Orca trunca el título del chat con `…` y el bot agrega un salto final a la descripción.
+Cumplida: no frena la 4b.
+
 Dos despachos. El primero, desde la PC y sin Denis, publica con el brief final (el del paso 0 más
 las tres frases de la Tarea 3) y `optionButton`, y reporta los números de ítem:
 (a) opción de ~300 caracteres con backticks, comillas dobles, apóstrofo, `$`, acentos y un `|`:
@@ -235,7 +245,7 @@ conflicto; `test_estado.py:609` espera `["a) CSV"]`). `bot-worker` no lee `super
   validador puro exportado (una línea, hasta 500, sin control → `multilinea` o `largo`), que la 4b
   conecta al panel con sus errores actuales;
   dos ítems con la misma primera línea → el de menor número; `relayChat` en sus cuatro causas, con
-  `id` pendiente a los 9 y a los 10 min, y con `count` 7 y 8; opciones sin separar → descripción con `options_text`; `botBrief` no incluye
+  `id` pendiente a los 9 y a los 10 min, y con `count` 11 y 12; opciones sin separar → descripción con `options_text`; `botBrief` no incluye
   `context` ni rutas.
 - [ ] Implementar; `orca plugin test supervisar-orca --json`; commit `feat(supervisar-orca): add the bot relay logic`.
 
@@ -305,6 +315,13 @@ y el campo opcional `bot?` en `Snapshot`.
   el snapshot) y devuelve `nextDeadline`; `worker.ts` programa el menor con el del vigía y, si la
   lectura falla, `now + 60_000` mientras la última lectura buena dejó preguntas con marca abiertas;
   prender `away` dispara una lectura inmediata.
+- [ ] En `bot.ts` (ya integrado): `Sent.afterItem?: number`; `linkedItem(msgId, items, chatId?,
+  afterItem?)` solo vincula ítems con `number > afterItem`; la comparación de `ask` y descripción
+  sale de `ownerChoice` a un predicado exportado que usan `ownerChoice` y el plazo de 10 min (para un
+  ítem sin elección); `QUESTIONS_PER_CHAT = 12`. Tests: ítem con `number ≤ afterItem` y todo lo
+  demás correcto → no se vincula; con `number` mayor → sí; segunda pregunta igual enviada después de
+  respondida la primera y el ítem de la primera reescrito con su descripción → no se envía nada y
+  queda `envio_sin_confirmar` a los 10 min.
 - [ ] `Sent.chatSubject` se guarda antes del envío; mientras falte `chatId`, `findBotChat` busca por
   ese asunto aunque el chat vigente sea otro. Tests: rotación manual antes de conocer el `id` y el
   ítem que aparece después → se vincula y no hay reenvío; chat perdido → sin reenvío automático.
@@ -323,7 +340,7 @@ y el campo opcional `bot?` en `Snapshot`.
   lectura → su elección se procesa, respuesta del panel en curso → el bot difiere y responde o
   avisa en la lectura siguiente, falla de `chats` seguida de una lectura buena → `enviado` con su
   `chatId`, reintento → va al chat vigente y el `Sent` toma ese `chatId`; dos preguntas → un
-  `--chat new` y un `--chat <id>`; segunda pregunta sin `id` todavía → espera; novena pregunta →
+  `--chat new` y un `--chat <id>`; segunda pregunta sin `id` todavía → espera; decimotercera pregunta →
   chat nuevo, y la elección de un ítem del anterior se manda; chat cerrado → chat nuevo; `newChat` →
   chat nuevo; chat sin `id` a los 10 min → `first` en `envio_sin_confirmar` y registro borrado, y si su ítem
   aparece después (también ya cerrado) se vincula sin reenvío;
