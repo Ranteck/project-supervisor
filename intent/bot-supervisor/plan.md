@@ -12,11 +12,13 @@ manda la elección que Denis hace en el ítem, sin que el bot responda nunca.
 
 **Arquitectura** (decisiones de Fable, 2026-12-13): como el vigía, `src/bot.ts` puro (qué
 reenviar, vínculo, elección), `src/bot-worker.ts` con storage, envíos y lectura de ítems, y la E/S
-en `fuentes.ts`. `worker.ts` llama a `bot-worker` después de `vigilar`, toma el menor de los dos
-plazos y registra el request `bot`. La regla de primera respuesta válida vive en `estado`
-(canónico en `supervisar/skills/supervisar/scripts/`, copiado al plugin) y en `SKILL.md`.
+en `fuentes.ts`. `worker.ts` llama a `bot-worker` después de `vigilar`, dentro del mismo `read()`
+(un solo ciclo; el tick del minuto es `read()` entero), toma el menor de los dos plazos y registra
+el request `bot`. La regla de primera respuesta válida vive en `estado` (canónico en
+`supervisar/skills/supervisar/scripts/`, copiado al plugin) y en `SKILL.md`.
 
-**Stack:** TypeScript del plugin de Orca (`orca/worker`, `orca/testing`), Python 3 (`estado`).
+**Stack:** TypeScript del plugin de Orca (`orca/worker`, `orca/testing`), Python 3 (`estado` y el
+lector de ítems).
 
 ## Restricciones globales
 - Bot por defecto `Supervisor` (setting `botName`), en `claude-sonnet-5-5`; umbral
@@ -30,12 +32,13 @@ plazos y registra el request `bot`. La regla de primera respuesta válida vive e
   reenviar; para responder hace falta además el chat registrado, que sale de Orca y nunca de
   texto del bot. Sin chat registrado, el worker no responde: el panel lo muestra.
 - Respuesta válida en `estado` y `SKILL.md`: con opciones, el rótulo solo (`a`, `1`), `rótulo)`,
-  `rótulo) …` o el texto exacto de una opción; sin opciones, cualquier texto. El worker es más
-  estricto: con opciones manda solo el texto exacto de una de `question.options`. Cuerpo: una
-  línea, hasta 500 caracteres, sin caracteres de control (una sola función para panel y bot).
-- Elección del dueño: vale el primer evento `owner` con `answers` igual al id del último `ask`,
-  en orden de evento; los siguientes se ignoran. Cada evento procesado se guarda con su resultado
-  y no se reprocesa.
+  `rótulo) …` o el texto exacto de una opción, comparando rótulos sin mayúsculas y con espacios
+  recortados; sin opciones, cualquier texto. El worker es más estricto: con opciones manda solo
+  el texto exacto de una de `question.options`. Cuerpo: una línea, hasta 500 caracteres, sin
+  caracteres de control (una sola función para panel y bot).
+- Elección del dueño: vale el primer evento `owner` con `answers` igual al id del último evento
+  con `ask`, en orden de evento; los siguientes se ignoran. Cada evento procesado se guarda con su
+  resultado y no se reprocesa.
 - Ante incertidumbre (envío o respuesta sin confirmar) no se repite solo: el panel lo muestra y
   Denis decide.
 - Avisos al bot y borrado de marcas solo con lectura completa del proyecto (si `estado` de ese
@@ -44,14 +47,25 @@ plazos y registra el request `bot`. La regla de primera respuesta válida vive e
 - `dryRun` frena solo al vigía. Sin dependencias nuevas. Logs JSON con `orca.log`, un evento por
   operación, sin cuerpos de preguntas ni respuestas.
 
+## Contrato compartido (lo commitea el orquestador en `src/protocol.ts` antes de lanzar 3 y 4a)
+- `type BotEvent = { id: string; kind: string; actor: string; ask?: true; answers?: string; text?: string; textLength?: number }`
+- `type BotItem = { number: number; status: string; chatId: string; description: string; events: BotEvent[] }`
+  (`status` cerrado es `done` o `canceled`; `description` es solo la primera línea; `events` es
+  `[]` en `list`)
+- `type Reason = 'respondida' | 'reemplazada' | 'caida' | 'conflicto' | 'multilinea' | 'largo' | 'opcion_invalida' | 'fallo_envio'`
+- Mapeo desde `orca bot item … --json`: `id` ← `event.id`; `kind` ← `event.kind`; `actor` ←
+  `event.actor.kind`; `ask` ← `'ask' in event.data`; `answers` ← `event.data.answers`; `text` ←
+  `event.data.text`, o `textLength` sin `text` si pasa de 500 caracteres. `number` ← `item.number`;
+  `status` ← `item.status`; `chatId` ← `item.chat.id`.
+
 ## Foco de revisión
 1. Un ítem cuya descripción nombra un `msg_id` que el worker no le mandó a ese chat: no se envía nada.
 2. Una elección del dueño que no responde al `ask` publicado (comentario suelto), o una segunda
    elección que corrige la primera: no se envía nada más.
 3. Reinicio del plugin entre `storage.set` y el envío, o entre el `reply` y su marca: ni ítem ni
    respuesta duplicados, ni aviso al bot por la propia respuesta.
-4. Lista de ítems paginada, lote de terminal truncado o `estado` de un proyecto ilegible: no se
-   envía, avisa ni borra nada hasta leer todo.
+4. Lista de ítems que crece, lote truncado, lectura de ítems fallida o `estado` de un proyecto
+   ilegible: no se envía, avisa ni borra nada hasta leer todo, y el sondeo sigue.
 5. Respuesta libre multilínea o de más de 500 caracteres: se conserva y se avisa, sin cortar.
 
 ---
@@ -59,23 +73,28 @@ plazos y registra el request `bot`. La regla de primera respuesta válida vive e
 ### Tarea 0: prueba previa (compuerta)
 Sin código en el repo. Un worker, con Denis tocando el celular cuando el orquestador se lo pida.
 Si una verificación marcada **(frena)** falla, el orquestador consulta al arquitecto antes de
-lanzar las Tareas 3 y 4a.
-- [ ] `orca bot list`/`orca bot set --help`: el bot corre en `claude-sonnet-5-5`.
-- [ ] Desde una terminal temporal (`orca terminal create` + `close`), mandar a `bot:Supervisor`
-  con `--chat new --type handoff --json` y un asunto con el `msg_id` un cuerpo de prueba con el
-  formato de `botBrief` (Tarea 3). **(frena)** Aparece un ítem «Needs you» con la primera línea
+lanzar las Tareas 3 y 4a. Ya verificado por Fable en Orca 1.4.306 desde fuera del chat del bot:
+`list` y `show` corren, los eventos tienen la forma del contrato y `data.text` es el rótulo tocado
+en una opción de 40 caracteres; alcanza con repetirlo desde la terminal temporal.
+- [ ] `orca bot list`: el bot corre en `claude-sonnet-5-5`.
+- [ ] Desde una terminal temporal, mandar a `bot:Supervisor` con `--chat new --type handoff --json`,
+  un asunto con el `msg_id` y el brief tal como lo mandaría el worker: multilínea, con acentos, en
+  base64 y por `--body-file -`. **(frena)** Aparece un ítem «Needs you» con la primera línea
   exacta. Si `handoff` no lo publica, repetir con `--type question` y anotarlo.
 - [ ] **(frena)** El id del chat sale de Orca: de la salida `--json` del envío o de `orca bot chats`
   por el título.
-- [ ] **(frena)** Con el ítem abierto, Denis toca una opción: `orca bot item show <n> --json` trae
-  `kind: "commented"`, `actor.kind: "owner"`, `data.answers` igual al id del `ask` y `data.text`
-  igual a la opción carácter por carácter. Anotar si el bot cerró el ítem y en cuánto.
-- [ ] Segundo ítem sin opciones: Denis escribe texto libre; anotar qué llega en `data.text`.
-- [ ] Que corra desde afuera `orca bot item list --bot Supervisor --chat <id> --all --json` y la
-  paginación con `--cursor`.
-- [ ] Si llega `agent.status.changed` al despertar el bot.
+- [ ] **(frena)** Con el ítem abierto, Denis toca una opción: `show --json` trae el evento del dueño
+  con `data.answers` igual al id del evento con `ask` y `data.text` igual a la opción.
+- [ ] **(frena)** Una opción de unos 300 caracteres con backticks, comillas y acentos vuelve entera
+  en `data.text`. Si no, la alternativa es `--option '<rótulo> | <texto>'` y mapear el rótulo.
+- [ ] Un ítem sin opciones (Denis escribe) y uno con opciones sin separar (`options: []` con
+  `options_text`): anotar qué llega en `data.text`.
+- [ ] Paginación: `orca bot item list --bot Supervisor --all --limit 1 --json` y el cursor; que
+  corra `--chat <id>`.
+- [ ] Si llega `agent.status.changed` al despertar el bot. Si el bot cerró el ítem, y en cuánto.
 - [ ] `--item <n> --type handoff` con un motivo de la lista fija: el bot lo anota y cierra el ítem.
-- [ ] Entregar en `worker_done` los JSON relevantes (sin datos personales).
+- [ ] `worker_done` entrega los JSON relevantes (sin datos personales) y el texto exacto del brief
+  y del aviso que funcionaron: la Tarea 3 los usa tal cual.
 
 ### Tarea 1: primera respuesta válida y títulos en `estado` (REQ-11)
 **Archivos:** `supervisar/skills/supervisar/scripts/estado` (`questions` y el filtro de títulos
@@ -84,7 +103,7 @@ de ~línea 373), `supervisar/tests/test_estado.py`, copia idéntica en `supervis
 siguen con el texto crudo, uno por rótulo distinto (`worker.ts:225` toma `answers.length > 1` como
 conflicto; `test_estado.py:609` espera `["a) CSV"]`).
 - [ ] Tests que fallan: `test_respuesta_ambigua_no_cierra` (`Re:` "no sé" a `a) sí · b) no` → sigue
-  abierta); `test_misma_opcion_distinto_texto_no_es_conflicto` (`a` y `a) sí, dale` → `answered`,
+  abierta); `test_misma_opcion_distinto_texto_no_es_conflicto` (`a` y `A) sí, dale` → `answered`,
   sin conflicto); `test_opciones_distintas_conflicto` (`a` y `b`); `test_sin_opciones_cualquier_texto_vale`;
   `test_decision_texto_libre_cierra` (`decisión:` "dale, la a" cierra); `test_titulos_supervisar_ignorados`
   (`Supervisar · bot`, `· respuesta`, `· resuelta` no cuentan como sesión viva).
@@ -109,78 +128,89 @@ conflicto; `test_estado.py:609` espera `["a) CSV"]`).
 
 ### Tarea 3: lógica pura del relé (REQ-1 a 4, 7, 10)
 **Archivos:** crear `supervisar-orca/src/bot.ts` y `supervisar-orca/test/bot.test.ts`.
-**Produce:**
-- `type BotItem = { number: number; status: string; chatId: string; description: string; events: BotEvent[] }`
-- `type BotEvent = { id: string; kind: string; actor: string; answers?: string; text?: string }`
-- `type Reason = 'respondida' | 'reemplazada' | 'caida' | 'conflicto' | 'multilinea' | 'largo' | 'opcion_invalida' | 'fallo_envio'`
-- `type Sent = { msgId: string; chatId?: string; item?: number; at: number; trigger: 'fuera' | 'umbral'; state: 'enviando' | 'enviado' | 'sin_confirmar'; choiceEventId?: string; answer?: 'respondiendo' | 'respondida' | 'sin_confirmar' | 'rechazada'; reason?: Reason; noted?: boolean }`
+**Consume:** el contrato compartido y el brief y el aviso de la Tarea 0. **Produce:**
+- `type Sent = { msgId: string; project: string; chatId?: string; item?: number; at: number; trigger: 'fuera' | 'umbral'; state: 'enviando' | 'enviado' | 'envio_sin_confirmar'; choiceEventId?: string; answer?: 'respondiendo' | 'respondida' | 'respuesta_sin_confirmar' | 'rechazada'; reason?: Reason; noted?: boolean; closedAt?: number }`
 - `dueForward(questions: Question[], sent: Map<string, Sent>, items: BotItem[], away: boolean, thresholdMs: number, now: number): { msgId: string; trigger: 'fuera' | 'umbral' }[]`
   (recibe las preguntas ya filtradas por `answered`)
 - `nextDeadline(questions, sent, away, thresholdMs, now): number | undefined` — el menor entre
-  los umbrales pendientes y `now + 60_000` si hay envíos cuya pregunta sigue abierta.
+  los umbrales pendientes y `now + 60_000` si alguna pregunta con marca sigue abierta.
 - `linkedItem(msgId: string, items: BotItem[]): BotItem | undefined` (primera línea exacta) y
   `canAnswer(item: BotItem, sent: Sent | undefined): boolean` (exige `chatId` registrado igual).
 - `ownerChoice(item: BotItem, question: Question, processed: string | undefined): { eventId: string; body: string } | { eventId?: string; rejected: 'sin_eleccion' | 'opcion_invalida' | 'multilinea' | 'largo' } | undefined`
-  — primer evento `owner` con `answers` igual al id del último `ask`; `undefined` si ese evento
-  ya es `processed`; vacío o con caracteres de control → `multilinea`.
-- `botBrief(question: Question, project: string): string` — instrucciones y campos permitidos;
-  la pregunta como dato citado, `--ask` hasta 139 caracteres y el texto completo en la
-  descripción, una `--option` por opción o respuesta libre si no hay.
+  — primer evento `owner` con `answers` igual al id del último evento con `ask`; `undefined` si ese
+  evento ya es `processed`; `textLength` → `largo`; vacío o con caracteres de control → `multilinea`.
+- `botBrief(question: Question, project: string): { body: string; ask: string }` — instrucciones y
+  campos permitidos según el texto de la Tarea 0; la pregunta como dato citado; `ask` es la línea
+  exacta de `--ask` (hasta 139 caracteres, termina en `?`) que el bot copia, y el texto completo va
+  en la descripción; una `--option` por opción; si `options` está vacío y `options_text` no, la
+  descripción lleva `options_text` como dato citado y el ítem es de respuesta libre.
 - [ ] Tests (líneas 1, 2 y 5 del Foco de revisión, más): umbral 0 → se reenvía; umbral 5 min → no
   a los 4, sí a los 5 desde `created_at`; con registro o ítem vinculado → no; un registro
   ilegible cuenta como enviado; elección inválida seguida de una válida → vale solo la primera
-  (rechazada); `botBrief` no incluye `context` ni rutas.
+  (rechazada); opciones sin separar → descripción con `options_text`; `botBrief` no incluye
+  `context` ni rutas.
 - [ ] Implementar; `orca plugin test supervisar-orca --json`; commit `feat(supervisar-orca): add the bot relay logic`.
 
 ### Tarea 4a: E/S con Orca (en paralelo con la 3)
 **Archivos:** `supervisar-orca/src/fuentes.ts`, `supervisar-orca/test/worker.test.ts`.
-**Consume:** `BotItem`, `BotEvent` (Tarea 3, contrato escrito arriba).
-- [ ] `runOrcaJson(orca, workspaceId, own, title, operation, commands: string[][]): Promise<unknown[]>`
-  con el enmarcado base64 de `readFrames`; arma lotes cuya salida entra en las 2000 líneas que lee
-  `terminal.read` y falla entera si falta un frame. Test de truncamiento.
-- [ ] `listBotItems(bot, opts?: { chatId?: string })` recorre `--all --limit 100 --cursor` hasta el
-  final y falla entera si una página falla; `showBotItems(bot, numbers)`; `sendToBot(bot, msgId,
-  brief)` devuelve el `chatId` según la Tarea 0; `noteBotItem(bot, item, reason: Reason)` con
-  `--item <n> --type handoff`.
-- [ ] Tests con `mockHost`; commit `feat(supervisar-orca): read and write bot items through Orca`.
+**Consume:** el contrato compartido.
+- [ ] Lector de ítems como `readEstado`: un script de Python embebido que corre `orca bot item
+  list/show`, pagina adentro y enmarca en base64 solo los campos del contrato. `readBotItems(bot,
+  opts: { chatId?: string; numbers?: number[]; all?: boolean }): Promise<BotItem[]>` falla entera
+  si una página o un `show` fallan, y con `output_too_large` si el marco supera el límite.
+  `shortcut:` la lista completa crece con el historial; cortar al pasar el `created_at` de la
+  pregunta más vieja sin registro cuando pese.
+- [ ] `sendToBot(bot, msgId, brief)` manda el brief en base64 por `--body-file -` y devuelve el
+  `chatId` según la Tarea 0; `noteBotItem(bot, item, reason: Reason)` con `--item <n> --type handoff`.
+- [ ] Tests: una página de 100 ítems con descripciones de 2 kB entra; un marco que supera el
+  límite falla entero con `output_too_large`; una página fallida falla todo. Commit
+  `feat(supervisar-orca): read and write bot items through Orca`.
 
 ### Tarea 4b: cableado (REQ-1 a 6, 9, 10)
 **Archivos:** crear `supervisar-orca/src/bot-worker.ts`; modificar `worker.ts`, `protocol.ts`,
 `orca-plugin.json`, `test/worker.test.ts`, `src/panel.check.ts` (fixtures).
 **Consume:** Tareas 1, 3 y 4a. **Produce:** request de panel `bot`
-(`{ away?: boolean; retry?: string }` → `{ away: boolean; pending: { msgId: string; state: string; reason?: Reason }[] }`)
+(`{ away?: boolean; retry?: string }` → `{ away: boolean; pending: { msgId: string; state: 'envio_sin_confirmar' | 'respuesta_sin_confirmar' | 'rechazada' | 'sin_chat'; reason?: Reason }[] }`)
 y el campo opcional `bot?` en `Snapshot`.
 - [ ] Extraer el núcleo de `responder` a `answerQuestion(project, msgId, body, origin: 'panel' | 'bot')`,
-  que devuelve `{ ok: true } | { closed: Reason; answers: string[] }` (mapea `answered` →
-  `respondida`, `replaced`/`superseded` → `reemplazada`, `fallen`/`missing_tab`/`closed`/`archived`
-  → `caida`, conflicto → `conflicto`) y lanza solo ante fallas; panel y bot comparten `sending` y
-  `answered`; emite `panel.responder` o `bot.answer`, no los dos.
-- [ ] Envíos: `bot:sent:<msg_id>` con `enviando` antes de `sendToBot`; con `chatId` devuelto pasa a
-  `enviado`. Al arrancar, un `enviando` sin `chatId` es `sin_confirmar`; un `enviado` sin ítem a los
-  10 min (constante) es `sin_confirmar` y vuelve a `enviado` si el ítem aparece. Un solo envío
-  automático. `retry` valida el `msg_id`, lee la lista completa, verifica que la pregunta siga
-  abierta y recién entonces envía.
-- [ ] Respuestas: antes del `reply`, guardar `choiceEventId` y `answer: 'respondiendo'`; tras el
-  `reply`, `respondida` y `bot:done:<msg_id>`. Al arrancar, un `respondiendo` con la pregunta
-  `answered` en `estado` es `respondida`; con la pregunta abierta, `sin_confirmar` (no se repite).
-  Una pregunta cerrada sin `choiceEventId` propio la respondió otro: no es la del worker. Un
-  rechazo o `fallo_envio` se guarda con `reason` y no se reintenta.
-- [ ] Lecturas: la lista completa solo cuando hay una pregunta sin registro para reenviar o un
-  `retry`; por chat (`listBotItems(bot, { chatId })`) mientras falte el número de ítem; `show` de
-  los ítems con número para envíos cuya pregunta sigue abierta o tiene una elección sin procesar;
-  todo en una terminal por ciclo; `estado` del proyecto solo dentro de `answerQuestion`.
-- [ ] Plazos: `bot-worker` devuelve `nextDeadline`; `worker.ts` programa el menor con el del vigía;
+  que devuelve `{ ok: true } | { closed: <motivo de estado> | 'conflict' | undefined; answers: string[] }`
+  y lanza solo ante fallas; el panel arma sus mensajes como hoy (`worker.test.ts:406-438`). Panel
+  y bot comparten `sending` y `answered`; emite `panel.responder` o `bot.answer`, no los dos.
+- [ ] En `bot-worker`, mapeo a `Reason`: `answered`/`resolved` → `respondida`;
+  `replaced`/`superseded` → `reemplazada`; `fallen`/`missing_tab`/`closed`/`archived` y sin
+  `closed_question` (caídos) → `caida`; `conflict` → `conflicto`.
+- [ ] Envíos: `bot:sent:<msg_id>` (un `Sent` con su `project`) en `enviando` antes de `sendToBot`;
+  con `chatId` devuelto pasa a `enviado`. Al arrancar, un `enviando` sin `chatId` es
+  `envio_sin_confirmar`; un `enviado` sin ítem a los 10 min (constante) también, y vuelve a
+  `enviado` si el ítem aparece. Un solo envío automático. `retry` valida el `msg_id`, lee la lista
+  completa, verifica que la pregunta siga abierta y recién entonces envía.
+- [ ] Respuestas: antes del `reply`, guardar `choiceEventId` y `answer: 'respondiendo'`; después,
+  `respondida`. Al arrancar, un `respondiendo` con la pregunta `answered` en `estado` es
+  `respondida`; con la pregunta abierta, `respuesta_sin_confirmar` (no se repite). Una pregunta
+  cerrada sin `choiceEventId` propio la respondió otro. Un rechazo o `fallo_envio` se guarda con
+  `reason` y no se reintenta.
+- [ ] Lecturas, dentro de cada `read()` y sobre su snapshot: lista completa solo cuando hay una
+  pregunta sin registro para reenviar o un `retry`; por chat mientras falte el número de ítem;
+  `show` de todo ítem con marca viva, esté o no abierta su pregunta. `answerQuestion` relee el
+  proyecto antes de responder, como hoy `responder`.
+- [ ] Cierres y marcas: `closedAt` es cuándo el worker vio cerrada la pregunta por primera vez,
+  con lectura completa del proyecto. Una elección en la app sobre una pregunta cerrada por otra
+  vía → `noteBotItem` con su motivo una vez, marca escrita antes del aviso. [Si Denis aprueba el
+  cierre sin elección: también al ver cerrada por otra vía una pregunta cuyo ítem sigue abierto.]
+  La marca se borra cuando el ítem está cerrado o no existe, o a las 24 h de `closedAt` (constante).
+- [ ] Fallas y plazos: `bot-worker` atrapa sus fallas como `vigilar` (no rechaza `read()` ni cambia
+  el snapshot) y devuelve `nextDeadline`; `worker.ts` programa el menor con el del vigía y, si la
+  lectura falla, `now + 60_000` mientras la última lectura buena dejó preguntas con marca abiertas;
   prender `away` dispara una lectura inmediata.
-- [ ] Elección en la app sobre una pregunta cerrada por otra vía: `noteBotItem` con su motivo una
-  vez, marca escrita antes del aviso. [Pendiente de Denis: cierre de ítems sin elección, ver
-  «Decisión para Denis».] Marcas borradas cuando la pregunta dejó de estar abierta y su ítem está
-  cerrado o no existe.
-- [ ] Logs: `bot.forward` (`msg_id`, `trigger`, `outcome`), `bot.answer` (`msg_id`, `outcome`,
-  `code`), `bot.note` (`msg_id`, `reason`).
+- [ ] Logs: `bot.refresh` por ciclo (`outcome`, pendientes, y `operation` y `code` si falla),
+  `bot.forward` (`msg_id`, `trigger`, `outcome`), `bot.answer` (`msg_id`, `outcome`, `code`),
+  `bot.note` (`msg_id`, `reason`).
 - [ ] Manifiesto: settings `botName` y `botThresholdMinutes`; `engines.orca` con la versión que
   trae ítems de bot (Tarea 0).
 - [ ] Tests con `mockHost` para cada escenario del spec, las líneas 3 y 4 del Foco de revisión,
-  reinicio con `respondiendo`, elección tardía tras cierre y proyecto ilegible.
+  reinicio con `respondiendo`, proyecto ilegible, pregunta cerrada en la PC y elección en la app
+  una hora después → un aviso `respondida`, a las 25 h → marca borrada sin aviso, y lectura de
+  ítems fallida seguida de una buena → la elección se manda una vez.
 - [ ] `orca plugin test` y `orca plugin check`; commit `feat(supervisar-orca): relay questions to the bot and send owner choices`.
 
 ### Tarea 5: panel (REQ-6, 9)
@@ -190,10 +220,10 @@ y el campo opcional `bot?` en `Snapshot`.
 - [ ] Parte del `main` con `responder-desde-panel` ya mergeado (4f74281): el bloque nuevo va arriba
   de la lista, fuera del envío y del bloque Opciones; tests al final de `panel.test.tsx`; README
   en sección nueva al final, sin tocar la línea 7.
-- [ ] Botón «Fuera de la PC» con su estado; envíos y respuestas sin confirmar con «Reintentar»
-  (solo envíos) y su motivo; elecciones rechazadas e ítems sin chat registrado, con su motivo.
+- [ ] Botón «Fuera de la PC» con su estado; pendientes por estado: envío sin confirmar (con
+  «Reintentar»), respuesta sin confirmar, elección rechazada e ítem sin chat, con su motivo.
 - [ ] Escenario de captura nuevo en `panel.check.ts`; tests del botón y del reintento.
-- [ ] README: modo fuera, umbral, `botName`, costo.
+- [ ] README: modo fuera, umbral, `botName`, costo, y que en la app se responde tocando la opción.
 - [ ] `orca plugin test` y `orca plugin check`; commit `feat(supervisar-orca): add the away toggle and bot status`.
 
 ### Tarea 6: release del plugin
@@ -202,15 +232,15 @@ Después del merge a `main` y del espejo `Ranteck/supervisar-orca`: entrada nuev
 (227e23e), con aviso previo a `orq-responder-desde-panel` si sigue activo; `test_catalogo.py` verde.
 
 ## Orden y paralelismo
-Tarea 0 primero (compuerta). Después, en paralelo: 1, 2, 3 y 4a. La 4b tras 1, 3 y 4a; la 5 tras
-la 4b; la 6 tras el merge. Al final, prueba final de `supervisar` y prueba manual de Denis desde
-el celular.
+Tarea 0 primero (compuerta). Después el orquestador commitea el contrato compartido en
+`protocol.ts`, y en paralelo van 1, 2, 3 y 4a. La 4b tras 1, 3 y 4a; la 5 tras la 4b; la 6 tras el
+merge. Al final, prueba final de `supervisar` y prueba manual de Denis desde el celular.
 
-## Decisión para Denis (enmienda al spec)
-Dos casos distintos:
-- Ya en el spec (REQ-5): si Denis elige en la app algo que ya se resolvió por otra vía, el worker
-  avisa al bot para que anote el motivo y cierre el ítem.
-- **A decidir:** con umbral 0, una pregunta respondida en la PC sin tocar el ítem lo deja «Needs
-  you» para siempre. Propuesta de Fable: el worker avisa al bot una vez para que lo cierre. Cuesta
-  un despertar más por cada pregunta respondida en la PC. Si Denis no lo quiere, queda como riesgo
-  aceptado y esos cierres no aparecen como pendientes en el panel.
+## Para Denis
+- **Cierre de ítems sin elección (enmienda al spec).** Con umbral 0, una pregunta respondida en
+  la PC deja su ítem «Needs you». Fable recomienda que el worker le avise al bot una vez para que
+  lo cierre: cuesta un despertar más por cada pregunta respondida en la PC. Sin eso, los ítems
+  quedan abiertos, el worker los mira 24 h y después un toque tardío en la app se pierde sin aviso.
+- **Riesgo para aceptar.** Si en una pregunta con opciones Denis escribe a mano en la app («la a»)
+  en vez de tocar el botón, el worker la rechaza (`opcion_invalida`) y esa pregunta ya no se puede
+  responder desde la app: vale solo la primera elección.
