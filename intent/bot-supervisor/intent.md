@@ -55,3 +55,10 @@ Reemplaza "solo publica y reenvía" de Fuera de alcance.
 2026-12-13: al aprobar el plan (msg_7f51c4e65b1d, opción a), Denis suma que el bot cierre el ítem
 de una pregunta respondida en la PC (un despertar más) y acepta que en la app hay que tocar el
 botón de la opción.
+2026-12-13: las preguntas al bot van todas a su Inicio y aparecen en «Te necesita», sin pestañas
+nuevas; el worker reinicia el Inicio para renovar el contexto (cada 12 preguntas o con un botón del
+panel). Denis: "si queremos hacer un handoff podemos utilizar eso mismo y si queremos llegar las
+preguntas tiene que ser por otro medio" (18:30), "no me manden así en varias pestañas porque no me
+sirve. Mándenme las preguntas" (19:17), "las preguntas aparezcan no en tabs nuevos, sino en los
+mismos" (19:26) y "¿No hay alguna cola en donde simplemente le mande ítems ahí y que el bot lo
+rescata si tiene ganas?" (19:54). Aprobado con la enmienda REQ-12 (msg_e5ee26e695d9, a).
