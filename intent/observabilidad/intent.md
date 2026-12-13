@@ -2,11 +2,10 @@
 Autor: Denis · Estado: borrador · Fecha: 2026-12-13
 
 ## Problema
-Denis: "hay muchas vueltas en este ciclo […] ¿Por qué tarda tanto? ¿Estoy teniendo mucho ida y
-vuelta? […] estaría bueno empezar a meter en el harness la idea de algo más visual en el tema de los
-bucles. Por ahí estoy perdiendo tokens en exploraciones que no valen la pena." Quiere "mayor
-visibilidad […] en el movimiento de los bots". Hoy no se ve en qué se va el tiempo ni los tokens de un
-intent: `descartar-conflictos` pasó 5 horas sin avanzar (12:59–18:06) sin que nada lo avisara.
+Denis: "hay muchas vueltas en este ciclo […] ¿Por qué tarda tanto? […] Por ahí estoy perdiendo
+tokens en exploraciones que no valen la pena." Quiere "mayor visibilidad […] en el movimiento de los
+bots". Hoy no se ve en qué se van el tiempo y los tokens: `descartar-conflictos` pasó 5 horas quieto
+sin que nada lo avisara.
 
 ## Resultado esperado
 "Así tenemos trazabilidad sobre todo lo que está sucediendo":
@@ -24,15 +23,11 @@ sesiones de Claude Code y Codex que corren como supervisor, orquestadores y work
 
 ## Restricciones
 De la propuesta que trajo Denis (2026-12-13 19:56):
-- OpenTelemetry como estándar, "con spans que reflejen la jerarquía real de tus agentes"; "cada
-  tarea tenga un único `trace_id` de punta a punta, incluso cuando pasa entre procesos".
-- Contexto propagado en los mensajes entre Orca y los agentes; links en vez de padre-hijo para lo
-  asíncrono, como una pregunta que espera respuesta.
-- Logs estructurados con `trace_id`; pocas métricas útiles; "el tiempo bloqueado esperando a un
-  humano […] medilo antes de elegir cómo resolverlo".
-- Nombres `gen_ai.*` encapsulados en un solo módulo propio, porque siguen en desarrollo.
-- Sin prompts ni respuestas completos por defecto: solo con sampling o cuando falla una tarea.
-- Sin secretos ni datos personales en traces ni logs.
+- OpenTelemetry como estándar; "cada tarea tenga un único `trace_id` de punta a punta, incluso
+  cuando pasa entre procesos", con el contexto propagado en los mensajes y links para lo asíncrono.
+- Logs estructurados con `trace_id` y pocas métricas útiles.
+- Nombres `gen_ai.*` encapsulados en un módulo propio, porque siguen en desarrollo.
+- Sin prompts ni respuestas completos por defecto, ni secretos o datos personales.
 
 ## Fuera de alcance
 - Cambiar el proceso de revisión con Fable y Astra: va en `house-rules`.
