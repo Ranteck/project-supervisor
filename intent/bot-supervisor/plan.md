@@ -53,10 +53,12 @@ lector de ítems).
   (`status` cerrado es `done` o `canceled`; `description` es solo la primera línea; `events` es
   `[]` en `list`)
 - `type Reason = 'respondida' | 'reemplazada' | 'caida' | 'conflicto' | 'multilinea' | 'largo' | 'opcion_invalida' | 'fallo_envio'`
-- Mapeo desde `orca bot item … --json`: `id` ← `event.id`; `kind` ← `event.kind`; `actor` ←
+- Mapeo desde `orca bot item … --json` (en `show`, `result.item` y `result.events` vienen como
+  hermanos): `id` ← `event.id`; `kind` ← `event.kind`; `actor` ←
   `event.actor.kind`; `ask` ← `'ask' in event.data`; `answers` ← `event.data.answers`; `text` ←
   `event.data.text`, o `textLength` sin `text` si pasa de 500 caracteres. `number` ← `item.number`;
-  `status` ← `item.status`; `chatId` ← `item.chat.id`.
+  `status` ← `item.status`; `chatId` ← `item.chat?.id ?? ""`; `description` ← primera línea de
+  `item.description ?? ""` (hay ítems con `description: null`).
 
 ## Foco de revisión
 1. Un ítem cuya descripción nombra un `msg_id` que el worker no le mandó a ese chat: no se envía nada.
@@ -156,13 +158,15 @@ conflicto; `test_estado.py:609` espera `["a) CSV"]`).
 **Consume:** el contrato compartido.
 - [ ] Lector de ítems como `readEstado`: un script de Python embebido que corre `orca bot item
   list/show`, pagina adentro y enmarca en base64 solo los campos del contrato. `readBotItems(bot,
-  opts: { chatId?: string; numbers?: number[]; all?: boolean }): Promise<BotItem[]>` falla entera
-  si una página o un `show` fallan, y con `output_too_large` si el marco supera el límite.
+  opts: { chatId?: string; numbers?: number[]; all?: boolean }): Promise<{ items: BotItem[]; missing: number[] }>`:
+  un `show` con `error.code: "not_found"` va a `missing` sin fallar el lote; cualquier otra falla
+  de página o de `show` falla entero, y `output_too_large` si el marco supera el límite.
   `shortcut:` la lista completa crece con el historial; cortar al pasar el `created_at` de la
   pregunta más vieja sin registro cuando pese.
 - [ ] `sendToBot(bot, msgId, brief)` manda el brief en base64 por `--body-file -` y devuelve el
   `chatId` según la Tarea 0; `noteBotItem(bot, item, reason: Reason)` con `--item <n> --type handoff`.
-- [ ] Tests: una página de 100 ítems con descripciones de 2 kB entra; un marco que supera el
+- [ ] Tests: una página de 100 ítems con descripciones de 2 kB entra; un ítem con `description: null`
+  y `show` con eventos hermanos se mapean; un número inexistente vuelve en `missing`; un marco que supera el
   límite falla entero con `output_too_large`; una página fallida falla todo. Commit
   `feat(supervisar-orca): read and write bot items through Orca`.
 
@@ -172,9 +176,11 @@ conflicto; `test_estado.py:609` espera `["a) CSV"]`).
 **Consume:** Tareas 1, 3 y 4a. **Produce:** request de panel `bot`
 (`{ away?: boolean; retry?: string }` → `{ away: boolean; pending: { msgId: string; state: 'envio_sin_confirmar' | 'respuesta_sin_confirmar' | 'rechazada' | 'sin_chat'; reason?: Reason }[] }`)
 y el campo opcional `bot?` en `Snapshot`.
-- [ ] Extraer el núcleo de `responder` a `answerQuestion(project, msgId, body, origin: 'panel' | 'bot')`,
-  que devuelve `{ ok: true } | { closed: <motivo de estado> | 'conflict' | undefined; answers: string[] }`
-  y lanza solo ante fallas; el panel arma sus mensajes como hoy (`worker.test.ts:406-438`). Panel
+- [ ] Extraer el núcleo de `responder` a `answerQuestion(project, msgId, action: 'reply' | 'resuelta', body, origin: 'panel' | 'bot')`,
+  que devuelve `{ ok: true } | { busy: true } | { closed: <motivo de estado> | 'conflict' | undefined; answers: string[] }`
+  y lanza solo ante fallas: `msgId` en `answered` → `{ closed: 'answered', answers: [] }`; en
+  `sending` → `{ busy: true }` (el bot difiere sin consumir la elección); el panel convierte esos
+  resultados en los mismos errores que hoy (`already_answered`, `send_in_progress`); el panel arma sus mensajes como hoy (`worker.test.ts:406-438`). Panel
   y bot comparten `sending` y `answered`; emite `panel.responder` o `bot.answer`, no los dos.
 - [ ] En `bot-worker`, mapeo a `Reason`: `answered`/`resolved` → `respondida`;
   `replaced`/`superseded` → `reemplazada`; `fallen`/`missing_tab`/`closed`/`archived` y sin
@@ -197,7 +203,10 @@ y el campo opcional `bot?` en `Snapshot`.
   con lectura completa del proyecto. Una elección en la app sobre una pregunta cerrada por otra
   vía → `noteBotItem` con su motivo una vez, marca escrita antes del aviso. [Si Denis aprueba el
   cierre sin elección: también al ver cerrada por otra vía una pregunta cuyo ítem sigue abierto.]
-  La marca se borra cuando el ítem está cerrado o no existe, o a las 24 h de `closedAt` (constante).
+  En cada ítem se procesa primero su elección o su aviso y recién después se evalúa el borrado
+  (un ítem ya `done` puede traer una elección del dueño). La marca se borra solo con la pregunta
+  ya cerrada en `estado` y el ítem cerrado o en `missing`, o a las 24 h de `closedAt` (constante).
+  Un ítem en `missing` con la pregunta abierta pasa a `envio_sin_confirmar`.
 - [ ] Fallas y plazos: `bot-worker` atrapa sus fallas como `vigilar` (no rechaza `read()` ni cambia
   el snapshot) y devuelve `nextDeadline`; `worker.ts` programa el menor con el del vigía y, si la
   lectura falla, `now + 60_000` mientras la última lectura buena dejó preguntas con marca abiertas;
@@ -209,8 +218,10 @@ y el campo opcional `bot?` en `Snapshot`.
   trae ítems de bot (Tarea 0).
 - [ ] Tests con `mockHost` para cada escenario del spec, las líneas 3 y 4 del Foco de revisión,
   reinicio con `respondiendo`, proyecto ilegible, pregunta cerrada en la PC y elección en la app
-  una hora después → un aviso `respondida`, a las 25 h → marca borrada sin aviso, y lectura de
-  ítems fallida seguida de una buena → la elección se manda una vez.
+  una hora después → un aviso `respondida`, a las 25 h → marca borrada sin aviso, lectura de
+  ítems fallida seguida de una buena → la elección se manda una vez, ítem ya `done` en la primera
+  lectura → su elección se procesa, respuesta del panel en curso → el bot difiere y responde o
+  avisa en la lectura siguiente.
 - [ ] `orca plugin test` y `orca plugin check`; commit `feat(supervisar-orca): relay questions to the bot and send owner choices`.
 
 ### Tarea 5: panel (REQ-6, 9)
