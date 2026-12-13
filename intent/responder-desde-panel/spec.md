@@ -1,4 +1,4 @@
-# Spec: responder desde el panel de Supervisar (desde intent.md, enmienda 2026-12-12)
+# Spec: responder desde el panel de Supervisar (desde intent.md, enmienda 2026-12-13)
 Estado: aceptado
 
 Diseño de Fable 5.2 (2026-12-11), rediseñado el 2026-12-12 con el modelo del Activity Center
@@ -22,9 +22,10 @@ Diseño de Fable 5.2 (2026-12-11), rediseñado el 2026-12-12 con el modelo del A
   código), proyecto y orquestador, las opciones tocables y numeradas, con ★ en la que marca
   "(recomendado)" o "[recomendada]" (sin la marca en el texto; sin marca, ninguna), el compositor
   de REQ-6, "Ya resuelta", "Ir a la pestaña" y volver a la lista. Origen: Resultado 2.
-- REQ-6 MUST: el compositor es una línea sin caracteres de control, con tope de 500; tocar una
-  opción lo llena con su texto, que se puede editar; Enter o "Enviar" manda `reply` al `msg_id`.
-  Origen: Resultado 2.
+- REQ-6 MUST: tocar una opción envía su texto como `reply` al `msg_id`, sin pasar por el
+  compositor ni por lo que haya escrito en él. El compositor, una línea sin caracteres de control
+  con tope de 500, queda para escribir otra respuesta; Enter o "Enviar" la manda. Origen:
+  Resultado 2 y Cambios 2026-12-13.
 - REQ-7 MUST: "Ya resuelta" saca la pregunta del panel y del supervisor sin que el orquestador
   reciba nada. Origen: Resultado 5.
 - REQ-8 MUST: antes de enviar, se relee la pregunta; si ya no está abierta, no se envía y se
@@ -68,8 +69,10 @@ Diseño de Fable 5.2 (2026-12-11), rediseñado el 2026-12-12 con el modelo del A
 
 ### Responder (REQ-5, REQ-6, REQ-8, REQ-15, REQ-16)
 - GIVEN el detalle de una pregunta con "b) no (recomendado)", WHEN Denis ve las opciones, THEN "b)
-  no" lleva ★; WHEN la toca y envía, THEN el orquestador recibe `Re:` con "b) no", la pregunta
+  no" lleva ★; WHEN la toca, THEN el orquestador recibe `Re:` con "b) no", la pregunta
   desaparece y el panel pasa a la siguiente
+- GIVEN un texto escrito sin enviar, WHEN toca una opción, THEN sale la opción y no el texto
+- GIVEN un envío que falla al tocar una opción, WHEN ve el error, THEN puede volver a tocarla
 - GIVEN opciones que no forman serie, WHEN abre el detalle, THEN las ve como texto y responde
   escribiendo
 - GIVEN ya respondida por el supervisor, o un envío que Orca rechaza, WHEN Denis envía, THEN no
@@ -93,3 +96,5 @@ Diseño de Fable 5.2 (2026-12-11), rediseñado el 2026-12-12 con el modelo del A
 - Dos runs a propósito sobre el mismo intent: REQ-1 oculta las del viejo (`estado` ya avisa el
   duplicado).
 - "Ya resuelta" despierta al supervisor un turno corto.
+- Un toque equivocado en una opción no se deshace: el orquestador la recibe y actúa. Se corrige
+  en su pestaña (riesgo aceptado por Denis el 2026-12-13).

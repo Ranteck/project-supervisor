@@ -69,3 +69,11 @@ Ninguna, si Denis acepta la propuesta.
   (`propuesta-rediseno.md`) y aprobado (msg_2f0cef736b60, a): lista mínima y detalle (6, reemplaza
   los proyectos plegables), fuera intents archivados y caídos (1), el plugin trae su copia de
   `estado` (7) y el supervisor deja `decisión:` cuando ve una respuesta dada en la pestaña.
+- 2026-12-13: tocar una opción la envía, sin pasar por el campo ni por "Enviar". Denis: "the
+  response is copied in there, and then you have to click in send it. I guess it's too many
+  interactions. Perhaps we could implement it in an easier way ?" Diseño de Fable 5.2, aprobado
+  por Denis en el diálogo de esa sesión ("Approve"), que también reabrió la feature: el campo
+  queda para escribir otra respuesta; un toque equivocado no se deshace y se corrige en la
+  pestaña del orquestador (riesgo aceptado). Descartados: un deshacer de 5 s (demora cada
+  respuesta y suma estado que probar) y responder desde la lista (sin ver la pregunta completa).
+  Reemplaza "opción más Enviar (2)" de 2026-12-11.

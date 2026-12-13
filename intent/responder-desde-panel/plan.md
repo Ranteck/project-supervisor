@@ -1,4 +1,4 @@
-# Plan: responder desde el panel (desde spec.md e intent.md, enmienda 2026-12-12)
+# Plan: responder desde el panel (desde spec.md e intent.md, enmienda 2026-12-13)
 Estado: aceptado
 
 Reemplaza el plan del 2026-12-11 (aceptado en d900d63, ejecutado hasta c09e524). Parte de
@@ -40,7 +40,7 @@ Nuevos: `supervisar-orca/scripts/estado` y `supervisar-orca/scripts/avisos` (cop
 | worker: lee con su copia, sin `skillPath`; con la copia de trabajo en otra rama da el mismo N | REQ-14 |
 | panel: lista "Te necesitan N", filas de una línea bajo su proyecto, antigüedad en aviso > 24 h | REQ-3, REQ-4 |
 | panel: detalle con texto, contexto, proyecto, orquestador, opciones numeradas y ★ | REQ-5 |
-| panel: tocar opción llena el compositor editable; Enter o Enviar manda | REQ-6 |
+| panel: tocar una opción la envía; Enter o Enviar mandan lo escrito (enmienda 2026-12-13) | REQ-6 |
 | panel: "i / n", anterior y siguiente; tras enviar pasa a la siguiente o vuelve | REQ-15 |
 | panel: opciones no en serie como texto | REQ-16 |
 | panel: conflicto como fila con distintivo y ambas respuestas en el detalle | REQ-10 |
@@ -84,3 +84,21 @@ Pasos 1, 2 y 3 en paralelo con los contratos de arriba, cada uno en su worktree 
 - Envío real con `orca plugin shot --act` sobre una pregunta de prueba nueva: llega el `Re:` y la
   fila no vuelve. Después, retirar las dos preguntas de prueba viejas con `decisión:`.
 - Manual en Orca: Denis abre el panel, ve "Te necesitan N" y responde una desde el detalle.
+
+## Enmienda 2026-12-13: un toque envía (REQ-6)
+Aprobada por Denis junto con la enmienda del intent. Archivos existentes, verificados:
+`supervisar-orca/src/panel.tsx`, `supervisar-orca/test/panel.test.tsx`, `supervisar-orca/README.md`
+y `supervisar/orca-catalog.json` (entrada de release nueva).
+1. Tests primero, viéndolos fallar: tocar una opción hace un solo `responder` con su texto,
+   muestra "Enviado a …" y abre la siguiente; con texto escrito sin enviar, sale la opción; si el
+   envío falla, se ve el error y la opción se puede volver a tocar. Los dos tests que tocan una
+   opción y después "Enviar" (`panel.test.tsx:69` y `:405`) cambian porque el pedido los deja
+   viejos (6.2).
+2. `panel.tsx`: la opción llama al `send()` que ya usan Enter y "Enviar"; etiqueta "Opciones ·
+   tocá una para enviarla" y placeholder "O escribí otra respuesta".
+3. `README.md:7` con el flujo nuevo.
+4. `orca plugin test . --json` y `orca plugin check . --json` en verde, concilio de nivel bajo
+   (cubre 6.4), entrada del catálogo, reinstalar el plugin, revisión de Fable y prueba manual de
+   Denis: responde una pregunta de prueba con un toque.
+
+Riesgo aceptado: un toque equivocado no se deshace; se corrige en la pestaña del orquestador.

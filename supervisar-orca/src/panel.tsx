@@ -157,8 +157,7 @@ function Detail({ entries, index }: { entries: Entry[]; index: number }) {
   const { error = '', errorTitle = '', sending = false, action, submittedEntry } = read(forms)[id] ?? {}
   const replyDisabled = sending || Boolean(conflict)
   const next = entries[index + 1]?.id ?? null
-  const send = (value: string) => {
-    const body = cleanDraft(value)
+  const send = (body: string) => {
     if (!replyDisabled && body.trim()) return respond(entry, { project: project.id, msg_id: item.msg_id, action: 'reply', body })
   }
   const terminal = item.terminal
@@ -223,11 +222,11 @@ function Detail({ entries, index }: { entries: Entry[]; index: number }) {
         ]} />
         <Row>{tabButton(true)}</Row>
       </Stack> : item.options.length ? <Stack gap="xs">
-        <Text muted size="sm">Opciones · tocá una para completar la respuesta</Text>
+        <Text muted size="sm">Opciones · tocá una para enviarla</Text>
         <Box border radius="md">
           <List label="Opciones">{item.options.map((option, i) =>
             <ListItem key={i} icon={i === item.recommended ? 'star' : undefined}
-              current={draft === option} disabled={sending} onPress={() => changeDraft(id, option)}>
+              disabled={sending} onPress={() => send(option)}>
               <Box direction="row" grow justify="between" align="center" gap="xs">
                 <Text>{option}</Text>
                 {i === item.recommended && <Text muted size="sm">Recomendada</Text>}
@@ -243,11 +242,11 @@ function Detail({ entries, index }: { entries: Entry[]; index: number }) {
         <Separator />
         <Box direction="row" align="center" gap="xs">
           <Box grow minWidth={0}>
-            <Input key={id} label="Respuesta" labelHidden placeholder="Respondé o elegí una opción"
+            <Input key={id} label="Respuesta" labelHidden placeholder={item.options.length ? 'O escribí otra respuesta' : 'Escribí tu respuesta'}
               value={draft} maxLength={500} disabled={sending}
-              onChange={value => changeDraft(id, value)} onSubmit={send} />
+              onChange={value => changeDraft(id, value)} onSubmit={value => send(cleanDraft(value))} />
           </Box>
-          <Button size="sm" disabled={replyDisabled || !draft.trim()} onPress={() => send(draft)}>
+          <Button size="sm" disabled={replyDisabled || !draft.trim()} onPress={() => send(cleanDraft(draft))}>
             {sending && action === 'reply' ? 'Enviando…' : 'Enviar'}
           </Button>
         </Box>
