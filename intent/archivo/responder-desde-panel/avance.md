@@ -218,3 +218,42 @@ Completado por el orquestador (los tres "no verificable" de arriba):
 - Observación: msg_8cb0b3300f2c era un alta mía mal formada (sin `proyecto:`); la reemplaza msg_d244288892a6.
 
 No cumple: ninguno. No verificable: ninguno.
+
+## 2026-12-13 · prueba final · run run_8b9858896110 · task_9ccd5442c0b5
+
+prueba final: aprueba · commit 227e23e9333158f6bb49181ac8e0c07808644b27
+git rev-parse HEAD → exit 0 · SHA esperado al inicio y al cierre
+git status --porcelain → exit 0 · vacío al inicio y al cierre
+supervisar-orca: orca plugin test . --json → exit 0 · 88/88
+supervisar-orca: orca plugin check . --json → exit 0 · ok=true, valid=true, errors=[]
+orca plugin validate supervisar/orca-catalog.json → exit 0
+git clone https://github.com/Ranteck/supervisar-orca.git /tmp/dragonfish-catalog.D7ddBe → exit 0
+supervisar: SUPERVISAR_ORCA_REPO=/tmp/dragonfish-catalog.D7ddBe python3 -m unittest discover tests → exit 0 · 50/50
+bash tests/espejos.sh → exit 0
+bash tests/plugin.sh → exit 0
+bash tests/readme.sh → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0
+Un toque hace un solo responder exacto, avisa y abre la siguiente → pasa · supervisar-orca/test/panel.test.tsx:58-73,469-479
+Con borrador, se envía la opción tocada → pasa · supervisar-orca/test/panel.test.tsx:88-99
+Envío fallido muestra error y permite volver a tocar → pasa · supervisar-orca/test/panel.test.tsx:132-154
+Opción de más de 500 caracteres o con tab llega intacta a responder y conserva borrador ante rechazo → pasa · supervisar-orca/test/panel.test.tsx:105-125
+Etiqueta, ambos placeholders y README del flujo de un toque → pasa · verificación de solo lectura con aserciones, resultado renderizado de detalle en plugin check y rama sin opciones contrastada en supervisar-orca/src/panel.tsx:225,245 y supervisar-orca/README.md:7
+Resultado 1 · «solo preguntas que alguien espera» → cumple · filtros y resumen sin diferencias respecto de d5c730e; avance.md:190-191, unittest y panel en verde.
+Resultado 2 · «opción o texto libre con pregunta, contexto, orquestador y reply al msg_id» → cumple · panel.tsx:140-270, worker.test.ts:472 y prueba manual aportada msg_66413488c7e3.
+Resultado 3 · «relee, muestra ambas respuestas y evita otro envío» → cumple · worker.ts:196-224 y tests de conflicto durante el envío y tras el rechazo.
+Resultado 4 · «Ir a la pestaña» → cumple · panel.tsx:182, test de foco y evidencia manual previa en avance.md:180,194.
+Resultado 5 · «Ya resuelta sin escribirle al orquestador» → cumple · panel.tsx:255-262 y worker.test.ts:526.
+Resultado 6 · «lista compacta por proyecto, detalle, recomendada, navegación y vacío único» → cumple · árboles de plugin check, panel.tsx:188-193,225-245,316-345 y avance.md:196,215 para opciones numeradas vía texto.
+Resultado 7 · «funciona con lo que trae instalado» → cumple · worker.test.ts:35 y tests/supervisar-orca-copia.sh.
+Restricción 1 · «el supervisor sigue respondiendo como hoy y una respuesta del panel nunca pisa otra» → cumple · protocolo sin diferencia respecto de d5c730e y relectura en worker.ts:196-224.
+Restricción 2 · «permisos nuevos, push, merge, publicar y borrar piden OK» → no verificable · avance.md:216 documenta la aprobación previa; manifiesto y permisos sin diferencias, no audité las autorizaciones operativas nuevas.
+Restricción 3 · «Denis aprueba intent, spec y plan» → cumple · los tres artefactos constan como aceptados en línea 2.
+Cambios 2026-12-11 · «lista compacta, Ya resuelta y limpieza de orq-? sin pestaña» → cumple · avance.md:190,195,202 y suites verdes; el mecanismo de envío quedó sustituido en la enmienda del 13.
+Cambios 2026-12-12 · «lista mínima y detalle, archivados y caídos, estado incluido y decisión del supervisor» → cumple · avance.md:203-204, copia idéntica y pruebas vigentes.
+Cambios 2026-12-13 · «un toque envía y el campo queda para otra respuesta» → cumple · panel.tsx:225-249, escenarios de envío y README.md:7.
+Cambios 2026-12-13 · «riesgo aceptado: el toque equivocado se corrige en la pestaña» → cumple · intent.md:75-78, envío inmediato en panel.tsx:229 y acceso a la pestaña en panel.tsx:182.
+Cambios 2026-12-13 · «descartados deshacer y responder desde la lista» → cumple · confirmación tras envío en panel.tsx:97-100 y fila de lista que solo navega al detalle en panel.tsx:135.
+Fuera de alcance · «Activity Center, celular, protocolo, retomar caídos y detectar respuestas en pestaña» → cumple · avance.md:205 y diff de implementación respecto de d5c730e limitado a panel.tsx.
+Preguntas abiertas · «Ninguna» → cumple · intent.md:55-56.
+Flujo de punta a punta · «envío con un toque» → cumple · evidencia manual aportada de Denis, msg_66413488c7e3, «a) funciona con un toque» y captura «Enviado a orq-responder-desde-panel».
+Finalización · «artefactos aceptados, plan ejecutado y árbol limpio» → cumple · plan.md:88-110, commits 52406b1, a754db3, 1415c8e y 227e23e, suites verdes, prueba manual aportada y git status --porcelain vacío. Revisión de solo lectura sin escribir avance.md.
