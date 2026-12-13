@@ -57,7 +57,8 @@ el modo fuera es un botón del panel).
 - El `SOUL.md` del bot no se toca salvo que la prueba muestre que hace falta.
 
 ## Criterio para elegir tras la prueba
-Después de una semana de uso, con el registro de REQ-10: si el umbral reenvió preguntas que Denis
+Por ahora el umbral queda en 0 y el modo fuera no cambia nada; para comparar, Denis sube el
+umbral en los settings (msg_6fedbd05314c). Después de una semana así, con el registro de REQ-10: si el umbral reenvió preguntas que Denis
 igual respondió en la PC, sobra; si alguna esperó sin el modo fuera mientras no estaba, el
 umbral se queda. Decide Denis.
 
