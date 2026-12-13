@@ -38,3 +38,18 @@ Descartados: ninguno. Para el plan: Codex 3 (largo del cuerpo con prefijo), Anti
 REQ-7, caso real que trajo el supervisor (`msg_a80644d5d14c`): `msg_ecf35103f48e`, el orquestador
 anuló la pregunta con `decisión:` "anulada: …" y después el supervisor respondió `a`; salió como
 conflicto. Diseño a Fable en la revisión final.
+
+## Ronda corta sobre REQ-7 (2026-12-13, sobre fa502bb, nivel Bajo)
+Solo Codex `gpt-6.2-sol` low (`msg_87eb5740f3e5`): aprobado con cambios. Antigravity no arrancó
+(sin sesión iniciada); Denis eligió seguir solo con Codex (`msg_870437a05ca1`, b).
+
+Veredicto: **aprobado**, sin cambios al spec.
+- Codex 1 (una sola respuesta tras `anulada:` queda `answered` con `a`, no `resolved`):
+  descartado. Fable lo decidió (`fable-respuesta-spec-2.md` §1); lo observable que pide REQ-7
+  (cerrada, fuera de `conflicts`, fuera del panel) se cumple igual. El test de `estado` del plan
+  comprueba eso con una y dos respuestas posteriores.
+- Codex 2 (la anulación resuelve el gate de esa pregunta): va al plan (`SKILL.md` paso 9), como
+  pide Fable; es regla interna del orquestador, no comportamiento del panel.
+
+Después, por un reporte de Denis (`msg_36de44d2769a`), Fable reescribió REQ-4
+(`fable-respuesta-spec-3.md`): redacción y disposición, sin contrato nuevo; no vuelve al concilio.
