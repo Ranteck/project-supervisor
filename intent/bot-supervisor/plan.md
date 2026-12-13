@@ -55,10 +55,10 @@ lector de ítems).
   ítem se vincula si aparece tarde, y nunca hay un segundo envío automático, se pierda el chat o el
   ítem. Chat nuevo cuando: no hay
   registro, ya recibió `QUESTIONS_PER_CHAT = 12` preguntas (`shortcut:` medido en la 0b, 3,3 mil por pregunta
-  corta sobre 103 mil de base; bajarlo si un chat rotado pasa de 150 mil en el transcript del bot), `findBotChat` no lo trae abierto, o Denis toca «Chat nuevo del bot». El chat es propio, nunca el Inicio. Cada `Sent` guarda `afterItem`: el número de ítem más alto
-  de la lista completa leída antes de enviar (0 si no hay), escrito una vez con el `Sent` y antes de
-  `sendToBot` (`retry` no lo cambia); solo se le vincula un ítem con `number > afterItem`. Si la
-  lista se recorta algún día, el máximo sale de una lectura que incluya el ítem más nuevo. Las pruebas (también la final)
+  corta sobre 103 mil de base; bajarlo si un chat rotado pasa de 150 mil en el transcript del bot), `findBotChat` no lo trae abierto, o Denis toca «Chat nuevo del bot». El chat es propio, nunca el Inicio. Un ítem solo se vincula si su evento `made` trae como `description` la
+  descripción enviada (sin contar el espacio final) y no tiene ningún evento `edited` (`shortcut:`
+  cualquier edición lo descarta; si el bot reedita sin cambiar el texto, comparar
+  `fields.description.to`). Las pruebas (también la final)
   usan el chat vigente: no abren uno por corrida ni por pregunta (Denis, 19:17). El worker nunca cierra
   chats; los ítems abiertos del chat anterior se siguen respondiendo y avisando en ese chat.
 - Envío al bot (compuerta del paso 0, Fable 2026-12-13): el
@@ -96,8 +96,8 @@ lector de ítems).
 6. Texto escrito a mano que empieza con un rótulo válido («a) pero sin el paso 2»), o un botón que
    el bot alteró: `opcion_invalida`, nunca la opción limpia.
 7. Dos preguntas con las mismas opciones en el mismo chat y el bot publica la segunda sobre el ítem
-   de la primera, o reescribe con la segunda un ítem anterior ya respondido: no se envía nada a
-   ninguna.
+   de la primera, o reescribe con la segunda el ítem de la primera (antes o después de la elección,
+   también si las dos salieron antes de que existiera el ítem): la elección nunca va a la segunda.
 8. Rotación con ítems abiertos en el chat anterior: su elección se manda, y ninguna pregunta tiene
    un segundo envío automático por un chat cerrado o sin `id`.
 
@@ -299,7 +299,7 @@ y el campo opcional `bot?` en `Snapshot`.
   `respondida`; con la pregunta abierta, `respuesta_sin_confirmar` (no se repite). Una pregunta
   cerrada sin `choiceEventId` propio la respondió otro. Un rechazo o `fallo_envio` se guarda con
   `reason` y no se reintenta.
-- [ ] Lecturas, dentro de cada `read()` y sobre su snapshot: lista completa (`all: true`, con los cerrados: de ella salen `afterItem` y lo que mira `dueForward`) solo cuando hay una
+- [ ] Lecturas, dentro de cada `read()` y sobre su snapshot: lista completa (`all: true`, con los cerrados: de ella sale lo que mira `dueForward`) solo cuando hay una
   pregunta sin registro para reenviar o un `retry`; por chat (con `all: true`, que trae también los cerrados) mientras falte el número de ítem;
   `show` de todo ítem con marca viva, esté o no abierta su pregunta. `answerQuestion` relee el
   proyecto antes de responder, como hoy `responder`.
@@ -315,13 +315,20 @@ y el campo opcional `bot?` en `Snapshot`.
   el snapshot) y devuelve `nextDeadline`; `worker.ts` programa el menor con el del vigía y, si la
   lectura falla, `now + 60_000` mientras la última lectura buena dejó preguntas con marca abiertas;
   prender `away` dispara una lectura inmediata.
-- [ ] En `bot.ts` (ya integrado): `Sent.afterItem?: number`; `linkedItem(msgId, items, chatId?,
-  afterItem?)` solo vincula ítems con `number > afterItem`; la comparación de `ask` y descripción
-  sale de `ownerChoice` a un predicado exportado que usan `ownerChoice` y el plazo de 10 min (para un
-  ítem sin elección); `QUESTIONS_PER_CHAT = 12`. Tests: ítem con `number ≤ afterItem` y todo lo
-  demás correcto → no se vincula; con `number` mayor → sí; segunda pregunta igual enviada después de
-  respondida la primera y el ítem de la primera reescrito con su descripción → no se envía nada y
-  queda `envio_sin_confirmar` a los 10 min.
+- [ ] Vínculo por `made` (Fable, 2026-12-13): en `protocol.ts` y `fuentes.ts` (ya integrados),
+  `BotEvent.description?: string` con `data.description` del evento `made`, validado como string en
+  `bot_event` (si no, `invalid_output`). En `bot.ts`: la comparación de `ask` y descripción sale de
+  `ownerChoice` a un predicado exportado que usan `ownerChoice` y el plazo de 10 min (para un ítem
+  sin elección), y suma: el `made` trae la descripción enviada (`trimEnd()`) y no hay ningún
+  `edited`; `QUESTIONS_PER_CHAT = 12`; en `botBrief`, la tercera frase pasa a «Usá como descripción
+  el valor de «Descripción», conservando sus saltos de línea, en ese mismo `orca bot item add`;
+  después no cambies el título ni la descripción.» `linkedItem` queda igual. Tests: `made` de otro
+  mensaje con descripción actual, `ask`, botones y elección de la pregunta, las dos enviadas antes
+  de que existiera el ítem → nada a esa pregunta, `opcion_invalida`; `made` correcto y un `edited`
+  (ida y vuelta) → no vale; `made` sin `description` → no vale; `made` que difiere solo en el salto
+  final, sin `edited` → vale; segunda pregunta igual enviada después de respondida la primera y el
+  ítem de la primera reescrito → nada se envía y `envio_sin_confirmar` a los 10 min; `fuentes`:
+  `made` con `data.description` → `description`, no string → `invalid_output`.
 - [ ] `Sent.chatSubject` se guarda antes del envío; mientras falte `chatId`, `findBotChat` busca por
   ese asunto aunque el chat vigente sea otro. Tests: rotación manual antes de conocer el `id` y el
   ítem que aparece después → se vincula y no hay reenvío; chat perdido → sin reenvío automático.
