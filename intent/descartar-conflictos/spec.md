@@ -1,5 +1,5 @@
 # Spec: descartar conflictos desde el panel (desde intent.md 2026-12-13)
-Estado: borrador
+Estado: aceptado
 
 Parte de REQ-11 de `bot-supervisor`. Diseño: `fable-respuesta-spec.md` y `fable-respuesta-spec-2.md`; concilio: `concilio-spec.md`.
 
