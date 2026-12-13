@@ -299,7 +299,7 @@ y el campo opcional `bot?` en `Snapshot`.
   `respondida`; con la pregunta abierta, `respuesta_sin_confirmar` (no se repite). Una pregunta
   cerrada sin `choiceEventId` propio la respondió otro. Un rechazo o `fallo_envio` se guarda con
   `reason` y no se reintenta.
-- [ ] Lecturas, dentro de cada `read()` y sobre su snapshot: lista completa solo cuando hay una
+- [ ] Lecturas, dentro de cada `read()` y sobre su snapshot: lista completa (`all: true`, con los cerrados: de ella salen `afterItem` y lo que mira `dueForward`) solo cuando hay una
   pregunta sin registro para reenviar o un `retry`; por chat (con `all: true`, que trae también los cerrados) mientras falte el número de ítem;
   `show` de todo ítem con marca viva, esté o no abierta su pregunta. `answerQuestion` relee el
   proyecto antes de responder, como hoy `responder`.
