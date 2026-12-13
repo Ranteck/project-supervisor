@@ -1,5 +1,5 @@
 # Plan: bot Supervisor de Orca para responder desde el celular
-Estado: borrador · Spec: `intent/bot-supervisor/spec.md` (aceptado, d3179f4)
+Estado: aceptado (msg_7f51c4e65b1d, opción a) · Spec: `intent/bot-supervisor/spec.md` (aceptado, d3179f4)
 
 > **Para workers:** cada `### Tarea` es un paso de Orca; leé este plan y el spec. TDD: test que
 > falla, código mínimo, test verde, commit. Checks del plugin: `orca plugin test supervisar-orca --json`
@@ -201,8 +201,8 @@ y el campo opcional `bot?` en `Snapshot`.
   proyecto antes de responder, como hoy `responder`.
 - [ ] Cierres y marcas: `closedAt` es cuándo el worker vio cerrada la pregunta por primera vez,
   con lectura completa del proyecto. Una elección en la app sobre una pregunta cerrada por otra
-  vía → `noteBotItem` con su motivo una vez, marca escrita antes del aviso. [Si Denis aprueba el
-  cierre sin elección: también al ver cerrada por otra vía una pregunta cuyo ítem sigue abierto.]
+  vía → `noteBotItem` con su motivo una vez, marca escrita antes del aviso. También al ver cerrada
+  por otra vía una pregunta cuyo ítem sigue abierto (Denis aprobó el cierre sin elección).
   En cada ítem se procesa primero su elección o su aviso y recién después se evalúa el borrado
   (un ítem ya `done` puede traer una elección del dueño). La marca se borra solo con la pregunta
   ya cerrada en `estado` y el ítem cerrado o en `missing`, o a las 24 h de `closedAt` (constante).
@@ -247,11 +247,11 @@ Tarea 0 primero (compuerta). Después el orquestador commitea el contrato compar
 `protocol.ts`, y en paralelo van 1, 2, 3 y 4a. La 4b tras 1, 3 y 4a; la 5 tras la 4b; la 6 tras el
 merge. Al final, prueba final de `supervisar` y prueba manual de Denis desde el celular.
 
-## Para Denis
-- **Cierre de ítems sin elección (enmienda al spec).** Con umbral 0, una pregunta respondida en
+## Decisiones de Denis al aprobar (opción a)
+- **Cierre de ítems sin elección (enmienda REQ-5): sí.** Con umbral 0, una pregunta respondida en
   la PC deja su ítem «Needs you». Fable recomienda que el worker le avise al bot una vez para que
   lo cierre: cuesta un despertar más por cada pregunta respondida en la PC. Sin eso, los ítems
   quedan abiertos, el worker los mira 24 h y después un toque tardío en la app se pierde sin aviso.
-- **Riesgo para aceptar.** Si en una pregunta con opciones Denis escribe a mano en la app («la a»)
+- **Riesgo aceptado.** Si en una pregunta con opciones Denis escribe a mano en la app («la a»)
   en vez de tocar el botón, el worker la rechaza (`opcion_invalida`) y esa pregunta ya no se puede
   responder desde la app: vale solo la primera elección.
