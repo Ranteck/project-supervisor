@@ -47,7 +47,7 @@ lector de ítems).
   proyecto falla, no se avisa ni se borra nada).
 - Chat de preguntas (REQ-12, Fable 2026-12-13 18:45): todas las preguntas van a un mismo chat del
   bot, registrado en storage como `bot:chat = { subject, at, first, id?, count }`. Lo abre la primera
-  pregunta con `--chat new --type handoff --subject "Preguntas de orquestadores · <ISO de at>"`
+  pregunta con `--chat new --type handoff --subject "Preguntas · <ISO de at>"` (corto: Orca trunca el título del chat con `…`, prueba 0b)
   (registro escrito antes del envío); las demás van con `--chat <id> --type handoff --subject
   <msg_id>`. Siempre `handoff`, nunca `question`. Sin `id` no sale otra pregunta; a los 10 min sin
   `id` el registro se borra y `first` queda `envio_sin_confirmar`. Cada `Sent` guarda el asunto
@@ -197,7 +197,8 @@ conflicto; `test_estado.py:609` espera `["a) CSV"]`). `bot-worker` no lee `super
 - `ownerChoice(item: BotItem, question: Question, brief: { ask: string; buttons: string[]; description: string }, processed: string | undefined): { eventId: string; body: string } | { eventId?: string; rejected: 'sin_eleccion' | 'opcion_invalida' | 'multilinea' | 'largo' } | undefined`
   — sin `ask`, o sin evento `owner` con `answers` igual al id del último `ask` → `sin_eleccion` sin
   `eventId`; con elección del dueño, si el último `ask` no tiene `prompt === brief.ask` y `labels`
-  iguales en orden a `brief.buttons`, o `item.description !== brief.description`, →
+  iguales en orden a `brief.buttons`, o la descripción difiere de `brief.description` (comparando ambas con `trimEnd()`: el bot
+  agrega un salto de línea final, prueba 0b), →
   `opcion_invalida` con ese `eventId` (sin elección, `sin_eleccion`); si no, primer evento `owner` con `answers` igual al id del
   último evento con `ask`; `undefined` si ese
   evento ya es `processed`; `textLength` → `largo`; vacío o con caracteres de control → `multilinea`.
@@ -250,7 +251,8 @@ conflicto; `test_estado.py:609` espera `["a) CSV"]`). `bot-worker` no lee `super
   base64 por `--body-file -` con `--chat <chat> --type handoff` y lanza si el envío falla;
   `findBotChat(bot, subject): Promise<{ id: string; open: boolean } | undefined>` en el lector:
   exactamente un chat de `orca bot chats --bot <bot> --all --json` cuyo `title` termina con el asunto
-  (cero o más de uno → `undefined`), enmarcando solo `id` y `closed` (`shortcut:` `chats` no pagina); `noteBotItem(bot, item, reason: Reason)` con `--item <n> --type handoff`.
+  o, si termina en `…`, cuyo `title` sin el `…` es prefijo de `your owner's agent: <asunto>` (Orca trunca;
+  prueba 0b) (cero o más de uno → `undefined`), enmarcando solo `id` y `closed` (`shortcut:` `chats` no pagina); `noteBotItem(bot, item, reason: Reason)` con `--item <n> --type handoff`.
 - [ ] Tests: una página de 100 ítems con descripciones de 2 kB entra; un ítem con `description: null`
   y `show` con eventos hermanos se mapean; un número inexistente vuelve en `missing`; dos chats con el mismo final → `undefined`; chat cerrado → `open: false`; evento con dos
   preguntas en `ask` → `{ prompt: '', labels: [] }`; un marco que supera el
