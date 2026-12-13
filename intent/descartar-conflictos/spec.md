@@ -29,7 +29,6 @@ distintos). Diseño: Fable, `fable-respuesta-spec.md`.
 ### Descartar (REQ-1, REQ-2)
 - GIVEN un conflicto `a` / `b` WHEN Denis toca "Ya resuelta" y "Confirmar" THEN sale de la lista,
   del contador y de `estado`, y el orquestador no recibe nada
-- GIVEN el mismo WHEN toca "Ya resuelta" y "Cancelar" THEN sigue igual
 
 ### Responder un conflicto (REQ-3, REQ-4)
 - GIVEN un conflicto `a) sí · b) no` con `a` y `b` WHEN Denis toca `b) no` THEN el orquestador
