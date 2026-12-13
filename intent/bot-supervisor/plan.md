@@ -69,7 +69,7 @@ lector de ítems).
 ## Contrato compartido (lo commitea el orquestador en `src/protocol.ts` antes de lanzar 3 y 4a)
 - `type BotEvent = { id: string; kind: string; actor: string; ask?: { prompt: string; labels: string[] }; answers?: string; text?: string; textLength?: number }`
 - `type BotItem = { number: number; status: string; chatId: string; description: string; events: BotEvent[] }`
-  (`status` cerrado es `done` o `canceled`; `description` es completa; `events` es
+  (`status` cerrado es `done` o `canceled`; `description` es la primera línea en `list` y completa en `show`; `events` es
   `[]` en `list`)
 - `type Reason = 'respondida' | 'reemplazada' | 'caida' | 'conflicto' | 'multilinea' | 'largo' | 'opcion_invalida' | 'fallo_envio'`
 - Mapeo desde `orca bot item … --json` (en `show`, `result.item` y `result.events` vienen como
@@ -77,7 +77,7 @@ lector de ítems).
   `event.actor.kind`; `ask` ← de `event.data.ask.questions`, solo si hay exactamente una: `{ prompt, labels }` con
   los `label` de sus `options` en orden; con otra cantidad, `{ prompt: '', labels: [] }`; `answers` ← `event.data.answers`; `text` ←
   `event.data.text`, o `textLength` sin `text` si pasa de 500 caracteres. `number` ← `item.number`;
-  `status` ← `item.status`; `chatId` ← `item.chat?.id ?? ""`; `description` ← `item.description ?? ""` completa (la primera línea se compara aparte) (hay ítems con `description: null`).
+  `status` ← `item.status`; `chatId` ← `item.chat?.id ?? ""`; `description` ← `item.description ?? ""`: en `list` solo la primera línea, en `show` completa (hay ítems con `description: null`).
 
 ## Foco de revisión
 1. Un ítem cuya descripción nombra un `msg_id` que el worker no le mandó a ese chat, o cuyo último
