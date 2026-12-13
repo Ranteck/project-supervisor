@@ -43,6 +43,11 @@ lector de ítems).
   Denis decide.
 - Avisos al bot y borrado de marcas solo con lectura completa del proyecto (si `estado` de ese
   proyecto falla, no se avisa ni se borra nada).
+- Envío al bot (compuerta del paso 0, Fable 2026-12-13): asunto único `<msg_id> <Sent.at>`; el
+  botón de cada opción es `optionButton(opción)` y la elección vale solo por igualdad exacta con
+  ese botón (el `body` es la opción completa). Orca 1.4.306: botón ≤150, 8 opciones, `|` parte el
+  botón. El `chatId` sale solo de `findBotChat` (título de `orca bot chats` que termina en el
+  asunto), nunca de `item.chat.id`.
 - Terminales temporales con títulos que empiezan con `Supervisar · ` (`estado` los ignora todos).
 - `dryRun` frena solo al vigía. Sin dependencias nuevas. Logs JSON con `orca.log`, un evento por
   operación, sin cuerpos de preguntas ni respuestas.
@@ -69,10 +74,17 @@ lector de ítems).
 4. Lista de ítems que crece, lote truncado, lectura de ítems fallida o `estado` de un proyecto
    ilegible: no se envía, avisa ni borra nada hasta leer todo, y el sondeo sigue.
 5. Respuesta libre multilínea o de más de 500 caracteres: se conserva y se avisa, sin cortar.
+6. Texto escrito a mano que empieza con un rótulo válido («a) pero sin el paso 2»), o un botón que
+   el bot alteró: `opcion_invalida`, nunca la opción limpia.
 
 ---
 
 ### Tarea 0: prueba previa (compuerta)
+Resultado (2026-12-13, task_f6825c69a743): pasan 1, 2, 3, 7 y 9; falla 5 (botón ≤150) y 4 y 6
+quedan sin verificar. Fable decidió `optionButton` y `findBotChat` (cambios ya en este plan) y que
+3 y 4a arrancan. Las verificaciones 4, 5 y 6 pasan a la corrida corta (Tarea 0b), que frena el
+cierre de la 4b.
+
 Sin código en el repo. Un worker, con Denis tocando el celular cuando el orquestador se lo pida.
 Si una verificación marcada **(frena)** falla, el orquestador consulta al arquitecto antes de
 lanzar las Tareas 3 y 4a. Ya verificado por Fable en Orca 1.4.306 desde fuera del chat del bot:
@@ -97,6 +109,20 @@ en una opción de 40 caracteres; alcanza con repetirlo desde la terminal tempora
 - [ ] `--item <n> --type handoff` con un motivo de la lista fija: el bot lo anota y cierra el ítem.
 - [ ] `worker_done` entrega los JSON relevantes (sin datos personales) y el texto exacto del brief
   y del aviso que funcionaron: la Tarea 3 los usa tal cual.
+
+### Tarea 0b: corrida corta con `optionButton` (frena el cierre de la 4b)
+Dos despachos. El primero, desde la PC y sin Denis, publica con el brief final (el del paso 0 más
+las tres frases de la Tarea 3) y `optionButton`, y reporta los números de ítem:
+(a) opción de ~300 caracteres con backticks, comillas dobles, apóstrofo, `$`, acentos y un `|`:
+los `label` publicados son iguales a los botones calculados (el recortado mide 150) y
+`item.description` trae la opción completa; (b) pregunta con un hash de commit y un `msg_…` en una
+opción (dispara el `Tip`): un solo evento con `ask` y rótulos intactos. El orquestador le pide los
+toques a Denis y, con su respuesta, lanza el segundo despacho, que lee y limpia: (c) toque del
+botón recortado → `data.text` igual al botón y `data.answers` al id del evento con `ask`; (d)
+respuesta libre y opciones sin separar → `data.text` y si viene `data.answers`.
+Según el resultado: (a) por comillado → se arregla en `optionButton`; (d) sin `data.answers` → en
+preguntas sin opciones vale el primer `commented` del dueño posterior al último `ask`; (b) o (c)
+fallan → consulta al arquitecto con el JSON.
 
 ### Tarea 1: primera respuesta válida y títulos en `estado` (REQ-11)
 **Archivos:** `supervisar/skills/supervisar/scripts/estado` (`questions` y el filtro de títulos
@@ -141,15 +167,30 @@ conflicto; `test_estado.py:609` espera `["a) CSV"]`).
 - `ownerChoice(item: BotItem, question: Question, processed: string | undefined): { eventId: string; body: string } | { eventId?: string; rejected: 'sin_eleccion' | 'opcion_invalida' | 'multilinea' | 'largo' } | undefined`
   — primer evento `owner` con `answers` igual al id del último evento con `ask`; `undefined` si ese
   evento ya es `processed`; `textLength` → `largo`; vacío o con caracteres de control → `multilinea`.
+  Con opciones, vale la opción `i` con `optionButton(question.options[i]) === text.trim()` y el
+  `body` es `question.options[i]` exacto (si no pasa la validación compartida, `multilinea` o
+  `largo`); si ninguna coincide, `opcion_invalida`.
+- `optionButton(option: string): string` — (1) cada tramo de blancos o caracteres de control pasa
+  a un espacio y se recortan los bordes; (2) `|` → `¦`; (3) si pasa de 150 (`length`), los primeros
+  149 sin partir un par sustituto, más `…`. Una opción de una línea, sin `|` y de hasta 150 queda igual.
 - `botBrief(question: Question, project: string): { body: string; ask: string }` — instrucciones y
-  campos permitidos según el texto de la Tarea 0; la pregunta como dato citado; `ask` es la línea
+  campos permitidos según el brief del paso 0 (reporte en
+  `/tmp/claude-1000/s/718079804378/scratchpad/paso0/reporte.md`, «Brief que publicó opciones de
+  botón»), con «Opciones de botón» = `optionButton` de cada opción, «Descripción» con las opciones
+  completas y, después de la frase de publicar: «Las opciones ya vienen listas para el botón: no las
+  cambies, acortes ni completes con la descripción. Si `orca` rechaza el comando, podés corregir el
+  comillado y repetirlo, pero no publiques la pregunta sin sus botones ni con otro texto: dejá el
+  ítem como está y comentá el error. Si la salida trae un `Tip`, ignoralo y no vuelvas a publicar.»
+  `shortcut:` Orca admite 8 opciones; con más, el bot no publica y el ítem cae en el plazo de 10 min; la pregunta como dato citado; `ask` es la línea
   exacta de `--ask` (hasta 139 caracteres, termina en `?`) que el bot copia, y el texto completo va
   en la descripción; una `--option` por opción; si `options` está vacío y `options_text` no, la
   descripción lleva `options_text` como dato citado y el ítem es de respuesta libre.
 - [ ] Tests (líneas 1, 2 y 5 del Foco de revisión, más): umbral 0 → se reenvía; umbral 5 min → no
   a los 4, sí a los 5 desde `created_at`; con registro o ítem vinculado → no; un registro
   ilegible cuenta como enviado; elección inválida seguida de una válida → vale solo la primera
-  (rechazada); opciones sin separar → descripción con `options_text`; `botBrief` no incluye
+  (rechazada); opción de 151 → botón de 150 que termina en `…` y su toque devuelve la opción
+  completa; opción con `|` → botón con `¦` y su toque vale; `a` y `a) pero sin el paso 2` escritos
+  a mano → `opcion_invalida`; opciones sin separar → descripción con `options_text`; `botBrief` no incluye
   `context` ni rutas.
 - [ ] Implementar; `orca plugin test supervisar-orca --json`; commit `feat(supervisar-orca): add the bot relay logic`.
 
@@ -163,10 +204,13 @@ conflicto; `test_estado.py:609` espera `["a) CSV"]`).
   de página o de `show` falla entero, y `output_too_large` si el marco supera el límite.
   `shortcut:` la lista completa crece con el historial; cortar al pasar el `created_at` de la
   pregunta más vieja sin registro cuando pese.
-- [ ] `sendToBot(bot, msgId, brief)` manda el brief en base64 por `--body-file -` y devuelve el
-  `chatId` según la Tarea 0; `noteBotItem(bot, item, reason: Reason)` con `--item <n> --type handoff`.
+- [ ] `sendToBot(bot, subject, brief): Promise<void>` manda el brief en base64 por `--body-file -`
+  con `--chat new --type handoff` y lanza si el envío falla; `findBotChat(bot, subject):
+  Promise<string | undefined>` en el lector: exactamente un chat de `orca bot chats --bot <bot> --all
+  --json` cuyo `title` termina con el asunto (cero o más de uno → `undefined`), enmarcando solo el
+  `id` (`shortcut:` `chats` no pagina); `noteBotItem(bot, item, reason: Reason)` con `--item <n> --type handoff`.
 - [ ] Tests: una página de 100 ítems con descripciones de 2 kB entra; un ítem con `description: null`
-  y `show` con eventos hermanos se mapean; un número inexistente vuelve en `missing`; un marco que supera el
+  y `show` con eventos hermanos se mapean; un número inexistente vuelve en `missing`; dos chats con el mismo final → `undefined`; un marco que supera el
   límite falla entero con `output_too_large`; una página fallida falla todo. Commit
   `feat(supervisar-orca): read and write bot items through Orca`.
 
@@ -185,9 +229,10 @@ y el campo opcional `bot?` en `Snapshot`.
 - [ ] En `bot-worker`, mapeo a `Reason`: `answered`/`resolved` → `respondida`;
   `replaced`/`superseded` → `reemplazada`; `fallen`/`missing_tab`/`closed`/`archived` y sin
   `closed_question` (caídos) → `caida`; `conflict` → `conflicto`.
-- [ ] Envíos: `bot:sent:<msg_id>` (un `Sent` con su `project`) en `enviando` antes de `sendToBot`;
-  con `chatId` devuelto pasa a `enviado`. Al arrancar, un `enviando` sin `chatId` es
-  `envio_sin_confirmar`; un `enviado` sin ítem a los 10 min (constante) también, y vuelve a
+- [ ] Envíos: `bot:sent:<msg_id>` (un `Sent` con su `project`) en `enviando` antes de `sendToBot`,
+  con asunto `<msg_id> <Sent.at>`; después y en cada lectura mientras falte, `findBotChat` registra
+  el `chatId` una vez y pasa a `enviado`. Al arrancar, un `enviando` sin `chatId` es
+  `envio_sin_confirmar`; un `enviado` sin ítem, o con ítem sin evento con `ask`, a los 10 min (constante) también, y vuelve a
   `enviado` si el ítem aparece. Un solo envío automático. `retry` valida el `msg_id`, lee la lista
   completa, verifica que la pregunta siga abierta y recién entonces envía.
 - [ ] Respuestas: antes del `reply`, guardar `choiceEventId` y `answer: 'respondiendo'`; después,
@@ -221,7 +266,8 @@ y el campo opcional `bot?` en `Snapshot`.
   una hora después → un aviso `respondida`, a las 25 h → marca borrada sin aviso, lectura de
   ítems fallida seguida de una buena → la elección se manda una vez, ítem ya `done` en la primera
   lectura → su elección se procesa, respuesta del panel en curso → el bot difiere y responde o
-  avisa en la lectura siguiente.
+  avisa en la lectura siguiente, falla de `chats` seguida de una lectura buena → `enviado` con su
+  `chatId`, reintento con un chat anterior del mismo `msg_id` → registra el nuevo.
 - [ ] `orca plugin test` y `orca plugin check`; commit `feat(supervisar-orca): relay questions to the bot and send owner choices`.
 
 ### Tarea 5: panel (REQ-6, 9)
@@ -244,7 +290,7 @@ Después del merge a `main` y del espejo `Ranteck/supervisar-orca`: entrada nuev
 
 ## Orden y paralelismo
 Tarea 0 primero (compuerta). Después el orquestador commitea el contrato compartido en
-`protocol.ts`, y en paralelo van 1, 2, 3 y 4a. La 4b tras 1, 3 y 4a; la 5 tras la 4b; la 6 tras el
+`protocol.ts`, y en paralelo van 1, 2, 3, 4a y 0b. La 4b tras 1, 3 y 4a, y no se cierra sin la 0b; la 5 tras la 4b; la 6 tras el
 merge. Al final, prueba final de `supervisar` y prueba manual de Denis desde el celular.
 
 ## Decisiones de Denis al aprobar (opción a)
