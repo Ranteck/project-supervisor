@@ -55,7 +55,8 @@ lector de ítems).
   ítem se vincula si aparece tarde, y nunca hay un segundo envío automático, se pierda el chat o el
   ítem. Chat nuevo cuando: no hay
   registro, ya recibió `QUESTIONS_PER_CHAT = 8` preguntas (`shortcut:` estimado, se ajusta con la
-  0b), `findBotChat` no lo trae abierto, o Denis toca «Chat nuevo del bot». El worker nunca cierra
+  0b), `findBotChat` no lo trae abierto, o Denis toca «Chat nuevo del bot». Las pruebas (también la final)
+  usan el chat vigente: no abren uno por corrida ni por pregunta (Denis, 19:17). El worker nunca cierra
   chats; los ítems abiertos del chat anterior se siguen respondiendo y avisando en ese chat.
 - Envío al bot (compuerta del paso 0, Fable 2026-12-13): el
   botón de cada opción es `optionButton(opción)` y la elección vale solo por igualdad exacta con
