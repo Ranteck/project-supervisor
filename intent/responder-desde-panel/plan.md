@@ -64,6 +64,11 @@ Pasos 1, 2 y 3 en paralelo con los contratos de arriba, cada uno en su worktree 
 4. Integración: copiar el `estado` del paso 1 a `scripts/`, suites, capturas de lista, detalle,
    opción tocada, plegado y vacío (claro y oscuro), concilio (6.4) sobre filtros y envío, entrada
    del catálogo, reinstalar desde el worktree (permisos ya aprobados) y prueba final.
+5. Crítica del panel (pedido de Denis, msg_74371dfa23d5, antes del merge): aplicar
+   `critica-panel.md` y su anexo (sin F34 ni F35, por decisión de Denis), `src/panel.check.ts` con
+   7 escenarios, concilio de ruptura y la revisión de Fable (`revision-fable.md`, R1 a R7). Las
+   capturas de escenarios no se pueden sacar con la ventana de Orca en mosaico de Umbriel: el
+   detalle lo verifica Denis en pantalla.
 
 ## Riesgos
 - Si Orca no copia `scripts/` o el worker no puede ubicar su carpeta, REQ-14 necesita otro camino:

@@ -172,3 +172,13 @@ Revisión de cierre
 
 No cumple: ninguno.
 No verificable: (a) envío real desde el panel (`orca plugin shot --act` sobre una pregunta nueva: llega el `Re:` y la fila no vuelve); (b) foco real de pestaña; (c) detalle, estado vacío y compositor en pantalla con Orca abierto (falta `panel.check.ts` o una persona); (d) REQ-17 con `orca search` real; (e) la prueba manual de Denis. Pendiente del plan: retirar con `decisión:` las dos preguntas de prueba viejas ("prueba del panel 1/2", aún en la lista).
+
+## Prueba manual de Denis (2026-12-13, dc473bf)
+Resultado: aprobada. Denis respondió desde el panel instalado en dc473bf; cada envío dejó
+`panel.responder` outcome=success code=sent en `orca plugin logs` y `estado` dio la pregunta por respondida:
+- [prueba del panel 1] (msg_9f13c11aacd7): «b) opción dos, con coma; y punto y coma», tocando la opción y Enviar.
+- [prueba del panel 2] (msg_5682d6f8b026): «a) ok»; antes, «Ir a la pestaña» dio `panel.focus` focused=true.
+- Pregunta de merge (msg_96e017710269): «a) todo bien, mergeá y pusheá», con su captura del detalle
+  (barra «← Pendientes 1/1 ˄ ˅», título, contexto como ruta en código, opciones).
+Retiradas las dos preguntas de prueba: quedaron respondidas desde el panel, sin `decisión:`.
+Sin prueba manual: «Ya resuelta» (Denis respondió la prueba 2 en vez de marcarla); la cubren los tests.
