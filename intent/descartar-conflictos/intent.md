@@ -1,5 +1,5 @@
 # Intención: descartar conflictos desde el panel
-Autor: Denis · Estado: borrador · Fecha: 2026-12-13
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-13
 
 ## Problema
 En el panel "Preguntas pendientes" de Supervisar, una pregunta en conflicto (el supervisor y la
@@ -44,3 +44,7 @@ de `supervisar`, que deciden qué es conflicto.
   bot)?
 
 ## Cambios
+- 2026-12-13: Denis aprobó el intent tal cual en el diálogo del supervisor ("Approve and launch"),
+  tras decir: "In the conflict questions I already responded. but the conflict questions in the
+  panel didn't disappear." y "this is a bug. You should resolve it in the case in the future appear
+  any conflict questions". Las preguntas abiertas las decide Fable como arquitecto en el spec.
