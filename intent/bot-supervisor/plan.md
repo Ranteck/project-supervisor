@@ -82,7 +82,7 @@ lector de ítems).
 
 ## Foco de revisión
 1. Un ítem cuya descripción nombra un `msg_id` que el worker no le mandó a ese chat, o cuyo último
-   `ask` no es el que el worker mandó para ese `msg_id`: no se envía nada.
+   `ask` o descripción completa no son los que el worker mandó para ese `msg_id`: no se envía nada.
 2. Una elección del dueño que no responde al `ask` publicado (comentario suelto), o una segunda
    elección que corrige la primera: no se envía nada más.
 3. Reinicio del plugin entre `storage.set` y el envío, o entre el `reply` y su marca: ni ítem ni
@@ -184,7 +184,8 @@ conflicto; `test_estado.py:609` espera `["a) CSV"]`). `bot-worker` no lee `super
 ### Tarea 3: lógica pura del relé (REQ-1 a 4, 7, 10)
 **Archivos:** crear `supervisar-orca/src/bot.ts` y `supervisar-orca/test/bot.test.ts`.
 **Consume:** el contrato compartido y el brief y el aviso de la Tarea 0. **Produce:**
-- `type Sent = { msgId: string; project: string; chatId?: string; item?: number; at: number; trigger: 'fuera' | 'umbral'; state: 'enviando' | 'enviado' | 'envio_sin_confirmar'; choiceEventId?: string; answer?: 'respondiendo' | 'respondida' | 'respuesta_sin_confirmar' | 'rechazada'; reason?: Reason; noted?: boolean; closedAt?: number }`
+- `type Sent = { msgId: string; project: string; chatId?: string; item?: number; at: number; trigger: 'fuera' | 'umbral'; state: 'enviando' | 'enviado' | 'envio_sin_confirmar'; choiceEventId?: string; answer?: 'respondiendo' | 'respondida' | 'respuesta_sin_confirmar' | 'rechazada'; reason?: Reason; noted?: boolean; closedAt?: number; chatSubject?: string }`
+  (`chatSubject` lo agrega la 4b en `bot.ts`)
 - `dueForward(questions: Question[], sent: Map<string, Sent>, items: BotItem[], away: boolean, thresholdMs: number, now: number): { msgId: string; trigger: 'fuera' | 'umbral' }[]`
   (recibe las preguntas ya filtradas por `answered`)
 - `nextDeadline(questions, sent, away, thresholdMs, now): number | undefined` — el menor entre
@@ -261,7 +262,7 @@ conflicto; `test_estado.py:609` espera `["a) CSV"]`). `bot-worker` no lee `super
   `feat(supervisar-orca): read and write bot items through Orca`.
 
 ### Tarea 4b: cableado (REQ-1 a 6, 9, 10)
-**Archivos:** crear `supervisar-orca/src/bot-worker.ts`; modificar `worker.ts`, `protocol.ts`,
+**Archivos:** crear `supervisar-orca/src/bot-worker.ts`; modificar `bot.ts` (`Sent.chatSubject`), `worker.ts`, `protocol.ts`,
 `orca-plugin.json`, `test/worker.test.ts`, `src/panel.check.ts` (fixtures).
 **Consume:** Tareas 1, 3 y 4a. **Produce:** request de panel `bot`
 (`{ away?: boolean; retry?: string; newChat?: true }` → `{ away: boolean; pending: { msgId: string; state: 'envio_sin_confirmar' | 'respuesta_sin_confirmar' | 'rechazada' | 'sin_chat'; reason?: Reason }[] }`)
@@ -280,7 +281,7 @@ y el campo opcional `bot?` en `Snapshot`.
   `findBotChat` se lee antes de cada tanda de envíos y mientras falte el `id` del chat, no en cada
   `read()`; si falla, no se envía ni se rota. Al arrancar, un `enviando` es `envio_sin_confirmar`,
   salvo el `first` de un `bot:chat` sin `id`, que espera la búsqueda; un `enviado` sin ítem, o con
-  ítem cuyo último `ask` no coincide con lo enviado, a los 10 min (constante) también, y vuelve a
+  ítem cuyo último `ask` o descripción completa (`trimEnd()`) no coincide con lo enviado, a los 10 min (constante) también, y vuelve a
   `enviado` si el ítem aparece. Un solo envío automático. `retry` valida el `msg_id`, lee la lista
   completa, verifica que la pregunta siga abierta y recién entonces envía.
 - [ ] Respuestas: antes del `reply`, guardar `choiceEventId` y `answer: 'respondiendo'`; después,
@@ -289,7 +290,7 @@ y el campo opcional `bot?` en `Snapshot`.
   cerrada sin `choiceEventId` propio la respondió otro. Un rechazo o `fallo_envio` se guarda con
   `reason` y no se reintenta.
 - [ ] Lecturas, dentro de cada `read()` y sobre su snapshot: lista completa solo cuando hay una
-  pregunta sin registro para reenviar o un `retry`; por chat mientras falte el número de ítem;
+  pregunta sin registro para reenviar o un `retry`; por chat (con `all: true`, que trae también los cerrados) mientras falte el número de ítem;
   `show` de todo ítem con marca viva, esté o no abierta su pregunta. `answerQuestion` relee el
   proyecto antes de responder, como hoy `responder`.
 - [ ] Cierres y marcas: `closedAt` es cuándo el worker vio cerrada la pregunta por primera vez,
@@ -324,7 +325,8 @@ y el campo opcional `bot?` en `Snapshot`.
   `chatId`, reintento → va al chat vigente y el `Sent` toma ese `chatId`; dos preguntas → un
   `--chat new` y un `--chat <id>`; segunda pregunta sin `id` todavía → espera; novena pregunta →
   chat nuevo, y la elección de un ítem del anterior se manda; chat cerrado → chat nuevo; `newChat` →
-  chat nuevo; chat sin `id` a los 10 min → `first` en `envio_sin_confirmar` y registro borrado;
+  chat nuevo; chat sin `id` a los 10 min → `first` en `envio_sin_confirmar` y registro borrado, y si su ítem
+  aparece después (también ya cerrado) se vincula sin reenvío;
   falla de `findBotChat` → no se envía ni se rota.
 - [ ] `orca plugin test` y `orca plugin check`; commit `feat(supervisar-orca): relay questions to the bot and send owner choices`.
 
