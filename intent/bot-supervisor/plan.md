@@ -32,7 +32,8 @@ lector de ítems).
   reenviar; para responder hace falta además el chat registrado, que sale de Orca y nunca de
   texto del bot. Sin chat registrado, el worker no responde: el panel lo muestra.
 - Respuesta válida en `estado` y `SKILL.md`: con opciones, el rótulo solo (`a`, `1`), `rótulo)`,
-  `rótulo) …` o el texto exacto de una opción, comparando rótulos sin mayúsculas y con espacios
+  `rótulo) …`, el rótulo seguido de `—`, `–`, `-`, `:`, `.` o `,` (no `a + c` ni `a en …`) o el
+  texto exacto de una opción, comparando rótulos sin mayúsculas y con espacios
   recortados; sin opciones, cualquier texto. El worker es más estricto: con opciones manda solo
   el texto exacto de una de `question.options`. Cuerpo: una línea, hasta 500 caracteres, sin
   caracteres de control (una sola función para panel y bot).
