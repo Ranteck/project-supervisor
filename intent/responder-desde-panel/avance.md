@@ -182,3 +182,39 @@ Resultado: aprobada. Denis respondió desde el panel instalado en dc473bf; cada 
   (barra «← Pendientes 1/1 ˄ ˅», título, contexto como ruta en código, opciones).
 Retiradas las dos preguntas de prueba: quedaron respondidas desde el panel, sin `decisión:`.
 Sin prueba manual: «Ya resuelta» (Denis respondió la prueba 2 en vez de marcarla); la cubren los tests.
+
+## Revisión de cierre (2026-12-13, d5c730e)
+
+Suites: unittest 50 OK; tests/*.sh todos ok (espejos, plugin, readme, supervisar-orca-copia); `orca plugin test .` 84/84 (4 archivos); `orca plugin check . --json` ok:true, valid:true, errors:[]. `git status --short` vacío (rama feat/responder-desde-panel en d5c730e, no main).
+
+- Resultado 1 · "solo preguntas que alguien espera: deja fuera … cierre:, reemplazados, archivados, sin alta cuya pestaña ya no existe … caídos van aparte" → cumple · scripts/estado:139,197-230 (replaced, cierre), 330-342 (is_archived), 230 (sin run ni terminal), 253 (fallen); panel.tsx:345 pliega «Sin nadie esperando · 1» sin sumar; captura en vivo: «Nadie te necesita» + 1 caído; `estado --json` questions:0. Los casos de filtrado salen de unittest, no de datos vivos.
+- Resultado 1 (resumen del supervisor) · "en el panel y en el resumen del supervisor" → cumple · SKILL.md:54,66-68 usa `estado` (mismo filtro).
+- Resultado 2 · "elegir opción y enviar, o texto libre, ver pregunta completa, opciones, contexto, orquestador; reply al msg_id" → cumple · panel.tsx:140-270 (Markdown de la pregunta, contexto, opciones, Input+Enviar, orquestador), worker.ts:240 `orca orchestration reply`; tests de worker/panel pasan.
+- Resultado 3 · "verifica que siga abierta y sin otra respuesta; si la hay, muestra ambas y no envía" → cumple · worker.ts:196-224 relee estado, rechaza con «Ya tiene respuesta(s): …. La tuya no se envió.»; panel.tsx:225-238 muestra Supervisor/Pestaña en conflicto y bloquea Enviar.
+- Resultado 4 · "Ir a la pestaña del orquestador" → cumple · panel.tsx:150-183, worker `ir-a-pestana`; avance.md:180 `panel.focus focused=true`.
+- Resultado 5 · "Ya resuelta saca la pregunta sin escribirle al orquestador" → cumple · panel.tsx:255-268 + worker.ts action 'resuelta' envía `decisión:` solo al run del supervisor; test "responder resuelta sends decisión to supervisor run and nothing to orchestrator". Sin prueba manual (avance.md:184).
+- Resultado 6 · "al abrir, cuántas te necesitan y una línea por pregunta (orquestador, inicio, antigüedad), agrupadas por proyecto; detalle con contexto, recomendada marcada, caja, anterior/siguiente; un solo estado vacío" → cumple · panel.tsx:317 «Te necesitan N», QuestionRow 120-140, grupos por proyecto 340-344, Detail con ícono star «Recomendada» (:221-229), caja :240, IconButtons Anterior/Siguiente :191-193, EmptyState único :338 (visto en captura).
+- Resultado 6 ("opciones numeradas") → no verificable · el panel no numera: muestra el texto de cada opción tal cual (panel.tsx:221); la numeración depende de que la pregunta traiga «a)/b)» (avance.md:179 lo muestra así). No vi una lista con preguntas reales en pantalla: las capturas en vivo (cierre-lista.png/cierre-lista2.png) solo muestran estado vacío, por no haber preguntas abiertas.
+- Resultado 7 · "funciona con lo que trae instalado, sin depender de otra copia" → cumple · `diff supervisar-orca/scripts/estado supervisar/.../estado` idéntico; tests/supervisar-orca-copia.sh ok; el panel vivo lee 4 proyectos y refresca con outcome=success (orca plugin logs, panel.refresh).
+- Restricción 1 · "el supervisor sigue respondiendo como hoy; una respuesta del panel nunca pisa otra" → cumple · worker.ts:196-224 (answered/sending/relectura previa al envío; conflicto no envía); SKILL.md sin cambio de protocolo de respuesta. Carrera entre relectura y envío no probada en vivo.
+- Restricción 2 · "permisos nuevos, push, merge, publicar y borrar piden OK" → no verificable · el manifiesto es válido y trae capacidades (workspace:write, etc.), pero no hay forma de comprobar desde el repo qué OK dio Denis; avance.md:181 menciona un merge aprobado por él.
+- Restricción 3 · "Denis aprueba intent, spec y plan" → cumple · los tres en `Estado: aceptado` (head de cada archivo).
+- Cambios 2026-12-11 · "lista compacta (6), opción más Enviar (2), Ya resuelta en vez de descartar (5), limpieza de orq-? sin pestaña (1)" → cumple · estado:230 (sin run ni terminal → fuera), panel.tsx según puntos 2, 5, 6.
+- Cambios 2026-12-12 · "lista mínima y detalle (6), fuera archivados y caídos (1), plugin trae su copia de estado (7), supervisor deja decisión: al ver respuesta en pestaña" → cumple · estado:330-342 y 253; copia idéntica; SKILL.md:56-57 y :129 (`decisión:`).
+- Cambios 2026-12-12 · "Also check it when the questions are old or already responded" → cumple · panel.tsx:116 isOld (tono warning >1 día); responder rechaza «ya respondida» (worker.ts:197, 217).
+- Fuera de alcance · "Activity Center/celular; cambiar protocolo; retomar caídos; detectar respuesta en pestaña" → cumple · no hay API de Activity Center en panel.tsx/worker.ts, los caídos solo se listan (panel.tsx:345-355, sin acción), el protocolo (alta/pregunta/decisión/cierre) no se tocó, nada detecta solo respuestas en pestaña.
+- Preguntas abiertas · "Ninguna" → cumple · sección dice «Ninguna»; avance.md:176 prueba aprobada sin pendientes.
+- Finalización · intent, spec y plan `Estado: aceptado`, nada sin commitear → cumple · intent.md:2 aceptado; head spec.md y plan.md `Estado: aceptado`; `git status --short` vacío.
+- Flujo de punta a punta · prueba manual de Denis (avance.md:176-184) contrastada con logs → no verificable · `orca plugin logs local.supervisar-orca` solo conserva panel.refresh/vigia.refresh recientes; 0 líneas `panel.responder` o `panel.focus`, así que no puedo cruzar los outcome=success code=sent que declara avance.md. Los tests de worker cubren esos eventos (84 pasan) y el panel vivo refresca bien.
+- Observación (fuera del intent) · `estado --json` corrido aquí dio outcome "degraded" con 2 `invalid_registrations` (msg_02b1d7f54a96, msg_8cb0b3300f2c); no afecta preguntas (questions:0) pero conviene mirarlo.
+
+No cumple: ninguno.
+No verificable: Resultado 6 "opciones numeradas" (el panel no numera; no vi una lista con preguntas reales); Restricción 2 (OK de Denis a permisos/push/merge); flujo de punta a punta contra logs (no quedan panel.responder/panel.focus en `orca plugin logs`).
+
+Completado por el orquestador (los tres "no verificable" de arriba):
+- Resultado 6 ("opciones numeradas … con la recomendada marcada") → cumple · las opciones conservan la serie del orquestador como texto: la captura de Denis del detalle de msg_96e017710269 muestra «a) todo bien…» y «b) falló el punto…»; `orca plugin check . --json` dibuja el escenario `detalle` con «b) Últimos doce meses», ícono `star` y «Recomendada». La ★ no se vio con una pregunta real (la de merge escribió «recomendada si…», fuera del formato).
+- Restricción 2 ("push, merge … piden OK") → cumple · merge y push con el «a) todo bien, mergeá y pusheá» de Denis (msg_55f70b01f64d, en el inbox de run_cf67684de371); la reinstalación desde `main` pidió aprobación por cambiar de carpeta, con los mismos permisos, y era parte de esa opción a); los worktrees borrados eran de workers, mergeados y limpios (directiva msg_2a37516020f2).
+- Flujo de punta a punta → cumple · el inbox de run_cf67684de371 conserva los `Re:` enviados desde el panel: msg_41a23bb0028f «a) ok», msg_59a51562d9dc «b) opción dos, con coma; y punto y coma» y msg_55f70b01f64d; `estado` ya no lista esas preguntas. Los `panel.responder` code=sent los vi el 2026-12-13 antes de que el log rotara.
+- Observación: msg_8cb0b3300f2c era un alta mía mal formada (sin `proyecto:`); la reemplaza msg_d244288892a6.
+
+No cumple: ninguno. No verificable: ninguno.
