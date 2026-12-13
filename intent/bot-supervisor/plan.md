@@ -30,7 +30,8 @@ lector de ítems).
   `opcion_invalida`, `fallo_envio`, nunca texto de otra respuesta ni de Denis.
 - Primera línea exacta de la descripción del ítem: `Mensaje original: <msg_id>`. Alcanza para no
   reenviar; para responder hace falta además el chat registrado en su `Sent`, que sale de Orca y nunca de
-  texto del bot, y que el último `ask` del ítem sea el que el worker mandó (`prompt` y botones). Sin chat registrado, el worker no responde: el panel lo muestra.
+  texto del bot, y que el último `ask` del ítem (`prompt` y botones) y la descripción completa sean los que el
+  worker mandó (concilio 2026-12-13: dos preguntas iguales de proyectos distintos en el mismo chat). Sin chat registrado, el worker no responde: el panel lo muestra.
 - Respuesta válida en `estado` y `SKILL.md`: con opciones, el rótulo solo (`a`, `1`), `rótulo)`,
   `rótulo) …`, el rótulo seguido de `—`, `–`, `-`, `:`, `.` o `,` (no `a + c` ni `a en …`) o el
   texto exacto de una opción, comparando rótulos sin mayúsculas y con espacios
@@ -49,7 +50,10 @@ lector de ítems).
   pregunta con `--chat new --type handoff --subject "Preguntas de orquestadores · <ISO de at>"`
   (registro escrito antes del envío); las demás van con `--chat <id> --type handoff --subject
   <msg_id>`. Siempre `handoff`, nunca `question`. Sin `id` no sale otra pregunta; a los 10 min sin
-  `id` el registro se borra y `first` queda `envio_sin_confirmar`. Chat nuevo cuando: no hay
+  `id` el registro se borra y `first` queda `envio_sin_confirmar`. Cada `Sent` guarda el asunto
+  del chat al que fue (`chatSubject`) hasta conocer su `chatId`, aunque el chat vigente rote: su
+  ítem se vincula si aparece tarde, y nunca hay un segundo envío automático, se pierda el chat o el
+  ítem. Chat nuevo cuando: no hay
   registro, ya recibió `QUESTIONS_PER_CHAT = 8` preguntas (`shortcut:` estimado, se ajusta con la
   0b), `findBotChat` no lo trae abierto, o Denis toca «Chat nuevo del bot». El worker nunca cierra
   chats; los ítems abiertos del chat anterior se siguen respondiendo y avisando en ese chat.
@@ -65,7 +69,7 @@ lector de ítems).
 ## Contrato compartido (lo commitea el orquestador en `src/protocol.ts` antes de lanzar 3 y 4a)
 - `type BotEvent = { id: string; kind: string; actor: string; ask?: { prompt: string; labels: string[] }; answers?: string; text?: string; textLength?: number }`
 - `type BotItem = { number: number; status: string; chatId: string; description: string; events: BotEvent[] }`
-  (`status` cerrado es `done` o `canceled`; `description` es solo la primera línea; `events` es
+  (`status` cerrado es `done` o `canceled`; `description` es completa; `events` es
   `[]` en `list`)
 - `type Reason = 'respondida' | 'reemplazada' | 'caida' | 'conflicto' | 'multilinea' | 'largo' | 'opcion_invalida' | 'fallo_envio'`
 - Mapeo desde `orca bot item … --json` (en `show`, `result.item` y `result.events` vienen como
@@ -73,8 +77,7 @@ lector de ítems).
   `event.actor.kind`; `ask` ← de `event.data.ask.questions`, solo si hay exactamente una: `{ prompt, labels }` con
   los `label` de sus `options` en orden; con otra cantidad, `{ prompt: '', labels: [] }`; `answers` ← `event.data.answers`; `text` ←
   `event.data.text`, o `textLength` sin `text` si pasa de 500 caracteres. `number` ← `item.number`;
-  `status` ← `item.status`; `chatId` ← `item.chat?.id ?? ""`; `description` ← primera línea de
-  `item.description ?? ""` (hay ítems con `description: null`).
+  `status` ← `item.status`; `chatId` ← `item.chat?.id ?? ""`; `description` ← `item.description ?? ""` completa (la primera línea se compara aparte) (hay ítems con `description: null`).
 
 ## Foco de revisión
 1. Un ítem cuya descripción nombra un `msg_id` que el worker no le mandó a ese chat, o cuyo último
@@ -142,8 +145,9 @@ sigue con la primera: un ítem por pregunta, cada uno con su primera línea, su 
 `labels`, y el `ask` del primero intacto. Anotar, solo números, el contexto del bot después de la
 primera y de la última pregunta (tokens de entrada más caché del último mensaje del asistente en el
 transcript más nuevo de `~/.claude/projects/-home-denis--orca-bots-supervisor/`).
-Si (e) falla, consulta al arquitecto con el JSON. Según el resultado: (a) por comillado → se arregla en `optionButton`; (d) sin `data.answers` → en
-preguntas sin opciones vale el primer `commented` del dueño posterior al último `ask`; (b) o (c)
+Si (e) falla, consulta al arquitecto con el JSON. Si en (d) lo escrito a mano no trae
+`data.answers`, la regla de «primer `commented` del dueño» va al arquitecto junto con el hallazgo
+del concilio (un comentario suelto en una pregunta sin opciones se tomaría como respuesta). Según el resultado: (a) por comillado → se arregla en `optionButton`; (b) o (c)
 fallan → consulta al arquitecto con el JSON.
 
 ### Tarea 1: primera respuesta válida y títulos en `estado` (REQ-11)
@@ -190,9 +194,11 @@ conflicto; `test_estado.py:609` espera `["a) CSV"]`). `bot-worker` no lee `super
 - `linkedItem(msgId: string, items: BotItem[], chatId?: string): BotItem | undefined` (primera línea
   exacta; el de menor número; con `chatId`, solo entre los de ese chat) y
   `canAnswer(item: BotItem, sent: Sent | undefined): boolean` (exige `chatId` registrado igual).
-- `ownerChoice(item: BotItem, question: Question, brief: { ask: string; buttons: string[] }, processed: string | undefined): { eventId: string; body: string } | { eventId?: string; rejected: 'sin_eleccion' | 'opcion_invalida' | 'multilinea' | 'largo' } | undefined`
-  — si el último `ask` no tiene `prompt === brief.ask` y `labels` iguales en orden a
-  `brief.buttons`, `opcion_invalida`; si no, primer evento `owner` con `answers` igual al id del
+- `ownerChoice(item: BotItem, question: Question, brief: { ask: string; buttons: string[]; description: string }, processed: string | undefined): { eventId: string; body: string } | { eventId?: string; rejected: 'sin_eleccion' | 'opcion_invalida' | 'multilinea' | 'largo' } | undefined`
+  — sin `ask`, o sin evento `owner` con `answers` igual al id del último `ask` → `sin_eleccion` sin
+  `eventId`; con elección del dueño, si el último `ask` no tiene `prompt === brief.ask` y `labels`
+  iguales en orden a `brief.buttons`, o `item.description !== brief.description`, →
+  `opcion_invalida` con ese `eventId` (sin elección, `sin_eleccion`); si no, primer evento `owner` con `answers` igual al id del
   último evento con `ask`; `undefined` si ese
   evento ya es `processed`; `textLength` → `largo`; vacío o con caracteres de control → `multilinea`.
   Con opciones, vale la opción `i` con `optionButton(question.options[i]) === text.trim()` y el
@@ -201,7 +207,7 @@ conflicto; `test_estado.py:609` espera `["a) CSV"]`). `bot-worker` no lee `super
 - `optionButton(option: string): string` — (1) cada tramo de blancos o caracteres de control pasa
   a un espacio y se recortan los bordes; (2) `|` → `¦`; (3) si pasa de 150 (`length`), los primeros
   149 sin partir un par sustituto, más `…`. Una opción de una línea, sin `|` y de hasta 150 queda igual.
-- `botBrief(question: Question, project: string): { body: string; ask: string; buttons: string[] }` —
+- `botBrief(question: Question, project: string): { body: string; ask: string; buttons: string[]; description: string }` —
   empieza con «Creá un ítem nuevo en este chat con `orca bot item add`, aunque el chat ya tenga
   otros. No modifiques, reutilices ni cierres ningún otro ítem.»; instrucciones y
   campos permitidos según el brief del paso 0 (reporte en
@@ -220,7 +226,11 @@ conflicto; `test_estado.py:609` espera `["a) CSV"]`). `bot-worker` no lee `super
   ilegible cuenta como enviado; elección inválida seguida de una válida → vale solo la primera
   (rechazada); opción de 151 → botón de 150 que termina en `…` y su toque devuelve la opción
   completa; opción con `|` → botón con `¦` y su toque vale; `a` y `a) pero sin el paso 2` escritos
-  a mano → `opcion_invalida`; `ask` con otro `prompt` o con un botón de más → `opcion_invalida`;
+  a mano → `opcion_invalida`; `ask` con otro `prompt` o con un botón de más → `opcion_invalida`; dos
+  preguntas con el mismo `ask` y botones pero otro proyecto en la descripción → `opcion_invalida`;
+  `ask` cortado a 139 igual en dos preguntas largas distintas → `opcion_invalida` por descripción;
+  validador puro exportado (una línea, hasta 500, sin control → `multilinea` o `largo`), que la 4b
+  conecta al panel con sus errores actuales;
   dos ítems con la misma primera línea → el de menor número; `relayChat` en sus cuatro causas, con
   `id` pendiente a los 9 y a los 10 min, y con `count` 7 y 8; opciones sin separar → descripción con `options_text`; `botBrief` no incluye
   `context` ni rutas.
@@ -291,6 +301,9 @@ y el campo opcional `bot?` en `Snapshot`.
   el snapshot) y devuelve `nextDeadline`; `worker.ts` programa el menor con el del vigía y, si la
   lectura falla, `now + 60_000` mientras la última lectura buena dejó preguntas con marca abiertas;
   prender `away` dispara una lectura inmediata.
+- [ ] `Sent.chatSubject` se guarda antes del envío; mientras falte `chatId`, `findBotChat` busca por
+  ese asunto aunque el chat vigente sea otro. Tests: rotación manual antes de conocer el `id` y el
+  ítem que aparece después → se vincula y no hay reenvío; chat perdido → sin reenvío automático.
 - [ ] `sin_chat` queda para un ítem con esa primera línea fuera del chat de su `Sent`. `newChat`
   borra `bot:chat`.
 - [ ] Logs: `bot.chat` (`outcome`: `created`, `registered` o `rotated`; `reason`: `count`,
