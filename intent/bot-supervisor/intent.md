@@ -46,3 +46,5 @@ orquestadores de cada proyecto) y el plugin `supervisar-orca` (panel y vigía).
 por defecto 5 min, con 0 = al instante, que se cambia sin tocar código. Denis: "Don't wait 15
 minutes. A little closer, maybe 5 minutes or even instantly. When I say so, perhaps we should
 change in an environment file, for example." (msg_3bdce97bdba9).
+2026-12-13: el umbral del bot arranca en 0 (al instante); sigue configurable. Denis: "make it
+instant by default" (msg_695baabb40d1). Corrige los 5 min del cambio anterior.
