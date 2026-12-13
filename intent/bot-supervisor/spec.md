@@ -48,6 +48,14 @@ el modo fuera es un botón del panel).
 - GIVEN el bot no existe o el envío falla WHEN toca reenviar THEN el panel lo muestra, queda en el
   registro y la pregunta sigue pendiente en el panel.
 
+## Decisiones del orquestador (sin revisar por Denis)
+- El bot responde con `reply --id <msg_id del orquestador>`; el plan arranca probando que un bot
+  pueda responder un mensaje que no le llegó, y si no puede, vuelve a Denis.
+- Prender el modo fuera reenvía también las preguntas ya abiertas.
+- `dryRun` frena solo los despertares del vigía, no el reenvío.
+- "Al instante" es la próxima lectura del worker (menos de un minuto).
+- El `SOUL.md` del bot no se toca salvo que la prueba muestre que hace falta.
+
 ## Criterio para elegir tras la prueba
 Después de una semana de uso, con el registro de REQ-10: si el umbral reenvió preguntas que Denis
 igual respondió en la PC, sobra; si alguna esperó sin el modo fuera mientras no estaba, el
