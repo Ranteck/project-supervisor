@@ -1,5 +1,5 @@
 # Intención: observabilidad del ciclo de agentes
-Autor: Denis · Estado: borrador · Fecha: 2026-12-13
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-13
 
 ## Problema
 Denis: "hay muchas vueltas en este ciclo […] ¿Por qué tarda tanto? […] Por ahí estoy perdiendo
