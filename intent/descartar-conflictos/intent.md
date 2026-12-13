@@ -12,9 +12,15 @@ resuelto, hasta que el orquestador lo reemplaza o cierra su trabajo.
 Caso que lo mostró (2026-12-13, `msg_8af722a9c189`): las dos respuestas decían lo mismo (aprobar
 la reinstalación), con textos distintos.
 
+Además, Denis: "las preguntas que voy respondiendo en distintos chats deberían desaparecer del
+plugin de Orca." Hoy una pregunta sale del panel solo si se responde desde el panel o el
+supervisor, o si el orquestador manda `decisión:`; si la responde en otro chat y esa `decisión:`
+no llega, la pregunta sigue en el panel.
+
 ## Resultado esperado
-Desde el detalle de un conflicto, Denis lo descarta cuando ya está resuelto y deja de verlo en
-la lista y en el contador.
+- Desde el detalle de un conflicto, Denis lo descarta cuando ya está resuelto y deja de verlo en
+  la lista y en el contador.
+- Una pregunta que Denis ya respondió en otro chat desaparece del panel.
 
 ## Usuarios y sistemas afectados
 Denis, en el panel del plugin `supervisar-orca` (PC y celular); el worker del plugin y `estado`
@@ -33,5 +39,8 @@ de `supervisar`, que deciden qué es conflicto.
 - ¿Alcanza con un "Ya resuelta" en el conflicto, como en las preguntas normales, o además dos
   respuestas que dicen lo mismo con otro texto no deberían contar como conflicto?
 - ¿Pide confirmación, como "Ya resuelta" hoy?
+- ¿Cómo se sabe que una pregunta se respondió en otro chat (la `decisión:` del orquestador, leer
+  su pestaña, otra señal) y en qué chats responde Denis (pestaña del orquestador, Remote Control,
+  bot)?
 
 ## Cambios
