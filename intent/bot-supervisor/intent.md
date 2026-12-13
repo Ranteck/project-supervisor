@@ -48,3 +48,7 @@ minutes. A little closer, maybe 5 minutes or even instantly. When I say so, perh
 change in an environment file, for example." (msg_3bdce97bdba9).
 2026-12-13: el umbral del bot arranca en 0 (al instante); sigue configurable. Denis: "make it
 instant by default" (msg_695baabb40d1). Corrige los 5 min del cambio anterior.
+2026-12-13: al aprobar el spec, el bot solo publica y cierra ítems: la respuesta la manda el
+worker del plugin leyendo la elección en el ítem, para que ningún LLM apruebe algo por Denis
+(diseño de Fable). El bot usa Sonnet: "approve it but use sonnet" (msg_9a09c6e8185f).
+Reemplaza "solo publica y reenvía" de Fuera de alcance.

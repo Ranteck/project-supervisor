@@ -1,5 +1,5 @@
 # Spec: bot Supervisor de Orca para responder desde el celular (desde intent.md 2026-12-13)
-Estado: borrador
+Estado: aceptado
 
 Preguntas abiertas resueltas por Denis el 2026-12-13: msg_971268fff914 ("away mode but right
 now, both so we can try it"), msg_b534bd5ff225 (reenvía el worker de `supervisar-orca`, sin IA;
@@ -88,7 +88,7 @@ por Fable (arquitecto) y dos rondas de concilio (Codex y Antigravity) el 2026-12
 - El vínculo pregunta-ítem es el chat que el worker registró al enviar y la primera línea de la
   descripción, `Mensaje original: <msg_id>`; las dos tienen que coincidir.
 - Prender el modo fuera reenvía también las preguntas ya abiertas; `dryRun` frena solo al vigía.
-- El `SOUL.md` del bot queda como está.
+- El `SOUL.md` del bot queda como está; su modelo pasa a Sonnet (Denis).
 
 ## Criterio para elegir tras la prueba
 Con el umbral en 0, el modo fuera no cambia nada; para comparar, Denis sube el umbral en los
@@ -98,7 +98,7 @@ estaba, el umbral se queda. Decide Denis.
 
 ## Concerns
 - Costo: dos despertares del bot por pregunta (publicar y cerrar), tres si ya estaba cerrada.
-  Los dos turnos son mecánicos: bajarle el modelo al bot ahorra; lo decide Denis.
+  Los dos turnos son mecánicos: el bot pasa a Sonnet ("approve it but use sonnet", msg_9a09c6e8185f).
 - Riesgos aceptados: al instalar con umbral 0 se reenvían juntas las preguntas abiertas; perder
   el storage con un envío sin confirmar puede duplicar un ítem, nunca una respuesta.
 - `estado` compara texto: `a` y `a) sí…` por la misma opción salen como conflicto en una carrera.
