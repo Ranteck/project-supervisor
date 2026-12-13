@@ -30,3 +30,11 @@ Descartados: ninguno.
 
 Además: `orq-bot-supervisor` pide que el resultado de `answerQuestion` siga con
 `answers: string[]` (`msg_868bbd109681`); va en la Tarea 0.
+
+## Revisión final de Fable (`fable-respuesta-plan-2.md`): aprobado con cambios
+- Codex 1: resuelto con "si la repregunta sigue abierta" en el paso 4 (la `decisión:` de cierre va
+  solo entonces); sin tocar `estado` ni el spec.
+- Codex 4: (a). Al repreguntar, gate nuevo primero y el viejo, si sigue abierto, resuelto con
+  `reemplazada por <msg_id>` (paso 9).
+- El test de salida real pasa a la Tarea 0; la Tarea 3 describe conducta, sin inventario.
+Sin otra ronda de concilio: los cambios de diseño son texto de reglas que ejercitan los escenarios.
