@@ -319,10 +319,18 @@ y el campo opcional `bot?` en `Snapshot`.
   `BotEvent.description?: string` con `data.description` del evento `made`, validado como string en
   `bot_event` (si no, `invalid_output`). En `bot.ts`: la comparación de `ask` y descripción sale de
   `ownerChoice` a un predicado exportado que usan `ownerChoice` y el plazo de 10 min (para un ítem
-  sin elección), y suma: el `made` trae la descripción enviada (`trimEnd()`) y no hay ningún
-  `edited`; `QUESTIONS_PER_CHAT = 12`; en `botBrief`, la tercera frase pasa a «Usá como descripción
+  sin elección), y suma: el `made` trae la descripción enviada (`trimEnd()`) y como `title` el
+  título del brief, y no hay ningún `edited`; `BotEvent.title?: string` desde `data.title` del
+  `made`, como `description`. El brief fija el título: «Usá como título exactamente el valor de
+  «Título»», con «Título» = `ask` en los datos citados. `linkedItem` pasa a devolver el ítem de
+  menor número entre los del chat autorizado (el del `Sent`, y el de `chatSubject` mientras falte)
+  que cumplen el predicado; si ninguno cumple, el de menor número para mostrar el motivo, y una sola
+  elección por `msg_id` (concilio 2026-12-13). `fuentes`: `show` recorre todas las páginas de
+  eventos con `--after <último id>` hasta que no queden (un show de más de 50 eventos trae la
+  elección y un `edited` posteriores); `QUESTIONS_PER_CHAT = 12`; en `botBrief`, la tercera frase pasa a «Usá como descripción
   el valor de «Descripción», conservando sus saltos de línea, en ese mismo `orca bot item add`;
-  después no cambies el título ni la descripción.» `linkedItem` queda igual. Tests: `made` de otro
+  después no cambies el título ni la descripción.» Tests: reintento con un primer ítem inválido y uno válido → vale el válido; ítem con `made.title`
+  de otra pregunta → no vale; `show` con 60 eventos y la elección en el 55 → se lee; `made` de otro
   mensaje con descripción actual, `ask`, botones y elección de la pregunta, las dos enviadas antes
   de que existiera el ítem → nada a esa pregunta, `opcion_invalida`; `made` correcto y un `edited`
   (ida y vuelta) → no vale; `made` sin `description` → no vale; `made` que difiere solo en el salto
