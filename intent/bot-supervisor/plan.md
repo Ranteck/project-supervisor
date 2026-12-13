@@ -126,6 +126,10 @@ Sin código en el repo. Un worker, con Denis tocando el celular cuando el orques
 **Archivos:** `supervisar-orca/src/panel.tsx`, `supervisar-orca/src/panel.check.ts`,
 `supervisar-orca/test/panel.test.tsx`, `supervisar-orca/README.md`.
 **Consume:** request `bot` y `Snapshot.bot` (Tarea 4).
+- [ ] Coordinación con `orq-responder-desde-panel` (run run_8b9858896110), que toca `panel.tsx`
+  ~160-162 y el bloque Opciones ~224-250, `README.md:7` y `supervisar/orca-catalog.json`: el bloque
+  nuevo va arriba de la lista, fuera de esas líneas; tests al final de `panel.test.tsx`; README en
+  sección nueva al final; avisarle antes de tocar el catálogo. El que mergea segundo rebasea.
 - [ ] Botón «Fuera de la PC» con su estado; lista de envíos sin confirmar con «Reintentar» y de
   elecciones no enviadas con su motivo.
 - [ ] Escenario de captura nuevo en `panel.check.ts`; tests del botón y del reintento.
