@@ -1,5 +1,5 @@
 # Intención: bot Supervisor de Orca para responder desde el celular
-Autor: Denis · Estado: borrador · Fecha: 2026-12-13
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-13
 
 ## Problema
 Fuera de la PC, las preguntas de los orquestadores no me llegan a la app de Orca del celular.
