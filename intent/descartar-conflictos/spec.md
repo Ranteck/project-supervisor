@@ -14,9 +14,9 @@ Parte de REQ-11 de `bot-supervisor`. Diseño: `fable-respuesta-spec.md` y `fable
   En `estado` queda respondida con esa respuesta; con varias definitivas, vale la última. El
   supervisor usa la misma forma si el conflicto sigue abierto.
   Origen: Resultado esperado, "esa respuesta le llega al orquestador como la que vale".
-- REQ-4 MUST: el detalle muestra las respuestas en desacuerdo con su origen real cuando se conoce,
-  e "Ir a la pestaña"; el aviso ya no dice que no se responde ahí. Origen: Problema, "Puedo ir a
-  la pestaña solamente".
+- REQ-4 MUST: el detalle de un conflicto es el de una pregunta normal más las respuestas en
+  desacuerdo, con su origen cuando se conoce; el aviso dice qué hacer ahí y no manda a la pestaña.
+  Origen: Problema, "Puedo ir a la pestaña solamente".
 - REQ-5 MUST: una pregunta respondida en otro chat sale del panel, del contador y de `estado` al
   refrescar tras su señal: un `Re:` o la `decisión:` del orquestador si Denis respondió en su pestaña (directo o por Remote Control). Con opciones,
   esa `decisión:` empieza con `<rótulo>) `, y `estado` reconoce el rótulo seguido de `)`, fin o
@@ -56,7 +56,7 @@ Parte de REQ-11 de `bot-supervisor`. Diseño: `fable-respuesta-spec.md` y `fable
 
 ## Concerns
 - Va después del merge de `bot-supervisor`, que cambia `estado`, `responder`, `SKILL.md` y
-  `escenarios.md` (hoy "sin reemplaza a") y suma el rótulo `a — …` (`msg_ba4635f96e7d`).
+  `escenarios.md` y suma el rótulo `a — …` (`msg_ba4635f96e7d`).
 - Riesgos aceptados: un orquestador con reglas viejas no conoce `definitiva:` ni `anulada:` (se
   responde o descarta); un texto normal que empieza con `definitiva: ` cierra igual.
 - Una respuesta en la pestaña sin `decisión:` sigue hasta "Ya resuelta" o el `orca search` del
