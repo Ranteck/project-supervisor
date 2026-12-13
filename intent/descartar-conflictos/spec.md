@@ -1,7 +1,7 @@
 # Spec: descartar conflictos desde el panel (desde intent.md 2026-12-13)
 Estado: borrador
 
-Parte de REQ-11 de `bot-supervisor`. Diseño: `fable-respuesta-spec.md`; concilio: `concilio-spec.md`.
+Parte de REQ-11 de `bot-supervisor`. Diseño: `fable-respuesta-spec.md` y `fable-respuesta-spec-2.md`; concilio: `concilio-spec.md`.
 
 ## Requisitos
 - REQ-1 MUST: en el detalle de un conflicto, "Ya resuelta", con la confirmación de hoy, lo
@@ -25,8 +25,8 @@ Parte de REQ-11 de `bot-supervisor`. Diseño: `fable-respuesta-spec.md`; concili
 - REQ-6 MUST: si el orquestador recibe una respuesta distinta de la que aplicó, repregunta con
   `reemplaza a <msg_id>` y las respuestas en desacuerdo: queda una sola, normal. Origen: Cambios
   2026-12-13, "resolve it in the case in the future appear any conflict questions".
-- REQ-7 MUST: el orquestador retira una pregunta con `decisión:` de cuerpo `anulada: <motivo>`;
-  queda cerrada aunque llegue otra respuesta. Origen: Problema, "sigue en la lista […] aunque ya
+- REQ-7 MUST: el orquestador retira una pregunta con `decisión:` de cuerpo `anulada: <motivo>` e
+  ignora las respuestas posteriores; queda cerrada. Origen: Problema, "sigue en la lista […] aunque ya
   esté resuelto"; caso `msg_ecf35103f48e`.
 
 ## Escenarios
@@ -50,14 +50,14 @@ Parte de REQ-11 de `bot-supervisor`. Diseño: `fable-respuesta-spec.md`; concili
 ### Otro chat (REQ-5, REQ-6, REQ-7)
 - GIVEN un `Re:` `a — aprobado` WHEN llega `decisión:` `a) Permission granted…` THEN respondida;
   con `b) …`, conflicto
-- GIVEN `a` aplicada WHEN Denis dice `b` en la pestaña THEN una pregunta nueva con `a` y `b`
+- GIVEN `a` aplicada WHEN llega `b` por la pestaña o por `Re:` THEN una pregunta nueva con `a` y `b`
   reemplaza a la original
 - GIVEN `decisión:` `anulada: …` WHEN después llega `Re:` `a` THEN la pregunta sigue cerrada
 
 ## Concerns
 - Va después del merge de `bot-supervisor`, que cambia `estado`, `responder`, `SKILL.md` y
   `escenarios.md` (hoy "sin reemplaza a") y suma el rótulo `a — …` (`msg_ba4635f96e7d`).
-- Riesgos aceptados: un orquestador con reglas viejas ignora `definitiva:` y `anulada:` (se
+- Riesgos aceptados: un orquestador con reglas viejas no conoce `definitiva:` ni `anulada:` (se
   responde o descarta); un texto normal que empieza con `definitiva: ` cierra igual.
 - Una respuesta en la pestaña sin `decisión:` sigue hasta "Ya resuelta" o el `orca search` del
-  supervisor (18 de 164); leer la transcripción cerraría de más.
+  supervisor (18 de 164).
