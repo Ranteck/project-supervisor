@@ -12,8 +12,7 @@ distintos). Diseño: Fable, `fable-respuesta-spec.md`.
 - REQ-3 MUST: en el detalle de un conflicto, Denis responde como en una pregunta normal (toque en
   una opción o texto). Sale como `Re:` del hilo con cuerpo `definitiva: <respuesta>`; el
   orquestador la aplica por encima de las anteriores y `estado` la deja como única respuesta, así
-  el conflicto sale del panel y del contador. El supervisor usa la misma forma cuando Denis le dice
-  cuál vale. Origen: Resultado esperado, "esa respuesta le llega al orquestador como la que vale".
+  el conflicto sale del panel y del contador. El supervisor usa la misma forma. Origen: Resultado esperado, "esa respuesta le llega al orquestador como la que vale".
 - REQ-4 MUST: el detalle sigue mostrando las dos respuestas e "Ir a la pestaña", y su aviso deja de
   decir que no se responde desde ahí. Origen: Problema, "Puedo ir a la pestaña solamente".
 - REQ-5 MUST: una pregunta respondida en otro chat sale del panel, del contador y de `estado` en
@@ -40,8 +39,6 @@ distintos). Diseño: Fable, `fable-respuesta-spec.md`.
 - GIVEN un conflicto que otro canal cierra mientras Denis lo mira WHEN responde THEN el panel
   avisa que ya no está abierta y no envía nada
 - GIVEN un conflicto WHEN Denis le dice al supervisor cuál vale THEN llega `definitiva: …` y sale
-- GIVEN un conflicto WHEN llega una elección desde la app del bot THEN no se envía (REQ-5 de
-  bot-supervisor)
 
 ### Respuesta en otro chat (REQ-5, REQ-6)
 - GIVEN `a) sí · b) no` WHEN Denis responde en la pestaña y llega `decisión:` `b) dale` THEN sale
@@ -56,11 +53,8 @@ distintos). Diseño: Fable, `fable-respuesta-spec.md`.
   fila `decisión:` de `SKILL.md` se editan después (acordado, `msg_3592561957f2`).
 - Un orquestador con reglas viejas manda `decisión:` sin rótulo y no usa `reemplaza a`: ese
   conflicto se descarta a mano.
-- Una respuesta en la pestaña sin `decisión:` sigue en el panel hasta "Ya resuelta" o el
-  `orca search` del supervisor (18 de 164 preguntas). Leer la transcripción se descartó: Denis no
-  responde con rótulos en las pestañas y, sin opciones, cerraría de más.
-- Si la pregunta pasa a conflicto entre que Denis la ve y la toca, su respuesta sale como
-  definitiva.
-- Un mal toque en "Ya resuelta" no se deshace, como hoy.
-- Fuera de este spec: `answer_label` de `bot-supervisor` no reconoce `a — <texto>` (53 de 142
-  `Re:`); Fable lo propone a `orq-bot-supervisor`. Si no entra antes de su merge, va en REQ-5.
+- Una respuesta en la pestaña sin `decisión:` sigue hasta "Ya resuelta" o el `orca search` del
+  supervisor (18 de 164). Leer la transcripción se descartó: cerraría de más.
+- Si pasa a conflicto mientras Denis la mira, su respuesta sale como definitiva.
+- `answer_label` de `bot-supervisor` no reconoce `a — <texto>` (53 de 142 `Re:`); se le propuso.
+  Si no entra antes de su merge, va en REQ-5.
