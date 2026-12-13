@@ -1,0 +1,44 @@
+# Intención: bot Supervisor de Orca para responder desde el celular
+Autor: Denis · Estado: borrador · Fecha: 2026-12-13
+
+## Problema
+Fuera de la PC, las preguntas de los orquestadores no me llegan a la app de Orca del celular.
+El bot no se descarta: "we don't discard the bot. This is why I was asking if it still worthing
+to create the plugin or use the question command in Claude code". Claude Code ya corre en el
+celular: "We could try how he received the questions, so I can answer it from the mobile app,
+or even try the Claude Code questions from there too, and responding from the Orcas mobile app."
+
+## Resultado esperado
+Elegí "Dialog + build the bot":
+- Diálogo: el supervisor me pregunta con AskUserQuestion, que llega al celular por el Remote
+  Control (ya adoptado el 2026-12-13).
+- Bot: las preguntas de los orquestadores de todos los proyectos aparecen como ítems «Needs you»
+  en la app de Orca; respondo ahí y la respuesta vuelve al run que preguntó.
+- Base probada el 2026-12-13 desde el celular: `orca orchestration send --to bot:Supervisor
+  --chat new --type question` con instrucciones en el cuerpo publicó el ítem #9 «Needs you»,
+  elegí desde la app y el `Re:` llegó al run del supervisor (msg_b339cc98333a).
+
+## Usuarios y sistemas afectados
+Yo, desde la app de Orca del celular. El bot `Supervisor` de Orca, `supervisar` (supervisores y
+orquestadores de cada proyecto) y el plugin `supervisar-orca` (panel y vigía).
+
+## Restricciones
+- Cuesta tokens cada vez que el bot despierta (aceptado al elegir esta opción).
+- El perfil del bot no carga `rules/`, `settings.json` ni la memoria de `claude-personal`
+  (Cambios 2026-12-09 de `supervisar/intent/archivo/supervisar-orca/intent.md`).
+- Sigue valiendo responder en la pestaña del orquestador, en el panel de Orca o al supervisor.
+- La rama `feat/supervisar-orca-bot` (58acc93, skill `supervisar-bot`) es solo local: no se
+  pushea ni se mergea sin mi OK; se puede leer como antecedente.
+
+## Fuera de alcance
+- Que el bot decida, responda por mí o lance orquestadores: solo publica y reenvía.
+- Reemplazar el panel o el vigía de `supervisar-orca`.
+- Hermes.
+
+## Preguntas abiertas
+- Quién le manda la pregunta al bot: el orquestador, el supervisor de cada proyecto o el
+  worker del plugin.
+- Si todas las preguntas van al bot o solo cuando no estoy en la PC.
+- Qué modelo usa el bot, por el costo de cada despertar.
+
+## Cambios
