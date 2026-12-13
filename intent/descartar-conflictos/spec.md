@@ -1,59 +1,63 @@
 # Spec: descartar conflictos desde el panel (desde intent.md 2026-12-13)
 Estado: borrador
 
-Parte de REQ-11 de `bot-supervisor` (vale la primera respuesta válida; conflicto = rótulos
-distintos). Diseño: Fable, `fable-respuesta-spec.md`.
+Parte de REQ-11 de `bot-supervisor`. Diseño: `fable-respuesta-spec.md`; concilio: `concilio-spec.md`.
 
 ## Requisitos
-- REQ-1 MUST: en el detalle de un conflicto, "Ya resuelta", con la confirmación de dos pasos de
-  hoy, lo saca del panel, de "Te necesitan N", de la barra y de `estado`. Origen: Resultado
-  esperado, "Denis lo descarta cuando ya está resuelto y deja de verlo en la lista y en el contador".
-- REQ-2 MUST: descartar no le manda nada al orquestador. Origen: Restricciones, misma frase.
-- REQ-3 MUST: en el detalle de un conflicto, Denis responde como en una pregunta normal (toque en
-  una opción o texto). Sale como `Re:` del hilo con cuerpo `definitiva: <respuesta>`; el
-  orquestador la aplica por encima de las anteriores y `estado` la deja como única respuesta, así
-  el conflicto sale del panel y del contador. El supervisor usa la misma forma. Origen: Resultado esperado, "esa respuesta le llega al orquestador como la que vale".
-- REQ-4 MUST: el detalle sigue mostrando las dos respuestas e "Ir a la pestaña", y su aviso deja de
-  decir que no se responde desde ahí. Origen: Problema, "Puedo ir a la pestaña solamente".
-- REQ-5 MUST: una pregunta respondida en otro chat sale del panel, del contador y de `estado` en
-  el siguiente refresco: por el `Re:` del supervisor, del panel o del bot, o por la `decisión:`
-  del orquestador si Denis respondió en su pestaña (directo o por Remote Control). Con opciones,
-  la `decisión:` empieza con el rótulo que el orquestador aplica, así la misma respuesta en dos
-  chats no es conflicto. Origen: Resultado esperado, "Una pregunta que Denis ya respondió en otro
-  chat desaparece del panel"; caso `msg_8af722a9c189`.
-- REQ-6 MUST: cuando el orquestador detecta un conflicto y vuelve a preguntar, su `pregunta:`
-  lleva `reemplaza a <msg_id>`, así queda una sola pregunta normal. Origen: Cambios 2026-12-13,
-  "You should resolve it in the case in the future appear any conflict questions".
+- REQ-1 MUST: en el detalle de un conflicto, "Ya resuelta", con la confirmación de hoy, lo
+  saca del panel, del contador, de la barra y de `estado`. Origen: Resultado esperado, "lo
+  descarta […] y deja de verlo en la lista y en el contador".
+- REQ-2 MUST: descartar no le manda nada al orquestador. Origen: Restricciones.
+- REQ-3 MUST: en el detalle de un conflicto, Denis responde con un toque en una opción o con texto
+  propio. Sale como `Re:` del hilo con cuerpo `definitiva: <respuesta>`. El orquestador la aplica por encima de las anteriores y, si ya había repreguntado, cierra esa
+  pregunta con `decisión:` (respuesta sin el prefijo, con el rótulo de esa pregunta si lo tiene).
+  En `estado` queda respondida con esa respuesta; con varias definitivas, vale la última. El
+  supervisor usa la misma forma si el conflicto sigue abierto.
+  Origen: Resultado esperado, "esa respuesta le llega al orquestador como la que vale".
+- REQ-4 MUST: el detalle muestra las respuestas en desacuerdo con su origen real cuando se conoce,
+  e "Ir a la pestaña"; el aviso ya no dice que no se responde ahí. Origen: Problema, "Puedo ir a
+  la pestaña solamente".
+- REQ-5 MUST: una pregunta respondida en otro chat sale del panel, del contador y de `estado` al
+  refrescar tras su señal: un `Re:` o la `decisión:` del orquestador si Denis respondió en su pestaña (directo o por Remote Control). Con opciones,
+  esa `decisión:` empieza con `<rótulo>) `, y `estado` reconoce el rótulo seguido de `)`, fin o
+  separador (`—`, `–`, `-`, `:`, `.`, `,`). Origen: Resultado esperado, "desaparece del panel";
+  caso `msg_8af722a9c189`.
+- REQ-6 MUST: si el orquestador recibe una respuesta distinta de la que aplicó, repregunta con
+  `reemplaza a <msg_id>` y las respuestas en desacuerdo: queda una sola, normal. Origen: Cambios
+  2026-12-13, "resolve it in the case in the future appear any conflict questions".
+- REQ-7 MUST: el orquestador retira una pregunta con `decisión:` de cuerpo `anulada: <motivo>`;
+  queda cerrada aunque llegue otra respuesta. Origen: Problema, "sigue en la lista […] aunque ya
+  esté resuelto"; caso `msg_ecf35103f48e`.
 
-## Capacidades y escenarios
+## Escenarios
 ### Descartar (REQ-1, REQ-2)
-- GIVEN un conflicto `a` / `b` WHEN Denis toca "Ya resuelta" y "Confirmar" THEN sale de la lista,
-  del contador y de `estado`, y el orquestador no recibe nada
+- GIVEN un conflicto WHEN Denis confirma "Ya resuelta" THEN sale de todo y el orquestador no
+  recibe nada
+- GIVEN un conflicto que otro canal cierra WHEN Denis responde o descarta THEN avisa que ya no
+  está abierto y no envía nada
 
-### Responder un conflicto (REQ-3, REQ-4)
-- GIVEN un conflicto `a) sí · b) no` con `a` y `b` WHEN Denis toca `b) no` THEN el orquestador
-  recibe `definitiva: b) no` y el conflicto sale del panel
-- GIVEN un conflicto sin opciones WHEN Denis escribe "dejalo así" y envía THEN llega
-  `definitiva: dejalo así` y sale del panel
-- GIVEN un conflicto que otro canal cierra mientras Denis lo mira WHEN responde THEN el panel
-  avisa que ya no está abierta y no envía nada
-- GIVEN un conflicto WHEN Denis le dice al supervisor cuál vale THEN llega `definitiva: …` y sale
+### Responder (REQ-3, REQ-4)
+- GIVEN `a) sí · b) no` en conflicto WHEN Denis toca `b) no`, o escribe "pará" THEN llega
+  `definitiva: b) no` o `definitiva: pará` y sale
+- GIVEN dos `Re:` distintos WHEN Denis abre el detalle THEN ve las dos con su origen
+- GIVEN una definitiva del panel y otra del supervisor WHEN llegan las dos THEN vale la última
+- GIVEN el orquestador ya repreguntó WHEN llega `definitiva: b) no` THEN cierra la nueva con
+  `decisión:` sin el prefijo
+- GIVEN que pasa a conflicto mientras Denis la mira WHEN responde THEN va como definitiva
+- GIVEN un envío fallido THEN el conflicto sigue y el panel muestra el error
+- GIVEN un conflicto WHEN Denis elige desde el bot THEN no se envía (REQ-5 de bot-supervisor)
 
-### Respuesta en otro chat (REQ-5, REQ-6)
-- GIVEN `a) sí · b) no` WHEN Denis responde en la pestaña y llega `decisión:` `b) dale` THEN sale
-  del panel en el siguiente refresco
-- GIVEN la misma WHEN el supervisor responde `a) aprobado` y llega `decisión:`
-  `a) Permission granted…` THEN cierra como respondida, sin conflicto
-- GIVEN respuestas `a` y `b) …` WHEN llega `pregunta: … (reemplaza a <msg_id>)` THEN el conflicto
-  sale y la nueva es una pregunta normal
+### Otro chat (REQ-5, REQ-6, REQ-7)
+- GIVEN un `Re:` `a — aprobado` WHEN llega `decisión:` `a) Permission granted…` THEN respondida;
+  con `b) …`, conflicto
+- GIVEN `a` aplicada WHEN Denis dice `b` en la pestaña THEN una pregunta nueva con `a` y `b`
+  reemplaza a la original
+- GIVEN `decisión:` `anulada: …` WHEN después llega `Re:` `a` THEN la pregunta sigue cerrada
 
 ## Concerns
-- Depende del merge de `bot-supervisor`: `estado`, el handler `responder` y los pasos 3 y 4 y la
-  fila `decisión:` de `SKILL.md` se editan después (acordado, `msg_3592561957f2`).
-- Un orquestador con reglas viejas manda `decisión:` sin rótulo y no usa `reemplaza a`: ese
-  conflicto se descarta a mano.
+- Va después del merge de `bot-supervisor`, que cambia `estado`, `responder`, `SKILL.md` y
+  `escenarios.md` (hoy "sin reemplaza a") y suma el rótulo `a — …` (`msg_ba4635f96e7d`).
+- Riesgos aceptados: un orquestador con reglas viejas ignora `definitiva:` y `anulada:` (se
+  responde o descarta); un texto normal que empieza con `definitiva: ` cierra igual.
 - Una respuesta en la pestaña sin `decisión:` sigue hasta "Ya resuelta" o el `orca search` del
-  supervisor (18 de 164). Leer la transcripción se descartó: cerraría de más.
-- Si pasa a conflicto mientras Denis la mira, su respuesta sale como definitiva.
-- `answer_label` de `bot-supervisor` no reconoce `a — <texto>` (53 de 142 `Re:`); se le propuso.
-  Si no entra antes de su merge, va en REQ-5.
+  supervisor (18 de 164); leer la transcripción cerraría de más.
