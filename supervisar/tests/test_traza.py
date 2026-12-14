@@ -53,7 +53,8 @@ if cmd == "orchestration-inbox":
 elif cmd in ("orchestration-task-list", "orchestration-worker-list"):
     run_id = args[args.index("--run") + 1]
     prefix = "task-list" if cmd == "orchestration-task-list" else "worker-list"
-    path = fix_dir / f"{prefix}-{run_id}.json"
+    suffix = "-" + args[args.index("--cursor") + 1] if "--cursor" in args else ""
+    path = fix_dir / f"{prefix}-{run_id}{suffix}.json"
     if not path.is_file():
         print(json.dumps({"id": "fix", "ok": False, "error": {"code": "run_not_found"}}))
         sys.exit(1)
@@ -416,7 +417,7 @@ class TrazaTest(unittest.TestCase):
                     "resource": {"worktreeId": f"repo::{self.repo}/demo-unk"},
                     "projection": {"provider": {"id": genai.PROVEEDOR_CODEX, "model": "gpt-sin-tarifa"}},
                 },
-            ]},
+            ], "page": {"limit": 100, "total": 2, "hasMore": False, "nextCursor": None}},
         }), encoding="utf-8")
 
         (self.otel_dir / "2026-12-14.jsonl").write_text("\n".join([
@@ -557,6 +558,55 @@ class TrazaTest(unittest.TestCase):
         self.assertEqual(evento["outcome"], "error")
         self.assertEqual(evento["code"], "git_failed")
         self.assertEqual(evento["operation"], "leer fases git")
+
+    def test_worker_list_lee_las_dos_paginas(self):
+        path = self.fix_dir / "worker-list-run_demo.json"
+        first = json.loads(path.read_text(encoding="utf-8"))
+        workers = first["result"]["workers"]
+        second_worker = dict(workers[0], dispatchId="ctx_second", taskId="task_second",
+                             agentTerminalHandle="term_second", resource={})
+        workers.extend({"dispatchId": f"ctx_extra_{n}"} for n in range(100 - len(workers)))
+        first["result"]["page"] = {"limit": 100, "total": 101, "hasMore": True, "nextCursor": "second"}
+        path.write_text(json.dumps(first), encoding="utf-8")
+        (self.fix_dir / "worker-list-run_demo-second.json").write_text(json.dumps({
+            "id": "w2", "ok": True, "result": {"workers": [second_worker],
+            "page": {"limit": 100, "total": 101, "hasMore": False}},
+        }), encoding="utf-8")
+
+        res = self._correr_traza("demo")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertIn("`term_w1` | worker |", res.stdout)
+        self.assertIn("`term_second` | worker |", res.stdout)
+
+    def test_worker_list_reporta_page_faltante_en_la_primera_respuesta(self):
+        path = self.fix_dir / "worker-list-run_demo.json"
+        first = json.loads(path.read_text(encoding="utf-8"))
+        del first["result"]["page"]
+        for count in (0, 100):
+            with self.subTest(count=count):
+                first["result"]["workers"] = [{"dispatchId": f"ctx_{n}"} for n in range(count)]
+                path.write_text(json.dumps(first), encoding="utf-8")
+
+                res = self._correr_traza("demo")
+                self.assertEqual(res.returncode, 1)
+                self.assertEqual(res.stdout, "")
+                error = json.loads(res.stderr)
+                self.assertEqual(error["code"], "invalid_page")
+                self.assertEqual(error["operation"], "orca orchestration worker-list")
+                self.assertEqual(error["request_id"], first["id"])
+
+    def test_worker_list_reporta_pagina_incompleta_sin_cursor(self):
+        path = self.fix_dir / "worker-list-run_demo.json"
+        first = json.loads(path.read_text(encoding="utf-8"))
+        first["result"]["page"] = {"limit": 100, "total": 2, "hasMore": True, "nextCursor": None}
+        path.write_text(json.dumps(first), encoding="utf-8")
+        incomplete = self._correr_traza("demo")
+        self.assertEqual(incomplete.returncode, 1, incomplete.stdout)
+        self.assertEqual(incomplete.stdout, "")
+        error = json.loads(incomplete.stderr)
+        self.assertEqual(error["code"], "truncated")
+        self.assertEqual(error["operation"], "orca orchestration worker-list")
+        self.assertEqual(error["request_id"], first["id"])
 
     def test_cobertura_muestra_telemetria_invalida_y_fuentes_orca_faltantes(self):
         for fuente in ("task-list", "worker-list"):
@@ -837,7 +887,7 @@ class TrazaTest(unittest.TestCase):
                     "resource": {"worktreeId": f"repo::{self.repo}/demo-w2"},
                     "projection": {"provider": None, "outcome": "stopped"},
                 },
-            ]},
+            ], "page": {"limit": 100, "total": 4, "hasMore": False, "nextCursor": None}},
         }), encoding="utf-8")
         (self.otel_dir / "2026-12-14.jsonl").write_text("", encoding="utf-8")
         self._evento_codex_worker("term_r1_codex")
@@ -941,7 +991,10 @@ class TrazaTest(unittest.TestCase):
         ]
         inbox_path.write_text(json.dumps(inbox_data), encoding="utf-8")
         (self.fix_dir / "task-list-run_demo.json").write_text(json.dumps({"id": "t", "ok": True, "result": {"tasks": []}}), encoding="utf-8")
-        (self.fix_dir / "worker-list-run_demo.json").write_text(json.dumps({"id": "w", "ok": True, "result": {"workers": []}}), encoding="utf-8")
+        (self.fix_dir / "worker-list-run_demo.json").write_text(json.dumps({
+            "id": "w", "ok": True, "result": {"workers": [],
+            "page": {"limit": 100, "total": 0, "hasMore": False, "nextCursor": None}},
+        }), encoding="utf-8")
         (self.otel_dir / "2026-12-14.jsonl").write_text("", encoding="utf-8")
 
         res = self._correr_traza("demo")
