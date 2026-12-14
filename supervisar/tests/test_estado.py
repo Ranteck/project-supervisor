@@ -491,6 +491,112 @@ class EstadoTest(unittest.TestCase):
         next(row for row in payload["result"]["messages"] if row["id"] == msg_id)["body"] = body
         inbox.write_text(json.dumps(payload))
 
+    def answers_to_oldest(self, options, *answers):
+        fixtures = self.local_fixtures()
+        self.set_body(fixtures, "msg_oldest", options)
+        inbox = fixtures / "orchestration-inbox-run_sup.json"
+        payload = json.loads(inbox.read_text())
+        for index, (subject, body) in enumerate(answers):
+            payload["result"]["messages"].append(dict(
+                id=f"msg_answer_{index}", created_at=f"2026-01-02T12:20:{index:02d}Z",
+                subject=subject, body=body, from_handle="term_new", thread_id="msg_oldest",
+            ))
+        inbox.write_text(json.dumps(payload))
+        output = self.estado("--json")
+        self.assertEqual(output.returncode, 0, output.stderr)
+        event = json.loads(output.stderr)
+        self.assertEqual(event["outcome"], "success")
+        self.assertNotIn("no sé", output.stderr)
+        return json.loads(output.stdout)
+
+    def test_respuesta_ambigua_no_cierra(self):
+        report = self.answers_to_oldest("opciones: a) sí · b) no", ("Re: ¿Qué formato?", "no sé"))
+        self.assertIn("msg_oldest", {row["msg_id"] for row in report["questions"]})
+        self.assertNotIn("msg_oldest", report["closed_questions"])
+
+    def test_rotulo_con_separador_vale(self):
+        for body in ("a — Denis aprueba", "a – x", "a - x", "a: x", "a. x", "a, x", "A—x"):
+            with self.subTest(body=body):
+                self.setUp()
+                report = self.answers_to_oldest(
+                    "opciones: a) sí · b) no", ("Re: ¿Qué formato?", body), ("Re: ¿Qué formato?", "a"),
+                )
+                self.assertEqual(report["closed_questions"].get("msg_oldest"),
+                                 {"reason": "answered", "answers": [body]})
+
+    def test_rotulo_sin_separador_no_vale(self):
+        for body in ("a + c", "a en el panel", "ab", "la a"):
+            with self.subTest(body=body):
+                self.setUp()
+                report = self.answers_to_oldest("opciones: a) sí · b) no", ("Re: ¿Qué formato?", body))
+                self.assertIn("msg_oldest", {row["msg_id"] for row in report["questions"]})
+                self.assertNotIn("msg_oldest", report["closed_questions"])
+
+    def test_texto_exacto_con_separador_conserva_su_rotulo(self):
+        report = self.answers_to_oldest(
+            "opciones: a) Esperar · b) A: exportar", ("Re: ¿Qué formato?", "A: exportar"),
+            ("Re: ¿Qué formato?", "b"),
+        )
+        self.assertEqual(report["closed_questions"].get("msg_oldest"),
+                         {"reason": "answered", "answers": ["A: exportar"]})
+
+    def test_misma_opcion_distinto_texto_no_es_conflicto(self):
+        report = self.answers_to_oldest(
+            "opciones: a) sí · b) no", ("Re: ¿Qué formato?", "no sé"),
+            ("Re: ¿Qué formato?", "a"), ("decisión: msg_oldest", "A) sí, dale"),
+        )
+        self.assertNotIn("msg_oldest", {row["msg_id"] for row in report["conflicts"]})
+        self.assertEqual(report["closed_questions"]["msg_oldest"], {"reason": "answered", "answers": ["a"]})
+
+    def test_opciones_distintas_conflicto(self):
+        report = self.answers_to_oldest(
+            "opciones: a) sí · b) no", ("Re: ¿Qué formato?", "a"),
+            ("Re: ¿Qué formato?", "A) sí"), ("decisión: msg_oldest", "b"),
+        )
+        conflict = next(row for row in report["conflicts"] if row["msg_id"] == "msg_oldest")
+        self.assertEqual(conflict["supervisor_answers"], ["a"])
+        self.assertEqual(conflict["tab_answers"], ["b"])
+        self.assertNotIn("msg_oldest", report["closed_questions"])
+
+    def test_sin_opciones_cualquier_texto_vale(self):
+        report = self.answers_to_oldest("", ("Re: ¿Qué formato?", "Dale, exportá los dos"))
+        self.assertEqual(report["closed_questions"]["msg_oldest"],
+                         {"reason": "answered", "answers": ["Dale, exportá los dos"]})
+
+    def test_decision_texto_libre_cierra(self):
+        report = self.answers_to_oldest("opciones: a) sí · b) no", ("decisión: msg_oldest", "dale, la a"))
+        self.assertEqual(report["closed_questions"]["msg_oldest"],
+                         {"reason": "answered", "answers": ["dale, la a"]})
+
+    def test_texto_exacto_y_rotulo_numerico_equivalen(self):
+        report = self.answers_to_oldest(
+            "opciones: 1) Exportar · 2) Esperar", ("Re: ¿Qué formato?", "Exportar"),
+            ("Re: ¿Qué formato?", "1)"), ("Re: ¿Qué formato?", "1"),
+        )
+        self.assertEqual(report["closed_questions"]["msg_oldest"],
+                         {"reason": "answered", "answers": ["Exportar"]})
+
+    def test_titulos_supervisar_ignorados(self):
+        fixtures = self.local_fixtures()
+        terminals = fixtures / "terminal-list.json"
+        payload = json.loads(terminals.read_text())
+        payload["result"]["terminals"] = [
+            dict(handle=handle, worktreePath="$REPO/export", title=f"Supervisar · {title}")
+            for handle, title in (("term_new", "bot"), ("term_reply", "respuesta"), ("term_done", "resuelta"))
+        ]
+        terminals.write_text(json.dumps(payload))
+        worktrees = fixtures / "worktree-ps.json"
+        payload = json.loads(worktrees.read_text())
+        export = next(row for row in payload["result"]["worktrees"] if row["displayName"] == "export")
+        export["liveTerminalCount"] = 3
+        worktrees.write_text(json.dumps(payload))
+
+        output = self.estado("--json")
+        self.assertEqual(output.returncode, 0, output.stderr)
+        report = json.loads(output.stdout)
+        self.assertFalse(next(row for row in report["sessions"] if row["run"] == "run_export")["live"])
+        self.assertIn("run_export", {row["run"] for row in report["caidos"]})
+
     def archive(self, feature):
         (self.repo / "intent/archivo" / feature).mkdir(parents=True)
         (self.repo / "intent/archivo" / feature / "intent.md").write_text("Estado: aceptado\n")
@@ -574,6 +680,33 @@ class EstadoTest(unittest.TestCase):
         self.assertEqual(row["options_text"], raw)
         self.assertEqual(row["options"], ["a) cambiar formato", "b) esperar"])
 
+    def test_parenthesized_and_bare_options(self):
+        fixtures = self.local_fixtures()
+        cases = (
+            ("a (aprobada), b (con cambios: decí cuáles)", ["a) aprobada", "b) con cambios: decí cuáles"], None),
+            ("a, b, c", ["a)", "b)", "c)"], None),
+            ("1, 2, 3", ["1)", "2)", "3)"], None),
+            ("a (x (y)), b (z)", ["a) x (y)", "b) z"], None),
+            ("a (x (y), b (z)), b (w)", ["a) x (y), b (z)", "b) w"], None),
+            ("a (recomendada), b", ["a)", "b)"], 0),
+            ("a (seguir (Recomendado)), b (esperar)", ["a) seguir", "b) esperar"], 0),
+        )
+        for raw, options, recommended in cases:
+            with self.subTest(raw):
+                self.set_body(fixtures, "msg_oldest", f"opciones: {raw} · contexto: x")
+                output = self.estado("--json")
+                self.assertEqual(output.returncode, 0, output.stderr)
+                row = json.loads(output.stdout)["questions"][0]
+                self.assertEqual((row["options"], row["options_text"], row["recommended"], row["context"]),
+                                 (options, raw, recommended, "x"))
+
+    def test_bare_answer_and_restatement_choose_the_same_option(self):
+        report = self.answers_to_oldest(
+            "opciones: a, b", ("Re: ¿Qué formato?", "a"), ("Re: ¿Qué formato?", "A) sí"),
+        )
+        self.assertEqual(report["closed_questions"].get("msg_oldest"),
+                         {"reason": "answered", "answers": ["a"]})
+
     def test_recommended_option_is_marked_and_stripped(self):
         fixtures = self.local_fixtures()
         cases = (
@@ -597,7 +730,8 @@ class EstadoTest(unittest.TestCase):
     def test_options_that_are_not_a_series_stay_as_raw_text(self):
         fixtures = self.local_fixtures()
         for raw in ("sí, mergeo; o no, espero a Fable", "b) sí · c) no", "a) sí · c) no",
-                    "a) sí · 2) no", "sí (recomendado) o no"):
+                    "a) sí · 2) no", "sí (recomendado) o no", "a, c", "a (x), c (z)",
+                    "a (x)), b (z)", "a (x) (y), b (z)"):
             with self.subTest(raw):
                 self.set_body(fixtures, "msg_oldest", f"opciones: {raw} · contexto: x")
                 output = self.estado("--json")

@@ -3,11 +3,12 @@ import { fileURLToPath } from 'node:url'
 import type { HostErrorCode, OrcaWorkerApi } from 'orca/worker'
 import { identifier, readProjectState, sendPanelResponse, snapshot, SourceError } from './fuentes'
 import { updateQuestionsStatus, vigilar } from './vigia-worker'
+import { botRelay, type AnswerQuestion, type AnswerResult } from './bot-worker'
+import { replyBodyError } from './bot'
 import type { Snapshot } from './protocol'
 
 const minute = 60_000
 const debounce = 5_000
-const maxReplyLength = 500
 const controlChars = /[\x00-\x1f\x7f-\x9f\u2028\u2029]/
 const replyKeys = new Set(['project', 'msg_id', 'action', 'body'])
 const hostErrorCodes = new Set<HostErrorCode>([
@@ -15,9 +16,12 @@ const hostErrorCodes = new Set<HostErrorCode>([
   'consent_required', 'not_permitted', 'rate_limited', 'unavailable',
   'action_failed', 'cancelled', 'timeout', 'conflict', 'too_large'
 ])
-let stop: (() => void) | undefined
+let stop: (() => Promise<void>) | undefined
 
 class PanelError extends Error {
+  answerAttempted = false
+  beforeTerminal = false
+  uncertainDelivery = false
   constructor(
     readonly code: HostErrorCode,
     message: string,
@@ -39,7 +43,10 @@ function toPanelError(cause: unknown, fallbackOperation: string, fallbackMessage
     const code: HostErrorCode = cause.code === 'unknown_project'
       ? 'invalid_params'
       : cause.code === 'terminal_timeout' ? 'timeout' : 'action_failed'
-    return new PanelError(code, cause.message, cause.code, cause.operation, cause)
+    const error = new PanelError(code, cause.message, cause.code, cause.operation, cause)
+    error.beforeTerminal = cause.beforeTerminal
+    error.uncertainDelivery = cause.uncertainDelivery
+    return error
   }
   const rawCode = cause instanceof Error && 'code' in cause && typeof cause.code === 'string' ? cause.code : undefined
   return new PanelError(asHostCode(rawCode), fallbackMessage, rawCode ?? 'host_call_failed', fallbackOperation, cause)
@@ -85,10 +92,11 @@ function validateReplyInput(input: unknown, meta: { msgId?: string; action?: 're
     if (typeof raw.body !== 'string' || !raw.body.trim().length) {
       throw new PanelError('invalid_params', 'Escribí una respuesta antes de enviar.', 'empty_body', operation)
     }
-    if (controlChars.test(raw.body)) {
+    const bodyError = replyBodyError(raw.body)
+    if (bodyError === 'multilinea') {
       throw new PanelError('invalid_params', 'La respuesta debe ser de una sola línea sin caracteres de control.', 'invalid_body', operation)
     }
-    if (raw.body.length > maxReplyLength) {
+    if (bodyError === 'largo') {
       throw new PanelError('invalid_params', 'La respuesta no puede superar los 500 caracteres.', 'body_too_long', operation)
     }
     body = raw.body
@@ -102,17 +110,22 @@ export default function activate(orca: OrcaWorkerApi, estadoPath = fileURLToPath
   let started = -Infinity
   let stopped = false
   let dirty = false
-  let deadline: number | undefined
+  let watchDeadline: number | undefined
+  let botDeadline: number | undefined
   const own = new Set<string>()
   const answered = new Set<string>()
   const sending = new Set<string>()
   const unsafe = new Map<string, boolean>()
   let timer: ReturnType<typeof setTimeout> | undefined
   let inflight: Promise<Snapshot> | undefined
+  let background: Promise<void> | undefined
   // Reuse the latest view inside the rate limit. A new worker always rereads Orca.
   let recent: { view: Snapshot; complete: boolean } | { error: Error } | undefined
 
-  function read(): Promise<Snapshot> {
+  const readState = (project: string, msgId: string) => readProjectState(orca, project, msgId, own, estadoPath)
+  const bot = botRelay(orca, own, answerQuestion, readState, answered)
+
+  function read(retry?: string): Promise<Snapshot> {
     started = performance.now()
     const id = randomUUID()
     const failures: { operation: string; code: string }[] = []
@@ -131,31 +144,63 @@ export default function activate(orca: OrcaWorkerApi, estadoPath = fileURLToPath
         orca.log(JSON.stringify({ event: 'panel.refresh', id, outcome: failures.length || view.incomplete ? 'degraded' : 'success',
           projects: view.projects.length, caidos: view.projects.reduce((sum, project) => sum + project.caidos.length, 0),
           failures, skipped }))
-        orca.panels.post('pendientes.changed', { ok: true })
-        if (!stopped) deadline = await vigilar(orca, { ...source, view, projects }, own, terminal => !stopped && !unsafe.get(terminal), id)
-        return view
+        watchDeadline = stopped ? undefined : await vigilar(orca, { ...source, view, projects }, own,
+          terminal => !stopped && !unsafe.get(terminal), id)
+        const updated = { ...filterSnapshot(view, answered), bot: bot.status() }
+        recent = { view: updated, complete: source.complete }
+        if (!stopped) {
+          orca.panels.post('pendientes.changed', { ok: true })
+          if (background) dirty = true
+          else {
+            botDeadline = undefined
+            background = refreshBot(source, id, retry)
+          }
+        }
+        return updated
       } catch (cause) {
         const known = cause instanceof Error && 'operation' in cause && 'code' in cause
         const error = new Error(known ? cause.message : 'No se pudieron leer los proyectos de Orca.', { cause })
         recent = { error }
+        watchDeadline = undefined
+        botDeadline = bot.needsPoll() ? Date.now() + minute : undefined
         orca.log(JSON.stringify({ event: 'panel.refresh', id, outcome: 'error',
           operation: known ? cause.operation : 'leer proyectos de Orca', code: known ? cause.code : 'snapshot_failed' }))
         orca.panels.post('pendientes.changed', { ok: false })
         throw error
       } finally {
         inflight = undefined
-        if (stopped) clearTimeout(timer)
-        else if (dirty) {
-          dirty = false
-          schedule(debounce)
-        } else if (deadline !== undefined) {
-          const wait = deadline - Date.now()
-          deadline = undefined
-          schedule(wait)
-        }
+        scheduleNextRead()
       }
     })()
     return inflight
+  }
+
+  async function refreshBot(source: Awaited<ReturnType<typeof snapshot>>, id: string, retry?: string) {
+    try {
+      // Let the panel request return before opening any bot terminals.
+      await new Promise<void>(resolve => setImmediate(resolve))
+      if (!stopped) botDeadline = await bot.refresh(source, id, retry)
+    } catch (cause) {
+      const error = toPanelError(cause, 'actualizar estado del bot', 'No se pudo actualizar el bot.')
+      orca.log(JSON.stringify({ event: 'bot.refresh', id, outcome: 'error', operation: error.operation, code: error.logCode }))
+      botDeadline = Date.now() + minute
+    } finally {
+      if (!stopped && recent && 'view' in recent) {
+        recent = { ...recent, view: { ...filterSnapshot(recent.view, answered), bot: bot.status() } }
+        orca.panels.post('pendientes.changed', { ok: true })
+      }
+      background = undefined
+      if (!inflight) scheduleNextRead()
+    }
+  }
+
+  function scheduleNextRead() {
+    const earliest = Math.min(watchDeadline ?? Infinity, botDeadline ?? Infinity)
+    if (stopped) clearTimeout(timer)
+    else if (dirty && !background) {
+      dirty = false
+      schedule(debounce)
+    } else if (Number.isFinite(earliest)) schedule(earliest - Date.now())
   }
 
   function schedule(wait: number) {
@@ -182,66 +227,66 @@ export default function activate(orca: OrcaWorkerApi, estadoPath = fileURLToPath
     return filterSnapshot(recent.view, answered)
   })
 
-  orca.panels.handle('responder', async input => {
-    const id = randomUUID()
-    const logMeta: { msgId?: string; action?: 'reply' | 'resuelta' } = {}
-    let operation = 'validar respuesta'
-    let outcome: 'success' | 'rejected' | 'error' = 'error'
-    let logCode = 'sent'
-    const warnings: { level: 'warn'; operation: string; code: string }[] = []
-    let lockedMsgId: string | undefined
-    try {
-      const parsed = validateReplyInput(input, logMeta)
-      operation = 'verificar pregunta abierta'
-      if (answered.has(parsed.msgId)) {
-        throw new PanelError('conflict', 'Esta pregunta ya fue respondida desde el panel.', 'already_answered', operation)
-      }
-      if (sending.has(parsed.msgId)) {
-        throw new PanelError('conflict', 'Ya se está enviando una respuesta para esta pregunta.', 'send_in_progress', operation)
-      }
-      sending.add(parsed.msgId)
-      lockedMsgId = parsed.msgId
+  function closureError(result: Extract<AnswerResult, { closed: unknown }>) {
+    const operation = 'verificar pregunta abierta'
+    if (result.closed === 'answered' && !result.answers.length) {
+      return new PanelError('conflict', 'Esta pregunta ya fue respondida desde el panel.', 'already_answered', operation)
+    }
+    const closureMessages = {
+      resolved: 'La pregunta ya se marcó como resuelta',
+      closed: 'El orquestador cerró la corrida sin responder la pregunta',
+      superseded: 'Otra corrida reemplazó a la original y la pregunta quedó sin respuesta',
+      replaced: 'Otra pregunta reemplazó a esta y quedó sin respuesta',
+      archived: 'El intent se archivó y la pregunta quedó sin respuesta',
+      fallen: 'El orquestador ya no responde y la pregunta quedó sin respuesta',
+      missing_tab: 'La pestaña del orquestador ya no está disponible y la pregunta quedó sin respuesta'
+    }
+    const reason = result.closed
+    let message = reason && reason !== 'answered' && reason !== 'conflict'
+      ? closureMessages[reason] : 'La pregunta ya no está abierta'
+    if (result.answers.length) {
+      const intro = reason === 'conflict' || result.answers.length > 1 ? 'Ya tiene respuestas en conflicto' : 'Ya tiene respuesta'
+      message = intro + ': ' + result.answers.map(answer => '«' + answer + '»').join(', ')
+    }
+    return new PanelError('conflict', message + '. La tuya no se envió.',
+      reason === 'conflict' ? 'question_conflict' : 'already_closed', operation)
+  }
 
+  async function answerQuestion(...[project, msgId, action, body, origin]: Parameters<AnswerQuestion>): Promise<AnswerResult> {
+    const id = randomUUID()
+    let operation = 'verificar pregunta abierta'
+    let outcome: 'success' | 'rejected' | 'error' = 'rejected'
+    let code = 'already_answered'
+    let locked = false
+    let attempted = false
+    const warnings: { level: 'warn'; operation: string; code: string }[] = []
+    try {
+      if (answered.has(msgId)) return { closed: 'answered', answers: [] }
+      code = 'send_in_progress'
+      if (sending.has(msgId)) return { busy: true }
+      sending.add(msgId)
+      locked = true
       operation = 'leer estado'
-      const { report, closedQuestion, workspaceId } = await readProjectState(orca, parsed.project, parsed.msgId, own, estadoPath)
+      const { report, closedQuestion, workspaceId } = await readState(project, msgId)
       operation = 'verificar pregunta abierta'
-      if (!report.questions.some(item => item.msg_id === parsed.msgId)) {
-        const conflict = report.conflicts.find(item => item.msg_id === parsed.msgId)
-        const answers = conflict
+      if (!report.questions.some(item => item.msg_id === msgId)) {
+        const conflict = report.conflicts.find(item => item.msg_id === msgId)
+        code = conflict ? 'question_conflict' : 'already_closed'
+        return { closed: conflict ? 'conflict' : closedQuestion?.reason, answers: conflict
           ? [...new Set([...conflict.supervisor_answers, ...conflict.tab_answers])]
-          : closedQuestion?.answers ?? []
-        const closureMessages = {
-          resolved: 'La pregunta ya se marcó como resuelta',
-          closed: 'El orquestador cerró la corrida sin responder la pregunta',
-          superseded: 'Otra corrida reemplazó a la original y la pregunta quedó sin respuesta',
-          replaced: 'Otra pregunta reemplazó a esta y quedó sin respuesta',
-          archived: 'El intent se archivó y la pregunta quedó sin respuesta',
-          fallen: 'El orquestador ya no responde y la pregunta quedó sin respuesta',
-          missing_tab: 'La pestaña del orquestador ya no está disponible y la pregunta quedó sin respuesta'
-        }
-        const reason = closedQuestion?.reason
-        let message = reason && reason !== 'answered' ? closureMessages[reason] : 'La pregunta ya no está abierta'
-        if (answers.length) {
-          const intro = conflict || answers.length > 1 ? 'Ya tiene respuestas en conflicto' : 'Ya tiene respuesta'
-          message = intro + ': ' + answers.map(answer => '«' + answer + '»').join(', ')
-        }
-        outcome = 'rejected'
-        throw new PanelError('conflict', message + '. La tuya no se envió.',
-          conflict ? 'question_conflict' : 'already_closed', operation)
+          : closedQuestion?.answers ?? [] }
       }
-      if (parsed.action === 'resuelta' && !report.run) {
+      if (action === 'resuelta' && !report.run) {
         throw new PanelError('action_failed', 'No se encontró el supervisor del proyecto.', 'missing_supervisor_run', operation)
       }
-
-      operation = parsed.action === 'reply' ? 'orca orchestration reply' : 'orca orchestration send'
-      const cleanupWarning = await sendPanelResponse(orca, workspaceId, own, parsed.action, parsed.msgId, parsed.body, report.run, () => {
-        answered.add(parsed.msgId)
+      operation = action === 'reply' ? 'orca orchestration reply' : 'orca orchestration send'
+      attempted = true
+      const cleanupWarning = await sendPanelResponse(orca, workspaceId, own, action, msgId, body, report.run, () => {
+        answered.add(msgId)
         if (recent && 'view' in recent) recent = { ...recent, view: filterSnapshot(recent.view, answered) }
       })
-      if (cleanupWarning) {
-        warnings.push({ level: 'warn', operation: cleanupWarning.operation, code: cleanupWarning.code })
-      }
-      orca.panels.post('pendientes.changed', { ok: true })
+      if (cleanupWarning) warnings.push({ level: 'warn', operation: cleanupWarning.operation, code: cleanupWarning.code })
+      if (origin === 'panel') orca.panels.post('pendientes.changed', { ok: true })
       if (recent && 'view' in recent) {
         try {
           await updateQuestionsStatus(orca, recent.view, recent.complete)
@@ -251,24 +296,65 @@ export default function activate(orca: OrcaWorkerApi, estadoPath = fileURLToPath
         }
       }
       outcome = 'success'
-      return { ok: true as const }
+      code = 'sent'
+      return { ok: true }
     } catch (cause) {
       const error = toPanelError(cause, operation, 'No se pudo enviar la respuesta en Orca.')
+      error.answerAttempted = attempted
       operation = error.operation
-      logCode = error.logCode
+      code = error.logCode
+      outcome = 'error'
       throw error
     } finally {
-      if (lockedMsgId) sending.delete(lockedMsgId)
+      if (locked) sending.delete(msgId)
       orca.log(JSON.stringify({
-        event: 'panel.responder',
-        id,
-        ...(logMeta.msgId ? { msg_id: logMeta.msgId } : {}),
-        ...(logMeta.action ? { action: logMeta.action } : {}),
-        outcome,
-        operation,
-        code: logCode,
+        event: origin === 'panel' ? 'panel.responder' : 'bot.answer',
+        id, msg_id: msgId, action, outcome, operation, code,
         ...(warnings.length ? { warnings } : {})
       }))
+    }
+  }
+
+  orca.panels.handle('responder', async input => {
+    const logMeta: { msgId?: string; action?: 'reply' | 'resuelta' } = {}
+    let parsed: ReturnType<typeof validateReplyInput>
+    try {
+      parsed = validateReplyInput(input, logMeta)
+    } catch (cause) {
+      const error = toPanelError(cause, 'validar respuesta', 'No se pudo validar la respuesta.')
+      orca.log(JSON.stringify({ event: 'panel.responder', id: randomUUID(), msg_id: logMeta.msgId,
+        action: logMeta.action, outcome: 'error', operation: error.operation, code: error.logCode }))
+      throw error
+    }
+    const result = await answerQuestion(parsed.project, parsed.msgId, parsed.action, parsed.body, 'panel')
+    if ('busy' in result) {
+      throw new PanelError('conflict', 'Ya se está enviando una respuesta para esta pregunta.', 'send_in_progress', 'verificar pregunta abierta')
+    }
+    if ('closed' in result) throw closureError(result)
+    return result
+  })
+
+  async function waitForRead() {
+    // Finish any restart already in progress before storing a new request.
+    while (inflight || background) await (inflight ?? background)?.catch(() => undefined)
+  }
+
+  orca.panels.handle('bot', async input => {
+    try {
+      if (input === undefined) return { ...bot.status(), away: await bot.away() }
+      await waitForRead()
+      const change = await bot.request(input)
+      if (!change.refresh) return { ...bot.status(), away: await bot.away() }
+      await waitForRead()
+      clearTimeout(timer)
+      await read(change.retry)
+      await waitForRead()
+      return bot.status()
+    } catch (cause) {
+      if (cause instanceof TypeError || (cause instanceof SourceError && cause.code === 'invalid_input')) {
+        throw new PanelError('invalid_params', 'Los datos del bot no son válidos.', 'invalid_input', 'validar control del bot', cause)
+      }
+      throw toPanelError(cause, 'controlar bot', 'No se pudo actualizar el bot.')
     }
   })
 
@@ -318,12 +404,13 @@ export default function activate(orca: OrcaWorkerApi, estadoPath = fileURLToPath
     else schedule(debounce)
   })
   schedule(debounce)
-  stop = () => {
+  stop = async () => {
     stopped = true
     clearTimeout(timer)
+    await waitForRead()
   }
 }
 
 export function deactivate() {
-  stop?.()
+  return stop?.()
 }

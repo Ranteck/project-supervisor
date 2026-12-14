@@ -1,0 +1,545 @@
+import type { JsonValue, OrcaWorkerApi } from 'orca/worker'
+import { botBrief, canAnswer, dueForward, ITEM_WAIT, QUESTIONS_PER_CHAT, linkedItem, matchesPublication, nextDeadline, ownerChoice, ownerEvent, relayChat } from './bot'
+import type { RelayChat, Sent } from './bot'
+import { homeChat, identifier, noteBotItem, readBotItems, record, restartHome, string, sendToBot, SourceError } from './fuentes'
+import type { ClosedReason, readProjectState, snapshot } from './fuentes'
+import type { BotItem, BotStatus, Question, Reason } from './protocol'
+
+export type AnswerResult = { ok: true } | { busy: true } | { closed: ClosedReason | undefined; answers: string[] }
+export type AnswerQuestion = (project: string, msgId: string, action: 'reply' | 'resuelta',
+  body: string | undefined, origin: 'panel' | 'bot') => Promise<AnswerResult>
+
+type Source = Awaited<ReturnType<typeof snapshot>>
+type RestartReason = 'first' | 'count' | 'manual'
+const prefix = 'bot:sent:'
+const minute = 60_000
+const retention = 24 * 60 * minute
+const isClosed = (item: BotItem) => item.status === 'done' || item.status === 'canceled'
+
+function statusReason(reason: ClosedReason | undefined): Reason {
+  switch (reason) {
+    case 'answered':
+    case 'resolved': return 'respondida'
+    case 'superseded':
+    case 'replaced': return 'reemplazada'
+    case 'conflict': return 'conflicto'
+    default: return 'caida'
+  }
+}
+
+function issue(cause: unknown, operation: string) {
+  if (cause instanceof SourceError) return { operation: cause.operation, code: cause.code }
+  const error = cause instanceof Error ? cause : undefined
+  const step = error && 'operation' in error && typeof error.operation === 'string' ? error.operation : operation
+  const code = error && 'logCode' in error && typeof error.logCode === 'string' ? error.logCode
+    : error && 'code' in error && typeof error.code === 'string' ? error.code
+      : 'host_call_failed'
+  return { operation: step, code }
+}
+
+function pendingMark(mark: Sent): BotStatus['pending'][number][] {
+  const state = mark.answer === 'rechazada' || mark.answer === 'respuesta_sin_confirmar' ? mark.answer
+    : mark.state === 'envio_sin_confirmar' || mark.state === 'enviando' ? 'envio_sin_confirmar'
+      : mark.reason === 'opcion_invalida' && !mark.answer ? 'rechazada' : undefined
+  return state ? [{ msgId: mark.msgId, state, ...(mark.reason && { reason: mark.reason }) }] : []
+}
+
+function storedMark(value: JsonValue, key: string): Sent {
+  const row = record(value)
+  const msgId = identifier(row.msgId, /^msg_/)
+  const { at, trigger, state, item, choiceEventId, answer, reason, noted, closedAt } = row
+  if (key !== prefix + msgId || typeof at !== 'number' || !Number.isFinite(at) ||
+    (trigger !== 'fuera' && trigger !== 'umbral') ||
+    (state !== 'enviando' && state !== 'enviado' && state !== 'envio_sin_confirmar') ||
+    (item !== undefined && (typeof item !== 'number' || !Number.isSafeInteger(item) || item <= 0)) ||
+    (choiceEventId !== undefined && typeof choiceEventId !== 'string') ||
+    (answer !== undefined && answer !== 'respondiendo' && answer !== 'respondida' &&
+      answer !== 'respuesta_sin_confirmar' && answer !== 'rechazada') ||
+    (noted !== undefined && typeof noted !== 'boolean') ||
+    (closedAt !== undefined && (typeof closedAt !== 'number' || !Number.isFinite(closedAt)))) {
+    throw new TypeError('invalid sent mark')
+  }
+  const reasons: Reason[] = ['respondida', 'reemplazada', 'caida', 'conflicto', 'multilinea', 'largo', 'opcion_invalida', 'fallo_envio']
+  const validReason = reasons.find(value => value === reason)
+  if (reason !== undefined && !validReason) throw new TypeError('invalid sent reason')
+  const publication = row.publication === undefined ? undefined : record(row.publication)
+  if (publication && !Array.isArray(publication.buttons)) throw new TypeError('invalid publication buttons')
+  return { msgId, project: string(row.project), at, trigger, state, item, choiceEventId, answer,
+    reason: validReason, noted, closedAt, chatId: row.chatId === undefined ? undefined : string(row.chatId),
+    publication: publication && { ask: string(publication.ask), description: string(publication.description),
+      buttons: (publication.buttons as unknown[]).map(string) } }
+}
+
+function storedChat(value: JsonValue | undefined): RelayChat | undefined {
+  if (value == null) return undefined
+  const { id, count } = record(value)
+  if (typeof id !== 'string' || !id || typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0) {
+    throw new TypeError('invalid Home mark')
+  }
+  return { id, count }
+}
+
+function storedRestart(value: JsonValue): RestartReason | undefined {
+  if (value == null) return undefined
+  if (value === 'first' || value === 'count' || value === 'manual') return value
+  throw new TypeError('invalid Home restart mark')
+}
+
+export function botRelay(orca: OrcaWorkerApi, own: Set<string>, answerQuestion: AnswerQuestion,
+  readState: (project: string, msgId: string) => ReturnType<typeof readProjectState>,
+  answered: ReadonlySet<string>) {
+  let status: BotStatus = { away: false, pending: [] }
+  let poll = false
+  const set = (key: string, value: JsonValue) =>
+    orca.host.call('storage.set', { key, value })
+  const remove = (key: string) => orca.host.call('storage.delete', { key })
+  const get = async (key: string) => (await orca.host.call('storage.get', { key })).value
+
+  async function request(input: unknown): Promise<{ refresh: boolean; retry?: string }> {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      throw new SourceError('validar control del bot', 'invalid_input', 'Los datos del bot no son válidos.')
+    }
+    const raw = input as Record<string, unknown>
+    if (Object.keys(raw).some(key => key !== 'away' && key !== 'retry' && key !== 'newChat') ||
+      (raw.away !== undefined && typeof raw.away !== 'boolean') ||
+      (raw.newChat !== undefined && raw.newChat !== true)) {
+      throw new SourceError('validar control del bot', 'invalid_input', 'Los datos del bot no son válidos.')
+    }
+    const retry = raw.retry === undefined ? undefined : identifier(raw.retry, /^msg_/)
+    if (raw.away !== undefined) await set('bot:away', raw.away)
+    if (raw.newChat) await set('bot:restart', 'manual')
+    return { refresh: raw.away !== undefined || raw.newChat === true || retry !== undefined, retry }
+  }
+
+  async function refresh(source: Source, id: string, retry?: string): Promise<number | undefined> {
+    const now = Date.now()
+    const marks = new Map<string, Sent>()
+    const transient = new Map<string, BotStatus['pending'][number]>()
+    const corruptSent = new Set<string>()
+    const invalidStorage: string[] = []
+    let operation = 'storage.get'
+    let failure: ReturnType<typeof issue> | undefined
+    let deadline: number | undefined
+    let away = status.away
+    let loaded = false
+    poll ||= source.view.projects.some(project => project.questions.length > 0)
+    const log = (event: string, data: Record<string, unknown>) => orca.log(JSON.stringify({ event, id, ...data }))
+    const parseStored = <T>(key: string, parse: () => T): T | undefined => {
+      try {
+        return parse()
+      } catch (cause) {
+        if (!(cause instanceof TypeError)) throw cause
+        invalidStorage.push(key)
+        return undefined
+      }
+    }
+    const pendingSend = (msgId: string) => transient.set(msgId, { msgId, state: 'envio_sin_confirmar' })
+    const drop = async (msgId: string) => {
+      operation = 'storage.delete'
+      await remove(prefix + msgId)
+      marks.delete(msgId)
+      transient.delete(msgId)
+    }
+    const save = async (mark: Sent) => {
+      operation = 'storage.set'
+      const { msgId, project, at, trigger, state, chatId, item, publication, choiceEventId, answer,
+        reason, noted, closedAt } = mark
+      await set(prefix + msgId, { msgId, project, at, trigger, state,
+        ...(chatId !== undefined && { chatId }), ...(item !== undefined && { item }),
+        ...(publication !== undefined && { publication }),
+        ...(choiceEventId !== undefined && { choiceEventId }), ...(answer !== undefined && { answer }),
+        ...(reason !== undefined && { reason }), ...(noted !== undefined && { noted }),
+        ...(closedAt !== undefined && { closedAt }) })
+      marks.set(mark.msgId, mark)
+      transient.delete(mark.msgId)
+    }
+
+    try {
+      away = (await get('bot:away')) === true
+      operation = 'storage.keys'
+      const { keys } = await orca.host.call('storage.keys', {})
+      for (const key of keys.filter(key => key.startsWith(prefix))) {
+        operation = 'storage.get'
+        const value = await get(key)
+        if (value !== null) {
+          const mark = parseStored(key, () => storedMark(value, key))
+          if (mark) marks.set(mark.msgId, mark)
+          else {
+            const msgId = key.slice(prefix.length)
+            corruptSent.add(msgId)
+            pendingSend(msgId)
+          }
+        }
+      }
+
+      loaded = true
+      operation = 'settings.get'
+      const name = source.settings.botName ?? 'Supervisor'
+      const threshold = source.settings.botThresholdMinutes ?? 0
+      if (typeof name !== 'string' || !name.trim() || /[\x00-\x1f\x7f-\x9f]/.test(name) ||
+        typeof threshold !== 'number' || !Number.isInteger(threshold) || threshold < 0 || threshold > 1440) {
+        throw new SourceError(operation, 'invalid_bot_settings', 'La configuración del bot no es válida.')
+      }
+      const thresholdMs = threshold * minute
+      const { workspaceId, view, unreadable } = source
+      const projects = new Map(view.projects.filter(project => !unreadable.has(project.id)).map(project => [project.id, project]))
+      const open = new Map<string, { question: Question; project: string; name: string }>()
+      for (const project of projects.values()) {
+        for (const question of project.questions) open.set(question.msg_id, { question, project: project.id, name: project.name })
+      }
+      const questions = [...open.values()].map(row => row.question)
+        .filter(question => !answered.has(question.msg_id) && !corruptSent.has(question.msg_id))
+      poll = marks.size > 0 || questions.length > 0 || view.incomplete || unreadable.size > 0
+      deadline = nextDeadline(questions, marks, away, thresholdMs, now)
+      if (view.incomplete || unreadable.size) {
+        failure = { operation: 'leer estado', code: 'project_read_incomplete' }
+        return poll ? now + minute : undefined
+      }
+      for (const msgId of corruptSent) {
+        if (!open.has(msgId)) await drop(msgId)
+      }
+      if (!workspaceId) {
+        for (const mark of marks.values()) {
+          if (!projects.has(mark.project)) {
+            if (mark.closedAt !== undefined && now >= mark.closedAt + retention) await drop(mark.msgId)
+            else if (mark.closedAt === undefined) await save({ ...mark, closedAt: now })
+          } else if (open.has(mark.msgId) && mark.closedAt !== undefined) {
+            await save({ ...mark, closedAt: undefined, ...(mark.reason === 'caida' && { reason: undefined }) })
+          }
+        }
+        poll = marks.size > 0 || questions.length > 0
+        return poll ? now + minute : undefined
+      }
+      const args = [orca, workspaceId, own, name] as const
+
+      const possible = dueForward(questions, marks, [], away, thresholdMs, now)
+      const retryRow = retry && !answered.has(retry) ? open.get(retry) : undefined
+      if (retryRow && !possible.some(row => row.msgId === retry)) {
+        possible.push({ msgId: retryRow.question.msg_id, trigger: away ? 'fuera' : 'umbral' })
+      }
+      const showUnsent = () => {
+        for (const { msgId } of possible) if (!marks.has(msgId) && !transient.has(msgId)) pendingSend(msgId)
+      }
+
+      let home: Awaited<ReturnType<typeof homeChat>>
+      let homeFailure: ReturnType<typeof issue> | undefined
+      async function readHome() {
+        try {
+          const found = await homeChat(...args)
+          if (!found) throw new SourceError('orca bot chats', 'home_unavailable', 'No se encontró un Inicio abierto para el bot.')
+          return found
+        } catch (cause) {
+          homeFailure = issue(cause, 'orca bot chats')
+          return undefined
+        }
+      }
+      if (possible.length) {
+        home = await readHome()
+        if (!home) {
+          failure = homeFailure
+          for (const { msgId } of possible) pendingSend(msgId)
+        }
+      }
+      async function readItems(options: Parameters<typeof readBotItems>[4]) {
+        try {
+          return await readBotItems(...args, options)
+        } catch (cause) {
+          failure ??= issue(cause, options.numbers ? 'orca bot item show' : 'orca bot item list')
+          return undefined
+        }
+      }
+
+      const global = home && possible.length ? await readItems({}) : undefined
+      if (!global) showUnsent()
+      const stored = [...marks.values()]
+      const numbers = new Set<number>()
+      const lists = new Map<string, BotItem[] | undefined>()
+      for (const mark of stored) {
+        if (mark.item !== undefined) numbers.add(mark.item)
+        if (!mark.chatId || (mark.item !== undefined && mark.msgId !== retry)) continue
+        if (!lists.has(mark.chatId)) lists.set(mark.chatId, (await readItems({ all: true, chatId: mark.chatId }))?.items)
+        for (const item of lists.get(mark.chatId) ?? []) if (canAnswer(item, mark)) numbers.add(item.number)
+      }
+      const items: BotItem[] = []
+      const missingItems = new Set<number>()
+      const failedItems = new Set<number>()
+      for (const number of numbers) {
+        const detail = await readItems({ numbers: [number] })
+        if (!detail) failedItems.add(number)
+        else {
+          items.push(...detail.items)
+          for (const missing of detail.missing) missingItems.add(missing)
+        }
+      }
+      const awaiting = new Set<string>()
+      const unreadMarks = new Set<string>()
+
+      for (const initial of stored) {
+        let mark = initial
+        const gone = !projects.has(mark.project)
+        const row = open.get(mark.msgId)
+        const chatItems = mark.chatId ? lists.get(mark.chatId) : undefined
+        const itemUnread = (mark.item !== undefined && failedItems.has(mark.item)) ||
+          (mark.item === undefined && mark.chatId && !chatItems) ||
+          Boolean(chatItems?.some(item => failedItems.has(item.number) && canAnswer(item, mark)))
+        if (!gone && itemUnread) {
+          unreadMarks.add(mark.msgId)
+          if (mark.state === 'enviado' && now < mark.at + ITEM_WAIT) awaiting.add(mark.msgId)
+          continue
+        }
+        if (gone && itemUnread) {
+          const closedAt = mark.closedAt ?? now
+          if (now >= closedAt + retention) await drop(mark.msgId)
+          else {
+            if (closedAt !== mark.closedAt) await save({ ...mark, closedAt })
+            if (mark.state === 'enviado' && now < mark.at + ITEM_WAIT) awaiting.add(mark.msgId)
+          }
+          continue
+        }
+        const publication = mark.publication ?? (row && botBrief(row.question, row.name))
+        const candidates = items.filter(item => canAnswer(item, mark) &&
+          (item.number === mark.item || chatItems?.some(candidate => candidate.number === item.number)))
+        const item = linkedItem(mark.msgId, candidates, mark.chatId, publication)
+        const shown = mark.item === undefined ? undefined : items.find(row => row.number === mark.item)
+        if (shown && !canAnswer(shown, mark) && linkedItem(mark.msgId, [shown])) {
+          transient.set(mark.msgId, { msgId: mark.msgId, state: 'sin_chat' })
+        }
+        const linked = !!item && !!publication && matchesPublication(item, publication)
+        const closed = !row
+        let reason: Reason | undefined
+        let state = mark.state
+        let answer = mark.answer
+        let closedAt = mark.closedAt
+        const provisionalReason = !answer && mark.reason === 'opcion_invalida'
+        if (answer === 'respondiendo' && answered.has(mark.msgId)) answer = 'respondida'
+        if (gone) {
+          closedAt ??= now
+          if (now >= closedAt + retention) reason = 'caida'
+        } else if (closed && (closedAt === undefined || answer === 'respondiendo' || provisionalReason ||
+          (!mark.reason && answer !== 'respondida'))) {
+          operation = 'leer estado'
+          const latest = await readState(mark.project, mark.msgId)
+          // A newer report can have reopened the question while this cycle was reading items.
+          if (latest.report.questions.some(question => question.msg_id === mark.msgId)) continue
+          const closure = latest.report.conflicts.some(question => question.msg_id === mark.msgId)
+            ? 'conflict' : latest.closedQuestion?.reason
+          if (answer === 'respondiendo') answer = closure === 'answered' ? 'respondida' : 'respuesta_sin_confirmar'
+          reason = statusReason(closure)
+          if (closedAt === undefined || !mark.reason || provisionalReason) closedAt = now
+        } else if (!closed) {
+          closedAt = undefined
+          if (answer === 'respondiendo') answer = 'respuesta_sin_confirmar'
+        }
+
+        if (linked) state = 'enviado'
+        else if (state === 'enviando' || (mark.item !== undefined && missingItems.has(mark.item)) ||
+          (state === 'enviado' && now >= mark.at + ITEM_WAIT)) state = 'envio_sin_confirmar'
+        const previousReason = ((linked || closed) && provisionalReason) || (!gone && !closed && mark.reason === 'caida')
+          ? undefined : mark.reason
+        const nextReason = previousReason ?? (answer !== 'respondida' ? reason : undefined)
+        if ((linked && mark.item !== item.number) || state !== mark.state || answer !== mark.answer ||
+          closedAt !== mark.closedAt || nextReason !== mark.reason) {
+          mark = { ...mark, state, answer, closedAt, reason: nextReason, ...(linked && { item: item.number }) }
+          await save(mark)
+        }
+
+        const choice = item && row && publication ? ownerChoice(item, row.question, publication, mark.choiceEventId) : undefined
+        const chosen = choice?.eventId
+        let note: Reason | undefined
+        let newlyRejected = false
+        const expired = closedAt !== undefined && now >= closedAt + retention
+        if (gone) {
+          if (item && linked && expired && !isClosed(item)) note = reason
+        } else if (item && linked && closed && !expired && mark.answer !== 'respondida' && mark.answer !== 'respuesta_sin_confirmar') {
+          const owner = ownerEvent(item)
+          const closureReason = reason ?? mark.reason
+          if (owner && !mark.choiceEventId && closureReason) {
+            await save(mark = { ...mark, choiceEventId: owner.id, answer: 'rechazada', reason: closureReason })
+            log('bot.answer', { msg_id: mark.msgId, outcome: 'rejected', code: closureReason })
+            newlyRejected = true
+          }
+          if (newlyRejected || !isClosed(item) || mark.answer === 'rechazada') note = closureReason
+        } else if (item && linked && !closed && mark.answer === 'rechazada') {
+          note = mark.reason
+        }
+        if (chosen && !linked && !mark.answer && mark.reason !== 'opcion_invalida') {
+          // An unrelated publication supplies a diagnostic, but cannot consume an owner's choice.
+          await save(mark = { ...mark, reason: 'opcion_invalida' })
+          log('bot.answer', { msg_id: mark.msgId, outcome: 'rejected', code: 'opcion_invalida' })
+        } else if (chosen && linked && !mark.answer && choice && 'rejected' in choice && choice.rejected !== 'sin_eleccion') {
+          await save(mark = { ...mark, choiceEventId: chosen, answer: 'rechazada', reason: choice.rejected })
+          log('bot.answer', { msg_id: mark.msgId, outcome: 'rejected', code: choice.rejected })
+          note = choice.rejected
+        } else if (chosen && linked && !mark.answer && choice && 'body' in choice) {
+          const previous = mark
+          await save(mark = { ...mark, choiceEventId: chosen, answer: 'respondiendo' })
+          let result: AnswerResult | undefined
+          try {
+            result = await answerQuestion(mark.project, mark.msgId, 'reply', choice.body, 'bot')
+          } catch (cause) {
+            const error = issue(cause, 'orca orchestration reply')
+            if (cause instanceof Error && 'answerAttempted' in cause && cause.answerAttempted === false) {
+              // Preflight could not establish that the project was readable; the reply was never attempted.
+              await save(mark = previous)
+              failure ??= error
+              return now + minute
+            } else if (error.code === 'orca_command_failed' ||
+              (cause instanceof Error && 'beforeTerminal' in cause && cause.beforeTerminal === true)) {
+              note = 'fallo_envio'
+              await save(mark = { ...mark, answer: 'rechazada', reason: note })
+            } else {
+              await save(mark = { ...mark, answer: 'respuesta_sin_confirmar' })
+            }
+          }
+          if (result && 'busy' in result) await save(mark = previous)
+          else if (result && 'ok' in result) await save(mark = { ...mark, answer: 'respondida' })
+          else if (result && 'closed' in result) {
+            note = statusReason(result.closed)
+            await save(mark = { ...mark, answer: 'rechazada', reason: note })
+          }
+        }
+        if (note && item && !mark.noted) {
+          await save(mark = { ...mark, noted: true })
+          let noteFailure: ReturnType<typeof issue> | undefined
+          try {
+            await noteBotItem(...args, item.number, note)
+          } catch (cause) {
+            noteFailure = issue(cause, 'avisar cierre de ítem')
+            failure ??= noteFailure
+          }
+          log('bot.note', { msg_id: mark.msgId, reason: note, outcome: noteFailure ? 'error' : 'success', ...noteFailure })
+        }
+        if ((gone && expired) ||
+          (!gone && closed && closedAt !== undefined && ((item && linked && isClosed(item)) ||
+          (mark.item !== undefined && missingItems.has(mark.item)) || expired))) {
+          await drop(mark.msgId)
+          if (newlyRejected) for (const row of pendingMark(mark)) transient.set(row.msgId, row)
+        } else if (!linked && state === 'enviado' && now < mark.at + ITEM_WAIT) {
+          awaiting.add(mark.msgId)
+        }
+      }
+
+      if (home && global && possible.length) {
+        operation = 'storage.get'
+        const chatValue = await get('bot:chat')
+        const restartValue = await get('bot:restart')
+        const beforeRouting = invalidStorage.length
+        let chat = parseStored('bot:chat', () => storedChat(chatValue))
+        let restart = parseStored('bot:restart', () => storedRestart(restartValue))
+        if (invalidStorage.length > beforeRouting) showUnsent()
+        let restarted = false
+        for (const { msgId, trigger } of possible) {
+          const row = open.get(msgId)!
+          const existingMark = marks.get(msgId)
+          if (answered.has(msgId) || unreadMarks.has(msgId) || (existingMark && (retry !== msgId ||
+            (existingMark.state !== 'envio_sin_confirmar' && existingMark.state !== 'enviando') || existingMark.answer))) continue
+          const chatItems = existingMark?.chatId ? lists.get(existingMark.chatId) : undefined
+          if (existingMark?.chatId && retry === msgId && !chatItems) continue
+          const existing = linkedItem(msgId, global.items) ?? linkedItem(msgId, chatItems ?? [])
+          if (existing) {
+            if (!corruptSent.has(msgId) && (!existingMark?.chatId ||
+              !linkedItem(msgId, global.items, existingMark.chatId) && !linkedItem(msgId, chatItems ?? []))) {
+              transient.set(msgId, { msgId, state: 'sin_chat' })
+            }
+            continue
+          }
+
+          // An explicit retry also verifies that the question is still open before sending.
+          if (msgId === retry) {
+            operation = 'leer estado'
+            if (!(await readState(row.project, msgId)).report.questions.some(question => question.msg_id === msgId)) continue
+          }
+          const foreign = chat && chat.id !== home.id
+          const automaticRetry = restart && restart !== 'manual' && !foreign
+          const route = relayChat(automaticRetry ? undefined : chat, home, awaiting.size > 0, restart === 'manual', now)
+          if ('wait' in route || (restarted && 'restart' in route)) break
+          if ('restart' in route) {
+            restarted = true
+            const reason = restart ?? (chat ? 'count' : 'first')
+            homeFailure = undefined
+            let restartError: ReturnType<typeof issue> | undefined
+            try {
+              await restartHome(...args)
+            } catch (cause) {
+              restartError = issue(cause, 'orca bot new-chat')
+            }
+            const nextHome = await readHome()
+            log('bot.chat', { outcome: restartError || !nextHome ? 'restart_failed' : 'restarted', reason,
+              ...(restartError ?? homeFailure) })
+            failure ??= restartError ?? homeFailure
+            // A successful CLI call consumes the request even if Home cannot be re-read yet.
+            if (!restartError || (reason !== 'manual' && nextHome && nextHome.id !== home.id)) {
+              if (restart) {
+                operation = 'storage.delete'
+                await remove('bot:restart')
+              }
+            } else if (nextHome) {
+              operation = 'storage.set'
+              await set('bot:restart', reason)
+            }
+            if (!nextHome) {
+              if (!restartError) {
+                // The old id is only a baseline for adoption after a successful Home read.
+                operation = 'storage.set'
+                await set('bot:chat', { id: home.id, count: 0 })
+              }
+              showUnsent()
+              break
+            }
+            if (!restartError || nextHome.id !== home.id || chat?.id !== home.id) {
+              chat = { id: nextHome.id, count: 0 }
+              operation = 'storage.set'
+              await set('bot:chat', chat)
+            }
+            home = nextHome
+            // Any queued restart retry waits until the next cycle.
+            restart = undefined
+          } else if (route.adopt) {
+            log('bot.chat', { outcome: 'adopted', reason: restart ?? ((chat?.count ?? 0) >= QUESTIONS_PER_CHAT ? 'count' : 'first') })
+            chat = { id: route.use, count: 0 }
+            if (restart && restart !== 'manual') {
+              await remove('bot:restart')
+              restart = undefined
+            }
+          }
+          const { body, ...publication } = botBrief(row.question, row.name)
+          const mark: Sent = { msgId, project: row.project, chatId: home.id, trigger, publication, at: Date.now(), state: 'enviando' }
+          await save(mark)
+          chat = { id: home.id, count: (chat?.count ?? 0) + 1 }
+          await set('bot:chat', chat)
+          let sendFailure: ReturnType<typeof issue> | undefined
+          try {
+            await sendToBot(...args, msgId, body, home.id)
+          } catch (cause) {
+            sendFailure = issue(cause, 'orca orchestration send')
+            failure ??= sendFailure
+          }
+          await save({ ...mark, state: sendFailure ? 'envio_sin_confirmar' : 'enviado' })
+          if (!sendFailure) awaiting.add(msgId)
+          log('bot.forward', { msg_id: msgId, trigger, outcome: sendFailure ? 'error' : 'success', ...sendFailure })
+        }
+      }
+
+      const next = nextDeadline(questions, marks, away, thresholdMs, now)
+      poll = marks.size > 0 || questions.length > 0 || !!failure
+      return marks.size || failure ? Math.min(next ?? Infinity, now + minute) : next
+    } catch (cause) {
+      failure = issue(cause, operation)
+      return poll ? Math.min(deadline ?? Infinity, now + minute) : deadline
+    } finally {
+      const savedPending = loaded ? [...marks.values()].flatMap(pendingMark) : status.pending
+      const pending = new Map(savedPending.map(row => [row.msgId, row]))
+      for (const [msgId, row] of transient) pending.set(msgId, row)
+      status = { away, pending: [...pending.values()] }
+      const storageIssue = invalidStorage.length
+        ? { operation: 'interpretar storage del bot', code: 'invalid_storage', keys: invalidStorage } : undefined
+      log('bot.refresh', {
+        outcome: source.unreadable.size || source.view.incomplete ? 'degraded'
+          : failure ? 'error' : storageIssue ? 'degraded' : 'success',
+        pending: status.pending.length, ...(failure ?? storageIssue),
+        ...(failure && storageIssue && { warnings: [storageIssue] })
+      })
+    }
+  }
+  return { refresh, request, status: () => status, needsPoll: () => poll, away: async () => (await get('bot:away')) === true }
+}
