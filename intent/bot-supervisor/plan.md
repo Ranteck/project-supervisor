@@ -451,3 +451,12 @@ merge. Al final, prueba final de `supervisar` y prueba manual de Denis desde el 
 - **Riesgo aceptado.** Si en una pregunta con opciones Denis escribe a mano en la app («la a»)
   en vez de tocar el botón, el worker la rechaza (`opcion_invalida`) y esa pregunta ya no se puede
   responder desde la app: vale solo la primera elección.
+
+## Cambios durante la ejecución
+- 2026-12-14, tras el `/code-review high` (arreglo 4815b3e): `show` va de a un ítem por comando;
+  la lectura global antes de enviar trae solo ítems abiertos (el «lee la lista completa» del
+  reintento pasa a ser esa lista más `--chat <id> --all` del chat de la marca), por el límite de
+  45 kB por frame; `read()` publica la vista sin esperar al bot y el bot avisa con otro
+  `pendientes.changed`; una marca de un proyecto que ya no está se cierra con `caida`; un `reply`
+  de entrega incierta queda `respuesta_sin_confirmar`; un reinicio fallido en el mismo Inicio no
+  pone `count` en 0; una marca ilegible de una pregunta cerrada se borra.
