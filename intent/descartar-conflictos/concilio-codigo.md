@@ -19,3 +19,26 @@ sin cuota. Ambos: **aprobado con cambios**.
   punto 3).
 - No se integran los property tests de `48437fa`: dependen de `hypothesis`, que la suite no
   instala, e incluyen el caso descartado.
+
+# Revisión de cierre, 2026-12-14, sobre 7439347
+
+`/code-review medium origin/main...feat/descartar-conflictos`: sin hallazgos.
+`/pr-review-toolkit:review-pr tests errors comments types` sobre `b4eb595...feat/descartar-conflictos`
+(agentes de Claude Code): sin `Critical`. Se arreglan en `arreglo: revisión de cierre`:
+- Callout del conflicto: pedía tocar respuestas que no se tocan (comentarios y tipos, `Important`).
+- Los cortes «ya enviado desde el panel» del worker no tenían test (tests, `Important`); el corte
+  temprano para el bot vuelve a ir antes de leer `estado`, y el mensaje cubre respuesta y descarte.
+- E79(d): una segunda `definitiva:` gana sin repreguntar (tests, `Important`).
+- Menores baratos: demo de `panel.check.ts`, comillas simples en `definitiva:` de `SKILL.md`,
+  `definitiva:` vacía ignorada en `SKILL.md`, comentario de `resolved_in_panel`, test de
+  `decisión:` con cuerpo `definitiva:`.
+
+Descartado: `anulada:` seguida de una respuesta sale `answered` (errores, `Important`, tercera vez):
+Fable lo aceptó (`fable-respuesta-spec-2.md` §1: «sigue cerrada y el orquestador la ignora»), la
+pregunta cierra igual (REQ-7) y solo pasa en la ventana entre la relectura de `estado` y el envío,
+porque tras `anulada:` sola `estado` ya la da cerrada y ni el panel ni el supervisor mandan nada.
+Riesgo aceptado: la regla del supervisor ante una pregunta ya respondida (no conflicto) que Denis
+quiere cambiar sigue como antes.
+
+Escenarios corridos con `correr-escenario`: el worker del paso 4 corrió E3, E10, E22, E58, E70,
+E78 y E79–E82 en verde; el orquestador corrió E81 y E82, aprobados.
