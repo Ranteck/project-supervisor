@@ -222,6 +222,22 @@ conflicto; `test_estado.py:609` espera `["a) CSV"]`). `bot-worker` no lee `super
 - [ ] Escenario: "no sé" del supervisor, luego `a` desde el panel, luego `b` desde la app.
 - [ ] pytest. Commit `docs(supervisar): apply the first valid answer`.
 
+### Tarea 1b: opciones con botón en otras formas (REQ-11)
+Pedido de Denis (23:40, vía supervisor, msg_0bee494e4baa): `msg_d5ae8a761553` llegó con
+«opciones: a (aprobada), b (con cambios: decí cuáles)» y `estado --json` dio `options: []`, así
+que ni el panel ni el bot muestran botones.
+**Archivos:** `supervisar/skills/supervisar/scripts/estado` (`question_fields`) y su copia
+`supervisar-orca/scripts/estado`, `supervisar/tests/` (tests de `estado`), `supervisar/skills/supervisar/SKILL.md`.
+- [ ] `question_fields` reconoce también `a (texto)` → `a) texto` (paréntesis anidados dentro del
+  texto se conservan; un `(recomendada)` sigue siendo marca, no texto) y la lista suelta `a, b, c`
+  (o `1, 2, 3`) → `a)`, `b)`, `c)` sin texto. Las demás reglas no cambian: rótulos consecutivos
+  desde `a` o `1`, y si no cumple, `options: []` con `options_text`. Tests: el cuerpo de
+  `msg_d5ae8a761553`; `a, b, c`; `a (x (y)), b (z)`; `a (recomendada), b` → `a` recomendada;
+  `a, c` → sin opciones; las formas de hoy siguen igual; `answer_label` acepta `a` para `a)`.
+- [ ] `SKILL.md`, tabla del paso 2: `opciones: a) <texto> · b) <texto> · …`.
+- [ ] `uv run --with pytest python -m pytest supervisar/tests -q -k "not Catalog"`, `bash tests/supervisar-orca-copia.sh`
+  y `orca plugin test`; commit `fix(supervisar): read options written as "a (text)" or a bare list`.
+
 ### Tarea 3: lógica pura del relé (REQ-1 a 4, 7, 10)
 **Archivos:** crear `supervisar-orca/src/bot.ts` y `supervisar-orca/test/bot.test.ts`.
 **Consume:** el contrato compartido y el brief y el aviso de la Tarea 0. **Produce:**
