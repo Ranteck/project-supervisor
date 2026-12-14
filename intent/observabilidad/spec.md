@@ -1,5 +1,5 @@
 # Spec: observabilidad del ciclo de agentes (desde intent.md 2026-12-13)
-Estado: borrador
+Estado: aceptado
 
 Diseño y revisión cruzada (8.4): `diseno.md`.
 
