@@ -62,3 +62,14 @@ Prueba REQ-5 (2026-12-14 04:24Z), sesión Haiku descartable en run_7c8ce907ff8a:
 - Primer intento descartado: con la consigna de ignorar asuntos 'prueba:', Haiku corrió check para ver el asunto (el aviso no lo muestra) y lo marcó leído; fue un defecto de la consigna, no del vigía.
 
 Concilio: Codex (ctx_d425eda28600) aprobado con cambios, arreglados y probados en la prueba final. Antigravity (ctx_aa8f252050c4) quedó pendiente: su CLI mostró la pantalla de inicio de sesión (sin sesión con el llavero bloqueado de noche).
+
+## 2026-12-14 · concilio Antigravity (pendiente del cierre) · run run_1da32e39e141 · task_ebd207b16ddd
+
+Antigravity (`gemini-4-hydrogen-high`, ctx_5d35fddc48ab): **aprobado con cambios** (msg_88550eab07b0). Triage del supervisor, con OK de Denis para arreglar 1, 2 y 5:
+
+- 1 · `supervisar-orca/src/fuentes.ts` pedía `worker-list --limit 10000` y Orca acepta 1-100 (`invalid_argument`, reproducido): el vigía perdía todo el correo. **Arreglado** (paginación con cursor, `d0bccbe`).
+- 2 · `traza` no paginaba `worker-list` (falla con 100+ workers). **Arreglado** (`862c66b`, `ff4f563`).
+- 5 · prefijos de proveedor en `colector`, fuera de `genai.py` (REQ-8). **Arreglado** (`522c509`).
+- 3 (span padre con tokens de intentos anteriores sin hijos `chat`), 4 (intent reabierto en el mismo run toma el cierre viejo), 6 (`complete` global bloquea avisos de otro proyecto) y 7 (segundo despertar a los 2 min): **riesgo aceptado**; no pierden datos ni fallan en el uso normal de un proyecto.
+
+`/code-review medium`: pin del release (hecho en `8e77c3b`, subtree `daa813c`), cobertura de `resource.terminalHandle` (`432ef0b`) y `invalid_page` (`ff4f563`); el timeout acumulado por páginas queda como riesgo aceptado. Merge `fc2e788`; suites: Python 128 OK (8 xfail), plugin 221/221, `orca plugin check` válido. Plugin instalado actualizado (contentHash `a6cb0c2…`).
