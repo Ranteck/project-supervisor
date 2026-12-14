@@ -37,9 +37,15 @@ const ruta = question('msg_ruta', {
 const conflicto: Conflict = {
   ...question('msg_conflicto', {
     orchestrator: 'orq-ui', created_at: hoursAgo(3), question: '¿Mostramos el aviso de mantenimiento?',
-    terminal: null
+    options: ['a) Sí, desde el lunes', 'b) No, esperamos al cierre'],
+    options_text: 'a) Sí, desde el lunes · b) No, esperamos al cierre',
+    recommended: 0
   }),
-  supervisor_answers: ['sí, desde el lunes'], tab_answers: ['no, esperamos al cierre']
+  answers: [
+    { text: 'a) Sí, desde el lunes', origin: 'supervisor' },
+    { text: 'b) No, esperamos al cierre', origin: 'tab' },
+    { text: 'a', origin: 'other' }
+  ]
 }
 const caido: Fallen = {
   run: 'run_demo_caido', msg_id: 'msg_alta', created_at: hoursAgo(5), session: 'session-demo',

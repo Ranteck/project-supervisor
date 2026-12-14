@@ -5,7 +5,7 @@ import { isAbsolute, join } from 'node:path'
 import { deflateSync } from 'node:zlib'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { OrcaWorkerApi } from 'orca/worker'
-import type { BotItem, Conflict, Fallen, ProjectView, Question, Reason, Snapshot } from './protocol'
+import type { AnswerOrigin, BotItem, Conflict, ConflictAnswer, Fallen, ProjectView, Question, Reason, Snapshot } from './protocol'
 import type { Mail, Project } from './vigia'
 
 // Short ASCII lines survive PTY wrapping.
@@ -21,6 +21,7 @@ def frame(marker, data):
     return 0
 `
 
+// shortcut: read_mail keeps only the newest 40 read vigía rows (open episodes need theirs) to fit the PTY frame.
 const readEstado = pythonFrame + `import pathlib, re, stat, subprocess, sys
 script, batch, roots, watch, reply_to = sys.argv[1:]
 
@@ -66,7 +67,7 @@ def read_project(root, marker):
             fallen_fields = ("run", "msg_id", "created_at", "session", "profile", "worktree", "status", "intent")
             data = dict(
                 questions=project_questions(report["questions"]),
-                conflicts=project_questions(report["conflicts"], ("supervisor_answers", "tab_answers")),
+                conflicts=project_questions(report["conflicts"], ("answers",)),
                 caidos=[
                     {**{field: item[field] for field in fallen_fields},
                      "questions": project_questions(item["questions"])}
@@ -98,11 +99,10 @@ def read_project(root, marker):
 
 def mail_rows(command, key):
     limit = 10000
-    result = subprocess.run(
-        ["orca", *command, "--limit", str(limit), "--json"],
-        check=True, capture_output=True, timeout=9,
-    )
+    result = subprocess.run(["orca", *command, "--limit", str(limit), "--json"], capture_output=True, timeout=9)
     payload = json.loads(result.stdout)
+    if (payload.get("error") or {}).get("code") == "run_not_found":
+        return []
     data = payload["result"]
     rows = data[key]
     if payload.get("ok") is not True or data.get("truncated") or len(rows) >= limit:
@@ -134,16 +134,13 @@ def read_mail(marker):
         def is_worker(run_id, sender):
             if run_id not in workers:
                 s = {h for r in rows if r.get("run_id") == run_id for h in (r["from_handle"], r["to_handle"]) if h.startswith("dispatch:")}
-                res = subprocess.run(["orca", "orchestration", "worker-list", "--run", run_id, "--limit", "100", "--json"], check=True, capture_output=True, timeout=9)
-                p = json.loads(res.stdout)
-                if p.get("ok") is not True: raise ValueError("worker-list")
-                for w in p["result"].get("workers", []):
-                    for k, pref in (("dispatchId", "dispatch:"), ("terminal", "")):
-                        if isinstance(w.get(k), str): s.add(pref + w[k])
+                s |= {p + h for w in mail_rows(["orchestration", "worker-list", "--run", run_id], "workers")
+                      for p, h in (("dispatch:", w.get("dispatchId")), ("", w.get("agentTerminalHandle")),
+                                   ("", (w.get("resource") or {}).get("terminalHandle"))) if isinstance(h, str)}
                 workers[run_id] = s
             return sender in workers[run_id]
 
-        mail = []
+        mail, old = [], []
         for row in rows:
             sender, to, read = row["from_handle"], row["to_handle"], row["read"]
             subj, mtype, tid = row["subject"], row.get("type"), row.get("thread_id")
@@ -157,13 +154,15 @@ def read_mail(marker):
             if read not in (0, 1): raise ValueError("invalid read flag")
             item = {"id": row["id"], "from": sender, "to": to, "date": row["created_at"], "created_at": row["created_at"], "delivered_at": row.get("delivered_at"), "read": bool(read)}
             if mtype is not None: item["type"] = mtype
-            if subj is not None: item["subject"] = subj
+            item["subject"] = subj
             if to_orq and not read and not vigia and mtype == "status" and not tid and is_worker(to[4:], sender): item["from_worker"] = True
             if reg: item.update(reg)
             elif is_reply: item.update(kind="reply", thread=tid)
             elif tid is not None: item["thread"] = tid
             mail.append(item)
-        return frame(marker, mail)
+            if vigia and read: old.append(item)
+        old.sort(key=lambda m: m["date"])
+        return frame(marker, [m for m in mail if m not in old[:-40]])
     except subprocess.TimeoutExpired:
         return 124
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
@@ -422,6 +421,16 @@ function fallen(value: unknown): Fallen {
   }
 }
 
+function answerOrigin(value: unknown): AnswerOrigin {
+  if (value !== 'supervisor' && value !== 'tab' && value !== 'other') throw new TypeError('origin')
+  return value
+}
+
+function conflictAnswer(value: unknown): ConflictAnswer {
+  const row = record(value)
+  return { text: string(row.text), origin: answerOrigin(row.origin) }
+}
+
 function parseReport(data: Record<string, unknown>, onDiscard?: (code: string) => void): Report {
   function parseRows<T>(value: unknown, code: string, parse: (row: Record<string, unknown>) => T): T[] {
     return list(value).flatMap(row => {
@@ -448,8 +457,7 @@ function parseReport(data: Record<string, unknown>, onDiscard?: (code: string) =
     }),
     conflicts: parseRows(data.conflicts, 'invalid_conflict', (row): Conflict => ({
       ...question(row),
-      supervisor_answers: list(row.supervisor_answers).map(string),
-      tab_answers: list(row.tab_answers).map(string)
+      answers: list(row.answers).map(conflictAnswer)
     }))
   }
   if (data.run !== undefined) {
@@ -781,15 +789,25 @@ export async function sendWake(
   const runCmd = args.map(quote).join(' ')
   const encode = `python3 -c 'import base64,sys,textwrap; b=sys.stdin.buffer.read(); b and print(sys.argv[1]+"_BEGIN\\n"+"\\n".join(textwrap.wrap(base64.b64encode(b).decode(),60))+"\\n"+sys.argv[1]+"_END 0")' ${quote(marker + '_0')}`
   const command = 'sh -c ' + quote(`out=$(${runCmd} 2>/dev/null); rc=$?; [ "$rc" -eq 0 ] && printf '%s' "$out" | ${encode}; printf '\\n%s %s\\n' ${quote(marker + '_END')} "$rc"`)
-  return withTemporaryTerminal(orca, workspaceId, 'Supervisar · vigía', command, own, async terminalId => {
+  let sent: WakeReceipt | undefined
+  try {
+    return await withTemporaryTerminal(orca, workspaceId, 'Supervisar · vigía', command, own, async terminalId => {
     const batch = await readFrames(orca, terminalId, marker, 1, 'orca orchestration send', 'La terminal no confirmó el envío a tiempo.')
     if (batch.exitCode === undefined) throw batch.missing
     const frame = batch.results.get(0)
     const receipt = parseWakeReceipt(batch.exitCode, frame && !(frame instanceof SourceError) && typeof frame === 'object' && 'value' in frame ? frame.value : undefined)
     // Record delivery before cleanup, whose failure cannot undo a successful send.
-    if (batch.exitCode === 0) await markSent(receipt)
+    if (batch.exitCode === 0) {
+      await markSent(receipt)
+      sent = receipt
+    }
     return receipt
-  })
+    })
+  } catch (cause) {
+    // The message left and was recorded; a failed cleanup must not look like a failed send.
+    if (sent && cause instanceof SourceError && cause.code === 'terminal_close_failed') return sent
+    throw cause
+  }
 }
 
 export async function sendPanelResponse(
