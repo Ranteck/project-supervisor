@@ -60,3 +60,5 @@ Prueba REQ-5 (2026-12-14 04:24Z), sesión Haiku descartable en run_7c8ce907ff8a:
 - Mensaje con el comando exacto del vigía (send --type handoff --to run:<run>, msg_fa4e1a2aa9f3): sin warnings, la sesión despertó y msg_3fbc7eca8488 quedó leído a los 5 s (límite 60 s).
 - Con texto sin enviar en la pestaña, el mismo envío devolvió warnings=[{code: recipient_delivery_held, message: "...has typed text that is not sent yet..."}], que parseHeldReason mapea a 'borrador'; el vigía no escribe en la pestaña.
 - Primer intento descartado: con la consigna de ignorar asuntos 'prueba:', Haiku corrió check para ver el asunto (el aviso no lo muestra) y lo marcó leído; fue un defecto de la consigna, no del vigía.
+
+Concilio: Codex (ctx_d425eda28600) aprobado con cambios, arreglados y probados en la prueba final. Antigravity (ctx_aa8f252050c4) quedó pendiente: su CLI mostró la pantalla de inicio de sesión (sin sesión con el llavero bloqueado de noche).
