@@ -1,5 +1,5 @@
 # Plan: observabilidad (desde spec.md 2026-12-14 e intent.md 2026-12-13)
-Estado: borrador
+Estado: aceptado
 
 Diseño: `diseno.md`. Workers: Codex `gpt-6.2-sol` effort medium; tareas 1 a 3 en paralelo.
 
