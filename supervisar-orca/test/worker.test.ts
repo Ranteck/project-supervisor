@@ -465,6 +465,7 @@ print(pathlib.Path("estado.json").read_text())
     assert.deepEqual(view.projects[0].conflicts[0].options, fixture.alpha.conflicts[0].options)
     assert.equal(view.projects[0].conflicts[0].context, fixture.alpha.conflicts[0].context)
     assert.equal(view.projects[0].conflicts[0].terminal, fixture.alpha.conflicts[0].terminal)
+    assert.deepEqual(view.projects[0].conflicts[0].answers, fixture.alpha.conflicts[0].answers)
     assert.deepEqual(view.projects[0].caidos, [{
       run: 'run_lost', msg_id: 'msg_alta', created_at: '2026-12-08T11:00:00Z', session: 'session-1',
       profile: 'claude', worktree: '/alpha/lost', status: 'inactive', intent: 'intent/lost/intent.md',
@@ -679,7 +680,7 @@ test('discards malformed question and conflict rows and reports their codes', as
   writeFileSync(join(env.alpha, 'estado.json'), JSON.stringify({
     ...fixture.alpha,
     questions: [null, { ...fixture.alpha.questions[0], msg_id: 'msg_bad_index', recommended: 2 }, ...fixture.alpha.questions],
-    conflicts: [{ question: hiddenText }, ...fixture.alpha.conflicts]
+    conflicts: [{ question: hiddenText }, { ...fixture.alpha.conflicts[0], msg_id: 'msg_bad_origin', answers: [{ text: 'sí', origin: 'unknown' }] }, ...fixture.alpha.conflicts]
   }))
   const worker = await mountWorker(fixtureWorker(env.root), { host: env.host })
   try {
@@ -689,7 +690,7 @@ test('discards malformed question and conflict rows and reports their codes', as
     assert.equal(project.conflicts.length, 1)
     const refresh = worker.logs.map(line => JSON.parse(line)).find(event => event.event === 'panel.refresh')
     assert.equal(refresh.outcome, 'degraded')
-    assert.deepEqual(refresh.failures.map(({ code }: { code: string }) => code), ['invalid_question', 'invalid_question', 'invalid_conflict'])
+    assert.deepEqual(refresh.failures.map(({ code }: { code: string }) => code), ['invalid_question', 'invalid_question', 'invalid_conflict', 'invalid_conflict'])
     assert.ok(refresh.failures.every(({ operation }: { operation: string }) => operation === 'interpretar estado'))
     assert.equal(worker.logs.some(line => line.includes(hiddenText)), false)
   } finally {
@@ -765,7 +766,7 @@ test('reply updates the status bar as soon as the last question disappears', asy
   }
 })
 
-test('responder rereads estado and rejects closed or conflicted questions without running commands', async () => {
+test('responder rereads estado and rejects closed questions without running commands', async () => {
   const env = setupPanelEnv()
   const worker = await mountWorker(fixtureWorker(env.root), { host: env.host })
   try {
@@ -778,24 +779,13 @@ test('responder rereads estado and rejects closed or conflicted questions withou
       (err: unknown) => err instanceof Error && 'code' in err && err.code === 'conflict' && /no está abierta/i.test(err.message)
     )
     assert.deepEqual(env.readCommands(), [])
-
-    writeFileSync(join(env.alpha, 'estado.json'), JSON.stringify({
-      ...fixture.alpha,
-      questions: [],
-      conflicts: [...fixture.alpha.conflicts, { ...fixture.alpha.questions[0], supervisor_answers: ['a'], tab_answers: ['b'] }]
-    }))
-    await assert.rejects(
-      () => worker.request('responder', { project: 'alpha', msg_id: 'msg_alpha', action: 'reply', body: 'a) CSV' }),
-      (err: unknown) => err instanceof Error && 'code' in err && err.code === 'conflict' && /conflicto/i.test(err.message)
-    )
-    assert.deepEqual(env.readCommands(), [])
   } finally {
     await worker.deactivate()
     env.cleanup()
   }
 })
 
-for (const { label, detail, conflict, message, code } of [
+for (const { label, detail, message, code } of [
   {
     label: 'supervisor reply', detail: { reason: 'answered', answers: ['a) respuesta del supervisor'] },
     message: 'Ya tiene respuesta: «a) respuesta del supervisor». La tuya no se envió.', code: 'already_closed'
@@ -805,13 +795,6 @@ for (const { label, detail, conflict, message, code } of [
     message: 'Ya tiene respuesta: «b) decisión de la pestaña». La tuya no se envió.', code: 'already_closed'
   },
   {
-    label: 'conflicting answers', conflict: {
-      ...fixture.alpha.questions[0], supervisor_answers: ['a) sí', 'b) no'], tab_answers: ['c) después', 'b) no']
-    },
-    message: 'Ya tiene respuestas en conflicto: «a) sí», «b) no», «c) después». La tuya no se envió.',
-    code: 'question_conflict'
-  },
-  {
     label: 'orchestrator closure', detail: { reason: 'closed', answers: [] },
     message: 'El orquestador cerró la corrida sin responder la pregunta. La tuya no se envió.', code: 'already_closed'
   },
@@ -819,6 +802,10 @@ for (const { label, detail, conflict, message, code } of [
     label: 'superseded run', detail: { reason: 'superseded', answers: [] },
     message: 'Otra corrida reemplazó a la original y la pregunta quedó sin respuesta. La tuya no se envió.',
     code: 'already_closed'
+  },
+  {
+    label: 'replaced question', detail: { reason: 'replaced', answers: [] },
+    message: 'Otra pregunta reemplazó a esta y quedó sin respuesta. La tuya no se envió.', code: 'already_closed'
   },
   {
     label: 'archived intent', detail: { reason: 'archived', answers: [] },
@@ -840,8 +827,8 @@ for (const { label, detail, conflict, message, code } of [
       writeFileSync(join(env.alpha, 'estado.json'), JSON.stringify({
         ...fixture.alpha,
         questions: [],
-        conflicts: conflict ? [conflict] : [],
-        closed_questions: detail ? { msg_alpha: detail } : {}
+        conflicts: [],
+        closed_questions: { msg_alpha: detail }
       }))
       const body = 'mi respuesta sin enviar'
       await assert.rejects(
@@ -854,7 +841,7 @@ for (const { label, detail, conflict, message, code } of [
       assert.deepEqual(Object.keys(events[0]).sort(), ['action', 'code', 'event', 'id', 'msg_id', 'operation', 'outcome'])
       assert.equal(events[0].code, code)
       const logs = worker.logs.join('\n')
-      for (const answer of [body, ...(detail?.answers ?? []), ...(conflict?.supervisor_answers ?? []), ...(conflict?.tab_answers ?? [])]) {
+      for (const answer of [body, ...detail.answers]) {
         assert.equal(logs.includes(answer), false)
       }
     } finally {
@@ -988,11 +975,14 @@ test('panel.responder logs metadata and outcome without ever logging response te
     const logs = worker.logs.map(line => JSON.parse(line) as Record<string, unknown>).filter(entry => entry.event === 'panel.responder')
     assert.equal(logs.length, 3)
     assert.deepEqual(
-      logs.map(entry => ({ msg_id: entry.msg_id, action: entry.action, outcome: entry.outcome, code: entry.code, operation: entry.operation })),
+      logs.map(entry => ({
+        msg_id: entry.msg_id, action: entry.action, outcome: entry.outcome, code: entry.code, operation: entry.operation,
+        ...(entry.definitive !== undefined ? { definitive: entry.definitive } : {})
+      })),
       [
         { msg_id: 'msg_alpha', action: 'reply', outcome: 'error', code: 'invalid_body', operation: 'validar respuesta' },
-        { msg_id: 'msg_alpha', action: 'reply', outcome: 'error', code: 'orca_command_failed', operation: 'orca orchestration reply' },
-        { msg_id: 'msg_alpha', action: 'reply', outcome: 'success', code: 'sent', operation: 'orca orchestration reply' }
+        { msg_id: 'msg_alpha', action: 'reply', outcome: 'error', code: 'orca_command_failed', operation: 'orca orchestration reply', definitive: false },
+        { msg_id: 'msg_alpha', action: 'reply', outcome: 'success', code: 'sent', operation: 'orca orchestration reply', definitive: false }
       ]
     )
     const allLogs = worker.logs.join('\n')
@@ -2418,4 +2408,408 @@ test('review 4.2: treats definite host error during terminal.read after terminal
     (err: unknown) => err instanceof fuentes.SourceError && err.code === 'terminal_host_error' &&
       err.beforeTerminal === false && err.uncertainDelivery === true
   )
+})
+
+test('parses real estado output with conflict answers and origins through the plugin parser', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'supervisar-real-estado-'))
+  const repo = join(root, 'alpha')
+  mkdirSync(repo)
+  execFileSync('git', ['init', '-q', repo])
+  execFileSync('git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test', 'commit', '--allow-empty', '-qm', 'init'], { cwd: repo })
+  mkdirSync(join(repo, '.git/supervisar'))
+  writeFileSync(join(repo, '.git/supervisar/run'), 'run_sup\n')
+  writeFileSync(join(repo, '.git/supervisar/terminal'), 'term_sup\n')
+
+  const binDir = join(root, 'bin')
+  mkdirSync(binDir)
+  const bin = fixturePath(binDir)
+  rmSync(join(bin, 'orca'))
+  const inbox = {
+    id: 'fixture',
+    ok: true,
+    result: {
+      messages: [
+        {
+          id: 'msg_alta', created_at: '2026-12-08T10:00:00Z',
+          subject: 'alta: intent/demo/intent.md',
+          body: `proyecto: ${repo} · rama: main · run: run_orq`,
+          from_handle: 'term_orq', to_handle: 'run:run_sup'
+        },
+        {
+          id: 'msg_q1', created_at: '2026-12-08T10:01:00Z',
+          subject: 'pregunta: ¿Qué elegimos?',
+          body: 'opciones: a) uno · b) dos · c) tres',
+          from_handle: 'term_orq', to_handle: 'run:run_sup'
+        },
+        {
+          id: 'msg_ans_other', created_at: '2026-12-08T10:02:00Z',
+          subject: 'Re: pregunta: ¿Qué elegimos?', body: 'b) dos',
+          from_handle: 'term_panel', to_handle: 'run:run_orq', thread_id: 'msg_q1'
+        },
+        {
+          id: 'msg_ans_sup', created_at: '2026-12-08T10:03:00Z',
+          subject: 'Re: pregunta: ¿Qué elegimos?', body: 'a) uno',
+          from_handle: 'term_sup', to_handle: 'run:run_orq', thread_id: 'msg_q1'
+        },
+        {
+          id: 'msg_ans_tab', created_at: '2026-12-08T10:04:00Z',
+          subject: 'decisión: msg_q1', body: 'c) tres',
+          from_handle: 'term_orq', to_handle: 'run:run_sup'
+        }
+      ]
+    }
+  }
+  writeFileSync(join(root, 'inbox.json'), JSON.stringify(inbox))
+  writeFileSync(join(bin, 'orca'), `#!/usr/bin/env python3
+import json, pathlib, sys
+args = sys.argv[1:]
+cmd = args[:2]
+if cmd == ["orchestration", "inbox"]:
+    print(pathlib.Path(${JSON.stringify(join(root, 'inbox.json'))}).read_text())
+elif cmd == ["orchestration", "task-list"]:
+    print(json.dumps({"id": "fixture", "ok": True, "result": {"tasks": []}}))
+elif cmd == ["worktree", "ps"]:
+    print(json.dumps({"id": "fixture", "ok": True, "result": {"worktrees": [{"path": ${JSON.stringify(repo)}, "liveTerminalCount": 1, "status": "active", "isMainWorktree": True, "displayName": "alpha"}]}}))
+elif cmd == ["terminal", "list"]:
+    print(json.dumps({"id": "fixture", "ok": True, "result": {"terminals": [{"handle": "term_orq", "worktreePath": ${JSON.stringify(repo)}, "title": "orq-demo"}]}}))
+elif cmd == ["terminal", "read"]:
+    print(json.dumps({"id": "fixture", "ok": True, "result": {"terminal": {"source": "screen", "tail": []}}}))
+else:
+    raise SystemExit(1)
+`, { mode: 0o755 })
+
+  let lines: string[] = []
+  const host = mockHost({
+    capabilities,
+    results: {
+      'settings.get': { settings: {} },
+      'project.list': { projects: [{ id: 'alpha', name: 'alpha', kind: 'git', path: repo, hostId: 'local' }], truncated: false },
+      'workspace.list': { workspaces: [{ id: 'local-folder', projectId: null, path: root, name: 'local folder', kind: 'folder', branch: null, hostId: null }], truncated: false },
+      'terminal.create': ({ command }: { command: string }) => {
+        lines = runFixtureCommand(command, root, bin)
+        return { terminalId: 'term_read_real' }
+      },
+      'terminal.read': () => ({ lines, truncated: false }),
+      'terminal.close': { closed: true }
+    }
+  })
+  const worker = await mountWorker(main, { host })
+  try {
+    const view = await worker.request('pendientes')
+    assert.equal(view.projects[0].error, undefined)
+    assert.equal(view.projects[0].conflicts.length, 1)
+    assert.deepEqual(view.projects[0].conflicts[0].answers, [
+      { text: 'b) dos', origin: 'other' },
+      { text: 'a) uno', origin: 'supervisor' },
+      { text: 'c) tres', origin: 'tab' }
+    ])
+  } finally {
+    await worker.deactivate()
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('responder resuelta on a conflict sends only the supervisor mark and drops it from pendientes and the status bar without another read', async () => {
+  let now = 0
+  const clock = mock.method(performance, 'now', () => now)
+  mock.timers.enable({ apis: ['setTimeout'] })
+  const env = setupPanelEnv('run_sup_custom')
+  writeFileSync(join(env.alpha, 'estado.json'), JSON.stringify({ ...fixture.alpha, questions: [] }))
+  const worker = await mountWorker(fixtureWorker(env.root), { host: env.host })
+  try {
+    const initial = await worker.request('pendientes')
+    assert.equal(initial.projects[0].conflicts.length, 1)
+    assert.deepEqual(env.host.callsOf('statusBar.update').at(-1), {
+      id: 'preguntas', text: '1 pregunta', visible: true, tone: 'neutral'
+    })
+
+    const postsBefore = worker.posts.length
+    const res = await worker.request('responder', { project: 'alpha', msg_id: 'msg_conflict', action: 'resuelta' })
+    assert.deepEqual(res, { ok: true })
+    assert.deepEqual(env.readCommands(), [
+      ['orchestration', 'send', '--to', 'run:run_sup_custom', '--subject', 'decisión: msg_conflict', '--body', 'ya resuelta (panel)']
+    ])
+    assert.deepEqual(worker.posts.slice(postsBefore), [{ event: 'pendientes.changed', payload: { ok: true } }])
+    // Status bar drops the conflict immediately without waiting for another read.
+    assert.deepEqual(env.host.callsOf('statusBar.update').at(-1), {
+      id: 'preguntas', text: '0 preguntas', visible: false, tone: 'neutral'
+    })
+
+    const cached = await worker.request('pendientes')
+    assert.deepEqual(cached.projects[0].conflicts, [])
+
+    now += 61_000
+    const refreshed = await worker.request('pendientes')
+    assert.deepEqual(refreshed.projects[0].conflicts, [])
+
+    const events = worker.logs.map(line => JSON.parse(line)).filter(event => event.event === 'panel.responder')
+    assert.equal(events.length, 1)
+    assert.equal(events[0].action, 'resuelta')
+    assert.equal(events[0].outcome, 'success')
+    assert.equal(events[0].definitive, undefined)
+  } finally {
+    await worker.deactivate()
+    mock.timers.reset()
+    clock.mock.restore()
+    env.cleanup()
+  }
+})
+
+test('responder reply on a conflict sends definitiva prefix for options, free text, 500-char body, and newly-conflicted questions', async () => {
+  let now = 0
+  const clock = mock.method(performance, 'now', () => now)
+  mock.timers.enable({ apis: ['setTimeout'] })
+  const env = setupPanelEnv()
+  const conflictWithOptions = {
+    ...fixture.alpha.conflicts[0],
+    options: ['a) sí', 'b) no'],
+    options_text: 'a) sí · b) no',
+    answers: [{ text: 'a) sí', origin: 'supervisor' }, { text: 'b) no', origin: 'tab' }]
+  }
+  const secondConflict = {
+    ...fixture.alpha.conflicts[0],
+    msg_id: 'msg_conflict_free',
+    answers: [{ text: 'hoy', origin: 'supervisor' }, { text: 'mañana', origin: 'other' }]
+  }
+  writeFileSync(join(env.alpha, 'estado.json'), JSON.stringify({
+    ...fixture.alpha,
+    conflicts: [conflictWithOptions, secondConflict]
+  }))
+  const worker = await mountWorker(fixtureWorker(env.root), { host: env.host })
+  try {
+    const initial = await worker.request('pendientes')
+    assert.equal(initial.projects[0].questions.length, 1)
+    assert.equal(initial.projects[0].conflicts.length, 2)
+    assert.deepEqual(env.host.callsOf('statusBar.update').at(-1), {
+      id: 'preguntas', text: '3 preguntas', visible: true, tone: 'neutral'
+    })
+
+    // Option reply on conflict -> definitiva: b) no
+    assert.deepEqual(
+      await worker.request('responder', { project: 'alpha', msg_id: 'msg_conflict', action: 'reply', body: 'b) no' }),
+      { ok: true }
+    )
+    assert.deepEqual(env.host.callsOf('statusBar.update').at(-1), {
+      id: 'preguntas', text: '2 preguntas', visible: true, tone: 'neutral'
+    })
+
+    // Free text at the 500-char limit (limit applies to Denis's text, not the prefix)
+    const longFreeText = 'x'.repeat(500)
+    await assert.rejects(
+      () => worker.request('responder', { project: 'alpha', msg_id: 'msg_conflict_free', action: 'reply', body: 'x'.repeat(501) }),
+      (err: unknown) => err instanceof Error && 'code' in err && err.code === 'invalid_params'
+    )
+    assert.deepEqual(
+      await worker.request('responder', { project: 'alpha', msg_id: 'msg_conflict_free', action: 'reply', body: longFreeText }),
+      { ok: true }
+    )
+    assert.deepEqual(env.host.callsOf('statusBar.update').at(-1), {
+      id: 'preguntas', text: '1 pregunta', visible: true, tone: 'neutral'
+    })
+
+    // Question that transitions to conflict between read and send goes out as definitiva
+    writeFileSync(join(env.alpha, 'estado.json'), JSON.stringify({
+      ...fixture.alpha,
+      questions: [],
+      conflicts: [
+        conflictWithOptions,
+        secondConflict,
+        { ...fixture.alpha.questions[0], answers: [{ text: 'a) CSV', origin: 'supervisor' }, { text: 'b) JSON', origin: 'tab' }] }
+      ]
+    }))
+    assert.deepEqual(
+      await worker.request('responder', { project: 'alpha', msg_id: 'msg_alpha', action: 'reply', body: 'pará' }),
+      { ok: true }
+    )
+    assert.deepEqual(env.host.callsOf('statusBar.update').at(-1), {
+      id: 'preguntas', text: '0 preguntas', visible: false, tone: 'neutral'
+    })
+
+    assert.deepEqual(env.readCommands(), [
+      ['orchestration', 'reply', '--id', 'msg_conflict', '--body', 'definitiva: b) no'],
+      ['orchestration', 'reply', '--id', 'msg_conflict_free', '--body', 'definitiva: ' + longFreeText],
+      ['orchestration', 'reply', '--id', 'msg_alpha', '--body', 'definitiva: pará']
+    ])
+
+    now += 61_000
+    const refreshed = await worker.request('pendientes')
+    assert.deepEqual(refreshed.projects[0].conflicts, [])
+    assert.deepEqual(refreshed.projects[0].questions, [])
+
+    const responderLogs = worker.logs.map(line => JSON.parse(line)).filter(event => event.event === 'panel.responder')
+    assert.equal(responderLogs.length, 4)
+    assert.equal(responderLogs[0].definitive, true)
+    assert.equal(responderLogs[1].outcome, 'error')
+    assert.equal(responderLogs[1].definitive, undefined)
+    assert.equal(responderLogs[2].definitive, true)
+    assert.equal(responderLogs[3].definitive, true)
+    const allLogs = worker.logs.join('\n')
+    assert.equal(allLogs.includes('pará'), false)
+    assert.equal(allLogs.includes(longFreeText), false)
+  } finally {
+    await worker.deactivate()
+    mock.timers.reset()
+    clock.mock.restore()
+    env.cleanup()
+  }
+})
+
+test('bot relay still rejects conflicts with closed: conflict without sending a reply', async () => {
+  const item = mockItem(alphaQuestion, 'home', 9, 'a) CSV')
+  const env = setupPanelEnv(undefined, false, true, {
+    storage: { 'bot:away': true, 'bot:chat': { id: 'home', count: 1 }, [key]: markFor(alphaQuestion, { item: 9 }) }
+  })
+  env.botResponses({ 'page:': page(item), 'chat:home:page:': page(item), 'item:9': { result: item }, send: sendOk })
+  env.beforeBot(() => {
+    // Question enters conflict after snapshot read and before answerQuestion runs.
+    sourceState(env, {
+      ...fixture.alpha,
+      questions: [],
+      conflicts: [{ ...alphaQuestion, answers: [{ text: 'a) CSV', origin: 'supervisor' }, { text: 'b) JSON', origin: 'tab' }] }]
+    })
+  })
+  const worker = await mountWorker(fixtureWorker(env.root), { host: env.host })
+  try {
+    const view = await readAfterBotRefresh(worker)
+    assert.deepEqual(env.readCommands(), [])
+    assert.ok(view.bot?.pending.some(row => row.msgId === 'msg_alpha' && row.state === 'rechazada' && row.reason === 'conflicto'))
+    assert.ok(commands(env, '--item').some(call => call.args.includes('9') && (call.body ?? '').includes('`conflicto`')))
+    const answerEvent = worker.logs.map(line => JSON.parse(line)).find(event => event.event === 'bot.answer')
+    assert.equal(answerEvent.outcome, 'rejected')
+    assert.equal(answerEvent.code, 'question_conflict')
+    assert.equal(answerEvent.definitive, undefined)
+  } finally {
+    await worker.deactivate()
+    env.cleanup()
+  }
+})
+
+test('responder rejects a conflict closed between read and send for both reply and resuelta, and keeps it open when send fails', async () => {
+  const env = setupPanelEnv()
+  writeFileSync(join(env.alpha, 'estado.json'), JSON.stringify({ ...fixture.alpha, questions: [] }))
+  const worker = await mountWorker(fixtureWorker(env.root), { host: env.host })
+  try {
+    const initial = await worker.request('pendientes')
+    assert.equal(initial.projects[0].conflicts.length, 1)
+
+    writeFileSync(join(env.alpha, 'estado.json'), JSON.stringify({
+      ...fixture.alpha,
+      questions: [],
+      conflicts: [],
+      closed_questions: { msg_conflict: { reason: 'resolved', answers: [] } }
+    }))
+    await assert.rejects(
+      () => worker.request('responder', { project: 'alpha', msg_id: 'msg_conflict', action: 'reply', body: 'sí' }),
+      { code: 'conflict', message: 'La pregunta ya se marcó como resuelta. La tuya no se envió.' }
+    )
+    await assert.rejects(
+      () => worker.request('responder', { project: 'alpha', msg_id: 'msg_conflict', action: 'resuelta' }),
+      { code: 'conflict', message: 'La pregunta ya se marcó como resuelta. La tuya no se envió.' }
+    )
+    assert.deepEqual(env.readCommands(), [])
+
+    // Restore open conflict and fail the send for both reply and resuelta: conflict stays open.
+    writeFileSync(join(env.alpha, 'estado.json'), JSON.stringify({ ...fixture.alpha, questions: [] }))
+    env.setSendExit(1)
+    await assert.rejects(
+      () => worker.request('responder', { project: 'alpha', msg_id: 'msg_conflict', action: 'reply', body: 'sí' }),
+      (err: unknown) => err instanceof Error && 'code' in err && err.code === 'action_failed'
+    )
+    await assert.rejects(
+      () => worker.request('responder', { project: 'alpha', msg_id: 'msg_conflict', action: 'resuelta' }),
+      (err: unknown) => err instanceof Error && 'code' in err && err.code === 'action_failed'
+    )
+    const after = await worker.request('pendientes')
+    assert.equal(after.projects[0].conflicts.length, 1)
+    assert.equal(after.projects[0].conflicts[0].msg_id, 'msg_conflict')
+    assert.deepEqual(env.host.callsOf('statusBar.update').at(-1), {
+      id: 'preguntas', text: '1 pregunta', visible: true, tone: 'neutral'
+    })
+    const events = worker.logs.map(line => JSON.parse(line)).filter(event => event.event === 'panel.responder')
+    assert.equal(events[2].outcome, 'error')
+    assert.equal(events[2].definitive, true)
+    assert.equal(events[3].outcome, 'error')
+    assert.equal(events[3].definitive, undefined)
+  } finally {
+    await worker.deactivate()
+    env.cleanup()
+  }
+})
+
+test('a question or conflict already settled from the panel is rejected even if estado still lists it', async () => {
+  const settledMessage = { code: 'conflict', message: 'Esta pregunta ya se respondió o descartó desde el panel.' }
+  const env = setupPanelEnv('run_sup_custom')
+  writeFileSync(join(env.alpha, 'estado.json'), JSON.stringify({ ...fixture.alpha, questions: [] }))
+  const worker = await mountWorker(fixtureWorker(env.root), { host: env.host })
+  try {
+    await worker.request('pendientes')
+    assert.deepEqual(
+      await worker.request('responder', { project: 'alpha', msg_id: 'msg_conflict', action: 'reply', body: 'sí' }),
+      { ok: true })
+    await assert.rejects(
+      () => worker.request('responder', { project: 'alpha', msg_id: 'msg_conflict', action: 'reply', body: 'no' }), settledMessage)
+    await assert.rejects(
+      () => worker.request('responder', { project: 'alpha', msg_id: 'msg_conflict', action: 'resuelta' }), settledMessage)
+    assert.equal(env.readCommands().length, 1)
+
+    writeFileSync(join(env.alpha, 'estado.json'), JSON.stringify({ ...fixture.alpha, conflicts: [] }))
+    assert.deepEqual(
+      await worker.request('responder', { project: 'alpha', msg_id: 'msg_alpha', action: 'reply', body: 'a) CSV' }),
+      { ok: true })
+    await assert.rejects(
+      () => worker.request('responder', { project: 'alpha', msg_id: 'msg_alpha', action: 'reply', body: 'b) JSON' }),
+      { code: 'conflict', message: 'Esta pregunta ya se respondió o descartó desde el panel.' })
+    assert.equal(env.readCommands().length, 2)
+  } finally {
+    await worker.deactivate()
+    env.cleanup()
+  }
+})
+
+test('adversarial: normal question answered from panel remains visible if it later enters conflict', async () => {
+  let now = 0
+  const clock = mock.method(performance, 'now', () => now)
+  mock.timers.enable({ apis: ['setTimeout'] })
+  const env = setupPanelEnv()
+  writeFileSync(join(env.alpha, 'estado.json'), JSON.stringify({ ...fixture.alpha, conflicts: [] }))
+  const worker = await mountWorker(fixtureWorker(env.root), { host: env.host })
+  try {
+    const initial = await worker.request('pendientes')
+    assert.equal(initial.projects[0].questions.length, 1)
+    assert.equal(initial.projects[0].conflicts.length, 0)
+
+    // Denis answers the normal question from the panel (sent without definitiva:).
+    assert.deepEqual(
+      await worker.request('responder', { project: 'alpha', msg_id: 'msg_alpha', action: 'reply', body: 'a) CSV' }),
+      { ok: true }
+    )
+
+    // Before the orchestrator acts (or under old rules), a tab decision creates a conflict on msg_alpha.
+    writeFileSync(join(env.alpha, 'estado.json'), JSON.stringify({
+      ...fixture.alpha,
+      questions: [],
+      conflicts: [{
+        ...fixture.alpha.questions[0],
+        answers: [
+          { text: 'a) CSV', origin: 'other' },
+          { text: 'b) JSON', origin: 'tab' }
+        ]
+      }]
+    }))
+
+    now += 61_000
+    const refreshed = await worker.request('pendientes')
+    assert.equal(refreshed.projects[0].conflicts.length, 1)
+    assert.equal(refreshed.projects[0].conflicts[0].msg_id, 'msg_alpha')
+    assert.deepEqual(
+      await worker.request('responder', { project: 'alpha', msg_id: 'msg_alpha', action: 'reply', body: 'b) JSON' }),
+      { ok: true }
+    )
+    assert.equal(env.readCommands().at(-1)?.at(-1), 'definitiva: b) JSON')
+  } finally {
+    await worker.deactivate()
+    mock.timers.reset()
+    clock.mock.restore()
+    env.cleanup()
+  }
 })

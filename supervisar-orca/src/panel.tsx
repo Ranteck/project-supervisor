@@ -8,6 +8,12 @@ type PanelQuestion = Question & { recommended?: number | null; options_text?: st
 type PanelFallen = ProjectView['caidos'][number] & { questions?: Question[] }
 type Entry = { id: string; project: ProjectView; item: PanelQuestion; conflict?: Conflict }
 
+const originLabel: Record<Conflict['answers'][number]['origin'], string> = {
+  supervisor: 'Supervisor',
+  tab: 'Pestaña',
+  other: 'Otro canal'
+}
+
 const DAY = 86_400_000
 const view = atom<Snapshot | null>(null)
 const loading = atom(false)
@@ -19,6 +25,7 @@ const selected = atom<{ id: string; at: number } | null>('selected', null, { per
 const lastOpened = atom<string | null>(null)
 const confirming = atom<string | null>(null)
 const notice = atom<string | null>(null)
+// Keys from sentKey: a reply to a question does not hide a later conflict on the same msg_id.
 const sent = atom<string[]>([])
 const drafts = atom<Record<string, string>>('drafts', {}, { persist: 'plugin' })
 type ReplyForm = {
@@ -87,14 +94,14 @@ function changeDraft(id: string, value: string) {
 
 async function respond(entry: Entry, input: ReplyInput) {
   const { id } = entry
-  if (read(forms)[id]?.sending || read(sent).includes(id)) return
+  if (read(forms)[id]?.sending || read(sent).includes(sentKey(id, entry.conflict))) return
   set(confirming, null)
   changeForm(id, { sending: true, action: input.action, error: '', submittedEntry: entry })
   try {
     await plugin.request('responder', input)
     const entries = groupEntries(read(view)?.projects ?? [], read(sent), entry).flatMap(group => group.entries)
     const index = entries.findIndex(item => item.id === id)
-    update(sent, previous => [...previous, id])
+    update(sent, previous => [...previous, sentKey(id, entry.conflict)])
     update(drafts, previous => {
       const next = { ...previous }
       delete next[id]
@@ -224,11 +231,10 @@ function Detail({ entries, index }: { entries: Entry[]; index: number }) {
   const entry = entries[index]
   const { id, project, item, conflict } = entry
   const draft = read(drafts)[id] ?? ''
-  const { error = '', errorTitle = '', sending = false, action, submittedEntry } = read(forms)[id] ?? {}
-  const replyDisabled = sending || Boolean(conflict)
+  const { error = '', errorTitle = '', sending = false, action } = read(forms)[id] ?? {}
   const next = entries[index + 1]?.id ?? null
   const send = (body: string) => {
-    if (!replyDisabled && body.trim()) return respond(entry, { project: project.id, msg_id: item.msg_id, action: 'reply', body })
+    if (!sending && body.trim()) return respond(entry, { project: project.id, msg_id: item.msg_id, action: 'reply', body })
   }
   const terminal = item.terminal
   async function focus() {
@@ -247,9 +253,6 @@ function Detail({ entries, index }: { entries: Entry[]; index: number }) {
   const context = item.context.trim()
   const isPath = PATH.test(context)
   const at = Date.parse(item.created_at)
-  const tabButton = (solid: boolean) =>
-    <Button size="sm" icon="terminal" variant={solid ? undefined : 'ghost'} disabled={sending || terminal === null}
-      onPress={focus}>Ir a la pestaña</Button>
 
   return <Box height="100%">
     <Box grow scroll="y" gap="sm">
@@ -268,7 +271,9 @@ function Detail({ entries, index }: { entries: Entry[]; index: number }) {
           {project.name} · {item.orchestrator} ·{' '}
           <RelativeTime at={at} format="long" muted={!isOld(at)} tone={isOld(at) ? 'warning' : undefined} />
         </Text>
-        {conflict ? <Badge tone="danger">Conflicto</Badge> : tabButton(false)}
+        {conflict && <Badge tone="danger">Conflicto</Badge>}
+        <Button size="sm" icon="terminal" variant="ghost" disabled={sending || terminal === null}
+          onPress={focus}>Ir a la pestaña</Button>
       </Row>
       <Separator />
       {(more || (context && !isPath)) && <Card>
@@ -278,20 +283,19 @@ function Detail({ entries, index }: { entries: Entry[]; index: number }) {
         </Stack>
       </Card>}
       {isPath && <KeyValue items={[{ label: 'Contexto', value: context, code: true }]} />}
-      {conflict ? <Stack gap="sm">
+      {conflict && <Stack gap="sm">
         <Callout tone="warning" title="Respondieron distinto">
           <Text>
-            El supervisor y la pestaña del orquestador dieron respuestas distintas, así que no se responde desde acá.
-            Decile al orquestador en su pestaña cuál vale: la pregunta sale del panel cuando la reemplaza con otra o
-            cierra su trabajo.
+            {item.options.length ? 'Tocá la opción que vale o escribí otra respuesta' : 'Escribí la respuesta que vale'}
+            : le llega al orquestador como definitiva. Si ya está resuelto, "Ya resuelta" lo saca de acá sin avisarle.
           </Text>
         </Callout>
-        <KeyValue items={[
-          { label: 'Supervisor', value: conflict.supervisor_answers.join(' / ') },
-          { label: 'Pestaña', value: conflict.tab_answers.join(' / ') }
-        ]} />
-        <Row>{tabButton(true)}</Row>
-      </Stack> : item.options.length ? <Stack gap="xs">
+        <KeyValue items={conflict.answers.map(answer => ({
+          label: originLabel[answer.origin],
+          value: answer.text
+        }))} />
+      </Stack>}
+      {item.options.length ? <Stack gap="xs">
         <Text muted size="sm">Opciones · tocá una para enviarla</Text>
         <Box border radius="md">
           <List label="Opciones">{item.options.map((option, i) =>
@@ -308,7 +312,7 @@ function Detail({ entries, index }: { entries: Entry[]; index: number }) {
     </Box>
     <Box shrink={false} gap="xs">
       {error && <Callout tone="danger" title={errorTitle}><Text>{error}</Text></Callout>}
-      {(!conflict || (submittedEntry && (sending || error))) && <Stack gap="xs">
+      <Stack gap="xs">
         <Separator />
         <Box direction="row" align="center" gap="xs">
           <Box grow minWidth={0}>
@@ -316,29 +320,33 @@ function Detail({ entries, index }: { entries: Entry[]; index: number }) {
               value={draft} maxLength={500} disabled={sending}
               onChange={value => changeDraft(id, value)} onSubmit={value => send(cleanDraft(value))} />
           </Box>
-          <Button size="sm" disabled={replyDisabled || !draft.trim()} onPress={() => send(cleanDraft(draft))}>
+          <Button size="sm" disabled={sending || !draft.trim()} onPress={() => send(cleanDraft(draft))}>
             {sending && action === 'reply' ? 'Enviando…' : 'Enviar'}
           </Button>
         </Box>
         <Row justify="end" gap="xs">
           {read(confirming) === id ? <>
-            <Button size="sm" tone="danger" disabled={replyDisabled}
+            <Button size="sm" tone="danger" disabled={sending}
               onPress={() => respond(entry, { project: project.id, msg_id: item.msg_id, action: 'resuelta' })}>
               Confirmar
             </Button>
             <Button size="sm" variant="ghost" disabled={sending} onPress={() => set(confirming, null)}>Cancelar</Button>
-          </> : <Button size="sm" variant="ghost" disabled={replyDisabled}
+          </> : <Button size="sm" variant="ghost" disabled={sending}
             tooltip="La saca del panel y del supervisor; el orquestador no recibe nada"
             onPress={() => { set(notice, null); set(confirming, id) }}>
             Ya resuelta
           </Button>}
         </Row>
-      </Stack>}
+      </Stack>
     </Box>
   </Box>
 }
 
 const byCreation = (a: Question, b: Question) => (Date.parse(a.created_at) || 0) - (Date.parse(b.created_at) || 0)
+
+function sentKey(id: string, conflict: Conflict | undefined) {
+  return conflict ? 'conflict:' + id : id
+}
 
 function groupEntries(projects: ProjectView[], resolved: string[], submitted?: Entry) {
   return projects.map(project => {
@@ -349,9 +357,8 @@ function groupEntries(projects: ProjectView[], resolved: string[], submitted?: E
     }
     const entries = questions.sort(byCreation).flatMap((item): Entry[] => {
       const id = JSON.stringify([project.id, item.msg_id])
-      return resolved.includes(id) ? [] : [{
-        id, project, item, conflict: 'supervisor_answers' in item ? item : undefined
-      }]
+      const conflict = 'answers' in item ? item : undefined
+      return resolved.includes(sentKey(id, conflict)) ? [] : [{ id, project, item, conflict }]
     })
     return { project, entries }
   })

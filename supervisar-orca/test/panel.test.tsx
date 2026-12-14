@@ -15,7 +15,7 @@ const alpha = {
   ...empty, id: 'alpha', name: 'alpha', questions: [first],
   conflicts: [{
     ...first, msg_id: 'msg_conflict', question: '¿Mostramos el aviso?',
-    supervisor_answers: ['sí'], tab_answers: ['no']
+    answers: [{ text: 'sí', origin: 'supervisor' as const }, { text: 'quizás', origin: 'other' as const }, { text: 'no', origin: 'tab' as const }]
   }],
   caidos: [{
     run: 'run_lost', msg_id: 'msg_lost', created_at: first.created_at,
@@ -237,7 +237,7 @@ test('keeps the pending and rejected reply visible when a refresh removes the qu
 
 for (const timing of ['during the send', 'after rejection']) {
   test('keeps the reply draft and both answers when a conflict arrives ' + timing, async () => {
-    const conflict = { ...first, supervisor_answers: ['a) CSV'], tab_answers: ['b) JSON'] }
+    const conflict = { ...first, answers: [{ text: 'a) CSV', origin: 'supervisor' as const }, { text: 'b) JSON', origin: 'tab' as const }] }
     let projects = [alpha]
     let rejectReply!: (error: Error) => void
     let markRequested!: () => void
@@ -274,7 +274,7 @@ for (const timing of ['during the send', 'after rejection']) {
       assert.ok(hasItems(ui.findAll({ type: 'KeyValue' }), answers))
       assert.ok(ui.find({ type: 'Text', text: rejection }))
       assert.equal(ui.valueOf(input), 'CSV por ahora')
-      assert.equal(ui.find(send)?.disabled, true)
+      assert.equal(ui.find(send)?.disabled, false)
     } finally {
       rejectReply?.(new Error('Fin de la prueba'))
       await sending
@@ -315,7 +315,11 @@ test('renders a compact list and opens details for questions and conflicts', asy
     assert.equal(json.props.icon, 'star')
     assert.ok(ui.find({ text: '1 / 3' }))
     await ui.press(nextButton)
-    assert.ok(hasItems(ui.findAll({ type: 'KeyValue' }), [{ label: 'Supervisor', value: 'sí' }, { label: 'Pestaña', value: 'no' }]))
+    assert.ok(hasItems(ui.findAll({ type: 'KeyValue' }), [
+      { label: 'Supervisor', value: 'sí' },
+      { label: 'Otro canal', value: 'quizás' },
+      { label: 'Pestaña', value: 'no' }
+    ]))
     assert.ok(ui.find({ text: '2 / 3' }))
     await ui.press(nextButton)
     assert.ok(ui.find({ text: second.options_text }))
@@ -416,7 +420,7 @@ test('F14 orders each project by creation time with conflicts included', async (
   const early = { ...first, msg_id: 'msg_early', question: 'Temprano', created_at: '2026-12-08T11:00:00Z' }
   const middle = {
     ...first, msg_id: 'msg_middle', question: 'Medio', created_at: '2026-12-08T13:00:00Z',
-    supervisor_answers: ['sí'], tab_answers: ['no']
+    answers: [{ text: 'sí', origin: 'supervisor' as const }, { text: 'no', origin: 'tab' as const }]
   }
   const ui = await mount(panel, { host: mockHost({ requests: {
     pendientes: () => ({ incomplete: false, projects: [{ ...empty, id: 'o', name: 'o', questions: [late, early], conflicts: [middle] }] })
@@ -488,7 +492,7 @@ test('F27 confirms a sent reply and a resolved question on the next screen until
   }
 })
 
-test('F28 F29 F30 shows sending, titled errors and a conflict explanation with a solid tab button', async () => {
+test('F28 F29 F30 shows sending, titled errors and a conflict explanation with a secondary tab button', async () => {
   let rejectReply!: (error: Error) => void
   let markRequested!: () => void
   const requested = new Promise<void>(resolve => { markRequested = resolve })
@@ -518,7 +522,7 @@ test('F28 F29 F30 shows sending, titled errors and a conflict explanation with a
     const explained = ui.find({ type: 'Callout', label: 'Respondieron distinto' }) ??
       ui.findAll({ type: 'Callout' }).find(node => node.props.title === 'Respondieron distinto') ?? null
     assert.equal(explained?.props.tone, 'warning')
-    assert.notEqual(ui.find(tab)?.props.variant, 'ghost')
+    assert.equal(ui.find(tab)?.props.variant, 'ghost')
   } finally {
     rejectReply?.(new Error('Fin de la prueba'))
     await sending
@@ -939,6 +943,117 @@ test('review 5: the panel applies bot status even if its change event arrives du
     assert.ok(ui.find({ text: 'Encendido' }))
   } finally {
     gate.resolve(initial)
+    ui.unmount()
+  }
+})
+
+test('REQ-1 REQ-3 REQ-4 conflict detail acts as a normal question with origins, secondary tab, and resolves by option, text, or confirm', async () => {
+  const c1 = {
+    ...first, msg_id: 'msg_c1', question: '¿Qué formato usamos?', created_at: '2026-12-08T12:00:00Z',
+    answers: [
+      { text: 'a) CSV', origin: 'supervisor' as const },
+      { text: 'prefiero TSV', origin: 'other' as const },
+      { text: 'b) JSON', origin: 'tab' as const }
+    ]
+  }
+  const c2 = {
+    ...second, msg_id: 'msg_c2', question: '¿Cuándo desplegamos?', created_at: '2026-12-08T12:01:00Z',
+    options_text: 'Hoy o mañana',
+    answers: [{ text: 'hoy', origin: 'other' as const }, { text: 'mañana', origin: 'tab' as const }]
+  }
+  const c3 = {
+    ...first, msg_id: 'msg_c3', question: '¿Cerramos el PR?', created_at: '2026-12-08T12:02:00Z',
+    answers: [{ text: 'sí', origin: 'supervisor' as const }, { text: 'no', origin: 'tab' as const }]
+  }
+  const replies: ReplyInput[] = []
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ incomplete: false, projects: [{ ...empty, id: 'alpha', name: 'alpha', conflicts: [c1, c2, c3] }] }),
+    responder: input => { replies.push(input); return { ok: true } }
+  } }) })
+  const back = { type: 'Button', text: '← Pendientes' }
+  const resolved = button('Ya resuelta')
+  try {
+    assert.ok(ui.find({ type: 'Heading', text: 'Te necesitan 3' }))
+    await ui.press({ type: 'ListItem', text: /¿Qué formato usamos\?/ })
+
+    assert.ok(hasItems(ui.findAll({ type: 'KeyValue' }), [
+      { label: 'Supervisor', value: 'a) CSV' },
+      { label: 'Otro canal', value: 'prefiero TSV' },
+      { label: 'Pestaña', value: 'b) JSON' }
+    ]))
+    const explanation = ui.findAll({ type: 'Callout' }).find(node => node.props.title === 'Respondieron distinto')
+    assert.equal(explanation?.props.tone, 'warning')
+    assert.doesNotMatch(explanation?.text ?? '', /pestaña/i)
+    assert.equal(ui.find(tab)?.props.variant, 'ghost')
+    assert.equal(ui.find(tab)?.disabled, false)
+    const option = { type: 'ListItem', text: /JSON/ }
+    assert.equal(ui.find(option)?.disabled, false)
+    assert.equal(ui.find(input)?.disabled, false)
+    assert.equal(ui.find(resolved)?.disabled, false)
+
+    await ui.press(option)
+    assert.deepEqual(replies[0], { project: 'alpha', msg_id: 'msg_c1', action: 'reply', body: 'b) JSON' })
+    await ui.press(back)
+    assert.ok(ui.find({ type: 'Heading', text: 'Te necesitan 2' }))
+    assert.equal(ui.find({ type: 'ListItem', text: /¿Qué formato usamos\?/ }), null)
+
+    await ui.press({ type: 'ListItem', text: /¿Cuándo desplegamos\?/ })
+    assert.ok(ui.find({ text: 'Hoy o mañana' }))
+    await ui.type(input, 'mejor el lunes')
+    await ui.press(button('Enviar'))
+    assert.deepEqual(replies[1], { project: 'alpha', msg_id: 'msg_c2', action: 'reply', body: 'mejor el lunes' })
+    await ui.press(back)
+    assert.ok(ui.find({ type: 'Heading', text: 'Te necesita 1' }))
+    assert.equal(ui.find({ type: 'ListItem', text: /¿Cuándo desplegamos\?/ }), null)
+
+    await ui.press({ type: 'ListItem', text: /¿Cerramos el PR\?/ })
+    await ui.press(resolved)
+    await ui.press(button('Cancelar'))
+    assert.equal(replies.length, 2)
+    assert.ok(ui.find(resolved))
+    await ui.press(back)
+    assert.ok(ui.find({ type: 'Heading', text: 'Te necesita 1' }))
+    assert.ok(ui.find({ type: 'ListItem', text: /¿Cerramos el PR\?/ }))
+
+    await ui.press({ type: 'ListItem', text: /¿Cerramos el PR\?/ })
+    await ui.press(resolved)
+    await ui.press(confirm)
+    assert.deepEqual(replies[2], { project: 'alpha', msg_id: 'msg_c3', action: 'resuelta' })
+    assert.ok(ui.find({ type: 'Heading', text: 'Preguntas pendientes' }))
+    assert.equal(ui.find({ type: 'ListItem', text: /¿Cerramos el PR\?/ }), null)
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('adversarial: normal question answered from panel reappears if a refresh returns it as a conflict', async () => {
+  let conflicted = false
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({
+      incomplete: false,
+      projects: [{
+        ...empty,
+        id: 'alpha',
+        name: 'alpha',
+        questions: conflicted ? [] : [first],
+        conflicts: conflicted ? [{
+          ...first,
+          answers: [{ text: 'a) CSV', origin: 'other' as const }, { text: 'b) JSON', origin: 'tab' as const }]
+        }] : []
+      }]
+    }),
+    responder: () => ({ ok: true })
+  } }) })
+  try {
+    await ui.press(firstRow)
+    await ui.press({ type: 'ListItem', text: /CSV/ })
+    assert.ok(ui.find({ type: 'Heading', text: 'Preguntas pendientes' }))
+
+    conflicted = true
+    await ui.press({ type: 'IconButton', label: 'Actualizar' })
+    assert.ok(ui.find({ type: 'Badge', text: 'Conflicto' }))
+    assert.ok(ui.find({ type: 'Heading', text: 'Te necesita 1' }))
+  } finally {
     ui.unmount()
   }
 })
