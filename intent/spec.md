@@ -1,5 +1,5 @@
 # Spec: métricas de project-supervisor (desde intent.md 2026-12-15)
-Estado: borrador
+Estado: aceptado
 
 ## Requisitos
 - REQ-1 MUST: por run, el supervisor muestra a pedido la espera de cada pregunta hasta su primera
