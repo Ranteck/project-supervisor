@@ -1,1 +1,3 @@
 .serena/
+# Salida local de graphify (grafo del código y los docs), se regenera con sus hooks.
+graphify-out/
