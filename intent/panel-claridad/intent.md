@@ -18,8 +18,7 @@ soporte del kit" (21 hallazgos: F2-F5, F7-F21, F24, F26). En particular:
 - Las 8 reglas de diseño de `tarea-critica.md` valen para todo el panel.
 
 ## Usuarios y sistemas afectados
-Denis, en el panel de Orca (escritorio y ~390 px). Solo `supervisar-orca/` (panel, worker del bot,
-README y escenarios); el bot y `estado` no cambian.
+Denis, en el panel de Orca (~390 px). Solo `supervisar-orca/`; el bot y `estado` no cambian.
 
 ## Restricciones
 - Siguen valiendo los REQ de `responder-desde-panel`, `bot-supervisor` y `descartar-conflictos`,
