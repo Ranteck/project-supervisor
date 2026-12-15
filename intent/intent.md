@@ -2,15 +2,15 @@
 Autor: Denis · Estado: borrador · Fecha: 2026-12-15
 
 ## Problema
-Pendiente de Denis (pregunta 1). Propuesta de la revisión de producto, sin confirmar: coordinar
-varios orquestadores en paralelo sin vigilarlos y contestar sus preguntas incluso desde el celular.
+Coordinar varios orquestadores en paralelo sin vigilarlos y contestar sus preguntas incluso desde
+el celular (propuesta de la revisión de producto que Denis eligió, `msg_8d7972e617a2`, a).
 
 ## Resultado esperado
 Pendiente de Denis. Lo que ya dijo en las features vigentes: "algo en telegram donde caigan ahí
 las preguntas como botones para que sea solo tocar" (`intent/telegram/`) y "mayor visibilidad en
 el movimiento de los bots" (`intent/observabilidad-panel/`).
 
-Métricas de éxito: pendientes (pregunta 3).
+Métricas de éxito: pendientes (pregunta 2).
 
 ## Usuarios y sistemas afectados
 Denis, en la PC y en el celular. Los perfiles `~/.claude` y `~/.claude-personal`, que instalan el
@@ -23,15 +23,14 @@ plugin `project-supervisor`; Orca, su panel y su bot; y los espejos públicos de
 - `house-rules` y `AI-NATIVE-SDLC.md` viven fuera del monorepo (`Ranteck/house-rules`).
 
 ## Fuera de alcance
-- Alcance del monorepo: pendiente (pregunta 2). Hoy chocan "solo las del flujo de supervisión"
+- Alcance del monorepo: pendiente (pregunta 1). Hoy chocan "solo las del flujo de supervisión"
   (2026-12-07) y "un conglomerado de sus skills y plugins; ante la duda, lo nuevo entra"
   (2026-12-10).
 
 ## Preguntas abiertas
-1. ¿Cuál es hoy el problema que resuelve el producto?
-2. ¿El monorepo es solo supervisión o un conglomerado de skills y plugins?
-3. ¿Cómo se mide el éxito?
-4. Hallazgos 4 (usuario externo como objetivo) y 6 (espejos desincronizados) de la revisión, en
+1. ¿El monorepo es solo supervisión o un conglomerado de skills y plugins?
+2. ¿Cómo se mide el éxito?
+3. Hallazgos 4 (usuario externo como objetivo) y 6 (espejos desincronizados) de la revisión, en
    `intent/avance.md`: ¿entran?
 
 ## Cambios
