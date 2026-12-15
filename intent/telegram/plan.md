@@ -1,5 +1,5 @@
 # Plan: preguntas de los supervisores por Telegram (desde spec.md 2026-12-15 e intent.md 2026-12-15)
-Estado: borrador
+Estado: aceptado
 
 > **For agentic workers:** cada `### Tarea` es un paso de Orca; su worker hace TDD, commitea y
 > reporta con `worker_done`. Pasos con `- [ ]`.
