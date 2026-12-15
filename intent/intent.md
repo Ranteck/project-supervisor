@@ -1,5 +1,5 @@
 # Intención: project-supervisor (supervisión de orquestadores)
-Autor: Denis · Estado: borrador · Fecha: 2026-12-15
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-15
 
 ## Problema
 Coordinar varios orquestadores en paralelo sin vigilarlos y contestar sus preguntas incluso desde
