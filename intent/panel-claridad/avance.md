@@ -55,3 +55,13 @@ Veredicto del concilio: aprobado con cambios, aplicados en el plan.
   texto, último de la cola, "a ↵ b", 449/450/500); captura a 390 px antes de aceptar la tarea 2.
 
 Descartados: ninguno. El plan quedó en ~945 palabras, sobre el tope de 750.
+
+## 2026-12-15 · paso 2 · captura a 390 px pendiente
+El paso 2 (`Ranteck/panel-claridad-p2`, af3755f y beb7f0d) pasa las verificaciones repetidas por
+el orquestador (249/249, `plugin check` válido, copia de `estado` idéntica) y el test de F21 falla
+en af3755f, antes del arreglo (6.3). Su aceptación espera la captura a 390 px de una opción larga
+que pide el plan. `orca plugin shot --scenario` exige la ventana de Orca oculta o minimizada:
+minimizarla desde Umbriel (`window-toggle-floating` + `window-minimize` por id, con la sesión sin
+foco) no le llega a Orca bajo Wayland, que sigue rechazando la captura; la ventana se devolvió a su
+lugar. Queda para cuando Denis minimice Orca desde su propio botón. Mientras tanto, un arreglo hijo
+saca la etiqueta repetida de las opciones (R6).
