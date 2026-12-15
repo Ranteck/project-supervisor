@@ -44,8 +44,6 @@ Estado: borrador
 - GIVEN un paso con dos arreglos y una prueba final que falló
 - WHEN Denis pide las métricas
 - THEN ve los dos arreglos y la prueba fallida, cada uno con sus tokens y su total
-- GIVEN un intent sin arreglos ni fallos
-- THEN la sección dice "sin vueltas", no aparece vacía
 
 ### Comparación entre intents (REQ-5)
 - GIVEN dos intents cerrados en el período
@@ -53,15 +51,13 @@ Estado: borrador
 - THEN ve por intent la mayor espera, las intervenciones en pestaña, los tokens y lo desperdiciado
 
 ## Concerns
-- Los umbrales siguen abiertos en el intent. Este spec mide y compara pero no marca nada como
-  "mal": cuando Denis dé los números, se enmienda el intent y se suma un REQ.
+- Los umbrales siguen abiertos: este spec mide y compara, no juzga. Con los números de Denis se
+  enmienda el intent y se suma un REQ.
 - Una intervención en pestaña solo se ve si deja rastro (una `decisión:` o un mensaje de Orca).
-  Lo que Denis escribe sin `decisión:` puede no contarse; el plan tiene que decir qué se puede
-  detectar y marcar el resto como "sin datos".
-- "Sin aportar un commit ni una decisión" puede marcar como desperdicio una exploración útil.
-  Es una señal para revisar, no un veredicto.
+  El plan dice qué se detecta y marca el resto "sin datos".
+- "Sin aportar un commit ni una decisión" puede marcar una exploración útil: es una señal, no
+  un veredicto.
 - `traza` ya mide parte de REQ-1 y REQ-3 por intent. El plan debe reusar eso y no duplicarlo.
-- Se cruza con `intent/observabilidad-panel/` (línea de tiempo en el panel): este spec define qué
-  se mide; dónde se ve más allá de lo que se pide al supervisor lo decide esa feature.
-- Las corridas de la migración usaban la misma ruta `intent/intent.md`, así que pueden mezclarse
-  con el intent nuevo en REQ-5.
+- Se cruza con `intent/observabilidad-panel/`: acá se define qué se mide; verlo en el panel lo
+  decide esa feature.
+- Las corridas de la migración usaban la ruta `intent/intent.md` y pueden mezclarse en REQ-5.
