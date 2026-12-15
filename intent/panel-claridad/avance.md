@@ -77,3 +77,19 @@ Verificaciones repetidas por el orquestador en cada rama (suite, `plugin check`,
 `estado`). Se aceptan e integran en orden cuando la captura a 390 px de la opción larga
 (escenario `detalle`) confirme el salto de línea del botón. Mientras tanto corre el adversario
 6.4 sobre `Ranteck/panel-claridad-p4`.
+
+## 2026-12-15 · adversario 6.4 (task_d81ba2da65ac, 5a3d0ba)
+Antigravity `gemini-4-hydrogen-high` sobre `Ranteck/panel-claridad-p4`: 274 tests, 6 en rojo
+(repetido por el orquestador). Veredicto:
+- Piden cambio (arreglo hijo del paso 2, `Ranteck/panel-claridad-p2b`): un fallo de "Ir a la
+  pestaña" cuenta como envío propio y deja el panel en una pregunta cerrada (REQ-11); cerrar el
+  aviso borra el borrador de una pregunta que volvió a la cola (REQ-11, pierde datos);
+  `cleanDraft` deja dos espacios en `'a\n \nb'` y el tope de 500 corta un par sustituto (REQ-14,
+  cambia el texto enviado); `cutTitle` corta un par sustituto (REQ-5).
+- Se descartan: `created_at` inválido rompe `RelativeTime` (`fuentes.ts:431` lo rechaza al leer,
+  y es previo a este intent); `saved` false tras "Volví" o el interruptor (`bot-worker.ts:125`
+  da `refresh` true con `away`, así que no ocurre).
+Resistieron: doble toque y guarda de 1 s, Enter, opciones de igual texto, último ítem, entrega
+incierta y `timeout`, lecturas parciales, envío propio y recarga, títulos de 200 y 201
+caracteres, rótulos de conflicto en mayúsculas o ambiguos, errores de "Volví", del interruptor y
+del reinicio.
