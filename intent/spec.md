@@ -2,62 +2,67 @@
 Estado: borrador
 
 ## Requisitos
-- REQ-1 MUST: por cada intent, el supervisor muestra a pedido cuánto esperó cada pregunta, desde
-  que se envió hasta su primera respuesta válida, y la mayor y la mediana del intent; las
-  preguntas abiertas cuentan su espera hasta ahora. Origen: Resultado esperado, "tiempo de
-  espera", "las preguntas esperan menos".
-- REQ-2 MUST: por cada intent, muestra cuántas veces intervino Denis y dónde: respuestas desde
-  Telegram, el bot, el panel o el supervisor, y respuestas o mensajes escritos en la pestaña de un
-  orquestador. Origen: Resultado esperado, "intervenciones", "Denis entra menos a las pestañas".
-- REQ-3 MUST: por cada intent, muestra los tokens y el costo por agente y por fase (intent, spec,
-  plan, pasos, prueba final). Origen: Resultado esperado, "tokens".
-- REQ-4 MUST: por cada intent, señala las vueltas y lo desperdiciado, con los tokens de cada uno:
-  arreglos de un mismo paso, pruebas finales que fallaron, workers parados o relanzados sin entrega
-  aceptada y sesiones que consumieron tokens sin aportar un commit ni una decisión. Origen:
-  Resultado esperado, "hay cosas que no sirven, muchas vueltas o se desperdician".
-- REQ-5 MUST: un resumen del proyecto compara REQ-1 a REQ-4 entre los intents de un período, para
-  ver si las métricas mejoran. Origen: Resultado esperado, "esperan menos", "entra menos".
-- REQ-6 MUST: un dato que no se pudo medir se muestra como "sin datos", con el motivo; nunca como
-  cero. Origen: Resultado esperado, "se ve si los tokens están bien".
-- REQ-7 SHOULD: los tokens y lo desperdiciado se pueden revisar también en Langfuse, con el mismo
-  intent como agrupador. Origen: Resultado esperado, "para eso está Langfuse".
+- REQ-1 MUST: por run, el supervisor muestra a pedido la espera de cada pregunta hasta su primera
+  respuesta válida según `supervisar` (abierta: hasta ahora; anulada: hasta su `anulada:`;
+  reemplazada: hasta la respuesta de la que la reemplaza), con la mayor y la mediana. Origen:
+  Resultado esperado, "tiempo de espera".
+- REQ-2 MUST: por run, muestra cuántas preguntas respondió Denis por canal: Telegram, bot, panel,
+  supervisor o pestaña (`decisión:`). Cada canal marca su origen y un relé no cuenta doble. Los
+  mensajes libres en una pestaña no se cuentan, y el resumen lo dice. Origen: Resultado esperado,
+  "intervenciones", "Denis entra menos a las pestañas".
+- REQ-3 MUST: por run, muestra los tokens por agente y por tarea (paso, arreglo, prueba final,
+  concilio); lo no atribuible va a "sin tarea". Origen: Resultado esperado, "tokens".
+- REQ-4 MUST: por run, señala las vueltas con sus tokens: arreglos de un mismo paso, pruebas
+  finales fallidas y workers parados o relanzados cuyo paso no quedó aceptado, sin contar dos
+  veces una tarea. Origen: Resultado esperado, "muchas vueltas o se desperdician".
+- REQ-5 MUST: un resumen compara los runs con alta en un rango de fechas, una fila por run aunque
+  compartan intent, con su estado, mayor espera, respuestas desde la pestaña, tokens y tokens de
+  vueltas. Origen: Resultado esperado, "esperan menos", "entra menos".
+- REQ-6 MUST: un dato no medido figura "sin datos" con su motivo, nunca como cero, y un total
+  parcial lo dice. Origen: Resultado esperado, "se ve si los tokens están bien".
+- REQ-7 SHOULD: los tokens por tarea y las vueltas se ven también en Langfuse, por run. Origen:
+  Resultado esperado, "para eso está Langfuse".
+- REQ-8 MAY: un costo en dólares estimado desde los tokens, rotulado como estimación. Origen:
+  Resultado esperado, "tokens".
 
 ## Capacidades y escenarios
-### Espera de preguntas (REQ-1, REQ-6)
-- GIVEN un intent con una pregunta respondida a los 40 min y otra abierta hace 10 min
-- WHEN Denis pide sus métricas
-- THEN ve 40 min y "abierta, 10 min", con mayor 40 min y mediana 25 min
-- GIVEN una pregunta cuyo envío no tiene fecha legible
-- THEN su espera figura "sin datos: fecha de envío ilegible" y no entra en la mediana
+### Espera (REQ-1, REQ-6)
+- GIVEN una pregunta respondida a los 40 min y otra abierta hace 10 min
+- WHEN Denis pide las métricas del run
+- THEN ve 40 min y "abierta, 10 min", mayor 40 y mediana 25
+- GIVEN una pregunta con fecha de envío ilegible
+- WHEN Denis pide las métricas del run
+- THEN figura "sin datos: fecha ilegible", fuera de la mediana, y el resto se muestra
 
-### Intervenciones (REQ-2)
-- GIVEN tres respuestas por Telegram y una escrita en la pestaña del orquestador
-- WHEN Denis pide las métricas del intent
-- THEN ve 4 intervenciones: 3 desde Telegram y 1 en pestaña
+### Canales (REQ-2)
+- GIVEN tres respuestas por Telegram, una `decisión:` y un `reply` sin marca de canal
+- WHEN Denis pide las métricas del run
+- THEN ve 3 por Telegram, 1 por pestaña y 1 "canal sin datos"
 
-### Tokens por fase (REQ-3, REQ-6)
+### Tokens (REQ-3, REQ-6)
 - GIVEN un worker con telemetría y otro sin ella
-- WHEN Denis pide las métricas
-- THEN ve los tokens del primero en su fase, y el segundo como "sin datos: sin telemetría"
+- WHEN Denis pide las métricas del run
+- THEN ve los tokens del primero en su tarea, el segundo "sin datos: sin telemetría" y el total
+  marcado parcial
 
-### Vueltas y desperdicio (REQ-4)
-- GIVEN un paso con dos arreglos y una prueba final que falló
-- WHEN Denis pide las métricas
-- THEN ve los dos arreglos y la prueba fallida, cada uno con sus tokens y su total
+### Vueltas (REQ-4)
+- GIVEN un paso con dos arreglos, uno relanzado, y una prueba final fallida
+- WHEN Denis pide las métricas del run
+- THEN ve tres vueltas con sus tokens, sin duplicar el relanzado
 
-### Comparación entre intents (REQ-5)
-- GIVEN dos intents cerrados en el período
+### Comparación (REQ-5)
+- GIVEN dos runs con alta en el rango, uno cerrado y otro abierto
 - WHEN Denis pide el resumen del proyecto
-- THEN ve por intent la mayor espera, las intervenciones en pestaña, los tokens y lo desperdiciado
+- THEN ve una fila por run con su estado y sus métricas
+
+### Langfuse (REQ-7)
+- GIVEN un run con telemetría exportada
+- WHEN Denis lo filtra en Langfuse
+- THEN ve tokens por tarea y vueltas marcadas
 
 ## Concerns
-- Los umbrales siguen abiertos: este spec mide y compara, no juzga. Con los números de Denis se
-  enmienda el intent y se suma un REQ.
-- Una intervención en pestaña solo se ve si deja rastro (una `decisión:` o un mensaje de Orca).
-  El plan dice qué se detecta y marca el resto "sin datos".
-- "Sin aportar un commit ni una decisión" puede marcar una exploración útil: es una señal, no
-  un veredicto.
-- `traza` ya mide parte de REQ-1 y REQ-3 por intent. El plan debe reusar eso y no duplicarlo.
-- Se cruza con `intent/observabilidad-panel/`: acá se define qué se mide; verlo en el panel lo
-  decide esa feature.
-- Las corridas de la migración usaban la ruta `intent/intent.md` y pueden mezclarse en REQ-5.
+- Los umbrales siguen abiertos: el spec mide y compara, no juzga.
+- Hoy un `reply` no dice su canal: REQ-2 pide que cada canal lo marque.
+- Sesiones que gastan tokens sin aportar quedan fuera de REQ-4: no hay cómo unir una sesión con
+  su commit o su decisión.
+- Se cruza con `intent/observabilidad-panel/`, que decide si esto se ve en el panel.
