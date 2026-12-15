@@ -1174,6 +1174,21 @@ for d01_aviso in 'Try again at t2pm' 'Try again at \2pm'; do
   assert_eq "$res_d01" "esperando-reset" "D01: '$d01_aviso' usa el fallback +5 h"
 done
 
+# C01: terminal cerrada, tal como la lista Orca (connected false, lastOutputAt null) y con
+# terminal wait respondiendo terminal_exited: queda libre y no frena el apagado.
+cat << 'EOF' > "$MOCK_STATE/terminal_list.json"
+{"ok":true,"result":{"terminals":[{"handle":"term_cerrada","agentIdentity":"claude","title":"Sesión cerrada","recordedPaneKey":"tab_c01:leaf_c01","connected":false,"status":null,"lastOutputAt":null,"preview":""}]}}
+EOF
+echo '{"ok":false,"error":{"code":"terminal_exited","message":"terminal_exited"}}' > "$MOCK_STATE/wait_override.json"
+res_c01=$("$SCRIPT_DIR/quien-trabaja.sh")
+assert_eq "$res_c01" $'term_cerrada\tclaude\tSesión cerrada\tlibre\t0' "C01: terminal cerrada (terminal_exited) -> libre"
+set +e
+"$SCRIPT_DIR/apagar.sh" --simulacro > /dev/null 2>&1
+apagar_c01_code=$?
+set -e
+assert_eq "$apagar_c01_code" "0" "C01: una terminal cerrada no frena apagar.sh"
+rm -f "$MOCK_STATE/wait_override.json"
+
 if [[ $failures -eq 0 ]]; then
   echo "TODOS LOS TESTS PASARON EXITOSAMENTE."
   exit 0

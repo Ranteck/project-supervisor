@@ -312,7 +312,12 @@ main() {
       idle="si"
     fi
 
-    estado=$(clasificar "$idle" "$min_sin_salida" "$preview" "$last_output_s" "$now_s" "$agente")
+    # Una terminal cerrada no tiene trabajo que perder; sin esto, su lastOutputAt nulo la deja «trabajando» para siempre.
+    if [[ -n "$wait_out" ]] && echo "$wait_out" | jq -e '.ok == false and .error.code == "terminal_exited"' >/dev/null 2>&1; then
+      estado="libre"
+    else
+      estado=$(clasificar "$idle" "$min_sin_salida" "$preview" "$last_output_s" "$now_s" "$agente")
+    fi
     clean_titulo="${titulo//$'\t'/ }"
     clean_titulo="${clean_titulo//$'\r'/}"
     clean_titulo="${clean_titulo//$'\n'/ }"
