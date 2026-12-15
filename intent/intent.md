@@ -10,7 +10,10 @@ Pendiente de Denis. Lo que ya dijo en las features vigentes: "algo en telegram d
 las preguntas como botones para que sea solo tocar" (`intent/telegram/`) y "mayor visibilidad en
 el movimiento de los bots" (`intent/observabilidad-panel/`).
 
-Métricas de éxito: pendientes (pregunta 1).
+Métricas de éxito (Denis, `msg_f8d14e794f70`, d): "una combinación de todo (tiempo de espera,
+intervenciones y tokens)". Las preguntas esperan menos, Denis entra menos a las pestañas y se ve
+si los tokens "están bien o hay cosas que no sirven, muchas vueltas o se desperdician" (para eso
+está Langfuse).
 
 ## Usuarios y sistemas afectados
 Denis, en la PC y en el celular. Los perfiles `~/.claude` y `~/.claude-personal`, que instalan el
@@ -28,7 +31,7 @@ plugin `project-supervisor`; Orca, su panel y su bot; y los espejos públicos de
   supervisión" (Denis, `msg_80c2d51a7c54`, a).
 
 ## Preguntas abiertas
-1. ¿Cómo se mide el éxito?
+1. Umbrales de cada métrica (p. ej., minutos máximos de espera de una pregunta).
 2. Hallazgos 4 (usuario externo como objetivo) y 6 (espejos desincronizados) de la revisión, en
    `intent/avance.md`: ¿entran?
 
