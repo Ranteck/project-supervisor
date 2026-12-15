@@ -1,5 +1,5 @@
 # Plan: claridad del panel Supervisar (desde spec.md 2026-12-15 e intent.md 2026-12-14)
-Estado: borrador
+Estado: aceptado
 
 Base: `feat/panel-claridad` con `main` integrado (`ad75603`), que trae la copia de `estado`
 sincronizada por el supervisor (`msg_c9b7bafd9f3d`, b): `tests/supervisar-orca-copia.sh` y la
