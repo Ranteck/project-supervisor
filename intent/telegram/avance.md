@@ -110,3 +110,26 @@ temporal con `supervisar/run` = `run_ca54ad58eb5c`) da
 **Veredicto:** funciona con `--from run:<run del supervisor del proyecto>` (el contenido de
 `<git-common-dir>/supervisar/run`). El bot responde en nombre del supervisor, como el panel. Los
 pasos 3 y 4 usan esa invocación.
+
+## 2026-12-15 · revisiones de cierre
+
+- Pasos 1-5 aceptados (`1127cc7`+`--from`, `c9fe2fc`, `fea5c23`, `e1ed68c`, `68e214d`; unidad en
+  dotfiles `e56347c`). Release del plugin fijado de nuevo en `293b871`.
+- Concilio (6.4), solo lectura con el contexto de uso: Codex `gpt-6.2-sol` medium → rechazado (5
+  fallas reproducidas); Antigravity `gemini-4-hydrogen-high` → aprobado con cambios.
+  `/code-review high main...feat/telegram` y `pr-review-toolkit` (tests, errors, comments, types).
+- Piden cambio y se arreglaron (`df68363`, `41e9250`, TDD por punto): subtests de `test_estado.py`
+  tapados por un test duplicado; arranque con token o `chat_id` inválido (getMe, `chat_id > 0`,
+  salida ante 401/404, backoff); mapa con otro `chat_id`; `--chat-id` con nombre de cada
+  remitente; offset caducado tras 6 días; doble `reply` (estado `sent`); un 400 o 429 que trababa
+  la proyección; aviso antes de reproyectar; proyecto con clave git-common-dir y huérfanos "no
+  disponible"; `options_text` sin parsear; `request_id` por unidad de trabajo y código de Orca en
+  el error del `reply`; cierre final; `resumen:` tras salto de línea; docs.
+- Segunda pasada `/code-review medium 416faef...41e9250`: un hallazgo en la migración de mapas
+  viejos, que no tenía uso (el bot nunca corrió); se quitó en `9599bd5`.
+- Riesgos aceptados: mensaje de una pregunta abierta borrado a mano (no se republica hasta que
+  cambie; documentado); crecimiento de `mensajes.json`; aviso de Orca caída sin nombrar proyecto;
+  la regla `deny` cubre `Read`/`Edit`, no un `cat` por Bash (documentado).
+- Descartados: `deny` de Bash por patrón (se esquiva); comando para republicar pendientes (fuera
+  del spec).
+- Suite Python: 1 fallo no identificado en 1 de 9 corridas; las 8 restantes OK (8 xfail).
