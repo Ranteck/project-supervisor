@@ -22,7 +22,8 @@ Denis, en el panel de Orca (~390 px). Solo `supervisar-orca/`; el bot y `estado`
 
 ## Restricciones
 - Siguen valiendo los REQ de `responder-desde-panel`, `bot-supervisor` y `descartar-conflictos`,
-  salvo lo que Denis enmienda acá (REQ-4 y REQ-8 de `responder-desde-panel`).
+  salvo lo que Denis enmienda acá (REQ-4 y REQ-8 de `responder-desde-panel`, REQ-6 de
+  `bot-supervisor`).
 - Solo componentes del kit de Orca. Repo público: tests con nombres inventados.
 - Ningún test se afloja; los que cambian dicen por qué pedido.
 - Fable repite la crítica antes de la prueba manual de Denis.
@@ -36,9 +37,9 @@ lo ofrece); de F26, foco y anuncio; los P3 (F27-F42); la línea de tiempo de `ob
 Ninguna.
 
 ## Cambios
-- 2026-12-14: se enmienda REQ-8 de `responder-desde-panel` (`msg_4abd3a263525`, a): mientras
-  envía, la opción tocada queda habilitada y muestra "Enviando…"; el resto se deshabilita.
+- 2026-12-14: se enmienda REQ-8 de `responder-desde-panel` (`msg_4abd3a263525`, a): la opción
+  tocada sigue habilitada mientras envía.
 - 2026-12-14: va antes que `observabilidad-panel` (`msg_e5c55d64d2c8`, a), y la implementación
   parte de `main` tras el merge de `Ranteck/fix-bot-timeout`, que toca el worker del bot.
-- 2026-12-14: va como feature nueva y no como reapertura de `responder-desde-panel`, como
-  `bot-supervisor` y `descartar-conflictos`, que también cambiaron ese panel; enmienda su REQ-4.
+- 2026-12-14: feature nueva, no reapertura de `responder-desde-panel` (como `bot-supervisor`).
+- 2026-12-15: el `Switch` de F10, ya aprobado, enmienda REQ-6 de `bot-supervisor` (concilio).

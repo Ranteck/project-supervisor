@@ -2,60 +2,72 @@
 Estado: borrador
 
 Textos de cada F y reglas de diseño R1-R8 (restricciones de todo el panel): `tarea-critica.md`.
-Origen sin otra cita: Resultado esperado. RDP: `responder-desde-panel`.
+Origen sin otra cita: Resultado esperado. RDP: `responder-desde-panel`; BS: `bot-supervisor`.
 
 ## Requisitos
 - REQ-1 MUST: la confirmación de "Ya resuelta" dice la consecuencia y "Sacar sin avisar" (F2).
 - REQ-2 MUST: en el detalle, el aviso de envío va entre los datos y las opciones y nombra
-  destino y posición (F3). R4.
-- REQ-3 MUST: las opciones son botones (REQ-5 de RDP sigue); el rótulo y el nombre accesible
-  dicen que elegir envía (F4, F5). R3.
+  destino y posición (F3); un toque que llega menos de 1 s después de pasar a la pregunta
+  siguiente no envía. R4.
+- REQ-3 MUST: las opciones son botones (sigue REQ-5 de RDP; su texto se envía literal); el
+  rótulo y el nombre accesible del grupo dicen que elegir envía (F4, F5). R3.
 - REQ-4 MUST: la fila tiene dos líneas: la pregunta, hasta 90 caracteres; debajo, orquestador,
   conflicto y antigüedad (F7). Enmienda REQ-4 de RDP. Origen: "Dos líneas, enmendar REQ-4".
-- REQ-5 MUST: hasta 200 caracteres, el título la muestra entera y la tarjeta solo el
-  contexto; más larga, el título lleva la primera oración (o 200 caracteres cortados en palabra,
-  con "…") y la tarjeta el resto, que se desplaza pasados 240 px (F8, F24). R6.
+- REQ-5 MUST: una pregunta de una línea y hasta 200 caracteres va entera en el título y la
+  tarjeta lleva solo el contexto; otra, el título lleva su primera línea u oración, hasta 200
+  caracteres cortados en palabra, y la tarjeta el resto, con formato. La tarjeta se desplaza
+  pasados 240 px (F8, F24). R6.
 - REQ-6 MUST: los controles del bot van debajo de la cola, plegados en "Bot del celular": un
-  interruptor y cuándo reenvía según el umbral; con el modo encendido, arriba solo una línea
-  con "Volví" (F9-F11). Origen: "Abajo, plegados". R1, R8.
-- REQ-7 MUST: los pendientes del bot van en un solo aviso; cada ítem abre su pregunta (F18, F19).
-- REQ-8 MUST: "Reiniciar chat del bot" explica qué hace y cuándo (REQ-12 de `bot-supervisor`) y
-  avisa que quedó pedido (F20).
-- REQ-9 MUST: mientras envía, la opción tocada sigue habilitada y dice "Enviando…" sin enviar dos
-  veces; el resto se deshabilita; el pie dice "Enviando…" solo si envió el borrador (F13, F26).
-  Enmienda REQ-8 de RDP. Origen: Cambios, `msg_4abd3a263525`.
-- REQ-10 MUST: una entrega incierta se titula "Puede que haya llegado" y ofrece "Ir a la pestaña"
-  (F14).
-- REQ-11 MUST: si la pregunta abierta se cierra en otro lado, el panel vuelve a la lista con el
-  aviso de F15, que cita el borrador sin enviar, y lo borra.
+  interruptor y cuándo reenvía según el umbral; con el modo encendido, arriba solo una línea con
+  "Volví", y su error se ve ahí (F9-F11). Enmienda REQ-6 de BS (botón → interruptor). Origen:
+  "Abajo, plegados". R1, R8.
+- REQ-7 MUST: los pendientes del bot van en un solo aviso, con estado y motivo; un ítem abre su
+  pregunta si sigue en la cola, y "Reintentar" sigue como hoy (F18, F19).
+- REQ-8 MUST: "Reiniciar chat del bot" explica qué hace y cuándo (REQ-12 de BS) y avisa si el
+  pedido quedó registrado o falló (F20).
+- REQ-9 MUST: mientras envía, la opción tocada (por posición, no por texto) sigue habilitada y
+  dice "Enviando…" sin enviar dos veces; el resto se deshabilita; el pie lo dice solo si envió el
+  borrador (F13, F26). Enmienda REQ-8 de RDP. Origen: Cambios, `msg_4abd3a263525`.
+- REQ-10 MUST: si una respuesta pudo haber llegado (entrega incierta o sin contestación del
+  worker), el título dice "Puede que haya llegado", el borrador queda y se ofrece la pestaña; una
+  falla confirmada sigue siendo "No se envió" (F14).
+- REQ-11 MUST: si una lectura completa muestra cerrada la pregunta abierta, sin envío propio en
+  curso, el panel vuelve a la lista con un aviso `warning` (F15) que cita el borrador, si hay, y
+  queda hasta que Denis lo cierra; recién entonces se borra el borrador. Sigue REQ-8 de RDP.
 - REQ-12 MUST: los grupos se ordenan por su pregunta más vieja, y "i / n" sigue ese orden (F16).
-- REQ-13 MUST: en un conflicto, cada opción dice quién la eligió, sin ocultar respuestas (F17;
-  REQ-10 de RDP).
-- REQ-14 MUST: el campo cambia los caracteres de control por un espacio, colapsa espacios y
-  muestra "{n}/500" cerca del tope (F21).
-- REQ-15 MUST: sin pestaña, "Ir a la pestaña" dice "Pestaña cerrada" (F12). R7.
+- REQ-13 MUST: en un conflicto, cada opción dice quién la eligió, con el criterio de rótulos de
+  `estado`; las respuestas que no coinciden siguen aparte, con origen (F17; REQ-10 de RDP).
+- REQ-14 MUST: cada tramo de caracteres de control del campo pasa a un espacio (ninguno junto a
+  otro espacio), sin tocar los demás espacios; desde 450 caracteres se ve "{n}/500" (F21).
+- REQ-15 MUST: sin pestaña, "Ir a la pestaña" sigue deshabilitado con "Pestaña cerrada" al lado
+  (F12). R7.
 
 ## Capacidades y escenarios
 ### Responder (REQ-1-3, 9, 10)
 - GIVEN preguntas de `orq-demo` y `orq-beta` WHEN Denis toca una opción THEN, junto a las
   opciones, "Enviado a orq-demo: «…». Ahora: … · 1 de 1"
-- GIVEN un envío en curso WHEN tocan otra vez la opción THEN no sale otro envío
-- GIVEN una entrega incierta THEN "Puede que haya llegado"
+- GIVEN recién enviada WHEN un toque cae en la siguiente antes de 1 s THEN no envía
+- GIVEN una entrega incierta THEN "Puede que haya llegado" y el borrador sigue; GIVEN una falla
+  confirmada THEN "No se envió"
+- GIVEN "Ya resuelta" WHEN Denis cancela THEN no sale nada
 
 ### Leer (REQ-4, 5, 11-13, 15)
-- GIVEN 150 caracteres THEN la fila muestra 90 y el detalle, una vez
+- GIVEN una oración de 300 caracteres THEN el título lleva 200 y la tarjeta el resto
 - GIVEN la más vieja en el último proyecto de Orca THEN su grupo va primero
-- GIVEN un borrador WHEN la responden en la pestaña THEN lista y aviso con el borrador
+- GIVEN un borrador WHEN la responden en la pestaña THEN aviso con el borrador hasta cerrarlo;
+  GIVEN una lectura con error THEN no hay aviso y el detalle sigue
+- GIVEN `a` por rótulo y "otra cosa" THEN la opción a dice quién y "otra cosa" va aparte
 
 ### Bot (REQ-6-8)
-- GIVEN el modo apagado y umbral 0 THEN "Al celular: al instante"
-- GIVEN el modo encendido WHEN tocan "Volví" THEN se apaga
-- GIVEN 4 pendientes THEN un aviso con 4 ítems que abren su pregunta
+- GIVEN el modo apagado y umbral 0 THEN "Al celular: al instante"; con 10, "más de 10 min"
+- GIVEN el modo encendido WHEN "Volví" falla THEN el error se ve arriba
+- GIVEN un pendiente cuya pregunta ya salió THEN muestra su motivo y no abre nada
 
 ### Escribir (REQ-14)
-- GIVEN "sí↵pero primero X" WHEN se envía THEN llega "sí pero primero X"
+- GIVEN "sí↵pero primero X" WHEN se envía THEN llega "sí pero primero X"; "a  b" llega igual
 
 ## Concerns
 - Sin capturas (Orca en pantalla): si un botón largo hace salto de línea a 390 px (si no, REQ-3
-  queda en filas), la fila, el interruptor plegado y si pegar mete saltos de línea.
-- Un error de `plugin.request` solo trae `code` y mensaje: REQ-10 cambia lo que responde el worker.
+  queda en filas) y cómo se ven la fila y el interruptor plegado.
+- REQ-2 agrega una guarda de 1 s que la crítica no pedía: cierra el doble toque que REQ-9 y F3
+  dejan abierto (concilio).
