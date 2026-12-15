@@ -122,6 +122,6 @@ por el spec, "en curso"; las de `saved` prueban el campo quitado; el resto solo 
 antes del arreglo y el de `terminal_timeout` con el mutante de `!attempted`. Sin otra pasada de
 `/code-review`: el arreglo es chico (+56/-30 en `src`). Nit aceptado: `entryProjectId` trata un id
 ilegible como proyecto presente sin comentario (los ids los arma el propio panel).
-Falta, con Denis en la PC: capturas a 390 px (Orca minimizada con su botón), aceptar e integrar
+Falta, con Denis en la PC (msg_6d3210176c1d: a, esperar): capturas a 390 px (Orca minimizada con su botón), aceptar e integrar
 los pasos 2 a 4, crítica de Fable, prueba final y prueba manual (incluido pegar texto con saltos
 de línea en el campo real).
