@@ -1,5 +1,5 @@
 # Intención: preguntas de los supervisores por Telegram
-Autor: Denis · Estado: borrador · Fecha: 2026-12-15
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-15
 
 ## Problema
 Denis (2026-12-15), estando fuera de la PC: "Estoy luchando con el bot de orca, porque estoy fuera
