@@ -23,7 +23,7 @@ README y escenarios); el bot y `estado` no cambian.
 
 ## Restricciones
 - Siguen valiendo los REQ de `responder-desde-panel`, `bot-supervisor` y `descartar-conflictos`,
-  salvo lo que Denis enmiende acá (REQ-4 de `responder-desde-panel`, ya aprobado).
+  salvo lo que Denis enmienda acá (REQ-4 y REQ-8 de `responder-desde-panel`).
 - Solo componentes del kit de Orca. Repo público: tests con nombres inventados.
 - Ningún test se afloja; los que cambian dicen por qué pedido.
 - Fable repite la crítica antes de la prueba manual de Denis.
@@ -34,10 +34,12 @@ esperando · N" (F22), "Ir a la pestaña" deshabilitado sin pestaña (REQ-9). F2
 lo ofrece); de F26, foco y anuncio; los P3 (F27-F42); la línea de tiempo de `observabilidad-panel`.
 
 ## Preguntas abiertas
-- F26 deja habilitada la opción tocada mientras envía; REQ-8 de `responder-desde-panel` dice que
-  los controles se deshabilitan. ¿Se enmienda REQ-8?
-- Orden con `observabilidad-panel`, que toca el mismo panel.
+Ninguna.
 
 ## Cambios
+- 2026-12-14: se enmienda REQ-8 de `responder-desde-panel` (`msg_4abd3a263525`, a): mientras
+  envía, la opción tocada queda habilitada y muestra "Enviando…"; el resto se deshabilita.
+- 2026-12-14: va antes que `observabilidad-panel` (`msg_e5c55d64d2c8`, a), y la implementación
+  parte de `main` tras el merge de `Ranteck/fix-bot-timeout`, que toca el worker del bot.
 - 2026-12-14: va como feature nueva y no como reapertura de `responder-desde-panel`, como
   `bot-supervisor` y `descartar-conflictos`, que también cambiaron ese panel; enmienda su REQ-4.
