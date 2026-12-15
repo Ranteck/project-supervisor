@@ -6,7 +6,7 @@ Coordinar varios orquestadores en paralelo sin vigilarlos y contestar sus pregun
 el celular (propuesta de la revisión de producto que Denis eligió, `msg_8d7972e617a2`, a).
 
 ## Resultado esperado
-Pendiente de Denis. Lo que ya dijo en las features vigentes: "algo en telegram donde caigan ahí
+Lo que Denis ya dijo en las features vigentes: "algo en telegram donde caigan ahí
 las preguntas como botones para que sea solo tocar" (`intent/telegram/`) y "mayor visibilidad en
 el movimiento de los bots" (`intent/observabilidad-panel/`).
 
@@ -16,7 +16,8 @@ si los tokens "están bien o hay cosas que no sirven, muchas vueltas o se desper
 está Langfuse).
 
 ## Usuarios y sistemas afectados
-Denis, en la PC y en el celular. Los perfiles `~/.claude` y `~/.claude-personal`, que instalan el
+Denis, en la PC y en el celular, y quien lo necesite: "Funciona para mí y para el que lo
+necesite" (`msg_72547e9985b4`, a). Los perfiles `~/.claude` y `~/.claude-personal`, que instalan el
 plugin `project-supervisor`; Orca, su panel y su bot; y los espejos públicos de cada carpeta.
 
 ## Restricciones
@@ -29,11 +30,11 @@ plugin `project-supervisor`; Orca, su panel y su bot; y los espejos públicos de
 - Skills y plugins fuera del flujo de supervisión (`daily-flock`, `backoffice-flock`,
   `graph-engineer` y similares) y las de terceros: el monorepo junta "solo las del flujo de
   supervisión" (Denis, `msg_80c2d51a7c54`, a).
+- Que cada espejo se instale y funcione solo, y detectar espejos desincronizados: los espejos
+  siguen como hoy (`msg_72547e9985b4`, a).
 
 ## Preguntas abiertas
-1. Umbrales de cada métrica (p. ej., minutos máximos de espera de una pregunta).
-2. Hallazgos 4 (usuario externo como objetivo) y 6 (espejos desincronizados) de la revisión, en
-   `intent/avance.md`: ¿entran?
+- Umbrales de cada métrica (p. ej., minutos máximos de espera de una pregunta).
 
 ## Cambios
 - 2026-12-15: la migración al monorepo terminó (prueba final aprobada el 2026-12-12) y quedó en
