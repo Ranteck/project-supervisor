@@ -35,9 +35,10 @@ Denis, en el celular. Los supervisores de sus proyectos y `estado` (fuente de la
 - Reemplazar el panel de Orca.
 
 ## Preguntas abiertas
-- Respuestas de texto libre (preguntas sin opciones): ¿se escriben en el chat o quedan para la PC?
+Ninguna.
 
 ## Cambios
 - 2026-12-15: Denis: el bot de Orca queda como está ("en algún momento tal vez lo solucionan");
   corre en su PC; este bot es el supervisor de supervisores; "Más" trae un resumen que escribe el
-  orquestador al preguntar, sin LLM en el bot.
+  orquestador al preguntar, sin LLM en el bot. Una pregunta sin opciones se contesta escribiendo
+  en el chat y el bot pasa el texto tal cual.
