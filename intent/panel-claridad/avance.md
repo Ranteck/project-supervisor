@@ -113,3 +113,15 @@ la importación del rótulo falla junto con `estado`; un error en otra lectura s
 (riesgo aceptado). Ningún revisor marcó un hallazgo Critical fuera del de reabrir el panel.
 Pendiente para la prueba manual: pegar texto con saltos de línea en el campo real (el `Input`
 de Orca es de una línea; los tests usan el harness).
+
+## 2026-12-15 · arreglo de las revisiones (task_39552939017b)
+`Ranteck/panel-claridad-p2c` (075aab7, dfa55b7, c9d39b2, ace04cd) sobre `p2b`. Revisado por el
+orquestador: diff completo de `src` y de las aserciones de tests quitadas (las de REQ-11 cambian
+por el spec, "en curso"; las de `saved` prueban el campo quitado; el resto solo se reindentó);
+278/278, `plugin check` válido, copia de `estado` idéntica. El worker vio fallar cada test de bug
+antes del arreglo y el de `terminal_timeout` con el mutante de `!attempted`. Sin otra pasada de
+`/code-review`: el arreglo es chico (+56/-30 en `src`). Nit aceptado: `entryProjectId` trata un id
+ilegible como proyecto presente sin comentario (los ids los arma el propio panel).
+Falta, con Denis en la PC: capturas a 390 px (Orca minimizada con su botón), aceptar e integrar
+los pasos 2 a 4, crítica de Fable, prueba final y prueba manual (incluido pegar texto con saltos
+de línea en el campo real).
