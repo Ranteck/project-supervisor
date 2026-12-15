@@ -93,3 +93,23 @@ Resistieron: doble toque y guarda de 1 s, Enter, opciones de igual texto, últim
 incierta y `timeout`, lecturas parciales, envío propio y recarga, títulos de 200 y 201
 caracteres, rótulos de conflicto en mayúsculas o ambiguos, errores de "Volví", del interruptor y
 del reinicio.
+
+## 2026-12-15 · revisiones de main...Ranteck/panel-claridad-p2b
+`/code-review medium` y `/pr-review-toolkit:review-pr tests errors comments types` (cuatro
+agentes en paralelo). Arreglo hijo del paso 2 (`Ranteck/panel-claridad-p2c`):
+- REQ-11: un "No se envió" confirmado contaba como envío propio (el spec dice "en curso"); al
+  reabrir el panel no había aviso y el borrador quedaba huérfano; un proyecto salteado hacía
+  anunciar como cerrada una pregunta abierta.
+- REQ-13: una respuesta con rótulo de opción y más texto ocultaba su condición.
+- REQ-6: el error del interruptor o del reinicio no se veía con el plegable cerrado.
+- `bot-worker.ts:546` pisaba el umbral sincronizado.
+- `saved` del pedido `bot` nunca era false para el panel: se saca del contrato con su rama de
+  aviso (el plan se actualiza al cierre).
+- Tests: falta el vencimiento de la terminal tras el intento (REQ-10); títulos que describen el
+  bug o afirman de más; código muerto; comentarios de por qué.
+Descartados: la creación fallida de la terminal ya se marca incierta (`fuentes.ts:938`, `:953`);
+la importación del rótulo falla junto con `estado`; un error en otra lectura solo apaga el aviso
+(dirección segura); un worker que muere a mitad del envío no se distingue de uno que no arrancó
+(riesgo aceptado). Ningún revisor marcó un hallazgo Critical fuera del de reabrir el panel.
+Pendiente para la prueba manual: pegar texto con saltos de línea en el campo real (el `Input`
+de Orca es de una línea; los tests usan el harness).
