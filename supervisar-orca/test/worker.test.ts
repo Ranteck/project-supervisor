@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { assert, mockHost, mountWorker, test } from 'orca/testing'
 import * as main from '../src/worker.ts'
 import { botRelay } from '../src/bot-worker.ts'
-import { readAfterBotRefresh } from './bot-refresh.fixture.ts'
+import { readAfterBotRefresh, waitForBotRefresh } from './bot-refresh.fixture.ts'
 import * as fuentes from '../src/fuentes.ts'
 import { botBrief } from '../src/bot.ts'
 import type { JsonValue, OrcaWorkerApi } from 'orca/worker'
@@ -1093,6 +1093,339 @@ const page = (...items: ReturnType<typeof mockItem>[]) => ({ result: { items: it
 const sendOk = { result: {} }
 const commands = (env: ReturnType<typeof setupPanelEnv>, part: string) =>
   env.botCalls().filter(call => call.args.includes(part))
+
+for (const blocked of ['initial read', 'refresh', 'refresh failure', 'restart refresh', 'storage.set', 'storage.set failure'] as const) {
+  test(`bot bounds the wait with ${blocked} blocked`, { timeout: 4000 }, async () => {
+    mock.timers.enable({ apis: ['setTimeout'] })
+    const firstRead = Promise.withResolvers<void>()
+    const blockedWork = Promise.withResolvers<void>()
+    const workStarted = Promise.withResolvers<void>()
+    const restart = blocked === 'restart refresh'
+    const slowRefresh = blocked === 'refresh' || blocked === 'refresh failure' || restart
+    const slowStorage = blocked === 'storage.set' || blocked === 'storage.set failure'
+    let reads = 0
+    const host = mockHost({ capabilities, storage: { 'bot:away': restart }, results: {
+      'project.list': { projects: [], truncated: false },
+      'workspace.list': { workspaces: [], truncated: false }
+    } })
+    const worker = await mountWorker({ ...main, default: (orca: OrcaWorkerApi) => main.default({
+      ...orca,
+      host: { ...orca.host, async call(method, params, options) {
+        // Keep the gates outside mockHost, which drains its calls before returning a panel reply.
+        if (method === 'project.list') {
+          if (++reads === 1 && !slowStorage) await firstRead.promise
+          if (reads === 2 && slowRefresh) {
+            workStarted.resolve()
+            await blockedWork.promise
+            if (blocked === 'refresh failure') throw new Error('private refresh failure')
+          }
+        } else if (method === 'storage.set' && slowStorage) {
+          workStarted.resolve()
+          await blockedWork.promise
+          if (blocked === 'storage.set failure') {
+            throw Object.assign(new Error('private storage failure'), { code: 'unavailable' })
+          }
+        }
+        return orca.host.call(method, params, options)
+      } }
+    }) }, { host })
+    if (slowStorage) await readAfterBotRefresh(worker)
+    const initial = slowStorage ? undefined : worker.request('pendientes')
+    let response: unknown
+    const request = worker.request('bot', restart ? { newChat: true } : { away: true }).then(
+      status => { response = status }, error => { response = error })
+    const flush = () => new Promise<void>(resolve => setImmediate(resolve))
+    try {
+      await flush()
+      if (slowRefresh) {
+        assert.equal(host.data().storage['bot:restart'], undefined)
+        assert.equal(host.data().storage['bot:away'], restart)
+        mock.timers.tick(11_999)
+        firstRead.resolve()
+        await initial
+      }
+      if (blocked !== 'initial read') await workStarted.promise
+      mock.timers.tick(slowRefresh ? 8_000 : blocked === 'initial read' ? 11_999 : 19_999)
+      await flush()
+      assert.equal(response, undefined)
+      mock.timers.tick(1)
+      await flush()
+      if (slowRefresh) {
+        assert.deepEqual(response, { away: true, pending: [] })
+        assert.equal(host.data().storage[restart ? 'bot:restart' : 'bot:away'], restart ? 'manual' : true)
+        blockedWork.resolve()
+        if (blocked === 'refresh failure') await assert.rejects(() => worker.request('pendientes'))
+        else {
+          await worker.request('pendientes')
+          await waitForBotRefresh(worker)
+        }
+        assert.equal(reads, 2)
+      } else {
+        assert.ok(response instanceof Error, `the panel must return an error while ${blocked} is blocked`)
+        assert.equal(response.code, blocked === 'initial read' ? 'conflict' : 'timeout')
+        assert.equal(response.message, blocked === 'initial read'
+          ? 'El plugin está leyendo; probá de nuevo en unos segundos.'
+          : 'El plugin aún no pudo confirmar el cambio del bot.')
+        assert.equal(host.data().storage['bot:away'], false)
+        if (blocked === 'initial read') {
+          firstRead.resolve()
+          await initial
+          await waitForBotRefresh(worker)
+          assert.equal(host.data().storage['bot:away'], false)
+          assert.equal(reads, 1)
+        } else {
+          blockedWork.resolve()
+          await flush()
+          if (blocked === 'storage.set failure') {
+            assert.equal(reads, 1)
+            assert.equal(host.data().storage['bot:away'], false)
+          } else {
+            await waitForBotRefresh(worker)
+            assert.equal(reads, 2)
+            assert.equal(host.data().storage['bot:away'], true)
+          }
+        }
+      }
+      const events = worker.logs.map(line => JSON.parse(line))
+      const panelEvents = events.filter(row => row.event === 'panel.bot')
+      assert.deepEqual(panelEvents.map(row => row.outcome), [slowRefresh ? 'degraded' : slowStorage ? 'error' : 'busy'])
+      const correlated = events.filter(row => row.id === panelEvents[0].id)
+      if (blocked === 'refresh failure') {
+        assert.deepEqual(correlated.map(({ event, outcome }) => ({ event, outcome })), [
+          { event: 'panel.bot', outcome: 'degraded' }, { event: 'panel.refresh', outcome: 'error' }
+        ])
+        assert.equal(worker.logs.some(line => line.includes('private refresh failure')), false)
+      } else if (slowRefresh) {
+        assert.deepEqual(correlated.map(row => row.event), ['panel.bot', 'panel.refresh', 'vigia.refresh', 'bot.refresh'])
+      }
+      if (blocked === 'initial read') assert.equal(panelEvents[0].code, 'bot_read_busy')
+      if (blocked === 'storage.set failure') {
+        assert.deepEqual(correlated.map(({ event, code }) => ({ event, code })), [
+          { event: 'panel.bot', code: 'bot_save_pending' }, { event: 'bot.storage', code: 'unavailable' }
+        ])
+        assert.equal(worker.logs.some(line => line.includes('private storage failure')), false)
+      }
+    } finally {
+      firstRead.resolve()
+      blockedWork.resolve()
+      await Promise.allSettled([initial, request])
+      await worker.deactivate()
+      mock.timers.reset()
+    }
+  })
+}
+
+test('a retry after a bot save timeout cannot start a second pending restart', { timeout: 4000 }, async () => {
+  mock.timers.enable({ apis: ['setTimeout'] })
+  let now = 0
+  const clock = mock.method(performance, 'now', () => now)
+  const writing = Promise.withResolvers<void>()
+  const release = Promise.withResolvers<void>()
+  const reading = Promise.withResolvers<void>()
+  const releaseRead = Promise.withResolvers<void>()
+  let holdRead = false
+  let writes = 0
+  const host = mockHost({ capabilities, results: {
+    'project.list': { projects: [], truncated: false },
+    'workspace.list': { workspaces: [], truncated: false }
+  } })
+  const worker = await mountWorker({ ...main, default: (orca: OrcaWorkerApi) => main.default({
+    ...orca,
+    host: { ...orca.host, async call(method, params, options) {
+      if (method === 'project.list' && holdRead) {
+        reading.resolve()
+        await releaseRead.promise
+      }
+      if (method === 'storage.set' && params && 'key' in params && params.key === 'bot:restart') {
+        writes++
+        writing.resolve()
+        await release.promise
+      }
+      return orca.host.call(method, params, options)
+    } }
+  }) }, { host })
+  let retry: Promise<unknown> | undefined
+  let retryDuringRead: Promise<unknown> | undefined
+  let concurrentRead: Promise<unknown> | undefined
+  try {
+    await readAfterBotRefresh(worker)
+    const request = assert.rejects(() => worker.request('bot', { newChat: true }), { code: 'timeout' })
+    await writing.promise
+    mock.timers.tick(20_000)
+    await request
+    let retryResponse: unknown
+    retry = worker.request('bot', { newChat: true }).then(
+      status => { retryResponse = status }, error => { retryResponse = error })
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(writes, 1, 'a timed-out save must still block the retry')
+    assert.match(String(retryResponse), /todavía está guardando/)
+
+    holdRead = true
+    now = 60_001
+    concurrentRead = worker.request('pendientes')
+    await reading.promise
+    retryDuringRead = worker.request('bot', { newChat: true }).then(
+      status => { retryResponse = status }, error => { retryResponse = error })
+    retryResponse = undefined
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.match(String(retryResponse), /todavía está guardando/, 'a concurrent read must not defer the busy reply')
+    assert.deepEqual(worker.logs.map(line => JSON.parse(line)).filter(row => row.event === 'panel.bot')
+      .map(({ outcome, code }) => ({ outcome, code })), [
+      { outcome: 'error', code: 'bot_save_pending' }, { outcome: 'busy', code: 'bot_save_busy' },
+      { outcome: 'busy', code: 'bot_save_busy' }
+    ])
+    releaseRead.resolve()
+    await concurrentRead
+    release.resolve()
+    await new Promise<void>(resolve => setImmediate(resolve))
+    await waitForBotRefresh(worker)
+    assert.equal(host.data().storage['bot:restart'], 'manual')
+    assert.equal(writes, 1)
+  } finally {
+    release.resolve()
+    releaseRead.resolve()
+    await Promise.allSettled([retry, retryDuringRead, concurrentRead])
+    await worker.deactivate()
+    mock.timers.reset()
+    clock.mock.restore()
+  }
+})
+
+test('bot logs each panel outcome once with the id of the refresh it starts', async () => {
+  let failProjectList = false
+  const host = mockHost({ capabilities, results: {
+    'project.list': () => {
+      if (failProjectList) throw new Error('fixture: project list unavailable')
+      return { projects: [], truncated: false }
+    },
+    'workspace.list': { workspaces: [], truncated: false }
+  } })
+  const worker = await mountWorker(main, { host })
+  try {
+    await worker.request('bot')
+    await worker.request('bot', { away: false })
+    await assert.rejects(() => worker.request('bot', { unexpected: 'private input' }), { code: 'invalid_params' })
+    failProjectList = true
+    assert.deepEqual(await worker.request('bot', { away: true }), { away: true, pending: [] })
+    assert.equal(host.data().storage['bot:away'], true)
+
+    const events = worker.logs.map(line => JSON.parse(line))
+    const requests = events.filter(row => row.event === 'panel.bot')
+    assert.deepEqual(requests.map(row => row.outcome), ['success', 'success', 'error', 'degraded'])
+    assert.equal(new Set(requests.map(row => row.id)).size, requests.length)
+    assert.deepEqual(requests.map(request => events.filter(row => row.id === request.id).map(row => row.event)), [
+      ['panel.bot'], ['panel.refresh', 'vigia.refresh', 'bot.refresh', 'panel.bot'], ['panel.bot'], ['panel.refresh', 'panel.bot']
+    ])
+    assert.equal(requests[2].code, 'invalid_input')
+    assert.equal(requests[3].operation, 'actualizar estado del bot')
+    assert.equal(requests[3].code, 'refresh_failed')
+    assert.equal(requests[3].timeout_ms, undefined)
+    const refresh = events.find(row => row.event === 'panel.refresh' && row.id === requests[3].id)
+    assert.equal(refresh.outcome, 'error')
+    assert.equal(refresh.code, 'snapshot_failed')
+    assert.equal(worker.logs.some(line => line.includes('private input')), false)
+    assert.equal(worker.logs.some(line => line.includes('fixture: project list unavailable')), false)
+  } finally {
+    await worker.deactivate()
+  }
+})
+
+test('a successful bot response returns the saved away when the relay could not reread it', async () => {
+  const host = mockHost({ capabilities, results: {
+    'project.list': { projects: [], truncated: false },
+    'workspace.list': { workspaces: [], truncated: false }
+  } })
+  const worker = await mountWorker({ ...main, default: (orca: OrcaWorkerApi) => main.default({
+    ...orca,
+    host: { ...orca.host, async call(method, params, options) {
+      if (method === 'storage.get' && params && 'key' in params && params.key === 'bot:away') {
+        throw Object.assign(new Error('fixture: could not read away'), { code: 'unavailable' })
+      }
+      return orca.host.call(method, params, options)
+    } }
+  }) }, { host })
+  try {
+    const status = await worker.request('bot', { away: true })
+    assert.equal(host.data().storage['bot:away'], true)
+    const events = worker.logs.map(line => JSON.parse(line))
+    const request = events.findLast(row => row.event === 'panel.bot')
+    assert.equal(request.outcome, 'success')
+    assert.ok(events.some(row => row.event === 'bot.refresh' && row.id === request.id && row.outcome === 'error'))
+    assert.deepEqual(status, { away: true, pending: [] })
+  } finally {
+    await worker.deactivate()
+  }
+})
+
+test('a saved bot change is degraded when shutdown prevents refresh', async () => {
+  const saving = Promise.withResolvers<void>()
+  const releaseSave = Promise.withResolvers<void>()
+  const host = mockHost({ capabilities, results: {
+    'project.list': { projects: [], truncated: false },
+    'workspace.list': { workspaces: [], truncated: false }
+  } })
+  const worker = await mountWorker({ ...main, default: (orca: OrcaWorkerApi) => main.default({
+    ...orca,
+    host: { ...orca.host, async call(method, params, options) {
+      if (method === 'storage.set') {
+        saving.resolve()
+        await releaseSave.promise
+      }
+      return orca.host.call(method, params, options)
+    } }
+  }) }, { host })
+  const request = worker.request('bot', { away: true })
+  try {
+    await saving.promise
+    await main.deactivate()
+    releaseSave.resolve()
+    assert.deepEqual(await request, { away: true, pending: [] })
+    assert.equal(host.data().storage['bot:away'], true)
+    const events = worker.logs.map(line => JSON.parse(line))
+    const panel = events.findLast(row => row.event === 'panel.bot')
+    assert.equal(events.some(row => row.event === 'panel.refresh' && row.id === panel.id), false)
+    assert.equal(panel.outcome, 'degraded')
+    assert.equal(panel.code, 'worker_stopped')
+    assert.equal(panel.timeout_ms, undefined)
+  } finally {
+    releaseSave.resolve()
+    await Promise.allSettled([request])
+    await worker.deactivate()
+  }
+})
+
+test('a saved restart returns the last confirmed away when storage cannot read it again', async () => {
+  let failAwayRead = false
+  const host = mockHost({ capabilities, storage: { 'bot:away': true }, results: {
+    'project.list': { projects: [], truncated: false },
+    'workspace.list': { workspaces: [], truncated: false }
+  } })
+  const worker = await mountWorker({ ...main, default: (orca: OrcaWorkerApi) => main.default({
+    ...orca,
+    host: { ...orca.host, async call(method, params, options) {
+      if (failAwayRead && method === 'storage.get' && params && 'key' in params && params.key === 'bot:away') {
+        throw Object.assign(new Error('private storage failure'), { code: 'unavailable' })
+      }
+      return orca.host.call(method, params, options)
+    } }
+  }) }, { host })
+  try {
+    assert.equal((await worker.request('bot')).away, true)
+    failAwayRead = true
+    assert.deepEqual(await worker.request('bot', { newChat: true }), { away: true, pending: [] })
+    assert.equal(host.data().storage['bot:restart'], 'manual')
+    await waitForBotRefresh(worker)
+    const events = worker.logs.map(line => JSON.parse(line))
+    const last = events.findLast(row => row.event === 'panel.bot')
+    assert.equal(last.outcome, 'degraded')
+    assert.equal(last.operation, 'leer modo fuera de la PC')
+    assert.equal(last.code, 'unavailable')
+    assert.ok(events.some(row => row.event === 'panel.refresh' && row.id === last.id))
+    assert.equal(worker.logs.some(line => line.includes('private storage failure')), false)
+  } finally {
+    await worker.deactivate()
+  }
+})
 
 test('away persists and sends only open questions as handoffs, then reconciles done items after restart', async () => {
   const env = setupPanelEnv(undefined, false, true)
