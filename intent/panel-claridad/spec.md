@@ -1,5 +1,5 @@
 # Spec: claridad del panel Supervisar (desde intent.md 2026-12-14)
-Estado: borrador
+Estado: aceptado
 
 Textos de cada F y reglas de diseño R1-R8 (restricciones de todo el panel): `tarea-critica.md`.
 Origen sin otra cita: Resultado esperado. RDP: `responder-desde-panel`; BS: `bot-supervisor`.

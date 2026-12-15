@@ -1,5 +1,5 @@
 # Intención: claridad del panel Supervisar (crítica Impeccable)
-Autor: Denis · Estado: borrador · Fecha: 2026-12-14
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-14
 
 ## Problema
 La crítica Impeccable del panel de `supervisar-orca` dio 24/40 con 42 hallazgos (3 P1, 23 P2,
