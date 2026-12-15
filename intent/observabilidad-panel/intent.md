@@ -38,8 +38,10 @@ Denis, en Orca. El plugin `supervisar-orca` (panel) y los scripts `traza` y `est
 - Telemetría de Antigravity, que sigue como "sin datos".
 
 ## Preguntas abiertas
-- Langfuse ya está levantado (2026-12-14) y muestra la traza en forma gráfica. ¿El panel sigue
-  haciendo falta, o alcanza con un link a Langfuse por intent?
 - Para "exploraciones que no valen la pena": ¿el panel tiene que marcar, por ejemplo, un worker que
   consume mucho sin entregar, o alcanza con mostrar el consumo?
 - ¿Solo el intent en curso, o todos los del proyecto?
+
+## Cambios
+- 2026-12-15: Denis eligió "Panel en Orca" frente a un link a Langfuse por intent: la línea de
+  tiempo va dentro del panel. Va después de `panel-claridad` (`msg_e5c55d64d2c8`, a).

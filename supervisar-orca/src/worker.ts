@@ -9,6 +9,10 @@ import type { Snapshot } from './protocol'
 
 const minute = 60_000
 const debounce = 5_000
+// Leave a margin before Orca's 30 s panel request timeout.
+const botResponseDeadline = 20_000
+// Reserve the rest of the response deadline for the save and refresh.
+const botReadGateDeadline = 12_000
 const controlChars = /[\x00-\x1f\x7f-\x9f\u2028\u2029]/
 const replyKeys = new Set(['project', 'msg_id', 'action', 'body'])
 const hostErrorCodes = new Set<HostErrorCode>([
@@ -123,15 +127,16 @@ export default function activate(orca: OrcaWorkerApi, estadoPath = fileURLToPath
   let timer: ReturnType<typeof setTimeout> | undefined
   let inflight: Promise<Snapshot> | undefined
   let background: Promise<void> | undefined
+  let savingBotControl = false
+  let lastConfirmedAway: boolean | undefined
   // Reuse the latest view inside the rate limit. A new worker always rereads Orca.
   let recent: { view: Snapshot; complete: boolean } | { error: Error } | undefined
 
   const readState = (project: string, msgId: string) => readProjectState(orca, project, msgId, own, estadoPath)
   const bot = botRelay(orca, own, answerQuestion, readState, answered)
 
-  function read(retry?: string): Promise<Snapshot> {
+  function read(retry?: string, id = randomUUID()): Promise<Snapshot> {
     started = performance.now()
-    const id = randomUUID()
     const failures: { operation: string; code: string }[] = []
     const skipped: typeof failures = []
     inflight = (async () => {
@@ -355,21 +360,120 @@ export default function activate(orca: OrcaWorkerApi, estadoPath = fileURLToPath
   }
 
   orca.panels.handle('bot', async input => {
-    try {
-      if (input === undefined) return { ...bot.status(), away: await bot.away() }
-      await waitForRead()
-      const change = await bot.request(input)
-      if (!change.refresh) return { ...bot.status(), away: await bot.away() }
-      await waitForRead()
-      clearTimeout(timer)
-      await read(change.retry)
-      await waitForRead()
-      return bot.status()
-    } catch (cause) {
-      if (cause instanceof TypeError || (cause instanceof SourceError && cause.code === 'invalid_input')) {
-        throw new PanelError('invalid_params', 'Los datos del bot no son válidos.', 'invalid_input', 'validar control del bot', cause)
+    const id = randomUUID()
+    const saveOperation = 'guardar control del bot'
+    const awayOperation = 'leer modo fuera de la PC'
+    const refreshOperation = 'actualizar estado del bot'
+    let timerId: ReturnType<typeof setTimeout> | undefined
+    let gateTimerId: ReturnType<typeof setTimeout> | undefined
+    let confirmedAway: boolean | undefined
+    let saved = false
+    let responded = false
+    let refreshSkipped = false
+    let outcome: 'success' | 'degraded' | 'busy' | 'error' = 'success'
+    let responseError: PanelError | undefined
+
+    async function withStorage<T>(operation: string, run: () => Promise<T>) {
+      try {
+        return await run()
+      } catch (cause) {
+        const invalid = operation === saveOperation &&
+          (cause instanceof TypeError || (cause instanceof SourceError && cause.code === 'invalid_input'))
+        const error = invalid
+          ? new PanelError('invalid_params', 'Los datos del bot no son válidos.', 'invalid_input', 'validar control del bot', cause)
+          : toPanelError(cause, operation, 'No se pudo actualizar el bot.')
+        if (responded) orca.log(JSON.stringify({ event: 'bot.storage', id, outcome: 'error',
+          operation: error.operation, code: error.logCode }))
+        throw error
       }
-      throw toPanelError(cause, 'controlar bot', 'No se pudo actualizar el bot.')
+    }
+
+    const readAway = async () => {
+      confirmedAway = await withStorage(awayOperation, bot.away)
+      lastConfirmedAway = confirmedAway
+      return confirmedAway
+    }
+    const degradedStatus = () => {
+      outcome = 'degraded'
+      const status = bot.status()
+      return { ...status, away: confirmedAway ?? lastConfirmedAway ?? status.away }
+    }
+    try {
+      const elapsed = new Promise<undefined>(resolve => {
+        timerId = setTimeout(() => resolve(undefined), botResponseDeadline)
+      })
+      let gateElapsed: Promise<undefined> | undefined
+      while (input !== undefined) {
+        if (savingBotControl) throw new PanelError('conflict', 'El plugin todavía está guardando el cambio del bot.',
+          'bot_save_busy', saveOperation)
+        if (!inflight && !background) break
+        gateElapsed ??= new Promise<undefined>(resolve => {
+          gateTimerId = setTimeout(() => resolve(undefined), botReadGateDeadline)
+        })
+        const idle = await Promise.race([waitForRead().then(() => true), gateElapsed])
+        if (!idle) throw new PanelError('conflict', 'El plugin está leyendo; probá de nuevo en unos segundos.',
+          'bot_read_busy', 'esperar lectura del bot')
+      }
+      clearTimeout(gateTimerId)
+      const work = (async () => {
+        if (input === undefined) return { ...bot.status(), away: await readAway() }
+        savingBotControl = true
+        let change: Awaited<ReturnType<typeof bot.request>>
+        try {
+          change = await withStorage(saveOperation, () => bot.request(input))
+        } finally {
+          savingBotControl = false
+        }
+        saved = true
+        // bot.request has validated the input and finished writing away, when present.
+        const away = (input as { away?: boolean }).away
+        if (away !== undefined) {
+          confirmedAway = away
+          lastConfirmedAway = away
+        }
+        if (!change.refresh) return { ...bot.status(), away: await readAway() }
+        const refresh = (async () => {
+          while (inflight || background) await waitForRead()
+          if (stopped) {
+            refreshSkipped = true
+            return
+          }
+          clearTimeout(timer)
+          try {
+            await read(change.retry, id)
+          } catch (cause) {
+            // panel.refresh already recorded the underlying failure with this id.
+            throw new PanelError('action_failed', 'No se pudo actualizar el bot.', 'refresh_failed', refreshOperation, cause)
+          }
+          await waitForRead()
+        })()
+        if (confirmedAway === undefined) await Promise.all([refresh, readAway()])
+        else await refresh
+        if (refreshSkipped) return degradedStatus()
+        const status = bot.status()
+        return { ...status, away: confirmedAway ?? status.away }
+      })()
+      // read() already reports a late refresh failure with this request's id.
+      const status = await Promise.race([work, elapsed])
+      if (status !== undefined) return status
+      if (saved || confirmedAway !== undefined) return degradedStatus()
+      if (input !== undefined) throw new PanelError('timeout', 'El plugin aún no pudo confirmar el cambio del bot.',
+        'bot_save_pending', saveOperation)
+      throw new PanelError('timeout', 'El plugin aún no pudo leer el estado del bot.', 'bot_status_pending', awayOperation)
+    } catch (cause) {
+      responseError = toPanelError(cause, refreshOperation, 'No se pudo actualizar el bot.')
+      if (saved) return degradedStatus()
+      outcome = responseError.logCode === 'bot_read_busy' || responseError.logCode === 'bot_save_busy' ? 'busy' : 'error'
+      throw responseError
+    } finally {
+      responded = true
+      clearTimeout(timerId)
+      clearTimeout(gateTimerId)
+      orca.log(JSON.stringify({ event: 'panel.bot', id, outcome,
+        ...(responseError && { operation: responseError.operation, code: responseError.logCode }),
+        ...(outcome === 'degraded' && !responseError &&
+          (refreshSkipped ? { operation: refreshOperation, code: 'worker_stopped' }
+            : { operation: refreshOperation, code: 'refresh_pending', timeout_ms: botResponseDeadline })) }))
     }
   })
 
