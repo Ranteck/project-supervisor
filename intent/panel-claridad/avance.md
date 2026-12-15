@@ -31,3 +31,27 @@ Al plan, no al spec: el nombre accesible del grupo (`Stack` no tiene `label`; `F
 tabla de tests por desenlace (499/500, último de la cola, umbral positivo) y `README.md:73`.
 
 Descartados: ninguno. Riesgo anotado: el spec quedó en ~860 palabras, sobre el tope de 650.
+
+## 2026-12-15 · concilio del plan · run run_c32b1dc5f516
+Revisores en solo lectura sobre el plan de abd79f9: Codex `gpt-6.2-sol` medium
+(task_54405468382d) y Antigravity `gemini-4-hydrogen-high` (task_c153409b7bd2). Los dos:
+aprobado con cambios. Comprobado en el código antes de aplicar.
+
+Veredicto del concilio: aprobado con cambios, aplicados en el plan.
+- La copia de `estado` del plugin difería de la canónica (`tests/supervisar-orca-copia.sh` fallaba
+  en `main`): el supervisor la sincronizó (`806dc00`, `msg_c9b7bafd9f3d`, b) y se integró `main`.
+- REQ-11: el panel recibía `incomplete` pero no `complete` (`fuentes.ts:1090`) → `Snapshot.complete`;
+  el detalle sigue en lecturas parciales; `panel.test.tsx:757` cambia por eso.
+- REQ-10: `uncertain` solo en el handler del panel; timeout previo al intento como `action_failed`;
+  la tarea 1 ya consume el resultado nuevo (sin avanzar ni borrar el borrador).
+- REQ-13: `SourceFileLoader` sobre la copia propia (el archivo no tiene extensión y los tests
+  reemplazan `estadoPath` con dobles que no exportan `answer_label`); sin opciones, `label` nulo.
+- REQ-6 y REQ-8: umbral desde la primera lectura y en respuestas degradadas; el reinicio distingue
+  guardado, falla y sin confirmar.
+- Compilación con `strict`: la tarea 1 actualiza los literales existentes de tests y escenarios.
+- `check` no simula toques (`CheckScenario`): la entrega incierta queda sin escenario y el aviso de
+  REQ-11 persiste.
+- Tabla de tests completada (resto exacto, desplazamiento con título corto, opciones de igual
+  texto, último de la cola, "a ↵ b", 449/450/500); captura a 390 px antes de aceptar la tarea 2.
+
+Descartados: ninguno. El plan quedó en ~945 palabras, sobre el tope de 750.

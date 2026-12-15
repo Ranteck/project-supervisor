@@ -1,9 +1,9 @@
 # Plan: claridad del panel Supervisar (desde spec.md 2026-12-15 e intent.md 2026-12-14)
 Estado: borrador
 
-Base: `feat/panel-claridad` con `main` integrado (`dbeb79b`). Antes de la tarea 1 se integra
-`main` otra vez, con la copia de `estado` del plugin sincronizada por el supervisor
-(`msg_c9b7bafd9f3d`, b), y pasan `tests/supervisar-orca-copia.sh` y la suite del plugin.
+Base: `feat/panel-claridad` con `main` integrado (`ad75603`), que trae la copia de `estado`
+sincronizada por el supervisor (`msg_c9b7bafd9f3d`, b): `tests/supervisar-orca-copia.sh` y la
+suite del plugin (232/232) en verde.
 
 ## Archivos que cambian
 Existentes, bajo `supervisar-orca/`:
