@@ -6,9 +6,8 @@ Denis (2026-12-15), estando fuera de la PC: "Estoy luchando con el bot de orca, 
 y no tiene conexión por relay, duet no recibe mensajes así que solo cuando duet pushea. Me estoy
 quedando sin opciones."
 
-Hoy las preguntas de los orquestadores le llegan por el panel de Orca, por el bot Supervisor de
-Orca o por el diálogo de una sesión con Remote Control. Fuera de la PC, los tres dependen de Orca,
-de Remote Control o de la cuota de Claude, y alguno falla.
+Las preguntas llegan por el panel de Orca, su bot Supervisor o una sesión con Remote Control, y
+fuera de la PC los tres dependen de Orca, Remote Control o la cuota de Claude.
 
 ## Resultado esperado
 Denis: "algo en telegram donde caigan ahí las preguntas como botones para que sea solo tocar".
