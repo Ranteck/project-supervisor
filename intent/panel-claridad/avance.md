@@ -65,3 +65,15 @@ minimizarla desde Umbriel (`window-toggle-floating` + `window-minimize` por id, 
 foco) no le llega a Orca bajo Wayland, que sigue rechazando la captura; la ventana se devolvió a su
 lugar. Queda para cuando Denis minimice Orca desde su propio botón. Mientras tanto, un arreglo hijo
 saca la etiqueta repetida de las opciones (R6).
+
+## 2026-12-15 · pasos 2 a 4 entregados, aceptación pendiente de la captura
+- Paso 2: `Ranteck/panel-claridad-p2` (af3755f, beb7f0d) y su arreglo `Ranteck/panel-claridad-p2a`
+  (0fe3fa9, etiqueta de opciones repetida, R6). 249/249.
+- Paso 3: `Ranteck/panel-claridad-p3` (3686cfb), sobre el arreglo. 256/256; las aserciones
+  borradas (texto "Encendido"/"Apagado", un aviso por pendiente) tienen reemplazo con el valor del
+  `Switch` y el aviso único.
+- Paso 4: `Ranteck/panel-claridad-p4` (036553c), 10 escenarios válidos, 256/256.
+Verificaciones repetidas por el orquestador en cada rama (suite, `plugin check`, copia de
+`estado`). Se aceptan e integran en orden cuando la captura a 390 px de la opción larga
+(escenario `detalle`) confirme el salto de línea del botón. Mientras tanto corre el adversario
+6.4 sobre `Ranteck/panel-claridad-p4`.
