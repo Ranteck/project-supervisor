@@ -10,7 +10,7 @@ Pendiente de Denis. Lo que ya dijo en las features vigentes: "algo en telegram d
 las preguntas como botones para que sea solo tocar" (`intent/telegram/`) y "mayor visibilidad en
 el movimiento de los bots" (`intent/observabilidad-panel/`).
 
-Métricas de éxito: pendientes (pregunta 2).
+Métricas de éxito: pendientes (pregunta 1).
 
 ## Usuarios y sistemas afectados
 Denis, en la PC y en el celular. Los perfiles `~/.claude` y `~/.claude-personal`, que instalan el
@@ -23,17 +23,18 @@ plugin `project-supervisor`; Orca, su panel y su bot; y los espejos públicos de
 - `house-rules` y `AI-NATIVE-SDLC.md` viven fuera del monorepo (`Ranteck/house-rules`).
 
 ## Fuera de alcance
-- Alcance del monorepo: pendiente (pregunta 1). Hoy chocan "solo las del flujo de supervisión"
-  (2026-12-07) y "un conglomerado de sus skills y plugins; ante la duda, lo nuevo entra"
-  (2026-12-10).
+- Skills y plugins fuera del flujo de supervisión (`daily-flock`, `backoffice-flock`,
+  `graph-engineer` y similares) y las de terceros: el monorepo junta "solo las del flujo de
+  supervisión" (Denis, `msg_80c2d51a7c54`, a).
 
 ## Preguntas abiertas
-1. ¿El monorepo es solo supervisión o un conglomerado de skills y plugins?
-2. ¿Cómo se mide el éxito?
-3. Hallazgos 4 (usuario externo como objetivo) y 6 (espejos desincronizados) de la revisión, en
+1. ¿Cómo se mide el éxito?
+2. Hallazgos 4 (usuario externo como objetivo) y 6 (espejos desincronizados) de la revisión, en
    `intent/avance.md`: ¿entran?
 
 ## Cambios
 - 2026-12-15: la migración al monorepo terminó (prueba final aprobada el 2026-12-12) y quedó en
   `intent/archivo/migracion/`. Denis aprobó por el supervisor, "Si todo", archivarla y escribir
   este intent sobre el producto a partir de los hallazgos 1, 2, 3 y 5 de la revisión.
+- 2026-12-15: el monorepo junta solo el flujo de supervisión; deja sin efecto el "conglomerado;
+  ante la duda, lo nuevo entra" del 2026-12-10 (`msg_80c2d51a7c54`, a).
