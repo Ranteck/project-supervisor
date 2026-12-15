@@ -90,3 +90,23 @@ archivo de runs. `run-show` confirmó que los dos runs de prueba aún existen.
 **Pregunta:** ¿Qué identidad deberá usar Telegram para enviar el `reply`
 desde fuera de una terminal de Orca? El resto del plan queda pendiente de esa
 decisión y de verificar el cierre de la pregunta con la vía elegida.
+
+### Variante con `--from` (orquestador, 2026-12-15)
+
+El CLI pide el remitente. Con el run del supervisor de prueba como remitente, la misma invocación
+funciona:
+
+```sh
+printf '%s' 'a) x' | env -i HOME="$HOME" PATH="/usr/bin:$shim" \
+  orca orchestration reply --id msg_8e19e01fa663 --from run:run_ca54ad58eb5c --body-file - --json
+# {"ok":true,"result":{"messageId":"msg_e3540675ea25"}}
+```
+
+El buzón del orquestador recibe `msg_e3540675ea25` con `from_handle: run:run_ca54ad58eb5c`,
+`thread_id: msg_8e19e01fa663` y asunto `Re: pregunta: …`. `estado --json` (entorno limpio, repo
+temporal con `supervisar/run` = `run_ca54ad58eb5c`) da
+`closed_questions.msg_8e19e01fa663 = {reason: answered, answers: ["a) x"]}`.
+
+**Veredicto:** funciona con `--from run:<run del supervisor del proyecto>` (el contenido de
+`<git-common-dir>/supervisar/run`). El bot responde en nombre del supervisor, como el panel. Los
+pasos 3 y 4 usan esa invocación.
