@@ -1,5 +1,5 @@
 # Spec: preguntas de los supervisores por Telegram (desde intent.md 2026-12-15)
-Estado: borrador
+Estado: aceptado
 
 Diseño y revisión cruzada (Fable y Astra, effort max): `arquitectura/revision-cruzada.md`.
 
@@ -53,9 +53,8 @@ Diseño y revisión cruzada (Fable y Astra, effort max): `arquitectura/revision-
 - GIVEN otro chat → se ignora; GIVEN Orca inaccesible → aviso y toques rechazados
 
 ## Concerns
-- **Alcance de "sin Orca abierto" (decide Denis):** las preguntas viven en el runtime de Orca, que
-  hoy sirve la app de escritorio. El spec lo lee como "Orca corriendo en la PC, sin su relay ni su
-  bot". Cerrar la ventana no se probó; Orca sin ventana iría en otro intent.
+- **Alcance de "sin Orca abierto":** Denis eligió "Orca corriendo en la PC, sin su relay ni su
+  bot" (msg_354294a0b226, a). Orca sin ventana iría en otro intent.
 - Preguntas y resúmenes pasan por Telegram; quien controle esa cuenta responde por Denis
   (conviene verificación en dos pasos).
 - Los agentes, mismo usuario, pueden leer el token: el plan suma una regla de permisos.
