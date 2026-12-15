@@ -133,3 +133,39 @@ pasos 3 y 4 usan esa invocación.
 - Descartados: `deny` de Bash por patrón (se esquiva); comando para republicar pendientes (fuera
   del spec).
 - Suite Python: 1 fallo no identificado en 1 de 9 corridas; las 8 restantes OK (8 xfail).
+
+## 2026-12-15 · prueba final · run run_dc122bacdcce · task_77e01247a0e6
+
+prueba final: aprueba · commit 4bbcc3ec2f7b38b6df596c63aecf03a13aed146b
+repo /home/denis/Proyectos/Linux/umbriel-dotfiles-desktop · commit e56347c052b02ea568620ec0fa6fce259f45034a
+git rev-parse HEAD → exit 0 (4bbcc3ec2f7b38b6df596c63aecf03a13aed146b)
+git status --porcelain → exit 0 (vacío)
+git -C /home/denis/Proyectos/Linux/umbriel-dotfiles-desktop rev-parse HEAD → exit 0 (e56347c052b02ea568620ec0fa6fce259f45034a)
+git -C /home/denis/Proyectos/Linux/umbriel-dotfiles-desktop status --porcelain → exit 0 (vacío)
+python3 -m unittest discover -s supervisar/tests → exit 0 (166 tests OK, expected failures=8)
+bash tests/supervisar-orca-copia.sh → exit 0 (ok estado idéntico, ok avisos idéntico)
+systemd-analyze --user verify <copia temporal de supervisar-telegram.service> → exit 0
+Escenario config 0644 con token inventado sale con 1 y sin token en stdout/stderr → pasa · exit 1, stderr unsafe_permissions sin token
+Escenario config 0600 en dir 0700 con chat_id = 0 sale con 1 sin contactar red → pasa · exit 1, stderr invalid_fields antes de servir
+Escenario estado question_fields preserva options, recommended y context con resumen y summary exacto → pasa · options, recommended y context idénticos; summary = 'y · opciones: a) Publicar'
+cd supervisar-orca && orca plugin test → exit 0 (232/232 en 6 archivos)
+cd supervisar-orca && orca plugin check → exit 0
+bash handoff-clear/tests/test_contexto.sh → exit 0
+bash orquestar/tests/check.sh → exit 0
+bash tests/plugin.sh → exit 0
+bash tests/readme.sh → exit 0
+bash tests/espejos.sh → exit 0
+Revisión de cierre (contra intent/telegram/intent.md, sin avance.md):
+Resultado esperado · "Cada pregunta abierta de cualquier proyecto con supervisor le llega a Telegram con su proyecto, orquestador, pregunta y opciones como botones; tocar uno responde la pregunta." → no verificable · requiere token real de Telegram y Orca vivo; la lectura, publicación con botones y respuesta vía orca orchestration reply están implementadas en supervisar/skills/supervisar/scripts/telegram:344-405,525-538,550-653 y pasan localmente en test_telegram.py (35/35 OK) y simulación local
+Resultado esperado · "La recomendación la trae la pregunta (la escribe el orquestador, que tiene el contexto; estado la marca con ★): Telegram la muestra, no la decide." → cumple · supervisar/skills/supervisar/SKILL.md:138, supervisar/skills/supervisar/scripts/estado:229-244,364 y teclado() en supervisar/skills/supervisar/scripts/telegram:398-401 que solo marca ★ sobre recommended
+Resultado esperado · "Lo que se responde en Telegram desaparece del panel y del supervisor, y al revés." → no verificable · requiere Telegram y Orca reales para verificar la sincronización en vivo; en código, telegram:638-639 envía reply con --from run:<run>, estado:275-286,344-352 cierra en closed_questions y telegram:477-481,500-515 edita a "Pregunta respondida" sin botones
+Resultado esperado · "Un botón 'Más' muestra un resumen breve de qué está pasando, escrito por el orquestador al preguntar: 'no estaría necesitando un LLM que me haga que esté gastando tokens en ese momento'." → no verificable · la visualización real en Telegram requiere token real; la extracción y envío sin LLM están verificados en SKILL.md:138, estado:205-244 (Escenario 3), telegram:403-405,416-419,611-624 y simulación local
+Restricciones · "Sin depender de Orca abierto, Remote Control ni la cuota de Claude para recibir y responder." → no verificable · requiere Orca y Telegram reales para probar la operación en vivo; en código, telegram:1-860 y supervisar-telegram.service:1-12 solo usan Python stdlib y Orca CLI local sin Claude ni Remote Control
+Restricciones · "El bot atiende solo el chat de Denis; su token es un secreto, fuera del repo y de los logs." → cumple · telegram:564-566 exige chat.id y from.id iguales a chat_id; rg no encontró tokens en ambos repos; Config.token usa field(repr=False) (telegram:67), telegram:75-100 exige dir 0700 y archivo 0600, telegram:181 redacta token/URL, Escenario 1 salió con 1 sin token en stdout/stderr y settings.json de ambos perfiles niegan Read/Edit de ~/.config/supervisar/telegram.toml
+Restricciones · "Las respuestas siguen el protocolo de supervisar (respuesta con el identificador exacto de la opción), como el panel." → cumple · telegram:630,638-639 envía entry["options"][idx] por stdin (--body-file -) con --from run:<fresca.run> según SKILL.md:138-139 y estado:247-267
+Fuera de alcance · "Que Telegram recomiende o decida por su cuenta" → cumple · supervisar/skills/supervisar/scripts/telegram:1-860 no invoca LLM ni decide recomendaciones
+Fuera de alcance · "Reemplazar el panel de Orca" → cumple · supervisar-orca/src/ conserva el panel intacto y pasa orca plugin test (232/232) y orca plugin check (exit 0)
+Preguntas abiertas · "Ninguna." → cumple · intent/telegram/intent.md:37-38
+Cambios · "2026-12-15: el bot de Orca queda como está; corre en su PC; este bot es el supervisor de supervisores; 'Más' trae un resumen del orquestador sin LLM; pregunta sin opciones se contesta escribiendo en el chat y pasa el texto tal cual." → cumple · supervisar-orca/src/bot.ts intacto (232/232); systemd-analyze --user verify de supervisar-telegram.service exit 0; resumen sin LLM en estado/telegram; telegram:575-581,631-633,638-639 pasan texto libre en reply_to_message tal cual y rechazan texto suelto
+Flujo · "Ejercitar de punta a punta" → no verificable · sin token real de Telegram ni Orca vivo; ejercitado localmente con servidor HTTP local, orca simulado y estado real (publicó dos preguntas con ★ y Más, mostró resumen, envió opción exacta y texto libre por --body-file - y editó cierre)
+Finalización · "intent, spec y plan en Estado: aceptado, plan hecho y nada sin commitear" → cumple · intent/telegram/{intent,spec,plan}.md:2 en Estado: aceptado, tareas 1-5 implementadas y git status --porcelain vacío en ambos repos
