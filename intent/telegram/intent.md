@@ -20,7 +20,6 @@ Denis: "algo en telegram donde caigan ahí las preguntas como botones para que s
 
 ## Usuarios y sistemas afectados
 Denis, en el celular. Los supervisores de sus proyectos y `estado` (fuente de las preguntas).
-Un bot de Telegram propio.
 
 ## Restricciones
 - Sin depender de Orca abierto en pantalla, de Remote Control ni de la cuota de Claude para recibir
