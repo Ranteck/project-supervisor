@@ -1,3 +1,10 @@
+## CodeGraph y graphify
+
+Los dos índices conviven y se reparten el trabajo:
+- Preguntas de código (`supervisar-orca/src`, scripts `.py` y `.sh`: quién llama a qué, qué rompe un cambio): CodeGraph (`codegraph_explore`).
+- Preguntas sobre skills, intents, specs, planes y escenarios, o que cruzan docs y código: graphify (`graphify query`, `explain`, `section`).
+- Los hooks solo actualizan el código del grafo; los docs nuevos o cambiados entran con `/graphify --update`, que usa el LLM.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
