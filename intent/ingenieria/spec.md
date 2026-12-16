@@ -1,5 +1,5 @@
 # Spec: ingenieria (desde intent.md 2026-12-16, con su enmienda)
-Estado: borrador
+Estado: aceptado
 
 ## Enfoques
 Elegido (`msg_4af0ff7f5b7e`, a): sumarlo a las skills existentes, donde cada paso ya ocurre.
