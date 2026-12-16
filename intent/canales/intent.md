@@ -1,5 +1,5 @@
 # Intención: un canal elegido para las preguntas
-Autor: Denis · Estado: borrador · Fecha: 2026-12-16
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-16
 
 ## Problema
 Cada pregunta de un orquestador llega a la vez a varios canales: el panel Supervisar, el bot
