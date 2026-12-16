@@ -298,3 +298,8 @@ Denis eligió b (msg_7eefc0645de5): merge a main y prueba manual sobre el plugin
 `Ranteck/supervisar-orca` en 40e8e6b, el commit fijado. Plugin instalado actualizado con
 `orca plugin update` (contentHash fde0322…, aprobación conservada) y worker reiniciado. Aviso a
 `orq-project-supervisor` (run_e692f911affd). Falta la prueba manual de Denis (b, msg_7eefc0645de5).
+
+## 2026-12-16 · cierre
+Denis aprobó la prueba manual sobre main (a, msg_6dedc1d2d37e): acepta la línea visual
+`no verificable` de la prueba final. Workers parados; worktrees y ramas de las pruebas finales
+(`pf`, `pf2`, `pf3`) borrados; pestaña `fable-fuera-pc` cerrada. Commit probado: 76995bf.
