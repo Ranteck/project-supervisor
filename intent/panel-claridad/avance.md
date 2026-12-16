@@ -136,3 +136,12 @@ pidiendo reconsentimiento y se volvió a habilitar con su huella (`running`). De
 `ListItem` (msg_f7cc48073b55, a): REQ-3 enmendado (057d4cb) y arreglo hijo del paso 2
 (`Ranteck/panel-claridad-p2d`). La captura de la lista quedó sin sacar (el panel abrió la
 pregunta guardada en `selected`).
+
+## 2026-12-15 · pasos 2 a 4 aceptados e integrados (111b7bf)
+Opciones en filas (`Ranteck/panel-claridad-p2d`, e8b596e): revisado el diff y las aserciones
+quitadas (solo las propias de `Button`); 279/279, `plugin check` válido, copia idéntica. Que
+`ListItem` hace salto de línea se ve en la captura del panel de main. Merge de `p2d` en
+`feat/panel-claridad` (111b7bf), verificado otra vez; pasos 2, 3 y 4 en `completed`; workers
+parados; worktrees y ramas `p2`, `p2a`, `p3`, `p4`, `adv`, `p2b`, `p2c`, `p2d` borrados. Turno
+noche: sin merge a main ni push. Fable repite la crítica (pestaña `fable-critica`, consulta con el
+diff contra 877f35a, las capturas disponibles, los tests y lo que quedó sin verificar).
