@@ -264,6 +264,9 @@ prueba final: aprueba · commit fb28422c3c697c95b5c0c7a833f4e59ef8f62e81
 - Flujo de punta a punta · metricas, traza y responder → cumple · los comandos de arriba salen 0 con datos reales; responder probado con orca falso
 - Canal de una respuesta real desde el panel o el bot → no verificable · requiere a Denis usando el panel después del merge
 
+Complemento del mismo worker (`msg_aec78625d128`): en `run_e692f911affd`, sin exportar, 72 spans `chat` llevan
+`orca.vuelta=true` y suman lo mismo que las 7 vueltas de `metricas` con tokens (92685 / 2169261 / 8514).
+
 ### Export a Langfuse, comprobado aparte
 - Reexportar pisa los spans con el mismo id, pero no borra los que ya no se generan: siguen sumando
   hasta borrar la traza en Langfuse.
@@ -272,3 +275,8 @@ prueba final: aprueba · commit fb28422c3c697c95b5c0c7a833f4e59ef8f62e81
   vale `metricas`.
 - Denis aprobó borrar y reexportar las 4 trazas viejas (`msg_d8d0a06f9cea`, a). La clave del
   proyecto no tiene permiso `traces:delete` (HTTP 403): siguen con costos inflados.
+
+## 2026-12-16 · merge a main
+
+`6f7d20b` en `main`, espejos sincronizados (Actions 49925181213) y plugin actualizado en Orca con el hash del
+pin (`3975ccb2…`). Falta ver el canal de una respuesta real desde el panel.
