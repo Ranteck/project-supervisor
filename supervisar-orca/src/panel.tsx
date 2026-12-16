@@ -84,11 +84,26 @@ async function refresh(signal: AbortSignal, requested = false) {
         // Close only after a complete read where the project was not skipped and no own send is active or uncertain.
         if (snapshot.complete && projectPresent && !ownSend) {
           const draft = read(drafts)[selectedId] ?? ''
-          const head = prevEntry
-            ? `La pregunta de ${prevEntry.item.orchestrator} se cerró en otro lado.`
-            : 'Una pregunta que tenías abierta se cerró en otro lado.'
-          const text = draft ? `${head} Tu borrador no se envió: «${draft}»` : head
-          update(closedNotices, previous => [...previous.filter(item => item.id !== selectedId), { id: selectedId, text }])
+          const subject = prevEntry
+            ? `La pregunta de ${prevEntry.item.orchestrator}`
+            : 'La pregunta que tenías abierta'
+          if (draft.trim()) {
+            const text = `${subject} ya no está en la cola. Tu borrador no se envió: «${draft}»`
+            update(closedNotices, previous => [...previous.filter(item => item.id !== selectedId), { id: selectedId, text }])
+          } else {
+            update(closedNotices, previous =>
+              previous.some(item => item.id === selectedId)
+                ? previous.filter(item => item.id !== selectedId)
+                : previous
+            )
+            update(drafts, previous => {
+              if (!(selectedId in previous)) return previous
+              const next = { ...previous }
+              delete next[selectedId]
+              return next
+            })
+            set(notice, `${subject} se cerró en otro lado.`)
+          }
           update(forms, previous => {
             if (!(selectedId in previous)) return previous
             const next = { ...previous }
@@ -206,7 +221,7 @@ async function respond(entry: Entry, input: ReplyInput, source?: 'draft' | numbe
       ? `Enviado a ${entry.item.orchestrator}: «${input.body}»`
       : `Marcada como resuelta: «${title(entry.item.question, 90)}»`
     set(notice, nextEntry
-      ? `${baseNotice}. Ahora: ${title(nextEntry.item.question, 90)} · ${index + 1} de ${entries.length}`
+      ? `${baseNotice}. Ahora: ${nextEntry.item.orchestrator} · ${index + 1} de ${entries.length}`
       : baseNotice)
   } catch (cause) {
     // Worker turns pre-attempt timeouts into action_failed, so a timeout here occurred after attempting delivery.
@@ -241,20 +256,25 @@ function cleanDraft(value: string) {
   return safeSlice(collapsed, 500)
 }
 
+function cutAtWord(text: string, max: number): { heading: string; consumed: number } {
+  if (text.length <= max) return { heading: text, consumed: text.length }
+  const slice = safeSlice(text, max - 1)
+  const space = slice.lastIndexOf(' ')
+  const prefix = (space > 0 ? slice.slice(0, space) : slice).trimEnd()
+  return { heading: prefix + '…', consumed: prefix.length }
+}
+
 /** Up to the first sentence end or line break, at most `max` chars cut at a word (or mid-word if no spaces); `consumed` is the offset in `text` where the remainder begins. */
 function cutTitle(text: string, max: number): { heading: string; consumed: number } {
   const end = text.search(/\n|(?<=[\s\S]{14})(?:\.(?= [\p{Lu}¿¡]|$)|[?!](?=\s|$))/u)
   const headEnd = end === -1 ? text.length : (text[end] === '\n' ? end : end + 1)
   const head = text.slice(0, headEnd).trimEnd()
   if (head.length <= max) return { heading: head, consumed: headEnd }
-  const slice = safeSlice(head, max - 1)
-  const space = slice.lastIndexOf(' ')
-  const prefix = (space > 0 ? slice.slice(0, space) : slice).trimEnd()
-  return { heading: prefix + '…', consumed: prefix.length }
+  return cutAtWord(head, max)
 }
 
 function title(question: string, max = 90) {
-  return cutTitle(question.trim(), max).heading
+  return cutAtWord(question.replace(/\s+/g, ' ').trim(), max).heading
 }
 
 function splitQuestion(question: string, max = 200): { heading: string; rest: string } {
@@ -268,12 +288,12 @@ const isOld = (at: number) => Date.now() - at > DAY
 
 function Notice() {
   const text = read(notice)
-  return text ? <Callout tone="success"><Text>{text}</Text></Callout> : null
+  return text ? <Callout tone="success" title="Listo"><Text>{text}</Text></Callout> : null
 }
 
 function ClosedNotices() {
   return <>{read(closedNotices).map(item =>
-    <Callout key={item.id} tone="warning">
+    <Callout key={item.id} tone="warning" title="Se cerró en otro lado">
       <Stack gap="xs">
         <Text>{item.text}</Text>
         <Row justify="end">
@@ -350,8 +370,8 @@ function BotPending({ pending, entries }: { pending: BotStatus['pending']; entri
       </List>
       {retryItems.map(({ msgId }) => {
         const entry = entries.find(({ item }) => item.msg_id === msgId)
-        return <Row key={msgId} gap="xs" align="center" justify={retryItems.length > 1 ? 'between' : 'start'}>
-          {retryItems.length > 1 && <Text muted size="sm" truncate>{entry ? title(entry.item.question) : msgId}</Text>}
+        return <Row key={msgId} gap="xs" align="center" justify={pending.length > 1 ? 'between' : 'start'}>
+          {pending.length > 1 && <Text muted size="sm" truncate>{entry ? title(entry.item.question) : msgId}</Text>}
           <Button size="sm" disabled={busy} onPress={() => controlBot({ retry: msgId }, 'top')}>Reintentar</Button>
         </Row>
       })}
@@ -375,7 +395,7 @@ function BotSettings({ bot }: { bot: BotStatus }) {
     {open && <Stack gap="xs">
       <Switch label="Fuera de la PC" checked={bot.away} disabled={busy}
         onChange={away => controlBot({ away }, 'collapsible')} />
-      <Text muted size="sm">{forwarding}</Text>
+      <Text muted size="sm">{busy ? 'Guardando…' : forwarding}</Text>
       <Row>
         <Button size="sm" variant="ghost" disabled={busy}
           tooltip="El bot empieza un chat nuevo para renovar su contexto cuando ninguna pregunta espera su ítem; las abiertas del chat anterior se siguen respondiendo."
@@ -465,7 +485,7 @@ function Detail({ entries, index }: { entries: Entry[]; index: number }) {
     : []
 
   return <Box height="100%">
-    <Box grow scroll="y" gap="sm">
+    <Box key={id} grow scroll="y" gap="sm">
       <Toolbar label="Navegación">
         <Button variant="ghost" disabled={sending} onPress={() => go(null)}>← Pendientes</Button>
         <Text>{index + 1} / {entries.length}</Text>
@@ -475,6 +495,7 @@ function Detail({ entries, index }: { entries: Entry[]; index: number }) {
           onPress={() => go(next)} />
       </Toolbar>
       <Heading level={2}>{heading}</Heading>
+      {rest && <Markdown content={rest} />}
       <Row gap="xs" align="center" wrap>
         <Text muted size="sm">
           {project.name} · {item.orchestrator} ·{' '}
@@ -484,12 +505,9 @@ function Detail({ entries, index }: { entries: Entry[]; index: number }) {
         <TabButton terminal={terminal} disabled={sending} onPress={focus} />
       </Row>
       <Separator />
-      {(rest || (context && !isPath)) && <Box maxHeight={240} scroll="y">
+      {context && !isPath && <Box maxHeight={240} scroll="y" shrink={false}>
         <Card>
-          <Stack gap="sm">
-            {rest && <Markdown content={rest} />}
-            {context && !isPath && <Markdown content={context} />}
-          </Stack>
+          <Markdown content={context} />
         </Card>
       </Box>}
       {isPath && <KeyValue items={[{ label: 'Contexto', value: context, code: true }]} />}
@@ -542,6 +560,7 @@ function Detail({ entries, index }: { entries: Entry[]; index: number }) {
       {error && <Callout tone={uncertain ? 'warning' : 'danger'} title={errorTitle}>
         <Stack gap="xs">
           <Text>{error}</Text>
+          {uncertain && <Text>{terminal === null ? 'Actualizá antes de volver a enviar.' : 'Fijate en la pestaña si llegó antes de volver a enviar.'}</Text>}
           {uncertain && <TabButton terminal={terminal} disabled={sending} onPress={focus} />}
         </Stack>
       </Callout>}
@@ -561,7 +580,7 @@ function Detail({ entries, index }: { entries: Entry[]; index: number }) {
           </Button>
         </Box>
         {draft.length >= 450 && <Text muted size="sm">{`${draft.length}/500`}</Text>}
-        {read(confirming) === id && <Callout tone="warning">
+        {read(confirming) === id && <Callout tone="warning" title="Sacar sin avisar">
           <Text>{item.orchestrator} no recibe nada. Si todavía espera, sigue bloqueado y la pregunta deja de aparecer acá.</Text>
         </Callout>}
         <Row justify="end" gap="xs">
@@ -574,7 +593,7 @@ function Detail({ entries, index }: { entries: Entry[]; index: number }) {
           </> : <Button size="sm" variant="ghost" disabled={sending}
             tooltip="La saca del panel y del supervisor; el orquestador no recibe nada"
             onPress={() => { set(notice, null); set(confirming, id) }}>
-            Ya resuelta
+            {sending && action === 'resuelta' ? 'Sacando…' : 'Ya resuelta'}
           </Button>}
         </Row>
       </Stack>
@@ -659,7 +678,9 @@ export default function Panel() {
     </Callout>}
     {snapshot?.bot?.away && <Row gap="xs" align="center" justify="between" wrap>
       <Text size="sm">Fuera de la PC: las preguntas van al celular</Text>
-      <Button size="sm" disabled={read(botBusy)} onPress={() => controlBot({ away: false }, 'top')}>Volví</Button>
+      <Button size="sm" disabled={read(botBusy)} onPress={() => controlBot({ away: false }, 'top')}>
+        {read(botBusy) ? 'Guardando…' : 'Volví'}
+      </Button>
     </Row>}
     {read(botError)?.place === 'top' && <Callout tone="danger" title="No se pudo completar la acción del bot"><Text>{read(botError)!.message}</Text></Callout>}
     {snapshot?.bot && <BotPending pending={snapshot.bot.pending} entries={entries} />}
