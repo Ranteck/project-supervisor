@@ -87,8 +87,8 @@ Tareas 1 a 4 en paralelo (contratos fijados arriba); la 5 al final.
   `orca plugin release-entry`) en `supervisar/orca-catalog.json`; tras el merge, en la carpeta
   principal, `orca plugin update local.supervisar-orca` y `orca plugin restart local.supervisar-orca`;
   comprobar que `source.contentHash` de `orca plugin list --json` coincida con el último release
-  del catálogo; deshacer: anotar el SHA de `main` antes del merge, `git revert --no-edit
-  <previo>..<nuevo>`, push, `update`, `restart` y comprobar el hash previo.
+  del catálogo; deshacer: anotar el SHA de `main` antes del merge, `git diff --binary
+  <previo> <nuevo> | git apply -R --index` y `git commit -m "revert: <slug>"`, push, `update`, `restart` y comprobar el hash previo.
 - [ ] Volver a fijar el release; `python3 -m unittest supervisar/tests/test_catalogo.py` → ok.
   Commit.
 
@@ -125,7 +125,7 @@ Comprobación: `test_catalogo.py` y `tests/supervisar-orca-copia.sh` → ok ante
 instalado = último release del catálogo y `estado` → exit 0.
 Señal para volver atrás: tras `update` y `restart`, hash distinto, `estado` con exit ≠ 0 o el
 plugin en error en `orca plugin list`.
-Cómo deshacer: `git revert --no-edit <main previo>..<main nuevo>`, push, `update`, `restart` y
+Cómo deshacer: `git diff --binary <main previo> <main nuevo> | git apply -R --index`, `git commit -m "revert: <slug>"`, push, `update`, `restart` y
 comprobar el hash previo.
 
 ## Riesgos
