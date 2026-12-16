@@ -145,3 +145,17 @@ quitadas (solo las propias de `Button`); 279/279, `plugin check` válido, copia 
 parados; worktrees y ramas `p2`, `p2a`, `p3`, `p4`, `adv`, `p2b`, `p2c`, `p2d` borrados. Turno
 noche: sin merge a main ni push. Fable repite la crítica (pestaña `fable-critica`, consulta con el
 diff contra 877f35a, las capturas disponibles, los tests y lo que quedó sin verificar).
+
+## 2026-12-16 · crítica repetida por Fable
+Fable 5.2 (consulta de solo lectura, pestaña `fable-critica`): **28/40 contra 24/40**; 17 de los
+21 hallazgos resueltos y 4 parciales (F7, F14, F18, F24). Capturas de los 10 escenarios dibujadas
+con el CSS del kit en Chrome sin ventana (`orca plugin shot --scenario` no funciona bajo Umbriel).
+Informe y capturas fuera del repo (scratchpad del orquestador y de Fable).
+- Arreglo en curso (task_3befe66d27e8, `panel-claridad-fab`): N1 (P1, la tarjeta de contexto se
+  encoge hasta 0 px con el panel bajo), N2, N4, N5, N6, N7, N8 y N11, verificados en el código
+  antes de lanzarlo; completan hallazgos o reglas del alcance o corrigen lo que introdujo el cambio.
+- Para Denis (cambian el spec): N3 REQ-5 (msg_011e13c520b9), N9 REQ-11 (msg_27668a422dc1), N16
+  REQ-6 (msg_1e59fd7d35ff). La prueba final (task_2b01f8335349) espera esas respuestas.
+- Backlog, fuera de este intent: N10 (pendientes del bot plegables), N12 ("Enviando…" en segunda
+  línea), N13 (incierta con la pregunta ya cerrada), N14 (motivo del rechazo en el aviso), N15
+  (aviso de cerrada cuando la pregunta vuelve), N17 (contador en `warning` a 500).
