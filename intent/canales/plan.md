@@ -1,5 +1,5 @@
 # Plan: un canal elegido (desde spec.md 2026-12-16 e intent.md 2026-12-16)
-Estado: aceptado (enmendado 2026-12-16: tarea 7, `msg_d86b3526da04`)
+Estado: aceptado (enmendado 2026-12-16: tarea 7, `msg_d86b3526da04`; tarea 8, `msg_9644a61d6694`)
 
 ## Contrato común (lo fijan todas las tareas)
 - Archivo `~/.local/state/supervisar/canal` (diseño de Fable): una palabra, `panel`, `bot` o
@@ -38,6 +38,9 @@ para toda pregunta (`preguntas-con-askuserquestion.md`) se ajusta a REQ-8.
 | Escenarios: con `bot`/`telegram`, sin AskUserQuestion ni push por `pregunta:`; con `panel`, diálogo; push de `cierre:` igual | REQ-8 |
 | Prueba final: los README traen uso recomendado, cómo elegir y actualización conjunta | REQ-11 |
 | Relé: una marca en envío sin confirmar de una pregunta cerrada no figura en los pendientes del panel | REQ-12 |
+| Panel: tocar una opción pasa a la siguiente sin esperar y avisa si el envío falla | REQ-13 |
+| Worker: la respuesta del panel no espera lecturas del bot de otras preguntas | REQ-13 |
+| Relé: con otro canal no lee ítems de preguntas cerradas; con el bot pausado, ninguno | REQ-14 |
 
 ## Orden de trabajo
 ### Tarea 1: script `canal` y sus tests (REQ-1, 4, 10)
@@ -56,6 +59,10 @@ Correr `canal` solo si Denis nombra uno; confirmar; diálogo solo con `panel`; p
 ### Tarea 7: arreglo del envío sin confirmar de preguntas cerradas (REQ-12)
 Primero un test que lo reproduzca; después, que los pendientes del bot omitan el envío sin
 confirmar de una pregunta ya cerrada.
+
+### Tarea 8: respuesta rápida del panel y lecturas del relé (REQ-13, 14)
+Primero tests que reproduzcan la espera y las lecturas de más; después, que el panel avance sin
+esperar y el relé lea solo lo que pide REQ-14.
 
 Las tareas 1 a 4 corren en paralelo con el contrato de arriba: Antigravity
 (`gemini-4-hydrogen-high`; Codex sin cuota hasta el 19/12), una por worker, cada una en su

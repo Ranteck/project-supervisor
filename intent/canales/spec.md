@@ -33,6 +33,11 @@ Diseño: Fable; revisión cruzada en `revision-cruzada/registro.md`.
   plugin y servicio se actualizan juntos. Origen: Resultado esperado, "por recomendaciones".
 - REQ-12 MUST: un aviso de envío sin confirmar de una pregunta ya cerrada (respondida, resuelta o
   reemplazada) desaparece solo del panel, sin «Reintentar». Origen: Cambios 2026-12-16.
+- REQ-13 MUST: al tocar una opción, el panel pasa enseguida a la siguiente y avisa solo si el
+  envío falla; la respuesta no espera lecturas del bot de otras preguntas. Origen: Cambios
+  2026-12-16 (`msg_9644a61d6694`).
+- REQ-14 MUST: con un canal distinto de `bot`, el relé solo relee los ítems del bot de preguntas
+  abiertas (REQ-6), y ninguno con el bot pausado. Origen: Cambios 2026-12-16 (`msg_9644a61d6694`).
 
 ## Capacidades y escenarios
 ### Elegir (REQ-1, 2, 4, 9)
@@ -51,6 +56,11 @@ Diseño: Fable; revisión cruzada en `revision-cruzada/registro.md`.
 - GIVEN `bot` con una abierta enviada · WHEN Denis elige `telegram` · THEN en un minuto llega a
   Telegram y el ítem del bot sigue respondible; vale la primera respuesta válida.
 - WHEN vuelve a `bot` · THEN esa pregunta no se reenvía y una resuelta no reaparece.
+
+### Responder rápido (REQ-13, 14)
+- GIVEN `panel`, bot pausado y avisos viejos del bot · WHEN Denis toca una opción · THEN el
+  panel pasa enseguida a la siguiente y el relé no lee ítems del bot.
+- WHEN el envío falla · THEN el panel lo avisa en esa pregunta.
 
 ### Advertir (REQ-10)
 - GIVEN Telegram parado · WHEN Denis lo elige · THEN la confirmación y el panel avisan que no

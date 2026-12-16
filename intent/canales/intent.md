@@ -42,3 +42,6 @@ Ninguna.
 - 2026-12-16: suma el arreglo del aviso «Envío sin confirmar» que el panel sigue mostrando, con
   «Reintentar», para preguntas ya respondidas: debe descartarse solo (Denis, vía supervisor,
   `msg_d86b3526da04`).
+- 2026-12-16: suma dos hallazgos del panel: una respuesta no espera al relé del bot, y al tocar
+  una opción el panel pasa a la siguiente y avisa solo si el envío falla (Denis, vía supervisor,
+  `msg_9644a61d6694`).
