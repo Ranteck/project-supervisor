@@ -9,8 +9,9 @@ Origen sin otra cita: Resultado esperado. RDP: `responder-desde-panel`; BS: `bot
 - REQ-2 MUST: en el detalle, el aviso de envío va entre los datos y las opciones y nombra
   destino y posición (F3); un toque que llega menos de 1 s después de pasar a la pregunta
   siguiente no envía. R4.
-- REQ-3 MUST: las opciones son botones (sigue REQ-5 de RDP; su texto se envía literal); el
-  rótulo y el nombre accesible del grupo dicen que elegir envía (F4, F5). R3.
+- REQ-3 MUST: las opciones son filas que muestran su texto completo, con saltos de línea (sigue
+  REQ-5 de RDP; su texto se envía literal); el rótulo y el nombre accesible del grupo dicen que
+  elegir envía (F4, F5). R3.
 - REQ-4 MUST: la fila tiene dos líneas: la pregunta, hasta 90 caracteres; debajo, orquestador,
   conflicto y antigüedad (F7). Enmienda REQ-4 de RDP. Origen: "Dos líneas, enmendar REQ-4".
 - REQ-5 MUST: una pregunta de una línea y hasta 200 caracteres va entera en el título y la
@@ -67,7 +68,13 @@ Origen sin otra cita: Resultado esperado. RDP: `responder-desde-panel`; BS: `bot
 - GIVEN "sí↵pero primero X" WHEN se envía THEN llega "sí pero primero X"; "a  b" llega igual
 
 ## Concerns
-- Sin capturas (Orca en pantalla): si un botón largo hace salto de línea a 390 px (si no, REQ-3
-  queda en filas) y cómo se ven la fila y el interruptor plegado.
+- La captura en vivo a 390 px mostró que el `Button` del kit no hace salto de línea: una opción
+  larga quedaba cortada con scroll horizontal. Por eso REQ-3 pasó de botones a filas (ver Cambios).
+  Falta ver la fila de la lista y el interruptor plegado.
 - REQ-2 agrega una guarda de 1 s que la crítica no pedía: cierra el doble toque que REQ-9 y F3
   dejan abierto (concilio).
+
+## Cambios
+- 2026-12-15: REQ-3 pasa de "botones" a "filas" porque el `Button` del kit no hace salto de línea
+  a 390 px. Es el reemplazo que prevé `tarea-critica.md` (Sin verificar, F4): F4 se cierra con F5
+  y F13. Denis eligió la opción a (msg_f7cc48073b55).
