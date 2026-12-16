@@ -1,5 +1,5 @@
 # Plan: un canal elegido (desde spec.md 2026-12-16 e intent.md 2026-12-16)
-Estado: borrador
+Estado: aceptado
 
 ## Contrato común (lo fijan todas las tareas)
 - Archivo `~/.local/state/supervisar/canal` (diseño de Fable): una palabra, `panel`, `bot` o
