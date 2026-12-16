@@ -31,6 +31,8 @@ Diseño: Fable; revisión cruzada en `revision-cruzada/registro.md`.
   alcance, "Elegir el canal en forma automática".
 - REQ-11 SHOULD: los README dicen el uso recomendado de cada canal, cómo elegirlo y que skill,
   plugin y servicio se actualizan juntos. Origen: Resultado esperado, "por recomendaciones".
+- REQ-12 MUST: un aviso de envío sin confirmar de una pregunta ya cerrada (respondida, resuelta o
+  reemplazada) desaparece solo del panel, sin «Reintentar». Origen: Cambios 2026-12-16.
 
 ## Capacidades y escenarios
 ### Elegir (REQ-1, 2, 4, 9)

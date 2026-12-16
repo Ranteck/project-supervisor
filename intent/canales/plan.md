@@ -1,5 +1,5 @@
 # Plan: un canal elegido (desde spec.md 2026-12-16 e intent.md 2026-12-16)
-Estado: aceptado
+Estado: aceptado (enmendado 2026-12-16: tarea 7, `msg_d86b3526da04`)
 
 ## Contrato común (lo fijan todas las tareas)
 - Archivo `~/.local/state/supervisar/canal` (diseño de Fable): una palabra, `panel`, `bot` o
@@ -37,6 +37,7 @@ para toda pregunta (`preguntas-con-askuserquestion.md`) se ajusta a REQ-8.
 | Panel y manifiesto: sin «Fuera de la PC», «Volví» ni `botThresholdMinutes` | REQ-7 |
 | Escenarios: con `bot`/`telegram`, sin AskUserQuestion ni push por `pregunta:`; con `panel`, diálogo; push de `cierre:` igual | REQ-8 |
 | Prueba final: los README traen uso recomendado, cómo elegir y actualización conjunta | REQ-11 |
+| Relé: una marca en envío sin confirmar de una pregunta cerrada no figura en los pendientes del panel | REQ-12 |
 
 ## Orden de trabajo
 ### Tarea 1: script `canal` y sus tests (REQ-1, 4, 10)
@@ -52,6 +53,9 @@ Correr `canal` solo si Denis nombra uno; confirmar; diálogo solo con `panel`; p
 `cierre:`.
 ### Tarea 5: README (REQ-11), después de 1 a 4.
 ### Tarea 6: traer `main`, re-pinear `orca-catalog.json` y correr suites completas.
+### Tarea 7: arreglo del envío sin confirmar de preguntas cerradas (REQ-12)
+Primero un test que lo reproduzca; después, que los pendientes del bot omitan el envío sin
+confirmar de una pregunta ya cerrada.
 
 Las tareas 1 a 4 corren en paralelo con el contrato de arriba: Antigravity
 (`gemini-4-hydrogen-high`; Codex sin cuota hasta el 19/12), una por worker, cada una en su

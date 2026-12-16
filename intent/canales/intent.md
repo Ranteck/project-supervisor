@@ -39,3 +39,6 @@ Supervisar para Orca (panel y relé del bot); el bot de Telegram; sus README.
 Ninguna.
 
 ## Cambios
+- 2026-12-16: suma el arreglo del aviso «Envío sin confirmar» que el panel sigue mostrando, con
+  «Reintentar», para preguntas ya respondidas: debe descartarse solo (Denis, vía supervisor,
+  `msg_d86b3526da04`).
