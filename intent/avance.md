@@ -18,3 +18,265 @@ Revisión solo lectura del intent de la migración, hecha con `product-managemen
 6. **Falta un riesgo: un espejo puede desincronizarse.** El intent no dice quién detecta un push fallido o un commit directo en un espejo (`scripts/espejos.sh`). Si los usuarios externos importan, falta definir cómo se detecta.
 
 Recomendación: empezar por 1 y 2 juntos. Un solo intent raíz nuevo resuelve 1, 3 y 5, y deja claro de qué cuelgan `telegram` y `observabilidad-panel`.
+
+## 2026-12-15 · decisiones del arquitecto para el plan de métricas
+
+Consulta 8.3 a Fable 5.2 (solo lectura). Verificado por el orquestador: `feat/telegram` en `origin/main`; tokens duplicados en `traza:1667-1670` y `traza:1738-1741`; tope de 10.000 mensajes en `estado:99`. F1 pendiente de Denis (`msg_f843ba5748b2`).
+
+
+Fable 5.2 · 2026-12-15 · solo lectura. Contrasté los hechos con el código, el buzón real (3.989
+mensajes), los 20 runs con alta, la telemetría del 14 y 15/12 y Langfuse.
+
+### Resumen
+- **D1:** c, pero más chica. Telegram y la pestaña ya se distinguen en Orca y no escriben nada. El
+  registro es solo para panel, bot y supervisor, lo escribe un único script y la clave es el id del
+  reply, sin fallback a `msg_id`.
+- **D2:** tu elección alcanza. No propagues task/dispatch id.
+- **D3:** CLI nuevo `metricas`, sí; importar el modelo de `traza`, no. El cálculo va en un módulo
+  común que usan los dos.
+- **Faltan cuatro decisiones** (F1 a F4). F1, el consumo del supervisor, necesita el OK de Denis
+  porque agrega algo al spec aceptado.
+
+### Correcciones a los hechos relevados
+- `feat/telegram` ya está en `main` (`94cc1d1`), y `estado` cambió ahí. Traé `main` a tu rama antes
+  de planificar.
+- Panel y bot sí se distinguen dentro del proceso: `answerQuestion` recibe `'panel'`
+  (`worker.ts:349`) o `'bot'` (`bot-worker.ts:378`). El dato se pierde recién en el `reply`.
+- Un `reply --from run:<supervisor>` queda guardado con ese `from_handle`
+  (`intent/telegram/avance.md:94-108`). Los 184 `Re:` a preguntas del supervisor salen de `term_…`.
+
+### D1 · Canal de cada respuesta
+**Elección: c, reducida.**
+
+| Canal | De dónde sale |
+| --- | --- |
+| Telegram | `from_handle` del reply igual al `to_handle` de la pregunta (`run:<supervisor>`) |
+| pestaña | `decisión: <id>`, la mande el orquestador o el supervisor |
+| panel, "resuelta" | cuerpo `ya resuelta (panel)`; cierra la espera y se rotula aparte |
+| panel, bot, supervisor | línea del registro |
+| resto | "canal sin datos" |
+
+- **Registro:** `<git-common-dir>/supervisar/respuestas.jsonl`, una línea
+  `{"reply_id","canal"}`. Pregunta y fecha ya están en el mensaje de Orca.
+- **Un solo escritor:** script `responder --id --canal --body-file [--proyecto]`. Hace el
+  `reply --json`, toma `result.messageId` y agrega la línea. El plugin lo empaqueta como `estado` y
+  `avisos` (sumalo a `tests/supervisar-orca-copia.sh`) y solo cambia los `args` de
+  `sendPanelResponse`.
+- **Si falla el registro, `responder` sale con 0 y avisa por stderr.** La respuesta ya salió; si
+  devolviera error, el panel la daría por fallida y Denis contestaría dos veces.
+- **Sin fallback a `msg_id`:** con dos replies a la misma pregunta no dice cuál es cuál. Sin id,
+  "sin datos".
+- **Canal `reglas`, además de `supervisor`:** el paso 3 de `supervisar` hace que el supervisor
+  conteste solo lo que ya resuelven las reglas. Eso no lo respondió Denis y va aparte. `--canal`
+  es obligatorio para que no se omita.
+
+**Qué cuenta como una respuesta:** una por pregunta, con el canal de la primera válida. Una cadena
+de `reemplaza a` cuenta una vez. Hay un relé que hoy se contaría como pestaña: tras una
+`definitiva:`, el orquestador cierra la repregunta con `decisión:` (paso 4 de "Si reportás a
+uno"). Ese `decisión:` no suma.
+
+**Motivo:**
+- (a) rompe la validez de las respuestas.
+- (b) no sirve para panel ni bot: `--from` es la identidad de un buzón real, y la única sin
+  terminal que está probada ya la usa Telegram.
+- Un mensaje extra de Orca despertaría al supervisor y gastaría tokens por cada respuesta.
+
+**Telegram:** no tiene que escribir el registro, ni ahora ni después. Alcanza con un comentario en
+`telegram:638` y un test que fije que ese `--from` es la marca del canal.
+
+**Orden:** el cambio del plugin va después de integrar `feat/panel-claridad`, que toca `worker.ts`,
+`fuentes.ts` y `bot-worker.ts`. Hasta entonces, panel y bot salen "canal sin datos".
+
+**Riesgo:** el supervisor es un LLM y puede usar `orca orchestration reply` directo; esa respuesta
+queda sin canal. También lo anterior al cambio. No toques el `origin` de `estado`: lo consumen el
+panel y Telegram.
+
+**Qué lo comprobaría:** un test por canal; dos replies a la misma pregunta; registro sin permiso de
+escritura (el reply sale y el código es 0); `definitiva:` con repregunta abierta (cuenta 1). En
+uso real, la proporción de "canal sin datos" tiene que bajar casi a cero.
+
+### D2 · Tokens por tarea y vueltas
+**Elección: derivar todo de Orca y la telemetría actual.**
+
+**Motivo:** de 305 terminales de workers, 303 tuvieron una sola tarea, así que terminal → dispatch
+→ tarea es casi 1 a 1. Las otras 2 se separan por fecha. De 310 workers, 3 no tienen terminal:
+"sin datos".
+
+**Clasificá por estructura, no por título.** En los datos hay 47 hijas tituladas `paso N: …` y 31
+con otros nombres (`impl`, `worker`, `hija`):
+- **Paso:** raíz `paso N:` sin dispatch. Aceptado: `completed` con `result` que empieza con
+  `aceptado:` (71 casos reales).
+- **Hija de un paso:** concilio o arreglo según el título; el resto es la construcción.
+- **Vuelta:** una por tarea, con los tokens de todos sus dispatches. Así el relanzado no se
+  duplica.
+- **Prueba final fallida:** se decide por el encabezado del `body`, como en `estado:task_status`,
+  no por el `status`. Sus arreglos hijos suman tokens a esa misma vuelta, sin contar otra.
+- **Arreglos sin paso padre** (12 raíces): se muestran aparte, no se descartan.
+
+**Riesgo:** Antigravity no emite telemetría, así que un run que lo usa más parece más barato. Cada
+fila de REQ-5 tiene que mostrar su cobertura ("6 de 11 agentes con datos"). Separá los motivos:
+sin telemetría, anterior al colector (empezó el 14/12), `run_not_found`.
+
+**Qué lo comprobaría:** una prueba de partición: tareas + sin tarea + supervisor + ajenos = total
+de tokens de la ventana. Con `telegram`, los tokens por tarea tienen que coincidir con los que hoy
+da `traza` por participante.
+
+**Cuándo propagar el id:** si la partición muestra terminales con varias tareas superpuestas en el
+tiempo. Hoy no pasa.
+
+### D3 · Dónde vive
+**Elección: `metricas` como CLI nuevo y el cálculo en un módulo importable** (p. ej. `medidas.py`,
+al lado de `genai.py`): preguntas con su espera y canal, lectura de usos y clasificación de
+tareas. Lo importan `metricas` y `traza`. `metricas` no importa `traza`.
+
+**Motivo:**
+1. `traza` arma el modelo por slug y toma el último run del intent (`traza:766-768`). Con 5, 3 y 2
+   runs en tres intents, 7 de los 20 quedan fuera, y REQ-5 pide una fila por run.
+2. REQ-7 necesita la clasificación dentro del exportador de `traza`. Si viviera en `metricas`, la
+   importación sería circular.
+3. `intent/observabilidad-panel/` (borrador) pide "mismos cálculos, sin una segunda versión de la
+   lógica".
+4. `traza` aborta con una fecha ilegible; el escenario de REQ-1 pide mostrar el resto.
+5. `traza` carga toda la ventana en memoria: 32 MB de dos días ocupan unos 150 MB. Un mes por cada
+   run no escala. `metricas` tiene que leer los archivos una sola vez, en streaming, y asignar cada
+   evento a un único dueño. Dos terminales de orquestador ya pasaron por dos runs, y sumar run por
+   run puede contarlas doble.
+
+**Alcance en `traza`:** usa el módulo para las preguntas (corrige `traza:1190`, que toma la primera
+respuesta aunque no sea válida) y para REQ-7. Lo demás queda igual. Para validar respuestas,
+reusá `estado.question_fields` y `estado.answer_label`, sin modificar `estado`.
+
+**Riesgo:** el protocolo de respuestas queda en `estado.questions()` y en el módulo, y pueden
+divergir.
+
+**Qué lo comprobaría:** un test que, con los mismos mensajes, exija que el módulo y
+`closed_questions` de `estado` coincidan en qué preguntas están respondidas. Los tests actuales de
+`traza` tienen que pasar; si alguno fija la primera respuesta inválida, explicá el cambio (6.2).
+
+### Decisiones que faltaban
+
+### F1 · El supervisor no aparece en ningún lado (pregunta para Denis)
+REQ-5 lista runs con alta, y el supervisor no tiene alta. Desde el 14/12, sus tres sesiones suman
+unos 191 M de tokens, contra 160 M de todos los orquestadores juntos. Denis quiere saber si vale
+"lo que consume todo este flujo", y sin esta línea falta la parte más grande.
+
+Además hoy se atribuye mal: `traza` solo excluye la terminal actual, y en Langfuse la "consulta"
+más cara de un intent (29 M) es `term_96f8db47`, una sesión anterior del supervisor.
+
+- **Elección:** una línea "supervisor" en el resumen por rango, fuera de los runs, y excluir esas
+  terminales de los runs.
+- **Cómo identificarlas, sin guardar nada nuevo:** la del archivo `terminal` más toda terminal que
+  respondió una `pregunta:` de su buzón. Las temporales del panel y del bot no tienen telemetría.
+- **Límite:** es una inferencia. Una sesión que no respondió nada queda en "sin atribuir", que hay
+  que mostrar.
+- **Trámite:** agrega algo a REQ-5; mandalo como `pregunta:` con esta recomendación.
+
+### F2 · Un total único de tokens no sirve para juzgar desperdicio
+El 96 % de la entrada de Claude y el 94 % de la de Codex son lecturas de caché, mucho más baratas.
+Un total mezclado mide sobre todo cuánto duró la sesión.
+
+- **Elección:** tres números siempre: entrada nueva, caché leída y salida. Para ordenar o comparar,
+  el costo estimado de REQ-8; por eso conviene hacerlo aunque sea MAY.
+- **Cambio:** `genai.uso` solo informa la caché de Codex (`genai.py:506`); falta la de Claude.
+- **Rótulo:** `traza` dice "medido" para Claude. Es el precio de lista que calcula Claude Code, no
+  lo que paga Denis con la suscripción. Va como estimación.
+
+### F3 · Langfuse ya cuenta todo doble (bloquea REQ-7)
+`traza` pone los tokens en el span del participante (`traza:1667-1670`) y otra vez en sus `chat`
+hijos (`traza:1738-1741`). Langfuse suma ambos: 79.616.082 en `chat` y exactamente 79.616.082 en
+participantes.
+
+- **Elección:** tokens solo en los `chat`. El participante lleva tipo de tarea, id de tarea y marca
+  de vuelta, y los `chat` heredan esos atributos para poder filtrar. Sumalos a
+  `ATRIBUTOS_ORCA_TRAZA`, o el colector los descarta.
+- **Ojo:** los `chat` de intentos anteriores hoy no se exportan; hay que incluirlos o se pierden
+  los tokens de los relanzados.
+- **Qué lo comprobaría:** reexportar un run y comparar el total de Langfuse con el de `metricas`.
+  No verifiqué si reexportar pisa los spans viejos.
+
+### F4 · "Sin tarea" necesita desglose
+En `telegram`, el orquestador (US$ 22,30) y la consulta a Fable (US$ 12,54) son el 88 % del costo
+con datos, y los dos caen en "sin tarea".
+
+- **Elección:** mostrar "sin tarea" por rol: orquestador, consulta y sin atribuir. Cabe en REQ-3,
+  que pide tokens por agente.
+
+### Para el plan
+- **Orden:** (1) traer `main`; (2) `medidas.py` y la corrección de `traza`; (3) `metricas`; (4)
+  `responder` y `supervisar`; (5) Langfuse; (6) plugin, tras `panel-claridad`. 4 y 5 pueden ir en
+  paralelo después de 2.
+- **Fecha del rango (REQ-5):** la primera alta válida del run. Con cualquier alta, un run retomado
+  entraría en dos períodos.
+- **Historia:** 4 de los 20 runs ya dan `run_not_found` (no sé por qué). No guardaría copias
+  todavía; van "sin datos".
+- **Fuera de este intent, para avisar:** `estado` falla al llegar a 10.000 mensajes. Hoy hay 3.989
+  y en diciembre entraron unos 117 por día: a ese ritmo, a principios de febrero dejan de funcionar
+  `estado`, el panel, Telegram y estas métricas.
+- **8.4:** no la veo necesaria. El registro es interno, sin migración, y `estado` no cambia.
+
+## 2026-12-15 · aprobación del plan de métricas
+
+Denis (`msg_031ba21669b6`, a): "no quiero que baje el consumo porque sí. Quiero saber si vale la pena el consumo o hay que bajarlo: si mayor consumo significa mejores cosas o no. Tal vez no es lineal el exceso de consumo con mejores cosas." El spec mide consumo y vueltas, pero no lo que se obtuvo a cambio: queda como candidato a enmienda después de este plan.
+
+## 2026-12-16 · prueba final · run run_e692f911affd · task_a04828a6373c
+
+prueba final: aprueba · commit fb28422c3c697c95b5c0c7a833f4e59ef8f62e81
+
+- git rev-parse HEAD = fb28422c3c697c95b5c0c7a833f4e59ef8f62e81 · git status --porcelain vacío
+- M project-supervisor → exit 0
+- M project-supervisor --json → exit 0
+- M telegram → exit 0
+- M --desde 2026-12-14 → exit 0
+- T telegram → exit 0
+- bash tests/supervisar-orca-copia.sh → exit 0
+- uvx --offline pytest supervisar/tests -q → exit 0 (225 passed, 8 xfailed, 244 subtests passed)
+- orca plugin test . --json → exit 0 (fail 0)
+- orca plugin check . --json → exit 0 (issues [], warnings [])
+- Espera → pasa (medidas.analizar_preguntas con fixture propio: q1 2400 s, q2 abierta 600 s, mayor 2400, mediana 1500; fecha ilegible → espera None, "fecha ilegible", fuera de la mediana)
+- Canales → pasa (telegram 3, pestaña 1, canal sin datos 1)
+- Tokens → pasa (clasificar_tareas_y_vueltas con buckets reales: tarea A 600/400/50; tarea B sin_datos_motivo "sin telemetría" y tokens None, no 0; total_parcial True)
+- Vueltas → pasa (arreglo 1, arreglo 2 con dos dispatches y prueba final fallida = 3 vueltas; el relanzado aparece una vez y suma sus dos dispatches: 4 dispatches de 100/10 = 400/40)
+- Comparación → pasa (M --desde 2026-12-14: 6 filas por run con estado terminado/abierto, y aparte las líneas supervisor y sin atribuir)
+- Slug y rango → pasa (panel-claridad run_c32b1dc5f516: por slug y por rango, entrada nueva 4376371, caché 176245039, salida 763604, US$ 85.9150)
+- responder → pasa (orca falso y repo git temporal: escribe {reply_id, canal} en .git/supervisar/respuestas.jsonl, también desde un worktree en el common dir; registro no escribible → exit 0, recorded false, warning registry_write_failed; orca rechaza → exit 1)
+- Privacidad → pasa (M project-supervisor --json no tiene claves body, payload ni cuerpos; solo títulos de tareas y asuntos)
+- Langfuse → pasa (construir_otlp_payload sin exportar: 922 spans con tokens, todos chat; cada chat lleva orca.task.id, orca.task.tipo y orca.vuelta; 0 desacuerdos de marca de vuelta contra M panel-claridad --json; suma input 180621410 − caché 176245039 = 4376371, caché 176245039, salida 763604, igual a metricas. Las 8 vueltas de panel-claridad no tienen telemetría, así que ningún chat lleva orca.vuelta=true, coherente con metricas, que las da sin datos)
+- Revisión de cierre (hecha por mí, sin avance.md):
+- Problema · "Coordinar varios orquestadores en paralelo... contestar sus preguntas incluso desde el celular" → no verificable · requiere a Denis usándolo; hay 6 runs en paralelo en M --desde 2026-12-14
+- Resultado esperado · "algo en telegram... botones" → no verificable · feature intent/telegram/ con run abierto (run_dc122bacdcce), fuera de lo construido aquí
+- Resultado esperado · "mayor visibilidad en el movimiento de los bots" → no verificable · intent/observabilidad-panel/intent.md sigue en borrador
+- Resultado esperado · "tiempo de espera" → cumple · M --desde 2026-12-14 muestra mayor espera por run; escenario Espera
+- Resultado esperado · "intervenciones" / "Denis entra menos a las pestañas" → cumple (medición) · M muestra respuestas por pestaña por run; escenario Canales; si baja con el tiempo es no verificable sin umbrales
+- Resultado esperado · "tokens... muchas vueltas o se desperdician" → cumple · tokens por run, tarea y vueltas en M project-supervisor y en el resumen; escenarios Tokens y Vueltas
+- Resultado esperado · "para eso está Langfuse" → cumple · escenario Langfuse; genai.py:70-73 deja pasar orca.task.id, orca.task.tipo y orca.vuelta en el colector (no exporté)
+- Usuarios · "para mí y para el que lo necesite", PC y celular → no verificable · requiere uso real después del merge
+- Restricciones · "Los repos originales nunca se borran ni se archivan" → cumple · gh repo view: los 6 espejos de espejos.txt existen con isArchived=false
+- Restricciones · "Renombrar, archivar, crear repos... pide el OK de Denis" → no verificable · no hay registro observable en el repo
+- Restricciones · "house-rules y AI-NATIVE-SDLC.md viven fuera del monorepo" → cumple · git ls-files solo tiene intent/archivo/house-rules-fuera/*, ni HOUSE-RULES ni AI-NATIVE-SDLC.md
+- Fuera de alcance · "daily-flock, backoffice-flock, graph-engineer" → cumple · git ls-files no los tiene; carpetas: ai-native-sdlc, handoff-clear, jam-noctura (turno-noche, apagado-seguro, despertador-limite), orquestar, supervisar, supervisar-orca
+- Fuera de alcance · "que cada espejo se instale solo, detectar espejos desincronizados" → cumple · nada nuevo para eso; tests/supervisar-orca-copia.sh solo compara la copia del plugin
+- Cambios · 2026-12-15 migración archivada → cumple · intent/archivo/migracion/ existe
+- Cambios · 2026-12-15 "solo el flujo de supervisión" → cumple · igual que Fuera de alcance
+- Preguntas abiertas · "Umbrales de cada métrica" → no verificable · sigue abierta; el spec aceptado la deja fuera ("el spec mide y compara, no juzga", intent/spec.md Concerns), y fijarla le toca a Denis. Si el criterio "que no queden preguntas abiertas" se aplica estricto al intent raíz, esta línea sería no cumple
+- Finalización · intent, spec y plan en Estado: aceptado → cumple · las cabeceras de los tres lo dicen
+- Finalización · plan hecho → cumple · pasos 1-5 ejercitados arriba; paso 6: supervisar-orca/src/fuentes.ts:26 empaqueta scripts/responder, panel.tsx:201 lo pide, y la copia es idéntica según supervisar-orca-copia.sh
+- Finalización · nada sin commitear → cumple · git status --porcelain vacío
+- Flujo de punta a punta · metricas, traza y responder → cumple · los comandos de arriba salen 0 con datos reales; responder probado con orca falso
+- Canal de una respuesta real desde el panel o el bot → no verificable · requiere a Denis usando el panel después del merge
+
+Complemento del mismo worker (`msg_aec78625d128`): en `run_e692f911affd`, sin exportar, 72 spans `chat` llevan
+`orca.vuelta=true` y suman lo mismo que las 7 vueltas de `metricas` con tokens (92685 / 2169261 / 8514).
+
+### Export a Langfuse, comprobado aparte
+- Reexportar pisa los spans con el mismo id, pero no borra los que ya no se generan: siguen sumando
+  hasta borrar la traza en Langfuse.
+- Langfuse 4.97.0 resta la caché de la entrada y toma `gen_ai.usage.cost` como costo total.
+- Codex no informa su costo: ahí Langfuse hace su propia estimación. Para comparar costos entre runs,
+  vale `metricas`.
+- Denis aprobó borrar y reexportar las 4 trazas viejas (`msg_d8d0a06f9cea`, a). La clave del
+  proyecto no tiene permiso `traces:delete` (HTTP 403): siguen con costos inflados.
+
+## 2026-12-16 · merge a main
+
+`6f7d20b` en `main`, espejos sincronizados (Actions 49925181213) y plugin actualizado en Orca con el hash del
+pin (`3975ccb2…`). Falta ver el canal de una respuesta real desde el panel.

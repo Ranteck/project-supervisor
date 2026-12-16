@@ -15,3 +15,10 @@ Rules:
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
 - A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+
+## Entrega
+
+- Si el cambio toca `supervisar-orca/`, volvé a fijar el release en `supervisar/orca-catalog.json` (`commit` = `git subtree split --quiet --prefix=supervisar-orca HEAD`; `contentHash` = el de `orca plugin release-entry supervisar-orca --json` sobre ese contenido commiteado; `supervisar/tests/test_catalogo.py` comprueba el `commit`, y el `contentHash` se comprueba tras el update con `orca plugin list --json`).
+- Después del merge, en la carpeta principal `~/Proyectos/project-supervisor`: `orca plugin update local.supervisar-orca` y `orca plugin restart local.supervisar-orca`.
+- Comprobación: `source.contentHash` de `orca plugin list --json` debe igualar el del último release de `supervisar/orca-catalog.json`.
+- Deshacer: anotá el SHA de `main` antes del merge. Se revierte el cambio neto del rango, haya o no merges: `git diff --binary <previo> <nuevo> | git apply -R --index` y `git commit -m "revert: <slug>"`, push, update, restart y comprobá que el hash sea el previo.
