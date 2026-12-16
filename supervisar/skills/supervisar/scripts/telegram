@@ -114,6 +114,11 @@ class TelegramError(Exception):
         detalle = {"description": self.description} if self.description else {}
         evento(self.operation, self.code, nivel, **detalle)
 
+    @property
+    def api_caida(self):
+        """Falla la API o el acceso al chat (401, 403, 429, 5xx, red), no un mensaje puntual (otro 4xx, como 400)."""
+        return not (isinstance(self.code, int) and 400 <= self.code < 500 and self.code not in (401, 403, 429))
+
 
 class Telegram:
     def __init__(self, token, base_url="https://api.telegram.org"):
@@ -451,26 +456,35 @@ def _resolver_canal_path(canal_path=None):
     return Path(canal_path) if canal_path is not None else Path.home() / ".local/state/supervisar/canal"
 
 
-def leer_canal(path) -> str | None:
+def leer_canal(path, *, registrar=False) -> str | None:
+    """Lee el canal elegido; solo registra un canal inválido con registrar=True.
+
+    Solo la lectura del inicio de cada ciclo registra, para no repetir el WARNING por proyecto.
+    """
+    def invalido(code):
+        if registrar:
+            evento("leer canal", code, logging.WARNING)
+        return None
+
     try:
-        with Path(path).open("rb") as source:
+        # O_NONBLOCK: abrir un FIFO sin escritor no debe colgar el servicio.
+        with open(path, "rb", opener=lambda name, flags: os.open(name, flags | os.O_NONBLOCK)) as source:
+            if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+                return invalido("not_regular_file")
             raw = source.read(32)
     except FileNotFoundError:
         return "panel"
     except OSError as error:
-        evento("leer canal", type(error).__name__, logging.WARNING)
-        return None
+        return invalido(type(error).__name__)
     try:
         text = raw.decode("utf-8")
     except UnicodeDecodeError:
-        evento("leer canal", "invalid_channel", logging.WARNING)
-        return None
+        return invalido("invalid_channel")
     if text.endswith("\n"):
         nombre = text[:-1]
         if nombre in CANALES_VALIDOS:
             return nombre
-    evento("leer canal", "invalid_channel", logging.WARNING)
-    return None
+    return invalido("invalid_channel")
 
 
 def _parsear_comando_canal(texto):
@@ -490,12 +504,21 @@ def _ejecutar_canal(canal_cmd, args):
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         evento("comando /canal", type(error).__name__, logging.ERROR)
         return "No se pudo ejecutar canal."
+    # stderr de canal mezcla eventos JSON (para el log) con líneas para Denis.
+    lineas = res.stderr.splitlines()
+    for linea in lineas:
+        if linea.startswith("{"):
+            LOGGER.info(linea)
     if res.returncode == 0:
-        evento("comando /canal", "ok")
+        evento("comando /canal", "ok", returncode=0)
         return res.stdout.strip() or "Sin salida de canal."
     code = "invalid_argument" if res.returncode == 2 else "canal_error"
     evento("comando /canal", code, logging.WARNING, returncode=res.returncode)
-    return res.stderr.strip() or res.stdout.strip() or "No se pudo consultar o cambiar el canal."
+    if res.returncode in (1, 2) and "Traceback" not in res.stderr:
+        usuario = "\n".join(linea for linea in lineas if linea and not linea.startswith("{"))
+        if usuario:
+            return usuario
+    return "No se pudo consultar o cambiar el canal."
 
 
 def proyectar(lecturas, mapa, telegram, *, canal_path=None, errores=None):
@@ -589,6 +612,7 @@ def _proyectar(lecturas, mapa, telegram, *, completa, canal_path=None, errores=N
                 continue
             if leer_canal(canal_file) != "telegram":
                 break
+            # Un 429 puede ser largo: el canal pudo cambiar mientras se esperaba.
             if telegram.esperar() and leer_canal(canal_file) != "telegram":
                 break
             text = texto_pregunta(lectura.nombre, pregunta)
@@ -842,7 +866,7 @@ def servir(path, chat_id, telegram, orca="orca", *, canal_path=None, latido_path
         if time.monotonic() >= siguiente:
             siguiente = time.monotonic() + INTERVALO_ESTADO
             with unidad_de_trabajo():
-                leer_canal(canal_file)
+                canal = leer_canal(canal_file, registrar=True)
                 try:
                     lecturas = leer_proyectos(orca)
                 except ErrorLectura:
@@ -850,8 +874,9 @@ def servir(path, chat_id, telegram, orca="orca", *, canal_path=None, latido_path
                 fallo = lecturas is None or any(lectura.error for lectura in lecturas.values())
                 errores_api = []
                 if fallo and not avisado:
-                    if leer_canal(canal_file) == "telegram":
+                    if canal == "telegram":
                         slept = telegram.esperar()
+                        # Un 429 puede ser largo: el canal pudo cambiar mientras se esperaba.
                         if not slept or leer_canal(canal_file) == "telegram":
                             try:
                                 telegram.llamar("sendMessage", chat_id=chat_id, text=ORCA_NO_DISPONIBLE)
@@ -865,7 +890,8 @@ def servir(path, chat_id, telegram, orca="orca", *, canal_path=None, latido_path
                 if lecturas is not None:
                     proyectar(lecturas, mapa, telegram, canal_path=canal_file, errores=errores_api)
                 guardar_mapa(path, mapa)
-                if not errores_api and fallos_polling == 0 and not error_api_entre_ciclos:
+                if not any(error.api_caida for error in errores_api) \
+                        and fallos_polling == 0 and not error_api_entre_ciclos:
                     guardar_latido(latido_file)
                 error_api_entre_ciclos = False
 
@@ -904,8 +930,10 @@ def servir(path, chat_id, telegram, orca="orca", *, canal_path=None, latido_path
                 try:
                     atender(update, mapa, lecturas, telegram, orca,
                             canal_path=canal_file, canal_cmd=canal_script)
-                except TelegramError:
-                    error_api_entre_ciclos = True  # La API registró el fallo y el offset evita reenviar el reply.
+                except TelegramError as error:
+                    # La API registró el fallo y el offset evita reenviar el reply. Frena el
+                    # latido del próximo ciclo salvo un 4xx de un mensaje puntual (la API responde).
+                    error_api_entre_ciclos = error_api_entre_ciclos or error.api_caida
                 finally:
                     guardar_mapa(path, mapa)
 

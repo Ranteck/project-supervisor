@@ -93,6 +93,20 @@ class TelegramTests(unittest.TestCase):
             "with log.open('a', encoding='utf-8') as f:\n"
             "    f.write(json.dumps(sys.argv[1:]) + '\\n')\n"
             "mode = os.environ.get('CANAL_FIXTURE_MODE', '')\n"
+            "event = json.dumps({'event': 'canal', 'operation': 'leer canal', 'code': 'invalid_canal'})\n"
+            "if mode == 'error_con_evento':\n"
+            "    sys.stderr.write(event + '\\nNo se pudo leer el canal.\\n')\n"
+            "    sys.exit(1)\n"
+            "if mode == 'traceback':\n"
+            "    sys.stderr.write('Traceback (most recent call last):\\n  File \"canal\", line 1\\nBoom: SECRET\\n')\n"
+            "    sys.exit(1)\n"
+            "if mode == 'exit3':\n"
+            "    sys.stderr.write(event + '\\nalgo interno\\n')\n"
+            "    sys.exit(3)\n"
+            "if mode == 'ok_con_evento':\n"
+            "    sys.stderr.write(event + '\\n')\n"
+            "    sys.stdout.write('Canal: panel (entrega)\\n')\n"
+            "    sys.exit(0)\n"
             "if mode == 'error':\n"
             "    sys.stderr.write('No se pudo leer el canal.\\n')\n"
             "    sys.exit(1)\n"
@@ -862,6 +876,8 @@ base = Path(''', 1))
         self.canal_path.mkdir()
         self.proyectar()
         self.assertEqual(self.calls, [])
+        # Solo la lectura del ciclo (registrar=True) registra el fallo; proyectar ya no.
+        self.assertIsNone(bot.leer_canal(self.canal_path, registrar=True))
         events = [json.loads(line) for line in self.stderr.getvalue().splitlines()]
         self.assertTrue(any(e["operation"] == "leer canal" for e in events))
         self.canal_path.rmdir()
@@ -957,10 +973,13 @@ base = Path(''', 1))
         self.escribir_canal("panel\n")
         current_time = 0
         polls = 0
+        avisos_tras_poll = []
         real = self.api.llamar
 
         def llamar(method, **params):
             nonlocal polls, current_time
+            if method == "sendMessage":
+                avisos_tras_poll.append(polls)
             if method != "getUpdates":
                 return real(method, **params)
             polls += 1
@@ -995,6 +1014,8 @@ base = Path(''', 1))
         self.assertEqual(sleeps, [8])
         notices = [params["text"] for method, params in self.calls if method == "sendMessage"]
         self.assertEqual(notices, [bot.ORCA_NO_DISPONIBLE])
+        # Sale en el ciclo posterior al segundo poll, no en el que esperó el retry_after con canal bot.
+        self.assertEqual(avisos_tras_poll, [2])
 
     def test_con_otro_canal_lo_publicado_responde_mas_toques_ediciones_y_cierres(self):
         libre = dict(self.question, msg_id="msg_libre", options=[], recommended=None, summary="")
@@ -1209,3 +1230,130 @@ base = Path(''', 1))
         self.assertEqual(len(rechazos), 3)
         for secreto in ("secreto_chat", "secreto_rem", "secreto_grp"):
             self.assertNotIn(secreto, self.stderr.getvalue())
+
+    def test_comando_canal_manda_al_chat_solo_lineas_de_usuario_y_loguea_el_resto(self):
+        casos = (
+            ("error_con_evento", "No se pudo leer el canal.", 1),
+            ("traceback", "No se pudo consultar o cambiar el canal.", 1),
+            ("exit3", "No se pudo consultar o cambiar el canal.", 3),
+            ("ok_con_evento", "Canal: panel (entrega)", 0),
+        )
+        for n, (modo, esperado, rc) in enumerate(casos):
+            with self.subTest(modo=modo), patch.dict(os.environ, {"CANAL_FIXTURE_MODE": modo}):
+                self.calls.clear()
+                self.stderr.truncate(0)
+                self.stderr.seek(0)
+                self.atender(self.mensaje("/canal", update_id=10 + n), {})
+                sent = [params["text"] for method, params in self.calls if method == "sendMessage"]
+                self.assertEqual(sent, [esperado])
+                events = [json.loads(line) for line in self.stderr.getvalue().splitlines()
+                          if line.startswith("{")]
+                if modo != "traceback":
+                    self.assertIn("canal", [e.get("event") for e in events])
+                comando, = [e for e in events if e["operation"] == "comando /canal"]
+                self.assertEqual(comando.get("returncode"), rc)
+                self.assertNotIn("SECRET", self.stderr.getvalue())
+
+    def test_comando_canal_con_el_script_real_y_home_temporal(self):
+        real = TESTS.parent / "skills/supervisar/scripts/canal"
+        with patch.object(bot, "CANAL", real), patch.dict(os.environ, {"HOME": str(self.tmp)}):
+            self.atender(self.mensaje("/canal panel", update_id=10), {})
+            self.canal_path.write_text("whatsapp\n", encoding="utf-8")
+            self.atender(self.mensaje("/canal", update_id=11), {})
+        enviados = [params["text"] for method, params in self.calls if method == "sendMessage"]
+        self.assertIn("telegram → panel", enviados[0])
+        self.assertEqual(enviados[1], "Error: contenido inválido en el archivo de canal; no se modificó.")
+        self.assertEqual(self.canal_path.read_text(encoding="utf-8"), "whatsapp\n")
+
+    def test_latido_se_escribe_aunque_un_mensaje_falle_con_4xx_persistente(self):
+        self.escribir_estado(questions=[self.question])
+        existe_en_el_poll = []
+        real = self.api.llamar
+
+        def llamar(method, **params):
+            if method == "getUpdates":
+                existe_en_el_poll.append(self.latido_path.exists())
+                raise KeyboardInterrupt
+            if method == "sendMessage":
+                self.api_response = (400, {"ok": False, "description": "Bad Request: chat not found"})
+            try:
+                return real(method, **params)
+            finally:
+                self.api_response = None
+
+        try:
+            self.correr_main(llamar)
+        except KeyboardInterrupt:
+            pass
+        self.assertIn("sendMessage", [m for m, _ in self.calls])
+        self.assertEqual(existe_en_el_poll, [True])
+
+    def test_latido_no_se_escribe_si_el_envio_falla_con_5xx(self):
+        self.escribir_estado(questions=[self.question])
+        existe_en_el_poll = []
+        real = self.api.llamar
+
+        def llamar(method, **params):
+            if method == "getUpdates":
+                existe_en_el_poll.append(self.latido_path.exists())
+                raise KeyboardInterrupt
+            if method == "sendMessage":
+                self.api_response = (500, {"ok": False, "description": "Internal Server Error"})
+            try:
+                return real(method, **params)
+            finally:
+                self.api_response = None
+
+        try:
+            self.correr_main(llamar)
+        except KeyboardInterrupt:
+            pass
+        self.assertEqual(existe_en_el_poll, [False])
+
+    def test_latido_no_se_escribe_si_el_envio_falla_con_403(self):
+        self.escribir_estado(questions=[self.question])
+        existe_en_el_poll = []
+        real = self.api.llamar
+
+        def llamar(method, **params):
+            if method == "getUpdates":
+                existe_en_el_poll.append(self.latido_path.exists())
+                raise KeyboardInterrupt
+            if method == "sendMessage":
+                self.api_response = (403, {"ok": False, "description": "Forbidden: bot was blocked by the user"})
+            try:
+                return real(method, **params)
+            finally:
+                self.api_response = None
+
+        try:
+            self.correr_main(llamar)
+        except KeyboardInterrupt:
+            pass
+        self.assertEqual(existe_en_el_poll, [False])
+
+    def test_canal_invalido_se_registra_una_vez_por_ciclo(self):
+        otro = self.crear_repo("estacion", "run_estacion")
+        self.escribir_repos(self.repo, otro)
+        self.escribir_estado(questions=[self.question])
+        self.escribir_estado(otro, questions=[self.question])
+        self.escribir_canal("whatsapp\n")
+
+        def llamar(method, **params):
+            if method == "getUpdates":
+                raise KeyboardInterrupt
+            return {"result": {"is_bot": True, "id": 12}}
+
+        try:
+            self.correr_main(llamar)
+        except KeyboardInterrupt:
+            pass
+        invalidos = [line for line in self.stderr.getvalue().splitlines() if '"invalid_channel"' in line]
+        self.assertEqual(len(invalidos), 1)
+
+    def test_leer_canal_no_bloquea_con_un_fifo_ni_acepta_no_regulares(self):
+        fifo = self.tmp / "canal-fifo"
+        os.mkfifo(fifo)
+        self.assertIsNone(bot.leer_canal(fifo, registrar=True))
+        self.assertIn('"not_regular_file"', self.stderr.getvalue())
+        self.assertIsNone(bot.leer_canal(self.tmp))
