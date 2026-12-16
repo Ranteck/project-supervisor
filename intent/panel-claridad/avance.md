@@ -125,3 +125,14 @@ ilegible como proyecto presente sin comentario (los ids los arma el propio panel
 Falta, con Denis en la PC (msg_6d3210176c1d: a, esperar): capturas a 390 px (Orca minimizada con su botón), aceptar e integrar
 los pasos 2 a 4, crítica de Fable, prueba final y prueba manual (incluido pegar texto con saltos
 de línea en el campo real).
+
+## 2026-12-15 · captura en vivo a 390 px y opciones en filas
+`shot --scenario` no funciona bajo Umbriel: Orca no puede minimizarse ahí (Denis). Con su OK
+(msg_56afabb3a053, a) se cargó `panel-claridad-p2c` como plugin de desarrollo y se capturó el
+panel en vivo (`orca plugin shot local.supervisar-orca --width 390`): el detalle de una pregunta
+real mostró que el `Button` del kit no hace salto de línea (opción de ~100 caracteres cortada,
+scroll horizontal, estrella fuera de vista). Se descargó la rama; el plugin instalado quedó
+pidiendo reconsentimiento y se volvió a habilitar con su huella (`running`). Denis eligió volver a
+`ListItem` (msg_f7cc48073b55, a): REQ-3 enmendado (057d4cb) y arreglo hijo del paso 2
+(`Ranteck/panel-claridad-p2d`). La captura de la lista quedó sin sacar (el panel abrió la
+pregunta guardada en `selected`).
