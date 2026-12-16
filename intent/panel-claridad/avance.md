@@ -181,3 +181,20 @@ Denis pidió a Fable revisar el control para hacerlo más bonito; Fable recomend
 (recuadro con el interruptor sin rebote, franja para "Volví", línea del plegable cerrado), que
 cabe en REQ-6 y cierra N6. N16 (a, msg_1e59fd7d35ff) enmendó el escenario del umbral (9d6cfc1).
 Denis eligió a (msg_d7eeeeada35b): arreglo task_5efd104acd6d en `panel-claridad-fpc`.
+
+## 2026-12-16 · revisiones de cierre
+- `/code-review medium main...feat/panel-claridad`: sin hallazgos importantes.
+- `/pr-review-toolkit:review-pr tests errors comments types` sobre `ace04cd...feat/panel-claridad`
+  (lo no revisado en la pasada anterior): sin `Critical`. Confirmados en el código y al arreglo
+  task_eaa2e848ce89 (`panel-claridad-rev2`):
+  - tests (Important): nada verifica que "Sacando…" no aparezca al enviar una respuesta; una
+    búsqueda por título (`panel.test.tsx:1592`) dejó de ver el aviso común;
+  - comentarios (Important): la condición de cierre de `refresh()` omite el envío ya recibido;
+  - sugerencias que fallan en el uso normal: "Listo" para una pregunta cerrada por otro,
+    "Guardando…" con cualquier acción del bot, "Actualizá" sin botón en el detalle, el aviso de
+    cierre que pisa "Enviado a…", la advertencia que sigue tras enviar el borrador de una
+    pregunta que volvió; más tres huecos de tests y docstrings.
+- Riesgo aceptado, sin arreglo: si el pedido del bot vence después de aplicarse, el interruptor
+  vuelve y dice "No se pudo…" aunque el cambio entró (anterior a este rango; la lectura
+  siguiente lo corrige). Fuera de alcance: las aserciones de "Elegida por" buscan en toda la
+  pantalla (anterior).
