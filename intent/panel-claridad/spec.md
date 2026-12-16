@@ -14,9 +14,9 @@ Origen sin otra cita: Resultado esperado. RDP: `responder-desde-panel`; BS: `bot
   elegir envía (F4, F5). R3.
 - REQ-4 MUST: la fila tiene dos líneas: la pregunta, hasta 90 caracteres; debajo, orquestador,
   conflicto y antigüedad (F7). Enmienda REQ-4 de RDP. Origen: "Dos líneas, enmendar REQ-4".
-- REQ-5 MUST: una pregunta de una línea y hasta 200 caracteres va entera en el título y la
-  tarjeta lleva solo el contexto; otra, el título lleva su primera línea u oración, hasta 200
-  caracteres cortados en palabra, y la tarjeta el resto, con formato. La tarjeta se desplaza
+- REQ-5 MUST: una pregunta de una línea y hasta 200 caracteres va entera en el título; otra, el
+  título lleva su primera línea u oración, hasta 200 caracteres cortados en palabra, y el resto
+  va debajo, con formato y sin tope de alto. La tarjeta lleva solo el contexto y se desplaza
   pasados 240 px (F8, F24). R6.
 - REQ-6 MUST: los controles del bot van debajo de la cola, plegados en "Bot del celular": un
   interruptor y cuándo reenvía según el umbral; con el modo encendido, arriba solo una línea con
@@ -33,8 +33,9 @@ Origen sin otra cita: Resultado esperado. RDP: `responder-desde-panel`; BS: `bot
   worker), el título dice "Puede que haya llegado", el borrador queda y se ofrece la pestaña; una
   falla confirmada sigue siendo "No se envió" (F14).
 - REQ-11 MUST: si una lectura completa muestra cerrada la pregunta abierta, sin envío propio en
-  curso, el panel vuelve a la lista con un aviso `warning` (F15) que cita el borrador, si hay, y
-  queda hasta que Denis lo cierra; recién entonces se borra el borrador. Sigue REQ-8 de RDP.
+  curso, el panel vuelve a la lista. Con borrador, un aviso `warning` (F15) lo cita y queda hasta
+  que Denis lo cierra; recién entonces se borra el borrador. Sin borrador, va el aviso común, que
+  se va con la acción siguiente. Sigue REQ-8 de RDP.
 - REQ-12 MUST: los grupos se ordenan por su pregunta más vieja, y "i / n" sigue ese orden (F16).
 - REQ-13 MUST: en un conflicto, cada opción dice quién la eligió, con el criterio de rótulos de
   `estado`; las respuestas que no coinciden siguen aparte, con origen (F17; REQ-10 de RDP).
@@ -53,10 +54,12 @@ Origen sin otra cita: Resultado esperado. RDP: `responder-desde-panel`; BS: `bot
 - GIVEN "Ya resuelta" WHEN Denis cancela THEN no sale nada
 
 ### Leer (REQ-4, 5, 11-13, 15)
-- GIVEN una oración de 300 caracteres THEN el título lleva 200 y la tarjeta el resto
+- GIVEN una oración de 300 caracteres THEN el título lleva 200 y el resto va debajo, fuera de la
+  tarjeta
 - GIVEN la más vieja en el último proyecto de Orca THEN su grupo va primero
 - GIVEN un borrador WHEN la responden en la pestaña THEN aviso con el borrador hasta cerrarlo;
-  GIVEN una lectura con error THEN no hay aviso y el detalle sigue
+  GIVEN ningún borrador WHEN la responden en la pestaña THEN aviso común; GIVEN una lectura con
+  error THEN no hay aviso y el detalle sigue
 - GIVEN `a` por rótulo y "otra cosa" THEN la opción a dice quién y "otra cosa" va aparte
 
 ### Bot (REQ-6-8)
@@ -78,3 +81,9 @@ Origen sin otra cita: Resultado esperado. RDP: `responder-desde-panel`; BS: `bot
 - 2026-12-15: REQ-3 pasa de "botones" a "filas" porque el `Button` del kit no hace salto de línea
   a 390 px. Es el reemplazo que prevé `tarea-critica.md` (Sin verificar, F4): F4 se cierra con F5
   y F13. Denis eligió la opción a (msg_f7cc48073b55).
+- 2026-12-16: REQ-5 saca el resto de la pregunta de la tarjeta de 240 px, que queda solo para el
+  contexto: en una pregunta larga, lo que se pregunta solía quedar escondido al final de la caja
+  (N3 de la crítica repetida por Fable). Denis eligió la opción a (msg_011e13c520b9).
+- 2026-12-16: REQ-11 deja la advertencia que hay que cerrar solo para cuando hay borrador; sin
+  borrador, va el aviso común (N9 de la crítica repetida). Denis eligió la opción a
+  (msg_27668a422dc1).
