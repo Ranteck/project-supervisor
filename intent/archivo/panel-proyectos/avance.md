@@ -32,3 +32,7 @@ Finalización · "intent, spec y plan en Estado: aceptado, plan hecho y nada sin
 ## 2026-12-16 · prueba manual de Denis
 
 Pregunta `msg_2281e6cf7287`, respuesta `msg_8c72bd241319`: "a) Bien: el grupo plegado sigue plegado al reabrir, muestra su cantidad y no suma al título; archivá". Resuelve el `no verificable` de la prueba final (el panel en el Orca real), con el plugin instalado en contentHash `824f04b…`.
+
+## 2026-12-16 · entrega
+
+Merge a `main`: previo `bbdf1e025d733a8a5825534cb2f645315a31a512`, nuevo `35202de80db620c5daa767909751d96ef086f53a` (fast-forward, prueba final en `6b6cfb8`). El plan es anterior a «Entrega y vuelta atrás»: solo merge. Plugin instalado actualizado (contentHash `824f04b…`, igual al catálogo). Registro de la prueba manual y archivo entraron en `bcfb395`.
