@@ -18,7 +18,7 @@ Rules:
 
 ## Entrega
 
-- Si el cambio toca `supervisar-orca/`, volvé a fijar el release en `supervisar/orca-catalog.json` (commit del subtree y `contentHash` de `orca plugin release-entry`).
+- Si el cambio toca `supervisar-orca/`, volvé a fijar el release en `supervisar/orca-catalog.json` (`commit` = `git subtree split --quiet --prefix=supervisar-orca HEAD`; `contentHash` = el de `orca plugin release-entry supervisar-orca --json` sobre ese contenido commiteado; `supervisar/tests/test_catalogo.py` lo comprueba).
 - Después del merge, en la carpeta principal `~/Proyectos/project-supervisor`: `orca plugin update local.supervisar-orca` y `orca plugin restart local.supervisar-orca`.
 - Comprobación: `source.contentHash` de `orca plugin list --json` debe igualar el del último release de `supervisar/orca-catalog.json`.
 - Deshacer: anotá el SHA de `main` antes del merge. Las features entran por avance rápido, así que se revierte el rango: `git revert --no-edit <previo>..<nuevo>`, push, update, restart y comprobá que el hash sea el previo.
