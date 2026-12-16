@@ -198,3 +198,32 @@ Denis eligió a (msg_d7eeeeada35b): arreglo task_5efd104acd6d en `panel-claridad
   vuelve y dice "No se pudo…" aunque el cambio entró (anterior a este rango; la lectura
   siguiente lo corrige). Fuera de alcance: las aserciones de "Elegida por" buscan en toda la
   pantalla (anterior).
+
+## 2026-12-16 · prueba final · run run_c32b1dc5f516 · task_6078cd2d6487
+prueba final: falla · commit 80f5902828194894315a85d207adfa98e87daaca
+cd supervisar-orca && orca plugin test . --json → exit 0
+cd supervisar-orca && orca plugin check . --json → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0
+orca plugin test 296 pass / 0 fail → pasa
+orca plugin check valid: true, 10 escenarios, sin issues → pasa
+diff supervisar-orca sin nombres reales de proyectos → pasa
+python3 -m unittest discover -s supervisar/tests → exit 1 (falla test_catalogo.py:51: supervisar/orca-catalog.json fija 000d6aa721563af9dc0940b4a659b22fe49e0fbc y subtree split HEAD es f9753bd97caa71935588d085fb70b61854a9fe0a)
+sh orquestar/tests/check.sh → exit 0
+bash handoff-clear/tests/test_contexto.sh → exit 0
+bash tests/plugin.sh → exit 1 (falla en el paso supervisar/tests por test_catalogo.py:51)
+bash tests/readme.sh → exit 0
+bash tests/espejos.sh → exit 0
+Resultado esperado · "Los 3 P1 y los P2 que no cambian nada que ya decidiste ni piden soporte del kit (21 hallazgos: F2-F5, F7-F21, F24, F26)" → cumple · supervisar-orca/src/panel.tsx:200-271,291-301,365-451,470-618,652-656,703-734, worker.ts:366-367, fuentes.ts:38-53, bot-worker.ts:104-107 y README.md:73-80 implementan F2-F5 (F4 cerrado por F5/F13 en ListItem) y F7-F26
+Resultado esperado · "Fila: La pregunta arriba, hasta 90 caracteres; orquestador y antigüedad en la segunda línea" → cumple · supervisar-orca/src/panel.tsx:291-294,434-451 y escenarios de orca plugin check . --json (lista)
+Resultado esperado · "Bot: Debajo de la cola, en un plegable 'Bot del celular' con un Switch y un texto que dice cuándo reenvía. Arriba solo aparece una línea con 'Volví' mientras el modo fuera está encendido" → cumple · supervisar-orca/src/panel.tsx:400-432,703-711,734 y escenarios lista y modo-fuera de orca plugin check . --json
+Resultado esperado · "Las 8 reglas de diseño de tarea-critica.md valen para todo el panel" → cumple · supervisar-orca/src/panel.tsx:231,296-301,312,372,419-421,438-449,474,539,550-553,584,591,607-612,680-734
+Restricciones · "Siguen valiendo los REQ de responder-desde-panel, bot-supervisor y descartar-conflictos, salvo lo que Denis enmienda acá" → cumple · supervisar-orca/src/panel.tsx, worker.ts, bot-worker.ts y fuentes.ts, 296/296 tests en orca plugin test . --json y tests/supervisar-orca-copia.sh exit 0
+Restricciones · "Solo componentes del kit de Orca. Repo público: tests con nombres inventados" → cumple · supervisar-orca/src/panel.tsx:1-3 importa solo de 'orca' y git diff main...80f5902828194894315a85d207adfa98e87daaca -- supervisar-orca usa solo alpha, beta, orq-* e inventados
+Restricciones · "Ningún test se afloja; los que cambian dicen por qué pedido" → cumple · diff sin skip/todo/only y cambios justificados en intent/panel-claridad/plan.md:45-47 y commits 836f0e1, d4c9103, e8b596e, 59c79e0, 7cadc8b
+Restricciones · "Fable repite la crítica antes de la prueba manual de Denis" → cumple · intent/panel-claridad/plan.md:94 y commits 068f957, 7777348, 749bd23 registran la crítica repetida previa
+Cambios · "2026-12-14: la opción tocada sigue habilitada mientras envía; feature nueva antes que observabilidad-panel; 2026-12-15: Switch de F10 enmienda REQ-6" → cumple · supervisar-orca/src/panel.tsx:195,419-420,566 y carpeta nueva intent/panel-claridad/ sin tocar intent/archivo/responder-desde-panel/
+Fuera de alcance · "un toque envía sin deshacer (F1), el pie fijo (F6, F29), 'Sin nadie esperando · N' (F22), 'Ir a la pestaña' deshabilitado sin pestaña (REQ-9), F23, F25, foco y anuncio de F26, P3 (F27-F42) y línea de tiempo de observabilidad-panel" → cumple · supervisar-orca/src/panel.tsx:472,567,594-623,722 conserva lo previo y no incorpora elementos fuera de alcance
+Preguntas abiertas · "Ninguna" → cumple · intent/panel-claridad/intent.md:36-37
+Flujo · "Flujo de punta a punta del panel (lectura, respuesta, conflicto, cierre externo y bot)" → cumple · orca plugin test . --json (296 pass, 0 fail), orca plugin check . --json (valid: true, 10 escenarios, 0 issues) y bash tests/supervisar-orca-copia.sh (exit 0)
+Visual · "Captura y lectura visual en pantalla a ~390 px (orca plugin shot --scenario)" → no verificable · orca plugin shot --scenario no funciona en esta máquina bajo Umbriel
+Finalización · "intent, spec y plan en Estado: aceptado, plan hecho y nada sin commitear" → cumple · intent/panel-claridad/{intent,spec,plan}.md:2 en Estado: aceptado, plan.md:87-96 actualizado y git status --porcelain vacío
