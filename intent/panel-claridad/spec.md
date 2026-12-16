@@ -63,7 +63,8 @@ Origen sin otra cita: Resultado esperado. RDP: `responder-desde-panel`; BS: `bot
 - GIVEN `a` por rótulo y "otra cosa" THEN la opción a dice quién y "otra cosa" va aparte
 
 ### Bot (REQ-6-8)
-- GIVEN el modo apagado y umbral 0 THEN "Al celular: al instante"; con 10, "más de 10 min"
+- GIVEN el modo apagado y umbral 0 THEN "Al celular: al instante, también con esto apagado"; con
+  10, "más de 10 min"
 - GIVEN el modo encendido WHEN "Volví" falla THEN el error se ve arriba
 - GIVEN un pendiente cuya pregunta ya salió THEN muestra su motivo y no abre nada
 
@@ -87,3 +88,6 @@ Origen sin otra cita: Resultado esperado. RDP: `responder-desde-panel`; BS: `bot
 - 2026-12-16: REQ-11 deja la advertencia que hay que cerrar solo para cuando hay borrador; sin
   borrador, va el aviso común (N9 de la crítica repetida). Denis eligió la opción a
   (msg_27668a422dc1).
+- 2026-12-16: con umbral 0 (el valor por defecto) el modo fuera no cambia nada, así que el texto
+  del umbral lo dice: "Al celular: al instante, también con esto apagado" (N16 de la crítica
+  repetida). Denis eligió la opción a (msg_1e59fd7d35ff).
