@@ -175,3 +175,9 @@ Informe y capturas fuera del repo (scratchpad del orquestador y de Fable).
   Workers parados; worktrees y ramas `fab`, `fab2` y `fab3` borrados.
 - Pendiente: N16 (msg_1e59fd7d35ff) y la propuesta de Fable para el control "Fuera de la PC",
   pedida por Denis (pestaña `fable-fuera-pc`).
+
+## 2026-12-16 · control "Fuera de la PC"
+Denis pidió a Fable revisar el control para hacerlo más bonito; Fable recomendó la opción A
+(recuadro con el interruptor sin rebote, franja para "Volví", línea del plegable cerrado), que
+cabe en REQ-6 y cierra N6. N16 (a, msg_1e59fd7d35ff) enmendó el escenario del umbral (9d6cfc1).
+Denis eligió a (msg_d7eeeeada35b): arreglo task_5efd104acd6d en `panel-claridad-fpc`.
