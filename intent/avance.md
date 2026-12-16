@@ -213,3 +213,7 @@ con datos, y los dos caen en "sin tarea".
   y en diciembre entraron unos 117 por día: a ese ritmo, a principios de febrero dejan de funcionar
   `estado`, el panel, Telegram y estas métricas.
 - **8.4:** no la veo necesaria. El registro es interno, sin migración, y `estado` no cambia.
+
+## 2026-12-15 · aprobación del plan de métricas
+
+Denis (`msg_031ba21669b6`, a): "no quiero que baje el consumo porque sí. Quiero saber si vale la pena el consumo o hay que bajarlo: si mayor consumo significa mejores cosas o no. Tal vez no es lineal el exceso de consumo con mejores cosas." El spec mide consumo y vueltas, pero no lo que se obtuvo a cambio: queda como candidato a enmienda después de este plan.

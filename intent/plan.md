@@ -1,5 +1,5 @@
 # Plan: métricas de project-supervisor (desde spec.md 2026-12-15 e intent.md 2026-12-15)
-Estado: borrador
+Estado: aceptado
 
 Diseño de Fable 5.2 (8.3) en `intent/avance.md`. Rutas sin prefijo: `supervisar/skills/supervisar/`.
 
