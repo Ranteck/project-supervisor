@@ -1,69 +1,68 @@
 # Plan: métricas de project-supervisor (desde spec.md 2026-12-15 e intent.md 2026-12-15)
 Estado: borrador
 
-Decisiones de diseño: Fable 5.2 como arquitecto (8.3), sin revisión cruzada 8.4 (registro
-interno, sin migración, `estado` no cambia). Respuesta completa en `intent/avance.md`.
-Rutas relativas a `supervisar/skills/supervisar/` salvo indicación.
+Diseño de Fable 5.2 (8.3) en `intent/avance.md`. Rutas sin prefijo: `supervisar/skills/supervisar/`.
 
 ## Archivos que cambian
-Existentes: `scripts/traza`, `scripts/genai.py`, `scripts/telegram` (un comentario),
-`SKILL.md`, `supervisar/tests/test_traza.py`, `test_genai.py`, `test_telegram.py`,
-`supervisar-orca/src/fuentes.ts`, `worker.ts`, `bot-worker.ts`, `tests/supervisar-orca-copia.sh`.
-Nuevos: `scripts/medidas.py` (cálculo común), `scripts/metricas` (CLI), `scripts/responder`
-(reply + registro), `supervisar/tests/test_medidas.py`, `test_metricas.py`, `test_responder.py`.
-`scripts/estado` no cambia: se reusan `question_fields` y `answer_label`.
+Existentes: `scripts/traza`, `scripts/genai.py`, `scripts/telegram` (comentario), `SKILL.md`,
+`supervisar/tests/test_traza.py`, `test_genai.py`, `test_telegram.py`,
+`supervisar-orca/src/fuentes.ts`, `worker.ts`, `bot-worker.ts`,
+`supervisar-orca/test/worker.test.ts`, `adversario.test.ts`, `tests/supervisar-orca-copia.sh`.
+Nuevos: `scripts/medidas.py`, `scripts/metricas`, `scripts/responder`,
+`supervisar-orca/scripts/responder` (copia), `supervisar/tests/test_medidas.py`,
+`test_metricas.py`, `test_responder.py`.
 
 ## Tests a escribir
 | Test (comportamiento observable) | REQ |
 | --- | --- |
-| Espera hasta la primera respuesta válida; abierta, anulada y reemplazada; mayor y mediana | REQ-1 |
-| Fecha ilegible: "sin datos", fuera de la mediana, el resto se muestra | REQ-1, REQ-6 |
-| `medidas` y `estado` coinciden en qué preguntas están respondidas | REQ-1 |
-| Canal por pregunta: Telegram por `from_handle`, pestaña por `decisión:`, panel/bot/supervisor/reglas por registro, resto "canal sin datos" | REQ-2 |
-| `definitiva:` con repregunta: una respuesta; cadena `reemplaza a`: una | REQ-2 |
-| `responder`: dos replies a una pregunta quedan con su canal; registro sin permiso: reply sale y código 0 | REQ-2 |
-| Tokens por tarea: entrada nueva, caché y salida; "sin tarea" por rol; agente sin telemetría "sin datos" y total parcial | REQ-3, REQ-6 |
-| Partición: tareas + sin tarea + ajenos = total de la ventana | REQ-3 |
-| Vueltas por estructura (paso raíz, hijas, `aceptado:`); relanzado no duplica; prueba final fallida por su `body`; arreglos sin padre aparte | REQ-4 |
-| Resumen: una fila por run según su primera alta válida, con estado y cobertura ("6 de 11 agentes") | REQ-5, REQ-6 |
-| Línea "supervisor": sus sesiones salen de los runs; una sesión sin respuestas queda "sin atribuir" | REQ-5 |
-| Export: tokens solo en `chat`, con tarea y marca de vuelta; total de Langfuse igual al de `metricas` | REQ-7 |
-| Costo estimado rotulado como estimación | REQ-8 |
+| Espera hasta la primera válida; abierta, anulada (hasta `anulada:`, ignora una `definitiva:` posterior) y reemplazada; mayor y mediana | REQ-1 |
+| Fecha ilegible: "sin datos", fuera de la mediana | REQ-1, REQ-6 |
+| `medidas` y `estado` coinciden en qué preguntas no anuladas están respondidas | REQ-1 |
+| Canal: Telegram por `from_handle`, pestaña por `decisión:`, panel/bot/supervisor por registro, "ya resuelta (panel)" rotulada aparte, resto "canal sin datos" | REQ-2 |
+| `reglas` y mensajes libres no cuentan como respuestas de Denis y la salida lo avisa; `definitiva:` con repregunta y cadena `reemplaza a` cuentan una | REQ-2 |
+| `responder`: dos replies a una pregunta con su canal; registro sin permiso → reply sale, código 0; línea corrupta → se salta y cuenta "sin datos" | REQ-2, REQ-6 |
+| `telegram`: el `--from run:<supervisor>` es la marca del canal | REQ-2 |
+| Panel y bot llaman a `responder` con su canal y la ruta del proyecto | REQ-2 |
+| Tokens por agente y tarea (entrada nueva, caché, salida); "sin tarea" por rol; sin telemetría "sin datos", total parcial | REQ-3, REQ-6 |
+| Partición contra un total conocido con logs y métricas del mismo consumo: tareas + sin tarea + supervisor + ajenos = total, sin duplicar | REQ-3 |
+| Vueltas por estructura: arreglos de un paso; paso aceptado no es vuelta; worker parado o relanzado de paso no aceptado; tokens de todos sus dispatches una vez; prueba final fallida por su `body`; arreglos sin padre aparte | REQ-4 |
+| Resumen: fila por run por su primera alta válida, con estado, mayor espera, respuestas desde la pestaña, tokens, vueltas y cobertura; `run_not_found` con motivo | REQ-5, REQ-6 |
+| Línea "supervisor": suma del rango, sus sesiones fuera de los runs, sesión sin respuestas "sin atribuir" | REQ-5 |
+| Export: tokens solo en `chat`, con tarea y vuelta, incluidos intentos anteriores | REQ-7 |
+| Costo rotulado como estimación | REQ-8 |
 
 ## Orden de trabajo
-1. `medidas.py`: preguntas, espera y canal (REQ-1, REQ-2); lectura de telemetría en streaming
-   con un dueño por evento; clasificación de tareas y vueltas por estructura (REQ-3, REQ-4,
-   REQ-6); sesiones del supervisor por su archivo `terminal` y por quién respondió preguntas de
-   su buzón, excluidas de los runs (REQ-5). `genai.uso` suma la caché de Claude.
-2. `traza` usa `medidas` para las preguntas (corrige `traza:1190`). Los tests actuales siguen
-   pasando; si alguno fija la respuesta inválida, se explica (6.2).
-3. `metricas <slug|--desde --hasta>`: vista por run y resumen por rango (REQ-1 a REQ-6, REQ-8).
-4. `responder --id --canal --body-file`: hace el reply, registra `{reply_id, canal}` en
-   `<git-common-dir>/supervisar/respuestas.jsonl` y `SKILL.md` lo usa con canal `supervisor` o
-   `reglas`. Comentario y test del `--from` en `telegram` (REQ-2).
-5. Export a Langfuse: tokens solo en `chat`, atributos de tarea y vuelta en
-   `ATRIBUTOS_ORCA_TRAZA`, `chat` de intentos anteriores incluidos (REQ-7).
-6. Plugin: `sendPanelResponse` llama a `responder` con `panel` o `bot`; copia en
-   `supervisar-orca-copia.sh` (REQ-2). Recién después de integrar `feat/panel-claridad`.
+1. `medidas.py`: preguntas, espera y canal; telemetría en streaming con un dueño por evento y
+   sin duplicar señales; tareas y vueltas por estructura; sesiones del supervisor (archivo
+   `terminal` y quién respondió su buzón). `genai.uso` suma la caché de Claude (REQ-1 a REQ-6).
+2. `traza` usa `medidas` para las preguntas (corrige `traza:1190`); si un test fija la respuesta
+   inválida, se explica (6.2).
+3. `metricas <slug|--desde --hasta>`: vista por run, resumen y línea "supervisor" (REQ-1 a
+   REQ-6, REQ-8).
+4. `responder --id --canal --proyecto (--body|--body-file)`: reply y línea `{reply_id, canal}`
+   en una sola escritura a `<git-common-dir>/supervisar/respuestas.jsonl`. `SKILL.md` lo usa
+   con `supervisor` o `reglas` y nombra `metricas`. Comentario y test en `telegram` (REQ-2).
+5. Export a Langfuse: tokens solo en `chat`, tarea y vuelta en `ATRIBUTOS_ORCA_TRAZA` (REQ-7).
+6. Plugin: `sendPanelResponse` llama a `responder` con `panel` o `bot` y la ruta del proyecto;
+   copia en `supervisar-orca-copia.sh`; adaptar `worker.test.ts` y `adversario.test.ts` (REQ-2).
 
-Los pasos 4 y 5 van en paralelo después del 1. Cada paso lo construye un worker (Codex o
-Antigravity, nivel medio) con revisión 8.2; prueba final al terminar.
+Dependencias: 2 tras 1; 3, 4 y 5 en paralelo tras 2 (no comparten archivos); 6 tras 4 y tras
+integrar `feat/panel-claridad`. Workers de nivel medio, revisión 8.2 y prueba final.
 
 ## Riesgos
-- Antigravity no emite telemetría: sus runs parecen más baratos. La cobertura por fila lo hace
-  visible.
-- El supervisor puede hacer un `reply` sin `responder`: esa respuesta queda "canal sin datos".
-- El protocolo de respuestas vive en `estado` y en `medidas` y puede divergir; lo cubre el test
-  de coincidencia.
-- Reexportar a Langfuse puede no pisar los spans viejos (sin verificar).
-- Hasta el paso 6, panel y bot salen "canal sin datos".
+- Antigravity no emite telemetría: la cobertura por fila lo muestra.
+- Un `reply` directo del supervisor queda "canal sin datos"; panel y bot también, hasta el paso 6.
+- `estado` y `medidas` pueden divergir: lo cubre la paridad. `estado` hoy acepta una
+  `definitiva:` tras una anulada, contra `supervisar`: se informa aparte.
+- Escrituras simultáneas al registro: una línea por append; una corrupta se salta.
+- Reexportar puede no pisar spans viejos en Langfuse: se verifica.
+- `medidas` lee el buzón como `estado` y hereda su tope de 10.000 mensajes.
 
 ## Prueba
-`python3 -m pytest supervisar/tests` y los tests del plugin (`npm test` en `supervisar-orca`).
-Manual: `metricas telegram` contra Orca real, comparar sus tokens por tarea con `traza telegram`
-por participante y su total con Langfuse tras reexportar; `metricas --desde 2026-12-14` muestra
-una fila por run con cobertura; responder una pregunta desde el panel y verla con su canal.
+`python3 -m pytest supervisar/tests`; en `supervisar-orca`, `orca plugin test . --json`; desde la
+raíz, `bash tests/supervisar-orca-copia.sh`. Manual con Orca real: `metricas telegram` contra
+`traza telegram` y Langfuse; `metricas --desde 2026-12-14` con filas, cobertura y "supervisor";
+una respuesta del panel con su canal.
 
 ## Fuera de este plan, para avisar a Denis
-`estado` deja de funcionar a los 10.000 mensajes del buzón (`estado:99`). Hoy hay unos 4.000 y
-entran unos 117 por día: rompe a principios de febrero.
+`estado` deja de funcionar a los 10.000 mensajes (`estado:99`): rompe hacia febrero.
