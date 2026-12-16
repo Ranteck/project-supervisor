@@ -34,10 +34,12 @@ Denis y quien instale el plugin `project-supervisor`: "para el que lo necesite".
 - La enmienda de tokens (`msg_c6e1c82914ef`), que va al intent raíz.
 
 ## Preguntas abiertas
-- Si entran las demás candidatas de `relevamiento.md`: un informe breve tras una falla y una
-  guía de qué tipo de prueba usar.
-- La revisión de código antes del merge y la depuración con un test que reproduce el bug viven
-  hoy solo en el `CLAUDE.md` global y en las house rules de Denis, fuera del producto. ¿Pasan a
-  las skills del flujo para quien no las tiene?
+Ninguna.
 
 ## Cambios
+- 2026-12-16: cerradas las preguntas abiertas (Denis, por el supervisor). La revisión de código
+  y la depuración quedan en las house rules y el `CLAUDE.md` global (`msg_caa8b15abb9a`, b). La
+  guía de tipos de prueba no entra. Entra una "versión liviana del informe tras una falla: cada
+  falla anotada en avance.md suma una línea «causa y qué cambiamos para que no se repita»; si la
+  causa necesita trabajo, pasa a la lista de deuda (intent/deuda.md). Sin formato de postmortem
+  aparte" (`msg_7993b98aeda9`, b).
