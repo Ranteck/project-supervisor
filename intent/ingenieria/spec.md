@@ -49,7 +49,7 @@ Descartados: tres skills nuevas y plantillas a mano.
 - GIVEN una prueba final que falla WHEN se anota THEN lleva su línea de causa (REQ-10).
 
 ## A cargo del constructor
-Nombres de plantillas, el paso exacto de cada skill y el formato de las líneas de deuda.
+Nombres de plantillas, paso exacto en cada skill y formato de la deuda.
 Decisión del orquestador: el merge entra en el cierre de `supervisar`; los registros previos
 no se migran.
 
