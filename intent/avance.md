@@ -279,4 +279,5 @@ Complemento del mismo worker (`msg_aec78625d128`): en `run_e692f911affd`, sin ex
 ## 2026-12-16 · merge a main
 
 `6f7d20b` en `main`, espejos sincronizados (Actions 49925181213) y plugin actualizado en Orca con el hash del
-pin (`3975ccb2…`). Falta ver el canal de una respuesta real desde el panel.
+pin (`3975ccb2…`). Canal comprobado con una respuesta real: `metricas` muestra `panel` en
+`msg_2281e6cf7287` (run `run_0bd14b1acb1b`).
