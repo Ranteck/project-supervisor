@@ -31,3 +31,8 @@ Revisión · Fuera de alcance "enmienda de tokens" → cumple · el diff no toca
 Revisión · Preguntas abiertas "Ninguna" → cumple · intent.md las declara cerradas
 Revisión · Finalización → cumple · intent, spec y plan en Estado: aceptado, working tree vacío en 46cef84; plan hecho (suites verdes)
 Revisión · Flujo punta a punta → cumple · deuda agregar escribe la tabla; estado cubierto por test_estado y supervisar-orca-copia.sh; E83-E88 recorren el flujo
+
+## 2026-12-16 · entrega
+Merge a `main` por avance rápido: previo `473aace4b48c41a0bf6466e7d8da405064ff4295` → nuevo `cb2d6f86dd8230105e29cf047975fca94148fc98`, pusheado.
+Después del merge: `orca plugin update local.supervisar-orca` y `orca plugin restart local.supervisar-orca` en `~/Proyectos/project-supervisor`.
+Comprobación: hash instalado `44d3c85be187d2c98fe2562d1dd3d1f5a3740c2a8a1fb05b725039d6ed652a82` = último release del catálogo; plugin `running`; `estado` → exit 0 (degraded solo por las 2 altas inválidas viejas). Señal para volver atrás: no se cumple.
