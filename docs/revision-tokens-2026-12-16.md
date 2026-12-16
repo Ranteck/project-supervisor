@@ -260,3 +260,50 @@ $S/traza panel-claridad                    # línea de tiempo y reparto del tiem
 Los desgloses por origen del pedido, effort, tramo y tamaño de contexto salen de los eventos
 `claude_code.api_request` del colector (`query_source`, `effort`, `cache_read_tokens`,
 `cache_creation_*_tokens`, `output_tokens`, `cost_usd`), agrupados por `orca.terminal.handle`.
+
+## 11. Propuesta: probar si el gasto vale
+
+Candidata a enmienda del spec raíz (`intent/spec.md`, en `feat/project-supervisor`). Ese spec
+mide consumo y vueltas, pero no lo que se obtuvo a cambio. Su apartado Concerns deja fuera
+explícitamente "sesiones que gastan tokens sin aportar".
+
+Denis, 2026-12-16: "Mi gran duda es cómo vamos a hacer las pruebas de que esos tokens sirvan o
+termina siendo un gastadero. De que todos los procesos realmente valgan la pena o no." Sobre esta
+propuesta: "Sí, mandásela al supervisor como enmienda". Retoma lo que había anotado en
+`msg_031ba21669b6`: "si mayor consumo significa mejores cosas o no. Tal vez no es lineal".
+
+### Qué medir
+
+- **Pasos de verificación** (concilio, adversario, revisiones, Fable, prueba final):
+  - **Rendimiento:** hallazgos aplicados, por severidad, divididos por los tokens del paso.
+  - **Hallazgos únicos:** lo que solo ese paso encontró. Si siempre lo encuentra otro, el paso es
+    redundante.
+  - **Escapes:** lo que pasó de largo y apareció después (en un paso posterior, en la prueba
+    manual o como bug en otro intent). Cuenta en contra del paso que debió atraparlo.
+- **Coordinación** (supervisor y orquestador):
+  - **Costo por paso aceptado y por intent cerrado.**
+  - **Turnos sin acción:** un `prompt.id` de la telemetría que no deja ningún mensaje de Orca,
+    commit ni tarea. Si se repite, es el gastadero más claro.
+
+### Cómo probarlo sin corridas nuevas de producción
+
+1. **Prospectiva, casi gratis.** Cada verificación anota sus hallazgos en un formato fijo: paso,
+   revisor, modelo y effort, severidad, desenlace (aplicado, riesgo aceptado o descartado) y si
+   otro paso también lo encontró. Los escapes se anotan cuando aparecen. `metricas` los cruza con
+   los tokens. Hoy esos datos existen, pero como texto en `avance.md`.
+2. **Retrospectiva, con pocos tokens y sin riesgo.** Se toman diffs pasados cuyos defectos ya están
+   confirmados y se pasa la variante más barata del mismo paso (medium en vez de `xhigh`, Sonnet en
+   vez de Opus, un revisor en vez de dos). Si encuentra lo mismo, el gasto extra no compraba nada.
+   `eval-builder` sirve para code review. Gasta tokens, así que antes de correrla hace falta el OK
+   de Denis.
+
+### Orden sugerido
+
+1. El registro fijo de hallazgos: sin él no se puede juzgar nada.
+2. Una retrospectiva sobre las revisiones en subagentes Opus `xhigh`, la línea de verificación
+   más cara (unos $21 por run en `panel-claridad`).
+
+Los umbrales ("cuántas corridas sin aporte para sacar un paso") los decide Denis; son la pregunta
+abierta del intent raíz. El intent ya pide "se ve si los tokens están bien o hay cosas que no
+sirven", así que probablemente alcance con enmendar el spec. El texto de la enmienda vuelve a
+Denis para su aprobación.
