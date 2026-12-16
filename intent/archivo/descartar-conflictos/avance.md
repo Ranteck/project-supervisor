@@ -94,3 +94,6 @@ Preguntas abiertas · «¿Pide confirmación?» → cumple · supervisar-orca/sr
 Preguntas abiertas · «¿Cómo se sabe que una pregunta se respondió en otro chat?» → cumple · supervisar/skills/supervisar/SKILL.md:55 y :173 definen las señales decisión: y Re:, incluida la búsqueda del supervisor ante falta de decisión: de la pestaña.
 Finalización · «intent, spec y plan […] aceptado, el plan hecho y nada sin commitear» → cumple · los tres artefactos tienen Estado: aceptado; commits 75d3fe4 a 3891f30 cubren las tareas 0 a 5, incluido el pin ec3d729; git status --porcelain vacío al inicio y al cierre.
 Flujo de punta a punta · «reinstalar el plugin y descartar un conflicto real» → no verificable · prueba manual de Denis excluida del encargo.
+
+## 2026-12-16 · prueba manual de Denis: descartar un conflicto real
+Aprueba. El supervisor armó el conflicto `msg_7b81a20d5b45` (`reply` «a» y `decisión:` «b) Opción B de prueba»); `estado` lo listó en «Conflictos» y el panel lo marcó «Conflicto». Denis lo descartó con «Ya resuelta» y el panel mandó `decisión: msg_7b81a20d5b45` «ya resuelta (panel)» (`msg_4abe95b12dd8`); `estado` dejó de listarlo. Cierra la línea «no verificable» del flujo de punta a punta.
