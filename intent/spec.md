@@ -17,13 +17,14 @@ Estado: aceptado
   veces una tarea. Origen: Resultado esperado, "muchas vueltas o se desperdician".
 - REQ-5 MUST: un resumen compara los runs con alta en un rango de fechas, una fila por run aunque
   compartan intent, con su estado, mayor espera, respuestas desde la pestaña, tokens y tokens de
-  vueltas. Origen: Resultado esperado, "esperan menos", "entra menos".
+  vueltas. Una línea "supervisor" suma su consumo en el rango, fuera de los runs; lo no
+  atribuible figura "sin atribuir". Origen: Resultado
+  esperado, "esperan menos", "entra menos", "tokens"; Denis, `msg_f843ba5748b2`, a.
 - REQ-6 MUST: un dato no medido figura "sin datos" con su motivo, nunca como cero, y un total
   parcial lo dice. Origen: Resultado esperado, "se ve si los tokens están bien".
 - REQ-7 SHOULD: los tokens por tarea y las vueltas se ven también en Langfuse, por run. Origen:
   Resultado esperado, "para eso está Langfuse".
-- REQ-8 MAY: un costo en dólares estimado desde los tokens, rotulado como estimación. Origen:
-  Resultado esperado, "tokens".
+- REQ-8 MAY: un costo estimado desde los tokens, rotulado como estimación. Origen: "tokens".
 
 ## Capacidades y escenarios
 ### Espera (REQ-1, REQ-6)
@@ -53,16 +54,18 @@ Estado: aceptado
 ### Comparación (REQ-5)
 - GIVEN dos runs con alta en el rango, uno cerrado y otro abierto
 - WHEN Denis pide el resumen del proyecto
-- THEN ve una fila por run con su estado y sus métricas
+- THEN ve una fila por run con su estado y sus métricas, y la línea "supervisor"
 
 ### Langfuse (REQ-7)
-- GIVEN un run con telemetría exportada
+- GIVEN un run exportado
 - WHEN Denis lo filtra en Langfuse
-- THEN ve tokens por tarea y vueltas marcadas
+- THEN ve tokens por tarea y vueltas
 
 ## Concerns
 - Los umbrales siguen abiertos: el spec mide y compara, no juzga.
-- Hoy un `reply` no dice su canal: REQ-2 pide que cada canal lo marque.
 - Sesiones que gastan tokens sin aportar quedan fuera de REQ-4: no hay cómo unir una sesión con
   su commit o su decisión.
 - Se cruza con `intent/observabilidad-panel/`, que decide si esto se ve en el panel.
+
+## Cambios
+- 2026-12-15: REQ-5 suma la línea "supervisor" (Denis, `msg_f843ba5748b2`, a).

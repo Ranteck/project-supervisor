@@ -26,13 +26,15 @@ Nuevos: `scripts/medidas.py` (cálculo común), `scripts/metricas` (CLI), `scrip
 | Partición: tareas + sin tarea + ajenos = total de la ventana | REQ-3 |
 | Vueltas por estructura (paso raíz, hijas, `aceptado:`); relanzado no duplica; prueba final fallida por su `body`; arreglos sin padre aparte | REQ-4 |
 | Resumen: una fila por run según su primera alta válida, con estado y cobertura ("6 de 11 agentes") | REQ-5, REQ-6 |
+| Línea "supervisor": sus sesiones salen de los runs; una sesión sin respuestas queda "sin atribuir" | REQ-5 |
 | Export: tokens solo en `chat`, con tarea y marca de vuelta; total de Langfuse igual al de `metricas` | REQ-7 |
 | Costo estimado rotulado como estimación | REQ-8 |
 
 ## Orden de trabajo
 1. `medidas.py`: preguntas, espera y canal (REQ-1, REQ-2); lectura de telemetría en streaming
    con un dueño por evento; clasificación de tareas y vueltas por estructura (REQ-3, REQ-4,
-   REQ-6). `genai.uso` suma la caché de Claude.
+   REQ-6); sesiones del supervisor por su archivo `terminal` y por quién respondió preguntas de
+   su buzón, excluidas de los runs (REQ-5). `genai.uso` suma la caché de Claude.
 2. `traza` usa `medidas` para las preguntas (corrige `traza:1190`). Los tests actuales siguen
    pasando; si alguno fija la respuesta inválida, se explica (6.2).
 3. `metricas <slug|--desde --hasta>`: vista por run y resumen por rango (REQ-1 a REQ-6, REQ-8).
