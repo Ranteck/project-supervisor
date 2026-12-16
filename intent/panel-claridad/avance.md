@@ -257,3 +257,38 @@ Preguntas abiertas · "Ninguna" → cumple · intent/panel-claridad/intent.md:36
 Flujo · "Flujo de punta a punta del panel (lectura, respuesta, conflicto, cierre externo y bot)" → cumple · orca plugin test . --json (296 pass, 0 fail), orca plugin check . --json (valid: true, 10 escenarios, issues: []) y bash tests/supervisar-orca-copia.sh (exit 0)
 Visual · "Comprobación visual en pantalla a ~390 px (orca plugin shot --scenario)" → no verificable · orca plugin shot --scenario no funciona en esta máquina bajo Umbriel
 Finalización · "intent, spec y plan en Estado: aceptado, plan hecho y nada sin commitear" → cumple · intent/panel-claridad/{intent,spec,plan}.md:2 en Estado: aceptado, plan.md:87-96 actualizado y git status --porcelain vacío
+
+## 2026-12-16 · prueba final · run run_c32b1dc5f516 · task_4de50e23c51c
+prueba final: aprueba · commit 76995bf275b742f1cd37e8e224e7b0139f436efd
+git rev-parse HEAD && git status --porcelain → exit 0 (HEAD 76995bf275b742f1cd37e8e224e7b0139f436efd, estado limpio)
+cd supervisar-orca && orca plugin test . --json → exit 0
+cd supervisar-orca && orca plugin check . --json → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0
+escenario plugin test (296 pass, 0 fail) → pasa
+escenario plugin check (valid: true, 10 escenarios, 0 issues) → pasa
+escenario diff público (sin nombres reales fuera de alpha, beta, orq-* e inventados) → pasa
+python3 -m unittest discover -s supervisar/tests → exit 0 (167 tests OK, expected failures=8)
+sh orquestar/tests/check.sh → exit 0
+bash handoff-clear/tests/test_contexto.sh → exit 0
+bash tests/plugin.sh → exit 0
+bash tests/readme.sh → exit 0
+bash tests/espejos.sh → exit 0
+Resultado esperado · "Los 3 P1 y los P2 que no cambian nada que ya decidiste ni piden soporte del kit (F2-F5, F7-F21, F24, F26)" → cumple · implementados en supervisar-orca/src/panel.tsx, protocol.ts, bot-worker.ts, worker.ts, fuentes.ts y README.md:73-82 (con F4 cerrado en ListItem de salto de línea según lo previsto en tarea-critica.md:96-97 y spec.md:82-84)
+Resultado esperado · "Fila: La pregunta arriba, hasta 90 caracteres; orquestador y antigüedad en la segunda línea. Entran menos filas por pantalla" → cumple · supervisar-orca/src/panel.tsx:434-451 y árbol del escenario lista de orca plugin check . --json (title(item.question, 90) arriba; orquestador, Badge Conflicto y RelativeTime en fila inferior)
+Resultado esperado · "Bot: Debajo de la cola, en un plegable Bot del celular con un Switch y un texto que dice cuándo reenvía. Arriba solo aparece una línea con Volví mientras el modo fuera está encendido" → cumple · supervisar-orca/src/panel.tsx:400-432, 703-711, 734 y escenarios lista / modo-fuera de orca plugin check . --json
+Resultado esperado · "Las 8 reglas de diseño de tarea-critica.md valen para todo el panel" → cumple · R1-R8 verificadas en supervisar-orca/src/panel.tsx:230-239, 296-301, 406-451, 470-476, 521-536, 550-623, 680-735
+Usuarios y sistemas / Restricciones · "Solo supervisar-orca/; el bot y estado no cambian" → cumple · git diff --stat main...76995bf275b742f1cd37e8e224e7b0139f436efd solo toca supervisar-orca/, intent/panel-claridad/ y el pin de release en supervisar/orca-catalog.json; ni el bot ni supervisar/scripts/estado cambiaron
+Restricciones · "Siguen valiendo los REQ de responder-desde-panel, bot-supervisor y descartar-conflictos, salvo lo que Denis enmienda acá" → cumple · orca plugin test . --json 296/296 pass, supervisar/tests 167 OK y bash tests/supervisar-orca-copia.sh ok
+Restricciones · "Solo componentes del kit de Orca. Repo público: tests con nombres inventados" → cumple · supervisar-orca/src/panel.tsx:1-3 solo importa de orca; orca plugin check . --json valid: true sin issues; diff de supervisar-orca solo usa alpha, beta, demo, o y orq-*
+Restricciones · "Ningún test se afloja; los que cambian dicen por qué pedido" → cumple · commits (p. ej. 7cadc8b, e8b596e, ace04cd) documentan cada ajuste de aserción por cambio de diseño/spec y agregan cobertura nueva en panel.test.tsx, adversario-panel.test.tsx, adversario-panel-worker.test.ts y worker.test.ts
+Restricciones · "Fable repite la crítica antes de la prueba manual de Denis" → cumple · re-crítica registrada en commit 068f957 e intent/panel-claridad/avance.md antes de la prueba final
+Cambios · "2026-12-14: se enmienda REQ-8 de responder-desde-panel: la opción tocada sigue habilitada mientras envía" → cumple · supervisar-orca/src/panel.tsx:566 (disabled={sending && !sendingThis})
+Cambios · "2026-12-14: va antes que observabilidad-panel, y parte de main tras Ranteck/fix-bot-timeout" → cumple · intent/observabilidad-panel/ sigue posterior y git log main..76995bf parte de main con ad75603/56bd73b integrados
+Cambios · "2026-12-14: feature nueva, no reapertura de responder-desde-panel" → cumple · vive en intent/panel-claridad/ sin reabrir intent/archivo/responder-desde-panel/
+Cambios · "2026-12-15: el Switch de F10 enmienda REQ-6 de bot-supervisor" → cumple · supervisar-orca/src/panel.tsx:419 (<Switch label="Fuera de la PC" ... />)
+Fuera de alcance · "un toque envía sin deshacer (F1), el pie fijo (F6, F29), Sin nadie esperando · N (F22), Ir a la pestaña deshabilitado sin pestaña (REQ-9), F23 y F25, foco y anuncio de F26, P3 (F27-F42), línea de tiempo de observabilidad-panel" → cumple · supervisar-orca/src/panel.tsx:472, 567, 594-623, 722 conserva ese comportamiento sin agregar funciones excluidas
+Preguntas abiertas · "Ninguna" → cumple · intent/panel-claridad/intent.md:36-37 sin preguntas abiertas
+Flujo de punta a punta · "Lectura, cola, detalle, respuestas, entrega incierta, cierres externos, conflictos, bot y limpieza de borrador" → cumple · ejercitado con orca plugin test . --json (296 pass, 0 fail), orca plugin check . --json (10 escenarios sin issues) y suites completas en exit 0
+Flujo visual en pantalla · "Apariencia en vivo del panel a ~390 px (alto de filas, salto de línea de opciones en ListItem, Switch en Collapsible y visibilidad de opciones bajo Notice)" → no verificable · orca plugin shot --scenario no funciona en esta máquina bajo Umbriel; queda pendiente de la prueba manual en pantalla de Denis
+Finalización · "intent, spec y plan en Estado: aceptado, plan hecho y nada sin commitear" → cumple · intent/panel-claridad/intent.md:2, spec.md:2 y plan.md:2 en Estado: aceptado; tareas 1-4 y pin 76995bf completos; git status --porcelain vacío en 76995bf275b742f1cd37e8e224e7b0139f436efd
+Denis eligió b (msg_7eefc0645de5): merge a main y prueba manual sobre el plugin instalado.
