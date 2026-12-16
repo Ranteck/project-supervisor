@@ -159,3 +159,19 @@ Informe y capturas fuera del repo (scratchpad del orquestador y de Fable).
 - Backlog, fuera de este intent: N10 (pendientes del bot plegables), N12 ("Enviando…" en segunda
   línea), N13 (incierta con la pregunta ya cerrada), N14 (motivo del rechazo en el aviso), N15
   (aviso de cerrada cuando la pregunta vuelve), N17 (contador en `warning` a 500).
+
+## 2026-12-16 · arreglos de la crítica repetida integrados (4a9e670)
+- `Ranteck/panel-claridad-fab` (92dca16): N1, N2, N4-N8 y N11. Revisado el diff; los tests que
+  buscaban el aviso de cerrada por texto pasaron a buscarlo por su título, sin perder ninguna
+  comprobación de ausencia.
+- El primer arreglo del texto del aviso de cerrada (task_93ff4d73b943) no arrancó: Antigravity
+  falló con "plan model not specified" tras el reinicio de la PC. Quedó en `failed`.
+- Denis contestó a a N3 (msg_011e13c520b9) y a N9 (msg_27668a422dc1): REQ-5 y REQ-11 enmendados
+  (ab360c7). `Ranteck/panel-claridad-fab3` (59c79e0, task_81e982b40f27): el resto de la pregunta
+  va debajo del título y la caja de 240 px lleva solo el contexto; sin borrador, el aviso común;
+  con borrador, la advertencia con una oración completa. Las aserciones quitadas son las de la
+  advertencia sin borrador, reemplazadas por las del aviso común.
+- Merge de `fab3` (contiene `fab`): 288/288, `plugin check` válido sin issues, copia idéntica.
+  Workers parados; worktrees y ramas `fab`, `fab2` y `fab3` borrados.
+- Pendiente: N16 (msg_1e59fd7d35ff) y la propuesta de Fable para el control "Fuera de la PC",
+  pedida por Denis (pestaña `fable-fuera-pc`).
