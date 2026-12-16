@@ -292,3 +292,9 @@ Flujo de punta a punta · "Lectura, cola, detalle, respuestas, entrega incierta,
 Flujo visual en pantalla · "Apariencia en vivo del panel a ~390 px (alto de filas, salto de línea de opciones en ListItem, Switch en Collapsible y visibilidad de opciones bajo Notice)" → no verificable · orca plugin shot --scenario no funciona en esta máquina bajo Umbriel; queda pendiente de la prueba manual en pantalla de Denis
 Finalización · "intent, spec y plan en Estado: aceptado, plan hecho y nada sin commitear" → cumple · intent/panel-claridad/intent.md:2, spec.md:2 y plan.md:2 en Estado: aceptado; tareas 1-4 y pin 76995bf completos; git status --porcelain vacío en 76995bf275b742f1cd37e8e224e7b0139f436efd
 Denis eligió b (msg_7eefc0645de5): merge a main y prueba manual sobre el plugin instalado.
+
+## 2026-12-16 · merge a main
+`main` avanzó a c9b4ba0 (fast-forward) y se pusheó; el workflow "Sincronizar espejos" dejó
+`Ranteck/supervisar-orca` en 40e8e6b, el commit fijado. Plugin instalado actualizado con
+`orca plugin update` (contentHash fde0322…, aprobación conservada) y worker reiniciado. Aviso a
+`orq-project-supervisor` (run_e692f911affd). Falta la prueba manual de Denis (b, msg_7eefc0645de5).
