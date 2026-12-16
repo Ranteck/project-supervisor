@@ -1561,6 +1561,23 @@ test('with open questions under panel, 60s polling forwards once after switching
   }
 })
 
+test('A7: with the bot chosen and no open Home, the channel status says the bot is not delivering until Home returns', async () => {
+  const env = setupPanelEnv(undefined, false, true)
+  env.botResponses({ 'page:': page(), chats: { error: 'not_found' } })
+  let worker = await mountWorker(fixtureWorker(env.root), { host: env.host })
+  try {
+    assert.deepEqual((await readAfterBotRefresh(worker)).channel, { kind: 'bot', delivering: false })
+    await worker.deactivate()
+
+    env.botResponses({ 'page:': page(), chats: chatList('home'), 'new-chat': sendOk, send: sendOk })
+    worker = await mountWorker(fixtureWorker(env.root), { host: env.host })
+    assert.deepEqual((await readAfterBotRefresh(worker)).channel, { kind: 'bot' })
+  } finally {
+    await worker.deactivate()
+    env.cleanup()
+  }
+})
+
 test('two questions share the re-read Home and choices from distinct projects return to their own threads', async () => {
   const env = setupPanelEnv(undefined, false, true, { beta: true })
   env.botResponses({ ...openHome, 'after-restart': chatList('fresh') })
@@ -1587,6 +1604,23 @@ test('two questions share the re-read Home and choices from distinct projects re
       ['msg_beta', '--body', '  El lunes  '], ['msg_alpha', '--body', 'a) CSV']
     ])
     assert.equal(commands(env, '--item').length, 0)
+  } finally {
+    await worker.deactivate()
+    env.cleanup()
+  }
+})
+
+test('T1: a canal switch to telegram after the first send stops the loop before the second question', async () => {
+  const env = setupPanelEnv(undefined, false, true, { beta: true, storage: { 'bot:chat': { id: 'home', count: 0 } } })
+  env.botResponses(openHome)
+  env.beforeBot(command => { if (command.includes('orca orchestration send')) env.setCanal('telegram\n') })
+  const worker = await mountWorker(fixtureWorker(env.root), { host: env.host })
+  try {
+    await readAfterBotRefresh(worker)
+    assert.equal(commands(env, 'new-chat').length, 0)
+    assert.deepEqual(commands(env, 'handoff').map(call => call.args[9]), ['msg_alpha'])
+    assert.ok(env.host.data().storage['bot:sent:msg_alpha'])
+    assert.equal(env.host.data().storage['bot:sent:msg_beta'], undefined)
   } finally {
     await worker.deactivate()
     env.cleanup()
@@ -3246,6 +3280,37 @@ test('reports channel status from canal and telegram latido, ignores botThreshol
   }
 })
 
+test('bot.refresh logs degraded when the canal file is invalid or the telegram heartbeat cannot be read', async () => {
+  const stateDir = mkdtempSync(join(tmpdir(), 'supervisar-canal-degraded-'))
+  const host = mockHost({
+    capabilities,
+    results: {
+      'project.list': () => ({ projects: [], truncated: false }),
+      'workspace.list': { workspaces: [], truncated: false }
+    }
+  })
+  const worker = await mountWorker(isolatedWorker(stateDir), { host })
+  const outcomes = () => worker.logs.map(line => JSON.parse(line)).filter(row => row.event === 'bot.refresh')
+    .map(({ outcome, channel_code }) => ({ outcome, channel_code }))
+  try {
+    await worker.request('pendientes')
+    await waitForBotRefresh(worker)
+    writeFileSync(join(stateDir, 'canal'), 'invalid\n')
+    await refreshBotCycle(worker)
+    assert.deepEqual(outcomes().at(-1), { outcome: 'degraded', channel_code: 'invalid_channel_content' })
+
+    writeFileSync(join(stateDir, 'canal'), 'telegram\n')
+    mkdirSync(join(stateDir, 'telegram', 'latido'), { recursive: true })
+    chmodSync(join(stateDir, 'telegram'), 0)
+    await refreshBotCycle(worker)
+    assert.deepEqual(outcomes().at(-1), { outcome: 'degraded', channel_code: 'EACCES' })
+  } finally {
+    if (existsSync(join(stateDir, 'telegram'))) chmodSync(join(stateDir, 'telegram'), 0o700)
+    await worker.deactivate()
+    rmSync(stateDir, { recursive: true, force: true })
+  }
+})
+
 test('bot persists changes even if refresh fails, rejects retry/newChat off bot channel, and rejects storage failures', async () => {
   let failStorageSet = false
   const env = setupPanelEnv(undefined, false, true)
@@ -3283,10 +3348,32 @@ test('bot persists changes even if refresh fails, rejects retry/newChat off bot 
     )
     failStorageSet = false
 
-    for (const offBot of [null, 'panel\n', 'telegram\n', 'invalid\n']) {
+    for (const offBot of [null, 'panel\n', 'telegram\n']) {
       env.setCanal(offBot)
       await assert.rejects(() => worker.request('bot', { newChat: true }), { code: 'conflict' })
       await assert.rejects(() => worker.request('bot', { retry: 'msg_alpha' }), { code: 'conflict' })
+    }
+  } finally {
+    await worker.deactivate()
+    env.cleanup()
+  }
+})
+
+test('A5: a retry or restart with an invalid canal file reports the invalid choice, not channel_not_bot', async () => {
+  const env = setupPanelEnv(undefined, false, true)
+  env.botResponses(openHome)
+  const worker = await mountWorker(fixtureWorker(env.root), { host: env.host })
+  try {
+    await readAfterBotRefresh(worker)
+    for (const [content, code] of [['invalid\n', 'invalid_channel_content'], ['x'.repeat(100), 'invalid_channel_file']] as const) {
+      env.setCanal(content)
+      for (const input of [{ newChat: true as const }, { retry: 'msg_alpha' }]) {
+        await assert.rejects(() => worker.request('bot', input),
+          (err: unknown) => err instanceof Error && /elección.*no es válida/.test(err.message) && /supervisor/.test(err.message))
+        const last = worker.logs.map(line => JSON.parse(line)).filter(row => row.event === 'panel.bot').at(-1)
+        assert.equal(last.operation, 'leer canal')
+        assert.equal(last.code, code)
+      }
     }
   } finally {
     await worker.deactivate()

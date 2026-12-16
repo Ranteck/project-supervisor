@@ -28,26 +28,24 @@ function errnoCode(cause: unknown): string | undefined {
     ? cause.code : undefined
 }
 
-export async function readChannel(canalPath: string): Promise<{
-  channel: Channel | 'invalid'
-  defaulted: boolean
-  errorCode?: string
-}> {
+export async function readChannel(canalPath: string): Promise<
+  { channel: Channel; defaulted: boolean } | { channel: 'invalid'; errorCode: string }
+> {
   try {
     const info = await stat(canalPath)
     if (!info.isFile() || info.size > MAX_CANAL_BYTES) {
-      return { channel: 'invalid', defaulted: false, errorCode: 'invalid_channel_file' }
+      return { channel: 'invalid', errorCode: 'invalid_channel_file' }
     }
     const raw = await readFile(canalPath, 'utf8')
     const parsed = parseChannel(raw)
     if (parsed === 'invalid') {
-      return { channel: 'invalid', defaulted: false, errorCode: 'invalid_channel_content' }
+      return { channel: 'invalid', errorCode: 'invalid_channel_content' }
     }
     return { channel: parsed, defaulted: false }
   } catch (cause) {
     const code = errnoCode(cause)
     if (code === 'ENOENT') return { channel: 'panel', defaulted: true }
-    return { channel: 'invalid', defaulted: false, errorCode: code ?? 'channel_read_failed' }
+    return { channel: 'invalid', errorCode: code ?? 'channel_read_failed' }
   }
 }
 
@@ -175,6 +173,9 @@ export function botRelay(orca: OrcaWorkerApi, own: Set<string>, answerQuestion: 
     const retry = raw.retry === undefined ? undefined : identifier(raw.retry, /^msg_/)
     if (retry === undefined && raw.newChat !== true) return { refresh: false }
     const canal = await readChannel(canalPath)
+    if (canal.channel === 'invalid') {
+      throw new SourceError('leer canal', canal.errorCode, 'La elección de canal no es válida: pedile al supervisor que elija un canal (bot, telegram o panel).')
+    }
     if (canal.channel !== 'bot') {
       throw new SourceError('validar canal del bot', 'channel_not_bot', 'Solo podés hacer esto cuando el canal elegido es bot.')
     }
@@ -259,7 +260,7 @@ export function botRelay(orca: OrcaWorkerApi, own: Set<string>, answerQuestion: 
       const questions = [...open.values()].map(row => row.question)
         .filter(question => !answered.has(question.msg_id) && !corruptSent.has(question.msg_id))
       poll = marks.size > 0 || questions.length > 0 || view.incomplete || unreadable.size > 0
-      deadline = nextDeadline(questions, marks, now)
+      deadline = nextDeadline(questions, now)
       if (view.incomplete || unreadable.size) {
         failure = { operation: 'leer estado', code: 'project_read_incomplete' }
         return poll ? now + minute : undefined
@@ -299,6 +300,7 @@ export function botRelay(orca: OrcaWorkerApi, own: Set<string>, answerQuestion: 
           return found
         } catch (cause) {
           homeFailure = issue(cause, 'orca bot chats')
+          if (lastChannel?.kind === 'bot') lastChannel = { kind: 'bot', delivering: false }
           return undefined
         }
       }
@@ -599,7 +601,7 @@ export function botRelay(orca: OrcaWorkerApi, own: Set<string>, answerQuestion: 
         }
       }
 
-      const next = nextDeadline(questions, marks, now)
+      const next = nextDeadline(questions, now)
       poll = marks.size > 0 || questions.length > 0 || !!failure
       return marks.size || failure ? Math.min(next ?? Infinity, now + minute) : next
     } catch (cause) {
@@ -614,7 +616,7 @@ export function botRelay(orca: OrcaWorkerApi, own: Set<string>, answerQuestion: 
         ? { operation: 'interpretar storage del bot', code: 'invalid_storage', keys: invalidStorage } : undefined
       log('bot.refresh', {
         outcome: source.unreadable.size || source.view.incomplete ? 'degraded'
-          : failure ? 'error' : storageIssue ? 'degraded' : 'success',
+          : failure ? 'error' : storageIssue || channelRead?.errorCode ? 'degraded' : 'success',
         channel: lastChannel?.kind,
         ...(channelRead?.errorCode && { channel_code: channelRead.errorCode }),
         pending: status.pending.length, ...(failure ?? storageIssue),
