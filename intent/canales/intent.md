@@ -15,7 +15,9 @@ tendría que ser algo como quiero usar este canal y punto."
 - Denis elige un canal (panel, bot o Telegram) diciéndoselo al chat: "Igual ten en cuenta que eso
   simplemente se lo digo al chat y listo. Le digo, mira, quiero que uses el bot, o estoy usando
   el bot, o cosas así."
-- Desde ese momento, las preguntas van solo a ese canal, hasta que elija otro.
+- Desde ese momento, las preguntas le avisan solo por ese canal, hasta que elija otro. El panel
+  igual las muestra todas, porque no empuja nada al celular (Denis, `msg_7f2eba4db2b2`, a).
+- Si todavía no eligió ninguno, rige el panel (Denis, `msg_20bc929684f7`, a).
 - Cada canal tiene su uso recomendado, pero la elección es suya: "simplemente que sean de uso por
   recomendaciones o porque gusto". El panel, "cuando estoy ya en una terminal con un solo
   proyecto"; el bot, "si estoy con varios proyectos al mismo tiempo"; Telegram, "si estoy afuera".
@@ -34,7 +36,6 @@ Supervisar para Orca (panel y relé del bot); el bot de Telegram; sus README.
 - Lo que tocan `panel-proyectos` (plegar por proyecto) y las métricas de `project-supervisor`.
 
 ## Preguntas abiertas
-- Si el panel sigue mostrando todas las preguntas aunque el canal elegido sea otro.
-- Qué canal rige si Denis todavía no eligió ninguno.
+Ninguna.
 
 ## Cambios
