@@ -1,5 +1,5 @@
 # Plan: plegar preguntas por proyecto (desde spec.md 2026-12-16 e intent.md 2026-12-16)
-Estado: borrador
+Estado: aceptado
 
 ## Archivos que cambian
 Existentes, verificados:
