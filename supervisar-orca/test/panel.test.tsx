@@ -1,4 +1,4 @@
-import { assert, mockHost, mount, test } from 'orca/testing'
+import { assert, hostError, mockHost, mount, test } from 'orca/testing'
 import * as panel from '../src/panel'
 import type { BotStatus, ReplyInput } from '../src/protocol'
 
@@ -70,7 +70,7 @@ test('sends the literal option once on touch, focuses the tab, and removes confi
   try {
     await ui.press(firstRow)
     await ui.press(tab)
-    await ui.press({ type: 'ListItem', text: /JSON/ })
+    await ui.press({ type: 'ListItem', text: /^b\) JSON/ })
     assert.deepEqual(terminals, ['term_orq'])
     assert.deepEqual(replies, [{ project: 'alpha', msg_id: 'msg_alpha', action: 'reply', body: 'b) JSON' }],
       'Touching the option must send exactly one reply')
@@ -79,7 +79,7 @@ test('sends the literal option once on touch, focuses the tab, and removes confi
     await ui.press(nextButton)
     assert.ok(ui.find({ type: 'Heading', text: second.question }))
     await ui.press({ type: 'Button', text: 'Ya resuelta' })
-    await ui.press({ type: 'Button', text: 'Confirmar' })
+    await ui.press({ type: 'Button', text: 'Sacar sin avisar' })
     assert.deepEqual(replies[1], { project: 'beta', msg_id: 'msg_beta', action: 'resuelta' })
     assert.equal(ui.find(secondRow), null)
     assert.equal(ui.find(firstRow), null)
@@ -98,7 +98,7 @@ test('sends the touched option even when the composer has an unsent draft', asyn
   try {
     await ui.press(firstRow)
     await ui.type({ type: 'Input', label: 'Respuesta' }, 'CSV por ahora')
-    await ui.press({ type: 'ListItem', text: /JSON/ })
+    await ui.press({ type: 'ListItem', text: /^b\) JSON/ })
     assert.deepEqual(replies, [{ project: 'alpha', msg_id: 'msg_alpha', action: 'reply', body: 'b) JSON' }],
       'Touching the option must send its text when a draft exists')
   } finally {
@@ -123,7 +123,7 @@ for (const [label, body, message] of [
       await ui.press(firstRow)
       const input = { type: 'Input', label: 'Respuesta' }
       await ui.type(input, 'CSV por ahora')
-      await ui.press({ type: 'ListItem', text: /b\) / })
+      await ui.press({ type: 'ListItem', text: /^b\) / })
       assert.ok(ui.find({ type: 'Text', text: message }))
       assert.equal(ui.valueOf(input), 'CSV por ahora')
       assert.deepEqual(replies, [{ project: 'alpha', msg_id: 'msg_alpha', action: 'reply', body }])
@@ -145,7 +145,7 @@ test('shows a failed option send and retries when touched again', async () => {
   } }) })
   try {
     await ui.press(firstRow)
-    const option = { type: 'ListItem', text: /JSON/ }
+    const option = { type: 'ListItem', text: /^b\) JSON/ }
     const reply = { project: 'alpha', msg_id: 'msg_alpha', action: 'reply', body: 'b) JSON' }
     const failure = { type: 'Callout', text: /Orca rechazó el envío\./ }
     await ui.press(option)
@@ -155,7 +155,7 @@ test('shows a failed option send and retries when touched again', async () => {
     await ui.press(option)
     assert.deepEqual(replies, [reply, reply])
     assert.equal(ui.find(failure), null)
-    assert.equal(ui.find({ type: 'Callout', text: 'Enviado a orq-importar: «b) JSON»' })?.props.tone, 'success')
+    assert.equal(ui.find({ type: 'Callout', text: 'Enviado a orq-importar: «b) JSON». Ahora: ¿Mostramos el aviso? · 1 de 1' })?.props.tone, 'success')
   } finally {
     ui.unmount()
   }
@@ -262,7 +262,6 @@ for (const timing of ['during the send', 'after rejection']) {
     const input = { type: 'Input', label: 'Respuesta' }
     const send = { type: 'Button', text: 'Enviar' }
     const rejection = 'Ya tiene respuestas en conflicto. La tuya no se envió.'
-    const answers = [{ label: 'Supervisor', value: 'a) CSV' }, { label: 'Pestaña', value: 'b) JSON' }]
     let sending: Promise<void> | undefined
     let refreshing: Promise<void> | undefined
     try {
@@ -274,14 +273,16 @@ for (const timing of ['during the send', 'after rejection']) {
       if (timing === 'during the send') {
         refreshing = ui.post('pendientes.changed', { ok: true })
         await new Promise<void>(resolve => setImmediate(resolve))
-        assert.ok(hasItems(ui.findAll({ type: 'KeyValue' }), answers))
+        assert.ok(ui.find({ type: 'Text', text: 'Elegida por Supervisor' }))
+        assert.ok(ui.find({ type: 'Text', text: 'Elegida por Pestaña' }))
         assert.equal(ui.find(input)?.disabled, true)
         assert.equal(ui.find(sendingButton)?.disabled, true)
       }
       rejectReply(new Error(rejection))
       await sending
       await (refreshing ?? ui.post('pendientes.changed', { ok: true }))
-      assert.ok(hasItems(ui.findAll({ type: 'KeyValue' }), answers))
+      assert.ok(ui.find({ type: 'Text', text: 'Elegida por Supervisor' }))
+      assert.ok(ui.find({ type: 'Text', text: 'Elegida por Pestaña' }))
       assert.ok(ui.find({ type: 'Text', text: rejection }))
       assert.equal(ui.valueOf(input), 'CSV por ahora')
       assert.equal(ui.find(send)?.disabled, false)
@@ -302,7 +303,7 @@ test('renders a compact list and opens details for questions and conflicts', asy
     assert.ok(ui.find({ type: 'Text', text: 'alpha' }))
     assert.equal(ui.findAll({ type: 'ListItem' }).length, 3)
     assert.equal(ui.find(firstRow)?.props.title, undefined)
-    assert.ok(ui.find({ type: 'Text', text: /^¿Importamos los datos\?/ })?.props.truncate)
+    assert.equal(ui.find({ type: 'Text', text: '¿Importamos los datos?' })?.props.truncate, undefined)
     assert.ok(ui.findAll({ type: 'RelativeTime' }).some(node =>
       node.props.format === 'duration' && node.props.tone === 'warning'))
     assert.ok(ui.find({ type: 'Badge', text: 'Conflicto' }))
@@ -317,12 +318,21 @@ test('renders a compact list and opens details for questions and conflicts', asy
     assert.equal(ui.find({ type: 'Badge', text: 'Te necesita' }), null)
     assert.ok(ui.find({ type: 'Text', text: /alpha · orq-importar/ }))
     assert.ok(hasItems(ui.findAll({ type: 'KeyValue' }), [{ label: 'Contexto', value: first.context, code: true }]))
+    const optionList = ui.find({ type: 'List', label: 'Opciones: elegir una la envía' })
+    assert.ok(optionList)
     const csv = ui.find({ type: 'ListItem', text: 'a) CSV' })
-    const json = ui.find({ type: 'ListItem', text: /^b\) JSON\s*Recomendada$/ })
+    const json = ui.find({ type: 'ListItem', text: /^b\) JSON/ })
     assert.ok(csv)
     assert.ok(json)
+    assert.ok(ui.find({ type: 'Text', text: 'b) JSON' }))
     assert.equal(csv.props.icon, undefined)
     assert.equal(json.props.icon, 'star')
+    assert.ok(ui.find({ type: 'Text', text: 'Recomendada' }))
+    const optionField = ui.find({ type: 'Field', label: 'Elegí una: se envía a orq-importar al instante' })
+    assert.ok(optionField)
+    assert.notEqual(optionField.props.muted, true)
+    assert.equal(ui.find({ type: 'Text', text: /Elegí una: se envía a/ }), null)
+    assert.equal(JSON.stringify(ui.tree()).match(/Elegí una: se envía a/g)?.length, 1)
     assert.ok(ui.find({ text: '1 / 3' }))
     await ui.press(nextButton)
     assert.ok(hasItems(ui.findAll({ type: 'KeyValue' }), [
@@ -357,7 +367,7 @@ test('submits the edited single-line draft on Enter', async () => {
     const input = { type: 'Input', label: 'Respuesta' }
     assert.equal(ui.find(input)?.props.maxLength, 500)
     await ui.type(input, 'Mañana\tpor la tarde', { submit: true })
-    assert.deepEqual(replies, [{ project: 'beta', msg_id: 'msg_beta', action: 'reply', body: 'Mañanapor la tarde' }])
+    assert.deepEqual(replies, [{ project: 'beta', msg_id: 'msg_beta', action: 'reply', body: 'Mañana por la tarde' }])
     assert.equal(ui.findAll({ type: 'EmptyState' }).length, 1)
   } finally {
     ui.unmount()
@@ -377,7 +387,7 @@ test('F1 rows put the question first and the orchestrator without orq- in muted 
     assert.equal(who?.props.muted, true)
     assert.equal(who?.props.size, 'sm')
     assert.equal(who?.props.truncate, true)
-    assert.ok(ui.findAll({ type: 'Box' }).some(node => node.props.maxWidth === '35%'))
+    assert.equal(ui.find({ type: 'Text', text: '¿Cuándo hacemos backup?' })?.props.truncate, undefined)
   } finally {
     ui.unmount()
   }
@@ -451,7 +461,7 @@ test('F26 Ya resuelta asks for confirmation, can be cancelled, and changing ques
     responder: input => { replies.push(input); return { ok: true } }
   } }) })
   const resolved = { type: 'Button', text: 'Ya resuelta' }
-  const confirm = { type: 'Button', text: 'Confirmar' }
+  const confirm = { type: 'Button', text: 'Sacar sin avisar' }
   const cancel = { type: 'Button', text: 'Cancelar' }
   try {
     await ui.press(secondRow)
@@ -460,10 +470,12 @@ test('F26 Ya resuelta asks for confirmation, can be cancelled, and changing ques
     await ui.press(resolved)
     assert.deepEqual(replies, [])
     assert.equal(ui.find(resolved), null)
+    const warning = ui.find({ type: 'Callout', text: 'orq-importar no recibe nada. Si todavía espera, sigue bloqueado y la pregunta deja de aparecer acá.' })
+    assert.equal(warning?.props.tone, 'warning')
     assert.equal(ui.find(confirm)?.props.tone, 'danger')
     assert.equal(ui.find(cancel)?.props.variant, 'ghost')
-    assert.deepEqual(ui.findAll({ type: 'Button', text: /^(Confirmar|Cancelar)$/ }).map(node => node.text),
-      ['Confirmar', 'Cancelar'])
+    assert.deepEqual(ui.findAll({ type: 'Button', text: /^(Sacar sin avisar|Cancelar)$/ }).map(node => node.text),
+      ['Sacar sin avisar', 'Cancelar'])
     await ui.press(cancel)
     assert.ok(ui.find(resolved))
     assert.equal(ui.find(confirm), null)
@@ -487,14 +499,14 @@ test('F27 confirms a sent reply and a resolved question on the next screen until
   } }) })
   try {
     await ui.press(firstRow)
-    await ui.press({ type: 'ListItem', text: /JSON/ })
-    const sentNotice = ui.find({ type: 'Callout', text: 'Enviado a orq-importar: «b) JSON»' })
+    await ui.press({ type: 'ListItem', text: /^b\) JSON/ })
+    const sentNotice = ui.find({ type: 'Callout', text: 'Enviado a orq-importar: «b) JSON». Ahora: ¿Mostramos el aviso? · 1 de 2' })
     assert.equal(sentNotice?.props.tone, 'success', 'Touching the option must show the success notice')
     assert.ok(ui.find({ type: 'Heading', text: '¿Mostramos el aviso?' }))
     await ui.press(nextButton)
     assert.equal(ui.find({ type: 'Callout', text: /Enviado a/ }), null)
     await ui.press({ type: 'Button', text: 'Ya resuelta' })
-    await ui.press({ type: 'Button', text: 'Confirmar' })
+    await ui.press({ type: 'Button', text: 'Sacar sin avisar' })
     assert.ok(ui.find({ type: 'Heading', text: 'Te necesita 1' }))
     assert.equal(ui.find({ type: 'Callout', text: 'Marcada como resuelta: «¿Cuándo hacemos backup?»' })?.props.tone, 'success')
   } finally {
@@ -564,9 +576,8 @@ test('F6 F7 F8 F12 F13 F16 F19 refresh chrome, read errors, fallen description, 
     await ui.press({ type: 'ListItem', text: /^Una pregunta muy larga/ })
     const heading = ui.find({ type: 'Heading' })
     assert.equal(heading?.props.level, 2)
-    assert.ok(heading && heading.text.length <= 90 && heading.text.endsWith('…'), heading?.text)
-    assert.ok(long.question.startsWith(heading.text.slice(0, -1)))
-    assert.ok(ui.findAll({ type: 'Markdown' }).some(node => node.props.content === long.question))
+    assert.equal(heading?.text, long.question)
+    assert.equal(ui.findAll({ type: 'Markdown' }).some(node => node.props.content === long.question), false)
     await ui.press({ type: 'Button', text: '← Pendientes' })
     assert.equal(ui.find({ type: 'ListItem', text: /^Una pregunta muy larga/ })?.props.current, true)
     assert.notEqual(ui.find(firstRow)?.props.current, true)
@@ -584,7 +595,8 @@ test('F6 F7 F8 F12 F13 F16 F19 refresh chrome, read errors, fallen description, 
 })
 
 const titleCases = [
-  ['1. ¿Apruebo el plan? 2. …', '1. ¿Apruebo el plan?'],
+  ['1. ¿Apruebo el plan?\n2. …', '1. ¿Apruebo el plan?'],
+  ['1. ¿Apruebo el plan? 2. …', '1. ¿Apruebo el plan? 2. …'],
   ['¿Publico la versión nueva (p. ej. hoy a la tarde) o espero al lunes?'],
   ['Plan de claude-marketplace, rev. 3: ¿lo apruebo?']
 ]
@@ -645,7 +657,7 @@ const row = (item: typeof a) => ({ type: 'ListItem', text: new RegExp(item.quest
 const heading = (item: typeof a) => ({ type: 'Heading', text: item.question })
 const button = (text: string) => ({ type: 'Button', text })
 const input = { type: 'Input', label: 'Respuesta' }
-const confirm = button('Confirmar')
+const confirm = button('Sacar sin avisar')
 
 test('F26 a background refresh cancels the pending confirmation', async () => {
   const ui = await mount(panel, { host: mockHost({ requests: { pendientes: () => snapshot() } }) })
@@ -701,8 +713,8 @@ test('REQ-15 advances to the next live question when the original successor clos
     await sending
     await refreshing
     assert.deepEqual(calls, [{ project: 'demo', msg_id: 'msg_a', action: 'reply', body: 'Respuesta para A' }])
-    assert.ok(ui.find({ type: 'Callout', text: 'Enviado a orq-msg_a: «Respuesta para A»' }))
-    assert.equal(Boolean(ui.find(heading(c))), true, 'Vuelve a la lista aunque C sigue abierta')
+    assert.ok(ui.find({ type: 'Callout', text: 'Enviado a orq-msg_a: «Respuesta para A». Ahora: Pregunta msg_c · 1 de 1' }))
+    assert.equal(Boolean(ui.find(heading(c))), true, 'Avanza a C que sigue abierta')
   } finally { finish(); await sending; ui.unmount() }
 })
 
@@ -772,11 +784,13 @@ test('F26 confirmation does not return when an incomplete refresh temporarily re
     await ui.press(button('Ya resuelta'))
     reading = { incomplete: true, complete: false, projects: [] }
     await ui.post('pendientes.changed', { ok: true })
-    assert.ok(ui.find({ type: 'Heading', text: 'Preguntas pendientes' }))
+    assert.ok(ui.find(heading(a)))
     assert.equal(ui.find(confirm), null)
+    assert.equal(ui.find({ type: 'Callout', text: /se cerró en otro lado/ }), null)
     reading = snapshot()
     await ui.post('pendientes.changed', { ok: true })
-    assert.equal(Boolean(ui.find(confirm)), false, 'El detalle vuelve con Confirmar armado')
+    assert.ok(ui.find(heading(a)))
+    assert.equal(Boolean(ui.find(confirm)), false, 'El detalle vuelve con Sacar sin avisar armado')
   } finally { ui.unmount() }
 })
 
@@ -851,7 +865,9 @@ for (const action of ['Enviar', 'Ya resuelta']) {
   })
 }
 
-const awayButton = button('Fuera de la PC')
+const botCollapsible = { type: 'Collapsible', label: 'Bot del celular' }
+const awaySwitch = { type: 'Switch', label: 'Fuera de la PC' }
+const backOnlineButton = button('Volví')
 const restartButton = button('Reiniciar chat del bot')
 const retryBotButton = button('Reintentar')
 
@@ -861,18 +877,26 @@ test('shows away mode from the worker and sends both toggle values from the list
     pendientes: () => ({ ...snapshot(), bot: { away: false, thresholdMinutes: 0, pending: [] } }),
     bot: input => {
       requests.push(input)
-      return { away: input.away ?? false, thresholdMinutes: 0, pending: [], saved: true }
+      return { away: input.away ?? false, thresholdMinutes: 0, pending: [] }
     }
   } }) })
   try {
-    assert.ok(ui.find({ text: 'Apagado' }))
-    await ui.press(awayButton)
-    assert.ok(ui.find({ text: 'Encendido' }))
-    await ui.press(awayButton)
-    assert.ok(ui.find({ text: 'Apagado' }))
+    assert.equal(ui.find(backOnlineButton), null)
+    assert.equal(ui.find(awaySwitch), null)
+    assert.equal(ui.find(botCollapsible)?.props.open, false)
+    await ui.toggle(botCollapsible)
+    assert.equal(ui.valueOf(awaySwitch), false)
+    assert.ok(ui.find({ text: 'Al celular: al instante' }))
+    await ui.toggle(awaySwitch)
+    assert.equal(ui.valueOf(awaySwitch), true)
+    assert.ok(ui.find({ text: 'Fuera de la PC: las preguntas van al celular' }))
+    await ui.press(backOnlineButton)
+    assert.equal(ui.find(backOnlineButton), null)
+    assert.equal(ui.valueOf(awaySwitch), false)
     assert.deepEqual(requests, [{ away: true }, { away: false }])
     await ui.press(row(a))
-    assert.equal(ui.find(awayButton), null)
+    assert.equal(ui.find(backOnlineButton), null)
+    assert.equal(ui.find(botCollapsible), null)
     assert.equal(ui.find(restartButton), null)
   } finally { ui.unmount() }
 })
@@ -884,16 +908,18 @@ test('requests a Home restart without changing away mode and shows request error
     bot: input => {
       requests.push(input)
       if (requests.length === 1) throw new Error('No se pudo actualizar el bot.')
-      return { away: true, thresholdMinutes: 0, pending: [], saved: true }
+      return { away: true, thresholdMinutes: 0, pending: [] }
     }
   } }) })
   try {
+    await ui.toggle(botCollapsible)
     await ui.press(restartButton)
     assert.ok(ui.find({ text: 'No se pudo actualizar el bot.' }))
-    assert.ok(ui.find({ text: 'Encendido' }))
+    assert.ok(ui.find({ text: 'Fuera de la PC: las preguntas van al celular' }))
     await ui.press(restartButton)
     assert.equal(ui.find({ text: 'No se pudo actualizar el bot.' }), null)
-    assert.ok(ui.find({ text: 'Encendido' }))
+    assert.ok(ui.find({ text: /^Reinicio pedido:/ }))
+    assert.ok(ui.find({ text: 'Fuera de la PC: las preguntas van al celular' }))
     assert.deepEqual(requests, [{ newChat: true }, { newChat: true }])
   } finally { ui.unmount() }
 })
@@ -910,12 +936,16 @@ test('shows all pending bot states and only retries an unconfirmed forward', asy
     pendientes: () => ({ ...snapshot(), bot }),
     bot: input => {
       requests.push(input)
-      return { ...bot, pending: bot.pending.filter(item => item.msgId !== input.retry), saved: true }
+      return { ...bot, pending: bot.pending.filter(item => item.msgId !== input.retry) }
     }
   } }) })
   try {
+    const warning = ui.findAll({ type: 'Callout' }).find(node => node.props.title === 'El bot necesita que revises 4 preguntas')
+    assert.equal(warning?.props.tone, 'warning')
+    const botList = ui.find({ type: 'List', label: 'Pendientes del bot' })
+    assert.ok(botList)
     for (const label of ['Envío sin confirmar', 'Respuesta sin confirmar', 'Elección rechazada', 'Ítem en otro chat']) {
-      assert.ok(ui.find({ type: 'Callout', label }), label)
+      assert.ok(ui.find({ text: label }), label)
     }
     assert.ok(ui.find({ text: 'Falló el envío.' }))
     assert.ok(ui.find({ text: 'La respuesta tiene más de una línea o caracteres de control.' }))
@@ -924,7 +954,8 @@ test('shows all pending bot states and only retries an unconfirmed forward', asy
     await ui.press(retryBotButton)
     assert.deepEqual(requests, [{ retry: 'msg_a' }])
     assert.equal(ui.find(retryBotButton), null)
-    assert.ok(ui.find({ type: 'Callout', label: 'Respuesta sin confirmar' }))
+    assert.ok(ui.findAll({ type: 'Callout' }).some(node => node.props.title === 'El bot necesita que revises 3 preguntas'))
+    assert.ok(ui.find({ text: 'Respuesta sin confirmar' }))
   } finally { ui.unmount() }
 })
 
@@ -950,7 +981,9 @@ test('review 5: the panel applies bot status even if its change event arrives du
     gate.resolve(initial)
     await Promise.all([projectsChanged, botChanged])
     assert.equal(reads, 3)
-    assert.ok(ui.find({ text: 'Encendido' }))
+    assert.ok(ui.find({ text: 'Fuera de la PC: las preguntas van al celular' }))
+    await ui.toggle(botCollapsible)
+    assert.equal(ui.valueOf(awaySwitch), true)
   } finally {
     gate.resolve(initial)
     ui.unmount()
@@ -986,17 +1019,17 @@ test('REQ-1 REQ-3 REQ-4 conflict detail acts as a normal question with origins, 
     assert.ok(ui.find({ type: 'Heading', text: 'Te necesitan 3' }))
     await ui.press({ type: 'ListItem', text: /¿Qué formato usamos\?/ })
 
+    assert.ok(ui.find({ type: 'Text', text: 'Elegida por Supervisor' }))
+    assert.ok(ui.find({ type: 'Text', text: 'Elegida por Pestaña' }))
     assert.ok(hasItems(ui.findAll({ type: 'KeyValue' }), [
-      { label: 'Supervisor', value: 'a) CSV' },
-      { label: 'Otro canal', value: 'prefiero TSV' },
-      { label: 'Pestaña', value: 'b) JSON' }
+      { label: 'Otro canal', value: 'prefiero TSV' }
     ]))
     const explanation = ui.findAll({ type: 'Callout' }).find(node => node.props.title === 'Respondieron distinto')
     assert.equal(explanation?.props.tone, 'warning')
     assert.doesNotMatch(explanation?.text ?? '', /pestaña/i)
     assert.equal(ui.find(tab)?.props.variant, 'ghost')
     assert.equal(ui.find(tab)?.disabled, false)
-    const option = { type: 'ListItem', text: /JSON/ }
+    const option = { type: 'ListItem', text: /^b\) JSON/ }
     assert.equal(ui.find(option)?.disabled, false)
     assert.equal(ui.find(input)?.disabled, false)
     assert.equal(ui.find(resolved)?.disabled, false)
@@ -1060,7 +1093,7 @@ test('adversarial: normal question answered from panel reappears if a refresh re
   } }) })
   try {
     await ui.press(firstRow)
-    await ui.press({ type: 'ListItem', text: /CSV/ })
+    await ui.press({ type: 'ListItem', text: 'a) CSV' })
     assert.ok(ui.find({ type: 'Heading', text: 'Preguntas pendientes' }))
 
     conflicted = true
@@ -1084,6 +1117,726 @@ test('uncertain responder result keeps question open, preserves draft, and shows
     assert.ok(ui.find({ type: 'Heading', text: firstTitle }))
     assert.equal(ui.valueOf(input), 'CSV por ahora')
     assert.ok(ui.find({ type: 'Text', text: 'La terminal no confirmó el envío a tiempo.' }))
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('REQ-14 F21 replaces control-character runs with one space, keeps deliberate spaces, and shows counter from 450 to 500', async () => {
+  const replies: ReplyInput[] = []
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => snapshot([a, b]),
+    responder: input => { replies.push(input); return { ok: true } }
+  } }) })
+  try {
+    await ui.press(row(a))
+    await ui.type(input, 'sí\npero primero X', { submit: true })
+    assert.deepEqual(replies, [{ project: 'demo', msg_id: 'msg_a', action: 'reply', body: 'sí pero primero X' }])
+
+    await ui.type(input, 'a \n b', { replace: true })
+    assert.equal(ui.valueOf(input), 'a b')
+    await ui.type(input, 'a  b', { replace: true })
+    assert.equal(ui.valueOf(input), 'a  b')
+
+    await ui.type(input, 'x'.repeat(449), { replace: true })
+    assert.equal(ui.find({ type: 'Text', text: /\/500$/ }), null)
+    await ui.type(input, 'x'.repeat(450), { replace: true })
+    assert.ok(ui.find({ type: 'Text', text: '450/500' }))
+    await ui.type(input, 'x'.repeat(505), { replace: true })
+    assert.equal((ui.valueOf(input) as string).length, 500)
+    assert.ok(ui.find({ type: 'Text', text: '500/500' }))
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('REQ-2 places the notice between metadata and options, shows destination and position, and keeps last-item notice on the list', async () => {
+  const q1 = { ...first, msg_id: 'msg_q1', orchestrator: 'orq-demo', question: '¿Primera pregunta?', options: ['a) Sí', 'b) No'], recommended: null, context: '' }
+  const q2 = { ...q1, msg_id: 'msg_q2', orchestrator: 'orq-beta', question: '¿Segunda pregunta?', created_at: '2026-12-08T14:00:00Z' }
+  const replies: ReplyInput[] = []
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ incomplete: false, complete: true, projects: [{ ...empty, id: 'alpha', name: 'alpha', questions: [q1, q2] }] }),
+    responder: input => { replies.push(input); return { ok: true } }
+  } }) })
+  const realNow = Date.now
+  let now = 10_000
+  Date.now = () => now
+  try {
+    await ui.press({ type: 'ListItem', text: /Primera/ })
+    await ui.press({ type: 'ListItem', text: 'a) Sí' })
+    const sentText = 'Enviado a orq-demo: «a) Sí». Ahora: ¿Segunda pregunta? · 1 de 1'
+    const sentNotice = ui.find({ type: 'Callout', text: sentText })
+    assert.equal(sentNotice?.props.tone, 'success')
+    const tree = ui.tree() as { children: { children: { type: string; props?: Record<string, unknown> }[] }[] }
+    const scrollChildren = tree.children[0].children
+    const sepIndex = scrollChildren.findIndex(node => node.type === 'Separator')
+    const noticeIndex = scrollChildren.findIndex(node => node.type === 'Callout' && node.props?.tone === 'success')
+    const optionsIndex = scrollChildren.findIndex(node => node.type === 'Field')
+    assert.ok(sepIndex !== -1 && noticeIndex > sepIndex && noticeIndex < optionsIndex)
+
+    now += 1000
+    await ui.press({ type: 'ListItem', text: 'b) No' })
+    assert.ok(ui.find({ type: 'Heading', text: 'Preguntas pendientes' }))
+    assert.equal(ui.find({ type: 'Callout', text: 'Enviado a orq-beta: «b) No»' })?.props.tone, 'success')
+    assert.equal(replies.length, 2)
+  } finally {
+    Date.now = realNow
+    ui.unmount()
+  }
+})
+
+test('REQ-2 guards auto-advance for 1 s without delaying manual navigation', async () => {
+  const q1 = { ...first, msg_id: 'msg_q1', orchestrator: 'orq-demo', question: '¿Primera?', options: ['a) Uno'], recommended: null, context: '' }
+  const q2 = { ...q1, msg_id: 'msg_q2', orchestrator: 'orq-beta', question: '¿Segunda?', created_at: '2026-12-08T14:00:00Z' }
+  const q3 = { ...q1, msg_id: 'msg_q3', orchestrator: 'orq-gamma', question: '¿Tercera?', created_at: '2026-12-08T15:00:00Z' }
+  const replies: ReplyInput[] = []
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ incomplete: false, complete: true, projects: [{ ...empty, id: 'alpha', name: 'alpha', questions: [q1, q2, q3] }] }),
+    responder: input => { replies.push(input); return { ok: true } }
+  } }) })
+  const realNow = Date.now
+  let now = 50_000
+  Date.now = () => now
+  try {
+    await ui.press({ type: 'ListItem', text: /Primera/ })
+    await ui.press({ type: 'ListItem', text: 'a) Uno' })
+    assert.ok(ui.find({ type: 'Heading', text: '¿Segunda?' }))
+
+    now += 999
+    await ui.press({ type: 'ListItem', text: 'a) Uno' })
+    await ui.type(input, 'Borrador')
+    await ui.press(button('Enviar'))
+    assert.equal(replies.length, 1)
+    assert.ok(ui.find({ type: 'Heading', text: '¿Segunda?' }))
+
+    now += 1
+    await ui.press({ type: 'ListItem', text: 'a) Uno' })
+    assert.equal(replies.length, 2)
+    assert.ok(ui.find({ type: 'Heading', text: '¿Tercera?' }))
+
+    await ui.press(button('← Pendientes'))
+    await ui.press({ type: 'ListItem', text: /Tercera/ })
+    await ui.press({ type: 'ListItem', text: 'a) Uno' })
+    assert.equal(replies.length, 3)
+  } finally {
+    Date.now = realNow
+    ui.unmount()
+  }
+})
+
+test('REQ-3 renders bordered option ListItems with literal text and accessible List and Field labels', async () => {
+  const q = { ...first, msg_id: 'msg_opts', orchestrator: 'orq-demo', options: ['a) Opción alpha', 'b) Opción beta'], recommended: 0, context: '' }
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ incomplete: false, complete: true, projects: [{ ...empty, id: 'alpha', name: 'alpha', questions: [q] }] })
+  } }) })
+  try {
+    await ui.press({ type: 'ListItem', text: /Importamos/ })
+    const field = ui.find({ type: 'Field', label: 'Elegí una: se envía a orq-demo al instante' })
+    assert.ok(field)
+    assert.notEqual(field.props.muted, true)
+    assert.equal(ui.find({ type: 'Text', text: /Elegí una: se envía a/ }), null)
+    assert.equal(JSON.stringify(ui.tree()).match(/Elegí una: se envía a/g)?.length, 1)
+    assert.equal(ui.findAll({ type: 'Stack' }).some(node => node.props.align === 'stretch'), false)
+    const list = ui.find({ type: 'List', label: 'Opciones: elegir una la envía' })
+    assert.ok(list)
+    type TreeNode = { type?: string; props?: Record<string, unknown>; children?: unknown[] }
+    const scrollChildren = (ui.tree() as { children: { children: TreeNode[] }[] }).children[0].children
+    const fieldTree = scrollChildren.find(node => node.type === 'Field')
+    const borderBox = fieldTree?.children?.[0] as TreeNode | undefined
+    assert.equal(borderBox?.type, 'Box')
+    assert.equal(borderBox?.props?.border, true)
+    assert.equal(borderBox?.props?.radius, 'md')
+    assert.equal((borderBox?.children?.[0] as TreeNode | undefined)?.type, 'List')
+    const optA = ui.find({ type: 'ListItem', text: /^a\) Opción alpha/ })
+    const optB = ui.find({ type: 'ListItem', text: 'b) Opción beta' })
+    assert.ok(optA)
+    assert.ok(optB)
+    assert.ok(ui.find({ type: 'Text', text: 'a) Opción alpha' }))
+    assert.equal(optA.props.icon, 'star')
+    assert.equal(optB.props.icon, undefined)
+    assert.ok(ui.find({ type: 'Text', text: 'Recomendada' }))
+    const hasButtonInsideListItem = (node: unknown): boolean => {
+      if (!node || typeof node !== 'object') return false
+      const item = node as { type?: string; children?: unknown[] }
+      if (item.type === 'ListItem') return JSON.stringify(item).includes('"Button"')
+      return Array.isArray(item.children) && item.children.some(hasButtonInsideListItem)
+    }
+    assert.equal(hasButtonInsideListItem(ui.tree()), false)
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('REQ-3 keeps long (>100 char) option text complete in ListItem with Recomendada on a separate row below', async () => {
+  const longOption = 'a) Importar el histórico completo de facturación de los últimos ocho años ahora mismo aunque duplique la base y extienda seis horas el corte'
+  assert.ok(longOption.length > 100)
+  const q = { ...first, msg_id: 'msg_long_opt', orchestrator: 'orq-demo', options: [longOption, 'b) Últimos doce meses'], recommended: 0, context: '' }
+  const replies: ReplyInput[] = []
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ incomplete: false, complete: true, projects: [{ ...empty, id: 'alpha', name: 'alpha', questions: [q] }] }),
+    responder: input => { replies.push(input); return { ok: true } }
+  } }) })
+  try {
+    await ui.press({ type: 'ListItem', text: /Importamos/ })
+    const optItem = ui.find({ type: 'ListItem', text: new RegExp('^' + longOption.slice(0, 30).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })
+    assert.ok(optItem)
+    assert.equal(optItem.props.icon, 'star')
+    const optionTextNode = ui.find({ type: 'Text', text: longOption })
+    assert.ok(optionTextNode)
+    assert.equal(optionTextNode.props.truncate, undefined)
+    assert.ok(optItem.text.includes(longOption))
+
+    type TreeNode = { type?: string; props?: Record<string, unknown>; children?: (TreeNode | string)[] }
+    const findListItems = (node: unknown): TreeNode[] => {
+      if (!node || typeof node !== 'object') return []
+      const n = node as TreeNode
+      const here = n.type === 'ListItem' ? [n] : []
+      return [...here, ...(Array.isArray(n.children) ? n.children.flatMap(findListItems) : [])]
+    }
+    const longItemTree = findListItems(ui.tree()).find(item => JSON.stringify(item).includes(longOption))
+    assert.ok(longItemTree)
+    const contentBox = longItemTree.children?.[0] as TreeNode
+    assert.equal(contentBox.type, 'Box')
+    assert.notEqual(contentBox.props?.direction, 'row')
+    assert.equal((contentBox.children?.[0] as TreeNode).type, 'Text')
+    assert.deepEqual((contentBox.children?.[0] as TreeNode).children, [longOption])
+    const metaRow = contentBox.children?.[1] as TreeNode
+    assert.equal(metaRow.type, 'Row')
+    assert.ok(JSON.stringify(metaRow).includes('Recomendada'))
+    assert.equal(JSON.stringify(metaRow).includes(longOption), false)
+
+    await ui.press(optItem)
+    assert.deepEqual(replies, [{ project: 'alpha', msg_id: 'msg_long_opt', action: 'reply', body: longOption }])
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('REQ-5 splits long or multiline questions without duplication and scrolls Card in Box at 240 px', async () => {
+  const single180 = '¿Querés que migremos ahora el esquema de usuarios y pedidos a la tabla nueva antes de desplegar? Esto implica parar el worker cinco minutos mientras corre la copia de seguridad.'
+  const long300 = ('palabra '.repeat(40)).trim().slice(0, 300)
+  const noSpace300 = 'x'.repeat(300)
+  const multiline = '¿Aplicamos el cambio?\n\n- **Paso 1**\n- Paso 2'
+  const shortWithContext = { ...second, msg_id: 'msg_ctx', question: '¿Seguimos?', context: 'Detalle extenso '.repeat(30), options: [] }
+  const items = [
+    { ...second, msg_id: 'msg_180', question: single180, context: '' },
+    { ...second, msg_id: 'msg_300', question: long300, context: '' },
+    { ...second, msg_id: 'msg_ns', question: noSpace300, context: '' },
+    { ...second, msg_id: 'msg_md', question: multiline, context: '' },
+    shortWithContext
+  ]
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ incomplete: false, complete: true, projects: [{ ...empty, id: 'alpha', name: 'alpha', questions: items }] })
+  } }) })
+  try {
+    await ui.press({ type: 'ListItem', text: /migremos ahora/ })
+    assert.equal(ui.find({ type: 'Heading' })?.text, single180)
+    assert.equal(ui.find({ type: 'Card' }), null)
+    assert.equal(ui.find({ type: 'Markdown' }), null)
+
+    await ui.press(nextButton)
+    const h300 = ui.find({ type: 'Heading' })?.text ?? ''
+    assert.ok(h300.length <= 200 && h300.endsWith('…'))
+    const prefix300 = h300.slice(0, -1)
+    const md300 = ui.find({ type: 'Markdown' })?.props.content as string
+    assert.equal(prefix300 + ' ' + md300, long300)
+
+    await ui.press(nextButton)
+    const hNs = ui.find({ type: 'Heading' })?.text ?? ''
+    assert.equal(hNs.length, 200)
+    assert.ok(hNs.endsWith('…'))
+    const mdNs = ui.find({ type: 'Markdown' })?.props.content as string
+    assert.equal(hNs.slice(0, -1) + mdNs, noSpace300)
+
+    await ui.press(nextButton)
+    assert.equal(ui.find({ type: 'Heading' })?.text, '¿Aplicamos el cambio?')
+    assert.equal(ui.find({ type: 'Markdown' })?.props.content, '- **Paso 1**\n- Paso 2')
+
+    await ui.press(nextButton)
+    assert.equal(ui.find({ type: 'Heading' })?.text, '¿Seguimos?')
+    const scrollBox = ui.findAll({ type: 'Box' }).find(node => node.props.maxHeight === 240 && node.props.scroll === 'y')
+    assert.ok(scrollBox)
+    assert.ok(ui.find({ type: 'Card' }))
+    assert.equal(ui.findAll({ type: 'Markdown' }).length, 1)
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('REQ-9 identifies sending option by position, keeps it enabled without duplicate sends, and marks footer only for draft', async () => {
+  const dup = { ...first, msg_id: 'msg_dup', question: '¿Cuál elegís?', options: ['Misma opción', 'Misma opción'], recommended: null, context: '' }
+  let finish!: () => void
+  let gate = new Promise<void>(resolve => { finish = resolve })
+  const calls: ReplyInput[] = []
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ incomplete: false, complete: true, projects: [{ ...empty, id: 'alpha', name: 'alpha', questions: [dup] }] }),
+    responder: async input => { calls.push(input); await gate; return { ok: true } }
+  } }) })
+  let pending: Promise<void> | undefined
+  try {
+    await ui.press({ type: 'ListItem', text: /Cuál elegís/ })
+    const entryId = JSON.stringify(['alpha', 'msg_dup'])
+    const optionItems = ui.findAll({ type: 'ListItem', text: 'Misma opción' })
+    assert.equal(optionItems.length, 2)
+    assert.ok(ui.findAll({ type: 'ListItem' }).some(node => node.key === `${entryId}:0`))
+    assert.ok(ui.findAll({ type: 'ListItem' }).some(node => node.key === `${entryId}:1`))
+
+    pending = ui.press(optionItems[1])
+    await new Promise<void>(resolve => setImmediate(resolve))
+    const sendingItems = ui.findAll({ type: 'ListItem', text: 'Enviando…' })
+    assert.equal(sendingItems.length, 1)
+    assert.equal(sendingItems[0].disabled, false)
+    assert.equal(ui.find({ type: 'ListItem', text: 'Misma opción' })?.disabled, true)
+    assert.equal(ui.find(sendingButton), null)
+    const footerSend = ui.find({ type: 'Button', text: 'Enviar' })
+    assert.ok(footerSend)
+    assert.equal(footerSend.disabled, true)
+
+    const secondPress = ui.press(sendingItems[0])
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(calls.length, 1)
+
+    finish()
+    await Promise.all([pending, secondPress])
+  } finally {
+    finish?.()
+    await pending
+    ui.unmount()
+  }
+
+  let finishDraft!: () => void
+  gate = new Promise<void>(resolve => { finishDraft = resolve })
+  const ui2 = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ incomplete: false, complete: true, projects: [{ ...empty, id: 'alpha', name: 'alpha', questions: [dup] }] }),
+    responder: async input => { calls.push(input); await gate; return { ok: true } }
+  } }) })
+  let pendingDraft: Promise<void> | undefined
+  try {
+    await ui2.press({ type: 'ListItem', text: /Cuál elegís/ })
+    await ui2.type(input, 'Texto propio')
+    pendingDraft = ui2.press(button('Enviar'))
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(ui2.findAll(sendingButton).length, 1)
+    assert.equal(ui2.findAll({ type: 'ListItem', text: 'Enviando…' }).length, 0)
+    for (const opt of ui2.findAll({ type: 'ListItem', text: 'Misma opción' })) {
+      assert.equal(opt.disabled, true)
+    }
+    finishDraft()
+    await pendingDraft
+  } finally {
+    finishDraft?.()
+    await pendingDraft
+    ui2.unmount()
+  }
+})
+
+test('REQ-10 shows Puede que haya llegado on uncertain or timeout, keeps draft and offers tab, and No se envió on confirmed failure', async () => {
+  let mode: 'uncertain' | 'timeout' | 'fail' = 'uncertain'
+  let q = { ...first }
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ incomplete: false, complete: true, projects: [{ ...empty, id: 'alpha', name: 'alpha', questions: [q] }] }),
+    responder: () => {
+      if (mode === 'uncertain') return { ok: false, uncertain: true, message: 'No hubo confirmación.' }
+      if (mode === 'timeout') throw hostError('timeout', 'Se venció el pedido.')
+      throw hostError('action_failed', 'Error definitivo.')
+    }
+  } }) })
+  try {
+    await ui.press(firstRow)
+    await ui.type(input, 'Borrador guardado')
+
+    await ui.press(button('Enviar'))
+    let callout = ui.find({ type: 'Callout', text: /No hubo confirmación\./ })
+    assert.equal(callout?.props.title, 'Puede que haya llegado')
+    assert.equal(callout?.props.tone, 'warning')
+    assert.equal(ui.valueOf(input), 'Borrador guardado')
+    assert.ok(ui.find({ type: 'Heading', text: firstTitle }))
+    assert.ok(callout && callout.text.includes('Ir a la pestaña'))
+
+    mode = 'timeout'
+    q = { ...first, terminal: null }
+    await ui.post('pendientes.changed', { ok: true })
+    await ui.press(button('Enviar'))
+    callout = ui.find({ type: 'Callout', text: /Se venció el pedido\./ })
+    assert.equal(callout?.props.title, 'Puede que haya llegado')
+    assert.equal(callout?.props.tone, 'warning')
+    assert.equal(ui.valueOf(input), 'Borrador guardado')
+    assert.ok(callout && callout.text.includes('Pestaña cerrada'))
+
+    mode = 'fail'
+    await ui.press(button('Enviar'))
+    callout = ui.find({ type: 'Callout', text: /Error definitivo\./ })
+    assert.equal(callout?.props.title, 'No se envió')
+    assert.equal(callout?.props.tone, 'danger')
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('REQ-11 persists closed-elsewhere warning with draft until dismissed and keeps detail on partial, error, or own send', async () => {
+  let current = { incomplete: false, complete: true, projects: [{ ...empty, id: 'alpha', name: 'alpha', questions: [a, b] }] }
+  let failRead = false
+  const host = mockHost({ requests: {
+    pendientes: () => {
+      if (failRead) throw new Error('Fallo temporal')
+      return current
+    }
+  } })
+  const ui = await mount(panel, { host })
+  let persisted
+  try {
+    await ui.press(row(a))
+    await ui.type(input, 'Mi borrador completo')
+
+    current = { incomplete: true, complete: false, projects: [{ ...empty, id: 'alpha', name: 'alpha', questions: [b] }] }
+    await ui.post('pendientes.changed', { ok: true })
+    assert.ok(ui.find(heading(a)))
+    assert.equal(ui.find({ type: 'Callout', text: /se cerró en otro lado/ }), null)
+
+    failRead = true
+    await ui.post('pendientes.changed', { ok: true })
+    assert.ok(ui.find(heading(a)))
+    assert.equal(ui.find({ type: 'Callout', text: /se cerró en otro lado/ }), null)
+
+    failRead = false
+    current = { incomplete: false, complete: true, projects: [{ ...empty, id: 'alpha', name: 'alpha', questions: [b] }] }
+    await ui.post('pendientes.changed', { ok: true })
+    const closedCallout = ui.find({ type: 'Callout', text: 'La pregunta de orq-msg_a se cerró en otro lado. Tu borrador no se envió: «Mi borrador completo» Cerrar' })
+    assert.equal(closedCallout?.props.tone, 'warning')
+    persisted = ui.persisted
+  } finally {
+    ui.unmount()
+  }
+
+  const reopened = await mount(panel, { host, persisted })
+  try {
+    const callout = reopened.find({ type: 'Callout', text: /Tu borrador no se envió: «Mi borrador completo»/ })
+    assert.equal(callout?.props.tone, 'warning')
+    assert.equal((reopened.persisted.plugin.drafts as Record<string, string>)[JSON.stringify(['alpha', 'msg_a'])], 'Mi borrador completo')
+    await reopened.press(button('Cerrar'))
+    assert.equal(reopened.find({ type: 'Callout', text: /se cerró en otro lado/ }), null)
+    assert.equal((reopened.persisted.plugin.drafts as Record<string, string>)[JSON.stringify(['alpha', 'msg_a'])], undefined)
+  } finally {
+    reopened.unmount()
+  }
+
+  let live = [a, b]
+  let releaseSend!: () => void
+  const pendingSend = new Promise<void>(resolve => { releaseSend = resolve })
+  const uiOwn = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ incomplete: false, complete: true, projects: [{ ...empty, id: 'alpha', name: 'alpha', questions: live }] }),
+    responder: async () => { await pendingSend; return { ok: true } }
+  } }) })
+  let sendingOwn: Promise<void> | undefined
+  try {
+    await uiOwn.press(row(a))
+    await uiOwn.type(input, 'Propio')
+    sendingOwn = uiOwn.press(button('Enviar'))
+    await new Promise<void>(resolve => setImmediate(resolve))
+    live = [b]
+    const refreshingOwn = uiOwn.post('pendientes.changed', { ok: true })
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.ok(uiOwn.find(heading(a)))
+    assert.equal(uiOwn.find({ type: 'Callout', text: /se cerró en otro lado/ }), null)
+    releaseSend()
+    await Promise.all([sendingOwn, refreshingOwn])
+    assert.equal(uiOwn.find({ type: 'Callout', text: /se cerró en otro lado/ }), null)
+
+    live = []
+    await uiOwn.post('pendientes.changed', { ok: true })
+    const noDraftCallout = uiOwn.find({ type: 'Callout', text: 'La pregunta de orq-msg_b se cerró en otro lado. Cerrar' })
+    assert.equal(noDraftCallout?.props.tone, 'warning')
+  } finally {
+    releaseSend()
+    await sendingOwn
+    uiOwn.unmount()
+  }
+})
+
+test('REQ-13 shows which origins chose each conflict option and keeps unmatched answers in KeyValue', async () => {
+  const conflict = {
+    ...first,
+    msg_id: 'msg_c_labels',
+    options: ['a) CSV', 'b) JSON', 'c) TSV'],
+    answers: [
+      { text: 'a) CSV', origin: 'supervisor' as const, label: 'a' },
+      { text: 'a', origin: 'other' as const, label: 'a' },
+      { text: 'b) JSON', origin: 'tab' as const, label: 'b' },
+      { text: 'prefiero XML', origin: 'other' as const, label: null },
+      { text: 'd) Otra', origin: 'supervisor' as const, label: 'd' }
+    ]
+  }
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ incomplete: false, complete: true, projects: [{ ...empty, id: 'alpha', name: 'alpha', conflicts: [conflict] }] })
+  } }) })
+  try {
+    await ui.press(firstRow)
+    assert.ok(ui.find({ type: 'Text', text: 'Elegida por Supervisor y Otro canal' }))
+    assert.ok(ui.find({ type: 'Text', text: 'Elegida por Pestaña' }))
+    assert.equal(ui.findAll({ type: 'Text', text: /^Elegida por / }).length, 2)
+    assert.ok(hasItems(ui.findAll({ type: 'KeyValue' }), [
+      { label: 'Otro canal', value: 'prefiero XML' },
+      { label: 'Supervisor', value: 'd) Otra' }
+    ]))
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('REQ-15 shows Pestaña cerrada next to disabled Ir a la pestaña when terminal is null', async () => {
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ incomplete: false, complete: true, projects: [alpha, beta] })
+  } }) })
+  try {
+    await ui.press(firstRow)
+    assert.equal(ui.find(tab)?.disabled, false)
+    assert.equal(ui.find({ type: 'Text', text: 'Pestaña cerrada' }), null)
+
+    await ui.press(button('← Pendientes'))
+    await ui.press(secondRow)
+    assert.equal(ui.find(tab)?.disabled, true)
+    const closedText = ui.find({ type: 'Text', text: 'Pestaña cerrada' })
+    assert.ok(closedText)
+    assert.equal(closedText.props.muted, true)
+    assert.equal(closedText.props.size, 'sm')
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('REQ-4 renders two-line rows with up to 90 characters without truncate and metadata below', async () => {
+  const long90 = '¿Querés que migremos ahora el esquema de usuarios y pedidos a la tabla nueva antes de desplegar la aplicación?'
+  const oldTime = new Date(Date.now() - 25 * 3_600_000).toISOString()
+  const conflict = {
+    ...first,
+    msg_id: 'msg_long_90',
+    question: long90,
+    orchestrator: 'orq-demo',
+    created_at: oldTime,
+    answers: [{ text: 'sí', origin: 'supervisor' as const, label: null }]
+  }
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ incomplete: false, complete: true, projects: [{ ...empty, id: 'alpha', name: 'alpha', conflicts: [conflict] }] })
+  } }) })
+  try {
+    const rowNode = ui.find({ type: 'ListItem', text: /¿Querés que migremos/ })
+    assert.ok(rowNode)
+    const rowTitle = ui.find({ type: 'Text', text: /^¿Querés que migremos.*…$/ })
+    assert.ok(rowTitle)
+    assert.ok(rowTitle.text.length <= 90)
+    assert.equal(rowTitle.props.truncate, undefined)
+    const who = ui.find({ type: 'Text', text: 'demo' })
+    assert.equal(who?.props.muted, true)
+    assert.equal(who?.props.size, 'sm')
+    assert.equal(who?.props.truncate, true)
+    assert.equal(ui.find({ type: 'Badge', text: 'Conflicto' })?.props.tone, 'danger')
+    const rel = ui.findAll({ type: 'RelativeTime' }).find(node => node.props.format === 'duration')
+    assert.equal(rel?.props.tone, 'warning')
+    const tree = ui.tree() as { children: unknown[] }
+    const listItem = JSON.stringify(tree).indexOf(rowTitle.text)
+    const metaPos = JSON.stringify(tree).indexOf('"demo"')
+    assert.ok(listItem !== -1 && metaPos > listItem)
+    await ui.press(rowNode)
+    assert.ok(ui.find({ type: 'Heading', text: long90 }))
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('REQ-6 keeps bot controls out of top when away is false and shows threshold text in collapsible', async () => {
+  let threshold = 0
+  let away = false
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ ...snapshot([a]), bot: { away, thresholdMinutes: threshold, pending: [] } }),
+    bot: input => {
+      away = input.away ?? away
+      return { away, thresholdMinutes: threshold, pending: [] }
+    }
+  } }) })
+  try {
+    const tree = ui.tree() as { children: { type: string }[] }
+    const headingIdx = tree.children.findIndex(node => node.type === 'Stack')
+    const listGroupIdx = tree.children.findIndex((node, idx) => idx > headingIdx && node.type === 'Stack')
+    const between = tree.children.slice(headingIdx + 1, listGroupIdx).filter(node => typeof node !== 'string')
+    assert.deepEqual(between, [])
+    const collIdx = tree.children.findIndex(node => node.type === 'Collapsible')
+    assert.ok(collIdx > listGroupIdx)
+    assert.equal(ui.find(botCollapsible)?.props.open, false)
+    assert.equal(ui.find(awaySwitch), null)
+
+    await ui.toggle(botCollapsible)
+    assert.ok(ui.find(awaySwitch))
+    assert.ok(ui.find({ text: 'Al celular: al instante' }))
+
+    threshold = 10
+    await ui.post('pendientes.changed', { ok: true })
+    assert.ok(ui.find({ text: 'Al celular: las que esperan más de 10 min' }))
+
+    await ui.toggle(awaySwitch)
+    assert.ok(ui.find({ text: 'Al celular: al instante' }))
+    assert.ok(ui.find({ text: 'Fuera de la PC: las preguntas van al celular' }))
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('REQ-6 shows Volví error above the queue even when collapsible is closed', async () => {
+  let failVolvi = true
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ ...snapshot([a]), bot: { away: true, thresholdMinutes: 10, pending: [] } }),
+    bot: input => {
+      if (failVolvi) throw new Error('Sin conexión con el bot.')
+      return { away: input.away ?? false, thresholdMinutes: 10, pending: [] }
+    }
+  } }) })
+  try {
+    assert.equal(ui.find(botCollapsible)?.props.open, false)
+    assert.equal(ui.find(backOnlineButton)?.props.size, 'sm')
+    await ui.press(backOnlineButton)
+    const errCallout = ui.find({ type: 'Callout', text: /Sin conexión con el bot\./ })
+    assert.equal(errCallout?.props.tone, 'danger')
+    assert.ok(ui.find(backOnlineButton))
+
+    failVolvi = false
+    await ui.press(backOnlineButton)
+    assert.equal(ui.find({ type: 'Callout', text: /Sin conexión con el bot\./ }), null)
+    assert.equal(ui.find(backOnlineButton), null)
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('REQ-7 uses singular title for one pending item, opens queued items only, and keeps retry outside ListItem', async () => {
+  const bot: BotStatus = { away: false, thresholdMinutes: 0, pending: [
+    { msgId: 'msg_a', state: 'envio_sin_confirmar' },
+    { msgId: 'msg_gone', state: 'rechazada', reason: 'opcion_invalida' }
+  ] }
+  let currentBot = bot
+  let failRetry = false
+  const requests: unknown[] = []
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ ...snapshot([a]), bot: currentBot }),
+    bot: input => {
+      requests.push(input)
+      if (failRetry) throw new Error('No se pudo reintentar.')
+      currentBot = { ...currentBot, pending: currentBot.pending.filter(item => item.msgId !== input.retry) }
+      return { ...currentBot }
+    }
+  } }) })
+  try {
+    const botList = ui.find({ type: 'List', label: 'Pendientes del bot' })
+    assert.ok(botList)
+    assert.equal(ui.findAll(retryBotButton).length, 1)
+    const hasButtonInsideListItem = (node: unknown): boolean => {
+      if (!node || typeof node !== 'object') return false
+      const item = node as { type?: string; children?: unknown[] }
+      if (item.type === 'ListItem') return JSON.stringify(item).includes('"Button"')
+      return Array.isArray(item.children) && item.children.some(hasButtonInsideListItem)
+    }
+    assert.equal(hasButtonInsideListItem(ui.tree()), false)
+    assert.deepEqual(ui.warnings, [])
+    assert.deepEqual(ui.errors, [])
+    const goneItem = ui.find({ type: 'ListItem', text: /Elección rechazada/ })
+    assert.ok(goneItem)
+    assert.equal(goneItem.props.onPress, undefined)
+    await assert.rejects(() => ui.press(goneItem))
+    assert.ok(ui.find({ text: 'La elección no coincide con una opción válida.' }))
+
+    const queuedItem = ui.find({ type: 'ListItem', text: /Envío sin confirmar/ })
+    assert.ok(queuedItem)
+    assert.ok(queuedItem.props.onPress)
+    await ui.press(queuedItem)
+    assert.ok(ui.find(heading(a)))
+    await ui.press(button('← Pendientes'))
+
+    failRetry = true
+    await ui.press(retryBotButton)
+    assert.equal(ui.find({ type: 'Callout', text: /No se pudo reintentar\./ })?.props.tone, 'danger')
+    failRetry = false
+    await ui.press(retryBotButton)
+    assert.deepEqual(requests, [{ retry: 'msg_a' }, { retry: 'msg_a' }])
+    assert.ok(ui.findAll({ type: 'Callout' }).some(node => node.props.title === 'El bot necesita que revises 1 pregunta'))
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('REQ-8 shows restart tooltip and distinguishes saved, timeout, and failed restart responses', async () => {
+  let mode: 'saved' | 'timeout' | 'error' = 'saved'
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ ...snapshot([a]), bot: { away: false, thresholdMinutes: 0, pending: [] } }),
+    bot: () => {
+      if (mode === 'timeout') throw hostError('timeout', 'El plugin aún no pudo confirmar el cambio del bot.')
+      if (mode === 'error') throw new Error('Error al reiniciar.')
+      return { away: false, thresholdMinutes: 0, pending: [] }
+    }
+  } }) })
+  try {
+    await ui.toggle(botCollapsible)
+    const btn = ui.find(restartButton)
+    assert.ok(btn)
+    const tip = String(btn.props.tooltip ?? '')
+    assert.match(tip, /chat nuevo/i)
+    assert.match(tip, /contexto/i)
+    assert.match(tip, /ninguna pregunta espera/i)
+    assert.match(tip, /chat anterior.*siguen respondiendo/i)
+
+    await ui.press(restartButton)
+    assert.equal(ui.find({ type: 'Callout', text: /^Reinicio pedido:/ })?.props.tone, 'success')
+
+    mode = 'timeout'
+    await ui.press(restartButton)
+    const timeoutCallout = ui.find({ type: 'Callout', text: /El plugin aún no pudo confirmar el cambio del bot\./ })
+    assert.equal(timeoutCallout?.props.tone, 'danger')
+    assert.equal(timeoutCallout?.props.title, 'No se pudo completar la acción del bot')
+    assert.equal(ui.find({ type: 'Callout', text: /^Reinicio pedido:/ }), null)
+
+    mode = 'error'
+    await ui.press(restartButton)
+    assert.equal(ui.find({ type: 'Callout', text: /Error al reiniciar\./ })?.props.tone, 'danger')
+    assert.equal(ui.find({ type: 'Callout', text: /El plugin aún no pudo confirmar/ }), null)
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('REQ-12 orders project groups by oldest question and updates next item and i / n after reply', async () => {
+  const q1 = { ...first, msg_id: 'msg_1', orchestrator: 'orq-alpha', question: 'Primera alpha', created_at: '2026-12-08T12:00:00Z', options: ['a) Sí'], recommended: null, context: '' }
+  const q3 = { ...q1, msg_id: 'msg_3', question: 'Segunda alpha', created_at: '2026-12-08T14:00:00Z' }
+  const q2 = { ...q1, msg_id: 'msg_2', orchestrator: 'orq-beta', question: 'Única beta', created_at: '2026-12-08T13:00:00Z' }
+  const pAlpha = { ...empty, id: 'alpha', name: 'alpha', questions: [q3, q1] }
+  const pBeta = { ...empty, id: 'beta', name: 'beta', questions: [q2] }
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ incomplete: false, complete: true, projects: [pBeta, pAlpha] }),
+    responder: () => ({ ok: true })
+  } }) })
+  try {
+    assert.deepEqual(ui.findAll({ type: 'ListItem' }).map(node => node.text.split(' ')[0]), ['Primera', 'Segunda', 'Única'])
+    await ui.press({ type: 'ListItem', text: /Primera alpha/ })
+    assert.ok(ui.find({ text: '1 / 3' }))
+    await ui.press({ type: 'ListItem', text: 'a) Sí' })
+    assert.ok(ui.find({ type: 'Heading', text: 'Única beta' }))
+    assert.ok(ui.find({ text: '1 / 2' }))
+    assert.ok(ui.find({ type: 'Callout', text: 'Enviado a orq-alpha: «a) Sí». Ahora: Única beta · 1 de 2' }))
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('REQ-12 puts the last project first when it holds the oldest question', async () => {
+  const newer = { ...first, msg_id: 'msg_new', question: 'Más nueva', created_at: '2026-12-08T15:00:00Z', context: '' }
+  const older = { ...first, msg_id: 'msg_old', question: 'Más vieja', created_at: '2026-12-08T10:00:00Z', context: '' }
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ incomplete: false, complete: true, projects: [
+      { ...empty, id: 'alpha', name: 'alpha', questions: [newer] },
+      { ...empty, id: 'beta', name: 'beta', questions: [older] }
+    ] })
+  } }) })
+  try {
+    assert.deepEqual(ui.findAll({ type: 'List' }).map(node => node.label), ['beta', 'alpha'])
+    assert.deepEqual(ui.findAll({ type: 'ListItem' }).map(node => node.text.split(' ').slice(0, 2).join(' ')), ['Más vieja', 'Más nueva'])
+    await ui.press({ type: 'ListItem', text: /Más vieja/ })
+    assert.ok(ui.find({ text: '1 / 2' }))
   } finally {
     ui.unmount()
   }
