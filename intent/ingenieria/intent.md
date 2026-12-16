@@ -1,5 +1,5 @@
 # Intención: ingenieria (prácticas de ingeniería en el flujo)
-Autor: Denis · Estado: borrador · Fecha: 2026-12-16
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-16
 
 ## Problema
 Denis incorporó el plugin `engineering` y pregunta "si en el proceso de crear algo, en este caso
