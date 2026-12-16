@@ -24,7 +24,7 @@ caído sin cambiar solo; push quitado para preguntas y conservado para `cierre:`
 | Diálogo del supervisor | solo con `panel` | no anuncia preguntas espontáneamente en el chat |
 
 Las de ruta y latido se resuelven en el plan. Push y diálogo pasaron a Denis: diálogo solo con
-`panel` (`msg_37c98759a98e`, a); la alarma queda como REQ-11 a confirmar al aprobar el spec.
+`panel` (`msg_37c98759a98e`, a); la alarma de Fable quedó afuera (`msg_f731a28b6aa9`, b).
 
 ## Decisiones de Denis tomadas en la revisión
 - Se quitan «Fuera de la PC», «Volví» y el umbral del bot (`msg_39aab45872af`, a).

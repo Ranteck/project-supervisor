@@ -1,5 +1,5 @@
 # Spec: un canal elegido para las preguntas (desde intent.md 2026-12-16)
-Estado: borrador
+Estado: aceptado
 
 Diseño: Fable; revisión cruzada en `revision-cruzada/registro.md`.
 
@@ -29,9 +29,7 @@ Diseño: Fable; revisión cruzada en `revision-cruzada/registro.md`.
 - REQ-10 SHOULD: si la elección es inválida o el canal no entrega (servicio de Telegram parado,
   bot sin Inicio), el panel y el supervisor lo advierten; nunca cambia solo. Origen: Fuera de
   alcance, "Elegir el canal en forma automática".
-- REQ-11 SHOULD: si llega una pregunta y el canal no entrega, el supervisor manda un push de
-  alarma. Origen: Problema, que la elección no deje a Denis sin aviso (Fable).
-- REQ-12 SHOULD: los README dicen el uso recomendado de cada canal, cómo elegirlo y que skill,
+- REQ-11 SHOULD: los README dicen el uso recomendado de cada canal, cómo elegirlo y que skill,
   plugin y servicio se actualizan juntos. Origen: Resultado esperado, "por recomendaciones".
 
 ## Capacidades y escenarios
@@ -52,13 +50,13 @@ Diseño: Fable; revisión cruzada en `revision-cruzada/registro.md`.
   Telegram y el ítem del bot sigue respondible; vale la primera respuesta válida.
 - WHEN vuelve a `bot` · THEN esa pregunta no se reenvía y una resuelta no reaparece.
 
-### Advertir (REQ-10, 11)
+### Advertir (REQ-10)
 - GIVEN Telegram parado · WHEN Denis lo elige · THEN la confirmación y el panel avisan que no
-  entrega y, al llegar una pregunta, suena la alarma.
+  entrega, y nada se manda por otro canal.
 
 ## Concerns
 - `intent/telegram` quedó enmendado: REQ-1 y REQ-10 rigen con Telegram elegido
   (`msg_0b6ad6758e46`). Este spec reemplaza el umbral de `bot-supervisor` y «Fuera de la PC» de `panel-claridad` (archivadas).
 - Con `panel`, el diálogo puede sonar en el celular (aceptado en `msg_37c98759a98e`).
-- REQ-11 avisa fuera del canal elegido: confirmalo o sacalo al aprobar.
+- Sin alarma fuera del canal elegido: Denis descartó la propuesta de Fable (`msg_f731a28b6aa9`, b).
 - Revisión cruzada sin fase 2 (Codex sin cuota), aceptado por Denis (`msg_da62a2e197f6`).
