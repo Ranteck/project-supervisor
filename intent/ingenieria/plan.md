@@ -1,5 +1,5 @@
 # Plan: ingenieria (desde spec.md 2026-12-16 e intent.md 2026-12-16)
-Estado: borrador
+Estado: aceptado
 
 > **Para workers:** cada `### Tarea` es un paso de Orca (`supervisar` §7). Pasos con casillas `- [ ]`.
 
