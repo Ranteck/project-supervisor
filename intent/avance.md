@@ -217,3 +217,58 @@ con datos, y los dos caen en "sin tarea".
 ## 2026-12-15 · aprobación del plan de métricas
 
 Denis (`msg_031ba21669b6`, a): "no quiero que baje el consumo porque sí. Quiero saber si vale la pena el consumo o hay que bajarlo: si mayor consumo significa mejores cosas o no. Tal vez no es lineal el exceso de consumo con mejores cosas." El spec mide consumo y vueltas, pero no lo que se obtuvo a cambio: queda como candidato a enmienda después de este plan.
+
+## 2026-12-16 · prueba final · run run_e692f911affd · task_a04828a6373c
+
+prueba final: aprueba · commit fb28422c3c697c95b5c0c7a833f4e59ef8f62e81
+
+- git rev-parse HEAD = fb28422c3c697c95b5c0c7a833f4e59ef8f62e81 · git status --porcelain vacío
+- M project-supervisor → exit 0
+- M project-supervisor --json → exit 0
+- M telegram → exit 0
+- M --desde 2026-12-14 → exit 0
+- T telegram → exit 0
+- bash tests/supervisar-orca-copia.sh → exit 0
+- uvx --offline pytest supervisar/tests -q → exit 0 (225 passed, 8 xfailed, 244 subtests passed)
+- orca plugin test . --json → exit 0 (fail 0)
+- orca plugin check . --json → exit 0 (issues [], warnings [])
+- Espera → pasa (medidas.analizar_preguntas con fixture propio: q1 2400 s, q2 abierta 600 s, mayor 2400, mediana 1500; fecha ilegible → espera None, "fecha ilegible", fuera de la mediana)
+- Canales → pasa (telegram 3, pestaña 1, canal sin datos 1)
+- Tokens → pasa (clasificar_tareas_y_vueltas con buckets reales: tarea A 600/400/50; tarea B sin_datos_motivo "sin telemetría" y tokens None, no 0; total_parcial True)
+- Vueltas → pasa (arreglo 1, arreglo 2 con dos dispatches y prueba final fallida = 3 vueltas; el relanzado aparece una vez y suma sus dos dispatches: 4 dispatches de 100/10 = 400/40)
+- Comparación → pasa (M --desde 2026-12-14: 6 filas por run con estado terminado/abierto, y aparte las líneas supervisor y sin atribuir)
+- Slug y rango → pasa (panel-claridad run_c32b1dc5f516: por slug y por rango, entrada nueva 4376371, caché 176245039, salida 763604, US$ 85.9150)
+- responder → pasa (orca falso y repo git temporal: escribe {reply_id, canal} en .git/supervisar/respuestas.jsonl, también desde un worktree en el common dir; registro no escribible → exit 0, recorded false, warning registry_write_failed; orca rechaza → exit 1)
+- Privacidad → pasa (M project-supervisor --json no tiene claves body, payload ni cuerpos; solo títulos de tareas y asuntos)
+- Langfuse → pasa (construir_otlp_payload sin exportar: 922 spans con tokens, todos chat; cada chat lleva orca.task.id, orca.task.tipo y orca.vuelta; 0 desacuerdos de marca de vuelta contra M panel-claridad --json; suma input 180621410 − caché 176245039 = 4376371, caché 176245039, salida 763604, igual a metricas. Las 8 vueltas de panel-claridad no tienen telemetría, así que ningún chat lleva orca.vuelta=true, coherente con metricas, que las da sin datos)
+- Revisión de cierre (hecha por mí, sin avance.md):
+- Problema · "Coordinar varios orquestadores en paralelo... contestar sus preguntas incluso desde el celular" → no verificable · requiere a Denis usándolo; hay 6 runs en paralelo en M --desde 2026-12-14
+- Resultado esperado · "algo en telegram... botones" → no verificable · feature intent/telegram/ con run abierto (run_dc122bacdcce), fuera de lo construido aquí
+- Resultado esperado · "mayor visibilidad en el movimiento de los bots" → no verificable · intent/observabilidad-panel/intent.md sigue en borrador
+- Resultado esperado · "tiempo de espera" → cumple · M --desde 2026-12-14 muestra mayor espera por run; escenario Espera
+- Resultado esperado · "intervenciones" / "Denis entra menos a las pestañas" → cumple (medición) · M muestra respuestas por pestaña por run; escenario Canales; si baja con el tiempo es no verificable sin umbrales
+- Resultado esperado · "tokens... muchas vueltas o se desperdician" → cumple · tokens por run, tarea y vueltas en M project-supervisor y en el resumen; escenarios Tokens y Vueltas
+- Resultado esperado · "para eso está Langfuse" → cumple · escenario Langfuse; genai.py:70-73 deja pasar orca.task.id, orca.task.tipo y orca.vuelta en el colector (no exporté)
+- Usuarios · "para mí y para el que lo necesite", PC y celular → no verificable · requiere uso real después del merge
+- Restricciones · "Los repos originales nunca se borran ni se archivan" → cumple · gh repo view: los 6 espejos de espejos.txt existen con isArchived=false
+- Restricciones · "Renombrar, archivar, crear repos... pide el OK de Denis" → no verificable · no hay registro observable en el repo
+- Restricciones · "house-rules y AI-NATIVE-SDLC.md viven fuera del monorepo" → cumple · git ls-files solo tiene intent/archivo/house-rules-fuera/*, ni HOUSE-RULES ni AI-NATIVE-SDLC.md
+- Fuera de alcance · "daily-flock, backoffice-flock, graph-engineer" → cumple · git ls-files no los tiene; carpetas: ai-native-sdlc, handoff-clear, jam-noctura (turno-noche, apagado-seguro, despertador-limite), orquestar, supervisar, supervisar-orca
+- Fuera de alcance · "que cada espejo se instale solo, detectar espejos desincronizados" → cumple · nada nuevo para eso; tests/supervisar-orca-copia.sh solo compara la copia del plugin
+- Cambios · 2026-12-15 migración archivada → cumple · intent/archivo/migracion/ existe
+- Cambios · 2026-12-15 "solo el flujo de supervisión" → cumple · igual que Fuera de alcance
+- Preguntas abiertas · "Umbrales de cada métrica" → no verificable · sigue abierta; el spec aceptado la deja fuera ("el spec mide y compara, no juzga", intent/spec.md Concerns), y fijarla le toca a Denis. Si el criterio "que no queden preguntas abiertas" se aplica estricto al intent raíz, esta línea sería no cumple
+- Finalización · intent, spec y plan en Estado: aceptado → cumple · las cabeceras de los tres lo dicen
+- Finalización · plan hecho → cumple · pasos 1-5 ejercitados arriba; paso 6: supervisar-orca/src/fuentes.ts:26 empaqueta scripts/responder, panel.tsx:201 lo pide, y la copia es idéntica según supervisar-orca-copia.sh
+- Finalización · nada sin commitear → cumple · git status --porcelain vacío
+- Flujo de punta a punta · metricas, traza y responder → cumple · los comandos de arriba salen 0 con datos reales; responder probado con orca falso
+- Canal de una respuesta real desde el panel o el bot → no verificable · requiere a Denis usando el panel después del merge
+
+### Export a Langfuse, comprobado aparte
+- Reexportar pisa los spans con el mismo id, pero no borra los que ya no se generan: siguen sumando
+  hasta borrar la traza en Langfuse.
+- Langfuse 4.97.0 resta la caché de la entrada y toma `gen_ai.usage.cost` como costo total.
+- Codex no informa su costo: ahí Langfuse hace su propia estimación. Para comparar costos entre runs,
+  vale `metricas`.
+- Denis aprobó borrar y reexportar las 4 trazas viejas (`msg_d8d0a06f9cea`, a). La clave del
+  proyecto no tiene permiso `traces:delete` (HTTP 403): siguen con costos inflados.
