@@ -14,8 +14,11 @@ Existentes, verificados:
 - `supervisar-orca/src/panel.check.ts`: un escenario nuevo, «un proyecto plegado», para
   `orca plugin check` y la captura a 390 px.
 
-No se tocan `worker.ts`, `bot-worker.ts`, `fuentes.ts`, `protocol.ts` ni nada fuera de
-`supervisar-orca/`. No hay archivos nuevos.
+No se tocan `worker.ts`, `bot-worker.ts`, `fuentes.ts` ni `protocol.ts`.
+
+Lo construido sumó (revisiones y 6.4): `supervisar-orca/README.md` (contador y navegación),
+`supervisar-orca/test/adversario-plegado.test.tsx` (nuevo, del adversario) y el pin del release
+en `supervisar/orca-catalog.json` (el subtree split de HEAD, como exige `test_catalogo.py`).
 
 ## Tests a escribir
 | Test (comportamiento observable) | REQ que cubre |
