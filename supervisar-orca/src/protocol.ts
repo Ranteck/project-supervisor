@@ -17,6 +17,7 @@ export type AnswerOrigin = 'supervisor' | 'tab' | 'other'
 export type ConflictAnswer = {
   text: string
   origin: AnswerOrigin
+  label: string | null
 }
 
 export type Conflict = Question & {
@@ -44,7 +45,7 @@ export type ProjectView = {
   error?: string
 }
 
-export type Snapshot = { projects: ProjectView[]; incomplete: boolean; bot?: BotStatus }
+export type Snapshot = { projects: ProjectView[]; incomplete: boolean; complete: boolean; bot?: BotStatus }
 
 // Bot relay contract, mapped from `orca bot item … --json` by the item reader.
 export type BotEvent = {
@@ -73,6 +74,7 @@ export type Reason =
 
 export type BotStatus = {
   away: boolean
+  thresholdMinutes: number
   pending: {
     msgId: string
     state: 'envio_sin_confirmar' | 'respuesta_sin_confirmar' | 'rechazada' | 'sin_chat'
@@ -84,7 +86,7 @@ declare module 'orca' {
   interface PluginRequests {
     bot: { input: { away?: boolean; retry?: string; newChat?: true }; output: BotStatus }
     pendientes: { input: { refresh?: boolean }; output: Snapshot }
-    responder: { input: ReplyInput; output: { ok: true } }
+    responder: { input: ReplyInput; output: { ok: true } | { ok: false; uncertain: true; message: string } }
     'ir-a-pestana': { input: { terminal: string }; output: { focused: boolean } }
   }
   interface PluginPanelEvents {

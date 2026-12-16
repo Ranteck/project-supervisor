@@ -142,6 +142,7 @@ export default function activate(orca: OrcaWorkerApi, estadoPath = fileURLToPath
     inflight = (async () => {
       try {
         const source = await snapshot(orca, failures, skipped, own, estadoPath)
+        bot.syncSettings(source.settings)
         const view = filterSnapshot(source.view, answered, settled)
         const projects = answered.size
           ? source.projects.map(project => ({
@@ -264,8 +265,9 @@ export default function activate(orca: OrcaWorkerApi, estadoPath = fileURLToPath
   async function answerQuestion(...[project, msgId, action, body, origin]: Parameters<AnswerQuestion>): Promise<AnswerResult> {
     const id = randomUUID()
     let operation = 'verificar pregunta abierta'
-    let outcome: 'success' | 'rejected' | 'error' = 'rejected'
+    let outcome: 'success' | 'rejected' | 'uncertain' | 'error' = 'rejected'
     let code = 'already_answered'
+    let causeCode: string | undefined
     let locked = false
     let attempted = false
     let definitive = false
@@ -318,17 +320,24 @@ export default function activate(orca: OrcaWorkerApi, estadoPath = fileURLToPath
       code = 'sent'
       return { ok: true }
     } catch (cause) {
-      const error = toPanelError(cause, operation, 'No se pudo enviar la respuesta en Orca.')
+      const rawError = toPanelError(cause, operation, 'No se pudo enviar la respuesta en Orca.')
+      // Pre-attempt timeout means nothing left Orca; post-attempt timeout makes delivery uncertain.
+      const error = !attempted && rawError.code === 'timeout'
+        ? new PanelError('action_failed', rawError.message, rawError.logCode, rawError.operation, rawError)
+        : rawError
       error.answerAttempted = attempted
       operation = error.operation
-      code = error.logCode
-      outcome = 'error'
+      const uncertain = origin === 'panel' && action === 'reply' && error.uncertainDelivery
+      code = uncertain ? 'delivery_uncertain' : error.logCode
+      if (uncertain) causeCode = error.logCode
+      outcome = uncertain ? 'uncertain' : 'error'
       throw error
     } finally {
       if (locked) sending.delete(msgId)
       orca.log(JSON.stringify({
         event: origin === 'panel' ? 'panel.responder' : 'bot.answer',
         id, msg_id: msgId, action, outcome, operation, code,
+        ...(causeCode ? { cause_code: causeCode } : {}),
         ...(origin === 'panel' && attempted && action === 'reply' ? { definitive } : {}),
         ...(warnings.length ? { warnings } : {})
       }))
@@ -346,12 +355,19 @@ export default function activate(orca: OrcaWorkerApi, estadoPath = fileURLToPath
         action: logMeta.action, outcome: 'error', operation: error.operation, code: error.logCode }))
       throw error
     }
-    const result = await answerQuestion(parsed.project, parsed.msgId, parsed.action, parsed.body, 'panel')
-    if ('busy' in result) {
-      throw new PanelError('conflict', 'Ya se está enviando una respuesta para esta pregunta.', 'send_in_progress', 'verificar pregunta abierta')
+    try {
+      const result = await answerQuestion(parsed.project, parsed.msgId, parsed.action, parsed.body, 'panel')
+      if ('busy' in result) {
+        throw new PanelError('conflict', 'Ya se está enviando una respuesta para esta pregunta.', 'send_in_progress', 'verificar pregunta abierta')
+      }
+      if ('closed' in result) throw closureError(result)
+      return result
+    } catch (cause) {
+      if (cause instanceof PanelError && parsed.action === 'reply' && cause.uncertainDelivery) {
+        return { ok: false as const, uncertain: true as const, message: cause.message }
+      }
+      throw cause
     }
-    if ('closed' in result) throw closureError(result)
-    return result
   })
 
   async function waitForRead() {
@@ -424,7 +440,7 @@ export default function activate(orca: OrcaWorkerApi, estadoPath = fileURLToPath
         } finally {
           savingBotControl = false
         }
-        saved = true
+        saved = change.refresh
         // bot.request has validated the input and finished writing away, when present.
         const away = (input as { away?: boolean }).away
         if (away !== undefined) {

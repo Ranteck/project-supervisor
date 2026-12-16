@@ -1,7 +1,7 @@
-import { atom, Badge, Box, Button, Callout, Card, Collapsible, EmptyState, Heading, IconButton, Input,
+import { atom, Badge, Box, Button, Callout, Card, Collapsible, EmptyState, Field, Heading, IconButton, Input,
   KeyValue, List, ListItem, Markdown, plugin, read, RelativeTime, Row, Separator, set, Spinner, Stack,
-  Text, Toolbar, update } from 'orca'
-import type { PanelContext, PluginRequests } from 'orca'
+  Switch, Text, Toolbar, update } from 'orca'
+import type { PanelContext, PluginRequests, Tone } from 'orca'
 import type { BotStatus, Conflict, ProjectView, Question, Reason, ReplyInput, Snapshot } from './protocol'
 
 type PanelQuestion = Question & { recommended?: number | null; options_text?: string }
@@ -20,27 +20,107 @@ const loading = atom(false)
 const error = atom('')
 const readAt = atom<number | null>(null)
 const fallenOpen = atom(false)
+const botOpen = atom(false)
 // Named and persisted so a remounted panel keeps the open question; panel.check.ts seeds it.
 const selected = atom<{ id: string; at: number } | null>('selected', null, { persist: 'plugin' })
 const lastOpened = atom<string | null>(null)
 const confirming = atom<string | null>(null)
-const notice = atom<string | null>(null)
+type NoticeState = { title: string; tone: Tone; text: string }
+const notice = atom<NoticeState | null>(null)
+type ClosedNotice = { id: string; text: string }
+// Persisted so closed-elsewhere warnings keep their drafts across panel remounts; panel.check.ts seeds it.
+const closedNotices = atom<ClosedNotice[]>('closedNotices', [], { persist: 'plugin' })
+const openEntry = atom<Entry | null>(null)
+const autoAdvancedAt = atom(0)
 // Keys from sentKey: a reply to a question does not hide a later conflict on the same msg_id.
 const sent = atom<string[]>([])
 const drafts = atom<Record<string, string>>('drafts', {}, { persist: 'plugin' })
 type ReplyForm = {
-  sending?: boolean; action?: ReplyInput['action']; error?: string; errorTitle?: string
-  submittedEntry?: Entry
+  sending?: boolean; action?: ReplyInput['action']; source?: 'draft' | number
+  error?: string; errorTitle?: string; uncertain?: boolean; submittedEntry?: Entry
+  tabError?: string
 }
 const forms = atom<Record<string, ReplyForm>>({})
 const botBusy = atom(false)
-const botError = atom('')
+const botAwayPending = atom<boolean | null>(null)
+type BotErrorState = { message: string; place: 'top' | 'collapsible' }
+const botError = atom<BotErrorState | null>(null)
+const botRestartNotice = atom<string | null>(null)
+
+function entryProjectId(id: string): string | undefined {
+  try {
+    const parsed: unknown = JSON.parse(id)
+    return Array.isArray(parsed) && typeof parsed[0] === 'string' ? parsed[0] : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function currentSelectedId() {
+  const selection = read(selected)
+  const age = typeof selection?.at === 'number' ? Date.now() - selection.at : NaN
+  return selection && typeof selection.id === 'string' && age >= 0 && age < 30 * 60_000
+    ? selection.id : null
+}
 
 async function refresh(signal: AbortSignal, requested = false) {
   set(loading, true)
   try {
     const snapshot = await plugin.request('pendientes', { refresh: requested }, { signal })
     if (!signal.aborted) {
+      const selectedId = currentSelectedId()
+      const entries = openEntries(snapshot)
+      const liveEntry = selectedId === null ? undefined : entries.find(entry => entry.id === selectedId)
+      if (liveEntry) {
+        set(openEntry, liveEntry)
+      } else if (selectedId !== null) {
+        const form = read(forms)[selectedId]
+        const lastEntry = read(openEntry)
+        const prevEntry = lastEntry?.id === selectedId ? lastEntry : undefined
+        const projectId = entryProjectId(selectedId)
+        const projectPresent = projectId === undefined || snapshot.projects.some(project => project.id === projectId)
+        const ownSend = Boolean(
+          form?.sending || form?.uncertain ||
+          (prevEntry && read(sent).includes(sentKey(selectedId, prevEntry.conflict)))
+        )
+        // Close only after a complete read where the project was not skipped and no own send (in flight, uncertain or acknowledged) explains the disappearance.
+        if (snapshot.complete && projectPresent && !ownSend) {
+          const draft = read(drafts)[selectedId] ?? ''
+          const subject = prevEntry
+            ? `La pregunta de ${prevEntry.item.orchestrator}`
+            : 'La pregunta que tenías abierta'
+          if (draft.trim()) {
+            const text = `${subject} ya no está en la cola. Tu borrador no se envió: «${draft}»`
+            update(closedNotices, previous => [...previous.filter(item => item.id !== selectedId), { id: selectedId, text }])
+          } else {
+            // Clear any stale warning from an earlier disappearance and any whitespace-only draft.
+            update(closedNotices, previous =>
+              previous.some(item => item.id === selectedId)
+                ? previous.filter(item => item.id !== selectedId)
+                : previous
+            )
+            update(drafts, previous => {
+              if (!(selectedId in previous)) return previous
+              const next = { ...previous }
+              delete next[selectedId]
+              return next
+            })
+            const closedText = `${subject} se cerró en otro lado.`
+            update(notice, previous => previous
+              ? { ...previous, text: `${previous.text}${/[.!?]$/.test(previous.text) ? ' ' : '. '}${closedText}` }
+              : { title: 'Pregunta cerrada', tone: 'neutral', text: closedText }
+            )
+          }
+          update(forms, previous => {
+            if (!(selectedId in previous)) return previous
+            const next = { ...previous }
+            delete next[selectedId]
+            return next
+          })
+          set(selected, null)
+          set(openEntry, null)
+        }
+      }
       set(view, snapshot)
       set(error, '')
       set(readAt, Date.now())
@@ -75,11 +155,29 @@ export function setup({ signal, subscriptions }: PanelContext) {
 }
 
 // Changing questions ends the previous notice and any pending "Ya resuelta" confirmation.
-function go(id: string | null) {
+function go(id: string | null, auto = false) {
   set(notice, null)
   set(confirming, null)
+  set(autoAdvancedAt, auto ? Date.now() : 0)
   set(selected, id === null ? null : { id, at: Date.now() })
-  if (id !== null) set(lastOpened, id)
+  if (id === null) {
+    set(openEntry, null)
+  } else {
+    set(lastOpened, id)
+    const entries = openEntries()
+    set(openEntry, entries.find(entry => entry.id === id) ?? null)
+  }
+}
+
+function dismissClosedNotice(id: string) {
+  update(closedNotices, previous => previous.filter(item => item.id !== id))
+  if (openEntries().some(entry => entry.id === id)) return
+  update(drafts, previous => {
+    if (!(id in previous)) return previous
+    const next = { ...previous }
+    delete next[id]
+    return next
+  })
 }
 
 function changeForm(id: string, patch: ReplyForm) {
@@ -92,16 +190,32 @@ function changeDraft(id: string, value: string) {
   update(drafts, previous => ({ ...previous, [id]: cleanDraft(value) }))
 }
 
-async function respond(entry: Entry, input: ReplyInput) {
+async function respond(entry: Entry, input: ReplyInput, source?: 'draft' | number) {
   const { id } = entry
   if (read(forms)[id]?.sending || read(sent).includes(sentKey(id, entry.conflict))) return
   set(confirming, null)
-  changeForm(id, { sending: true, action: input.action, error: '', submittedEntry: entry })
+  changeForm(id, { sending: true, action: input.action, source, error: '', tabError: '', uncertain: false, submittedEntry: entry })
   try {
-    await plugin.request('responder', input)
-    const entries = groupEntries(read(view)?.projects ?? [], read(sent), entry).flatMap(group => group.entries)
-    const index = entries.findIndex(item => item.id === id)
+    const result = await plugin.request('responder', input)
+    if (!result.ok) {
+      changeForm(id, {
+        sending: false,
+        source: undefined,
+        error: result.message,
+        errorTitle: 'Puede que haya llegado',
+        uncertain: true
+      })
+      return
+    }
+    const nextResolved = [...read(sent), sentKey(id, entry.conflict)]
+    const entries = openEntries(read(view), nextResolved)
+    const oldEntries = openEntries(read(view), read(sent), entry)
+    const index = oldEntries.findIndex(item => item.id === id)
+    const nextEntry = index === -1 ? undefined : entries[index]
     update(sent, previous => [...previous, sentKey(id, entry.conflict)])
+    update(closedNotices, previous =>
+      previous.some(item => item.id === id) ? previous.filter(item => item.id !== id) : previous
+    )
     update(drafts, previous => {
       const next = { ...previous }
       delete next[id]
@@ -112,39 +226,98 @@ async function respond(entry: Entry, input: ReplyInput) {
       delete next[id]
       return next
     })
-    go(index === -1 ? null : entries[index + 1]?.id ?? null)
-    set(notice, input.action === 'reply'
+    go(nextEntry?.id ?? null, Boolean(nextEntry))
+    const baseNotice = input.action === 'reply'
       ? `Enviado a ${entry.item.orchestrator}: «${input.body}»`
-      : `Marcada como resuelta: «${title(entry.item.question)}»`)
+      : `Marcada como resuelta: «${title(entry.item.question, 90)}»`
+    set(notice, {
+      title: 'Listo',
+      tone: 'success',
+      text: nextEntry
+        ? `${baseNotice}. Ahora: ${nextEntry.item.orchestrator} · ${index + 1} de ${entries.length}`
+        : baseNotice
+    })
   } catch (cause) {
+    // Worker turns pre-attempt timeouts into action_failed, so a timeout here occurred after attempting delivery.
+    const isTimeout = input.action === 'reply' && cause instanceof Error &&
+      'code' in cause && (cause as { code?: unknown }).code === 'timeout'
     changeForm(id, {
       sending: false,
+      source: undefined,
       error: cause instanceof Error ? cause.message : 'No se pudo enviar la respuesta.',
-      errorTitle: input.action === 'reply' ? 'No se envió' : 'No se pudo marcar como resuelta'
+      errorTitle: isTimeout
+        ? 'Puede que haya llegado'
+        : input.action === 'reply' ? 'No se envió' : 'No se pudo marcar como resuelta',
+      uncertain: isTimeout
     })
   }
 }
 
-function cleanDraft(value: string) {
-  return value.replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/g, '').slice(0, 500)
+/** Slice `text` to at most `max` UTF-16 code units without splitting a surrogate pair. */
+function safeSlice(text: string, max: number) {
+  if (max <= 0) return ''
+  if (text.length <= max) return text
+  const lead = text.charCodeAt(max - 1)
+  const trail = text.charCodeAt(max)
+  const end = lead >= 0xd800 && lead <= 0xdbff && trail >= 0xdc00 && trail <= 0xdfff ? max - 1 : max
+  return text.slice(0, end)
 }
 
-/** Up to the first sentence end or line break, at most 90 characters cut at a word. */
-function title(question: string) {
-  const text = question.trim()
+function cleanDraft(value: string) {
+  const collapsed = value.replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029 ]+/g, match =>
+    /[\x00-\x1f\x7f-\x9f\u2028\u2029]/.test(match) ? ' ' : match
+  )
+  return safeSlice(collapsed, 500)
+}
+
+/** Truncate `text` to at most `max` chars, cut at the last space (mid-word if none) plus '…'; `consumed` is the cut offset in `text`. */
+function cutAtWord(text: string, max: number): { heading: string; consumed: number } {
+  if (text.length <= max) return { heading: text, consumed: text.length }
+  const slice = safeSlice(text, max - 1)
+  const space = slice.lastIndexOf(' ')
+  const prefix = (space > 0 ? slice.slice(0, space) : slice).trimEnd()
+  return { heading: prefix + '…', consumed: prefix.length }
+}
+
+/** Up to the first line break or sentence end (., ?, ! after at least 14 chars; a period only before a capital, ¿, ¡ or at the end), then `cutAtWord` to at most `max` chars; `consumed` is the offset in `text` where the remainder begins. */
+function cutTitle(text: string, max: number): { heading: string; consumed: number } {
   const end = text.search(/\n|(?<=[\s\S]{14})(?:\.(?= [\p{Lu}¿¡]|$)|[?!](?=\s|$))/u)
-  const head = (end === -1 ? text : text.slice(0, text[end] === '\n' ? end : end + 1)).trim()
-  if (head.length <= 90) return head
-  const cut = head.slice(0, 89)
-  const space = cut.lastIndexOf(' ')
-  return (space > 0 ? cut.slice(0, space) : cut).trimEnd() + '…'
+  const headEnd = end === -1 ? text.length : (text[end] === '\n' ? end : end + 1)
+  const head = text.slice(0, headEnd).trimEnd()
+  if (head.length <= max) return { heading: head, consumed: headEnd }
+  return cutAtWord(head, max)
+}
+
+function title(question: string, max = 90) {
+  // Skip cutTitle here: a leading statement would hide the question (N2).
+  return cutAtWord(question.replace(/\s+/g, ' ').trim(), max).heading
+}
+
+function splitQuestion(question: string, max = 200): { heading: string; rest: string } {
+  const text = question.trim()
+  if (!text.includes('\n') && text.length <= max) return { heading: text, rest: '' }
+  const { heading, consumed } = cutTitle(text, max)
+  return { heading, rest: text.slice(consumed).trim() }
 }
 
 const isOld = (at: number) => Date.now() - at > DAY
 
 function Notice() {
-  const text = read(notice)
-  return text ? <Callout tone="success"><Text>{text}</Text></Callout> : null
+  const current = read(notice)
+  return current ? <Callout tone={current.tone} title={current.title}><Text>{current.text}</Text></Callout> : null
+}
+
+function ClosedNotices() {
+  return <>{read(closedNotices).map(item =>
+    <Callout key={item.id} tone="warning" title="Se cerró en otro lado">
+      <Stack gap="xs">
+        <Text>{item.text}</Text>
+        <Row justify="end">
+          <Button size="sm" variant="ghost" onPress={() => dismissClosedNotice(item.id)}>Cerrar</Button>
+        </Row>
+      </Stack>
+    </Callout>
+  )}</>
 }
 
 const botStates: Record<BotStatus['pending'][number]['state'], { label: string; detail: string }> = {
@@ -165,61 +338,113 @@ const botReasons: Record<Reason, string> = {
   fallo_envio: 'Falló el envío.'
 }
 
-async function controlBot(input: PluginRequests['bot']['input']) {
+async function controlBot(input: PluginRequests['bot']['input'], place: 'top' | 'collapsible') {
   if (read(botBusy)) return
   set(botBusy, true)
-  set(botError, '')
+  set(botAwayPending, typeof input.away === 'boolean' ? input.away : null)
+  set(botError, null)
+  if (input.newChat) set(botRestartNotice, null)
   try {
     const bot = await plugin.request('bot', input)
     update(view, snapshot => snapshot && { ...snapshot, bot })
+    if (input.newChat) {
+      set(botRestartNotice, 'Reinicio pedido: el bot empezará un chat nuevo cuando ninguna pregunta espere su ítem.')
+    }
   } catch (cause) {
-    set(botError, cause instanceof Error ? cause.message : 'No se pudo actualizar el bot.')
+    set(botError, {
+      message: cause instanceof Error ? cause.message : 'No se pudo actualizar el bot.',
+      place
+    })
+    if (place === 'collapsible') set(botOpen, true)
   } finally {
+    set(botAwayPending, null)
     set(botBusy, false)
   }
 }
 
-function BotControls({ bot, entries }: { bot: BotStatus; entries: Entry[] }) {
+function BotPending({ pending, entries }: { pending: BotStatus['pending']; entries: Entry[] }) {
+  if (pending.length === 0) return null
   const busy = read(botBusy)
-  const error = read(botError)
-  return <Stack gap="xs">
-    <Row gap="xs" align="center" wrap>
-      <Button size="sm" disabled={busy} onPress={() => controlBot({ away: !bot.away })}>Fuera de la PC</Button>
-      <Text muted size="sm">{bot.away ? 'Encendido' : 'Apagado'}</Text>
-      <Button size="sm" variant="ghost" disabled={busy}
-        onPress={() => controlBot({ newChat: true })}>Reiniciar chat del bot</Button>
-    </Row>
-    {error && <Callout tone="danger" title="No se pudo completar la acción del bot"><Text>{error}</Text></Callout>}
-    {bot.pending.map(({ msgId, state, reason }) => {
-      const entry = entries.find(({ item }) => item.msg_id === msgId)
-      const { label, detail } = botStates[state]
-      return <Callout key={msgId} tone="warning" title={label}>
-        <Stack gap="xs">
-          <Text>{entry ? title(entry.item.question) : msgId}</Text>
-          <Text muted size="sm">{reason ? botReasons[reason] : detail}</Text>
-          {state === 'envio_sin_confirmar' && <Row>
-            <Button size="sm" disabled={busy} onPress={() => controlBot({ retry: msgId })}>Reintentar</Button>
-          </Row>}
-        </Stack>
-      </Callout>
-    })}
-  </Stack>
+  const retryItems = pending.filter(item => item.state === 'envio_sin_confirmar')
+  const titleText = pending.length === 1
+    ? 'El bot necesita que revises 1 pregunta'
+    : `El bot necesita que revises ${pending.length} preguntas`
+  return <Callout tone="warning" title={titleText}>
+    <Stack gap="xs">
+      <List label="Pendientes del bot">
+        {pending.map(({ msgId, state, reason }) => {
+          const entry = entries.find(({ item }) => item.msg_id === msgId)
+          const { label, detail } = botStates[state]
+          return <ListItem key={msgId} onPress={entry ? () => go(entry.id) : undefined}>
+            <Stack gap="none">
+              <Row gap="xs" align="center" wrap>
+                <Text weight="medium">{entry ? title(entry.item.question) : msgId}</Text>
+                <Badge tone="warning">{label}</Badge>
+              </Row>
+              <Text muted size="sm">{reason ? botReasons[reason] : detail}</Text>
+            </Stack>
+          </ListItem>
+        })}
+      </List>
+      {retryItems.map(({ msgId }) => {
+        const entry = entries.find(({ item }) => item.msg_id === msgId)
+        return <Row key={msgId} gap="xs" align="center" justify={pending.length > 1 ? 'between' : 'start'}>
+          {pending.length > 1 && <Text muted size="sm" truncate>{entry ? title(entry.item.question) : msgId}</Text>}
+          <Button size="sm" disabled={busy} onPress={() => controlBot({ retry: msgId }, 'top')}>Reintentar</Button>
+        </Row>
+      })}
+    </Stack>
+  </Callout>
+}
+
+function BotSettings({ bot }: { bot: BotStatus }) {
+  const busy = read(botBusy)
+  const savingAway = read(botAwayPending) !== null
+  const err = read(botError)
+  const restart = read(botRestartNotice)
+  const open = read(botOpen)
+  const thresholdSummary = bot.away || bot.thresholdMinutes <= 0
+    ? 'Al celular: al instante'
+    : `Al celular: las que esperan más de ${bot.thresholdMinutes} min`
+  const forwarding = !bot.away && bot.thresholdMinutes <= 0
+    ? 'Al celular: al instante, también con esto apagado'
+    : thresholdSummary
+  return <Collapsible title="Bot del celular" description={open ? undefined : thresholdSummary} open={open} onChange={next => {
+    set(notice, null)
+    if (!next) set(botRestartNotice, null)
+    set(botOpen, next)
+  }}>
+    {open && <Stack gap="xs">
+      <Box border radius="md" padding="sm" gap="xs">
+        <Switch label="Fuera de la PC" checked={read(botAwayPending) ?? bot.away} disabled={busy}
+          onChange={away => controlBot({ away }, 'collapsible')} />
+        <Text muted size="sm">{savingAway ? 'Guardando…' : forwarding}</Text>
+      </Box>
+      <Row justify="end">
+        <Button size="sm" variant="ghost" disabled={busy}
+          tooltip="El bot empieza un chat nuevo para renovar su contexto cuando ninguna pregunta espera su ítem; las abiertas del chat anterior se siguen respondiendo."
+          onPress={() => controlBot({ newChat: true }, 'collapsible')}>Reiniciar chat del bot</Button>
+      </Row>
+      {restart && <Callout tone="success"><Text>{restart}</Text></Callout>}
+      {err?.place === 'collapsible' && <Callout tone="danger" title="No se pudo completar la acción del bot"><Text>{err.message}</Text></Callout>}
+    </Stack>}
+  </Collapsible>
 }
 
 function QuestionRow({ entry }: { entry: Entry }) {
   const { item, conflict, id } = entry
   const at = Date.parse(item.created_at)
   return <ListItem current={read(lastOpened) === id} onPress={() => go(id)}>
-    <Box direction="row" align="center" gap="xs" grow minWidth={0}>
-      <Box grow minWidth={0}>
-        <Text truncate>{item.question.replace(/\s+/g, ' ').trim()}</Text>
-      </Box>
-      <Box shrink={false} maxWidth="35%">
-        <Text muted size="sm" truncate>{item.orchestrator.replace(/^orq-/, '')}</Text>
-      </Box>
-      {conflict && <Box shrink={false}><Badge tone="danger">Conflicto</Badge></Box>}
-      <Box shrink={false}>
-        <RelativeTime at={at} format="duration" tone={isOld(at) ? 'warning' : undefined} />
+    <Box gap="xs" grow minWidth={0}>
+      <Text>{title(item.question, 90)}</Text>
+      <Box direction="row" align="center" gap="xs" minWidth={0}>
+        <Box grow minWidth={0}>
+          <Text muted size="sm" truncate>{item.orchestrator.replace(/^orq-/, '')}</Text>
+        </Box>
+        {conflict && <Box shrink={false}><Badge tone="danger">Conflicto</Badge></Box>}
+        <Box shrink={false}>
+          <RelativeTime at={at} format="duration" tone={isOld(at) ? 'warning' : undefined} />
+        </Box>
       </Box>
     </Box>
   </ListItem>
@@ -227,20 +452,45 @@ function QuestionRow({ entry }: { entry: Entry }) {
 
 const PATH = /^(?:[\w.@~-]+\/)+[\w.@~-]+$|^\/(?:[\w.@~-]+\/)*[\w.@~-]+$/
 
+function optionLabel(option: string) {
+  const sep = option.indexOf(')')
+  return sep === -1 ? null : option.slice(0, sep).trim().toLowerCase()
+}
+
+function isPlainOptionAnswer(text: string, option: string, label: string) {
+  const trimmed = text.trim()
+  const value = option.slice(option.indexOf(')') + 1).trim()
+  return trimmed.toLowerCase() === label || trimmed.toLowerCase() === option.trim().toLowerCase() || trimmed === value
+}
+
+function formatOriginList(origins: string[]) {
+  return origins.length === 1 ? origins[0] : `${origins.slice(0, -1).join(', ')} y ${origins[origins.length - 1]}`
+}
+
+function TabButton({ terminal, disabled, onPress }: { terminal: string | null; disabled: boolean; onPress: () => void }) {
+  return <Row gap="xs" align="center">
+    <Button size="sm" icon="terminal" variant="ghost" disabled={disabled || terminal === null}
+      onPress={onPress}>Ir a la pestaña</Button>
+    {terminal === null && <Text muted size="sm">Pestaña cerrada</Text>}
+  </Row>
+}
+
 function Detail({ entries, index }: { entries: Entry[]; index: number }) {
   const entry = entries[index]
   const { id, project, item, conflict } = entry
   const draft = read(drafts)[id] ?? ''
-  const { error = '', errorTitle = '', sending = false, action } = read(forms)[id] ?? {}
+  const { error = '', errorTitle = '', tabError = '', sending = false, action, source, uncertain = false } = read(forms)[id] ?? {}
   const next = entries[index + 1]?.id ?? null
-  const send = (body: string) => {
-    if (!sending && body.trim()) return respond(entry, { project: project.id, msg_id: item.msg_id, action: 'reply', body })
+  const send = (body: string, sendSource: 'draft' | number) => {
+    // Block accidental double-taps landing on the next question right after auto-advance.
+    if (Date.now() - read(autoAdvancedAt) < 1000) return
+    if (!sending && body.trim()) return respond(entry, { project: project.id, msg_id: item.msg_id, action: 'reply', body }, sendSource)
   }
   const terminal = item.terminal
   async function focus() {
     if (terminal === null) return
-    const failed = (message: string) => changeForm(id, { error: message, errorTitle: 'No se pudo ir a la pestaña' })
-    changeForm(id, { error: '' })
+    const failed = (message: string) => changeForm(id, { tabError: message })
+    changeForm(id, { tabError: '' })
     try {
       const result = await plugin.request('ir-a-pestana', { terminal })
       if (!result.focused) failed('No se pudo enfocar la pestaña.')
@@ -248,15 +498,18 @@ function Detail({ entries, index }: { entries: Entry[]; index: number }) {
       failed(cause instanceof Error ? cause.message : 'No se pudo enfocar la pestaña.')
     }
   }
-  const heading = title(item.question)
-  const more = heading !== item.question.trim()
+  const { heading, rest } = splitQuestion(item.question, 200)
   const context = item.context.trim()
   const isPath = PATH.test(context)
   const at = Date.parse(item.created_at)
+  const optionLabels = item.options.map(optionLabel)
+  const matchedLabels = new Set(optionLabels.filter((label): label is string => label !== null))
+  const unmatchedAnswers = conflict
+    ? conflict.answers.filter(answer => answer.label === null || !matchedLabels.has(answer.label.toLowerCase()))
+    : []
 
   return <Box height="100%">
-    <Box grow scroll="y" gap="sm">
-      <Notice />
+    <Box key={id} grow scroll="y" gap="sm">
       <Toolbar label="Navegación">
         <Button variant="ghost" disabled={sending} onPress={() => go(null)}>← Pendientes</Button>
         <Text>{index + 1} / {entries.length}</Text>
@@ -266,22 +519,21 @@ function Detail({ entries, index }: { entries: Entry[]; index: number }) {
           onPress={() => go(next)} />
       </Toolbar>
       <Heading level={2}>{heading}</Heading>
+      {rest && <Markdown content={rest} />}
       <Row gap="xs" align="center" wrap>
         <Text muted size="sm">
           {project.name} · {item.orchestrator} ·{' '}
           <RelativeTime at={at} format="long" muted={!isOld(at)} tone={isOld(at) ? 'warning' : undefined} />
         </Text>
         {conflict && <Badge tone="danger">Conflicto</Badge>}
-        <Button size="sm" icon="terminal" variant="ghost" disabled={sending || terminal === null}
-          onPress={focus}>Ir a la pestaña</Button>
+        <TabButton terminal={terminal} disabled={sending} onPress={focus} />
       </Row>
       <Separator />
-      {(more || (context && !isPath)) && <Card>
-        <Stack gap="sm">
-          {more && <Markdown content={item.question} />}
-          {context && !isPath && <Markdown content={context} />}
-        </Stack>
-      </Card>}
+      {context && !isPath && <Box maxHeight={240} scroll="y" shrink={false}>
+        <Card>
+          <Markdown content={context} />
+        </Card>
+      </Box>}
       {isPath && <KeyValue items={[{ label: 'Contexto', value: context, code: true }]} />}
       {conflict && <Stack gap="sm">
         <Callout tone="warning" title="Respondieron distinto">
@@ -290,51 +542,82 @@ function Detail({ entries, index }: { entries: Entry[]; index: number }) {
             : le llega al orquestador como definitiva. Si ya está resuelto, "Ya resuelta" lo saca de acá sin avisarle.
           </Text>
         </Callout>
-        <KeyValue items={conflict.answers.map(answer => ({
+        {unmatchedAnswers.length > 0 && <KeyValue items={unmatchedAnswers.map(answer => ({
           label: originLabel[answer.origin],
           value: answer.text
-        }))} />
+        }))} />}
       </Stack>}
-      {item.options.length ? <Stack gap="xs">
-        <Text muted size="sm">Opciones · tocá una para enviarla</Text>
+      <Notice />
+      {item.options.length ? <Field label={`Elegí una: se envía a ${item.orchestrator} al instante`}>
         <Box border radius="md">
-          <List label="Opciones">{item.options.map((option, i) =>
-            <ListItem key={i} icon={i === item.recommended ? 'star' : undefined}
-              disabled={sending} onPress={() => send(option)}>
-              <Box direction="row" grow justify="between" align="center" gap="xs">
-                <Text>{option}</Text>
-                {i === item.recommended && <Text muted size="sm">Recomendada</Text>}
+          <List label="Opciones: elegir una la envía">{item.options.map((option, i) => {
+            const label = optionLabels[i]
+            const matchedAnswers = conflict && label !== null
+              ? conflict.answers.filter(a => a.label?.toLowerCase() === label)
+              : []
+            const plainOrigins = [...new Set(matchedAnswers
+              .filter(a => isPlainOptionAnswer(a.text, option, label!))
+              .map(a => originLabel[a.origin]))]
+            const chosenBy = plainOrigins.length ? 'Elegida por ' + formatOriginList(plainOrigins) : ''
+            const detailedAnswers = matchedAnswers.filter(a => !isPlainOptionAnswer(a.text, option, label!))
+            const sendingThis = sending && source === i
+            return <ListItem key={`${id}:${i}`}
+              icon={i === item.recommended ? 'star' : undefined}
+              disabled={sending && !sendingThis}
+              onPress={() => send(option, i)}>
+              <Box gap="xs" grow minWidth={0}>
+                <Text>{sendingThis ? 'Enviando…' : option}</Text>
+                {(i === item.recommended || chosenBy || detailedAnswers.length > 0) && !sendingThis && <Row gap="xs" align="center" wrap>
+                  {i === item.recommended && <Text muted size="sm">Recomendada</Text>}
+                  {chosenBy && <Text size="sm" tone="warning">{chosenBy}</Text>}
+                  {detailedAnswers.map((a, idx) =>
+                    <Text key={idx} size="sm" tone="warning">{`Elegida por ${originLabel[a.origin]}: «${a.text.trim()}»`}</Text>
+                  )}
+                </Row>}
               </Box>
             </ListItem>
-          )}</List>
+          })}</List>
         </Box>
-      </Stack> : item.options_text && <Text>{item.options_text}</Text>}
+      </Field> : item.options_text && <Text>{item.options_text}</Text>}
     </Box>
     <Box shrink={false} gap="xs">
-      {error && <Callout tone="danger" title={errorTitle}><Text>{error}</Text></Callout>}
+      {error && <Callout tone={uncertain ? 'warning' : 'danger'} title={errorTitle}>
+        <Stack gap="xs">
+          <Text>{error}</Text>
+          {uncertain && <Text>{terminal === null ? 'Volvé a Pendientes y actualizá: si ya no está, no la reenvíes.' : 'Fijate en la pestaña si llegó antes de volver a enviar.'}</Text>}
+          {uncertain && <TabButton terminal={terminal} disabled={sending} onPress={focus} />}
+        </Stack>
+      </Callout>}
+      {tabError && <Callout tone="danger" title="No se pudo ir a la pestaña">
+        <Text>{tabError}</Text>
+      </Callout>}
       <Stack gap="xs">
         <Separator />
         <Box direction="row" align="center" gap="xs">
           <Box grow minWidth={0}>
             <Input key={id} label="Respuesta" labelHidden placeholder={item.options.length ? 'O escribí otra respuesta' : 'Escribí tu respuesta'}
               value={draft} maxLength={500} disabled={sending}
-              onChange={value => changeDraft(id, value)} onSubmit={value => send(cleanDraft(value))} />
+              onChange={value => changeDraft(id, value)} onSubmit={value => send(cleanDraft(value), 'draft')} />
           </Box>
-          <Button size="sm" disabled={sending || !draft.trim()} onPress={() => send(cleanDraft(draft))}>
-            {sending && action === 'reply' ? 'Enviando…' : 'Enviar'}
+          <Button size="sm" disabled={sending || !draft.trim()} onPress={() => send(cleanDraft(draft), 'draft')}>
+            {sending && action === 'reply' && source === 'draft' ? 'Enviando…' : 'Enviar'}
           </Button>
         </Box>
+        {draft.length >= 450 && <Text muted size="sm">{`${draft.length}/500`}</Text>}
+        {read(confirming) === id && <Callout tone="warning" title="Sacar sin avisar">
+          <Text>{item.orchestrator} no recibe nada. Si todavía espera, sigue bloqueado y la pregunta deja de aparecer acá.</Text>
+        </Callout>}
         <Row justify="end" gap="xs">
           {read(confirming) === id ? <>
             <Button size="sm" tone="danger" disabled={sending}
               onPress={() => respond(entry, { project: project.id, msg_id: item.msg_id, action: 'resuelta' })}>
-              Confirmar
+              Sacar sin avisar
             </Button>
             <Button size="sm" variant="ghost" disabled={sending} onPress={() => set(confirming, null)}>Cancelar</Button>
           </> : <Button size="sm" variant="ghost" disabled={sending}
             tooltip="La saca del panel y del supervisor; el orquestador no recibe nada"
             onPress={() => { set(notice, null); set(confirming, id) }}>
-            Ya resuelta
+            {sending && action === 'resuelta' ? 'Sacando…' : 'Ya resuelta'}
           </Button>}
         </Row>
       </Stack>
@@ -348,8 +631,12 @@ function sentKey(id: string, conflict: Conflict | undefined) {
   return conflict ? 'conflict:' + id : id
 }
 
+function openEntries(snapshot: Snapshot | null = read(view), resolved: string[] = read(sent), submitted?: Entry) {
+  return groupEntries(snapshot?.projects ?? [], resolved, submitted).flatMap(group => group.entries)
+}
+
 function groupEntries(projects: ProjectView[], resolved: string[], submitted?: Entry) {
-  return projects.map(project => {
+  const groups = projects.map(project => {
     const questions = [...project.questions, ...project.conflicts]
     // The worker may remove the submitted question before acknowledging the reply.
     if (submitted?.project.id === project.id && !questions.some(item => item.msg_id === submitted.item.msg_id)) {
@@ -362,6 +649,11 @@ function groupEntries(projects: ProjectView[], resolved: string[], submitted?: E
     })
     return { project, entries }
   })
+  return groups.sort((a, b) => {
+    const atA = a.entries[0] ? (Date.parse(a.entries[0].item.created_at) || 0) : Infinity
+    const atB = b.entries[0] ? (Date.parse(b.entries[0].item.created_at) || 0) : Infinity
+    return atA - atB
+  })
 }
 
 export default function Panel() {
@@ -370,16 +662,13 @@ export default function Panel() {
   const groups = groupEntries(projects, read(sent))
   const entries = groups.flatMap(group => group.entries)
   const fallen = projects.flatMap(project => project.caidos.map((item: PanelFallen) => ({ project, item })))
-  const selection = read(selected)
-  const age = typeof selection?.at === 'number' ? Date.now() - selection.at : NaN
-  const selectedId = selection && typeof selection.id === 'string' && age >= 0 && age < 30 * 60_000
-    ? selection.id : null
+  const selectedId = currentSelectedId()
   const index = entries.findIndex(entry => entry.id === selectedId)
   if (index !== -1) return <Detail entries={entries} index={index} />
   const form = selectedId === null ? undefined : read(forms)[selectedId]
-  if (form?.submittedEntry && (form.sending || form.error)) {
-    return <Detail entries={[form.submittedEntry]} index={0} />
-  }
+  const retained = selectedId === null ? undefined
+    : (form?.submittedEntry ?? (read(openEntry)?.id === selectedId ? read(openEntry) ?? undefined : undefined))
+  if (retained) return <Detail entries={[retained]} index={0} />
   const count = entries.length
   const failed = projects.filter(project => project.error)
   const partial = Boolean(snapshot?.incomplete) || failed.length > 0
@@ -387,6 +676,7 @@ export default function Panel() {
 
   return <Stack gap="md">
     <Notice />
+    <ClosedNotices />
     <Stack gap="xs">
       <Row justify="between" align="center">
         <Heading level={1}>
@@ -410,7 +700,17 @@ export default function Panel() {
         {failed.map(project => <Text key={project.id}>{project.name} · {project.error}</Text>)}
       </Stack>
     </Callout>}
-    {snapshot?.bot && <BotControls bot={snapshot.bot} entries={entries} />}
+    {snapshot?.bot?.away && <Box direction="row" gap="xs" align="center" justify="between"
+      background="accent" radius="md" paddingX="sm" paddingY="xs">
+      <Box grow minWidth={0}>
+        <Text size="sm">{read(botAwayPending) !== null ? 'Guardando…' : 'Fuera de la PC: las preguntas van al celular'}</Text>
+      </Box>
+      <Box shrink={false}>
+        <Button size="sm" disabled={read(botBusy)} onPress={() => controlBot({ away: false }, 'top')}>Volví</Button>
+      </Box>
+    </Box>}
+    {read(botError)?.place === 'top' && <Callout tone="danger" title="No se pudo completar la acción del bot"><Text>{read(botError)!.message}</Text></Callout>}
+    {snapshot?.bot && <BotPending pending={snapshot.bot.pending} entries={entries} />}
     {snapshot && count === 0 && !partial && !read(error) &&
       <EmptyState icon="check" title="Nadie te necesita" description="No hay preguntas ni conflictos abiertos." />}
     {groups.filter(group => group.entries.length > 0).map(({ project, entries }) =>
@@ -431,5 +731,6 @@ export default function Panel() {
         </Stack>
       )}
     </Collapsible>}
+    {snapshot?.bot && <BotSettings bot={snapshot.bot} />}
   </Stack>
 }

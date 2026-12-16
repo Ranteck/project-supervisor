@@ -10,7 +10,9 @@ const question = (msg_id: string, fields: Partial<Question>): Question => ({
 })
 const project = (id: string, fields: Partial<ProjectView>): ProjectView =>
   ({ id, name: id, questions: [], conflicts: [], caidos: [], ...fields })
-const snapshot = (...projects: ProjectView[]): Snapshot => ({ projects, incomplete: false, bot: { away: false, pending: [] } })
+const snapshot = (...projects: ProjectView[]): Snapshot => ({
+  projects, incomplete: false, complete: true, bot: { away: false, thresholdMinutes: 0, pending: [] }
+})
 // Same id the panel builds for each entry.
 const entryId = (projectId: string, msgId: string) => JSON.stringify([projectId, msgId])
 const selecting = (projectId: string, msgId: string) =>
@@ -18,12 +20,23 @@ const selecting = (projectId: string, msgId: string) =>
 
 const largo = question('msg_largo', {
   orchestrator: 'orq-importar',
-  question: '¿Importamos el histórico completo de facturación desde el sistema viejo o solo los últimos ' +
-    'doce meses, sabiendo que el resto queda disponible en el archivo de solo lectura?',
-  context: 'El sistema viejo tiene 8 años de facturas. Importar todo tarda unas 6 horas y duplica el ' +
-    'tamaño de la base; los últimos doce meses cubren todas las consultas del equipo de cobranzas.',
-  options: ['a) Todo el histórico', 'b) Últimos doce meses', 'c) Postergar la importación'],
-  options_text: 'a) Todo el histórico · b) Últimos doce meses (recomendado) · c) Postergar',
+  question: '¿Importamos el histórico completo de facturación de los últimos ocho años desde el sistema ' +
+    'viejo de contabilidad hacia la base nueva o migramos solamente los últimos doce meses ' +
+    'activos sabiendo que el resto queda disponible para consulta en el archivo de solo lectura?',
+  context: 'El sistema viejo reúne 8 años de facturas, notas de crédito y comprobantes internos. ' +
+    'Importar todo el archivo histórico tarda alrededor de 6 horas, duplica el tamaño actual ' +
+    'de la base de producción y exige ampliar la ventana de mantenimiento.\n\n' +
+    'Los últimos doce meses cubren el 100 % de las consultas operativas del equipo de cobranzas ' +
+    'y de auditoría mensual, con migración en menos de 20 minutos y sin corte de servicio.\n\n' +
+    '- Opción histórica: conserva reportes heredados en la misma consulta SQL.\n' +
+    '- Opción de doce meses: deja los años previos en el archivo de solo lectura.\n' +
+    '- Postergar: mantiene el flujo actual hasta el próximo cierre trimestral.',
+  options: [
+    'a) Importar el histórico completo de ocho años ahora mismo aunque duplique la base y extienda seis horas el corte',
+    'b) Últimos doce meses',
+    'c) Postergar la importación hasta el cierre'
+  ],
+  options_text: 'a) Histórico completo · b) Últimos doce meses (recomendado) · c) Postergar',
   recommended: 1
 })
 const vieja = question('msg_vieja', {
@@ -42,9 +55,10 @@ const conflicto: Conflict = {
     recommended: 0
   }),
   answers: [
-    { text: 'a) Sí, desde el lunes', origin: 'supervisor' },
-    { text: 'b) No, esperamos al cierre', origin: 'tab' },
-    { text: 'a', origin: 'other' }
+    { text: 'a) Sí, desde el lunes', origin: 'supervisor', label: 'a' },
+    { text: 'b) No, esperamos al cierre', origin: 'tab', label: 'b' },
+    { text: 'a', origin: 'other', label: 'a' },
+    { text: 'Mejor el miércoles después del cierre', origin: 'other', label: null }
   ]
 }
 const caido: Fallen = {
@@ -67,7 +81,8 @@ export default defineCheck({
     requests: {
       pendientes: {
         projects: [alpha, project('beta', { questions: [vieja], error: 'no se pudo leer el estado del supervisor' })],
-        incomplete: true
+        incomplete: true,
+        complete: false
       }
     }
   },
@@ -76,12 +91,37 @@ export default defineCheck({
     requests: {
       pendientes: {
         ...lista,
-        bot: { away: true, pending: [
+        bot: { away: true, thresholdMinutes: 0, pending: [
           { msgId: 'msg_largo', state: 'envio_sin_confirmar' },
           { msgId: 'msg_ruta', state: 'respuesta_sin_confirmar', reason: 'fallo_envio' },
-          { msgId: 'msg_vieja', state: 'rechazada', reason: 'multilinea' },
-          { msgId: 'msg_sin_chat', state: 'sin_chat' }
+          { msgId: 'msg_vieja', state: 'sin_chat' },
+          { msgId: 'msg_cerrada', state: 'rechazada', reason: 'respondida' }
         ] }
+      }
+    }
+  },
+  'bot-pendientes': {
+    requests: {
+      pendientes: {
+        ...lista,
+        bot: { away: false, thresholdMinutes: 10, pending: [
+          { msgId: 'msg_largo', state: 'envio_sin_confirmar' },
+          { msgId: 'msg_ruta', state: 'respuesta_sin_confirmar', reason: 'fallo_envio' }
+        ] }
+      }
+    }
+  },
+  'cerrada-afuera': {
+    requests: { pendientes: lista },
+    persisted: {
+      plugin: {
+        closedNotices: [{
+          id: entryId('alpha', 'msg_cerrada'),
+          text: 'La pregunta de orq-deploy ya no está en la cola. Tu borrador no se envió: «Esperemos a que termine el build»'
+        }],
+        drafts: {
+          [entryId('alpha', 'msg_cerrada')]: 'Esperemos a que termine el build'
+        }
       }
     }
   }
