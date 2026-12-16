@@ -28,3 +28,11 @@ Preguntas abiertas y Cambios · "4 preguntas abiertas resueltas en spec.md (msg_
 Flujo de punta a punta · "plegar, persistir, recibir pregunta, contar solo desplegadas y responder saltando plegadas" → cumple · cubierto y verde en orca plugin test (test/panel.test.tsx y test/adversario-plegado.test.tsx) y orca plugin check.
 Usuarios y sistemas afectados · "Denis, en el «Panel de Orca» (~390 px)" → no verificable · el renderizado visual e interacción en el Orca real de Denis a 390 px no es observable desde este entorno.
 Finalización · "intent, spec y plan en Estado: aceptado, plan hecho y nada sin commitear" → cumple · intent/panel-proyectos/{intent,spec,plan}.md en Estado: aceptado, plan.md actualizado con los archivos tocados y git status --porcelain vacío en 6b6cfb8c7d3d19bafb96fc3ff5e1747a35f55cc7.
+
+## 2026-12-16 · prueba manual de Denis
+
+Pregunta `msg_2281e6cf7287`, respuesta `msg_8c72bd241319`: "a) Bien: el grupo plegado sigue plegado al reabrir, muestra su cantidad y no suma al título; archivá". Resuelve el `no verificable` de la prueba final (el panel en el Orca real), con el plugin instalado en contentHash `824f04b…`.
+
+## 2026-12-16 · entrega
+
+Merge a `main`: previo `bbdf1e025d733a8a5825534cb2f645315a31a512`, nuevo `35202de80db620c5daa767909751d96ef086f53a` (fast-forward, prueba final en `6b6cfb8`). El plan es anterior a «Entrega y vuelta atrás»: solo merge. Plugin instalado actualizado (contentHash `824f04b…`, igual al catálogo). Registro de la prueba manual y archivo entraron en `bcfb395`.
