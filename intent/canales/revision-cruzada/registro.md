@@ -29,4 +29,4 @@ Las de ruta y latido se resuelven en el plan. Push y diálogo pasaron a Denis: d
 ## Decisiones de Denis tomadas en la revisión
 - Se quitan «Fuera de la PC», «Volví» y el umbral del bot (`msg_39aab45872af`, a).
 - Telegram suma `/canal` (`msg_e471d79267a7`, b).
-- Enmienda de `intent/telegram`: pendiente (`msg_202b516a1c28`).
+- Enmienda de `intent/telegram`: aprobada y aplicada (`msg_0b6ad6758e46`, a).

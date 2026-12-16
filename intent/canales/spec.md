@@ -57,8 +57,8 @@ Diseño: Fable; revisión cruzada en `revision-cruzada/registro.md`.
   entrega y, al llegar una pregunta, suena la alarma.
 
 ## Concerns
-- `intent/telegram` promete toda pregunta en Telegram: enmienda pendiente (`msg_202b516a1c28`).
-  Reemplaza el umbral de `bot-supervisor` y «Fuera de la PC» de `panel-claridad` (archivadas).
+- `intent/telegram` quedó enmendado: REQ-1 y REQ-10 rigen con Telegram elegido
+  (`msg_0b6ad6758e46`). Este spec reemplaza el umbral de `bot-supervisor` y «Fuera de la PC» de `panel-claridad` (archivadas).
 - Con `panel`, el diálogo puede sonar en el celular (aceptado en `msg_37c98759a98e`).
 - REQ-11 avisa fuera del canal elegido: confirmalo o sacalo al aprobar.
 - Revisión cruzada sin fase 2 (Codex sin cuota), aceptado por Denis (`msg_da62a2e197f6`).
