@@ -8,7 +8,7 @@ suite del plugin (232/232) en verde.
 ## Archivos que cambian
 Existentes, bajo `supervisar-orca/`:
 - `src/protocol.ts`: `BotStatus.thresholdMinutes`; `Snapshot.complete`; `ConflictAnswer.label`
-  (`null` sin opciones o ambigua); salida de `bot` con `saved: boolean` (pedido guardado); salida
+  (`null` sin opciones o ambigua); salida de `bot` sin cambios (el `saved` previsto se sacó: nadie lo leía); salida
   de `responder`: `{ ok: true } | { ok: false; uncertain: true; message: string }`.
 - `src/bot-worker.ts`: umbral validado desde la primera lectura; ante degradación, el último válido.
 - `src/worker.ts`: `uncertain` solo en el handler del panel y solo para respuestas; un envío que
@@ -24,18 +24,18 @@ Existentes, bajo `supervisar-orca/`:
 | "Ya resuelta": consecuencia y "Sacar sin avisar"; cancelar no envía | 1 |
 | Aviso entre datos y opciones con destino y posición; con la última de la cola, en la lista | 2 |
 | Tras avanzar solo, un toque antes de 1 s a la siguiente no envía; a 1 s, sí; navegar a mano no espera | 2 |
-| Opciones como botones, texto literal, ★, rótulo sin `muted`, grupo con nombre accesible | 3 |
+| Opciones como filas (`ListItem`) con salto de línea, texto literal, ★, rótulo sin `muted`, grupo con nombre accesible | 3 |
 | Fila de dos líneas, pregunta hasta 90 | 4 |
-| ≤200 de una línea: título entero, tarjeta sin repetirlo; 300 sin punto: 200 en palabra y resto exacto; multilínea con formato; contexto largo con título corto: desplaza a 240 px | 5 |
-| Modo apagado: nada del bot arriba; plegable abajo con `Switch` y umbral 0 y 10 | 6 |
-| Modo encendido: "Volví" lo apaga; su error, arriba | 6 |
+| ≤200 de una línea: título entero; 300 sin punto: 200 en palabra y el resto debajo, fuera de la tarjeta; multilínea con formato; contexto largo: tarjeta solo con contexto, desplaza a 240 px y no se encoge | 5 |
+| Modo apagado: nada del bot arriba; plegable abajo con `Switch` en recuadro, umbral 0 ("también con esto apagado") y 10, resumen al estar cerrado; el `Switch` conserva el valor pedido mientras guarda | 6 |
+| Modo encendido: franja con "Volví" que lo apaga, "Guardando…" en el texto; su error, arriba | 6 |
 | Umbral en el primer `pendientes` y en la respuesta degradada | 6 |
 | Pendientes en un aviso con estado y motivo; abre la pregunta solo si está; "Reintentar" | 7 |
 | Reinicio: tooltip; aviso de guardado, de falla y de sin confirmar | 8 |
 | Dos opciones de igual texto: solo la tocada dice "Enviando…" y sigue habilitada; resto deshabilitado; sin segundo envío; el pie solo con borrador | 9 |
 | Incierto o `timeout` del pedido: "Puede que haya llegado", borrador intacto, sin avanzar, pestaña; falla: "No se envió" | 10 |
 | `responder`: `uncertain` solo en respuestas inciertas; timeout previo, `action_failed`; el bot igual | 10 |
-| Cerrada en lectura completa: aviso persistido con borrador hasta cerrarlo; parcial, con error o con envío propio: detalle sigue, sin aviso | 11 |
+| Cerrada en lectura completa: con borrador, advertencia persistida hasta cerrarla; sin borrador, aviso común "Pregunta cerrada"; parcial, con error o con envío propio: detalle sigue, sin aviso | 11 |
 | Al responder la más vieja, la siguiente y "i / n" siguen el nuevo orden | 12 |
 | `label` como `estado`: rótulo, separador, texto, ambiguo, sin opciones | 13 |
 | Conflicto: quién eligió cada opción; sin rótulo, aparte con origen | 13 |
@@ -83,3 +83,14 @@ En serie: 2 y 3 escriben el mismo archivo y 2 usa el contrato de 1. Nombres inve
 - Capturas a 390 px, tema oscuro, de `lista`, `detalle`, `conflicto`, `vacio`, `error`,
   `modo-fuera`, `cerrada-afuera` y `bot-pendientes`: Denis minimiza Orca.
 - Fable repite la crítica; después, prueba final y prueba manual de Denis.
+
+## Cambios
+Lo construido se apartó de este plan en:
+- Tarea 2: el `Button` del kit no hace salto de línea a 390 px; las opciones son filas
+  (`ListItem`), con la enmienda de REQ-3 del 2026-12-15.
+- Tarea 1: el `saved` de la salida de `bot` se sacó en la revisión de cierre, porque nadie lo leía.
+- Capturas: `orca plugin shot --scenario` no funciona bajo Umbriel. Las reemplazó Fable,
+  dibujando los escenarios con el CSS del kit en Chrome sin ventana.
+- Después de la crítica repetida (28/40), arreglos N1, N2 y N4 a N8, N11 y N16 sin cambiar las
+  tareas; enmiendas de REQ-5, REQ-11 y del texto del umbral (2026-12-16); y el control "Fuera de
+  la PC" según la opción A de Fable, que eligió Denis.
