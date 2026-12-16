@@ -1,5 +1,5 @@
 # Spec: plegar preguntas por proyecto (desde intent.md 2026-12-16)
-Estado: borrador
+Estado: aceptado
 
 ## Requisitos
 - REQ-1 MUST: en la lista del panel, cada proyecto con preguntas o conflictos abiertos forma un
@@ -15,9 +15,10 @@ Estado: borrador
   "proyectos que no esté usando" (es un estado que dura).
 - REQ-5 MUST: una pregunta o conflicto nuevo en un grupo plegado no lo despliega; solo sube su
   cantidad. Origen: Preguntas abiertas, tercera; Resultado esperado, minimizar los que no usa.
-- REQ-6 MUST: el título «Te necesita 1» / «Te necesitan N» sigue contando todas las preguntas
-  abiertas, también las de grupos plegados. Origen: Preguntas abiertas, segunda; Fuera de
-  alcance, plegar no es "dejar de recibir sus preguntas".
+- REQ-6 MUST: el título «Te necesita 1» / «Te necesitan N» cuenta solo las preguntas y
+  conflictos de grupos desplegados. Si todo lo abierto está en grupos plegados, el título dice
+  «Preguntas pendientes» y no aparece «Nadie te necesita». Origen: Preguntas abiertas, segunda;
+  Denis eligió que cuente solo las desplegadas (`msg_cfa7bfda5d5f`, b).
 - REQ-7 MUST: después de responder o marcar como resuelta, el panel pasa a la siguiente pregunta
   de un grupo desplegado y «N de M» cuenta solo las de grupos desplegados; si no queda ninguna,
   vuelve a la lista. Origen: Preguntas abiertas, cuarta; Resultado esperado.
@@ -41,9 +42,14 @@ Estado: borrador
 - THEN «alfa» sigue plegado y «beta» sigue desplegado
 
 ### Llega una pregunta nueva (REQ-5, REQ-6)
-- GIVEN «alfa» plegado con 3 preguntas y el título «Te necesitan 4»
+- GIVEN «alfa» plegado con 3 preguntas, «beta» desplegado con 1 y el título «Te necesita 1»
 - WHEN llega una cuarta pregunta de «alfa»
-- THEN «alfa» sigue plegado con «4», y el título dice «Te necesitan 5»
+- THEN «alfa» sigue plegado con «4», y el título sigue diciendo «Te necesita 1»
+
+### Todo plegado (REQ-6)
+- GIVEN «alfa» plegado con 3 preguntas y ningún otro grupo con preguntas
+- WHEN Denis mira el panel
+- THEN el título dice «Preguntas pendientes», «alfa» muestra «3» y no aparece «Nadie te necesita»
 
 ### Siguiente pregunta tras responder (REQ-7)
 - GIVEN «alfa» plegado y 2 preguntas de «beta» desplegado
@@ -58,9 +64,8 @@ Estado: borrador
 - THEN el bot la reenvía al celular como antes
 
 ## Concerns
-- REQ-6: con un proyecto plegado y lleno de preguntas, el número del título puede seguir
-  pareciendo alto. Elegí contar todo porque esas preguntas siguen esperando y van igual al
-  celular; la alternativa es que el título cuente solo las desplegadas.
+- REQ-6: las preguntas de un grupo plegado no suman al título aunque sigan esperando y vayan
+  igual al celular; su único rastro en el panel es la cantidad del grupo.
 - REQ-4: el plegado se guarda con el id que Orca le da al proyecto. Si un proyecto se vuelve a
   registrar con otro id, arranca desplegado.
 - Rechazado: mandar los grupos plegados al final; cambia un orden que no se pidió cambiar.
