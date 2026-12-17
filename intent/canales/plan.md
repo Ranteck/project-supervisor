@@ -1,5 +1,5 @@
 # Plan: un canal elegido (desde spec.md 2026-12-16 e intent.md 2026-12-16)
-Estado: aceptado (enmendado 2026-12-16: tarea 7, `msg_d86b3526da04`; tarea 8, `msg_9644a61d6694`)
+Estado: aceptado (enmendado 2026-12-16: tarea 7, `msg_d86b3526da04`; tarea 8, `msg_9644a61d6694`; entrega, `msg_ed24507ccc8d`)
 
 ## Contrato común (lo fijan todas las tareas)
 - Archivo `~/.local/state/supervisar/canal` (diseño de Fable): una palabra, `panel`, `bot` o
@@ -75,6 +75,19 @@ worktree hijo de `feat/canales`.
 - Una skill, plugin o servicio sin actualizar sigue mandando todo (README y `orca plugin update`).
 - Releer cada minuto suma lecturas del archivo; es un archivo local chico.
 - Las marcas viejas mal leídas reenviarían o perderían respuestas pendientes.
+
+## Entrega y vuelta atrás
+Antes de la prueba final: el pin de `supervisar/orca-catalog.json` corresponde a `supervisar-orca/`
+de ese commit.
+Después del merge: el merge se hace en la carpeta principal (`~/Proyectos/project-supervisor`, de
+donde Orca instala el plugin); después `orca plugin update local.supervisar-orca --json` y
+`systemctl --user try-restart supervisar-telegram` (reinicia solo si está activo).
+Comprobación: el pin pasa `test_catalogo.py`; `orca plugin update` sale con 0; `canal` sin
+argumentos responde «Canal vigente: …»; el servicio de Telegram queda en el mismo estado que antes.
+Señal para volver atrás: el panel deja de mostrar las preguntas abiertas, o publica por un canal
+no elegido.
+Cómo deshacer: en `main`, `git diff --binary <previo> <nuevo> | git apply -R --index` y
+`git commit -m "revert: canales"`, push, y otra vez `orca plugin update` y el `try-restart`.
 
 ## Prueba
 En `supervisar-orca`, `orca plugin test . --json` y `orca plugin check . --json`; `python3 -m pytest supervisar/tests`;
