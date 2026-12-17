@@ -1,0 +1,37 @@
+# Registro de la revisión cruzada (8.4) · menu-canales
+
+- **Arquitecto principal:** Fable, `claude-fable-5-2`, effort `max` → `diseno-fable.md`,
+  `respuesta-fable.md`.
+- **Segundo arquitecto:** Astra, `gpt-6.3-astra` en Codex, effort `max` → `diseno-astra.md`
+  (fase 1, independiente) y `objeciones-astra.md` (fase 2, tres objeciones).
+- Los dos recibieron solo `relevamiento.md`. Fable aceptó las tres objeciones; hallazgos
+  `h_08db234809e4`, `h_eaa27e04951c`, `h_4706ee4b3af1` (revisión `r_23583f72f1ee`).
+
+## Decisión resultante
+- **Contrato:** `canales.json` (activos, y por activación un id, el instante y `anteriores`
+  pendiente/sí/no) es la verdad. Sin él rige la palabra de `canal`; al primer cambio
+  `scripts/canal` la importa y deja `panel\n`, para que un bot o Telegram viejos no envíen.
+  Todo apagado es válido. El latido de Telegram lleva la versión del contrato.
+- **Escritor único:** `scripts/canal`, bajo bloqueo. El menú se lo pide al worker (terminal
+  temporal, como `responder`). El chat y `/canal` conservan «usá X» y suman prender o apagar uno.
+- **`panel`:** prendido, el supervisor abre el diálogo; el panel siempre muestra todo.
+- **Anteriores:** se pregunta donde se prendió; confirmar es una orden aparte que vale solo para la
+  activación vigente y pendiente y nunca prende nada; sin respuesta o «No», solo las nuevas, que
+  llegan desde la activación sin esperar la decisión.
+- **Apagado:** sin envíos, reintentos ni avisos suyos; al reactivar no reaparece ninguno. Un envío
+  incierto de una activación anterior se concilia y queda fuera del reenvío del «Sí».
+- **Menú:** `IconButton` `more` junto a «Actualizar» abre un bloque con un `Switch` por canal, la
+  entrega de cada prendido y la confirmación; solo se suman botones que Denis nombre.
+- **Respuestas:** `estado` es la única verdad; cada conector prendido retira lo respondido en su
+  ciclo.
+
+## Desacuerdos que quedan (menores; los decide el orquestador)
+| Punto | Fable | Astra | Decisión |
+| --- | --- | --- | --- |
+| Revisión vista en cambios del panel | No hace falta: prender/apagar fija un valor bajo bloqueo | Exigirla y devolver conflicto | Fable: las órdenes fijan un valor absoluto, repetirlas no cambia nada |
+| Verificar la actualización conjunta antes de habilitar el menú | No: con `canal` en `panel` nadie viejo envía | Sí | Fable, con el aviso de «Updating together» del README |
+
+## Para Denis
+- Si un envío incierto de una activación anterior nunca aparece, esa pregunta no llega al bot
+  aunque dijo «Sí». Fable propone una línea en el menú («N no se reenviaron: envío anterior sin
+  confirmar») con «Reintentar», el único aviso anterior que volvería.
