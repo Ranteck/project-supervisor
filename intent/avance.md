@@ -273,8 +273,13 @@ Complemento del mismo worker (`msg_aec78625d128`): en `run_e692f911affd`, sin ex
 - Langfuse 4.97.0 resta la caché de la entrada y toma `gen_ai.usage.cost` como costo total.
 - Codex no informa su costo: ahí Langfuse hace su propia estimación. Para comparar costos entre runs,
   vale `metricas`.
-- Denis aprobó borrar y reexportar las 4 trazas viejas (`msg_d8d0a06f9cea`, a). La clave del
-  proyecto no tiene permiso `traces:delete` (HTTP 403): siguen con costos inflados.
+- Denis aprobó borrar y reexportar las 4 trazas viejas (`msg_d8d0a06f9cea` y `msg_df397114754c`, a).
+  La clave del proyecto no tiene `traces:delete` (HTTP 403), así que se borraron desde la web con la
+  sesión de Denis. Costo en Langfuse antes → después, y el de `metricas`: `panel-claridad` US$ 266 →
+  85,92 (85,91); `observabilidad` 86,47 → 3,34 (3,26); `descartar-conflictos` 14,95 → 1,03 (1,02);
+  `bot-supervisor` sin tokens. Los tokens coinciden exactos.
+- Langfuse borra en diferido (hasta un minuto y medio acá): se reexporta recién cuando no queda
+  ningún span.
 
 ## 2026-12-16 · merge a main
 
