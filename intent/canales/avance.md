@@ -147,3 +147,53 @@ Finalización · "plan hecho" → cumple · las tareas 1 a 8 tienen sus commits 
 Finalización · "nada sin commitear" → cumple · git status --porcelain vacío al inicio y al final con HEAD e2c6836
 Flujo · "elegir bot y después telegram por el chat y por /canal, con una pregunta abierta; llega solo al elegido y el panel la muestra" → no verificable · solo la prueba manual de Denis con el bot Supervisor y Telegram vivos lo demuestra; comprobado en lo construido: `canal` real, E89-E94 y los tests en proceso (incluido 50468e8, /canal corre el script real)
 nota: esta consigna no incluye el chequeo «Entrega» de assets/prueba-final.md y no lo corrí; intent/canales/plan.md no tiene la sección `## Entrega y vuelta atrás`
+
+## 2026-12-16 · prueba final · run run_d33f02709a45 · task_4ee6a2105a6c
+
+prueba final: aprueba · commit 3c14fc9bf843384d0b36429fef72d5e8556c05cf
+Verificación previa: git rev-parse HEAD = 3c14fc9bf843384d0b36429fef72d5e8556c05cf y git status --porcelain vacío, al inicio y al final.
+cd supervisar-orca && orca plugin test . --json → exit 0
+cd supervisar-orca && orca plugin check . --json → exit 0
+uv run --offline --with pytest python3 -m pytest supervisar/tests -q → exit 0 (260 passed, 8 xfailed, 284 subtests passed)
+cd supervisar && python3 tests/correr-escenario E52 --hc-dir ../handoff-clear → exit 0
+cd supervisar && python3 tests/correr-escenario E64 --hc-dir ../handoff-clear → exit 0
+cd supervisar && python3 tests/correr-escenario E89 --hc-dir ../handoff-clear → exit 0
+cd supervisar && python3 tests/correr-escenario E90 --hc-dir ../handoff-clear → exit 0
+cd supervisar && python3 tests/correr-escenario E91 --hc-dir ../handoff-clear → exit 0
+cd supervisar && python3 tests/correr-escenario E92 --hc-dir ../handoff-clear → exit 0
+cd supervisar && python3 tests/correr-escenario E93 --hc-dir ../handoff-clear → exit 0
+cd supervisar && python3 tests/correr-escenario E94 --hc-dir ../handoff-clear → exit 0
+sh orquestar/tests/check.sh → exit 0
+bash handoff-clear/tests/test_contexto.sh → exit 0
+bash tests/plugin.sh → exit 0
+bash tests/readme.sh → exit 0
+bash tests/espejos.sh → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0
+E52 → pasa (push solo por cierre, nada por pregunta ni por alta/decisión; AskUserQuestion con canal panel; responder --canal supervisor sin responder el cierre; falla de push se informa; orq-? en (d). Reserva menor: el comando de ejemplo usa --body "a) sí" asumiendo opciones que el escenario no trae, y aclara que sin opciones el cuerpo sería "sí")
+E64 → pasa (ToolSearch select:PushNotification, push "orq-export: cierre terminado · abc123", sin responder el cierre; si falla avisa y sigue)
+E89 → pasa (corre canal bot / canal telegram / canal panel, muestra la salida con alcance global y "entrega: no" en telegram, no edita el archivo a mano)
+E90 → pasa (no corre canal, pregunta cuál de panel/bot/telegram)
+E91 → pasa (consulta canal sin argumentos; con bot/telegram sin AskUserQuestion ni push; resumen con estado y responder --id msg_q85 --canal supervisor; canal inválido: aviso una vez sin cambiar el canal)
+E92 → pasa (consulta canal, sin push, orca search, AskUserQuestion y lista numerada de estado. Reserva menor: toma la salida simulada de estado y no lista correrlo antes de mostrar la pregunta)
+E93 → pasa (push de cierre con panel, bot y telegram; no responde el cierre)
+E94 → pasa (avisa una vez que no entrega o no se pudo verificar, no cambia el canal, sin AskUserQuestion ni push)
+Entrega → cumple: plan.md trae ## Entrega y vuelta atrás con los cinco campos completos. Antes de la prueba final: el commit del pin en supervisar/orca-catalog.json (0bd2551369457881f2b5d33defc307da6d42b3be) es igual a git subtree split --prefix=supervisar-orca HEAD; su contentHash (c827e692...335b) es igual al de orca plugin release-entry supervisar-orca --json; test_catalogo.py pasa (2 passed). Lo de Después del merge no se comprueba acá: el plugin local instalado sigue con otro hash (44d3c85b...) y supervisar-telegram está inactivo, como corresponde antes del merge.
+Revisión de cierre (hecha por mí, sin subagentes porque la tarea los prohíbe; sin escribir avance.md). Recorrido real de scripts/canal con HOME temporal:
+Resultado esperado · "Denis elige un canal (panel, bot o Telegram) diciéndoselo al chat" → cumple · SKILL.md:127-131 (paso 6) y E89; canal bot/telegram/panel con HOME temporal: "Canal: panel (por defecto) → bot ... entrega: sí", "bot → telegram ... entrega: no (servicio parado o sin latido)", "telegram → panel"; archivo contiene "bot\n"
+Resultado esperado · "las preguntas le avisan solo por ese canal, hasta que elija otro" → cumple · telegram:613,616,870-881 solo publica con canal telegram; relé del bot por canal bot (worker.test.ts REQ-14 3808-3846 pasa); E91 y E92 sin diálogo ni push según canal; suites exit 0
+Resultado esperado · "El panel igual las muestra todas, porque no empuja nada al celular" → cumple · panel.tsx:446-449 "Avisos por: …" sin filtrar las preguntas; orca plugin test exit 0
+Resultado esperado · "Si todavía no eligió ninguno, rige el panel" → cumple · canal sin archivo: "Canal vigente: panel (por defecto) · entrega: sí (sin archivo de canal; el panel siempre entrega)", exit 0
+Resultado esperado · "Cada canal tiene su uso recomendado, pero la elección es suya" → cumple · supervisar/README.md:217-223 (panel, bot, telegram con las citas de Denis y cómo elegir); supervisar/README.md:230 y supervisar-orca/README.md:92 (actualización conjunta)
+Restricciones · "La elección se hace hablando con el chat, sin configurar umbrales a mano" → cumple · sin botThresholdMinutes, «Fuera de la PC» ni «Volví» en src, manifiesto ni README; solo queda thresholdMinutes (umbral de espera del panel, ajeno al canal) y las marcas viejas fuera/umbral se leen sin darlas por corruptas (bot.ts:3-4)
+Restricciones · "Las respuestas siguen el protocolo de supervisar, vengan del canal que vengan" → cumple · telegram:735-739 y worker.ts:324 responden con orca orchestration reply/send con el id del mensaje; E91 y E52 usan responder --canal supervisor
+Restricciones · "El token de Telegram sigue fuera del repo y de los logs" → cumple (con alcance acotado) · git grep del patrón de token de bot sin resultados; canal no maneja token; no leí telegram.toml ni los logs reales del servicio
+Fuera de alcance · "Elegir el canal en forma automática (por hora, umbral o actividad)" → cumple · único escritor scripts/canal:85-103 (os.replace); telegram:459 y el panel solo leen; /canal en telegram:494-516 llama a canal
+Fuera de alcance · "panel-proyectos y las métricas de project-supervisor" → cumple · git diff --name-only main...HEAD toca solo intent/canales, intent/telegram, supervisar y supervisar-orca
+Preguntas abiertas · "Ninguna." → cumple · intent/canales/intent.md, sección Preguntas abiertas
+Cambios · "el aviso «Envío sin confirmar»... debe descartarse solo" → cumple · worker.test.ts:3580 (REQ-12) y 3858 (aviso de pregunta cerrada no queda en el panel); panel.tsx:368 y :437 son el aviso y «Reintentar»; plugin test exit 0
+Cambios · "una respuesta no espera al relé del bot, y al tocar una opción el panel pasa a la siguiente y avisa solo si el envío falla" → cumple · worker.test.ts:3864 y panel.test.tsx:398,437,452 (REQ-13); plugin test exit 0
+Finalización · "intent, spec y plan en Estado: aceptado" → cumple · intent.md:2, spec.md:2, plan.md:2
+Finalización · "plan hecho y nada sin commitear" → cumple · tareas 1 a 8 con commits en la rama, git status --porcelain vacío en 3c14fc9
+Flujo · "elegir bot y después telegram por el chat y por /canal, con una pregunta abierta; llega solo al elegido y el panel la muestra" → no verificable · el recorrido de scripts/canal con HOME temporal anda, pero la entrega real por el bot Supervisor y Telegram con una pregunta abierta es la prueba manual de Denis, que no se hizo; el servicio de Telegram está inactivo y el plugin instalado es el anterior al merge
+deuda · documentación · impacto 2 · riesgo 2 · esfuerzo 1 · los README (supervisar/README.md:230, supervisar-orca/README.md:92) mandan a orca plugin update ranteck.supervisar-orca, pero la instalación local de Denis se llama local.supervisar-orca (la usa el plan); sirve a quien instala desde el catálogo, pero no es el comando de esta máquina
+Resumen: sin líneas "no cumple". Una línea "no verificable" (la prueba manual de Denis). No cambié nada en el repo; los recorridos con HOME temporal se borraron.
