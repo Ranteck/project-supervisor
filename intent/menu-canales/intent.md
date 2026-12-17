@@ -7,7 +7,7 @@ no quiere que el bot de Orca le siga dejando errores (2026-12-17): "you don't ha
 bot. where the messages queues with a lot of error columns"; "para que no me esté tirando error
 todo el tiempo".
 
-Además, volver a encender un canal no debería romperlo: "si el día de mañana vuelvo a activar
+Además, volver a encender un canal no debería romperlo: "si el día de mañana [vuelvo] a activar
 orca, el bot o activar otra cosa, entonces para no estropear ese canal". Hoy, al elegir `bot`, el
 relé le manda todas las preguntas abiertas que nunca le mandó (`dueForward` en `bot.ts`), no solo
 las nuevas.
