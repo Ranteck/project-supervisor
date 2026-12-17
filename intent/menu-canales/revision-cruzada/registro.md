@@ -35,3 +35,18 @@
 - Si un envío incierto de una activación anterior nunca aparece, esa pregunta no llega al bot
   aunque dijo «Sí». Fable propone una línea en el menú («N no se reenviaron: envío anterior sin
   confirmar») con «Reintentar», el único aviso anterior que volvería.
+
+## Chequeo del constructor (subagente en contexto limpio) · decisiones del orquestador
+1. Escritor viejo tras migrar: el `canal` nuevo y el menú advierten si `canal` deja de decir
+   `panel` con `canales.json` presente, sin reimportarlo (Astra, fase 1; Fable, respuesta 1).
+   Un `canal` viejo más un Telegram viejo a la vez queda cubierto por la actualización conjunta.
+2. Canal apagado: lo ya publicado se sigue respondiendo (REQ-14 de `canales`; Fable, punto 5);
+   Telegram apagado edita a «Pregunta respondida» sin notificar; fallas solo al log.
+3. «Anteriores»: pendiente sin vencimiento mientras la activación siga vigente; el menú la
+   muestra y acepta venga de donde venga la activación; un «sí» tardío vale para las que sigan
+   abiertas y sean anteriores al corte.
+4. Diálogo del supervisor abierto tras responder por otro canal: se acepta con la regla vigente
+   de verificar antes de cada `reply`; el supervisor avisa una vez por cada externo que no entrega.
+5. Tope de 12 del bot: se respeta; lo que sobra espera el reinicio del chat. «Reintentar» de
+   REQ-9 es un pedido explícito de Denis (manda otro encargo, como hoy); la línea se va cuando la
+   pregunta cierra, el ítem aparece o el reintento se confirma.

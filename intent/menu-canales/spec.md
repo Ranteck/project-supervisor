@@ -16,9 +16,10 @@ Enfoques: `revision-cruzada/registro.md`.
   Preguntas abiertas, "(propuesta: sí, como hoy)".
 - REQ-5 MUST: al prender bot o Telegram, lo nuevo llega desde ese momento y, donde se prendió, se
   pregunta si mandar las abiertas anteriores: «sí», juntas una vez; «no» o sin respuesta, ninguna.
-  La respuesta vale solo para esa activación y nunca prende el canal. Origen: `msg_a79e72f76052`.
-- REQ-6 MUST: un canal apagado no envía, no reintenta ni deja avisos en el panel; al prenderlo no
-  reaparece ninguno anterior. Origen: Resultado esperado.
+  Vale solo para esa activación, sigue pendiente en el menú hasta responderla o apagar, y nunca
+  prende el canal. Origen: `msg_a79e72f76052`.
+- REQ-6 MUST: un canal apagado no envía, no reintenta ni deja avisos en el panel (lo ya publicado
+  se sigue respondiendo); al prenderlo no reaparece ninguno. Origen: Resultado esperado.
 - REQ-7 MUST: un bot o Telegram sin actualizar no avisan por un canal apagado ni mandan anteriores
   sin «sí»; Telegram sin reiniciar figura «no entrega». Origen: Problema, "no estropear ese canal".
 - REQ-8 MUST: una respuesta por cualquier canal sigue el protocolo de `supervisar` y sale de los
@@ -26,7 +27,7 @@ Enfoques: `revision-cruzada/registro.md`.
 - REQ-9 SHOULD: si al reactivar el bot una pregunta no se reenvía por un envío anterior sin
   confirmar, el menú lo dice con «Reintentar». Origen: `msg_853c18594baf`, a.
 - REQ-10 SHOULD: el menú tiene «Acciones», hoy solo «Reiniciar chat del bot» con el bot prendido,
-  en lugar de «Bot del celular»; se suman solo botones que Denis nombre. Origen:
+  en lugar de «Bot del celular»; solo botones que Denis nombre. Origen:
   `msg_e14ec88e5898`.
 - REQ-11 MUST: el token de Telegram sigue fuera del repo y los logs; `/canal` atiende solo el chat
   autorizado. Origen: Restricciones.
@@ -61,6 +62,8 @@ Enfoques: `revision-cruzada/registro.md`.
 
 ## Concerns
 - Con la skill vieja, el supervisor abre el diálogo aunque `panel` esté apagado.
-- Cada cambio del menú usa una terminal temporal.
-- Varios prendidos repiten avisos: es la elección de Denis.
+- Varios prendidos repiten avisos (elección de Denis); el diálogo del supervisor no se cierra solo
+  y verifica antes de responder.
+- El bot recibe hasta 12 por chat: más anteriores esperan su reinicio.
+- Un `canal` viejo escribe donde ya nadie lee; el menú lo advierte.
 - Sin verificar: si Orca entrega encargos pendientes al reanudar un bot pausado.
