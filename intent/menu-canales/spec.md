@@ -6,14 +6,14 @@ Enfoques: `revision-cruzada/registro.md`.
 ## Requisitos
 - REQ-1 MUST: tres puntos junto a «Actualizar» abren un interruptor por canal (panel, bot,
   Telegram) con lo guardado y si cada prendido entrega; vale para todos los proyectos y perfiles y, si
-  falla, vuelve y lo dice. Origen: Resultado esperado, "activate or
-  deactivate"; `msg_0f40ecfaa524`.
+  falla, vuelve y lo dice. Origen: Resultado esperado;
+  `msg_0f40ecfaa524`.
 - REQ-2 MUST: se pueden prender varios o ninguno; una pregunta nueva avisa solo por los prendidos
   y el panel igual las muestra todas. Origen: `msg_0f40ecfaa524`; Restricciones.
 - REQ-3 MUST: con `panel` prendido el supervisor abre su diálogo; apagado, no. Origen: Resultado
-  esperado, "activate or deactivate".
+  esperado.
 - REQ-4 MUST: en el chat y `/canal`, «usá X» deja solo X; «prendé/apagá X» cambia solo X. Origen:
-  Preguntas abiertas, "(propuesta: sí, como hoy)".
+  Preguntas abiertas.
 - REQ-5 MUST: al prender bot o Telegram, lo nuevo llega desde ese momento y, donde se prendió, se
   pregunta si mandar las abiertas anteriores: «sí», juntas una vez; «no» o sin respuesta, ninguna.
   Vale solo para esa activación, sigue pendiente en el menú hasta responderla o apagar, y nunca
@@ -21,7 +21,7 @@ Enfoques: `revision-cruzada/registro.md`.
 - REQ-6 MUST: un canal apagado no envía, no reintenta ni deja avisos en el panel (lo ya publicado
   se sigue respondiendo); al prenderlo no reaparece ninguno. Origen: Resultado esperado.
 - REQ-7 MUST: un bot o Telegram sin actualizar no avisan por un canal apagado ni mandan anteriores
-  sin «sí»; Telegram sin reiniciar figura «no entrega». Origen: Problema, "no estropear ese canal".
+  sin «sí»; Telegram sin reiniciar figura «no entrega». Origen: Problema.
 - REQ-8 MUST: una respuesta por cualquier canal sigue el protocolo de `supervisar` y sale de los
   otros prendidos en su ciclo siguiente. Origen: Restricciones.
 - REQ-9 SHOULD: si al reactivar el bot una pregunta no se reenvía por un envío anterior sin
