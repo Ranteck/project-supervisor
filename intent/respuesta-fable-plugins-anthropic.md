@@ -1,5 +1,7 @@
 # Respuesta de Fable: plugins `product-management` y `engineering` en el proceso
 
+Aplicada el 2026-12-17 con los cambios de Codex y dos correcciones contra el playbook: lo vigente y los commits están en `concilio-plugins-anthropic.md`, «Estado».
+
 Fable 5.2 · 2026-12-17 · solo lectura. Actualizada el mismo día con una segunda propuesta de Denis, que sumó skills. Denis aprobó el texto de la 1.4 y que el mapeo vaya en su `CLAUDE.md`: «Sí, apruebo las dos cosas».
 
 ## Veredicto
