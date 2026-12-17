@@ -29,7 +29,7 @@ Estado: aceptado
   final) deja sus hallazgos en un registro de formato fijo: paso, revisor, modelo y effort,
   severidad, desenlace (aplicado, riesgo aceptado o descartado), qué otro paso también lo
   encontró, el commit revisado y la clave que lo une a su consumo (dispatch, terminal de la
-  consulta, o sesión y turno si corrió en subagentes). Cada arreglo enlaza al hallazgo que lo
+  consulta, o id del subagente o del workflow si corrió en subagentes). Cada arreglo enlaza al hallazgo que lo
   motivó; REQ-4 lo muestra como fruto de la revisión, aparte de las vueltas evitables. Un escape (un defecto que pasó de largo y apareció después: en un paso posterior, en
   la prueba manual o como bug de otro intent) se anota cuando aparece, con el paso que debió
   atraparlo. Origen: Resultado esperado, "cosas que no sirven"; Denis, "cómo vamos a hacer las
@@ -137,3 +137,7 @@ Estado: aceptado
   palabras).
 - 2026-12-16: REQ-9, REQ-10, REQ-12 y REQ-13 cambian y se suma REQ-14, según los tres cambios de
   Fable (`msg_f347e0b92c83`; aprobada con `a` en `msg_d3fc168754e5`).
+- 2026-12-17: en REQ-9, la clave de una revisión en subagentes pasa de "sesión y turno" a "id del
+  subagente o del workflow": 49 de 139 subagentes siguen en un turno posterior (Fable,
+  `intent/respuesta-fable-plan-valor-tokens.md`; aprobada con `a` en
+  `msg_d5c065bb1217`).
