@@ -335,3 +335,9 @@ deuda · código · impacto 2 · riesgo 1 · esfuerzo 1 · «Modelo y effort por
 deuda · documentación · impacto 1 · riesgo 1 · esfuerzo 1 · El brief de la prueba final pide `orca plugin check .` sin decir desde dónde se corre. Desde la raíz falla porque no hay orca-plugin.json; el plan dice que va en supervisar-orca.
 
 Decisiones de Denis tras la prueba final (por el supervisor, 2026-12-17): se aceptan las 4 líneas `no verificable` y se mergea (`msg_7b3a782b15e9`, a); un run abandonado sigue contando como intent cerrado en el costo por paso aceptado de REQ-11 (`msg_71ff1794ab0f`, a); el subtotal de Antigravity por run y por modelo en `metricas --desde` va a la deuda (`msg_259f591938fa`, a).
+
+## 2026-12-17 · merge de la enmienda valor-tokens
+
+- Merge a `main`: `f488946f382ead16dbb2d2da7a994d49aae913c6` (previo) → `a95e3d165030d55011c0a5479c1d2b76764c4060` (nuevo), fast-forward, pusheado. El rango no toca `supervisar-orca/`: no hace falta volver a fijar el release.
+- Después del merge: ninguno (la skill se lee desde la carpeta principal).
+- Comprobación en la carpeta principal: `metricas panel-claridad --json` da 19 de 19 dispatches de agy unidos, 653 pedidos, 7103406 de entrada nueva, 94182465 de caché y 853742 de salida → cumple. El rango 2026-12-14 a 2026-12-16 mantiene los totales sin Antigravity (prueba final, task_11b9d13e15fd) → cumple. Sin señal para volver atrás.
