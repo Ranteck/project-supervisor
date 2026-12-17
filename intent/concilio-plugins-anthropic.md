@@ -19,7 +19,7 @@ Restricción de Denis, del mismo día: el proceso sale de https://claude.com/res
 - Preguntas abiertas: el playbook las quiere «answered or carried forward». Las que no bloquean el spec se responden en él o pasan a Concerns.
 - Incidentes: lo detectado en producción vuelve como un `intent.md` nuevo si no entra en un arreglo chico, y el arreglo deja su test.
 
-Queda una diferencia: el playbook pide un `CLAUDE.md` de menos de una página y el global de Denis ya la pasaba; la sección nueva suma 28 líneas.
+Queda una diferencia: el playbook pide un `CLAUDE.md` de menos de una página y el global de Denis ya la pasaba; la sección nueva suma 28 líneas. Denis, el mismo día: «no, dejalo así». Es riesgo aceptado, y la restricción del playbook no se agrega al intent.
 
 ## Qué se revisa
 `intent/respuesta-fable-plugins-anthropic.md`, que responde a `intent/consulta-fable-plugins-anthropic.md`. Donde la respuesta y lo aplicado difieran, vale lo aplicado: son los commits de la tabla.
