@@ -1,86 +1,94 @@
 # Enmienda al plan raíz: probar si el gasto de tokens vale (REQ-9 a REQ-14)
 Estado: borrador · Fecha: 2026-12-17 · Para: `intent/plan.md` (aceptado; no se toca hasta tu OK)
 
-Desde `intent/spec.md` `d7b05d0`. Rutas sin prefijo: `supervisar/skills/supervisar/`. Las
-decisiones marcadas «(Fable)» esperan la revisión del arquitecto (8.3).
+Desde `intent/spec.md` `d7b05d0`. Diseño revisado por Fable 5.2 (8.3), «aprobado con cambios», ya
+aplicados: `intent/respuesta-fable-plan-valor-tokens.md` (en adelante, R). Rutas sin prefijo:
+`supervisar/skills/supervisar/`.
 
 ## Archivos que cambian
-Existentes: `scripts/medidas.py`, `scripts/metricas`, `SKILL.md`, `supervisar/README.md`,
-`supervisar/tests/escenarios.md`, `supervisar/tests/test_medidas.py`, `test_metricas.py`.
+Existentes: `scripts/medidas.py`, `scripts/metricas`, `scripts/genai.py` (agente, origen, turno,
+effort y tarifas de Gemini), `SKILL.md`, `supervisar/README.md`, `supervisar/tests/escenarios.md`,
+`supervisar/tests/test_medidas.py`, `test_metricas.py`, `test_genai.py`.
 Nuevos: `scripts/hallazgo`, `scripts/agy_uso.py`, `supervisar/tests/test_hallazgo.py`,
 `test_agy_uso.py`.
-No cambian `supervisar-orca/` ni `traza`: no hace falta fijar otro release del plugin.
+No cambian `supervisar-orca/` ni `traza`: no hay que fijar otro release del plugin.
 
-## Decisiones (Fable)
-1. **Registro de hallazgos (REQ-9).** Mi elección: eventos de una línea, solo agregados, en
-   `<git-common-dir>/supervisar/hallazgos.jsonl`, escritos solo por `scripts/hallazgo` (`nuevo`,
-   `confirmar`, `desenlace`, `escape`, `arreglo`), como `responder` con `respuestas.jsonl`.
-   Alternativas: `intent/<slug>/hallazgos.jsonl` versionado (trazable, pero da conflictos entre
-   ramas y un escape escribe en un intent ajeno o archivado); líneas `hallazgo · …` en el cuerpo
-   de `worker_done` (sin archivo nuevo, pero la confirmación y el escape llegan después y no
-   tienen dónde ir).
-2. **Quién escribe.** Mi elección: el orquestador, al revisar cada entrega de verificación (8.2).
-   Así la confirmación en el código es de alguien distinto del revisor, y sirve también para
-   las revisiones en subagentes, que no escriben archivos. El escape lo anota quien lo encuentra.
-3. **Antigravity (REQ-14).** Mi elección: `agy_uso.py` abre las bases de
-   `~/.gemini/antigravity-cli/conversations/` en solo lectura y lee solo las columnas numéricas y
-   el id `ctx_…` de `gen_metadata`. Si una conversación nombra más de un dispatch, va a "sin
-   atribuir". Si falta una columna esperada, sale "sin datos: formato de agy desconocido".
-4. **Subagentes y turnos (REQ-12, REQ-14).** Mi elección: separar los subagentes por
-   `parent_agent_id`, definir el turno por `prompt.id` y tomar como tamaño de contexto la entrada
-   total (nueva + caché) del último pedido del turno. Falta confirmar qué atributo usó Fable en su
-   medición.
+## Diseño
+- **Registro (REQ-9, R §1).** Eventos solo agregados en `<git-common-dir>/supervisar/hallazgos.jsonl`,
+  escritos solo por `hallazgo`: `revision` (con 0 o más hallazgos), `cambio` y `escape`. Se
+  registra la revisión aunque no encuentre nada. Listas cerradas de paso, severidad y desenlace;
+  clave de consumo `dispatch:`, `terminal:`, `agente:` o `workflow:`; base y commit con el SHA
+  completo. Todo o nada, en una sola escritura.
+- **Quién y cuándo.** El orquestador, después de verificar en el código: una sola llamada por
+  verificación, con el desenlace ya decidido (unos US$ 1 por run, contra unos US$ 14 con tres
+  llamadas por hallazgo). Él decide al anotar que dos revisores encontraron el mismo defecto.
+  Confirmado = `aplicado` o `riesgo`, anotado por alguien que no es el revisor.
+- **Arreglos.** Se enlazan en el título de su tarea (`arreglo paso 2: h_… …`); un id desconocido
+  se avisa y no cuenta.
+- **Únicos.** Entre todos los revisores del mismo commit; con uno solo, "sin comparación".
+- **Antigravity (REQ-14, R §3).** `agy_uso.py` abre las bases con `mode=ro`, decodifica el campo
+  `data` de `gen_metadata` y une con el dispatch por el preámbulo de Orca (`step_type = 14`),
+  extrayendo en SQL solo el id, sin que el texto llegue a Python. Cada pedido va al último dispatch
+  cuyo paso es menor o igual al primero que cubre. Si la salida no cierra con razonamiento +
+  respuesta, "sin datos: formato de agy desconocido". El effort sale del `worker_done`.
+- **Subagentes y turnos (REQ-12, REQ-14, R §4).** Subagentes por `query_source` `agent:` y
+  `agent_id`; los de workflow, por `workflow.run_id`. El turno es `session.id` + `prompt.id` del
+  hilo principal. El tamaño de contexto es la entrada total del primer pedido del turno, con la
+  marca "frío" si más de la mitad es entrada nueva.
+- **REQ-11.** Por paso aceptado: el total del run dividido por los pasos aceptados, con el costo
+  directo de cada paso al lado; por intent, la suma de sus runs. La salida dice que el orquestador
+  no se reparte por paso.
 
 ## Tests a escribir
 | Test (comportamiento observable) | REQ |
 | --- | --- |
-| `hallazgo nuevo` guarda paso, revisor, modelo, effort, severidad, desenlace, commit y clave de consumo; rechaza campos faltantes o una severidad desconocida | REQ-9 |
-| `confirmar` del mismo revisor se rechaza; `escape` exige el paso que debió atraparlo; `arreglo` enlaza una tarea a su hallazgo | REQ-9 |
-| Dos escrituras simultáneas dejan dos líneas; una línea corrupta se salta y suma "sin datos" | REQ-9, REQ-6 |
-| Dos revisores del mismo commit: únicos 2 y 1, solo cuentan los confirmados, costo en dólares de lista con tokens y cociente | REQ-10 |
-| Un escape cuenta contra su paso; un paso sin registro dice "sin datos: sin registro" | REQ-10, REQ-6 |
-| Arreglo enlazado a un hallazgo: "fruto de la revisión", aparte de las vueltas evitables | REQ-9, REQ-4 |
-| Costo por paso aceptado y por intent cerrado; un run abierto dice "sin datos: intent sin cerrar" | REQ-11 |
-| Costo por turno de supervisor y orquestador con tamaño de contexto, modelo y effort | REQ-12 |
-| Base de `agy` de prueba: tokens del dispatch, una conversación con dos dispatches va a "sin atribuir", un formato desconocido da "sin datos", y la salida y el `--json` no contienen el texto de la conversación | REQ-14, REQ-6 |
-| Subagentes fuera de "orquestador" y de "sin tarea", con modelo y effort por agente | REQ-14 |
+| `hallazgo revision` guarda revisión y hallazgos con listas cerradas; una línea inválida rechaza todo; dos escrituras simultáneas dejan dos líneas | REQ-9 |
+| `cambio` y `escape` desde otro worktree; un arreglo enlazado por título cuenta como fruto de la revisión; un id desconocido se avisa | REQ-9, REQ-4 |
+| Revisión sin hallazgos: "0 hallazgos" con su costo, sin cociente | REQ-9, REQ-10 |
+| Dos revisores del mismo commit: únicos, confirmados, costo en dólares de lista con tokens y cociente; uno solo: "sin comparación"; dos revisiones con la misma clave suman el costo una vez | REQ-10 |
+| Escape contra su paso; paso sin registro detectado por estructura, incluido el adversario 6.4 | REQ-10, REQ-6 |
+| Resumen por rango de REQ-10 y REQ-11 con un escape de otro worktree | REQ-10, REQ-11 |
+| Costo por paso aceptado y por intent; run abierto: "sin datos: intent sin cerrar" | REQ-11 |
+| Costo por turno con tamaño de contexto, marca "frío", modelo y effort | REQ-12 |
+| Subagente que sigue en el turno siguiente: queda entero en su revisión; subagentes con modelo y effort, fuera de "orquestador" y de "sin tarea" | REQ-14 |
+| `agy`: dos dispatches en una conversación se reparten por paso; formato desconocido o base ilegible: "sin datos" solo para su dispatch; la salida y el `--json` no tienen texto de la conversación | REQ-14, REQ-6 |
+| Partición con subagentes y `agy`: la suma da el total | REQ-14, REQ-3 |
+| Arreglo cuyo padre no es un paso cuenta como vuelta | REQ-4 |
 
-REQ-13 no se construye: es una corrida a mano (por ejemplo, con `eval-builder`) que pide el OK de
-Denis. El plan solo deja el registro que la alimenta.
+REQ-13 no se construye: corrida a mano con el OK de Denis. El plan deja el registro que la alimenta.
 
 ## Orden de trabajo
-1. `agy_uso.py` y, en `medidas.py`, el consumo de Antigravity, los subagentes aparte y el modelo
-   y effort por agente (REQ-14). Se prueba sobre runs cerrados sin gastar tokens de modelos.
-2. `hallazgo`, su registro y en `SKILL.md` cuándo se anota cada evento (REQ-9). Va en paralelo
-   con 1: no comparten archivos.
-3. `medidas.py` y `metricas`: rendimiento, únicos, escapes y fruto de la revisión; costo por paso
-   aceptado y por intent (REQ-10, REQ-11, REQ-4). Va después de 1 y 2.
-4. Costo por turno (REQ-12), después de 3, porque toca los mismos archivos.
+1. En paralelo, sin archivos en común: a) `agy_uso.py` (ids de dispatch → modelo, pedidos, entrada
+   total, caché, salida y motivo); b) `genai.py` y `medidas.py`: subagentes, modelo, effort y
+   turnos, con la clave del acumulador como (dueño, agente); c) `hallazgo` y `SKILL.md`.
+2. `medidas.py` y `metricas`: une a, b y c; REQ-10, REQ-11, REQ-4 y la salida de REQ-12. Arregla
+   aquí los arreglos sin paso padre (deuda) y reconoce el adversario 6.4.
+3. Adversario (6.4): partición, doble conteo y privacidad. Después, las revisiones de cierre se
+   anotan con `hallazgo`: es su primer uso real.
 
 Workers de nivel medio, revisión 8.2 y prueba final, según la cuota del momento.
 
 ## Riesgos
-- El formato de `agy` no está documentado y puede cambiar: el consumo es un piso y se avisa.
-- Si se elige la decisión 1 a, el registro no se versiona: se pierde si se borra el `.git`.
-- Anotar hallazgos gasta tokens del orquestador: el formato tiene que ser de una línea.
+- El formato de `agy` no está documentado y Orca puede cambiar su preámbulo: los avisos de
+  formato y de "ningún worker unido" lo cubren. El consumo es un piso.
+- El registro vive en `.git` sin versionar: se pierde si se borra.
+- Langfuse no muestra Antigravity: su total queda por debajo del de `metricas` (va en el README).
 - `medidas` sigue con el tope de 30.000 mensajes de `estado`.
 
 ## Entrega y vuelta atrás
-Antes de la prueba final: `python3 -m pytest supervisar/tests` en verde.
-Después del merge: ninguno (no toca el plugin de Orca); la skill se lee desde la carpeta principal.
-Comprobación: `metricas panel-claridad` muestra el consumo de Antigravity (Fable midió unos
-US$ 23,6) y los subagentes aparte; `metricas --desde 2026-12-14` mantiene los totales de los runs
-sin Antigravity, salvo el reparto entre orquestador y subagentes.
-Señal para volver atrás: `metricas` falla en un run que antes funcionaba, o cambia el total de un
-run sin Antigravity.
-Cómo deshacer: `git diff --binary <previo> <nuevo> | git apply -R --index` y
-`git commit -m "revert: valor-tokens"`, push.
+Antes de la prueba final: `python3 -m pytest supervisar/tests` en verde, y guardar
+`metricas --desde 2026-12-14 --hasta 2026-12-16 --json` de antes del cambio.
+Después del merge: ninguno; la skill se lee desde la carpeta principal.
+Comprobación: `metricas panel-claridad` da 19 dispatches de `agy`, 653 pedidos, 7.103.406 de
+entrada nueva, 94.182.465 de caché y 853.742 de salida (unos US$ 24,1). El mismo rango cerrado
+mantiene los totales de los runs sin Antigravity, salvo el reparto con los subagentes.
+Señal para volver atrás: `metricas` falla en un run que antes andaba, o cambia el total de un run
+sin Antigravity.
+Cómo deshacer: `git diff --binary <previo> <nuevo> | git apply -R --index`,
+`git commit -m "revert: valor-tokens"` y push.
 
 ## Prueba
-La suite, y a mano: `metricas panel-claridad` contra los números de Fable (7,0 M de entrada
-nueva, 90,6 M de caché, 836 K de salida en Antigravity); `metricas` sobre `run_e692f911affd`
-muestra las dos sesiones de orquestador en Fable `xhigh`; un hallazgo de prueba anotado con
-`hallazgo` aparece en `metricas` de su run.
+La suite, y a mano: la comprobación de arriba; `metricas` sobre `run_e692f911affd` muestra las dos
+sesiones de orquestador en Fable `xhigh`; una revisión anotada con `hallazgo` aparece en su run.
 
-Nota: el plan aceptado ya está cerca del tope de 750 palabras; con esta enmienda lo pasa, igual
-que el spec.
+Con esta enmienda el plan pasa el tope de 750 palabras, como el spec.
