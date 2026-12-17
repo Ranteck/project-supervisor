@@ -286,3 +286,50 @@ Complemento del mismo worker (`msg_aec78625d128`): en `run_e692f911affd`, sin ex
 `6f7d20b` en `main`, espejos sincronizados (Actions 49925181213) y plugin actualizado en Orca con el hash del
 pin (`3975ccb2…`). Canal comprobado con una respuesta real: `metricas` muestra `panel` en
 `msg_2281e6cf7287` (run `run_0bd14b1acb1b`).
+
+## 2026-12-17 · prueba final · run run_e692f911affd · task_11b9d13e15fd
+
+prueba final: aprueba · commit 987f28e0f5651bec6cb46b5484db305bb9e6c01d
+arranque: git rev-parse HEAD = 987f28e0f5651bec6cb46b5484db305bb9e6c01d, git status --porcelain vacío (antes y después).
+python3 S/metricas panel-claridad → exit 0
+python3 S/metricas panel-claridad --json → exit 0
+python3 S/metricas intent/intent.md → exit 0
+python3 S/metricas --desde 2026-12-14 --hasta 2026-12-16 --json → exit 0
+python3 S/hallazgo --help → exit 0
+uvx --offline pytest supervisar/tests -q → exit 0 (usé uvx; 350 passed, 10 xfailed, 299 subtests)
+bash tests/supervisar-orca-copia.sh → exit 0
+orca plugin test . --json → exit 0 (pass 337, fail 0; igual desde la raíz y desde supervisar-orca)
+orca plugin check . --json → exit 0 con issues [] y errors [] corrido en supervisar-orca, como dice intent/plan.md:65. Desde la raíz del repo sale exit 1 porque ahí no hay orca-plugin.json ni orca-catalog.json (invalid_argument), así que ese directorio no es válido para el comando. Este cambio no toca supervisar-orca/.
+Antigravity (REQ-14) → pasa: runs[0].agy da workers 19, unidos 19, avisos [] y 653 pedidos. Las 19 tareas cuyos dispatches están en agy.dispatches suman 7103406 de entrada nueva, 94182465 de caché y 853742 de salida, US$ 24,12 (estimación).
+Sin cambio fuera de Antigravity → pasa: los 6 runs del rango tienen dispatches de agy, así que comparé el total sin la parte de agy contra metricas-antes.json. Hay 0 de diferencia en c32b, dc12, d33f y 1978. En 0bd1, la diferencia de -78131/-454603/-4455 es solo la parte Codex de task_6ccf512b0478, una tarea con un dispatch Codex y uno agy: lo de agy es el resto de esa tarea, así que lo que no es agy no cambia. Aparte, como se esperaba: run_e692f911affd sigue abierto y suma +2037389/+48853650/+402746 de consumo posterior.
+Registro de hallazgos (REQ-9, REQ-10) → pasa: en la Verificación de run_e692 están fable (1 revisión, 5 hallazgos, 4 importantes y 1 menor, US$ 7,1666 de lista, 0,70 por dólar, revisor fable en Fable xhigh), adversario (8 hallazgos, 2 importantes y 6 menores, US$ 1,5085, 5,30 por dólar) y revision (12 hallazgos, únicos 9, US$ 3,7179, 3,23 por dólar). revision tiene dos revisores con únicos calculados: prt con 10 de 10 y únicos 7, cr con 5 de 5 y únicos 2. Concilio y prueba-final salen «sin datos: sin registro», sin ceros.
+Fable xhigh (REQ-12, REQ-14) → pasa: en Turnos de run_e692 hay 10 turnos «orquestador · modelo: claude-fable-5-2 · effort: xhigh» entre el 16/12 12:28Z y el 17/12 00:06Z. Modelo y effort por rol lista claude-fable-5-2 y xhigh para orquestador, pero en listas separadas.
+Costo por paso aceptado (REQ-11) → pasa: run_e692 está abierto y sale «sin datos: intent sin cerrar (11 aceptados)», como piden E98 y el plan, con el costo directo de cada paso marcado «estimación» o «estimación parcial» y la nota de que el orquestador no se reparte. En un run cerrado con total parcial (panel-claridad) sale «$27.5092 (estimación parcial; pasos aceptados: 4)».
+E95 → pasa: test_medidas.py:2443 test_req10_dos_revisores_unicos_confirmados_costo_y_cociente da a 3/2 y b 2/1; test_medidas.py:2458 da 0 hallazgos sin cociente y «sin comparación»; además se ve en vivo en la fila revision.
+E96 → pasa: test_medidas.py:2491 (escape) y test_medidas.py:2633 (rango con escape de otro worktree) cubren (a); test_medidas.py:2478 cubre (b), y en vivo concilio y prueba-final salen «sin datos: sin registro».
+E97 → pasa: test_medidas.py:2232 y test_medidas.py:2725/2747/2755, test_agy_uso.py:130/139 y test_agy_uso.py:160 (sin texto de payload), test_metricas.py:1037 (JSON sin textos). En vivo, los subagentes van aparte con modelo y effort.
+E98 → pasa: test_medidas.py:2307 (turnos, frío) y test_medidas.py:2621/2544 (paso aceptado, run abierto, parcial). En vivo, cada turno lleva contexto, frío o tibio, modelo, effort y costo.
+Entrega → pasa: intent/plan.md, en la enmienda 2026-12-17, tiene «### Entrega y vuelta atrás» con los cinco campos. Antes de la prueba final: la suite da verde (arriba) y existe /tmp/claude-1000/s/802286623485/scratchpad/metricas-antes.json (170k, 17 dic 09:31).
+Revisión de cierre (la hice yo en este worker, no un agente en contexto nuevo):
+Resultado esperado · "tiempo de espera, intervenciones y tokens" → cumple · metricas intent/intent.md muestra Espera, Respuestas por canal y Tokens y costo por run.
+Resultado esperado · "si los tokens están bien o hay cosas que no sirven, muchas vueltas o se desperdician" → cumple · la salida trae Vueltas (8 en e692, US$ 8,74), Verificación con confirmados por dólar, costo por turno con frío/tibio y costo por paso.
+Resultado esperado · "(para eso está Langfuse)" → no verificable · Langfuse caído (curl localhost:3000 da 000; el MCP da ECONNREFUSED).
+Resultado esperado · features telegram y observabilidad-panel → no verificable · son de sus propios intents y quedan fuera de esta enmienda.
+Restricciones · "Los repos originales nunca se borran ni se archivan" → no verificable · el diff f488946..HEAD no toca repos ni espejos.
+Restricciones · "Renombrar, archivar, crear repos o cambiar su visibilidad pide el OK" → cumple · el diff no lo hace (19 archivos de intent/ y supervisar/).
+Restricciones · "house-rules y AI-NATIVE-SDLC.md viven fuera del monorepo" → cumple · no existe house-rules/ en el repo.
+Fuera de alcance · "daily-flock, backoffice-flock, graph-engineer" → cumple · git diff --name-only no los toca.
+Preguntas abiertas · "Umbrales de cada métrica" → no verificable · sigue abierta a propósito: la deciden Denis y la sección Concerns del spec. El código no fija umbrales: grep de umbral/threshold/límite en lo que agrega el diff a scripts/ no da nada.
+Cambios intent · 2026-12-15 migración archivada → cumple · existe intent/archivo/migracion/.
+Cambios intent · 2026-12-15 monorepo solo de supervisión → cumple · no entró nada fuera del flujo.
+Cambios spec · 2026-12-16 "probar si el gasto de tokens vale" (REQ-9 a REQ-13) → cumple · el registro, la Verificación, el costo por paso y por turno se ven en la salida en vivo (arriba). REQ-13 no se construye, como dice el plan.
+Cambios spec · 2026-12-16 REQ-14 de Fable → cumple · se unen 19 de 19 y 17 de 17 workers agy, con los subagentes aparte y modelo y effort por agente.
+Cambios spec · 2026-12-17 la clave de la revisión es el id del subagente o del workflow → cumple · las revisiones salen como agente:a3b708fda87202203 y agente:a06c671e5111e5e1e.
+Restricción de la enmienda · umbrales los decide Denis → cumple · el código no los fija (grep de arriba). La salida mide y no juzga.
+Restricción de la enmienda · la retrospectiva pide OK antes → cumple · REQ-13 no está construido: no hay script de retrospectiva en scripts/ ni mención en SKILL.md.
+Restricción de la enmienda · sin corridas nuevas de producción para medir → no verificable · en el código no hay nada que las lance. El registro tiene revisiones de este mismo run, pero desde acá no se puede probar que no hubo corridas.
+Restricción de la enmienda · de agy solo números e ids de dispatch → cumple · agy_uso.py:23-28 extrae en SQL solo 16 bytes tras la marca, agy_uso.py:129 abre con mode=ro, agy_uso.py:138 lee gen_metadata.data, y test_agy_uso.py:160 está en verde. El bloque agy del JSON solo trae modelo, effort, pedidos y motivo.
+Flujo de punta a punta → cumple · los 5 comandos salen con exit 0 y dan los números esperados de panel-claridad (iguales a los de Fable, unos US$ 24,1).
+Finalización · intent, spec y plan en Estado: aceptado, el plan hecho y nada sin commitear → cumple · intent.md:2, spec.md:2 y plan.md:2 dicen aceptado, los pasos 1 a 11 salen «aceptado» en metricas y git status está vacío.
+deuda · código · impacto 2 · riesgo 1 · esfuerzo 1 · «Modelo y effort por rol» lista modelos y efforts por separado. Que el orquestador corrió en Fable xhigh solo se ve emparejado en Turnos, que muestra los 20 más caros, así que una sesión Fable xhigh barata no aparecería.
+deuda · documentación · impacto 1 · riesgo 1 · esfuerzo 1 · El brief de la prueba final pide `orca plugin check .` sin decir desde dónde se corre. Desde la raíz falla porque no hay orca-plugin.json; el plan dice que va en supervisar-orca.
