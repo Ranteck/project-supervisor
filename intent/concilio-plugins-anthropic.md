@@ -2,6 +2,8 @@
 
 Pedido de Denis (textual, 2026-12-17, sobre la respuesta de Fable): «Me gusta. Pásalo por el concilio igual por las dudas».
 
+Actualizado el mismo día: la respuesta tiene un texto nuevo de la 1.4 y más skills. Denis aprobó ese texto y que el mapeo vaya en su `CLAUDE.md` global («Sí, apruebo las dos cosas, actualizá los dos archivos. Conversalo con astra 6.3»). Revisá la versión actual del archivo, no la del commit `ed34a3e`.
+
 ## Qué se revisa
 `intent/respuesta-fable-plugins-anthropic.md`, que responde a `intent/consulta-fable-plugins-anthropic.md`. Son cuatro textos a aplicar: la house rule 1.4, la sección nueva del `CLAUDE.md` global, la línea de `ai-native-sdlc/skills/ai-native-sdlc/SKILL.md:45` y la enmienda de `ai-native-sdlc/intent/intent.md:28-29`. No se aplica ninguno hasta tener el veredicto.
 
@@ -17,8 +19,8 @@ Solo lectura, sin ver el veredicto del otro. Contexto de uso: la house rule es p
 
 Comprobá, con archivo:línea:
 1. Que cada cita de la tabla diga lo que la respuesta afirma.
-2. Las seis skills que no entran y `write-spec`: ¿alguna aporta algo que el flujo no tiene y la respuesta pasó por alto?
-3. La house rule 1.4: ¿un agente puede leerla como obligación de sumar una segunda revisión o depuración? ¿Es cierto que en Codex y Antigravity no hace nada, o activa otras skills que sí tienen instaladas?
+2. Las seis skills que no entran y `write-spec`: ¿alguna aporta algo que el flujo no tiene y la respuesta pasó por alto? Leé completas `synthesize-research`, `competitive-brief` y `roadmap-update`, que la respuesta leyó solo por encima: ¿su condición es la correcta?
+3. La house rule 1.4: ¿un agente puede leerla como obligación de sumar una segunda revisión o depuración? ¿Qué skills instaladas en Codex y Antigravity activaría, y sería un problema?
 4. La sección del `CLAUDE.md`: ¿se contradice con las de superpowers, `/code-review`, `turno-noche` o la revisión cruzada 8.4? ¿Las condiciones se pueden decidir sin preguntarle a Denis?
 5. La enmienda: ¿alcanza, o choca con otra línea de los intents o con REQ-9 de `intent/archivo/ingenieria/spec.md`?
 
@@ -27,4 +29,4 @@ Puntos que la respuesta declara sin probar: no se invocó ninguna skill dentro d
 Un hallazgo pide cambio si falla en el uso normal o si pierde datos o expone secretos. Cerrá con un veredicto: aprobado, aprobado con cambios o rechazado.
 
 ## Después
-Quien orqueste arma el veredicto del concilio (qué pide cambio, qué es riesgo aceptado y qué se descarta, con motivo) y se lo lleva a Denis junto con dos decisiones: los siete descartes respecto de su propuesta y la enmienda. «Me gusta» va citado como su opinión sobre la respuesta; la enmienda necesita su OK explícito. Si el concilio contradice un punto de diseño, me lo reenviás una vez (8.3).
+Quien orqueste arma el veredicto del concilio (qué pide cambio, qué es riesgo aceptado y qué se descarta, con motivo) y se lo lleva a Denis junto con la enmienda, que necesita su OK explícito. La 1.4 y la ubicación del mapeo ya están aprobadas: si un hallazgo las cambia, va a Denis con las dos versiones. Si el concilio contradice un punto de diseño, me lo reenviás una vez (8.3).
