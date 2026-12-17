@@ -1,5 +1,5 @@
 # Spec: menú de tres puntos para los canales (desde intent.md 2026-12-17)
-Estado: borrador
+Estado: aceptado
 
 Enfoques: `revision-cruzada/registro.md`.
 
