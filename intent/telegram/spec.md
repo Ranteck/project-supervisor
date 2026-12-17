@@ -4,8 +4,8 @@ Estado: aceptado
 Diseño y revisión cruzada (Fable y Astra, effort max): `arquitectura/revision-cruzada.md`.
 
 ## Requisitos
-- REQ-1 MUST: cada pregunta abierta de los proyectos con supervisor llega sola al chat de Denis
-  con proyecto, orquestador, pregunta y un botón por opción. Origen: Resultado esperado,
+- REQ-1 MUST: con Telegram como canal elegido (`intent/canales/`), cada pregunta abierta de los
+  proyectos con supervisor llega sola al chat de Denis con proyecto, orquestador, pregunta y un botón por opción. Origen: Resultado esperado,
   "le llega a Telegram […] opciones como botones".
 - REQ-2 MUST: tocar un botón responde esa pregunta, y ninguna otra, con el identificador exacto
   de la opción. Origen: Resultado esperado; Restricciones.
@@ -26,7 +26,7 @@ Diseño y revisión cruzada (Fable y Astra, effort max): `arquitectura/revision-
   configuración válida no arranca. Origen: Restricciones.
 - REQ-9 MUST: funciona sin el relay ni el bot de Orca, Remote Control ni cuota de Claude. Origen:
   Restricciones (alcance de "Orca abierto" en Concerns).
-- REQ-10 SHOULD: si el bot no puede leer las preguntas, avisa en vez de callar y rechaza los
+- REQ-10 SHOULD: con Telegram como canal elegido, si el bot no puede leer las preguntas, avisa en vez de callar y rechaza los
   toques con el motivo. Origen: Resultado esperado, "le llega".
 - REQ-11 SHOULD: corre en la PC, arranca con la sesión y se recupera solo. Origen: Cambios
   2026-12-15.

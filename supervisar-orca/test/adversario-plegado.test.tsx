@@ -33,7 +33,7 @@ const makeSnapshot = (projects: ProjectView[], overrides: Partial<Snapshot> = {}
   projects,
   incomplete: false,
   complete: true,
-  bot: { away: false, thresholdMinutes: 0, pending: [] },
+  bot: { pending: [] },
   ...overrides
 })
 
@@ -64,7 +64,8 @@ test('REQ-7: answering a folded-group question opened from BotPending advances t
         makeProject('beta', { questions: [betaQ] }),
         makeProject('alpha', { questions: [alphaQ] })
       ], {
-        bot: { away: true, thresholdMinutes: 0, pending: [{ msgId: alphaQ.msg_id, state: 'sin_chat' }] }
+        channel: { kind: 'bot' },
+        bot: { pending: [{ msgId: alphaQ.msg_id, state: 'sin_chat' }] }
       }),
       responder: input => {
         replies.push(input)
@@ -87,7 +88,7 @@ test('REQ-7: answering a folded-group question opened from BotPending advances t
       ui.find({ type: 'Heading', text: '¿Seguimos en beta?' }),
       'Should advance to the open expanded question in beta instead of returning to the list'
     )
-    assert.ok(ui.find({ type: 'Callout', text: /Ahora: orq-beta · 1 de 1$/ }))
+    assert.equal(ui.find({ type: 'Callout', text: /Ahora: orq-beta · 1 de 1$/ }), null)
     assert.ok(ui.find({ type: 'Text', text: '1 / 1' }))
   } finally {
     ui.unmount()
@@ -233,7 +234,7 @@ test('REQ-1 REQ-2 REQ-6 REQ-7: conflicts in folded groups count in group header,
     await ui.press({ type: 'ListItem', text: /¿Beta pregunta\?/ })
     await ui.press({ type: 'ListItem', text: /^a\) Sí/ })
     assert.ok(ui.find({ type: 'Heading', text: '¿Beta conflicto?' }))
-    assert.ok(ui.find({ type: 'Callout', text: /Ahora: orq-bc · 1 de 1$/ }))
+    assert.equal(ui.find({ type: 'Callout', text: /Ahora: orq-bc · 1 de 1$/ }), null)
 
     await ui.press(resolvedSel)
     await ui.press(confirmResolvedSel)
@@ -265,7 +266,8 @@ test('REQ-7: Anterior and Siguiente skip folded groups, and opening a folded que
     host: mockHost({
       requests: {
         pendientes: () => makeSnapshot(projects, {
-          bot: { away: true, thresholdMinutes: 0, pending: [{ msgId: betaQ.msg_id, state: 'sin_chat' }] }
+          channel: { kind: 'bot' },
+          bot: { pending: [{ msgId: betaQ.msg_id, state: 'sin_chat' }] }
         }),
         responder: () => ({ ok: false, uncertain: true, message: 'Sin confirmar.' })
       }
@@ -296,6 +298,10 @@ test('REQ-7: Anterior and Siguiente skip folded groups, and opening a folded que
 
     await ui.type(inputSel, 'Borrador beta')
     await ui.press({ type: 'ListItem', text: /^a\) Sí/ })
+    // REQ-13: the option moved the panel on; the folded question keeps its warning and opens from the list.
+    assert.ok(ui.find({ type: 'Heading', text: '¿Alpha?' }))
+    await ui.press(backSel)
+    await ui.press({ type: 'ListItem', text: /¿Beta\?/ })
     assert.ok(ui.find({ type: 'Callout', text: /Sin confirmar\./ }))
 
     // Beta question disappears in background read while uncertain: detail stays open without queue nav.
@@ -320,11 +326,12 @@ test('REQ-6 REQ-8: with all projects folded, BotPending retries and opens questi
   const host = mockHost({
     requests: {
       pendientes: () => makeSnapshot([makeProject('alpha', { questions: [alphaQ] })], {
-        bot: { away: true, thresholdMinutes: 0, pending: [{ msgId: alphaQ.msg_id, state: 'envio_sin_confirmar' }] }
+        channel: { kind: 'bot' },
+        bot: { pending: [{ msgId: alphaQ.msg_id, state: 'envio_sin_confirmar' }] }
       }),
       bot: input => {
         retryCalls.push(input)
-        return { away: true, thresholdMinutes: 0, pending: [] }
+        return { pending: [] }
       }
     }
   })

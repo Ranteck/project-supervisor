@@ -1,8 +1,8 @@
 import { atom, Badge, Box, Button, Callout, Card, Collapsible, EmptyState, Field, Heading, IconButton, Input,
   KeyValue, List, ListItem, Markdown, plugin, read, RelativeTime, Row, Separator, set, Spinner, Stack,
-  Switch, Text, Toolbar, update } from 'orca'
+  Text, Toolbar, update } from 'orca'
 import type { PanelContext, PluginRequests, Tone } from 'orca'
-import type { BotStatus, Conflict, ProjectView, Question, Reason, ReplyInput, Snapshot } from './protocol'
+import type { BotStatus, ChannelStatus, Conflict, ProjectView, Question, Reason, ReplyInput, Snapshot } from './protocol'
 
 type PanelQuestion = Question & { recommended?: number | null; options_text?: string }
 type PanelFallen = ProjectView['caidos'][number] & { questions?: Question[] }
@@ -29,6 +29,11 @@ const lastOpened = atom<string | null>(null)
 const confirming = atom<string | null>(null)
 type NoticeState = { title: string; tone: Tone; text: string }
 const notice = atom<NoticeState | null>(null)
+type FailedSend = { id: string; title: string; tone: Tone; text: string }
+const failedSends = atom<FailedSend[]>('failedSends', [])
+function dropFailedSend(id: string) {
+  update(failedSends, previous => previous.filter(item => item.id !== id))
+}
 type ClosedNotice = { id: string; text: string }
 // Persisted so closed-elsewhere warnings keep their drafts across panel remounts; panel.check.ts seeds it.
 const closedNotices = atom<ClosedNotice[]>('closedNotices', [], { persist: 'plugin' })
@@ -44,7 +49,6 @@ type ReplyForm = {
 }
 const forms = atom<Record<string, ReplyForm>>({})
 const botBusy = atom(false)
-const botAwayPending = atom<boolean | null>(null)
 type BotErrorState = { message: string; place: 'top' | 'collapsible' }
 const botError = atom<BotErrorState | null>(null)
 const botRestartNotice = atom<string | null>(null)
@@ -192,12 +196,39 @@ function changeDraft(id: string, value: string) {
   update(drafts, previous => ({ ...previous, [id]: cleanDraft(value) }))
 }
 
+function successor(entry: Entry) {
+  const nextResolved = [...read(sent), sentKey(entry.id, entry.conflict)]
+  const folded = readFoldedProjects()
+  const entries = expandedEntries(openEntries(read(view), nextResolved), folded)
+  const oldEntries = openEntries(read(view), read(sent), entry)
+  const oldIndex = oldEntries.findIndex(item => item.id === entry.id)
+  // Folded entries sit outside the expanded queue so resolving one starts at its head, while expanded ones keep their expanded-queue slot.
+  const index = folded.includes(entry.project.id)
+    ? 0
+    : oldIndex === -1 ? -1 : expandedEntries(oldEntries.slice(0, oldIndex), folded).length
+  // A folded question starts at the queue head, which may still be waiting for its own send.
+  const idle = entries.filter(item => !read(forms)[item.id]?.sending)
+  return { entries, index, nextEntry: index === -1 ? undefined : folded.includes(entry.project.id) ? idle[0] : entries[index] }
+}
+
 async function respond(entry: Entry, input: ReplyInput, source?: 'draft' | number) {
   const { id } = entry
   if (read(forms)[id]?.sending || read(sent).includes(sentKey(id, entry.conflict))) return
   set(confirming, null)
+  dropFailedSend(id)
   changeForm(id, { sending: true, action: input.action, source, error: '', tabError: '', uncertain: false, submittedEntry: entry })
+  // After an early advance the in-form error is out of sight, so the screen Denis is on says it too.
+  const warnElsewhere = (failureTitle: string, message: string, uncertain: boolean) => {
+    if (!early?.nextEntry || currentSelectedId() === id) return
+    update(failedSends, previous => [...previous.filter(item => item.id !== id), { id, title: failureTitle,
+      tone: uncertain ? 'warning' : 'danger', text: `${title(entry.item.question, 90)}: ${message}` }])
+  }
+  let early: ReturnType<typeof successor> | undefined
   try {
+    // REQ-13: an option moves on before the worker confirms; a failure leaves the question in the list with its error.
+    // A draft or the last question stays put, so the successor is computed after the reply, from the fresh view.
+    early = typeof source === 'number' ? successor(entry) : undefined
+    if (early?.nextEntry) go(early.nextEntry.id, true)
     const result = await plugin.request('responder', input)
     if (!result.ok) {
       changeForm(id, {
@@ -207,18 +238,10 @@ async function respond(entry: Entry, input: ReplyInput, source?: 'draft' | numbe
         errorTitle: 'Puede que haya llegado',
         uncertain: true
       })
+      warnElsewhere('Puede que haya llegado', result.message, true)
       return
     }
-    const nextResolved = [...read(sent), sentKey(id, entry.conflict)]
-    const folded = readFoldedProjects()
-    const entries = expandedEntries(openEntries(read(view), nextResolved), folded)
-    const oldEntries = openEntries(read(view), read(sent), entry)
-    const oldIndex = oldEntries.findIndex(item => item.id === id)
-    // Folded entries sit outside the expanded queue so resolving one starts at its head, while expanded ones keep their expanded-queue slot.
-    const index = folded.includes(entry.project.id)
-      ? 0
-      : oldIndex === -1 ? -1 : expandedEntries(oldEntries.slice(0, oldIndex), folded).length
-    const nextEntry = index === -1 ? undefined : entries[index]
+    const { nextEntry, index, entries } = early?.nextEntry ? early : successor(entry)
     update(sent, previous => [...previous, sentKey(id, entry.conflict)])
     update(closedNotices, previous =>
       previous.some(item => item.id === id) ? previous.filter(item => item.id !== id) : previous
@@ -233,7 +256,9 @@ async function respond(entry: Entry, input: ReplyInput, source?: 'draft' | numbe
       delete next[id]
       return next
     })
-    go(nextEntry?.id ?? null, Boolean(nextEntry))
+    if (!early?.nextEntry) go(nextEntry?.id ?? null, Boolean(nextEntry))
+    // REQ-13: after an automatic advance only a failure is announced.
+    if (early?.nextEntry) return
     const baseNotice = input.action === 'reply'
       ? `Enviado a ${entry.item.orchestrator}: «${input.body}»`
       : `Marcada como resuelta: «${title(entry.item.question, 90)}»`
@@ -248,15 +273,12 @@ async function respond(entry: Entry, input: ReplyInput, source?: 'draft' | numbe
     // Worker turns pre-attempt timeouts into action_failed, so a timeout here occurred after attempting delivery.
     const isTimeout = input.action === 'reply' && cause instanceof Error &&
       'code' in cause && (cause as { code?: unknown }).code === 'timeout'
-    changeForm(id, {
-      sending: false,
-      source: undefined,
-      error: cause instanceof Error ? cause.message : 'No se pudo enviar la respuesta.',
-      errorTitle: isTimeout
-        ? 'Puede que haya llegado'
-        : input.action === 'reply' ? 'No se envió' : 'No se pudo marcar como resuelta',
-      uncertain: isTimeout
-    })
+    const message = cause instanceof Error ? cause.message : 'No se pudo enviar la respuesta.'
+    const failureTitle = isTimeout
+      ? 'Puede que haya llegado'
+      : input.action === 'reply' ? 'No se envió' : 'No se pudo marcar como resuelta'
+    changeForm(id, { sending: false, source: undefined, error: message, errorTitle: failureTitle, uncertain: isTimeout })
+    warnElsewhere(failureTitle, message, isTimeout)
   }
 }
 
@@ -314,6 +336,21 @@ function Notice() {
   return current ? <Callout tone={current.tone} title={current.title}><Text>{current.text}</Text></Callout> : null
 }
 
+// Own list, not `notice`: typing, navigating or a later send must not hide a send that failed out of sight.
+function FailedSends() {
+  return <>{read(failedSends).map(item =>
+    <Callout key={item.id} tone={item.tone} title={item.title}>
+      <Stack gap="xs">
+        <Text>{item.text}</Text>
+        <Row justify="end">
+          <Button size="sm" variant="ghost" onPress={() => dropFailedSend(item.id)}>Cerrar aviso</Button>
+          <Button size="sm" onPress={() => { dropFailedSend(item.id); go(item.id) }}>Volver a esa pregunta</Button>
+        </Row>
+      </Stack>
+    </Callout>
+  )}</>
+}
+
 function ClosedNotices() {
   return <>{read(closedNotices).map(item =>
     <Callout key={item.id} tone="warning" title="Se cerró en otro lado">
@@ -348,7 +385,6 @@ const botReasons: Record<Reason, string> = {
 async function controlBot(input: PluginRequests['bot']['input'], place: 'top' | 'collapsible') {
   if (read(botBusy)) return
   set(botBusy, true)
-  set(botAwayPending, typeof input.away === 'boolean' ? input.away : null)
   set(botError, null)
   if (input.newChat) set(botRestartNotice, null)
   try {
@@ -364,12 +400,13 @@ async function controlBot(input: PluginRequests['bot']['input'], place: 'top' | 
     })
     if (place === 'collapsible') set(botOpen, true)
   } finally {
-    set(botAwayPending, null)
     set(botBusy, false)
   }
 }
 
-function BotPending({ pending, entries }: { pending: BotStatus['pending']; entries: Entry[] }) {
+function BotPending({ pending: all, entries, isBot }: { pending: BotStatus['pending']; entries: Entry[]; isBot: boolean }) {
+  // After a channel switch old items are still answered (REQ-6), but unsent ones cannot be retried.
+  const pending = isBot ? all : all.filter(item => item.state !== 'envio_sin_confirmar')
   if (pending.length === 0) return null
   const busy = read(botBusy)
   const retryItems = pending.filter(item => item.state === 'envio_sin_confirmar')
@@ -404,29 +441,45 @@ function BotPending({ pending, entries }: { pending: BotStatus['pending']; entri
   </Callout>
 }
 
-function BotSettings({ bot }: { bot: BotStatus }) {
+function channelLine(channel: ChannelStatus): string {
+  switch (channel.kind) {
+    case 'panel': return channel.defaulted ? 'Avisos por: panel (por defecto)' : 'Avisos por: panel'
+    case 'bot': return 'Avisos por: bot'
+    case 'telegram': return 'Avisos por: telegram'
+    case 'invalid': return 'Avisos por: elección inválida'
+  }
+}
+
+function ChannelWarning({ channel }: { channel: ChannelStatus }) {
+  if (channel.kind === 'invalid') {
+    return <Callout tone="warning" title="Canal de avisos inválido">
+      <Text>El archivo ~/.local/state/supervisar/canal no tiene un valor válido. No se envían avisos por bot ni por Telegram; pedile al supervisor que elija un canal.</Text>
+    </Callout>
+  }
+  if (channel.kind === 'telegram' && !channel.delivering) {
+    return <Callout tone="warning" title="Telegram no está entregando">
+      <Text>El servicio de Telegram lleva más de 3 min sin latido o no dejó latido. Las preguntas siguen disponibles acá.</Text>
+    </Callout>
+  }
+  if (channel.kind === 'bot' && channel.delivering === false) {
+    return <Callout tone="warning" title="El bot no está entregando">
+      <Text>No hay un Inicio abierto del bot en Orca. Las preguntas siguen disponibles acá.</Text>
+    </Callout>
+  }
+  return null
+}
+
+function BotSettings() {
   const busy = read(botBusy)
-  const savingAway = read(botAwayPending) !== null
   const err = read(botError)
   const restart = read(botRestartNotice)
   const open = read(botOpen)
-  const thresholdSummary = bot.away || bot.thresholdMinutes <= 0
-    ? 'Al celular: al instante'
-    : `Al celular: las que esperan más de ${bot.thresholdMinutes} min`
-  const forwarding = !bot.away && bot.thresholdMinutes <= 0
-    ? 'Al celular: al instante, también con esto apagado'
-    : thresholdSummary
-  return <Collapsible title="Bot del celular" description={open ? undefined : thresholdSummary} open={open} onChange={next => {
+  return <Collapsible title="Bot del celular" open={open} onChange={next => {
     set(notice, null)
     if (!next) set(botRestartNotice, null)
     set(botOpen, next)
   }}>
     {open && <Stack gap="xs">
-      <Box border radius="md" padding="sm" gap="xs">
-        <Switch label="Fuera de la PC" checked={read(botAwayPending) ?? bot.away} disabled={busy}
-          onChange={away => controlBot({ away }, 'collapsible')} />
-        <Text muted size="sm">{savingAway ? 'Guardando…' : forwarding}</Text>
-      </Box>
       <Row justify="end">
         <Button size="sm" variant="ghost" disabled={busy}
           tooltip="El bot empieza un chat nuevo para renovar su contexto cuando ninguna pregunta espera su ítem; las abiertas del chat anterior se siguen respondiendo."
@@ -557,6 +610,7 @@ function Detail({ entries, index, outsideQueue = false }: { entries: Entry[]; in
         }))} />}
       </Stack>}
       <Notice />
+      <FailedSends />
       {item.options.length ? <Field label={`Elegí una: se envía a ${item.orchestrator} al instante`}>
         <Box border radius="md">
           <List label="Opciones: elegir una la envía">{item.options.map((option, i) => {
@@ -702,9 +756,11 @@ export default function Panel() {
   const failed = projects.filter(project => project.error)
   const partial = Boolean(snapshot?.incomplete) || failed.length > 0
   const at = read(readAt)
+  const isBotChannel = snapshot?.channel?.kind === 'bot'
 
   return <Stack gap="md">
     <Notice />
+    <FailedSends />
     <ClosedNotices />
     <Stack gap="xs">
       <Row justify="between" align="center">
@@ -715,6 +771,7 @@ export default function Panel() {
           onPress={() => { set(notice, null); void manual() }} />
       </Row>
       {at !== null && <Text muted size="sm">Actualizado <RelativeTime at={at} muted /></Text>}
+      {snapshot?.channel && <Text muted size="sm">{channelLine(snapshot.channel)}</Text>}
     </Stack>
     {!snapshot && read(loading) && <Spinner label="Leyendo proyectos" />}
     {read(error) && <Callout tone="danger" title="No se pudo actualizar">
@@ -729,17 +786,9 @@ export default function Panel() {
         {failed.map(project => <Text key={project.id}>{project.name} · {project.error}</Text>)}
       </Stack>
     </Callout>}
-    {snapshot?.bot?.away && <Box direction="row" gap="xs" align="center" justify="between"
-      background="accent" radius="md" paddingX="sm" paddingY="xs">
-      <Box grow minWidth={0}>
-        <Text size="sm">{read(botAwayPending) !== null ? 'Guardando…' : 'Fuera de la PC: las preguntas van al celular'}</Text>
-      </Box>
-      <Box shrink={false}>
-        <Button size="sm" disabled={read(botBusy)} onPress={() => controlBot({ away: false }, 'top')}>Volví</Button>
-      </Box>
-    </Box>}
-    {read(botError)?.place === 'top' && <Callout tone="danger" title="No se pudo completar la acción del bot"><Text>{read(botError)!.message}</Text></Callout>}
-    {snapshot?.bot && <BotPending pending={snapshot.bot.pending} entries={entries} />}
+    {snapshot?.channel && <ChannelWarning channel={snapshot.channel} />}
+    {isBotChannel && read(botError)?.place === 'top' && <Callout tone="danger" title="No se pudo completar la acción del bot"><Text>{read(botError)!.message}</Text></Callout>}
+    {snapshot?.bot && <BotPending pending={snapshot.bot.pending} entries={entries} isBot={isBotChannel} />}
     {/* Folded projects still have pending work, so an all-folded queue is not an empty state. */}
     {snapshot && entries.length === 0 && !partial && !read(error) &&
       <EmptyState icon="check" title="Nadie te necesita" description="No hay preguntas ni conflictos abiertos." />}
@@ -762,6 +811,6 @@ export default function Panel() {
         </Stack>
       )}
     </Collapsible>}
-    {snapshot?.bot && <BotSettings bot={snapshot.bot} />}
+    {isBotChannel && snapshot?.bot && <BotSettings />}
   </Stack>
 }

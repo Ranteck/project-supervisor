@@ -12,7 +12,8 @@ fuera de la PC los tres dependen de Orca, Remote Control o la cuota de Claude.
 ## Resultado esperado
 Denis: "algo en telegram donde caigan ahí las preguntas como botones para que sea solo tocar".
 "Sí, lo lógico es con Telegram." "Serían literalmente solo recibir las preguntas."
-- Cada pregunta abierta de cualquier proyecto con supervisor le llega a Telegram con su proyecto,
+- Cada pregunta abierta de cualquier proyecto con supervisor le llega a Telegram, cuando Telegram
+  es el canal elegido (`intent/canales/`), con su proyecto,
   orquestador, pregunta y opciones como botones; tocar uno responde la pregunta.
 - La recomendación la trae la pregunta (la escribe el orquestador, que tiene el contexto; `estado`
   la marca con ★): Telegram la muestra, no la decide.
@@ -42,3 +43,5 @@ Ninguna.
   corre en su PC; este bot es el supervisor de supervisores; "Más" trae un resumen que escribe el
   orquestador al preguntar, sin LLM en el bot. Una pregunta sin opciones se contesta escribiendo
   en el chat y el bot pasa el texto tal cual.
+- 2026-12-16: con `intent/canales/`, las preguntas llegan a Telegram solo si es el canal elegido
+  (Denis, `msg_0b6ad6758e46`, a).
