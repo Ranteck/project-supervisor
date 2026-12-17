@@ -197,3 +197,9 @@ Finalización · "plan hecho y nada sin commitear" → cumple · tareas 1 a 8 co
 Flujo · "elegir bot y después telegram por el chat y por /canal, con una pregunta abierta; llega solo al elegido y el panel la muestra" → no verificable · el recorrido de scripts/canal con HOME temporal anda, pero la entrega real por el bot Supervisor y Telegram con una pregunta abierta es la prueba manual de Denis, que no se hizo; el servicio de Telegram está inactivo y el plugin instalado es el anterior al merge
 deuda · documentación · impacto 2 · riesgo 2 · esfuerzo 1 · los README (supervisar/README.md:230, supervisar-orca/README.md:92) mandan a orca plugin update ranteck.supervisar-orca, pero la instalación local de Denis se llama local.supervisar-orca (la usa el plan); sirve a quien instala desde el catálogo, pero no es el comando de esta máquina
 Resumen: sin líneas "no cumple". Una línea "no verificable" (la prueba manual de Denis). No cambié nada en el repo; los recorridos con HOME temporal se borraron.
+
+## 2026-12-16 · entrega · previo d7c5080768eb6dfedf3c5d3220df31bb9286ac87 · nuevo 5ad32c76832f732df447fd400ef3f02f93403616
+
+Después del merge: orca plugin update local.supervisar-orca → exit 0; orca plugin restart local.supervisar-orca → exit 0; systemctl --user try-restart supervisar-telegram (estaba inactive) → inactive
+Comprobación: contentHash del catálogo en orca plugin list → 1 coincidencia(s); canal → "Canal vigente: panel (por defecto) · entrega: sí (sin archivo de canal; el panel siempre entrega)"; test_catalogo.py → 2 passed, 3 subtests passed in 8.88s; Telegram queda inactive, como antes
+Pendiente aceptado (msg_778c261f1c4a, a): la prueba manual de Denis (elegir bot y después telegram por el chat y por /canal, con una pregunta abierta).
