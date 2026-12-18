@@ -10,7 +10,7 @@ root=$(cd -- "$(dirname -- "$0")/.." && pwd)
 canonical="$root/supervisar/skills/supervisar/scripts"
 copy="$root/supervisar-orca/scripts"
 
-for script in estado avisos responder; do
+for script in estado avisos responder canal canales.py; do
     [[ -f $copy/$script ]] || fail "falta supervisar-orca/scripts/$script"
     cmp -s "$canonical/$script" "$copy/$script" ||
         fail "supervisar-orca/scripts/$script difiere de supervisar/skills/supervisar/scripts/$script"
