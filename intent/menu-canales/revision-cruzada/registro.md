@@ -50,3 +50,15 @@
 5. Tope de 12 del bot: se respeta; lo que sobra espera el reinicio del chat. «Reintentar» de
    REQ-9 es un pedido explícito de Denis (manda otro encargo, como hoy); la línea se va cuando la
    pregunta cierra, el ítem aparece o el reintento se confirma.
+
+## Revisión de cierre y concilio · decisiones del orquestador
+Hallazgos en el registro: `r_22e9be942273`, `r_3415013afdd9` y `r_90fa2cd0938c`.
+1. Corte al segundo: Orca emite `created_at` en segundos; con milisegundos, una pregunta del mismo
+   segundo de la activación no avisaba nunca. Costo: una de hasta 1 s antes cuenta como nueva.
+2. Estado inválido: `canal` sale con 4 y solo `canal <canal>`, que es una elección explícita, lo
+   reemplaza. Prender, apagar y «anteriores» lo siguen rechazando.
+3. Las anteriores de un canal prendido por chat las pregunta solo el supervisor que lo prendió; si
+   lo prendió Telegram, pregunta Telegram, también por el bot.
+4. Riesgos aceptados: apagar el bot entre el último chequeo y el envío deja salir ese aviso
+   (evitarlo pide un bloqueo compartido con el plugin); si falla solo la escritura del `canal`
+   viejo, se informa error con el cambio guardado, y repetirlo lo corrige.

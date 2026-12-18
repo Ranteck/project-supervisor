@@ -42,7 +42,7 @@ que corre su copia de `canal`.
 - Sin `canales.json`: rige la palabra de `canal` (sin archivo, `panel`), con `anteriores: "no"`.
 - Al primer cambio se escribe `canales.json` y después `canal` = `panel\n`. Si luego `canal` dice
   otra cosa, `canal_viejo: true` (lo escribió una skill vieja): se avisa, no se importa.
-- Atrasada: abierta, `created_at` < `desde_ms`, sin publicar en ese canal.
+- Atrasada: abierta, `created_at` < `desde_ms`, sin publicar en ese canal. `desde_ms` se trunca al segundo, la precisión de `created_at` en Orca.
 
 ### Task 1: `canales.py` y `scripts/canal`
 **Files:**
@@ -52,24 +52,24 @@ que corre su copia de `canal`.
 
 **Interfaces:**
 - Produces: `canales.leer(home=None) -> Estado`; `Estado(activos: dict[str, Activacion], origen: Literal["json","canal","defecto"], invalido: str | None, canal_viejo: bool)`; `Activacion(id: str, desde_ms: int, anteriores: str, por: str)`; `canales.cambiar(op: str, canal: str | None, *, por: str, id: str | None = None, respuesta: str | None = None, home=None) -> Estado` (lanza `Vencida`, `Invalido`); `CONTRATO = 2`.
-- CLI: `canal` (consulta), `canal <c>` (solo c), `canal prender|apagar <c>`, `canal anteriores <c> <id> si|no`; `--por menu|chat|telegram` (default `chat`), `--json`. Salidas: exit 0; 1 inválido o fallo de escritura; 2 argumentos; 3 vencida.
+- CLI: `canal` (consulta), `canal <c>` (solo c), `canal prender|apagar <c>`, `canal anteriores <c> <id> si|no`; `--por menu|chat|telegram` (default `chat`), `--json`. Salidas: exit 0; 1 fallo de escritura; 2 argumentos; 3 vencida; 4 estado inválido, que solo `canal <c>` reemplaza.
 - JSON: `{"activos": [...], "entrega": {c: {"estado", "motivo"}}, "pendientes": [{"canal","id","por"}], "canal_viejo": bool, "origen"}`.
 
-- [ ] **Step 1: tests que fallan:** `test_migra_palabra_a_json_y_deja_canal_en_panel`, `test_prender_y_apagar_solo_ese`, `test_usa_x_deja_solo_x_y_conserva_su_activacion`, `test_todo_apagado_es_valido`, `test_prender_externo_queda_pendiente_y_panel_no`, `test_anteriores_vigente_se_guarda_y_no_prende`, `test_anteriores_de_otra_activacion_sale_3_vencida`, `test_dos_procesos_a_la_vez_no_pierden_cambios`, `test_json_invalido_sale_1_sin_reescribir`, `test_canal_viejo_reescrito_se_avisa`, `test_telegram_sin_contrato_2_no_entrega`.
-- [ ] **Step 2:** `uv run --offline --with pytest python3 -m pytest supervisar/tests/test_canal.py -q` → fallan.
-- [ ] **Step 3:** implementar con `fcntl.flock` sobre `canales.lock` y escritura atómica como `escribir_canal`; `verificar_telegram` exige la línea `contrato 2` del latido.
-- [ ] **Step 4:** el mismo comando → pasan; la suite de `test_canal.py` existente sigue verde.
-- [ ] **Step 5:** commit `feat(canal): store active channels per activation`.
+- [x] **Step 1: tests que fallan:** `test_migra_palabra_a_json_y_deja_canal_en_panel`, `test_prender_y_apagar_solo_ese`, `test_usa_x_deja_solo_x_y_conserva_su_activacion`, `test_todo_apagado_es_valido`, `test_prender_externo_queda_pendiente_y_panel_no`, `test_anteriores_vigente_se_guarda_y_no_prende`, `test_anteriores_de_otra_activacion_sale_3_vencida`, `test_dos_procesos_a_la_vez_no_pierden_cambios`, `test_json_invalido_sale_4_sin_reescribir`, `test_canal_viejo_reescrito_se_avisa`, `test_telegram_sin_contrato_2_no_entrega`.
+- [x] **Step 2:** `uv run --offline --with pytest python3 -m pytest supervisar/tests/test_canal.py -q` → fallan.
+- [x] **Step 3:** implementar con `fcntl.flock` sobre `canales.lock` y escritura atómica como `escribir_canal`; `verificar_telegram` exige la línea `contrato 2` del latido.
+- [x] **Step 4:** el mismo comando → pasan; la suite de `test_canal.py` existente sigue verde.
+- [x] **Step 5:** commit `feat(canal): store active channels per activation`.
 
 ### Task 2: servicio de Telegram
 **Files:** Modify `supervisar/skills/supervisar/scripts/telegram` (`leer_preguntas` :273, `_proyectar` :529, publicación :610-630, `responder` :642, `_parsear_comando_canal` :490, `guardar_latido` :850); Test `supervisar/tests/test_telegram.py`.
 
 **Interfaces:** Consumes `canales.leer`/`cambiar` (import como `metricas` importa `medidas`). Produces callback `a:<id>:si|no`; `mensajes.json` suma `anteriores_preguntadas: [<id>]`.
 
-- [ ] **Step 1: tests:** `test_publica_solo_con_telegram_prendido`, `test_corte_por_created_at_empate_es_nueva`, `test_anteriores_si_publica_una_vez`, `test_pregunta_anteriores_solo_si_por_telegram_y_una_vez_tras_reiniciar`, `test_boton_anteriores_vencido_responde_vencio`, `test_canal_prender_y_apagar_desde_telegram`, `test_apagado_igual_edita_respondida_sin_notificar`, `test_latido_lleva_contrato_2`, `test_otro_chat_ignorado_y_token_fuera_del_log`.
-- [ ] **Step 2:** correr `test_telegram.py` → fallan.
-- [ ] **Step 3:** `Pregunta` suma `created_at`; el lazo usa `canales.leer` y el corte; `/canal` pasa los argumentos a `canal` con `--por telegram`; el latido agrega `contrato 2`.
-- [ ] **Step 4:** pasa toda `supervisar/tests`. **Step 5:** commit `feat(telegram): obey per-activation channel switches`.
+- [x] **Step 1: tests:** `test_publica_solo_con_telegram_prendido`, `test_corte_por_created_at_empate_es_nueva`, `test_anteriores_si_publica_una_vez`, `test_pregunta_anteriores_solo_si_por_telegram_y_una_vez_tras_reiniciar`, `test_boton_anteriores_vencido_responde_vencio`, `test_canal_prender_y_apagar_desde_telegram`, `test_apagado_igual_edita_respondida_sin_notificar`, `test_latido_lleva_contrato_2`, `test_otro_chat_ignorado_y_token_fuera_del_log`.
+- [x] **Step 2:** correr `test_telegram.py` → fallan.
+- [x] **Step 3:** `Pregunta` suma `created_at`; el lazo usa `canales.leer` y el corte; `/canal` pasa los argumentos a `canal` con `--por telegram`; el latido agrega `contrato 2`.
+- [x] **Step 4:** pasa toda `supervisar/tests`. **Step 5:** commit `feat(telegram): obey per-activation channel switches`.
 
 ### Task 3: lectura en el plugin y relé del bot
 **Files:** Modify `supervisar-orca/src/protocol.ts` (:50, :56, :83-89), `bot-worker.ts` (`readChannel` :31, `readChannelStatus` :52, decisiones :235-336, marcas :424-434, :613-625), `bot.ts` (`Sent` :8-22, `dueForward` :40); Test `supervisar-orca/test/bot.test.ts`, `worker.test.ts`.
@@ -78,34 +78,34 @@ que corre su copia de `canal`.
 - Produces: `readChannels(stateDir: string): Promise<ChannelsState>`; `type Activation = { id: string; desdeMs: number; anteriores: 'pendiente'|'si'|'no'; por: 'menu'|'chat'|'telegram' }`; `type ChannelsState = { kind: 'ok'; activos: Partial<Record<'panel'|'bot'|'telegram', Activation>>; legacyWritten: boolean } | { kind: 'invalid'; errorCode: string }`; `Sent` suma `activation: string`; `BotStatus` suma `stale: string[]`.
 - `dueForward(questions, sent, items, activation: Activation)`: incluye solo `created_at >= desdeMs` o `anteriores === 'si'`, nunca marcas inciertas de otra activación.
 
-- [ ] **Step 1: tests:** `sends only while bot is on`, `cuts by activation and sends earlier ones once on si`, `respects QUESTIONS_PER_CHAT`, `off bot shows no pending notices and keeps reading published answers`, `reactivation shows no old notices`, `uncertain earlier send is stale, not resent`, `invalid canales.json sends nothing`.
-- [ ] **Step 2:** `cd supervisar-orca && orca plugin test . --json` → fallan.
-- [ ] **Step 3:** implementar; `pendingMark` solo para marcas de la activación vigente.
-- [ ] **Step 4:** el mismo comando → pasan. **Step 5:** commit `feat(bot): follow channel activations`.
+- [x] **Step 1: tests:** `sends only while bot is on`, `cuts by activation and sends earlier ones once on si`, `respects QUESTIONS_PER_CHAT`, `off bot shows no pending notices and keeps reading published answers`, `reactivation shows no old notices`, `uncertain earlier send is stale, not resent`, `invalid canales.json sends nothing`.
+- [x] **Step 2:** `cd supervisar-orca && orca plugin test . --json` → fallan.
+- [x] **Step 3:** implementar; `pendingMark` solo para marcas de la activación vigente.
+- [x] **Step 4:** el mismo comando → pasan. **Step 5:** commit `feat(bot): follow channel activations`.
 
 ### Task 4: worker y copia de `canal`
 **Files:** Create `supervisar-orca/scripts/canal`, `supervisar-orca/scripts/canales.py` (copias); Modify `supervisar-orca/src/worker.ts` (handlers :241-497, snapshot :163), `fuentes.ts` (:26), `protocol.ts` (`PluginRequests` :91), `tests/supervisar-orca-copia.sh`; Test `worker.test.ts`.
 
 **Interfaces:** Consumes `readChannels`, `runOrcaCommand`. Produces handler `canales`: input `{op: 'prender'|'apagar', canal} | {op: 'anteriores', canal, id, respuesta: 'si'|'no'}` (otras claves rechazadas) → output `ChannelsView = ChannelsState & { entrega: Partial<Record<'bot'|'telegram', 'si'|'no'|'sin verificar'>>; pendientes: { canal: string; id: string; cantidad: number }[] }`; snapshot `channels: ChannelsView` en lugar de `channel`.
 
-- [ ] **Step 1: tests:** `rejects unknown canales input`, `runs bundled canal with --por menu and returns reread state`, `reports failure when canal exits non-zero`, `exit 3 reports vencida`, `snapshot counts earlier open questions per pending activation`.
-- [ ] **Step 2–4:** fallan, implementar, pasan; `bash tests/supervisar-orca-copia.sh` incluye `canal` y `canales.py`.
-- [ ] **Step 5:** commit `feat(supervisar-orca): change channels from the worker`.
+- [x] **Step 1: tests:** `rejects unknown canales input`, `runs bundled canal with --por menu and returns reread state`, `reports failure when canal exits non-zero`, `exit 3 reports vencida`, `snapshot counts earlier open questions per pending activation`.
+- [x] **Step 2–4:** fallan, implementar, pasan; `bash tests/supervisar-orca-copia.sh` incluye `canal` y `canales.py`.
+- [x] **Step 5:** commit `feat(supervisar-orca): change channels from the worker`.
 
 ### Task 5: menú en el panel
 **Files:** Modify `supervisar-orca/src/panel.tsx` («Actualizar» :770, `channelLine` :444, `ChannelWarning` :453, `BotSettings` :472, `BotPending` :407); Test `panel.test.tsx`.
 
 **Interfaces:** Consumes handler `canales` y `snapshot.channels`. `IconButton icon="more" label="Configuración"` junto a «Actualizar» abre un bloque: «Canales» con `Switch` «Diálogo en la PC», «Bot de Orca», «Telegram», la entrega de cada prendido, «¿Mandar las N anteriores a <canal>?» con «Sí»/«No», la línea «N no se reenviaron: envío anterior sin confirmar» con «Reintentar» (handler `bot` actual); «Acciones» con «Reiniciar chat del bot» solo con el bot prendido. Se quita «Bot del celular». «Avisos por: panel, telegram» o «Sin avisos».
 
-- [ ] **Step 1: tests:** `menu opens from more button`, `switch shows saved state and reverts on failure with notice`, `pending earlier question answers si and no`, `stale line retries`, `acciones shows restart only with bot on`, `legacy canal warning`, `sin avisos line`, `menu is keyboard operable`.
-- [ ] **Step 2–4:** fallan, implementar, pasan. **Step 5:** commit `feat(panel): three-dot channel menu`.
+- [x] **Step 1: tests:** `menu opens from more button`, `switch shows saved state and reverts on failure with notice`, `pending earlier question answers si and no`, `stale line retries`, `acciones shows restart only with bot on`, `legacy canal warning`, `sin avisos line`, `menu is keyboard operable`.
+- [x] **Step 2–4:** fallan, implementar, pasan. **Step 5:** commit `feat(panel): three-dot channel menu`.
 
 ### Task 6: supervisor, README y pin
 **Files:** Modify `supervisar/skills/supervisar/SKILL.md` (paso 3 :52-60, paso 6 :127-131), `supervisar/README.md` («Question channels», «Channels as connectors», Telegram `/canal`), `supervisar-orca/README.md`, `supervisar/orca-catalog.json`.
 
-- [ ] **Step 1:** paso 3: diálogo solo si `panel` está en `activos`; aviso único por externo que no entrega; pendientes `por: chat` se preguntan en el chat y se contestan con `canal anteriores`. Paso 6: «usá X» → `canal X`; «prendé/apagá X» → `canal prender|apagar X`.
-- [ ] **Step 2:** README con interruptores, anteriores, aviso de `canal` viejo y actualización conjunta.
-- [ ] **Step 3:** repin del catálogo (`git subtree split` y `orca plugin release-entry`); `test_catalogo.py` verde. Commit `docs(supervisar): channel switches`.
+- [x] **Step 1:** paso 3: diálogo solo si `panel` está en `activos`; aviso único por externo que no entrega; pendientes `por: chat` se preguntan en el chat y se contestan con `canal anteriores`. Paso 6: «usá X» → `canal X`; «prendé/apagá X» → `canal prender|apagar X`.
+- [x] **Step 2:** README con interruptores, anteriores, aviso de `canal` viejo y actualización conjunta.
+- [x] **Step 3:** repin del catálogo (`git subtree split` y `orca plugin release-entry`); `test_catalogo.py` verde. Commit `docs(supervisar): channel switches`.
 
 ## Tests a escribir
 | Test (comportamiento observable) | REQ |
