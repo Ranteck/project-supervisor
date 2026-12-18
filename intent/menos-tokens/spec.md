@@ -1,5 +1,5 @@
 # Spec: que los orquestadores gasten menos tokens (desde intent.md 2026-12-18)
-Estado: borrador
+Estado: aceptado
 
 Datos: `evidencia.md` y `relevamiento.md`.
 
@@ -15,7 +15,7 @@ Datos: `evidencia.md` y `relevamiento.md`.
   a una sesión en medium. Al retomar rige el mismo nivel. Origen: Resultado 3.
 - REQ-5 MUST: un proyecto sin configurar carga solo los plugins de la base común; cada proyecto suma los
   suyos y sus worktrees los heredan. Origen: Resultado 2.
-- REQ-6 MUST: cada MCP propio carga solo en los proyectos que lo usan. Origen: Resultado 2.
+- REQ-6 MUST: los MCP propios siguen cargando en todos los proyectos. Origen: Denis, `msg_7d7c21f5db91`, b.
 - REQ-7 MUST: cada proyecto relevado apaga los conectores de claude.ai que no usa; nunca se apagan en
   general. Origen: Resultado 2; Restricciones.
 - REQ-8 MUST: nada se apaga sin que Denis apruebe la lista por proyecto, con el uso de cada ítem, y los
@@ -54,9 +54,9 @@ Datos: `evidencia.md` y `relevamiento.md`.
 - WHEN se mide la muestra de `evidencia.md` · THEN da 241 mil.
 
 ## Concerns
-- **Base:** la del intent más `cc-plugin-you-should-know` (avisos «✦»); `claude-mem`, solo en el perfil
+- **Base:** la del intent más `ponytail` (Denis, `msg_5c1aadffd350`, b) y `cc-plugin-you-should-know` («✦»); `claude-mem`, solo en el perfil
   personal; `context7`, si se autentica.
-- **Se apagarían** `ponytail`, `explanatory` y `learning`: cambian cómo responde Claude.
-- **MCP propios:** hay que pasarlos a cada proyecto en `.claude.json`, que el intent no nombra: enmienda.
+- **Se apagan** los estilos `explanatory` y `learning`.
+- **MCP propios:** el intent los pedía por proyecto; Denis prefirió no tocar `.claude.json`.
 - **Conectores:** un proyecto nuevo arranca con todos.
 - **Más traspasos:** cada uno paga un arranque (acá, 128 mil).
