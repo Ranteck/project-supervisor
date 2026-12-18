@@ -29,3 +29,13 @@ Traspaso por plan aceptado, con el contexto en 32 %. Es el primer traspaso real 
 **Cómo salió** (sesión 91beb0f5-03a7-40dd-ba40-c0969ef2340e): bien. La nueva tomó el run, nombró los cinco pasos
 sin despachar, vio que no había workers, gates ni preguntas abiertas y mandó el alta, sin consultar la sesión
 vieja ni repetir trabajo.
+
+## 2026-12-18 · ejecución · para mostrarle a Denis con la salida de `ver`
+- `caveman@caveman` está prendido en el `.claude/settings.json` versionado de flock-agents-os y no figura en
+  `lista.md`: queda prendido (REQ-8).
+- `website-personal`, `strong-mode` y `strong-mode-tsconfig` versionan `.claude/settings.local.json`: el
+  cambio va a aparecer en su `git status` (solo nombres de plugins y conectores).
+- `whispy/.claude` es un enlace a `.agents`, así que el archivo queda en `.agents/settings.local.json`, sin ignorar.
+- Son 26 los MCP sincronizados, no 23 (`lista.md` corregida después de la aprobación).
+- Adversario de los pasos 1 y 3: `r_ceff7eabec74`. Tres hallazgos van en un arreglo del paso 3, dos son riesgo
+  aceptado y dos se descartaron.
