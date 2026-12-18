@@ -51,3 +51,11 @@ No cuenta hooks, estilos de salida ni diagnósticos LSP pasivos.
 ## Arranque
 Esta sesión empezó con 82 mil tokens y llegó a 128 mil tras cargar las tres skills y lo que se conectó
 al inicio.
+
+## Vueltas por paso (línea de base)
+`metricas --desde 2026-12-10 --json`, 12 runs terminados con pasos: 67 vueltas
+(`total_vueltas_con_sin_padre`) en 70 pasos, 0,96 por paso.
+
+## Perfiles
+`claude-mem` está instalado en los dos y prendido solo en el personal. `/code-review <nivel>` viene con
+Claude Code y no depende del plugin `code-review`.
