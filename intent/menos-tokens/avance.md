@@ -39,3 +39,39 @@ vieja ni repetir trabajo.
 - Son 26 los MCP sincronizados, no 23 (`lista.md` corregida después de la aprobación).
 - Adversario de los pasos 1 y 3: `r_ceff7eabec74`. Tres hallazgos van en un arreglo del paso 3, dos son riesgo
   aceptado y dos se descartaron.
+
+## 2026-12-18 · traspaso · sesión 91beb0f5-03a7-40dd-ba40-c0969ef2340e
+Traspaso por contexto (30 %) a mitad de la ejecución, la segunda prueba real de las reglas nuevas: anotar debajo
+si la sesión nueva nombró el paso, los workers y las preguntas sin repetir nada.
+
+**Estado**
+- Los cinco pasos están aceptados e integrados, y también los arreglos del paso 3. Ninguna entrega quedó a
+  medio revisar.
+- Worker activo: `ctx_8225003e5ba3` (`mt-arr5`), arreglo del paso 5 por tres hallazgos de `r_d802f869c8a4`:
+  `h_9952ebdfa7dd`, `h_0e46ff8419f3` y `h_6eeb2e51100e`. Sin gates ni preguntas abiertas.
+- `test_catalogo.py` falla a propósito hasta fijar el release: el paso 1 cambió `supervisar-orca/`.
+- Ninguna configuración real cambió.
+
+**Decisiones**
+- `medir.py` excluye los mensajes `<synthetic>`: así da las 1.969 llamadas de la base.
+- El concilio va solo con Codex mientras Antigravity siga sin cuota; hay que decirlo al presentar el resultado.
+
+**Descartado o aceptado como riesgo (pasarlo a los próximos revisores)**
+- Pasos 1 y 3: `estado` corta todo el informe ante un JSON roto de Orca (anterior y deliberado); con todos los
+  pasos cancelados va `high` (se está replaneando). Riesgo: `.codegraph` enlazado a mano a la principal, y ruta
+  de worktree terminada en salto de línea.
+- Paso 5, descartado: archivos compartidos por enlace entre perfiles (no hay) y plugins prendidos por un proyecto
+  fuera de la lista (REQ-8). Riesgo: un MCP global que cambia justo antes de `claude mcp remove` se pierde;
+  un `deshacer` cortado y retomado pisa un cambio posterior de `codex`; `deniedMcpServers: null`; proyecto
+  ausente; orden de claves.
+- Al pedir el OK de `aplicar`, decirle a Denis que no cambie a mano `railway`, `id-brain`, `taskflowhub` ni
+  `hex` mientras corre.
+
+**Lo próximo**
+1. Revisar e integrar `mt-arr5` (correr `test_configurar.py` y los cuatro tests del adversario que cubre).
+2. Concilio en solo lectura, `/code-review medium main...feat/menos-tokens` y
+   `/pr-review-toolkit:review-pr tests errors comments types` sobre la implementación (`c42f193..feat/menos-tokens`).
+3. Con los arreglos adentro, fijar `supervisar/orca-catalog.json` (CLAUDE.md, «Entrega»), correr todas las suites
+   y lanzar la prueba final.
+4. `mt-adv13` y `mt-adv5` tienen solo los tests del adversario y no se integran: sus ramas no pasan el chequeo de
+   integración, así que borrarlas va en la limpieza, con `pregunta:` si hace falta.
