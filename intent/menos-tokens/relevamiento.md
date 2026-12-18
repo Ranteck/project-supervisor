@@ -35,18 +35,25 @@ No cuenta hooks, estilos de salida ni diagnósticos LSP pasivos.
   carga en este worktree (probado).
 - doc: un conector se puede apagar de a uno por proyecto (`/mcp`, queda en `disabledMcpServers`);
   `disableClaudeAiConnectors` los apaga todos.
+- probado: `deniedMcpServers` (`{"serverName": "claude.ai Slack"}`) en el `settings.local.json` de la carpeta
+  principal saca conectores, MCP de plugins y MCP propios en ese proyecto y sus worktrees, y en ningún otro.
+  No toca la cuenta de claude.ai. Es la vía elegida.
+- probado: con la lista propuesta, la primera llamada en un repo vacío baja de 70.427 a 52.855 tokens.
 
 ## Resumen automático y esfuerzo
 - doc: `--autocompact` fija la ventana, no el punto de disparo: con 400 mil corre cerca de 367 mil y con
   1 millón cerca de 967 mil. Con 500 mil se esperan unos 467 mil (inferencia).
 - probado: con `--autocompact 500k`, `contexto` sigue midiendo sobre 1 millón: 30 % = 300 mil.
-- sin documentar: si `--autocompact` vale con `--resume`, y con qué esfuerzo retoma una sesión. Se
-  comprueba antes de construir encima. `--effort` le gana a `modelSettings` en esa sesión (doc).
+- probado: con `--resume`, `--autocompact 500k` da una ventana de 500 mil con 33 mil de reserva (dispara a
+  467 mil); `--effort` vale, y sin él se pierde el nivel con el que abrió la sesión.
 
 ## Grafos (probado en una copia limpia del repo)
 - `codegraph init -y --local-only`: 2 segundos, 49 archivos.
 - Copiar `graphify-out/` sin `.graphify_root` y correr `graphify update .`: 2 segundos, sin LLM, y
-  `graphify section` encontró un documento de la rama. El hook de graphify saltea los worktrees.
+  `graphify section` encontró un documento de la rama.
+- También sin LLM: aparecen los documentos nuevos y los encabezados cambiados, y desaparecen los borrados.
+- `graphify-out/` está versionado en website-personal, Rastro-dev y trading-engine_v3: sus worktrees ya lo
+  traen del último commit. El hook de graphify saltea los worktrees.
 
 ## Arranque
 Esta sesión empezó con 82 mil tokens y llegó a 128 mil tras cargar las tres skills y lo que se conectó

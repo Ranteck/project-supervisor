@@ -15,7 +15,7 @@ a 52,9 mil tokens.
   están sin autenticar o sin configurar; sus skills no cambian.
 
 ## Se elimina
-- **codex:** se desinstala de los dos perfiles (Denis: "eliminalo, total uso ya la orquestacion"). Sin
+- **codex:** se desinstala de los dos perfiles y en todos sus ámbitos (Denis: "eliminalo, total uso ya la orquestacion"). Sin
   llamadas a sus skills ni a su agente; los workers de Codex por Orca no cambian. Se deshace reinstalándolo.
 
 ## Se apagan en general (31 plugins)
@@ -40,7 +40,7 @@ a 52,9 mil tokens.
 | website-personal | floorplan (ya está) | taskflowhub, flock-validate (ya está) | |
 | backoffice-flock | | id-brain | |
 | hex-notion | | hex | Google Calendar |
-| ~ (home) | | hex | Google Calendar |
+| ~ (home) | | hex | Google Calendar, Gmail, Slack, Microsoft 365 (los usa `/morning`) |
 | ~/.orca/bots/supervisor | desktop-commander | | |
 | rebake, whispy, ldtray (Rust) | rust-analyzer-lsp | | |
 
@@ -49,7 +49,8 @@ Solo en la configuración local de Claude Code de cada proyecto: en la cuenta de
 Denis los sigue usando fuera de Claude Code.
 
 Claude Docs, github, Microsoft 365, Claude Academy, Slack, LunarCrush, Crypto.com, Scholar Gateway, Mermaid
-Chart, Google Drive, Gmail, Vercel y, salvo donde dice la tabla, Google Calendar. Ninguno tuvo usos.
+Chart, Google Drive, Gmail, Vercel y, salvo donde dice la tabla, Google Calendar. Ninguno tuvo usos. `/morning` va a encontrar agenda, mail y chat solo en
+home o en un proyecto sin configurar.
 
 Proyectos relevados: los de la tabla más house-rules, daily-flock, skills/ai-native-sdlc, strong-mode,
 Rastro-dev, repo-de-repos, Linux/umbriel-dotfiles-desktop, Documentos/Flock y
