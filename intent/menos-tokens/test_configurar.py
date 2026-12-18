@@ -1,0 +1,360 @@
+"""Pruebas de la configuración aprobada, aisladas del home de Denis."""
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = Path(__file__).resolve().parent
+SCRIPT = HERE / "configurar.py"
+SECRET = "CENTINELA_secreto_que_no_debe_salir"
+CODEX = "codex@openai-codex"
+MEM = "claude-mem@thedotmack"
+PROJECTS = (
+    "Proyectos/trading-engine_v3", "Proyectos/project-supervisor",
+    "Documentos/ai_hunting", "Documentos/Flock/Dani OS/flock-validate",
+    "Proyectos/website-personal", "Proyectos/backoffice-flock",
+    "Proyectos/hex-notion", ".", ".orca/bots/supervisor",
+    "Documentos/Flock/Dani OS/flock-agents-os", "Proyectos/Rastro-dev",
+    "Documentos/Hunting de ai", "Proyectos/strong-mode",
+    "Proyectos/strong-mode-tsconfig", "Proyectos/Linux/umbriel-dotfiles-desktop",
+    "Proyectos/Linux/hyprland-config/agent-sync", "Proyectos/rebake",
+    "Proyectos/whispy", "Proyectos/ldtray", "Proyectos/house-rules",
+    "Proyectos/daily-flock", "Proyectos/skills/ai-native-sdlc",
+    "Proyectos/repo-de-repos", "Documentos/Flock",
+)
+
+FAKE = r"""
+import json, os, pathlib, sys
+h = pathlib.Path(os.environ["HOME"])
+profile = pathlib.Path(os.environ.get("CLAUDE_CONFIG_DIR", h / ".claude"))
+config = h / ".claude.json" if profile == h / ".claude" else profile / ".claude.json"
+def load(p):
+    return json.loads(p.read_text()) if p.exists() else {}
+def save(p, d):
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(d))
+args = sys.argv[1:]
+scope = args[args.index("--scope") + 1]
+cwd = str(pathlib.Path.cwd())
+if args[0] == "mcp":
+    d = load(config)
+    servers = d.setdefault("mcpServers", {}) if scope == "user" else d.setdefault("projects", {}).setdefault(cwd, {}).setdefault("mcpServers", {})
+    name = args[2]
+    if args[1] == "add-json":
+        assert args[3] == "-"
+        value = json.load(sys.stdin)
+        if os.environ.get("FAIL_MCP") == name:
+            print(value, file=sys.stderr)
+            sys.exit(1)
+        assert name not in servers
+        servers[name] = value
+    else:
+        del servers[name]
+    save(config, d)
+    if os.environ.get("CUT_MCP") == name:
+        os.kill(os.getppid(), 9)
+elif args[0] == "plugin":
+    path = profile / "plugins/installed_plugins.json"
+    d = load(path)
+    items = d.setdefault("plugins", {}).setdefault(args[2], [])
+    entry = {"scope": scope}
+    if scope != "user":
+        entry["projectPath"] = cwd
+    settings = profile / "settings.json" if scope == "user" else pathlib.Path(cwd) / ".claude" / ("settings.json" if scope == "project" else "settings.local.json")
+    s = load(settings)
+    enabled = s.setdefault("enabledPlugins", {})
+    if args[1] == "uninstall":
+        assert "--keep-data" in args
+        items.remove(entry)
+        enabled.pop(args[2], None)
+    else:
+        items.append(entry)
+        enabled[args[2]] = True
+    save(path, d)
+    save(settings, s)
+else:
+    sys.exit(1)
+"""
+
+
+class ConfigurarTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.home = Path(self.tmp.name)
+        self.env = dict(os.environ, HOME=str(self.home))
+        self.env.pop("CLAUDE_CONFIG_DIR", None)
+        bin_dir = self.home / "bin"
+        bin_dir.mkdir()
+        claude = bin_dir / "claude"
+        claude.write_text("#!" + sys.executable + "\n" + FAKE)
+        claude.chmod(0o700)
+        self.env["PATH"] = str(bin_dir) + os.pathsep + self.env["PATH"]
+        for project in PROJECTS:
+            (self.home / project / ".claude").mkdir(parents=True, exist_ok=True)
+        self.settings = self.home / ".claude/settings.json"
+        self.personal = self.home / ".claude-personal/settings.json"
+        self.global_config = self.home / ".claude.json"
+        self.personal_config = self.home / ".claude-personal/.claude.json"
+        self.state = self.home / ".local/state/supervisar/menos-tokens"
+        self.write(self.settings, {"enabledPlugins": {"property-based-testing@trailofbits": True}, "other": SECRET})
+        self.write(self.personal, {"enabledPlugins": {MEM: True}})
+        for f in (self.global_config, self.personal_config):
+            self.write(f, {"mcpServers": {
+                "railway": {"command": SECRET},
+                "id-brain": {"command": SECRET},
+                "taskflowhub": {"command": SECRET},
+                "serena": {"command": "true"},
+            }, "projects": {}})
+        d = self.read(self.personal_config)
+        d["mcpServers"]["hex"] = {"command": SECRET}
+        self.write(self.personal_config, d)
+
+    def read(self, path):
+        return json.loads(path.read_text())
+
+    def write(self, path, value):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(value))
+        path.chmod(0o640)
+
+    def run_cli(self, *args, ok=True, extra=None, script=SCRIPT):
+        result = subprocess.run(
+            [sys.executable, str(script), *args, "--home", str(self.home)],
+            env={**self.env, **(extra or {})}, text=True, capture_output=True,
+        )
+        self.assertNotIn(SECRET, result.stdout + result.stderr)
+        self.assertEqual(result.returncode == 0, ok, result.stdout + result.stderr)
+        return result
+
+    def code(self):
+        result = self.run_cli("ver")
+        match = re.search(r"Código: ([a-f0-9]+)", result.stdout)
+        self.assertIsNotNone(match)
+        return match[1]
+
+    def apply(self):
+        code = self.code()
+        self.run_cli("aplicar", code)
+        return code
+
+    def test_sin_aprobar_no_cambia_nada(self):
+        before = self.settings.read_bytes()
+        self.run_cli("aplicar", "incorrecto", ok=False)
+        code = self.code()
+        d = self.read(self.settings)
+        d["enabledPlugins"]["property-based-testing@trailofbits"] = False
+        self.write(self.settings, d)
+        changed = self.settings.read_bytes()
+        self.run_cli("aplicar", code, ok=False)
+        self.assertTrue(self.settings.read_bytes() == changed)
+        self.assertFalse(self.state.exists())
+        # La lista sin aceptar tampoco habilita un código correcto.
+        copy = self.home / "configurar.py"
+        copy.write_bytes(SCRIPT.read_bytes())
+        (self.home / "lista.md").write_text("Estado: borrador\n")
+        self.run_cli("aplicar", self.code(), ok=False, script=copy)
+        self.assertTrue(self.settings.read_bytes() == changed)
+        self.assertNotEqual(before, changed)
+
+    def test_aplicar_y_deshacer_deja_igual(self):
+        files = (self.settings, self.personal, self.global_config, self.personal_config)
+        before = [self.read(f) for f in files]
+        self.apply()
+        self.assertNotIn("railway", self.read(self.global_config)["mcpServers"])
+        project = str(self.home / "Documentos/ai_hunting")
+        self.assertIn("railway", self.read(self.global_config)["projects"][project]["mcpServers"])
+        self.run_cli("deshacer")
+        for f, old in zip(files, before):
+            actual = self.read(f)
+            if "projects" in old:
+                # Claude conserva metadatos de proyectos recién registrados.
+                self.assertTrue(actual["mcpServers"] == old["mcpServers"])
+                self.assertFalse(any(p.get("mcpServers") for p in actual["projects"].values()))
+            else:
+                self.assertTrue(actual == old)
+        self.assertFalse((self.home / "Documentos/ai_hunting/.claude/settings.local.json").exists())
+
+    def test_deshacer_respeta_cambios_posteriores(self):
+        self.apply()
+        d = self.read(self.settings)
+        d["enabledPlugins"]["property-based-testing@trailofbits"] = True
+        d["other"] = "nuevo"
+        self.write(self.settings, d)
+        g = self.read(self.global_config)
+        p = str(self.home / "Documentos/ai_hunting")
+        g["projects"][p]["mcpServers"]["railway"] = {"command": "nuevo"}
+        self.write(self.global_config, g)
+        result = self.run_cli("deshacer")
+        self.assertIn("railway", result.stdout + result.stderr)
+        self.assertIn("property-based-testing@trailofbits", result.stdout + result.stderr)
+        self.assertEqual(self.read(self.settings)["other"], "nuevo")
+        self.assertEqual(self.read(self.global_config)["projects"][p]["mcpServers"]["railway"]["command"], "nuevo")
+
+    def test_conserva_otras_claves_y_permisos(self):
+        self.apply()
+        self.assertEqual(stat.S_IMODE(self.settings.stat().st_mode), 0o640)
+        self.assertTrue(self.read(self.settings)["other"] == SECRET)
+        self.assertEqual(stat.S_IMODE(self.state.stat().st_mode), 0o700)
+        for p in self.state.iterdir():
+            self.assertEqual(stat.S_IMODE(p.stat().st_mode), 0o600)
+
+    def test_si_falla_agregar_no_borra_el_global(self):
+        self.run_cli("aplicar", self.code(), ok=False, extra={"FAIL_MCP": "taskflowhub"})
+        for f in (self.global_config, self.personal_config):
+            self.assertIn("taskflowhub", self.read(f)["mcpServers"])
+            self.assertIn("railway", self.read(f)["mcpServers"])
+        self.run_cli("deshacer")
+
+    def test_no_imprime_valores(self):
+        self.run_cli("ver")
+        self.run_cli("aplicar", self.code(), ok=False, extra={"FAIL_MCP": "railway"})
+
+    def test_corte_a_mitad_se_retoma_y_se_deshace(self):
+        code = self.code()
+        self.run_cli("aplicar", code, ok=False, extra={"CUT_MCP": "railway"})
+        self.run_cli("aplicar", code)
+        self.run_cli("deshacer")
+        self.assertIn("railway", self.read(self.global_config)["mcpServers"])
+
+    def test_codex_en_dos_ambitos(self):
+        for profile in (self.settings.parent, self.personal.parent):
+            f = profile / "plugins/installed_plugins.json"
+            entries = [{"scope": "user"}, {"scope": "project", "projectPath": str(self.home / "Proyectos/project-supervisor")}]
+            self.write(f, {"plugins": {CODEX: entries}})
+            s = self.read(profile / "settings.json")
+            s["enabledPlugins"][CODEX] = True
+            self.write(profile / "settings.json", s)
+        project_settings = self.home / "Proyectos/project-supervisor/.claude/settings.json"
+        self.write(project_settings, {"enabledPlugins": {CODEX: False}})
+        self.apply()
+        for profile in (self.settings.parent, self.personal.parent):
+            self.assertFalse(self.read(profile / "plugins/installed_plugins.json")["plugins"][CODEX])
+        self.run_cli("deshacer")
+        for profile in (self.settings.parent, self.personal.parent):
+            self.assertEqual(len(self.read(profile / "plugins/installed_plugins.json")["plugins"][CODEX]), 2)
+            self.assertTrue(self.read(profile / "settings.json")["enabledPlugins"][CODEX])
+        self.assertIs(self.read(project_settings)["enabledPlugins"][CODEX], False)
+
+    def test_claude_mem_en_los_dos_perfiles(self):
+        memory = self.home / ".claude-mem/settings.json"
+        self.write(memory, {"CLAUDE_MEM_CLAUDE_CONFIG_DIR": SECRET})
+        before = memory.read_bytes()
+        self.apply()
+        for f in (self.settings, self.personal):
+            self.assertTrue(self.read(f)["enabledPlugins"][MEM])
+        self.assertTrue(memory.read_bytes() == before)
+
+    def test_lenguajes_por_proyecto(self):
+        self.apply()
+        def enabled(project, plugin):
+            return self.read(self.home / project / ".claude/settings.local.json")["enabledPlugins"][plugin + "@claude-plugins-official"]
+        self.assertTrue(enabled("Proyectos/project-supervisor", "typescript-lsp"))
+        self.assertTrue(enabled("Proyectos/project-supervisor", "pyright-lsp"))
+        self.assertTrue(enabled("Proyectos/rebake", "rust-analyzer-lsp"))
+        self.assertFalse(self.read(self.settings)["enabledPlugins"]["typescript-lsp@claude-plugins-official"])
+
+    def test_la_tabla_coincide_con_la_lista(self):
+        sys.path.insert(0, str(HERE))
+        import configurar
+        lista = (HERE / "lista.md").read_text()
+        self.assertEqual(set(configurar.PROJECTS), set(PROJECTS))
+        base = lista.split("**Plugins (8):**", 1)[1].split("**MCP propios:**", 1)[0]
+        base_names = set(re.findall(r"`([^@`]+)`", base)) - {"~/.claude"}
+        self.assertEqual({key.split("@")[0] for key in configurar.BASE_PLUGINS}, base_names)
+        off = lista.split("## Se apagan en general", 1)[1].split("## Lo que suma cada proyecto", 1)[0]
+        off_names = {key.split("@")[0].replace("-output-style", "") for key in configurar.OFF_PLUGINS}
+        self.assertEqual(len(off_names), 32)
+        for name in off_names:
+            self.assertRegex(off, r"(?<![\w-])" + re.escape(name) + r"(?![\w-])")
+        rows = lista.split("## Lo que suma cada proyecto", 1)[1].split("### Servidores", 1)[0]
+        for row in rows.splitlines():
+            if not row.startswith("|") or row.startswith(("| Carpeta", "| ---")):
+                continue
+            project, plugins, mcp, _ = [part.strip() for part in row.strip("|").split("|")]
+            path = next(p for p in PROJECTS if p == project or p == "Proyectos/" + project
+                        or (project == "~ (home)" and p == ".") or (project == "~/.orca/bots/supervisor" and p == ".orca/bots/supervisor"))
+            plugin_names = {key.split("@")[0] for key in configurar.PROJECTS[path]}
+            expected_plugins = {name.strip() for name in plugins.split(",") if name.strip() and "(ya está" not in name}
+            self.assertEqual(plugin_names, expected_plugins)
+            mcp_names = {name for name, projects in configurar.PROJECT_MCP.items() if path in projects}
+            expected_mcp = {name.strip() for name in mcp.split(",") if name.strip() and "(ya está" not in name and name.strip() != "bybit"}
+            self.assertEqual(mcp_names, expected_mcp)
+        languages = lista.split("### Servidores de lenguaje", 1)[1].split("## Conectores", 1)[0]
+        for language, paths in configurar.LANGUAGES.items():
+            row = next(line for line in languages.splitlines() if line.startswith(f"| {language} |"))
+            names = row.strip("|").split("|")[1].strip()
+            expected = set(re.findall(r"(?:^|, )([^,(]+?) \(", names))
+            actual = {p.removeprefix("Proyectos/") if p.startswith("Proyectos/Linux/") else
+                      p if p == "Documentos/Hunting de ai" else Path(p).name for p in paths}
+            self.assertEqual(actual, expected)
+        connectors = lista.split("## Conectores que se apagan", 1)[1].split("## Para tener en cuenta", 1)[0]
+        for name in configurar.CONNECTORS:
+            self.assertIn(name, " ".join(connectors.split()))
+
+    def test_local_existente_no_se_pisa(self):
+        project = str(self.home / "Documentos/ai_hunting")
+        d = self.read(self.global_config)
+        d["projects"][project] = {"mcpServers": {"railway": {"command": "local"}}}
+        self.write(self.global_config, d)
+        self.apply()
+        self.assertEqual(self.read(self.global_config)["projects"][project]["mcpServers"]["railway"]["command"], "local")
+        self.run_cli("deshacer")
+        self.assertEqual(self.read(self.global_config)["projects"][project]["mcpServers"]["railway"]["command"], "local")
+
+    def test_no_reaplica_una_entrada_que_cambio_despues(self):
+        code = self.apply()
+        d = self.read(self.settings)
+        d["enabledPlugins"]["property-based-testing@trailofbits"] = True
+        self.write(self.settings, d)
+        self.run_cli("aplicar", code, ok=False)
+        self.assertTrue(self.read(self.settings)["enabledPlugins"]["property-based-testing@trailofbits"])
+
+    def test_deshacer_no_toca_operaciones_que_no_empezaron(self):
+        # Un alta falla antes de que se quite ningún MCP global ni codex.
+        installed = self.settings.parent / "plugins/installed_plugins.json"
+        self.write(installed, {"plugins": {CODEX: [{"scope": "user"}]}})
+        d = self.read(self.settings)
+        d["enabledPlugins"][CODEX] = True
+        self.write(self.settings, d)
+        self.run_cli("aplicar", self.code(), ok=False, extra={"FAIL_MCP": "railway"})
+        # Otro proceso quitó codex mientras la operación estaba interrumpida.
+        self.write(installed, {"plugins": {CODEX: []}})
+        d = self.read(self.settings)
+        d["enabledPlugins"].pop(CODEX)
+        self.write(self.settings, d)
+        self.run_cli("deshacer")
+        self.assertFalse(self.read(installed)["plugins"][CODEX])
+        self.assertNotIn(CODEX, self.read(self.settings)["enabledPlugins"])
+
+    def test_retomar_no_sobrescribe_el_estado_de_codex(self):
+        installed = self.settings.parent / "plugins/installed_plugins.json"
+        self.write(installed, {"plugins": {CODEX: [{"scope": "user"}]}})
+        d = self.read(self.settings)
+        d["enabledPlugins"][CODEX] = True
+        self.write(self.settings, d)
+        code = self.code()
+        self.run_cli("aplicar", code, ok=False, extra={"FAIL_MCP": "railway"})
+        d = self.read(self.settings)
+        d["enabledPlugins"][CODEX] = False
+        self.write(self.settings, d)
+        self.run_cli("aplicar", code, ok=False)
+        self.assertIs(self.read(self.settings)["enabledPlugins"][CODEX], False)
+        self.assertEqual(len(self.read(installed)["plugins"][CODEX]), 1)
+
+    def test_aplicar_dos_veces_es_igual(self):
+        code = self.apply()
+        before = {f: f.read_bytes() for f in (self.settings, self.personal, self.global_config, self.personal_config)}
+        self.run_cli("aplicar", code)
+        self.assertTrue(all(f.read_bytes() == content for f, content in before.items()))
+        self.run_cli("deshacer")
+        self.assertIn("railway", self.read(self.global_config)["mcpServers"])
+
+
+if __name__ == "__main__":
+    unittest.main()
