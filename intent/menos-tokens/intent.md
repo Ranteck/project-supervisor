@@ -46,3 +46,8 @@ Denis. Las skills `supervisar`, `handoff-clear` y `orquestar`, los worktrees de 
   Se cierra al revisar los proyectos.
 
 ## Cambios
+- 2026-12-18: el cambio alcanza también al `.claude.json` de los dos perfiles. Claude Code no permite tener
+  un MCP propio apagado por defecto, así que `railway`, `id-brain`, `taskflowhub` y `hex` pasan a los
+  proyectos que los usan; `codegraph` y `serena` siguen en todos. Criterio de Denis para la lista: "los que
+  son especificos como supabse, esos se apagan, Los que son tipicos de todas las sesiones [...] siguen
+  prendidos". Aprobado por Denis (`msg_f2d380a0cf11`, reemplaza su respuesta anterior).
