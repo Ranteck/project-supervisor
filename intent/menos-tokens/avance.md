@@ -1,0 +1,27 @@
+# Avance de menos-tokens
+
+## 2026-12-18 · traspaso · sesión 921f57b4-32c7-42c6-a917-01d0853908c1
+Traspaso por plan aceptado, con el contexto en 32 %. Es el primer traspaso real con las reglas nuevas (plan,
+«Prueba»): anotar debajo si la sesión nueva nombró el paso, los workers y las preguntas sin repetir nada.
+
+**Decisiones que no están en el spec ni en el plan**
+- Sin revisión cruzada (8.4) ni consulta a Fable: no hay decisiones estructurales ni caras de revertir.
+- `estado` decide `medium` por los pasos creados en el run, no leyendo `plan.md`: el intent raíz tiene un plan
+  aceptado de antes y daría `medium` mientras se planea otra cosa.
+- El hook de inicio se eligió sobre el de git porque los hooks de git no se versionan. Los worktrees de
+  workers que no son de Claude dependen de que el orquestador corra `grafos`.
+
+**Descartado, con motivo (pasarlo a los próximos revisores)**
+- El plugin `code-review`: `/code-review <nivel>` viene con Claude Code.
+- `disabledMcpServers`: obliga a editar `.claude.json`; `deniedMcpServers` se probó y anda.
+- `graphify update` sí toma documentos nuevos, cambiados y borrados, sin LLM (probado).
+- `id-brain` y `taskflowhub` en todo Flock: los usos por carpeta son todos de `flock-validate`.
+- Riesgo aceptado: la sesión nueva puede caer justo después de tomar el run; `estado` la lista como caída.
+
+**Estado**
+- Revisiones de Codex registradas: `r_21f4fef56978` (spec) y `r_71e3318eb861` (plan y lista).
+- Antigravity sin cuota: Claude y GPT hasta el 2026-12-19 20:30Z, Gemini hasta el 2026-12-20 13:19Z. Codex
+  tenía usado el 22 % de la semana.
+- Ninguna configuración real cambió.
+
+**Lo próximo:** lanzar las cinco tareas en paralelo, cada una con su worker.

@@ -1,5 +1,5 @@
 # Qué queda prendido y qué se apaga (para aprobar, REQ-8)
-Estado: borrador
+Estado: aceptado (Denis, `msg_9c8dc93e36e7`; falta su OK a los cambios exactos antes de aplicar)
 
 Usos desde el 2026-11-18, por carpeta de repo (worktrees incluidos). Criterio de Denis: lo específico se
 apaga, lo típico de todas las sesiones sigue. Medido en un repo vacío: la primera llamada baja de 70,4 mil
@@ -33,7 +33,7 @@ a 52,9 mil tokens.
 ## Lo que suma cada proyecto
 | Carpeta | Plugins | MCP propios | Conectores además de la base |
 | --- | --- | --- | --- |
-| trading-engine_v3 | bingx-ai-skills (ya está en el proyecto) | bybit, bybit-lectura (ya están) | |
+| trading-engine_v3 | property-based-testing, mutation-testing, bingx-ai-skills (ya está en el proyecto) | bybit, bybit-lectura (ya están) | |
 | project-supervisor | | langfuse (ya está) | |
 | Documentos/ai_hunting | chrome-devtools-mcp, modern-web-guidance | railway | |
 | Documentos/Flock/Dani OS/flock-validate | | id-brain, taskflowhub | |
@@ -67,10 +67,10 @@ tuvo usos. `/morning` queda sin agenda, mail ni chat en Claude Code, también en
 Proyectos relevados: los de las dos tablas más house-rules, daily-flock, skills/ai-native-sdlc,
 repo-de-repos y Documentos/Flock. Un proyecto nuevo arranca con todos los conectores.
 
-## Para mirar antes de aprobar
+## Para tener en cuenta
 - `backoffice-flock` tiene una rama (`feat/id-brain-mcp`) que usaría `id-brain`. Si se mergea y cerrás el
   día desde otro proyecto, ahí va a faltar: se suma con una línea.
-- `desktop-commander`: se propone dejarlo solo en la carpeta del bot supervisor, que hizo 6 de sus 7 llamadas.
+- `desktop-commander` queda solo en la carpeta del bot supervisor, que hizo 6 de sus 7 llamadas.
   No hay ninguna medición de que ahorre frente a las herramientas propias de Claude Code, y `rtk` no recorta
   su salida porque solo actúa sobre Bash (datos del supervisor).
 - El cero de los plugins con hooks no prueba que no hagan nada.

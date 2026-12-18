@@ -1,5 +1,5 @@
 # Menos tokens: plan de implementación (desde spec.md 2026-12-18 e intent.md 2026-12-18)
-Estado: borrador
+Estado: aceptado
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans. Cada tarea es un paso de Orca con su worker (nivel medio de la tabla de reparto).
 
