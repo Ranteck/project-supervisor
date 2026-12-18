@@ -32,6 +32,15 @@
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/ai-native-sdlc/skills/ai-native-sdlc/scripts/load-intent.sh\""
           }
         ]
+      },
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "setsid \"${CLAUDE_PLUGIN_ROOT}/supervisar/skills/supervisar/scripts/grafos\" </dev/null >/dev/null 2>&1 &"
+          }
+        ]
       }
     ]
   }
