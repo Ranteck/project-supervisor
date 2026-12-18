@@ -8,6 +8,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+
+import configurar
 
 HERE = Path(__file__).resolve().parent
 SCRIPT = HERE / "configurar.py"
@@ -354,6 +357,136 @@ class ConfigurarTests(unittest.TestCase):
         self.assertTrue(all(f.read_bytes() == content for f, content in before.items()))
         self.run_cli("deshacer")
         self.assertIn("railway", self.read(self.global_config)["mcpServers"])
+
+
+    def cli(self, *args):
+        with patch.object(sys, "argv", ["configurar.py", *args, "--home", str(self.home)]):
+            with patch.dict("os.environ", self.env, clear=True):
+                return configurar.main()
+
+    def test_escritura_concurrente_en_settings(self):
+        code = self.code()
+        write = configurar.write
+        injected = False
+
+        def concurrent_write(path, data, mode=None, **kwargs):
+            nonlocal injected
+            if path == self.settings and not injected:
+                injected = True
+                latest = self.read(path)
+                latest["anotherSession"] = "guardado"
+                self.write(path, latest)
+            return write(path, data, mode, **kwargs)
+
+        with patch.object(configurar, "write", side_effect=concurrent_write):
+            self.assertEqual(self.cli("aplicar", code), 0)
+        self.assertTrue(injected)
+        self.assertEqual(self.read(self.settings).get("anotherSession"), "guardado")
+
+    def test_deshacer_escritura_concurrente_en_settings(self):
+        self.apply()
+        write = configurar.write
+        injected = False
+
+        def concurrent_write(path, data, mode=None, **kwargs):
+            nonlocal injected
+            if path == self.settings and not injected:
+                injected = True
+                latest = self.read(path)
+                latest["anotherSession"] = "guardado"
+                self.write(path, latest)
+            return write(path, data, mode, **kwargs)
+
+        with patch.object(configurar, "write", side_effect=concurrent_write):
+            self.assertEqual(self.cli("deshacer"), 0)
+        self.assertTrue(injected)
+        self.assertEqual(self.read(self.settings).get("anotherSession"), "guardado")
+
+    def test_archivo_settings_simbolico(self):
+        target = self.home / "shared-settings.json"
+        self.settings.rename(target)
+        self.settings.symlink_to(target)
+        before = self.read(target)
+        self.apply()
+        self.assertTrue(self.settings.is_symlink())
+        self.assertTrue(self.read(target)["enabledPlugins"][configurar.BASE_PLUGINS[0]])
+        self.run_cli("deshacer")
+        self.assertTrue(self.settings.is_symlink())
+        self.assertTrue(self.read(target) == before)
+        target.unlink()
+        self.apply()
+        self.run_cli("deshacer")
+        self.assertTrue(self.settings.is_symlink())
+        self.assertFalse(target.exists())
+
+    def cut_codex_uninstall(self):
+        installed = self.settings.parent / "plugins/installed_plugins.json"
+        self.write(installed, {"plugins": {configurar.CODEX: [{"scope": "user"}]}})
+        data = self.read(self.settings)
+        data["enabledPlugins"][configurar.CODEX] = True
+        self.write(self.settings, data)
+        fake = self.home / "bin/claude"
+        original = fake.read_text()
+        fake.write_text(original.replace(
+            "    save(path, d)\n    save(settings, s)",
+            "    save(path, d)\n    os.kill(os.getppid(), 9)\n    sys.exit(0)\n    save(settings, s)",
+        ))
+        code = self.code()
+        self.run_cli("aplicar", code, ok=False)
+        self.assertFalse(self.read(installed)["plugins"][configurar.CODEX])
+        self.assertTrue(self.read(self.settings)["enabledPlugins"][configurar.CODEX])
+        fake.write_text(original)
+        return code, installed
+
+    def test_codex_corte_entre_registro_y_settings(self):
+        code, _ = self.cut_codex_uninstall()
+        self.run_cli("aplicar", code)
+        self.assertNotIn(configurar.CODEX, self.read(self.settings)["enabledPlugins"])
+
+    def test_deshacer_codex_corte_entre_registro_y_settings(self):
+        _, installed = self.cut_codex_uninstall()
+        self.run_cli("deshacer")
+        self.assertEqual(self.read(installed)["plugins"][configurar.CODEX], [{"scope": "user"}])
+        self.assertTrue(self.read(self.settings)["enabledPlugins"][configurar.CODEX])
+
+    def test_reintentos_y_entrada_concurrente(self):
+        key = configurar.BASE_PLUGINS[0]
+        op = {"kind": "settings", "file": str(self.settings), "group": "enabledPlugins",
+              "key": key, "before": [], "after": [True]}
+        write = configurar.write
+        attempts = 0
+
+        def concurrent_write(path, data, mode=None, **kwargs):
+            nonlocal attempts
+            attempts += 1
+            latest = self.read(path)
+            latest["anotherSession"] = attempts
+            self.write(path, latest)
+            return write(path, data, mode, **kwargs)
+
+        with patch.object(configurar, "write", side_effect=concurrent_write):
+            with self.assertRaises(configurar.ConcurrentWrite):
+                configurar.set_entry(op, op["after"], op["before"])
+        self.assertEqual(attempts, 3)
+        self.assertNotIn(key, self.read(self.settings)["enabledPlugins"])
+        self.assertEqual(self.read(self.settings)["anotherSession"], 3)
+
+        def change_own_entry(path, data, mode=None, **kwargs):
+            latest = self.read(path)
+            latest["enabledPlugins"][key] = False
+            self.write(path, latest)
+            return write(path, data, mode, **kwargs)
+
+        with patch.object(configurar, "write", side_effect=change_own_entry):
+            with self.assertRaises(configurar.ConfigError):
+                configurar.set_entry(op, op["after"], op["before"])
+        self.assertIs(self.read(self.settings)["enabledPlugins"][key], False)
+        latest = self.read(self.settings)
+        latest["enabledPlugins"][key] = True
+        self.write(self.settings, latest)
+        with patch.object(configurar, "write", side_effect=change_own_entry):
+            self.assertFalse(configurar.set_entry(op, op["before"], op["after"], undo=True))
+        self.assertIs(self.read(self.settings)["enabledPlugins"][key], False)
 
 
 if __name__ == "__main__":

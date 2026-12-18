@@ -102,20 +102,34 @@ class ConfigError(Exception):
     pass
 
 
-def read(path):
+class ConcurrentWrite(ConfigError):
+    pass
+
+
+def file_bytes(path):
     try:
-        with path.open() as stream:
-            data = json.load(stream)
+        return path.read_bytes()
     except FileNotFoundError:
-        return {}
+        return None
+
+
+def read_snapshot(path):
+    try:
+        snapshot = file_bytes(path)
+        data = json.loads(snapshot.decode()) if snapshot is not None else {}
     except (OSError, ValueError) as exc:
         raise ConfigError(f"No se puede leer {path}") from exc
     if not isinstance(data, dict):
         raise ConfigError(f"Formato inválido en {path}")
-    return data
+    return data, snapshot
 
 
-def write(path, data, mode=None):
+def read(path):
+    return read_snapshot(path)[0]
+
+
+def write(path, data, mode=None, *, expected=...):
+    path = path.resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     if mode is None:
         mode = stat.S_IMODE(path.stat().st_mode) if path.exists() else 0o600
@@ -129,6 +143,9 @@ def write(path, data, mode=None):
             stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
+            # Riesgo aceptado: otra sesión puede escribir entre esta comprobación y el rename.
+            if expected is not ... and file_bytes(path) != expected:
+                raise ConcurrentWrite(f"Cambió durante la escritura: {path}")
             os.replace(temporary, path)
             # Persistir también el rename antes de llamar al CLI.
             descriptor = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
@@ -320,25 +337,41 @@ def call_claude(home, op, args, value=None):
         raise ConfigError(f"Falló claude: {label(op)} (código {result.returncode})")
 
 
-def set_entry(op, target):
+def set_entry(op, target, expected, *, undo=False):
     path = Path(op["file"])
-    data = read(path)
     group, key = op["group"], op["key"]
-    if group == "deniedMcpServers":
-        entries = data.get(group, [])
-        data[group] = [entry for entry in entries if entry.get("serverName") != key] + target
-    else:
-        entries = data.setdefault(group, {})
-        if target:
-            entries[key] = target[0]
+    for attempt in range(3):
+        data, snapshot = read_snapshot(path)
+        actual = value_at(data, group, key)
+        if actual == target:
+            return True
+        if actual != expected:
+            if undo:
+                print(f"Cambió después; se conserva: {label(op)}")
+                return False
+            raise ConfigError(f"Cambió desde la aprobación: {label(op)}")
+        if group == "deniedMcpServers":
+            entries = data.get(group, [])
+            data[group] = [entry for entry in entries if entry.get("serverName") != key] + target
         else:
-            entries.pop(key, None)
-    write(path, data)
+            entries = data.setdefault(group, {})
+            if target:
+                entries[key] = target[0]
+            else:
+                entries.pop(key, None)
+        try:
+            write(path, data, expected=snapshot)
+            return True
+        except ConcurrentWrite:
+            if attempt == 2:
+                raise
 
 
-def change_entry(home, op, target):
+def change_entry(home, op, target, *, undo=False):
     if op["kind"] == "settings":
-        set_entry(op, target)
+        expected = op["after"] if undo else op["before"]
+        if not set_entry(op, target, expected, undo=undo):
+            return
     elif op["kind"] == "mcp":
         if target:
             call_claude(home, op, ["mcp", "add-json", op["key"], "-"], target[0])
@@ -355,17 +388,25 @@ def change_entry(home, op, target):
 
 def cleanup_settings(files):
     for name, original in files.items():
-        path = Path(name)
-        data = read(path)
-        modified = False
-        for group in ("enabledPlugins", "deniedMcpServers"):
-            if group in data and group not in original["groups"] and not data[group]:
-                del data[group]
-                modified = True
-        if not data and not original["exists"]:
-            path.unlink(missing_ok=True)
-        elif modified:
-            write(path, data)
+        path = Path(name).resolve()
+        for attempt in range(3):
+            data, snapshot = read_snapshot(path)
+            modified = False
+            for group in ("enabledPlugins", "deniedMcpServers"):
+                if group in data and group not in original["groups"] and not data[group]:
+                    del data[group]
+                    modified = True
+            try:
+                if not data and not original["exists"]:
+                    if file_bytes(path) != snapshot:
+                        raise ConcurrentWrite(f"Cambió durante la escritura: {path}")
+                    path.unlink(missing_ok=True)
+                elif modified:
+                    write(path, data, expected=snapshot)
+                break
+            except ConcurrentWrite:
+                if attempt == 2:
+                    raise
 
 
 def check_codex_settings(home, change, started, completed):
@@ -418,6 +459,11 @@ def apply(home, journal, state, change):
                 raise ConfigError(f"Cambió desde la aprobación: {label(op)}")
             change_entry(home, op, op["after"])
         if op["kind"] == "codex":
+            if actual == op["after"]:
+                # El registro puede haberse actualizado antes de guardar settings.
+                for setting in change["codex_settings"]:
+                    if setting["file"] == op["file"]:
+                        set_entry(setting, setting["after"], setting["before"])
             check_codex_settings(home, change, index + 1, index + 1)
         state["completed"] = index + 1
         write(journal, state, 0o600)
@@ -448,7 +494,7 @@ def undo(home, journal, state):
         if actual == op["after"]:
             state["undo_inflight"] = index
             write(journal, state, 0o600)
-            change_entry(home, op, op["before"])
+            change_entry(home, op, op["before"], undo=True)
         elif actual != op["before"] or (
             index < state["completed"] and state.get("undo_inflight") != index
         ):
@@ -459,8 +505,9 @@ def undo(home, journal, state):
     while state["codex_restore"]:
         item = state["codex_restore"][0]
         op, target = item["op"], item["target"]
-        if current(home, op) != target:
-            set_entry(op, target)
+        actual = current(home, op)
+        if actual != target:
+            set_entry(op, target, actual, undo=True)
         state["codex_restore"].pop(0)
         write(journal, state, 0o600)
     touched = {op["file"] for op in operations if op["kind"] in ("settings", "codex")}
