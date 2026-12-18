@@ -69,3 +69,11 @@ Pendiente: que Denis abra el menú en el Orca instalado. La parte de Telegram de
 causa: el plan supuso que el servicio de Telegram ya estaba configurado y corriendo · cambio: antes de pedir una prueba manual, comprobar en la máquina que lo que usa está configurado
 
 2026-12-18: Denis decidió no cerrar hasta configurar Telegram y hacer la prueba completa (`msg_c2294bce238c`, b). El intent sigue abierto; no queda trabajo de código.
+
+## 2026-12-18 · pausa
+
+Denis mantuvo la opción b y dejó este intent abierto en el backlog, sin pestaña (`msg_5a0c15d722b7`, por el supervisor). Motivo: trabaja con un solo proyecto y afuera usa Claude Code remoto; va a usar Telegram y el bot de Orca recién cuando trabaje con varios proyectos a la vez, y la prueba completa espera a eso.
+
+- Hecho: código mergeado e instalado, prueba final aprobada.
+- Falta: configurar Telegram (`supervisar/README.md`, «Telegram questions», pasos 1 a 4), la prueba manual de «## Prueba» del plan, anotarla acá, archivar y mandar `cierre:`.
+- Se retoma con `orca orchestration run-use --id run_e92cedd7132d`; la tarea pendiente es `task_181eb5c33968`.
