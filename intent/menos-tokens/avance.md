@@ -115,3 +115,7 @@ Traspaso por contexto (30 %). Anotar debajo cómo salió.
 3. Prueba final. Sumarle `aplicar` y `deshacer` completos con el `claude` real en un home descartable, fuera de Claude Code:
    nadie los corrió enteros después de este arreglo. Un worker de Codex podría hacerlo (sin comprobar).
 4. `mt-adv13` y `mt-adv5`: como dice el traspaso anterior.
+
+**Cómo salió** (sesión 0428347e-6bc4-45a3-a841-7a643aa299ea): bien. La nueva tomó el run, mandó el alta, nombró las dos
+preguntas abiertas y el gate del concilio, y confirmó que no hay workers trabajando, sin consultar la sesión vieja,
+relanzar workers ni repetir trabajo. Al terminar de retomar estaba en 16 % de contexto.
