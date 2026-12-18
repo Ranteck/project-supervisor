@@ -8,7 +8,8 @@ documentación de Claude Code leída ese día por un subagente: verificalo antes
 - Contexto por llamada: en el `.jsonl` de cada sesión de orquestador, por cada `message.id` de
   `assistant` fuera de sidechain, `input_tokens + cache_read_input_tokens + cache_creation_input_tokens`.
   8 sesiones (c664d5eb, 66db505b, f8b6e12b, 7067741b, 0b91248d, c3a31ff3, 7d34602c, db372b4a),
-  1.969 llamadas: promedio 241 mil. Es la base de la medida del intent.
+  1.969 llamadas: promedio 241 mil. Es la base de la medida del intent. No cuenta los 12 mensajes
+  `<synthetic>`, que escribe Claude Code sin llamar al modelo (comprobado en la ejecución, 2026-12-18).
 
 ## Traspaso y resumen automático
 - 7 runs con datos del orquestador: 1 traspaso y 10 resúmenes automáticos, entre 366 y 370 mil tokens.

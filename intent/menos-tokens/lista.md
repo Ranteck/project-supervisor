@@ -12,7 +12,8 @@ a 52,9 mil tokens.
 - **MCP propios:** `codegraph`, `serena`.
 - **Conectores:** Context7 (64 usos) y Notion (139; lo usan `daily-flock` y `registro-limites-claude` desde
   cualquier proyecto).
-- `product-management` y `engineering` siguen: vienen de claude.ai. Se bloquean sus 23 servidores MCP, que
+- `product-management` y `engineering` siguen: vienen de claude.ai. Se bloquean sus 26 servidores MCP (16 y
+  10; decía 23 por un conteo errado, corregido el 2026-12-18 tras la aprobación), que
   están sin autenticar o sin configurar; sus skills no cambian.
 
 ## Se elimina
