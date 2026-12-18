@@ -25,3 +25,7 @@ Traspaso por plan aceptado, con el contexto en 32 %. Es el primer traspaso real 
 - Ninguna configuración real cambió.
 
 **Lo próximo:** lanzar las cinco tareas en paralelo, cada una con su worker.
+
+**Cómo salió** (sesión 91beb0f5-03a7-40dd-ba40-c0969ef2340e): bien. La nueva tomó el run, nombró los cinco pasos
+sin despachar, vio que no había workers, gates ni preguntas abiertas y mandó el alta, sin consultar la sesión
+vieja ni repetir trabajo.
