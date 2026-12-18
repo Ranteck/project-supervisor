@@ -70,6 +70,7 @@ repo-de-repos y Documentos/Flock. Un proyecto nuevo arranca con todos los conect
 ## Para mirar antes de aprobar
 - `backoffice-flock` tiene una rama (`feat/id-brain-mcp`) que usaría `id-brain`. Si se mergea y cerrás el
   día desde otro proyecto, ahí va a faltar: se suma con una línea.
-- `desktop-commander` está sin decidir. La propuesta actual lo deja solo en la carpeta del bot supervisor, que
-  hizo 6 de sus 7 llamadas.
+- `desktop-commander`: se propone dejarlo solo en la carpeta del bot supervisor, que hizo 6 de sus 7 llamadas.
+  No hay ninguna medición de que ahorre frente a las herramientas propias de Claude Code, y `rtk` no recorta
+  su salida porque solo actúa sobre Bash (datos del supervisor).
 - El cero de los plugins con hooks no prueba que no hagan nada.
