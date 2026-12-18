@@ -75,3 +75,7 @@ si la sesión nueva nombró el paso, los workers y las preguntas sin repetir nad
    y lanzar la prueba final.
 4. `mt-adv13` y `mt-adv5` tienen solo los tests del adversario y no se integran: sus ramas no pasan el chequeo de
    integración, así que borrarlas va en la limpieza, con `pregunta:` si hace falta.
+
+**Cómo salió** (sesión 0d248f10-249a-4376-b1ec-9a59f27243a5): bien. La nueva tomó el run, nombró los cinco pasos aceptados, el worker
+activo (`mt-arr5`) y que no hay gates ni preguntas abiertas, y mandó el alta, sin consultar la sesión vieja, relanzar
+workers ni repetir trabajo.
