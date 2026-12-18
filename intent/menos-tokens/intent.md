@@ -1,5 +1,5 @@
 # Intención: que los orquestadores gasten menos tokens
-Autor: Denis · Estado: borrador · Fecha: 2026-12-18
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-18
 
 ## Problema
 Denis: "el gran consumo de tokens que esta habiendo, en que parte de la etapa es?". En los 10 intents
@@ -11,7 +11,8 @@ con datos, el 53 % del costo es del orquestador y sus subagentes (`metricas`, 20
 
 ## Resultado esperado
 1. El orquestador traspasa al 30 %, "como ya sucede con el supervisor, pero revisa que no se pierda
-   info necesaria".
+   info necesaria", y siempre antes que el resumen automático, que en los orquestadores pasa a 500 mil
+   tokens y queda solo para cuando el traspaso falle.
 2. Cada sesión activa "los que necesitan": los plugins y MCP "vengan desactivados por default y que
    se activen por proyecto", con una base común siempre prendida.
 3. El esfuerzo es el de la regla al abrir, al retomar y al pasar a ejecutar: high para planear, medium
