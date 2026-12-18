@@ -2,6 +2,7 @@
 
 | Prioridad | Ítem | Tipo | Impacto | Riesgo | Esfuerzo | Origen | Intent |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 25 | prueba manual de Denis en Orca instalado y Telegram; confirmar activación, respuesta y apagado según plan.md:144-146. | pruebas | 3 | 2 | 1 | intent/menu-canales/ | — |
 | 20 | estado acepta una definitiva: sobre una pregunta ya anulada; supervisar dice que se ignora | código | 2 | 2 | 1 | intent/ | — |
 | 20 | metricas cuenta como construcción un arreglo cuyo padre no es un paso: 18 vueltas sin contar en 7 runs (Fable, msg_f347e0b92c83) | código | 3 | 2 | 2 | intent/ | intent/intent.md |
 | 20 | los README (supervisar/README.md:230, supervisar-orca/README.md:92) mandan a orca plugin update ranteck.supervisar-orca, pero la instalación local de Denis se llama local.supervisar-orca; sirve a quien instala desde el catálogo, no es el comando de esta máquina | documentación | 2 | 2 | 1 | intent/canales/ | — |

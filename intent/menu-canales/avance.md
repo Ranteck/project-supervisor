@@ -1,0 +1,54 @@
+# Avance: menu-canales
+
+## 2026-12-17 · prueba final · run run_e92cedd7132d · task_f5119e53ee2c
+
+prueba final: aprueba · commit ca302414935726e0eefb2ceb6ffb7aa94780479e
+git rev-parse HEAD → exit 0 (SHA exacto)
+git status --porcelain → exit 0 (vacío al inicio y al final)
+uv run --offline --with pytest python3 -m pytest supervisar/tests -q → exit 0 (382 passed, 10 xfailed, 312 subtests passed)
+uv run --offline --with pytest python3 -m pytest ai-native-sdlc/tests -q → exit 0 (26 passed, 9 subtests passed)
+cd supervisar-orca && orca plugin test . --json → exit 0 (369/369)
+cd supervisar-orca && orca plugin check . --json → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0
+bash tests/plugin.sh → exit 0 (unittest 392, 10 expected failures)
+bash tests/readme.sh → exit 0
+bash tests/espejos.sh → exit 0
+bash handoff-clear/tests/test_contexto.sh → exit 0
+bash orquestar/tests/check.sh → exit 0
+Canal con HOME temporal → pasa (panel por defecto; panel, telegram; telegram; Sin avisos; bot; JSON activos coincide y canal queda panel; consulta de entrega Orca simulada sin bot real)
+JSON inválido y recuperación → pasa (exit 4, bytes intactos; canal panel exit 0 y JSON válido)
+Menú → pasa (panel.tsx:465-550,834-842; panel.test.tsx:2717-2768,2813-2869; tres puntos, tres switches, entrega, anteriores sí/no, acciones y aviso de fallo cubiertos)
+E89 → pasa (SKILL.md:62-67,134-140: selección exclusiva, salida y anteriores)
+E90 → pasa (SKILL.md:139-140: preguntar sin cambiar)
+E91 → pasa (SKILL.md:51-74,98-99: consulta, sin diálogo ni push, resumen/responder e inválido)
+E92 → pasa (SKILL.md:51-55,70-74: estado, búsqueda y diálogo sin push)
+E93 → pasa (SKILL.md:36-43: push de cierre en cualquier canal, sin reply)
+E94 → pasa (SKILL.md:51-61: aviso único sin cambiar canal ni diálogo/push)
+E95 → pasa (SKILL.md:92-96 delega salida a metricas; metricas:350-399, test_medidas.py:2443-2475)
+E96 → pasa (SKILL.md:92-96,337-343; test_medidas.py:2476-2493,2633)
+E97 → pasa (SKILL.md:92-96; metricas:434-446,636-638; test_medidas.py:2232-2262 y test_adversario_valor_tokens.py:459-481)
+E98 → pasa (SKILL.md:92-96; metricas:405-469; test_medidas.py:2307,2621)
+README REQ-12 → pasa (supervisar/README.md:229-242 y supervisar-orca/README.md:75-91 describen interruptores, recuperación y actualización conjunta)
+Entrega y vuelta atrás → pasa (plan.md:133-142, cinco campos completos; pytest, plugin test y copia verdes)
+git subtree split --quiet --prefix=supervisar-orca HEAD → exit 0 (527dc4024d8e154c19779779c486ecfad27bcb02, igual pin)
+orca plugin release-entry supervisar-orca --json → exit 0 (contentHash 38bedb1cf41dd4e38490348a43cdf1c16850ba1ca63f1f37fd3f69aa1edfb515, igual pin)
+Resultado esperado · "menú de tres puntos" → cumple · panel.tsx:506-550,834-842; montaje del menú y switches en test/panel.test.tsx:2717-2768
+Resultado esperado · "un canal apagado no muestra errores ni acumula avisos" → cumple · bot-worker.ts:413,720-731; telegram:627-642,935-945; suite plugin off bot y test_telegram.py:1045,1069,1187
+Resultado esperado · "un canal reactivado no se llena de errores ni de lo que se juntó" → cumple · bot.ts:41-48, bot-worker.ts:720-731, telegram:480-484; pruebas de anteriores, reactivación y avisos previos
+Restricciones · "Las respuestas siguen el protocolo de supervisar" → cumple · fuentes.ts:944-965 y SKILL.md:69-74 usan responder; Telegram usa reply directo sin terminal, conforme a intent/telegram/spec.md:61 y excepción documentada en supervisar/README.md:301; telegram:794-810 mantiene el protocolo de respuesta y test_telegram.py:1592 verifica atribución
+Restricciones · "El token de Telegram sigue fuera del repo y de los logs" → cumple · telegram:76,200-212,1038, git ls-files '*telegram.toml' vacío y test_telegram.py:296,1060 con token de fixture
+Restricciones · "El panel sigue mostrando todas las preguntas" → cumple · worker.ts:68,268 y panel.tsx:867; panel.test.tsx:2838-2869 verifica fila con todo apagado
+Fuera de alcance · "Elegir el canal en forma automática" → cumple · SKILL.md:134-140; cambios explícitos por cambiar() y menú, sin elección automática nueva
+Fuera de alcance · "Arreglar el bot de Orca en sí" → cumple · diff acotado al relé, panel, scripts, docs y tests del proyecto
+Preguntas abiertas · "varios o un canal; anteriores; chat; otros botones; ubicación" → cumple · spec.md:7-31 resuelve todas: varios/ninguno, anteriores bajo consentimiento, chat exclusivo o interruptor, Reiniciar chat del bot y menú junto a Actualizar
+Cambios · "## Cambios" → cumple · sección sin enmiendas
+Flujo · "activar, apagar, reactivar" → cumple · secuencia CLI real en HOME temporal y recuperación JSON con asserts, tests de activación/anteriores y panel verdes
+Flujo · "menú instalado, Telegram en el celular, respuesta cruzada real y ausencia de avisos reales" → no verificable · prueba manual del plan pendiente; no se leyó configuración real ni se contactó Telegram ni se actualizó/reinició plugin o servicio
+Finalización · "intent, spec y plan aceptados, plan hecho y nada sin commitear" → cumple · intent.md:2, spec.md:2, plan.md:2,58-108 (todos los pasos marcados); status limpio
+deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 1 · prueba manual de Denis en Orca instalado y Telegram; confirmar activación, respuesta y apagado según plan.md:144-146.
+Logs de las diez suites: /tmp/menu-canales-final.apt8t4 (sin reintentos).
+
+Completado por el orquestador, porque el informe no los nombra (lectura de SKILL.md en el mismo commit):
+E99 → pasa (paso 3: diálogo solo si `panel` está en los activos)
+E100 → pasa (paso 6: «prendé/apagá X» corre `canal prender|apagar`, muestra la salida y conserva los demás)
+E101 → pasa (paso 3: pregunta una vez solo quien prendió el canal; `canal anteriores <canal> <id> si|no`)
