@@ -6,8 +6,8 @@ apaga, lo típico de todas las sesiones sigue. Medido en un repo vacío: la prim
 a 52,9 mil tokens.
 
 ## Base, en todos los proyectos
-- **Plugins (9):** `project-supervisor`, `superpowers`, `pr-review-toolkit`, `claude-mem` (solo perfil
-  personal), `security-guidance`, `typescript-lsp`, `pyright-lsp`, `ponytail`, `cc-plugin-you-should-know`.
+- **Plugins (9):** `project-supervisor`, `superpowers`, `pr-review-toolkit`, `claude-mem` (en los dos
+  perfiles; hoy falta en `~/.claude` y se prende ahí, con el consumo a cargo del personal), `security-guidance`, `typescript-lsp`, `pyright-lsp`, `ponytail`, `cc-plugin-you-should-know`.
 - **MCP propios:** `codegraph`, `serena`.
 - **Conectores:** Context7 (64 usos) y Notion (139; lo usan `daily-flock` y `registro-limites-claude` desde
   cualquier proyecto).
