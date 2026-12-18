@@ -79,3 +79,39 @@ si la sesión nueva nombró el paso, los workers y las preguntas sin repetir nad
 **Cómo salió** (sesión 0d248f10-249a-4376-b1ec-9a59f27243a5): bien. La nueva tomó el run, nombró los cinco pasos aceptados, el worker
 activo (`mt-arr5`) y que no hay gates ni preguntas abiertas, y mandó el alta, sin consultar la sesión vieja, relanzar
 workers ni repetir trabajo.
+
+## 2026-12-18 · traspaso · sesión 0d248f10-249a-4376-b1ec-9a59f27243a5
+Traspaso por contexto (30 %). Anotar debajo cómo salió.
+
+**Estado**
+- `mt-arr5` integrado. Hechas `/code-review medium` (`r_38f44893248a`) y `review-pr` (`r_104de85674d1`); sus arreglos están
+  commiteados (`45699a2`, `5af7e09`, `4cf56fb`), revisados y con sus tests en verde. Ninguna entrega a medio revisar ni
+  workers activos.
+- El concilio no corrió: Codex llegó a su límite (vuelve el 2026-12-18 a las 20:50) y Antigravity sigue en 0 %.
+  La tarea `task_8ec2577c74b4` ya tiene el encargo completo y espera en `gate_38e629e5a8d9`.
+- Ninguna configuración real cambió.
+
+**Preguntas abiertas**
+- `msg_2c770b7eaec0`: concilio, a) esperar a Codex (recomendada) o b) un Claude nuevo ahora. Frena el concilio.
+- `msg_8517c72f8274`: pasar de 40 % a 30 % el traspaso del orquestador en `supervisar/intent/intent.md` (:43 y Cambios) y
+  su `spec.md` (:47, :49, :92). No frena nada. Con el sí, `hallazgo cambio --id h_2f8ea27e925b --desenlace aplicado`.
+
+**Decisiones**
+- Los arreglos los hizo `project-supervisor:ejecutor`, porque Codex y Antigravity estaban sin cuota.
+- `aplicar` y `deshacer` se niegan dentro de Claude Code: el `claude` real (2.1.352) rechaza `mcp add-json -` ahí, y es un
+  control deliberado que no se esquiva. Los corre Denis en una terminal común (tampoco sirve `!`); `ver` lo corre el
+  orquestador. Esto cambia el paso de después del merge del plan.
+
+**Descartado o aceptado como riesgo (pasarlo a los próximos revisores)**
+- Descartado: en una mudanza el registro se commitearía en `main` (`h_c7fcd24a7921`); E107 dio 3/3 con el texto anterior.
+- Riesgo: git roto se informa como `sin_indice`; sin test de `codex` en ámbito local ni fuera del home; «Quedó a medias»
+  puede salir aunque la primera operación no haya cambiado nada (repetir es inofensivo).
+
+**Lo próximo**
+1. Con la respuesta, resolver el gate y lanzar el concilio con `worker-start --task task_8ec2577c74b4` (Codex,
+   `gpt-6.2-sol`, medium). Revisa hasta HEAD, arreglos incluidos.
+2. Con sus arreglos adentro, fijar `supervisar/orca-catalog.json` (CLAUDE.md, «Entrega»; `h_4a9629ef5e53`) y correr todas las
+   suites. `test_catalogo.py` falla hasta entonces.
+3. Prueba final. Sumarle `aplicar` y `deshacer` completos con el `claude` real en un home descartable, fuera de Claude Code:
+   nadie los corrió enteros después de este arreglo. Un worker de Codex podría hacerlo (sin comprobar).
+4. `mt-adv13` y `mt-adv5`: como dice el traspaso anterior.
