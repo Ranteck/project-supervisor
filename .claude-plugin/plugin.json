@@ -38,7 +38,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "setsid \"${CLAUDE_PLUGIN_ROOT}/supervisar/skills/supervisar/scripts/grafos\" </dev/null >/dev/null 2>&1 &"
+            "command": "mkdir -p \"$HOME/.local/state/supervisar\" 2>/dev/null; { setsid \"${CLAUDE_PLUGIN_ROOT}/supervisar/skills/supervisar/scripts/grafos\" </dev/null >>\"$HOME/.local/state/supervisar/grafos.log\" 2>&1 & } 2>/dev/null; exit 0"
           }
         ]
       }
