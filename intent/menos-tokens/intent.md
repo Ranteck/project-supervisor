@@ -7,8 +7,7 @@ con datos, el 53 % del costo es del orquestador y sus subagentes (`metricas`, 20
 - cada llamada al modelo manda en promedio 241 mil tokens, y unos 80 mil ya están al arrancar;
 - el traspaso al 40 % nunca ocurre: el resumen automático llega antes, cerca de 367 mil;
 - al retomar una sesión, el esfuerzo queda en `xhigh`, y la ejecución casi nunca corre en medium;
-- los worktrees no tienen los índices de graphify ni de CodeGraph: 15 consultas contra 461 lecturas
-  y búsquedas.
+- los worktrees no tienen los índices de graphify ni de CodeGraph, y casi no se usan.
 
 ## Resultado esperado
 1. El orquestador traspasa al 30 %, "como ya sucede con el supervisor, pero revisa que no se pierda
@@ -27,22 +26,22 @@ Denis. Las skills `supervisar`, `handoff-clear` y `orquestar`, los worktrees de 
 `settings.json` de los dos perfiles y de cada proyecto.
 
 ## Restricciones
-- El traspaso va solo entre pasos, sin entregas a medio revisar; lo que no está en un archivo se anota
-  antes, y la sesión vieja se puede consultar.
+- El traspaso va solo entre pasos, sin entregas a medio revisar, y antes se anota lo que no está en un
+  archivo. La sesión vieja se puede consultar.
 - Antes de apagar un plugin se revisa qué usa cada proyecto (Flock y trading incluidos), y Denis
   aprueba la lista y los cambios a `settings.json`.
-- Los conectores de claude.ai se apagan solo en los proyectos que no los usan: apagados en general,
-  ningún proyecto puede volver a prenderlos.
+- Los conectores de claude.ai se apagan solo por proyecto: apagados en general, ninguno puede
+  prenderlos.
 - Cada cambio de configuración se puede deshacer.
 
 ## Fuera de alcance
 - Quitar o achicar revisiones, concilios o la prueba final.
 - Cambiar la tabla de reparto de modelos.
-- La deuda de `metricas` y el manejo de varios proyectos, que se discute aparte.
+- La deuda de `metricas` y el manejo de varios proyectos.
 
 ## Preguntas abiertas
-- Qué plugins forman la base común. Propuesta: `project-supervisor`, `superpowers`,
+- Base común. Propuesta: `project-supervisor`, `superpowers`,
   `pr-review-toolkit`, `claude-mem`, `context7`, `security-guidance`, `typescript-lsp` y `pyright-lsp`.
-  Se cierra con la revisión por proyecto.
+  Se cierra al revisar los proyectos.
 
 ## Cambios
