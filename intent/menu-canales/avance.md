@@ -67,3 +67,5 @@ Denis aprobó el merge con la opción a (`msg_f4f496f25ac2`): mergear y actualiz
 
 Pendiente: que Denis abra el menú en el Orca instalado. La parte de Telegram de la prueba manual necesita antes los pasos 1 a 4 de «Telegram questions» (`supervisar/README.md`).
 causa: el plan supuso que el servicio de Telegram ya estaba configurado y corriendo · cambio: antes de pedir una prueba manual, comprobar en la máquina que lo que usa está configurado
+
+2026-12-18: Denis decidió no cerrar hasta configurar Telegram y hacer la prueba completa (`msg_c2294bce238c`, b). El intent sigue abierto; no queda trabajo de código.
