@@ -38,6 +38,23 @@ class TestMedir(unittest.TestCase):
             self.assertIn("Llamadas: 3", resultado.stdout)
             self.assertIn("Promedio: 300 tokens", resultado.stdout)
 
+    def test_avisa_de_las_lineas_rotas_sin_su_contenido(self):
+        with tempfile.TemporaryDirectory() as home:
+            ruta = Path(home) / ".claude" / "projects" / "proyecto"
+            ruta.mkdir(parents=True)
+            (ruta / "abc.jsonl").write_text(
+                "\n".join([json.dumps(self.evento("m1", 1, 2, 3)), "CENTINELA{roto", '{"a":', ""]),
+                encoding="utf-8",
+            )
+            resultado = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("medir.py")), "abc"],
+                env={**os.environ, "HOME": home}, capture_output=True, text=True,
+            )
+            self.assertEqual(resultado.returncode, 0, resultado.stderr)
+            self.assertIn("Llamadas: 1", resultado.stdout)
+            self.assertIn("2", resultado.stderr)
+            self.assertNotIn("CENTINELA", resultado.stdout + resultado.stderr)
+
     @staticmethod
     def evento(id_mensaje, entrada, lectura, creacion, modelo="claude", **campos):
         return {

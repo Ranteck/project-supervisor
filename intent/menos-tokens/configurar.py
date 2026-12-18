@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Aplica la lista aprobada y guarda una vuelta atrás por entrada."""
+"""Con ver muestra los cambios de la lista aprobada y su código; aplicar <código> los hace
+y guarda una vuelta atrás por entrada; deshacer los revierte. Aplicar y deshacer van en una
+terminal fuera de Claude Code."""
 import argparse
 import fcntl
 import hashlib
@@ -106,6 +108,10 @@ class ConcurrentWrite(ConfigError):
     pass
 
 
+# Operación en curso de apply/undo, para nombrarla si falla con algo inesperado.
+active = {}
+
+
 def file_bytes(path):
     try:
         return path.read_bytes()
@@ -147,7 +153,7 @@ def write(path, data, mode=None, *, expected=...):
             if expected is not ... and file_bytes(path) != expected:
                 raise ConcurrentWrite(f"Cambió durante la escritura: {path}")
             os.replace(temporary, path)
-            # Persistir también el rename antes de llamar al CLI.
+            # Persistir también el rename, en todo write, antes de seguir.
             descriptor = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
             try:
                 os.fsync(descriptor)
@@ -442,6 +448,7 @@ def apply(home, journal, state, change):
         write(journal, state, 0o600)
     for index in range(completed, len(operations)):
         op = operations[index]
+        active["op"] = op
         if op["kind"] == "codex":
             check_codex_settings(home, change, state["started"], state["completed"])
         if op["kind"] == "mcp" and op["scope"] == "user":
@@ -490,6 +497,7 @@ def undo(home, journal, state):
         write(journal, state, 0o600)
     for index in range(state["undo_remaining"] - 1, -1, -1):
         op = operations[index]
+        active["op"] = op
         actual = current(home, op)
         if actual == op["after"]:
             state["undo_inflight"] = index
@@ -505,6 +513,7 @@ def undo(home, journal, state):
     while state["codex_restore"]:
         item = state["codex_restore"][0]
         op, target = item["op"], item["target"]
+        active["op"] = op
         actual = current(home, op)
         if actual != target:
             set_entry(op, target, actual, undo=True)
@@ -523,9 +532,14 @@ def main():
     parser.add_argument("--home", type=Path, default=Path.home())
     args = parser.parse_args()
     home = args.home.resolve()
+    active.clear()
     directory = home / ".local/state/supervisar/menos-tokens"
     journal = directory / "copia.json"
+    working = False
     try:
+        if args.action != "ver" and "CLAUDECODE" in os.environ:
+            # El claude real rechaza `mcp add-json -` dentro de Claude Code y quedaría a medias.
+            raise ConfigError("Corré aplicar y deshacer en una terminal fuera de Claude Code")
         if args.action == "aplicar":
             lista = Path(__file__).with_name("lista.md").read_text()
             if not any(line.startswith("Estado: aceptado") for line in lista.splitlines()):
@@ -534,6 +548,9 @@ def main():
         change = state["change"] if state else plan(home)
         if args.action == "ver":
             show(change)
+            if state:
+                print("Deshacer en curso." if "codex_restore" in state else
+                      f"Aplicadas: {state['completed']} de {len(change['operations'])}")
             return 0
         if args.action == "deshacer" and not state:
             print("No hay cambios para deshacer.")
@@ -547,6 +564,7 @@ def main():
             fcntl.flock(fd, fcntl.LOCK_EX)
             state = read(journal)
             change = state["change"] if state else plan(home)
+            working = True
             if args.action == "aplicar":
                 if args.code != code_for(change) or "codex_restore" in state:
                     raise ConfigError("Cambió la operación; ejecutá ver o terminá deshacer")
@@ -558,9 +576,17 @@ def main():
         return 0
     except ConfigError as exc:
         print(str(exc), file=sys.stderr)
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        # Los errores de parseo y del CLI pueden contener valores de configuración.
-        print("No se pudo completar la operación de configuración.", file=sys.stderr)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        # Una excepción inesperada puede incluir valores de configuración: solo el tipo y el errno.
+        errno = getattr(exc, "errno", None)
+        if "op" in active:
+            print(f"Falló {label(active['op'])}: {type(exc).__name__}"
+                  + (f" (errno {errno})" if errno else ""), file=sys.stderr)
+        else:
+            print("No se pudo completar la operación de configuración.", file=sys.stderr)
+    if working and read(journal).get("started"):
+        print("Quedó a medias: repetí aplicar con el mismo código o corré deshacer."
+              if args.action == "aplicar" else "Quedó a medias: repetí deshacer.", file=sys.stderr)
     return 1
 
 

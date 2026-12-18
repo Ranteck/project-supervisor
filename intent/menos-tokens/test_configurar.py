@@ -1,4 +1,6 @@
 """Pruebas de la configuración aprobada, aisladas del home de Denis."""
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
@@ -92,6 +94,7 @@ class ConfigurarTests(unittest.TestCase):
         self.home = Path(self.tmp.name)
         self.env = dict(os.environ, HOME=str(self.home))
         self.env.pop("CLAUDE_CONFIG_DIR", None)
+        self.env.pop("CLAUDECODE", None)
         bin_dir = self.home / "bin"
         bin_dir.mkdir()
         claude = bin_dir / "claude"
@@ -487,6 +490,132 @@ class ConfigurarTests(unittest.TestCase):
         with patch.object(configurar, "write", side_effect=change_own_entry):
             self.assertFalse(configurar.set_entry(op, op["before"], op["after"], undo=True))
         self.assertIs(self.read(self.settings)["enabledPlugins"][key], False)
+
+    def cli_stderr(self, *args):
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            code = self.cli(*args)
+        self.assertNotIn(SECRET, stderr.getvalue())
+        return code, stderr.getvalue()
+
+    def failing_after(self, successes):
+        change_entry = configurar.change_entry
+        calls = 0
+
+        def flaky(*args, **kwargs):
+            nonlocal calls
+            calls += 1
+            if calls > successes:
+                raise PermissionError(13, SECRET)
+            return change_entry(*args, **kwargs)
+
+        return patch.object(configurar, "change_entry", side_effect=flaky)
+
+    def test_dentro_de_claude_code_aplicar_y_deshacer_se_niegan(self):
+        code = self.code()
+        result = self.run_cli("aplicar", code, ok=False, extra={"CLAUDECODE": "1"})
+        self.assertIn("terminal fuera de Claude Code", result.stderr)
+        self.assertFalse(self.state.exists())
+        self.run_cli("ver", extra={"CLAUDECODE": "1"})
+        self.run_cli("aplicar", code)
+        before = {f: f.read_bytes() for f in (
+            self.settings, self.personal, self.global_config, self.personal_config,
+            self.state / "copia.json")}
+        result = self.run_cli("deshacer", ok=False, extra={"CLAUDECODE": "1"})
+        self.assertIn("terminal fuera de Claude Code", result.stderr)
+        self.assertTrue(all(f.read_bytes() == content for f, content in before.items()))
+
+    def test_error_inesperado_nombra_la_operacion_y_avisa_que_quedo_a_medias(self):
+        code = self.code()
+        with self.failing_after(2):
+            status, stderr = self.cli_stderr("aplicar", code)
+        self.assertEqual(status, 1)
+        self.assertIn("PermissionError", stderr)
+        self.assertIn("13", stderr)
+        self.assertRegex(stderr, r"Falló .*(settings|\.claude)")
+        self.assertIn("repetí aplicar con el mismo código o corré deshacer", stderr)
+        self.assertRegex(self.run_cli("ver").stdout, r"Aplicadas: \d+ de \d+")
+        self.run_cli("aplicar", code)
+        self.assertRegex(self.run_cli("ver").stdout, r"Aplicadas: (\d+) de \1\b")
+        with self.failing_after(2):
+            status, stderr = self.cli_stderr("deshacer")
+        self.assertEqual(status, 1)
+        self.assertIn("PermissionError", stderr)
+        self.assertIn("repetí deshacer", stderr)
+        self.assertNotIn("aplicar", stderr)
+        self.assertIn("Deshacer en curso", self.run_cli("ver").stdout)
+        self.run_cli("deshacer")
+
+    def test_error_antes_de_cambiar_algo_no_dice_a_medias(self):
+        with patch.object(configurar, "current", side_effect=PermissionError(13, SECRET)):
+            status, stderr = self.cli_stderr("aplicar", "abc")
+        self.assertEqual(status, 1)
+        self.assertNotIn("a medias", stderr)
+        self.assertFalse(self.state.exists())
+
+    def test_deniedmcpservers_ajenos_se_conservan(self):
+        ajenos = [{"serverName": "ajeno"}, {"serverCommand": ["x"]}]
+        for f in (self.settings, self.personal):
+            d = self.read(f)
+            d["deniedMcpServers"] = list(ajenos)
+            self.write(f, d)
+        before = [self.read(f) for f in (self.settings, self.personal)]
+        self.apply()
+        for f in (self.settings, self.personal):
+            self.assertEqual(self.read(f)["deniedMcpServers"][:2], ajenos)
+        self.run_cli("deshacer")
+        self.assertEqual([self.read(f) for f in (self.settings, self.personal)], before)
+
+    def test_nombres_bloqueados_exactos(self):
+        lista = (HERE / "lista.md").read_text()
+        total, producto, ingenieria = map(int, re.search(
+            r"(\d+) servidores MCP \((\d+) y (\d+);", " ".join(lista.split())).groups())
+        pm = ("slack", "linear", "asana", "monday", "clickup", "atlassian", "notion",
+              "figma", "amplitude", "amplitude-eu", "pendo", "intercom", "fireflies",
+              "google calendar", "gmail", "similarweb")
+        eng = ("slack", "linear", "asana", "atlassian", "notion", "github", "pagerduty",
+               "datadog", "google calendar", "gmail")
+        self.assertEqual((len(pm), len(eng), total), (producto, ingenieria, 26))
+        plugins = {f"plugin:product-management:{n}" for n in pm} | {f"plugin:engineering:{n}" for n in eng}
+        conectores = ("Claude Docs", "github", "Microsoft 365", "Claude Academy", "Slack",
+                      "LunarCrush", "Crypto.com", "Scholar Gateway", "Mermaid Chart",
+                      "Google Drive", "Gmail", "Vercel")
+        texto = " ".join(lista.split())
+        lista_conectores = "Claude Docs, github" + texto.split("Claude Docs, github", 1)[1].split(" y, salvo")[0]
+        self.assertEqual(set(lista_conectores.split(", ")), set(conectores))
+        todos = {"claude.ai " + n for n in conectores + ("Google Calendar",)}
+        self.apply()
+
+        def names(path):
+            return {e["serverName"] for e in self.read(path)["deniedMcpServers"]}
+
+        self.assertEqual(names(self.settings), plugins)
+        self.assertEqual(names(self.personal), plugins)
+        local = ".claude/settings.local.json"
+        self.assertEqual(names(self.home / "Proyectos/hex-notion" / local), todos - {"claude.ai Google Calendar"})
+        self.assertEqual(names(self.home / "Proyectos/rebake" / local), todos)
+        self.assertEqual(names(self.home / "Documentos/ai_hunting" / local), todos)
+
+    def test_claude_config_dir_del_perfil_personal_no_desvia_lo_de_claude(self):
+        extra = {"CLAUDE_CONFIG_DIR": str(self.home / ".claude-personal")}
+        code = self.code()
+        self.run_cli("aplicar", code, extra=extra)
+        project = str(self.home / "Documentos/ai_hunting")
+        for f in (self.global_config, self.personal_config):
+            self.assertNotIn("railway", self.read(f)["mcpServers"])
+            self.assertIn("railway", self.read(f)["projects"][project]["mcpServers"])
+        self.run_cli("deshacer", extra=extra)
+        for f in (self.global_config, self.personal_config):
+            self.assertIn("railway", self.read(f)["mcpServers"])
+            self.assertFalse(any(p.get("mcpServers") for p in self.read(f)["projects"].values()))
+
+    def test_settings_con_json_roto_no_se_toca(self):
+        self.settings.write_bytes(b'{"enabledPlugins": ')
+        before = self.settings.read_bytes()
+        self.run_cli("ver", ok=False)
+        self.run_cli("aplicar", "abc", ok=False)
+        self.assertEqual(self.settings.read_bytes(), before)
+        self.assertFalse(self.state.exists())
 
 
 if __name__ == "__main__":
