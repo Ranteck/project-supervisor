@@ -24,7 +24,7 @@ No cuenta hooks, estilos de salida ni diagnósticos LSP pasivos.
   testing-handbook-skills, supabase, telegram y context7 (se usa el conector, 64 llamadas).
 - Sin llamadas pero con hooks, así que el cero no prueba que no actúen: ponytail, claude-security,
   security-guidance, codex, hookify, remember, ralph-loop, explanatory-output-style, learning-output-style.
-- LSP: 3 llamadas. desktop-commander: 7, en sesiones de /tmp y otras carpetas sueltas.
+- LSP: 3 llamadas. desktop-commander: 7, 6 de ellas en `~/.orca/bots/supervisor` (perfil `claude`) y 1 en /tmp.
 
 ## Plugins, MCP y conectores
 - probado: `enabledPlugins` de `.claude/settings.local.json` en la carpeta principal vale también en sus

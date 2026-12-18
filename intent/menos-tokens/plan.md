@@ -87,6 +87,8 @@ Textos que fija el plan:
 **Produces:** `configurar.py ver|aplicar|deshacer [--home <dir>]`. `ver` muestra los cambios exactos por archivo, solo nombres.
 
 - Perfiles: `enabledPlugins` y los MCP de los plugins sincronizados en `deniedMcpServers` de cada `settings.json`. Proyectos: `enabledPlugins` y `deniedMcpServers` en `.claude/settings.local.json` de la carpeta principal, que heredan los worktrees.
+- `codex@openai-codex`: `claude plugin uninstall` en los dos perfiles; `deshacer` lo reinstala y repone si estaba prendido.
+- Nada toca la cuenta de claude.ai: los conectores se bloquean solo en archivos locales.
 - Los cuatro MCP propios: `claude mcp add-json <n> - --scope local` en cada proyecto que los usa, en los dos perfiles (`hex`, solo el personal), y después `claude mcp remove <n> --scope user`.
 - Antes de escribir, guarda el valor previo de cada clave en `~/.local/state/supervisar/menos-tokens/` (0600). `deshacer` repone solo esas claves. Escritura atómica; las demás claves no cambian.
 
@@ -100,7 +102,7 @@ Textos que fija el plan:
 ## Entrega y vuelta atrás
 Antes de la prueba final: fijar `supervisar/orca-catalog.json` (CLAUDE.md, «Entrega») y pasar todas las suites.
 Después del merge: `orca plugin update` y `restart` de `local.supervisar-orca`; `configurar.py ver`, OK de Denis, `configurar.py aplicar`.
-Comprobación: el hash del plugin coincide con el catálogo; en un proyecto de cada fila de `lista.md` y en un worktree, `claude plugin list` y `claude mcp list` muestran lo aprobado y nada más; una sesión retomada con el comando de `estado` informa su esfuerzo y 500 mil en `/context`; la primera llamada en un repo vacío ronda los 53 mil.
+Comprobación: el hash del plugin coincide con el catálogo; en un proyecto de cada fila de `lista.md` y en un worktree, `claude plugin list` y `claude mcp list` muestran lo aprobado y nada más; la carpeta del bot supervisor conserva `desktop-commander`; una sesión retomada con el comando de `estado` informa su esfuerzo y 500 mil en `/context`; la primera llamada en un repo vacío ronda los 53 mil.
 Señal para volver atrás: una sesión no arranca, o falta en un proyecto algo aprobado y no alcanza con sumarlo.
 Cómo deshacer: `configurar.py deshacer`; después, el revert de CLAUDE.md, «Entrega».
 

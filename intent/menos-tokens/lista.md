@@ -14,12 +14,16 @@ a 52,9 mil tokens.
 - `product-management` y `engineering` siguen: vienen de claude.ai. Se bloquean sus 23 servidores MCP, que
   están sin autenticar o sin configurar; sus skills no cambian.
 
-## Se apagan en general (32 plugins)
+## Se elimina
+- **codex:** se desinstala de los dos perfiles (Denis: "eliminalo, total uso ya la orquestacion"). Sin
+  llamadas a sus skills ni a su agente; los workers de Codex por Orca no cambian. Se deshace reinstalándolo.
+
+## Se apagan en general (31 plugins)
 - **Sin ninguna llamada:** amd-skills, atomic-agents, claude-md-management, code-simplifier, commit-commands,
   feature-dev, frontend-design, insecure-defaults, mutation-testing, property-based-testing,
   rust-analyzer-lsp, skill-creator, superdesign, supabase, supply-chain-risk-auditor, telegram,
   testing-handbook-skills, ui-theme-designer, ui-ux-pro-max, context7 (se usa el conector).
-- **Sin llamadas, pero con hooks que hoy corren en cada sesión:** claude-security, codex, hookify,
+- **Sin llamadas, pero con hooks que hoy corren en cada sesión:** claude-security, hookify,
   ralph-loop, remember (deja de escribir `.remember/`; `claude-mem` cubre la memoria), y los estilos
   explanatory y learning.
 - **Con uso en pocos proyectos:** chrome-devtools-mcp (77), desktop-commander (7), modern-web-guidance (1),
@@ -41,6 +45,9 @@ a 52,9 mil tokens.
 | rebake, whispy, ldtray (Rust) | rust-analyzer-lsp | | |
 
 ## Conectores que se apagan en cada proyecto relevado
+Solo en la configuración local de Claude Code de cada proyecto: en la cuenta de claude.ai siguen conectados y
+Denis los sigue usando fuera de Claude Code.
+
 Claude Docs, github, Microsoft 365, Claude Academy, Slack, LunarCrush, Crypto.com, Scholar Gateway, Mermaid
 Chart, Google Drive, Gmail, Vercel y, salvo donde dice la tabla, Google Calendar. Ninguno tuvo usos.
 
@@ -51,4 +58,5 @@ Documentos/Flock/Dani OS/flock-agents-os. Un proyecto nuevo arranca con todos lo
 ## Para mirar antes de aprobar
 - `backoffice-flock` tiene una rama (`feat/id-brain-mcp`) que usaría `id-brain`. Si se mergea y cerrás el
   día desde otro proyecto, ahí va a faltar: se suma con una línea.
+- `desktop-commander` queda prendido en la carpeta del bot supervisor, que hizo 6 de sus 7 llamadas.
 - El cero de los plugins con hooks no prueba que no hagan nada.
