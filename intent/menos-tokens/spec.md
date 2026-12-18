@@ -55,8 +55,7 @@ Datos: `evidencia.md` y `relevamiento.md`.
 - WHEN se mide la muestra de `evidencia.md` · THEN da 241 mil.
 
 ## Concerns
-- **Base:** la del intent más `ponytail` (Denis, `msg_5c1aadffd350`, b) y `cc-plugin-you-should-know` («✦»); `claude-mem`, en los dos
-  perfiles; `context7`, si se autentica.
+- **Base:** la de `lista.md`. Los servidores de lenguaje van por proyecto y Context7 sigue por su conector.
 - **Se apagan** los estilos `explanatory` y `learning`.
 - **Conectores:** un proyecto nuevo arranca con todos.
 - **Más traspasos:** cada uno paga un arranque (acá, 128 mil).
