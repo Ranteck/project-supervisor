@@ -91,7 +91,7 @@ Textos que fija el plan:
 - Antes de escribir, guarda el valor previo de cada clave en `~/.local/state/supervisar/menos-tokens/` (0600). `deshacer` repone solo esas claves. Escritura atómica; las demás claves no cambian.
 
 - [ ] Tests que fallan, sobre un home temporal y un `claude` falso: `test_sin_aprobar_no_cambia_nada`, `test_aplicar_y_deshacer_deja_igual`, `test_deshacer_respeta_cambios_posteriores`, `test_conserva_otras_claves_y_permisos`, `test_si_falla_agregar_no_borra_el_global`, `test_no_imprime_valores`, `test_aplicar_dos_veces_es_igual`.
-- [ ] Implementar; probar además `aplicar` y `deshacer` con el `claude` real en un `CLAUDE_CONFIG_DIR` temporal; commit.
+- [ ] Implementar; probar además `aplicar` y `deshacer` con el `claude` real en un `CLAUDE_CONFIG_DIR` temporal, y que los `deniedMcpServers` del perfil y del proyecto se suman (si uno pisa al otro, el del proyecto lleva los dos); commit.
 
 ## Riesgos
 - Más traspasos que antes: si la sesión nueva relee unos 85 mil tokens, no hay ahorro. Lo muestra la medida.

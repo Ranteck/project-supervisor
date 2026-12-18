@@ -15,7 +15,7 @@ a 52,9 mil tokens.
   están sin autenticar o sin configurar; sus skills no cambian.
 
 ## Se apagan en general (32 plugins)
-- **Sin ningún uso:** amd-skills, atomic-agents, claude-md-management, code-simplifier, commit-commands,
+- **Sin ninguna llamada:** amd-skills, atomic-agents, claude-md-management, code-simplifier, commit-commands,
   feature-dev, frontend-design, insecure-defaults, mutation-testing, property-based-testing,
   rust-analyzer-lsp, skill-creator, superdesign, supabase, supply-chain-risk-auditor, telegram,
   testing-handbook-skills, ui-theme-designer, ui-ux-pro-max, context7 (se usa el conector).
@@ -38,13 +38,14 @@ a 52,9 mil tokens.
 | hex-notion | | hex | Google Calendar |
 | ~ (home) | | hex | Google Calendar |
 | ~/.orca/bots/supervisor | desktop-commander | | |
+| rebake, whispy, ldtray (Rust) | rust-analyzer-lsp | | |
 
 ## Conectores que se apagan en cada proyecto relevado
 Claude Docs, github, Microsoft 365, Claude Academy, Slack, LunarCrush, Crypto.com, Scholar Gateway, Mermaid
 Chart, Google Drive, Gmail, Vercel y, salvo donde dice la tabla, Google Calendar. Ninguno tuvo usos.
 
 Proyectos relevados: los de la tabla más house-rules, daily-flock, skills/ai-native-sdlc, strong-mode,
-rebake, Rastro-dev, whispy, repo-de-repos, Linux/umbriel-dotfiles-desktop, Documentos/Flock y
+Rastro-dev, repo-de-repos, Linux/umbriel-dotfiles-desktop, Documentos/Flock y
 Documentos/Flock/Dani OS/flock-agents-os. Un proyecto nuevo arranca con todos los conectores.
 
 ## Para mirar antes de aprobar
