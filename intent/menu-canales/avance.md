@@ -52,3 +52,18 @@ Completado por el orquestador, porque el informe no los nombra (lectura de SKILL
 E99 → pasa (paso 3: diálogo solo si `panel` está en los activos)
 E100 → pasa (paso 6: «prendé/apagá X» corre `canal prender|apagar`, muestra la salida y conserva los demás)
 E101 → pasa (paso 3: pregunta una vez solo quien prendió el canal; `canal anteriores <canal> <id> si|no`)
+
+## 2026-12-18 · entrega
+
+Denis aprobó el merge con la opción a (`msg_f4f496f25ac2`): mergear y actualizar, probar instalado y archivar cuando confirme.
+
+- Merge por avance rápido en `main`: previo `0cfae07ef5ab345ff25873c4f7ba87430d436354`, nuevo `7b236537818dbad716b1a1bb288a740b915a337c`. Desde el commit probado (`ca30241`) solo cambió `intent/`.
+- `orca plugin update` y `orca plugin restart` de `local.supervisar-orca` → hechos. El `contentHash` instalado es `38bedb1c…edfb515`, igual al pin.
+- Worker después del reinicio → `running`; `panel.refresh`, `vigia.refresh` y `bot.refresh` con `success`. El `panel.refresh` `degraded` de las 17:55:01Z es del proceso que cortó el reinicio.
+- `canal` → `Canales: panel (por defecto)`, entrega sí. El archivo `canal` no existe en esta PC: se crea con `panel` en el primer cambio.
+- «Sincronizar espejos» sobre `7b23653` → terminó bien.
+- Skill: los dos perfiles la leen de `~/Proyectos/project-supervisor`, ya actualizada; las sesiones abiertas antes necesitan recargarla.
+- `systemctl --user try-restart supervisar-telegram` → sin efecto, el servicio está `inactive`. No es por el reinicio de la PC: no existe `~/.config/supervisar/` ni el estado del servicio, y el journal no tiene entradas. Telegram nunca se configuró en esta PC, así que no se arrancó.
+
+Pendiente: que Denis abra el menú en el Orca instalado. La parte de Telegram de la prueba manual necesita antes los pasos 1 a 4 de «Telegram questions» (`supervisar/README.md`).
+causa: el plan supuso que el servicio de Telegram ya estaba configurado y corriendo · cambio: antes de pedir una prueba manual, comprobar en la máquina que lo que usa está configurado
