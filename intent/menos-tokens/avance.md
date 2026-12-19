@@ -200,3 +200,30 @@ cambio: arreglo hija de esta prueba final (h_ee5e2ea06e57) y repetir ese archivo
 
 Deuda: no se agregó ninguna de las tres líneas. La medida ya está anotada, la intermitencia se arregla ahora y lo posterior
 al merge ya es un paso del plan.
+
+## 2026-12-19 · traspaso · sesión 0428347e-6bc4-45a3-a841-7a643aa299ea
+Traspaso por contexto (30 %). Anotar debajo cómo salió.
+
+**Estado**
+- Concilio hecho y con sus arreglos adentro, catálogo fijado y las ocho suites en verde. La primera prueba final falló solo por
+  una intermitencia de tests (sección anterior); lo demás pasó, con dos puntos «no verificable».
+- Worker activo: `ctx_037ebe8444a4` (tarea `task_55d87566da90`, hija de la prueba final), en esta misma carpeta: arregla
+  `h_ee5e2ea06e57`. Sin gates ni preguntas abiertas. Ninguna entrega a medio revisar.
+- Ninguna configuración real cambió.
+
+**Decisiones**
+- El concilio fue solo de Codex (Antigravity en 0 %): decirlo al presentar el resultado.
+- `supervisar/intent/plan.md:122` sigue diciendo 40 %: es un plan viejo y el OK de Denis cubría solo intent y spec.
+
+**Lo próximo**
+1. Revisar la entrega del worker (solo `adversario.test.ts`, sin aflojar asserts) y repetir sus corridas con carga.
+2. Tocar `supervisar-orca/` cambia el release: volver a fijar `supervisar/orca-catalog.json` (CLAUDE.md, «Entrega») y correr
+   todas las suites, `tests/plugin.sh` incluida. Commit y push.
+3. Prueba final nueva, worker nuevo y `--worktree new-child --base-branch <sha>`. El encargo de la anterior está en el `spec` de
+   `task_40392a8c5dff`: cambiar el SHA y sumar la repetición con carga de `adversario.test.ts`.
+4. Si aprueba con «no verificable», `pregunta:` a Denis antes de mergear (`supervisar`, paso 6). Son dos: la configuración
+   real y la medida del 20 %, que solo se pueden ver después.
+5. Después del merge, los pasos del plan. Con la salida de `ver`, mostrarle la sección «para mostrarle a Denis» y decirle que
+   no cambie a mano `railway`, `id-brain`, `taskflowhub` ni `hex` mientras corre `aplicar`.
+6. Limpieza: worktrees `mt-final`, `mt-adv13` y `mt-adv5`; los dos últimos no pasan el chequeo de integración (solo tienen tests
+   del adversario), así que borrarlos pide `pregunta:`.
