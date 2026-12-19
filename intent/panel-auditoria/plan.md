@@ -13,6 +13,7 @@ Sin spec aparte: cada plan trae su resultado exacto y su verificación. Todo va 
 Volver a fijar `supervisar/orca-catalog.json` una sola vez, con todo lo anterior commiteado (`CLAUDE.md`, «Entrega»).
 
 ## Entrega y vuelta atrás
+- Antes de la prueba final: el catálogo fijado (Tarea 3); `test_catalogo.py` sale con 0.
 - Después del merge: `orca plugin update local.supervisar-orca` y `orca plugin restart local.supervisar-orca` en la
   carpeta principal.
 - Comprobación: el `contentHash` instalado es el del catálogo, y una captura con
