@@ -119,3 +119,8 @@ Traspaso por contexto (30 %). Anotar debajo cómo salió.
 **Cómo salió** (sesión 0428347e-6bc4-45a3-a841-7a643aa299ea): bien. La nueva tomó el run, mandó el alta, nombró las dos
 preguntas abiertas y el gate del concilio, y confirmó que no hay workers trabajando, sin consultar la sesión vieja,
 relanzar workers ni repetir trabajo. Al terminar de retomar estaba en 16 % de contexto.
+
+**Después del reinicio de la PC (2026-12-19)**
+- `msg_2c770b7eaec0` → a): concilio lanzado con Codex, `ctx_f6a802974b86` (tarea `task_8ec2577c74b4`). Antigravity sigue
+  en 0 % (Claude y GPT vuelven hoy a las 17:30; Gemini, el 20/12), así que el concilio es de un solo modelo.
+- `msg_8517c72f8274` → a): `supervisar/intent/intent.md` y `spec.md` dicen 30 % (`h_2f8ea27e925b` aplicado).
