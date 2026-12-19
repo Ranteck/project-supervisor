@@ -410,3 +410,9 @@ Deuda: no se agregó ninguna de las tres líneas, por lo mismo que en las anteri
 Denis respondió `a` a `msg_5bf74818e6d0`: la hace Codex cuando vuelva la cuota, a las 15:22. El encargo completo, con el SHA, ya es una
 tarea «prueba final» sin despachar de este run; se lanza desde las 15:25 con `worker-start --task <id> --worktree new-child
 --name mt-final4 --base-branch <sha del encargo> --agent codex --model gpt-6.2-sol --effort medium`.
+
+## 2026-12-19 · limpieza de worktrees, a pedido de Denis
+Borrados sin `--force`, todos limpios y sin sesiones vivas: `mt-final`, `mt-final2`, `mt-final3` (con sus ramas, ya integradas),
+`mt-adv13`, `mt-adv5`, `tg-pf`, `telegram` y `menu-canales` (las ramas quedan). Los tests de los adversarios siguen en las ramas
+locales `Ranteck/mt-adv13` (`f1656cf`) y `Ranteck/mt-adv5` (`a5f71b5`), sin integrar: borrarlas pide `pregunta:`. Reemplaza el punto 6
+del traspaso anterior.
