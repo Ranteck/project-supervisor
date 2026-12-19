@@ -395,3 +395,13 @@ Deuda: no se agregó ninguna de las tres líneas, por lo mismo que en las anteri
   `ejecutor` (Sonnet).
 - La prueba final es la que queda sin modelo. Un worker de Claude no puede probar `aplicar` ni `deshacer` con el `claude` real:
   `configurar.py:540` se niega dentro de Claude Code. `configurar.py` no cambió desde las tres pruebas finales en que eso pasó.
+
+## 2026-12-19 · arreglo de E106, listo para la cuarta prueba final
+- `h_91758bab67fa` arreglado en `2633c2b` (`task_fca9fab46e97`, terminado por el `ejecutor`): el orquestador consulta los índices con la
+  misma regla que el worker, con los comandos nombrados, y corre `grafos` siempre tras integrar. La sección «Contexto» se abrevió
+  para entrar en el tope: `SKILL.md` queda en 32.927 bytes, a 4 del tope.
+- Con el texto final: E106 10 de 10, y E8, E102, E104, E105 y E108 3 de 3. La ronda anterior dio E106 7 de 10 y llevó al último ajuste.
+- Riesgo aceptado: la muestra 9 de E106 da el comando completo al explicar la lectura, pero en el borrador del encargo escribe solo
+  «corré grafos». Si pasa de verdad, ese worker lee directo. No la cuento como limpia.
+- `tests/plugin.sh`, `tests/readme.sh` y `tests/supervisar-orca-copia.sh` con salida 0. El catálogo `867333f` sigue valiendo.
+- Falta la respuesta a `msg_5bf74818e6d0` (quién hace la cuarta prueba final); la frena `gate_450adfe961c8`.
