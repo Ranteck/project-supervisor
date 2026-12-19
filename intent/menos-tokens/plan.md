@@ -107,7 +107,8 @@ Textos que fija el plan:
 
 ## Entrega y vuelta atrás
 Antes de la prueba final: fijar `supervisar/orca-catalog.json` (CLAUDE.md, «Entrega») y pasar todas las suites.
-Después del merge: `orca plugin update` y `restart` de `local.supervisar-orca`; `configurar.py ver`, OK de Denis, `configurar.py aplicar`.
+Después del merge: `orca plugin update` y `restart` de `local.supervisar-orca`; el orquestador corre `configurar.py ver` y, con el OK de Denis a esa salida, Denis corre
+`configurar.py aplicar <código>` en una terminal fuera de Claude Code (el `claude` real se niega adentro; `deshacer`, igual).
 Comprobación: el hash del plugin coincide con el catálogo; en un proyecto de cada fila de `lista.md` y en un worktree, `claude plugin list` y `claude mcp list` muestran lo aprobado y nada más, con una llamada inocua a un conector, un MCP y un plugin; una sesión de `claude` guarda una memoria en `claude-mem` y ese consumo sale del perfil personal; `codex` no figura y `worker-start --agent codex` sigue andando; la carpeta del bot supervisor conserva `desktop-commander`; una sesión retomada con el comando de `estado` informa su esfuerzo y 500 mil en `/context`; la primera llamada en un repo vacío ronda los 53 mil (medido sin `remember` y con dos servidores de lenguaje).
 Señal para volver atrás: una sesión no arranca, o falta en un proyecto algo aprobado y no alcanza con sumarlo.
 Cómo deshacer: `configurar.py deshacer`; después, el revert de CLAUDE.md, «Entrega».
