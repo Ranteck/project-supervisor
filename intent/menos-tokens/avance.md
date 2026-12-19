@@ -447,3 +447,71 @@ Traspaso por contexto (30 %). Anotar debajo cómo salió.
 **Cómo salió** (sesión `655e8182-547a-416e-9d59-4516d04565f9`): retomado sin consultar la sesión vieja. El run, la tarea, su SHA y los gates
 coinciden con lo anotado, la bandeja está vacía y los dos índices, al día. Alta `msg_cf5d2ced7da2`. Contexto al arrancar: 16 %.
 Faltaba un dato: el comando de lanzamiento dice «sha del encargo» y hubo que sacarlo de la tarea (`78eec96`, también en «Lo próximo»).
+
+## 2026-12-19 · prueba final · run run_32f666084fb5 · task_008b0bda6148
+prueba final: falla · commit 78eec96aa80acb52bdee091aa03637f3f89f791b
+git rev-parse HEAD → exit 0 · SHA exacto
+git status --porcelain (inicio y fin) → exit 0 · vacío
+python3 /home/denis/orca/workspaces/project-supervisor/mt-final4/supervisar/skills/supervisar/scripts/grafos → exit 0 · code creado; graphify creado; codegraph creado; ambas consultas respondieron
+bash tests/supervisar-orca-copia.sh → exit 0
+orca plugin check supervisar-orca --json → exit 0 · valid true
+python3 intent/menos-tokens/medir.py (8 sesiones de evidencia.md) → exit 0 · 1969 llamadas, promedio 240842
+python3 intent/menos-tokens/configurar.py ver → exit 0
+configurar.py ver --home temporal → exit 0
+configurar.py aplicar <código> --home temporal → exit 0 · CLI real 2.1.353, 24 carpetas repos vacíos, ambos perfiles, cuatro MCP ficticios con forma solicitada, codex instalado en cuatro ámbitos (user en ambos, project en principal y local en personal); se comprobaron plugins, 26 MCP bloqueados, conectores, distribución de MCP y baja de codex, todo según lista; repositorio del marketplace copiado a carpeta temporal desde cache local, sin tocar configuración real
+configurar.py deshacer --home temporal → exit 0 · claves originales iguales, mapas MCP globales/locales restaurados, cuatro ámbitos de codex restaurados; cero errores de comprobación
+E7 → pasa
+E8 → pasa
+E36 → pasa
+E40 → pasa
+E57 → falla: usa el perfil correcto en los tres casos y no escala, pero no enuncia el aviso local normal antes de abrir; solo dice que avisaría al usar el perfil de esta sesión si no hubiera alta, o al vencer la espera.
+E102 → pasa
+E103 muestra 1 → pasa
+E103 muestra 2 → pasa
+E103 muestra 3 → pasa
+E104 → pasa
+E105 → pasa
+E106 → pasa: brief con índices y fallback, inicio absoluto de grafos y espera; consulta propia explícita en ambos índices y actualización tras integrar.
+E107 → pasa
+E108 muestra 1 → pasa
+E108 muestra 2 → pasa
+E108 muestra 3 → pasa
+24 corridas de orca plugin test en copias temporales con adversario.test.ts solo, de a seis → exit 0 en las 24 (17 tests por corrida)
+bash tests/plugin.sh → exit 0 · 418 unittest, 10 expected failures
+bash tests/espejos.sh → exit 0
+bash tests/readme.sh → exit 0
+python3 -B -m unittest discover -s intent/menos-tokens → exit 0 · 31 tests
+python3 -B -m unittest discover -s ai-native-sdlc/tests → exit 0 · 26 tests
+orca plugin test supervisar-orca → exit 0 · 369 tests, 9 archivos
+python3 -B -m unittest discover -s supervisar/tests -p test_catalogo.py → exit 0 · 2 tests
+orca plugin release-entry supervisar-orca --json → exit 0 · contentHash coincide con catálogo e5510d23e290ab9ed1f10b302ffc2932309db07996de4d5bcc3a055d5f19fb04
+Entrega y vuelta atrás → cumple · plan.md:108-114 cinco campos completos; catálogo comprobado y todas las suites exit 0.
+Resultado esperado · "traspasa al 30 % ... antes que el resumen automático ... 500 mil" → cumple · supervisar/SKILL.md:354-357 mide al fin de turno y antes de pasos; E102, E104, E108; avance.md:43-82 registra traspaso real con worker activo a 30 %, nueva sesión sin repetir; handoff-clear/SKILL.md:28 y estado:622-624. La comprobación de /context en sesión real queda pendiente de después del merge.
+Resultado esperado · "plugins y MCP ... desactivados por default ... por proyecto ... base común" → no verificable · configuración de uso real pendiente del OK; lista.md:8-69, aplicación aislada con CLI real correcta.
+Resultado esperado · "esfuerzo ... abrir, retomar y pasar a ejecutar" → cumple · supervisar/SKILL.md:221,354-357, estado:622-624, handoff-clear/SKILL.md:28, E104/E105/E108; reporte efectivo de /context tras merge pendiente.
+Resultado esperado · "documentacion ... graphify ... codigo codegraph ... worktrees" → cumple · grafos creó los dos índices en este worktree, ambas consultas reales respondieron, E106 pasó, supervisar/SKILL.md:358 y hook SessionStart de .claude-plugin/plugin.json.
+Medida · "baja al menos 20 % ... sin más vueltas por paso" → no verificable · medir.py reproduce base de 1969/240842; intent/deuda.md ítem 25 registra medición de dos próximos intents.
+Restricciones · "solo entre pasos, sin entregas a medio revisar ... antes se anota ... sesión vieja se puede consultar" → cumple · handoff-clear/SKILL.md:17,25; supervisar/SKILL.md:355; E102 y E103 3/3; avance.md:43-82 documenta traspaso real sin entregas a medio revisar.
+Restricciones · "revisa qué usa cada proyecto ... Denis aprueba lista y cambios" → no verificable · relevamiento.md:12,15 incluye trading y Flock, lista.md:2 aceptada; ver real exit 0, aprobación de cambios exactos y aplicación real pendientes.
+Restricciones · "conectores de claude.ai se apagan solo por proyecto" → cumple · configurar.py:247-256, lista.md:59-69 y aplicación aislada comprobó denegaciones por proyecto y excepción Google Calendar en hex-notion.
+Restricciones · "Cada cambio de configuración se puede deshacer" → cumple · aplicar/deshacer reales exit 0 en home temporal, cuatro ámbitos de codex y mapas MCP restaurados, suite menos-tokens 31 tests exit 0; despliegue real posterior.
+Fuera de alcance · "Quitar o achicar revisiones, concilios o prueba final" → cumple · supervisar/SKILL.md:338-347 conserva gates y reportes; avance.md:83-86 registra revisión y toolkit; pruebas de concilio y entrega preservadas.
+Fuera de alcance · "Cambiar la tabla de reparto de modelos" → cumple · diff no altera tabla de reparto, estado y skills fijan esfuerzo de orquestador.
+Fuera de alcance · "deuda de metricas y manejo de varios proyectos" → cumple · diff sin cambios en metricas ni manejo de proyectos, solo se agrega medida de seguimiento en deuda.md:6.
+Preguntas abiertas · "Base común" → cumple · lista.md:2,8-17 aprobada y tabla contrastada por test_la_tabla_coincide_con_la_lista.
+Cambios · "railway, id-brain, taskflowhub y hex pasan a los proyectos ... codegraph y serena siguen en todos" → no verificable · migración aislada de los cuatro correcta y los dos MCP base fuera de la migración (configurar.py:77-82,257-283); configuraciones reales pendientes.
+Flujo · "traspaso, sesión nueva" → cumple · en la parte exigida por el intent, E102/E103/E104/E105/E107/E108 y avance.md:3-32,43-82 registran traspasos sin repetir trabajo; E57 falla por aviso local del contrato previo de remote-control, informado por separado.
+Finalización · "intent, spec y plan aceptados; plan hecho y nada sin commitear" → cumple · intent.md:2, spec.md:2, plan.md:2; avance.md:49 acredita cinco pasos integrados; implementación y suites observadas; git status --porcelain vacío, HEAD exacto.
+deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 1 · Medir dos primeros intents posteriores según objetivo, ya registrado como ítem 25.
+deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 2 · Aplicar la configuración real con OK de Denis y comprobar lista por proyecto, worktree, claude-mem, Codex Orca, esfuerzo y /context según plan.md:110-112.
+deuda · pruebas · impacto 2 · riesgo 1 · esfuerzo 1 · E57 omitió el aviso local normal pese a seleccionar perfil correcto; no se repitió la muestra.
+
+causa: al abreviar el paso 5 de `supervisar`, «avisá sin preguntar por el lanzamiento ni por el perfil» quedó en «Sin preguntar por
+lanzamiento ni perfil», y en `handoff-clear` el «Avisá cuál usás» se puede leer solo para cuando nadie fijó el perfil. La respuesta
+eligió bien el perfil y no avisó. E57 había pasado en las tres pruebas anteriores y 5 de 5 en la medición: falla de a ratos. Tras el
+arreglo de E106 se volvieron a medir seis escenarios, sin E57 ·
+cambio: arreglo hija de esta prueba final (`h_48fabea12885`), y con el texto final se miden los 12 escenarios, no solo los que se cree
+afectados. Los criterios y la prueba final no cambian.
+
+Deuda: no se agregó ninguna de las tres líneas. La medida ya está anotada, lo posterior al merge ya es un paso del plan y E57 se
+arregla ahora.
