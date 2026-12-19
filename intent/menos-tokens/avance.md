@@ -131,3 +131,10 @@ relanzar workers ni repetir trabajo. Al terminar de retomar estaba en 16 % de co
 - Riesgo aceptado `h_4512553d2f82`: un MCP `stdio` sin `args` corta `aplicar` y deja su alta local al deshacer. Las entradas
   reales de `railway` y `hex` llevan `args` en los dos perfiles; el global no se pierde.
 - Riesgo aceptado `h_f2ffbf0898c2`: un `graphify-out` enlazado a mano a otro checkout actualiza el destino.
+
+**Antes de la prueba final (2026-12-19)**
+- Arreglos del concilio integrados y revisados (`8e0926f`); catálogo fijado (`c302dfc`).
+- Las ocho suites pasan. `tests/plugin.sh` falló la primera vez (`e_088bca4c8410`).
+  causa: al acortar `SKILL.md`, la ruta suelta quedó en un renglón sin `${CLAUDE_PLUGIN_ROOT}`, y los arreglos solo corrían
+  `test_skill.py` y `readme.sh` · cambio: todo encargo que toque una skill corre también `tests/plugin.sh`.
+- `plan.md`, «Después del merge»: `aplicar` lo corre Denis fuera de Claude Code.
