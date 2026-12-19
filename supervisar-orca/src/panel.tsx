@@ -463,7 +463,7 @@ function botActivation(channels: ChannelsView | undefined) {
 function channelLine(channels: ChannelsView): string {
   if (channels.kind === 'invalid') return 'Sin avisos'
   const active = channelOrder.filter(canal => channels.activos[canal])
-  return active.length ? 'Avisos por: ' + active.join(', ') : 'Sin avisos'
+  return active.length ? 'Avisos por: ' + active.map(canal => channelLabels[canal]).join(', ') : 'Sin avisos'
 }
 
 function ChannelWarning({ channels }: { channels: ChannelsView }) {
@@ -524,7 +524,7 @@ function ChannelSettings({ channels, bot, entries }: { channels: ChannelsView; b
         if (cantidad === 0 || (canal !== 'bot' && canal !== 'telegram')) return null
         if (!channels.activos[canal] || channels.activos[canal]?.id !== id) return null
         return <Stack key={'anteriores:' + id} gap="xs">
-          <Text>{`¿Mandar las ${cantidad === null ? "" : cantidad + " "}anteriores a ${channelLabels[canal]}?`}</Text>
+          <Text>{`¿Mandar ${cantidad === 1 ? 'la anterior' : `las ${cantidad === null ? '' : cantidad + ' '}anteriores`} ${canal === 'bot' ? 'al bot de Orca' : 'a Telegram'}?`}</Text>
           <Row>
             <Button key={id + ':si'} size="sm" disabled={busy} onPress={() => changeChannel({ op: 'anteriores', canal, id, respuesta: 'si' })}>Sí</Button>
             <Button key={id + ':no'} size="sm" disabled={busy} onPress={() => changeChannel({ op: 'anteriores', canal, id, respuesta: 'no' })}>No</Button>
@@ -532,14 +532,14 @@ function ChannelSettings({ channels, bot, entries }: { channels: ChannelsView; b
         </Stack>
       })}
       {isBot && bot && bot.stale.length > 0 && <>
-        <Text>{bot.stale.length} no se reenviaron: envío anterior sin confirmar</Text>
+        <Text>{`${bot.stale.length} no se ${bot.stale.length === 1 ? 'reenvió' : 'reenviaron'}: envío anterior sin confirmar`}</Text>
         {bot.stale.map(msgId => <Row key={msgId} justify="between" align="center">
           <Text muted size="sm" truncate>{title(entries.find(entry => entry.item.msg_id === msgId)?.item.question ?? msgId)}</Text>
           <Button size="sm" disabled={busy || read(botBusy)} onPress={() => controlBot({ retry: msgId }, 'collapsible')}>Reintentar</Button>
         </Row>)}
       </>}
-      <Heading level={2}>Acciones</Heading>
       {isBot && <>
+        <Heading level={2}>Acciones</Heading>
         <Row justify="end">
           <Button size="sm" variant="ghost" disabled={busy || read(botBusy)}
             tooltip="El bot empieza un chat nuevo para renovar su contexto cuando ninguna pregunta espera su ítem; las abiertas del chat anterior se siguen respondiendo."
@@ -815,6 +815,7 @@ export default function Panel() {
     : (form?.submittedEntry ?? (read(openEntry)?.id === selectedId ? read(openEntry) ?? undefined : undefined))
   if (retained) return <Detail entries={[retained]} index={0} outsideQueue={folded.includes(retained.project.id)} />
   const count = expanded.length
+  const hidden = entries.length - expanded.length
   const failed = projects.filter(project => project.error)
   const partial = Boolean(snapshot?.incomplete) || failed.length > 0
   const at = read(readAt)
@@ -837,6 +838,7 @@ export default function Panel() {
             onPress={() => { set(settingsOpen, !read(settingsOpen)); set(notice, null) }} />
         </Row>
       </Row>
+      {hidden > 0 && <Text muted size="sm">{hidden} {hidden === 1 ? 'plegada' : 'plegadas'}</Text>}
       {at !== null && <Text muted size="sm">Actualizado <RelativeTime at={at} muted /></Text>}
       {channels && <Text muted size="sm">{channelLine(channels)}</Text>}
       {channels && read(settingsOpen) && <ChannelSettings channels={channels} bot={snapshot?.bot} entries={entries} />}
@@ -872,6 +874,7 @@ export default function Panel() {
       open={read(fallenOpen)} onChange={open => { set(notice, null); set(fallenOpen, open) }}>
       {read(fallenOpen) && fallen.map(({ project, item }) =>
         <Stack key={JSON.stringify([project.id, item.msg_id])} gap="xs">
+          <Text weight="medium">{item.intent.replace(/^intent\//, '').replace(/\/?intent\.md$/, '') || project.name}</Text>
           {(item.questions ?? []).map(question => <Text key={question.msg_id}>{question.question}</Text>)}
           <Text muted size="sm">
             {project.name} · {item.run} · {item.session ?? 'sin sesión'} · {item.profile ?? 'sin perfil'}
