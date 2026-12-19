@@ -646,3 +646,17 @@ Traspaso por contexto (30 %). Anotar debajo cómo salió.
    código es el que muestra `ver` desde `main` (hoy `aced774455da2416…`, completo en «merge y pasos posteriores»).
 4. `Comprobación:` del plan. Lo que ya está aplicado se puede comprobar, en solo lectura, sin esperar el arreglo.
 5. Limpieza, archivo y `cierre:` con el commit de la última prueba final aprobada.
+
+**Cómo salió el traspaso** (sesión eaeff0dc-ca24-4c57-a268-fe4a165701ef): retomó el run y el worker sin repetir trabajo; alta `msg_1fe85c1987fa`.
+Un dato ya no valía: `codex: false` tampoco está en el `settings.json` personal (el archivo cambió a las 19:05:21, causa sin identificar).
+
+## 2026-12-19 · `Comprobación:` del plan, en solo lectura (parcial)
+- **Arreglo `e_b11eeb114d2d`:** con esa clave ausente, `check_codex_settings` frena aunque se acepte la operación 426. Caso sumado al worker activo
+  (`msg_2ab311ca7f3e`). Las 426 operaciones hechas siguen en su estado final.
+- **Plugin de Orca:** el `contentHash` instalado es el del catálogo (`e5510d23…`).
+- **`codex`:** no figura en `installed_plugins.json` ni en los `settings.json` de los dos perfiles.
+- **Plugins y MCP** (`claude plugin list` y `claude mcp list`, perfil personal, 10 carpetas de `lista.md` y este worktree): los plugins y los MCP
+  que suma cada proyecto son los aprobados (`bybit-lectura` no sale en la lista porque lo define un agente de trading), y el bot conserva `desktop-commander`. De más solo están `unslop`, ya conocido, y los que trae Claude Code.
+- **Sin conectar:** `id-brain` y `taskflowhub` piden autenticación, y `flock-validate` da conexión rechazada. En `backoffice-flock` y la carpeta del bot
+  los servidores no se comprobaron, porque la carpeta no es de confianza.
+- **Falta:** el perfil `~/.claude`, las llamadas inocuas, la memoria de `claude-mem`, `/context` y el esfuerzo al retomar, y la primera llamada en un repo vacío.
