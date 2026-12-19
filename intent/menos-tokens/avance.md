@@ -614,6 +614,6 @@ Cuatro puntos quedan `no verificable` hasta aplicar la configuración real y med
   personal, que no tiene efecto. El descarte «archivos compartidos por enlace entre perfiles (no hay)» de la ejecución era falso.
 
 causa: se descartó ese caso sin mirar los enlaces de los perfiles reales, y las pruebas con el `claude` real usaban dos carpetas
-`plugins` separadas · cambio: arreglo `` con un test que reproduce el enlace, en `aplicar` y en `deshacer`, y el home temporal de las
+`plugins` separadas · cambio: arreglo `e_b11eeb114d2d` (`task_8d1480a96c85`) con un test que reproduce el enlace, en `aplicar` y en `deshacer`, y el home temporal de las
 pruebas copia los enlaces que tienen los perfiles reales.
 - `copia.json` es la única vuelta atrás: no editarlo ni borrarlo. Con el arreglo en `main`, `pregunta:` a Denis con el comando exacto.
