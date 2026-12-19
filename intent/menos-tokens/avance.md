@@ -439,7 +439,7 @@ Traspaso por contexto (30 %). Anotar debajo cómo salió.
 1. A las 15:26, con la programación propia de la sesión nueva, lanzar `task_008b0bda6148` sobre `78eec96` (comando en la sección «la
    cuarta prueba final espera a Codex»). Los commits posteriores a ese SHA son solo de este archivo.
 2. Revisarla, y registrarla acá y con `hallazgo`. Si falla, arreglo hija con worker nuevo.
-3. Si aprueba: `pregunta:` a Denis por los «no verificable» (configuración real y baja del 20 %) antes de mergear. Antes del merge
-   falta también el `/code-review medium main...feat/menos-tokens` si este archivo no lo registra.
+3. Si aprueba: `pregunta:` a Denis por los «no verificable» (configuración real y baja del 20 %) antes de mergear. La `/code-review`
+   (`r_38f44893248a`), `review-pr` (`r_104de85674d1`) y el concilio ya están hechos.
 4. Merge, pasos del plan, `configurar.py ver` para Denis con la sección «para mostrarle a Denis», limpieza, archivo y `cierre:`.
 5. `pregunta:` antes de borrar las ramas `Ranteck/mt-adv13` y `Ranteck/mt-adv5`.
