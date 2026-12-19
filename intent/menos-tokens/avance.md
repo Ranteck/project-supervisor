@@ -593,3 +593,13 @@ Deuda: no se agregó ninguna de las dos líneas. La medida ya está anotada y lo
 
 Revisión mía: leí las tres muestras de E57 y la de E104, las dos reglas que más habían fallado, y cumplen. Commit probado: `d06e830`.
 Cuatro puntos quedan `no verificable` hasta aplicar la configuración real y medir dos intents: los decide Denis antes del merge.
+
+## 2026-12-19 · merge y pasos posteriores
+- Denis aceptó lo pendiente (`msg_63075becab4d`, `a`). Merge directo a `main`: `<previo>` `0446133`, `<nuevo>` `a4d8e38`.
+- `orca plugin update` y `restart` de `local.supervisar-orca`: corriendo, y su `contentHash` es el del catálogo (`e5510d23…`).
+- `configurar.py ver` desde `main`, salida 0, código `aced774455da2416abb42c109ce6f172dd862caf98921bd0a572a7e5fd700025`. Falta el OK de
+  Denis a esa salida; después lo aplica Denis en una terminal fuera de Claude Code. Si cambia la configuración, el código cambia.
+- Limpieza: borrados `mt-final4` y `mt-final5` con sus ramas (integradas y limpias) y, con su OK (`msg_91f2fad6fc27`, `a`), las ramas
+  `Ranteck/mt-adv13` (`f1656cf`) y `Ranteck/mt-adv5` (`a5f71b5`).
+- Falta: aplicar, la `Comprobación:` del plan, archivar la feature y `cierre:` con el commit probado `d06e830`. La cuarta y la quinta
+  prueba final ya están registradas arriba.
