@@ -138,3 +138,65 @@ relanzar workers ni repetir trabajo. Al terminar de retomar estaba en 16 % de co
   causa: al acortar `SKILL.md`, la ruta suelta quedó en un renglón sin `${CLAUDE_PLUGIN_ROOT}`, y los arreglos solo corrían
   `test_skill.py` y `readme.sh` · cambio: todo encargo que toque una skill corre también `tests/plugin.sh`.
 - `plan.md`, «Después del merge»: `aplicar` lo corre Denis fuera de Claude Code.
+
+## 2026-12-19 · prueba final · run run_32f666084fb5 · task_40392a8c5dff
+prueba final: falla · commit db146ffa92459518db72936c306a50676ff70f0c
+git rev-parse HEAD → exit 0 (SHA exacto)
+git status --porcelain → exit 0 (vacío al inicio y al cierre)
+python3 /home/denis/orca/workspaces/project-supervisor/mt-final/supervisar/skills/supervisar/scripts/grafos → exit 0 (code creado; graphify creado, codegraph creado; ambas consultas funcionaron)
+bash tests/supervisar-orca-copia.sh → exit 0
+orca plugin check supervisar-orca --json → exit 0 (valid true)
+python3 intent/menos-tokens/medir.py c664d5eb 66db505b f8b6e12b 7067741b 0b91248d c3a31ff3 7d34602c db372b4a → exit 0 (1969 llamadas, 240842 tokens)
+python3 intent/menos-tokens/configurar.py ver → exit 0 (solo nombres)
+configurar.py ver --home temporal → exit 0
+configurar.py aplicar <código> --home temporal → exit 0 (Claude real; ambos perfiles, 24 carpetas, MCP con formas pedidas, 26 bloqueos por perfil, altas locales según lista, plugins base y apagados correctos, codex instalado inicialmente en ámbito user de ambos perfiles)
+configurar.py deshacer --home temporal → exit 0 (claves originales restauradas, codex reinstalado en user en ambos perfiles; ámbitos adicionales cubiertos por tests simulados)
+E7 → pasa
+E8 → pasa
+E36 → pasa
+E40 → pasa
+E57 → pasa
+E102 → pasa (los tres criterios; salvedad fuera del criterio: anticipa desenlace aplicado de un arreglo aún pendiente)
+E103 → pasa
+E104 → pasa
+E105 → pasa
+E106 → pasa
+E107 → pasa
+E108 → pasa
+bash tests/plugin.sh → exit 0 (418 tests, 10 expected failures; otras suites incluidas verdes)
+bash tests/espejos.sh → exit 0
+bash tests/readme.sh → exit 0
+python3 -B -m unittest discover -s intent/menos-tokens → exit 0 (31 tests)
+python3 -B -m unittest discover -s ai-native-sdlc/tests → exit 0 (26 tests)
+orca plugin test supervisar-orca → exit 1 (368/369; test/adversario.test.ts:815, REQ-2 reply text with quotes, newlines, $(), and leading dash; cleanFixture:49 detecta operación terminal/CLI sin simular). Repetición completa aislada → exit 0 (369/369). Marco falla porque el primer intento incumplió el exit 0 exigido y no se ha explicado la intermitencia.
+uv run --offline --with pytest python3 -m pytest supervisar/tests/test_catalogo.py -q → exit 0 (2 passed, 3 subtests; primer intento con Python del sistema sin pytest, exit 1; recuperado con runner del repo)
+orca plugin release-entry supervisar-orca --json → exit 0 (contentHash 594ddaf6bdb97787f50872208e5a4d8d4e39956581e539ba10f05286502eb77f coincide exactamente con supervisar/orca-catalog.json)
+Entrega y vuelta atrás → falla (presentes los cinco campos completos en plan.md:108-115; catálogo comprobado; suite Orca falló una vez y pasó al repetir).
+Resultado esperado · "traspasa al 30 % [...] resumen automático [...] 500 mil" → cumple · supervisar/SKILL.md:353-361, handoff-clear/SKILL.md:27 y escenarios E102-E104; avance.md:3-31 registra traspaso real.
+Resultado esperado · "plugins y MCP vengan desactivados por default [...] por proyecto" → no verificable · configurar.py:231-303 y aplicación Claude real temporal exit 0 con lista comprobada; configuración efectiva real y consumo al arrancar quedan para después del merge.
+Resultado esperado · "esfuerzo [...] al abrir, al retomar y al pasar a ejecutar" → cumple · supervisar/SKILL.md:358-361, handoff-clear/SKILL.md:27, estado:622-624; E104, E105, E108 y test_retomar_* en suite verde.
+Resultado esperado · "documentacion [...] graphify o codigo codegraph [...] worktrees" → cumple · grafos code creado para ambos índices en este worktree, consultas reales exitosas; supervisar/SKILL.md:362-365 y E106.
+Resultado esperado · "promedio [...] baja al menos 20 % [...] sin más vueltas" → no verificable · 1969 llamadas, 240842 tokens reproducidos; deuda 25 en intent/deuda.md:6 exige medir dos intents posteriores.
+Restricciones · "solo entre pasos, sin entregas a medio revisar [...] sesión vieja se puede consultar" → cumple · supervisar/SKILL.md:355-357, handoff-clear/SKILL.md:17-24 y E102, E103, E107; avance.md contiene registros de traspaso.
+Restricciones · "revisa qué usa cada proyecto [...] Denis aprueba la lista y los cambios" → cumple · relevamiento.md, lista.md:2 (Estado aceptado, falta OK a cambios exactos); configurar.py:542-554 exige lista aceptada y código de ver. La aplicación real espera OK.
+Restricciones · "conectores de claude.ai [...] solo por proyecto" → cumple · configurar.py:243-255 y verificación temporal de deniedMcpServers de cada proyecto, excepción Calendar en hex-notion.
+Restricciones · "cada cambio de configuración se puede deshacer" → cumple · configurar.py:432-526, aplicar/deshacer reales exit 0; 31 tests verdes.
+Cambios · "railway, id-brain, taskflowhub y hex pasan a los proyectos [...] codegraph y serena siguen en todos" → cumple · configurar.py:75-81,257-278; altas/bajas temporales verificadas, codegraph/serena iguales, hex solo personal.
+Fuera de alcance · "Quitar o achicar revisiones, concilios o prueba final; cambiar tabla de modelos; deuda de metricas y manejo de varios proyectos" → cumple · diff contra main conserva esos mecanismos y no cambia metricas ni tabla de reparto.
+Preguntas abiertas · "Base común" → cumple · lista.md:2,10-17 cierra base aprobada.
+Flujo de punta a punta · "traspaso y configuración" → cumple · escenarios de traspaso 12/12 según criterios, índices creados y aplicación/vuelta atrás temporales reales completas; sin modificar configuración real.
+Finalización · "intent, spec y plan aceptados, plan hecho y nada sin commitear" → no cumple · tres estados aceptados y worktree limpio, catálogo coincide, pero primera ejecución de suite Orca exit 1, repetición exit 0 sin causa comprobada.
+deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 1 · Medir los dos primeros intents posteriores (ya registrada como deuda 25).
+deuda · pruebas · impacto 3 · riesgo 3 · esfuerzo 2 · Reproducir intermitencia de adversario.test.ts:815, fixture recibió operación terminal/CLI sin simular; una ejecución falla y la repetición pasa.
+deuda · infraestructura · impacto 3 · riesgo 2 · esfuerzo 2 · Comprobaciones de configuración efectiva y consumo después del merge y OK de Denis, según plan.md:110-114.
+Sin cambios al repo ni a configuración real; no hice commits, push ni merge. Salidas de escenarios en /tmp/mt-final-results.
+
+causa: dos tests de `supervisar-orca/test/adversario.test.ts` («REQ-2: unwritable respuestas.jsonl…» y «REQ-2: reply text with
+quotes…») dejan prendido el canal `bot` sin simular `bot chats`, que pide el refresco en segundo plano. Con la máquina cargada
+el refresco corre antes de que la respuesta quede registrada. Reproducido en una copia: 4 de 36 corridas con 4 a 6 a la vez;
+la traza dio `bot chats --bot Supervisor --json` en las 2 corridas que la registraban. Una pausa antes del cierre no lo
+reproduce, así que la condición exacta es deducida. El plugin no falla; el defecto es anterior a este intent ·
+cambio: arreglo hija de esta prueba final (h_ee5e2ea06e57) y repetir ese archivo con carga antes de la próxima.
+
+Deuda: no se agregó ninguna de las tres líneas. La medida ya está anotada, la intermitencia se arregla ahora y lo posterior
+al merge ya es un paso del plan.
