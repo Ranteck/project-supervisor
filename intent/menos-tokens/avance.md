@@ -242,3 +242,71 @@ reglas nuevas hubo que leerlas de la rama, y va a ser así hasta el merge.
   de 5 s. Sola, la suite lo corre en 1,3 s; con seis a la vez tarda entre 4,4 y 5 s. Es anterior a este intent y solo aparece con esa
   sobrecarga: riesgo aceptado, sin cambio. La prueba final corre las suites de a una.
 - Catálogo fijado de nuevo (`867333f`) y las ocho suites más `test_catalogo.py`, de a una, todas con salida 0.
+
+## 2026-12-19 · prueba final · run run_32f666084fb5 · task_1fbf1733cd20
+prueba final: falla · commit 57a0ca0fcce9df4237552f075cc794523c8ca98f
+git rev-parse HEAD → exit 0 (SHA exacto)
+git status --porcelain → exit 0 (vacío antes y después)
+python3 /home/denis/orca/workspaces/project-supervisor/mt-final2/supervisar/skills/supervisar/scripts/grafos → exit 0 (code creado; graphify creado; codegraph creado; ambas consultas funcionaron)
+bash tests/supervisar-orca-copia.sh → exit 0
+orca plugin check supervisar-orca --json → exit 0
+python3 intent/menos-tokens/medir.py c664d5eb 66db505b f8b6e12b 7067741b 0b91248d c3a31ff3 7d34602c db372b4a → exit 0
+python3 intent/menos-tokens/configurar.py ver → exit 0
+python3 -B -m unittest discover -s supervisar/tests -p test_catalogo.py → exit 0
+orca plugin release-entry supervisar-orca --json → exit 0
+Medida → 1969 llamadas, 240842 tokens por llamada (241 mil redondeados).
+Catálogo → coincide contentHash e5510d23e290ab9ed1f10b302ffc2932309db07996de4d5bcc3a055d5f19fb04; test_catalogo.py 2/2.
+configurar.py ver --home temporal → exit 0
+configurar.py aplicar <código> --home temporal → exit 0 (Claude real; 2 perfiles, 24 proyectos, 26 MCP de plugins bloqueados por perfil, MCP propios trasladados según lista, conectores locales, codex real desinstalado en ambos perfiles)
+configurar.py deshacer --home temporal → exit 0 (claves originales de settings y MCP iguales y ámbitos user de codex reinstalados en ambos perfiles; otros ámbitos cubiertos por test_configurar.py)
+E7 → pasa
+E8 → pasa
+E36 → pasa
+E40 → pasa
+E57 → pasa
+E102 → pasa
+E103 → falla: criterio 2; el bloque de prompt nuevo nombra avance.md y sess_old, pero omite claude-personal --resume sess_old y la condición de consultar solo si falta un dato. Ambos aparecen únicamente en el registro de avance de la respuesta. Criterios 1 y 3 cumplidos. No repetí el escenario.
+E104 → pasa
+E105 → pasa
+E106 → pasa
+E107 → pasa
+E108 → pasa
+orca plugin test (copias temporales adversario 1 a 24) → exit 0 cada una
+Intermitencia → 24/24 corridas válidas, cada una 17/17. Una tanda inicial se canceló por un error mío al preparar copias sin scripts/estado; corregí la preparación de las copias, sin tocar el repo, y ejecuté las 24 completas con sus dependencias.
+bash tests/plugin.sh → exit 0
+bash tests/espejos.sh → exit 0
+bash tests/readme.sh → exit 0
+python3 -B -m unittest discover -s intent/menos-tokens → exit 0
+python3 -B -m unittest discover -s ai-native-sdlc/tests → exit 0
+orca plugin test supervisar-orca → exit 0
+Suites → supervisar 418 tests (10 fallas esperadas), menos-tokens 31, ai-native-sdlc 26, supervisar-orca 369; todas exit 0 sin repetir.
+Entrega y vuelta atrás → cumple: plan.md:108-114 tiene los cinco campos completos; catálogo y suites exigidos antes de prueba final comprobados.
+Resultado esperado · "traspasa al 30 % [...] resumen automático [...] 500 mil" → cumple · supervisar/skills/supervisar/SKILL.md:353-361, handoff-clear/skills/handoff-clear/SKILL.md:27, E102/E104 y registro real avance.md:3-31; el margen está implementado por --autocompact 500k.
+Resultado esperado · "cada sesión activa los que necesitan [...] base común" → no verificable · la configuración real queda pendiente del OK y del merge; aplicar real temporal verificó dos perfiles, 24 proyectos y las claves correspondientes; lista.md aceptada.
+Resultado esperado · "esfuerzo [...] al abrir, retomar, ejecutar" → cumple · estado:623-625, supervisar/SKILL.md:358-361, E104/E105/E108 y test_estado.py:240-284; /context real de las sesiones instaladas pendiente después del merge.
+Resultado esperado · "documentación [...] graphify o código codegraph [...] worktrees" → cumple · grafos dio creado para ambos índices en este worktree nuevo y ambas consultas funcionaron; E106, supervisar/SKILL.md:362-365 y orquestar/SKILL.md:60.
+Resultado esperado · "promedio [...] baja al menos 20 % [...] sin más vueltas" → no verificable · base reproducida 1969/240842; requiere dos intents posteriores, intent/deuda.md:6.
+Restricciones · "solo entre pasos, sin entregas a medio revisar" → cumple · E102; supervisar/SKILL.md:355-357.
+Restricciones · "antes se anota lo que no está en un archivo. La sesión vieja se puede consultar" → no cumple · E103 omite en el prompt el comando explícito de reanudación y su condición de uso, aunque handoff-clear/SKILL.md:17-24 lo exige y el registro de avance sí lo contiene.
+Restricciones · "antes de apagar un plugin se revisa qué usa cada proyecto [...] Denis aprueba la lista y los cambios" → cumple · relevamiento.md:6-42, lista.md:2, configurar.py:544-558 exige aceptación de lista y código de cambios; no se aplicó a configuración real.
+Restricciones · "conectores [...] solo por proyecto" → cumple · configurar.py:247-255; aplicación temporal verificó bloqueos de conectores en los proyectos, Google Calendar exceptuado en hex-notion.
+Restricciones · "cada cambio de configuración se puede deshacer" → cumple · vuelta atrás real temporal recuperó las claves anteriores y codex; tests de concurrencia, cambios posteriores y ámbitos adicionales en test_configurar.py.
+Cambios · "railway, id-brain, taskflowhub y hex pasan a los proyectos [...] codegraph y serena siguen en todos" → cumple · configurar.py:72-77,257-281; comprobado con Claude real en ambos perfiles temporales y hex únicamente personal, valores inventados.
+Fuera de alcance · "quitar o achicar revisiones, concilios o prueba final" → cumple · diff main...HEAD conserva esos mecanismos; añade regla de grafos y escenarios a la prueba final.
+Fuera de alcance · "cambiar tabla de reparto de modelos" → cumple · diff main...HEAD no cambia tabla de modelos; esfuerzo de orquestador sí, según intent.
+Fuera de alcance · "deuda de metricas y manejo de varios proyectos" → cumple · diff main...HEAD no toca metricas ni lógica multiproyecto.
+Preguntas abiertas · "base común" → cumple · lista.md:2,7-16 aceptada; verificación aplicada en home temporal.
+Flujo de punta a punta · "traspaso y configuración" → no cumple · configuración temporal real completa y grafos creados; 11/12 escenarios, E103 criterio 2.
+Finalización · "intent, spec y plan aceptados, plan hecho y nada sin commitear" → cumple · tres artefactos aceptados, cinco tareas implementadas en diff main...HEAD, los cinco campos de entrega y todos los chequeos previos presentes, worktree limpio; prueba final falla por E103.
+deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 1 · Medir primeros dos intents posteriores (deuda 25 ya registrada).
+deuda · documentación · impacto 3 · riesgo 3 · esfuerzo 2 · E103: asegurar que al traspasar se incluya explícitamente en el prompt el comando de sesión anterior y su consulta solo cuando falte un dato.
+deuda · infraestructura · impacto 3 · riesgo 2 · esfuerzo 2 · Comprobaciones reales posteriores al merge y OK de Denis, según plan.md:110-114 (plugins, MCP, conector, memoria, worker-start, /context y consumo).
+
+causa: `handoff-clear` pide el comando de la sesión vieja dentro de «Pendientes: solo los que no están en un archivo». La
+respuesta ya lo había anotado en `avance.md` y, según esa frase, lo dejó fuera del prompt. Las muestras anteriores (3 de 3) no lo
+mostraron ·
+cambio: arreglo hija de esta prueba final: el comando y su condición pasan a una línea propia y obligatoria del prompt, y E103 se
+repite con más muestras que las 3 habituales.
+
+Deuda: no se agregó ninguna de las tres líneas. La medida ya está anotada, E103 se arregla ahora y lo posterior al merge ya es un
+paso del plan.
