@@ -405,3 +405,8 @@ Deuda: no se agregó ninguna de las tres líneas, por lo mismo que en las anteri
   «corré grafos». Si pasa de verdad, ese worker lee directo. No la cuento como limpia.
 - `tests/plugin.sh`, `tests/readme.sh` y `tests/supervisar-orca-copia.sh` con salida 0. El catálogo `867333f` sigue valiendo.
 - Falta la respuesta a `msg_5bf74818e6d0` (quién hace la cuarta prueba final); la frena `gate_450adfe961c8`.
+
+## 2026-12-19 · la cuarta prueba final espera a Codex
+Denis respondió `a` a `msg_5bf74818e6d0`: la hace Codex cuando vuelva la cuota, a las 15:22. El encargo completo, con el SHA, ya es una
+tarea «prueba final» sin despachar de este run; se lanza desde las 15:25 con `worker-start --task <id> --worktree new-child
+--name mt-final4 --base-branch <sha del encargo> --agent codex --model gpt-6.2-sol --effort medium`.
