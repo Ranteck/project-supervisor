@@ -443,3 +443,7 @@ Traspaso por contexto (30 %). Anotar debajo cómo salió.
    (`r_38f44893248a`), `review-pr` (`r_104de85674d1`) y el concilio ya están hechos.
 4. Merge, pasos del plan, `configurar.py ver` para Denis con la sección «para mostrarle a Denis», limpieza, archivo y `cierre:`.
 5. `pregunta:` antes de borrar las ramas `Ranteck/mt-adv13` y `Ranteck/mt-adv5`.
+
+**Cómo salió** (sesión `655e8182-547a-416e-9d59-4516d04565f9`): retomado sin consultar la sesión vieja. El run, la tarea, su SHA y los gates
+coinciden con lo anotado, la bandeja está vacía y los dos índices, al día. Alta `msg_cf5d2ced7da2`. Contexto al arrancar: 16 %.
+Faltaba un dato: el comando de lanzamiento dice «sha del encargo» y hubo que sacarlo de la tarea (`78eec96`, también en «Lo próximo»).
