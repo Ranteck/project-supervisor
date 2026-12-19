@@ -310,3 +310,11 @@ repite con más muestras que las 3 habituales.
 
 Deuda: no se agregó ninguna de las tres líneas. La medida ya está anotada, E103 se arregla ahora y lo posterior al merge ya es un
 paso del plan.
+
+## 2026-12-19 · arreglo de E103 antes de la tercera prueba final
+- `h_37438a562ad6` arreglado en `ff0bef2` (`task_eeb6ff54a463`): el registro de traspaso y el comando de la sesión vieja van en una
+  línea propia del prompt, aunque ya estén en `avance.md`. Antes del arreglo E103 pasaba 5 de 8; después, 10 de 10, con las diez
+  comprobadas por el orquestador en las salidas. E7, E102, E104, E107 y E108: 2 de 2 cada uno.
+- Riesgo aceptado: una de las dos muestras de E107 nombró `avance.md` sin el comando. Ese escenario no da el id de la sesión y su
+  criterio no pide el comando.
+- `tests/plugin.sh` y `tests/readme.sh` con salida 0 después del arreglo. No cambió `supervisar-orca/`: vale el catálogo `867333f`.
