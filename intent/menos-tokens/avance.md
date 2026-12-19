@@ -515,3 +515,14 @@ afectados. Los criterios y la prueba final no cambian.
 
 Deuda: no se agregó ninguna de las tres líneas. La medida ya está anotada, lo posterior al merge ya es un paso del plan y E57 se
 arregla ahora.
+
+## 2026-12-19 · arreglo de E57 y medición con el texto final
+- `h_48fabea12885` arreglado en `f574c57` (`task_0e51ede30b24`): el orquestador avisa siempre el traspaso y el perfil antes de abrir. E57
+  pasaba 8 de 10; con el texto final, 15 de 15. Checks repetidos por mí, con salida 0.
+- Los otros once escenarios, cinco muestras cada uno: ocho pasan 5 de 5; E104, 3 de 5; E106 y E107, 4 de 5. Leí las cuatro fallas y
+  son reales. Además, al abreviar se debilitaron dos obligaciones: esperar el OK de Denis para retomar un caído y pasar completos los
+  avisos charlados. Todo va en un solo arreglo (`r_e17b816894ec`) antes de la quinta prueba final.
+- Descartes: «Fin de turno» en lugar de «cada mensaje» (es el mismo momento) y la nota sobre `CLAUDE_CONFIG_DIR` (el perfil del alta ya
+  manda y E57 lo cubre).
+- Decisión: el tope de 32.931 bytes de `supervisar/SKILL.md` pasa a 34.000. No está en el intent, el spec ni el plan: era el tamaño en
+  `main`. Recortar para respetarlo causó E57 y estas pérdidas, y el margen cuesta unos 300 tokens por sesión.
