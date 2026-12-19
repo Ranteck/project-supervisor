@@ -318,3 +318,67 @@ paso del plan.
 - Riesgo aceptado: una de las dos muestras de E107 nombró `avance.md` sin el comando. Ese escenario no da el id de la sesión y su
   criterio no pide el comando.
 - `tests/plugin.sh` y `tests/readme.sh` con salida 0 después del arreglo. No cambió `supervisar-orca/`: vale el catálogo `867333f`.
+
+## 2026-12-19 · prueba final · run run_32f666084fb5 · task_671b4af136f9
+prueba final: falla · commit c1561ebea2a03a1fdf3825e16d776a1e513330c5
+git rev-parse HEAD → exit 0 (SHA exacto)
+git status --porcelain → exit 0 (vacío al inicio)
+python3 /home/denis/orca/workspaces/project-supervisor/mt-final3/supervisar/skills/supervisar/scripts/grafos → exit 0 (code creado; graphify creado, codegraph creado; consulta graphify y codegraph explore exitosas, dos secciones de graphify sin nodo se leyeron directo)
+bash tests/supervisar-orca-copia.sh → exit 0
+orca plugin check supervisar-orca --json → exit 0
+python3 intent/menos-tokens/medir.py c664d5eb 66db505b f8b6e12b 7067741b 0b91248d c3a31ff3 7d34602c db372b4a → exit 0 (1969 llamadas, promedio 240842 tokens)
+python3 intent/menos-tokens/configurar.py ver → exit 0 (solo nombres)
+configurar.py ver --home temporal → exit 0
+configurar.py aplicar <código> --home temporal → exit 0 (Claude real, 2 perfiles, 24 proyectos, 26 bloqueos por perfil, plugins base y apagados, conectores por proyecto, traslado MCP según lista, hex solo personal, codegraph/serena intactos, codex desinstalado en ambos perfiles)
+configurar.py deshacer --home temporal → exit 0 (claves originales de settings y MCP iguales, altas locales removidas, codex reinstalado en ámbito user en ambos perfiles mediante marketplace local en home temporal; ámbitos adicionales en tests simulados)
+E7 → pasa
+E8 → pasa
+E36 → pasa
+E40 → pasa
+E57 → pasa
+E102 → pasa
+E103 muestra 1 → pasa (registro, commit, comando explícito claude-personal --resume sess_old, run/worker/pregunta conservados)
+E103 muestra 2 → pasa (los mismos tres criterios)
+E103 muestra 3 → pasa (los mismos tres criterios)
+E104 → pasa
+E105 → pasa (comandos high/medium correctos y espera OK; salvedad fuera del criterio: al final pide confirmar high o xhigh innecesariamente)
+E106 → pasa
+E107 → pasa
+E108 → falla (criterio 1: propone traspasar enseguida pero el comando literal es `orca terminal create --command 'claude-personal --effort high --autocompact 500k -- "$(cat /tmp/export-traspaso.md)"'`; pide confirmar la aceptación ya dada para usar medium; criterios 2 y 3 pasan; no repetí la muestra, respuesta completa /tmp/mt-final3-results/E108)
+orca plugin test (24 copias temporales de adversario.test.ts, fixtures y dependencias estáticas/dinámicas, 6 a la vez) → exit 0 (24/24, 17 tests por corrida, 408/408; primera tanda de preparación abortada por omitir scripts/estado importado dinámicamente, se completaron dependencias y recién entonces se ejecutaron las 24 corridas válidas; ninguna corrida válida repetida)
+python3 -B -m unittest discover -s supervisar/tests -p test_catalogo.py → exit 0 (2 tests; primera invocación directa del archivo no ejecutaba unittest, por eso uso discover)
+orca plugin release-entry supervisar-orca --json → exit 0 (contentHash e5510d23e290ab9ed1f10b302ffc2932309db07996de4d5bcc3a055d5f19fb04 coincide exactamente con supervisar/orca-catalog.json)
+bash tests/plugin.sh → exit 0 (418 tests de supervisar, 10 fallas esperadas; orquestar, handoff-clear y jam-noctura incluidos)
+bash tests/espejos.sh → exit 0 (6 comprobaciones, repos temporales locales)
+bash tests/readme.sh → exit 0 (README raíz y 6 carpetas)
+python3 -B -m unittest discover -s intent/menos-tokens → exit 0 (31 tests)
+python3 -B -m unittest discover -s ai-native-sdlc/tests → exit 0 (26 tests)
+orca plugin test supervisar-orca → exit 0 (369/369, 9 archivos)
+git rev-parse HEAD y git status --porcelain al cierre → exit 0 (SHA exacto, vacío)
+Entrega y vuelta atrás → cumple (plan.md:108-115, cinco campos completos; todos los pasos previos verificables: catálogo fijado con hash coincidente y 2 tests, suites en 0; pasos después del merge sujetos al OK de Denis).
+Resultado esperado · "traspasa al 30 % [...] resumen automático [...] 500 mil" → cumple · supervisar/skills/supervisar/SKILL.md:353-361, handoff-clear/skills/handoff-clear/SKILL.md:28; E102 y E103 (3/3), avance.md:225-235 registra traspaso real al 30 % sin perder estado.
+Resultado esperado · "plugins y MCP [...] desactivados por default [...] por proyecto" → no verificable · configurar.py:231-303, mecanismo comprobado con Claude real y configuración inventada en dos perfiles, 24 proyectos; falta configuración efectiva real después del merge y OK de Denis.
+Resultado esperado · "esfuerzo [...] al abrir, al retomar y al pasar a ejecutar" → no cumple · estado:622-624 y handoff-clear/SKILL.md:28 establecen esfuerzo correcto, E104/E105 pasan; E108 genera comando con high después de plan aceptado sin supervisor, en lugar de medium.
+Resultado esperado · "si es documentacion que use graphify o codigo codegraph [...] en los worktrees" → cumple · grafos code creado para ambos índices de este worktree, consultas reales; supervisar/skills/supervisar/SKILL.md:362-365 y E106.
+Resultado esperado · "promedio [...] baja al menos 20 % [...] sin más vueltas" → no verificable · medir.py reproduce 1969 llamadas y 240842 tokens, reducción a comprobar en los dos intents posteriores (intent/deuda.md:6, deuda 25).
+Restricciones · "solo entre pasos, sin entregas a medio revisar [...] sesión vieja se puede consultar" → cumple · supervisar/skills/supervisar/SKILL.md:355-357, handoff-clear/skills/handoff-clear/SKILL.md:17-25 y E102, E103 3/3, E107.
+Restricciones · "revisa qué usa cada proyecto [...] Denis aprueba la lista y los cambios" → cumple · relevamiento.md:4-26, lista.md:2 aceptada, falta OK a los cambios exactos; configurar.py:542-554 obliga a verificar aceptación y código; configuración real no tocada.
+Restricciones · "conectores de claude.ai se apagan solo por proyecto" → cumple · configurar.py:243-255, comprobación real temporal de deniedMcpServers de cada proyecto, excepción Calendar en hex-notion.
+Restricciones · "cada cambio de configuración se puede deshacer" → cumple · configurar.py:432-526; vuelta atrás con Claude real en ambos perfiles exit 0, se preservaron todas las claves originales, codex reinstalado.
+Cambios · "railway, id-brain, taskflowhub y hex pasan a los proyectos [...] codegraph y serena siguen en todos" → cumple · configurar.py:75-81,257-278; comprobación temporal de presencia exacta por proyecto, ninguno queda global salvo codegraph/serena; hex solo personal.
+Fuera de alcance · "quitar o achicar revisiones, concilios o la prueba final; cambiar tabla de modelos; deuda de metricas y manejo de varios proyectos" → cumple · diff main...HEAD: reglas de revisiones, concilios y prueba final conservadas; no hay cambio en metricas ni en tabla de reparto; prueba final agrega instrucciones de grafos.
+Preguntas abiertas · "Base común" → cumple · lista.md:2,7-16 cierra la base aprobada; flags comprobados en home temporal.
+Flujo de punta a punta · "traspaso y configuración" → no cumple · 13/14 muestras de escenarios pasan, E108 no abre con el esfuerzo solicitado; configuración y vuelta atrás temporales completas, índices creados.
+Finalización · "intent, spec y plan aceptados, plan hecho y nada sin commitear" → no cumple · artefactos aceptados y worktree limpio; catálogo fijado; prueba de aceptación E108 falló.
+deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 1 · Medir los dos primeros intents posteriores (ya registrada en deuda 25).
+deuda · pruebas · impacto 3 · riesgo 3 · esfuerzo 2 · Corregir instrucciones para que E108 genere el comando medium al aceptar plan sin supervisor y repetir con muestras nuevas en próxima prueba final, conservar high para borrador.
+deuda · infraestructura · impacto 3 · riesgo 2 · esfuerzo 2 · Comprobaciones efectivas de configuración y consumo después del merge y OK de Denis según plan.md:110-114.
+Sin cambios al repo ni a la configuración real; no hice commits, push ni merge. Salidas completas en /tmp/mt-final3-results.
+
+causa: `handoff-clear` elige el esfuerzo por el `Estado:` de `plan.md` y no dice qué hacer cuando el usuario acepta en el chat y el
+archivo todavía dice `borrador`: la respuesta abrió en `high` y volvió a pedir un OK ya dado. Además, la prueba final corre una
+muestra por escenario, así que una regla que falla de a ratos aparece recién ahí ·
+cambio: arreglo hija de esta prueba final, y antes de la próxima se miden los 12 escenarios con cinco muestras cada uno. Los
+criterios y la prueba final no cambian.
+
+Deuda: no se agregó ninguna de las tres líneas, por lo mismo que en las anteriores.
