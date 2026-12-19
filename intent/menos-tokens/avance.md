@@ -227,3 +227,8 @@ Traspaso por contexto (30 %). Anotar debajo cómo salió.
    no cambie a mano `railway`, `id-brain`, `taskflowhub` ni `hex` mientras corre `aplicar`.
 6. Limpieza: worktrees `mt-final`, `mt-adv13` y `mt-adv5`; los dos últimos no pasan el chequeo de integración (solo tienen tests
    del adversario), así que borrarlos pide `pregunta:`.
+
+**Cómo salió:** bien. La sesión nueva tomó el run al primer intento, mandó el alta (`msg_b9f627494478`) y arrancó en 16 % ya con
+las skills, el plan y este archivo leídos. Nombró el paso, el worker activo y lo próximo sin abrir la sesión vieja ni repetir
+trabajo. `grafos`: los dos índices `al_dia`. Un detalle: las skills instaladas son las de `main` (traspaso al 40 %), así que las
+reglas nuevas hubo que leerlas de la rama, y va a ser así hasta el merge.
