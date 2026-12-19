@@ -124,3 +124,10 @@ relanzar workers ni repetir trabajo. Al terminar de retomar estaba en 16 % de co
 - `msg_2c770b7eaec0` → a): concilio lanzado con Codex, `ctx_f6a802974b86` (tarea `task_8ec2577c74b4`). Antigravity sigue
   en 0 % (Claude y GPT vuelven hoy a las 17:30; Gemini, el 20/12), así que el concilio es de un solo modelo.
 - `msg_8517c72f8274` → a): `supervisar/intent/intent.md` y `spec.md` dicen 30 % (`h_2f8ea27e925b` aplicado).
+
+**Concilio (2026-12-19, `r_e4e6c7de5c97`, solo Codex): aprobado con cambios**
+- Se aplican `h_f14fd7ed559d` y `h_3d7182f9b73a` con una sola regla: cada worker corre `grafos` en su carpeta antes de la
+  primera consulta (2,7 s; el candado espera al hook). Y `h_aa7eaf791d28`: el traspaso al 30 % nombra al orquestador.
+- Riesgo aceptado `h_4512553d2f82`: un MCP `stdio` sin `args` corta `aplicar` y deja su alta local al deshacer. Las entradas
+  reales de `railway` y `hex` llevan `args` en los dos perfiles; el global no se pierde.
+- Riesgo aceptado `h_f2ffbf0898c2`: un `graphify-out` enlazado a mano a otro checkout actualiza el destino.
