@@ -747,3 +747,16 @@ Las dos líneas `no verificable` son la medida, que Denis ya aceptó (`msg_63075
 - `ver` desde `main`: mismo código (`aced7744…`), 426 de 428. `pregunta:` a Denis con el comando (`msg_9765d67e0ad0`) y otra por la rama `mt-adv6` (`msg_434bd8026e07`).
 - Falta: que Denis aplique, el resto de la `Comprobación:`, limpieza, archivo y `cierre:` con `34e0e09`.
 - Con el OK de Denis (`msg_434bd8026e07`, `a`), borrados el worktree y la rama `Ranteck/mt-adv6` (`132da74`).
+
+## 2026-12-19 · `Comprobación:` del plan, completa
+- **Aplicado:** Denis corrió `aplicar` (`msg_9765d67e0ad0`, `a`). 428 de 428, y las 428 operaciones están en su estado final.
+- **`codex`:** no figura en ningún perfil, y `worker-start --agent codex` siguió andando ya desinstalado (`task_4db92cecf974`, `task_c141c3410345`).
+- **Llamadas inocuas** (perfil personal): Context7, `codegraph` y la búsqueda de `claude-mem` respondieron.
+- **`claude-mem`:** una sesión de cada perfil dejó su resumen guardado. El observador usa el login del perfil personal (coincide el vencimiento de la
+  credencial). Sus transcripts quedan en `~/.claude` desde el 2026-12-10, antes de este cambio.
+- **Retomar:** con `--effort medium --autocompact 500k`, `/context` da 500k. Esta sesión, retomada con `--effort medium`, informa `medium`.
+- **Primera llamada en un repo vacío** (perfil personal): 54,0 mil con los bloqueos de un proyecto de la lista, contra 53 mil previstos. Sin ellos, porque
+  un proyecto nuevo arranca con todos los conectores, 62,4 mil; en `~/.claude`, 58,7 mil. Antes eran 70,4 mil.
+- **Queda en manos de Denis:** autenticar `id-brain` (los dos perfiles) y `taskflowhub` (personal).
+- No se dio la `Señal para volver atrás:`. Para deshacer, en una terminal fuera de Claude Code:
+  `python3 intent/archivo/menos-tokens/configurar.py deshacer`, y después el revert de CLAUDE.md, «Entrega».
