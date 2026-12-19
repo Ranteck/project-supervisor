@@ -665,3 +665,4 @@ Un dato ya no valía: `codex: false` tampoco está en el `settings.json` persona
   y no tiene Context7, que la lista da como base. Usos en ese perfil desde el 2026-11-18: Notion 77, Google Calendar 3, ningún otro.
   causa: el relevamiento de conectores salió de las sesiones del perfil personal · cambio: `pregunta:` a Denis; todo relevamiento de conectores va por cuenta.
 - **Falta:** las llamadas inocuas, la memoria de `claude-mem`, `/context` y el esfuerzo al retomar, y la primera llamada en un repo vacío.
+- Conectores de `~/.claude`: Denis eligió `a` (`msg_a98e5d285d5d`), cerrar sin tocarlos; anotados en `intent/deuda.md`.
