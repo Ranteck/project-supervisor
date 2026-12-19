@@ -382,3 +382,9 @@ cambio: arreglo hija de esta prueba final, y antes de la próxima se miden los 1
 criterios y la prueba final no cambian.
 
 Deuda: no se agregó ninguna de las tres líneas, por lo mismo que en las anteriores.
+
+## 2026-12-19 · arreglo de E108 y medición de escenarios
+- `h_8cf14d5214e3` arreglado en `eaa03ca` (`task_0579891d0101`): la aceptación explícita en el chat vale, el orquestador la anota en
+  `plan.md` y traspasa en `medium`. E108 pasaba 5 de 8; con el texto final, 10 de 10 (dos ajustes en el medio: 8 y 9 de 10).
+- Medición con cinco muestras de los otros once escenarios: diez pasan 5 de 5; E106, 3 de 5. Una respuesta busca con Grep por
+  defecto y otra corre `grafos` tras integrar solo si cambió código. Se arregla (`h_91758bab67fa`) antes de la cuarta prueba final.
