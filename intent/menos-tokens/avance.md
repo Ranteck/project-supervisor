@@ -666,3 +666,13 @@ Un dato ya no valía: `codex: false` tampoco está en el `settings.json` persona
   causa: el relevamiento de conectores salió de las sesiones del perfil personal · cambio: `pregunta:` a Denis; todo relevamiento de conectores va por cuenta.
 - **Falta:** las llamadas inocuas, la memoria de `claude-mem`, `/context` y el esfuerzo al retomar, y la primera llamada en un repo vacío.
 - Conectores de `~/.claude`: Denis eligió `a` (`msg_a98e5d285d5d`), cerrar sin tocarlos; anotados en `intent/deuda.md`.
+
+## 2026-12-19 · arreglo de la carpeta `plugins` compartida (`e_b11eeb114d2d`), aceptado
+- `545ffc2` (`task_8d1480a96c85`): una operación de `codex` ya hecha se acepta solo si la explica otro perfil con la misma carpeta `plugins`. El registro
+  real en 426 se retoma con el mismo código, con la clave `codex: false` o sin ella. Suite 39/39; con el `claude` real en un home temporal, cinco casos bien.
+- Comprobado en solo lectura sobre el registro real: `check_codex_settings` ya no frena.
+- `/code-review medium` y adversario (`task_4db92cecf974`; Antigravity se quedó sin cuota y lo hizo Codex): réplica del registro real y 82 cortes sin
+  perder la copia. Riesgos aceptados, sin arreglo: solo tocan la clave `codex` y la copia se conserva.
+  - `deshacer` no repone la clave de un perfil si, después de aplicar todo, se reinstaló `codex` desde el otro.
+  - `deshacer` cortado en plena reposición de esa clave pisa un cambio a mano hecho antes de retomarlo (dos tests en rojo, `132da74`, sin integrar).
+- Sin explicar: qué borró `codex: false` del perfil personal a las 19:05:21. En la prueba, `claude` no la quitó al desinstalar ni al arrancar.
