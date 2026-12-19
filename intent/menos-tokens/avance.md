@@ -659,4 +659,9 @@ Un dato ya no valía: `codex: false` tampoco está en el `settings.json` persona
   que suma cada proyecto son los aprobados (`bybit-lectura` no sale en la lista porque lo define un agente de trading), y el bot conserva `desktop-commander`. De más solo están `unslop`, ya conocido, y los que trae Claude Code.
 - **Sin conectar:** `id-brain` y `taskflowhub` piden autenticación, y `flock-validate` da conexión rechazada. En `backoffice-flock` y la carpeta del bot
   los servidores no se comprobaron, porque la carpeta no es de confianza.
-- **Falta:** el perfil `~/.claude`, las llamadas inocuas, la memoria de `claude-mem`, `/context` y el esfuerzo al retomar, y la primera llamada en un repo vacío.
+- **Perfil `~/.claude`** (las mismas 10 carpetas): plugins y MCP propios, los aprobados; `hex` no está porque siempre fue solo del personal.
+- **Hueco de `lista.md`:** la cuenta de claude.ai de `~/.claude` es otra. Tiene 30 conectores que la lista no nombra y que siguen prendidos en todos los
+  proyectos (8 conectados: Claude Data, Meetings, TaskflowHub, I+D Brain, Google Docs, Sheets y Slides, BrenMCP; el resto pide autenticación),
+  y no tiene Context7, que la lista da como base. Usos en ese perfil desde el 2026-11-18: Notion 77, Google Calendar 3, ningún otro.
+  causa: el relevamiento de conectores salió de las sesiones del perfil personal · cambio: `pregunta:` a Denis; todo relevamiento de conectores va por cuenta.
+- **Falta:** las llamadas inocuas, la memoria de `claude-mem`, `/context` y el esfuerzo al retomar, y la primera llamada en un repo vacío.
