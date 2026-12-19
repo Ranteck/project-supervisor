@@ -746,3 +746,4 @@ Las dos líneas `no verificable` son la medida, que Denis ya aceptó (`msg_63075
   `34e0e09`; después, sus tests, el catálogo y `readme.sh` en 0. El `contentHash` instalado del plugin de Orca es el del catálogo (`aad4e073…`).
 - `ver` desde `main`: mismo código (`aced7744…`), 426 de 428. `pregunta:` a Denis con el comando (`msg_9765d67e0ad0`) y otra por la rama `mt-adv6` (`msg_434bd8026e07`).
 - Falta: que Denis aplique, el resto de la `Comprobación:`, limpieza, archivo y `cierre:` con `34e0e09`.
+- Con el OK de Denis (`msg_434bd8026e07`, `a`), borrados el worktree y la rama `Ranteck/mt-adv6` (`132da74`).
