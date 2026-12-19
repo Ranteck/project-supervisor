@@ -526,3 +526,12 @@ arregla ahora.
   manda y E57 lo cubre).
 - Decisión: el tope de 32.931 bytes de `supervisar/SKILL.md` pasa a 34.000. No está en el intent, el spec ni el plan: era el tamaño en
   `main`. Recortar para respetarlo causó E57 y estas pérdidas, y el margen cuesta unos 300 tokens por sesión.
+
+## 2026-12-19 · reglas abreviadas, listo para la quinta prueba final
+- `r_e17b816894ec` arreglada en `a2fdab5` (`task_7d2658e459e2`): plan recién aceptado, lectura con índices, mudanza por rama, OK de Denis
+  para retomar un caído y avisos completos. `SKILL.md` queda en 33.923 bytes, con tope en 34.000.
+- Muestras: en la primera ronda, 79 de 80 (E57, E104 y E107, 10 de 10; E106, 9 de 10; los otros ocho, 5 de 5). Se ajustó solo la regla de
+  lectura y, con el texto final, E106 dio 10 de 10, y E7 y E102, 3 de 3. Las demás reglas no cambiaron entre rondas.
+- Repetí los checks y `test_catalogo.py`, con salida 0, y comprobé la regla de lectura contra `scripts/grafos`. El catálogo `867333f` sigue
+  valiendo y `main` no tiene nada sin integrar.
+- La quinta prueba final va con Codex y el mismo encargo, con tres muestras también para E57.
