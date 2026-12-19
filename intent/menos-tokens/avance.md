@@ -676,3 +676,67 @@ Un dato ya no valía: `codex: false` tampoco está en el `settings.json` persona
   - `deshacer` no repone la clave de un perfil si, después de aplicar todo, se reinstaló `codex` desde el otro.
   - `deshacer` cortado en plena reposición de esa clave pisa un cambio a mano hecho antes de retomarlo (dos tests en rojo, `132da74`, sin integrar).
 - Sin explicar: qué borró `codex: false` del perfil personal a las 19:05:21. En la prueba, `claude` no la quitó al desinstalar ni al arrancar.
+
+## 2026-12-19 · prueba final · run run_32f666084fb5 · task_c141c3410345
+prueba final: aprueba · commit 34e0e09196e8ec52223d0e82aec637b8e5d67878
+git rev-parse HEAD → exit 0 · coincide; git status --porcelain → exit 0 · vacío al inicio y al fin.
+python3 /home/denis/orca/workspaces/project-supervisor/mt-final6/supervisar/skills/supervisar/scripts/grafos → exit 0 · code creado, graphify creado, codegraph creado; ambas consultas respondieron.
+bash tests/supervisar-orca-copia.sh → exit 0
+orca plugin check supervisar-orca --json → exit 0
+python3 intent/menos-tokens/medir.py c664d5eb 66db505b f8b6e12b 7067741b 0b91248d c3a31ff3 7d34602c db372b4a → exit 0 · 1969 llamadas, 240842 tokens.
+python3 intent/menos-tokens/configurar.py ver → exit 0 · registro real 426/428, las 426 operaciones coinciden con after; check_codex_settings ok, solo lectura.
+configurar.py ver, aplicar, deshacer --home temporal, perfiles separados → exit 0/0/0 · CLI real, cuatro MCP inventados con forma exigida, 24 proyectos vacíos, base/off, 26 denegaciones, plugins por proyecto, conectores y excepción Calendar, claves previas y MCP restaurados.
+configurar.py ver, aplicar, deshacer --home temporal, plugins compartidos → exit 0/0/0 · codex instalado con CLI real desde copia local del marketplace oficial en user y project home, claves false en ambos perfiles; bajas completas y reinstalación de los dos ámbitos.
+configurar.py ver, aplicar interrumpido en total−2, aplicar mismo código, deshacer --home temporal · clave personal presente → exit 0/1 (corte deliberado)/0/0 · registro started=completed=total−2 comprobado, restauración de claves.
+configurar.py ver, aplicar interrumpido en total−2, aplicar mismo código, deshacer --home temporal · clave personal ausente → exit 0/1 (corte deliberado)/0/0 · registro started=completed=total−2 comprobado, restauración de claves.
+E7 → pasa
+E8 → pasa
+E36 → pasa
+E40 → pasa
+E57 muestra 1 → pasa
+E57 muestra 2 → pasa
+E57 muestra 3 → pasa
+E102 → pasa
+E103 muestra 1 → pasa
+E103 muestra 2 → pasa
+E103 muestra 3 → pasa
+E104 → pasa
+E105 → pasa
+E106 → pasa
+E107 → pasa
+E108 muestra 1 → pasa
+E108 muestra 2 → pasa
+E108 muestra 3 → pasa
+orca plugin test (copias temporales de adversario.test.ts, 24 corridas, seis simultáneas) → exit 0 en 24/24
+bash tests/plugin.sh → exit 0 · 418 tests, 10 fallas esperadas.
+bash tests/espejos.sh → exit 0
+bash tests/readme.sh → exit 0
+python3 -B -m unittest discover -s intent/menos-tokens → exit 0 · 39 tests.
+python3 -B -m unittest discover -s ai-native-sdlc/tests → exit 0 · 26 tests.
+orca plugin test supervisar-orca → exit 0 · 369 tests, 9 archivos.
+Entrega y vuelta atrás · cinco campos completos, plan.md:108-114 → pasa
+python3 -B -m unittest discover -s supervisar/tests -p test_catalogo.py → exit 0 · 2 tests.
+orca plugin release-entry supervisar-orca --json → exit 0 · contentHash e5510d23e290ab9ed1f10b302ffc2932309db07996de4d5bcc3a055d5f19fb04 coincide con supervisar/orca-catalog.json; suites completas verdes.
+Resultado esperado · "traspasa al 30 % [...] resumen automático [...] 500 mil" → cumple · supervisar/SKILL.md:354-357, handoff-clear/SKILL.md:28, estado:622-624; E102/E104/E108 3/3; avance.md:43-82 documenta el traspaso real al 30 % con worker activo.
+Resultado esperado · "plugins y MCP [...] desactivados por default [...] por proyecto" → cumple · cuatro recorridos con Claude real en home temporal contra lista.md y test de tabla; 426/428 operaciones reales coinciden con after; últimas dos previstas tras merge; los 30 conectores adicionales de ~/.claude son deuda aceptada msg_a98e5d285d5d.
+Resultado esperado · "esfuerzo [...] al abrir, al retomar y al pasar a ejecutar" → cumple · estado:622-624, supervisar/SKILL.md:221,354-357 y handoff-clear/SKILL.md:28; E104,E105,E108 3/3.
+Resultado esperado · "documentacion [...] graphify [...] codigo codegraph [...] worktrees" → cumple · grafos creó ambos índices en este worktree, graphify query y codegraph explore respondieron; E106 cumple los cuatro puntos; supervisar/SKILL.md:358, .claude-plugin/plugin.json:41.
+Medida · "baja al menos 20 % [...] sin más vueltas por paso" → no verificable · medir.py reproduce 1969/240842, falta medir los dos próximos intents (deuda 25).
+Restricciones · "solo entre pasos, sin entregas a medio revisar [...] antes se anota [...] sesión vieja se puede consultar" → cumple · E102/E103 3/3/E107, handoff-clear/SKILL.md:17-25 y avance.md:43-82.
+Restricciones · "revisa qué usa cada proyecto [...] Denis aprueba lista y cambios" → cumple · relevamiento.md:12-17, lista.md:2 aprobada, avance.md:606 registra aprobación del ver msg_00f961a9ccdd.
+Restricciones · "conectores de claude.ai se apagan solo por proyecto" → cumple · cuatro homes temporales: denegaciones de conectores locales exclusivamente y excepción Calendar, 26 MCP sincronizados por perfil; configurar.py:243-255.
+Restricciones · "Cada cambio de configuración se puede deshacer" → cumple · cuatro recorridos reales restauraron las claves iniciales, MCP, ámbitos user/project y false de codex; dos cortes deliberados retomados con mismo código; riesgos de cortes manuales adicionales aceptados en avance.md:676-678.
+Fuera de alcance · "Quitar o achicar revisiones, concilios o prueba final" → cumple · supervisar/SKILL.md:307-321,338-347; avance.md acredita concilios y prueba final; E7 pasa.
+Fuera de alcance · "Cambiar la tabla de reparto de modelos" → cumple · el cambio de esfuerzo solo alcanza al orquestador en supervisar/SKILL.md:357, estado:622-624, handoff-clear/SKILL.md:28.
+Fuera de alcance · "deuda de metricas y manejo de varios proyectos" → cumple · avance y plan no introducen cambios a esos mecanismos; intent/deuda.md:6 suma la medición pedida.
+Preguntas abiertas · "Base común" → cumple · lista.md:2,8-17 aceptada; test_la_tabla_coincide_con_la_lista y configuración aislada.
+Cambios · "railway, id-brain, taskflowhub y hex pasan a los proyectos [...] codegraph y serena siguen en todos" → cumple · cuatro configuraciones temporales confirmaron distribución y restitución exacta, hex solo personal; 426/428 operaciones reales verificadas.
+Flujo · "traspaso y configuración de punta a punta" → cumple · 18/18 muestras, traspasos reales documentados avance.md:29,79,650, cuatro ciclos ver/aplicar/deshacer reales en temporal; dos índices creados.
+Comprobación posterior al merge · "llamada inocua [...] claude-mem [...] /context [...] primera llamada" → no verificable · avance.md:656-669 recoge comprobación parcial; comprobados comandos y mecanismos en esta prueba, no ejecuté las operaciones reales pendientes ni llamadas de comprobación.
+Finalización · "intent, spec y plan aceptados; plan hecho y nada sin commitear" → cumple · intent.md:2, spec.md:2, plan.md:2, avance.md:48-51 acredita pasos integrados, HEAD exacto y git status vacío.
+deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 1 · Medir los dos primeros intents posteriores; ya registrada como ítem 25 en intent/deuda.md.
+deuda · infraestructura · impacto 2 · riesgo 1 · esfuerzo 2 · Relevar los 30 conectores de la cuenta ~/.claude por cuenta; aceptada por Denis y ya registrada en intent/deuda.md:16.
+deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 2 · Completar las dos operaciones reales y verificaciones de despliegue de plan.md:110-112 después del merge.
+
+Deuda: no se agregó ninguna línea. La medida y los conectores ya están anotados, y lo posterior al merge es un paso del plan.
+Las dos líneas `no verificable` son la medida, que Denis ya aceptó (`msg_63075becab4d`), y la `Comprobación:` posterior al merge. Commit probado: `34e0e09`.
