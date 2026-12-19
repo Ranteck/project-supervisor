@@ -57,3 +57,10 @@ Preguntas abiertas y cambios → cumple · intent sin preguntas abiertas ni enmi
 Flujo · abrir pregunta, seleccionar respuesta y volver a lista → cumple · render independiente con host simulado, request responder verificada (project, msg_id, body) y regreso a Pendientes; prueba real en Orca pendiente.
 Finalización · artefactos aceptados, implementación commiteada y worktree limpio → cumple · intent, 4 planes que cumplen función de spec y plan general aceptados, SHA fijado, status vacío; entrega posmerge no verificable.
 Salidas: /tmp/pa-final-logs (376/376 tests Orca; 418 unittest supervisar, 10 fallos esperados; 26 SDLC; 31 menos-tokens). Revisión hecha personalmente según encargo, sin cambios en repo ni avance.md.
+
+## 2026-12-19 · merge y pasos posteriores
+- Lo no verificable («instalados en Orca») se aceptó para después del merge (`msg_bcc18a83e28b`, `a`). Merge directo a `main`: `<previo>` `64512c4`, `<nuevo>` `e4e29ac`.
+- `orca plugin update` y `restart` de `local.supervisar-orca`: el `contentHash` instalado es el del catálogo (`aad4e073…`).
+- Captura con `orca plugin shot … --width 390`: el panel abre, lista las preguntas y muestra «Te necesitan 2», «3 plegadas» y «Avisos por: Diálogo en la PC».
+- La primera lectura tras el reinicio salió `degraded` (`terminal_close_failed`); la siguiente, 16 s después, `success`.
+- Falta: la captura del menú y del caído (piden la ventana minimizada, `msg_d9f1f11c2ebd`) y mirar los tres ajustes en Configuración.
