@@ -63,4 +63,6 @@ Salidas: /tmp/pa-final-logs (376/376 tests Orca; 418 unittest supervisar, 10 fal
 - `orca plugin update` y `restart` de `local.supervisar-orca`: el `contentHash` instalado es el del catálogo (`aad4e073…`).
 - Captura con `orca plugin shot … --width 390`: el panel abre, lista las preguntas y muestra «Te necesitan 2», «3 plegadas» y «Avisos por: Diálogo en la PC».
 - La primera lectura tras el reinicio salió `degraded` (`terminal_close_failed`); la siguiente, 16 s después, `success`.
-- Falta: la captura del menú y del caído (piden la ventana minimizada, `msg_d9f1f11c2ebd`) y mirar los tres ajustes en Configuración.
+- Sin captura del menú ni del caído (`msg_d9f1f11c2ebd`, `b`): valen los renders de la prueba final. No se miraron en Orca instalado
+  el menú, el nombre del caído ni las descripciones de los tres ajustes en Configuración, y no se probó responder desde el panel nuevo.
+- Limpieza: borrados `pa-final` y `pa-adversario` con sus ramas.
