@@ -605,3 +605,15 @@ Cuatro puntos quedan `no verificable` hasta aplicar la configuración real y med
   prueba final ya están registradas arriba.
 - Denis aprobó la salida de `ver` (`msg_00f961a9ccdd`, `a`). A las 16:40 todavía no estaba aplicada: `ver` daba el mismo código. La aplica
   Denis en su terminal y avisa; después va la `Comprobación:` del plan.
+
+## 2026-12-19 · `aplicar` quedó en 426 de 428
+- Denis lo corrió en su terminal (`msg_732aa2d58644`). Plugins, conectores y MCP quedaron aplicados; frenó al desinstalar `codex` del perfil
+  personal. No repite `aplicar` ni corre `deshacer` hasta que se lo pidamos con el comando exacto.
+- Causa, verificada en el código y en `copia.json`: `~/.claude-personal/plugins` es un enlace a `~/.claude/plugins`, así que desinstalar en
+  un perfil (424 y 425) lo saca del otro, y la 426 exige el estado anterior. Solo falta quitar `codex: false` del `settings.json`
+  personal, que no tiene efecto. El descarte «archivos compartidos por enlace entre perfiles (no hay)» de la ejecución era falso.
+
+causa: se descartó ese caso sin mirar los enlaces de los perfiles reales, y las pruebas con el `claude` real usaban dos carpetas
+`plugins` separadas · cambio: arreglo `` con un test que reproduce el enlace, en `aplicar` y en `deshacer`, y el home temporal de las
+pruebas copia los enlaces que tienen los perfiles reales.
+- `copia.json` es la única vuelta atrás: no editarlo ni borrarlo. Con el arreglo en `main`, `pregunta:` a Denis con el comando exacto.
