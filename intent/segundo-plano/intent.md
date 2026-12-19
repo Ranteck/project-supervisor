@@ -44,4 +44,8 @@ Denis; las skills `supervisar`, `orquestar` y `ai-native-sdlc`; `AI-NATIVE-SDLC.
 Ninguna previa al spec. Para el spec: qué corre fuera de las sesiones para avisar una caída.
 
 ## Cambios
-Ninguno.
+- 2026-12-19: desvío del playbook, aceptado por Denis. El playbook de `ai-native-sdlc` pide que una
+  persona apruebe siempre el paso del spec a construir («A human team mate always makes this call»).
+  En segundo plano, la decisión humana es el intent con su tanda de preguntas, y spec y plan los
+  aprueba el orquestador. Denis eligió la opción a (respuesta a `msg_9ccce512604d`): «I can complete
+  uh multiple projects at the same time. So I have to approve […] the intent».
