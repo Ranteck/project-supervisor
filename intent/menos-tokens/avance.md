@@ -617,3 +617,32 @@ causa: se descartó ese caso sin mirar los enlaces de los perfiles reales, y las
 `plugins` separadas · cambio: arreglo `e_b11eeb114d2d` (`task_8d1480a96c85`) con un test que reproduce el enlace, en `aplicar` y en `deshacer`, y el home temporal de las
 pruebas copia los enlaces que tienen los perfiles reales.
 - `copia.json` es la única vuelta atrás: no editarlo ni borrarlo. Con el arreglo en `main`, `pregunta:` a Denis con el comando exacto.
+
+## 2026-12-19 · traspaso · sesión 655e8182-547a-416e-9d59-4516d04565f9
+Traspaso por contexto (30 %). Anotar debajo cómo salió.
+
+**Estado**
+- `menos-tokens` está en `main` desde `a4d8e38` (previo: `0446133`), probado en `d06e830`. Los commits de la rama posteriores a `64512c4`
+  todavía no están en `main`.
+- La configuración real quedó aplicada en 426 de 428 (sección anterior).
+- Worker activo: `task_8d1480a96c85` (`ctx_310641d08b58`, Codex), en este mismo worktree. Sin preguntas ni gates abiertos.
+
+**Decisiones**
+- Denis aceptó los «no verificable» y el merge, borrar las ramas de los adversarios, y la salida de `ver`.
+- Denis no repite `aplicar` ni corre `deshacer` hasta recibir una `pregunta:` con el comando exacto.
+- Los plugins `unslop` están prendidos, no figuran en `lista.md`, Denis lo sabe y no pidió cambiarlos.
+
+**Descartes**
+- Editar `copia.json` a mano o correr `aplicar` desde Claude Code: es la única vuelta atrás y el script se niega.
+
+**Hallazgos abiertos:** `e_b11eeb114d2d`, en arreglo.
+
+**Lo próximo**
+1. Al llegar el `worker_done`: leer el diff entero, repetir los tests y mirar la prueba con el `claude` real. Como toca la configuración
+   real, un agente en contexto nuevo intenta romperlo (6.4) antes de integrarlo.
+2. `/code-review medium main...feat/menos-tokens`, prueba final nueva sobre ese commit (el encargo es el `spec` de `task_bb995d02cf30`: SHA
+   nuevo y el caso de la carpeta compartida), merge y push.
+3. `pregunta:` a Denis con el comando: `cd ~/Proyectos/project-supervisor && python3 intent/menos-tokens/configurar.py aplicar <código>`; el
+   código es el que muestra `ver` desde `main` (hoy `aced774455da2416…`, completo en «merge y pasos posteriores»).
+4. `Comprobación:` del plan. Lo que ya está aplicado se puede comprobar, en solo lectura, sin esperar el arreglo.
+5. Limpieza, archivo y `cierre:` con el commit de la última prueba final aprobada.
