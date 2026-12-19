@@ -603,3 +603,5 @@ Cuatro puntos quedan `no verificable` hasta aplicar la configuración real y med
   `Ranteck/mt-adv13` (`f1656cf`) y `Ranteck/mt-adv5` (`a5f71b5`).
 - Falta: aplicar, la `Comprobación:` del plan, archivar la feature y `cierre:` con el commit probado `d06e830`. La cuarta y la quinta
   prueba final ya están registradas arriba.
+- Denis aprobó la salida de `ver` (`msg_00f961a9ccdd`, `a`). A las 16:40 todavía no estaba aplicada: `ver` daba el mismo código. La aplica
+  Denis en su terminal y avisa; después va la `Comprobación:` del plan.
