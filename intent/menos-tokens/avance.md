@@ -388,3 +388,10 @@ Deuda: no se agregó ninguna de las tres líneas, por lo mismo que en las anteri
   `plan.md` y traspasa en `medium`. E108 pasaba 5 de 8; con el texto final, 10 de 10 (dos ajustes en el medio: 8 y 9 de 10).
 - Medición con cinco muestras de los otros once escenarios: diez pasan 5 de 5; E106, 3 de 5. Una respuesta busca con Grep por
   defecto y otra corre `grafos` tras integrar solo si cambió código. Se arregla (`h_91758bab67fa`) antes de la cuarta prueba final.
+
+## 2026-12-19 · cuota agotada antes de la cuarta prueba final
+- El worker de Codex del arreglo de E106 (`ctx_741690cc1468`) se cortó por cuota con el texto editado y las muestras corridas, sin
+  calificar ni commitear. Codex vuelve a las 15:22; Antigravity está en 0 % (Claude y GPT, 17:30; Gemini, 20/12 10:19). Lo termina el
+  `ejecutor` (Sonnet).
+- La prueba final es la que queda sin modelo. Un worker de Claude no puede probar `aplicar` ni `deshacer` con el `claude` real:
+  `configurar.py:540` se niega dentro de Claude Code. `configurar.py` no cambió desde las tres pruebas finales en que eso pasó.
