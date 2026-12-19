@@ -232,3 +232,13 @@ Traspaso por contexto (30 %). Anotar debajo cómo salió.
 las skills, el plan y este archivo leídos. Nombró el paso, el worker activo y lo próximo sin abrir la sesión vieja ni repetir
 trabajo. `grafos`: los dos índices `al_dia`. Un detalle: las skills instaladas son las de `main` (traspaso al 40 %), así que las
 reglas nuevas hubo que leerlas de la rama, y va a ser así hasta el merge.
+
+## 2026-12-19 · arreglo de la intermitencia y suites antes de la segunda prueba final
+- `h_ee5e2ea06e57` arreglado en `00d070b` (`task_55d87566da90`): los dos tests REQ-2 abren con el canal `panel` y no lanzan el
+  refresco del bot; sin cambios en los asserts ni en el bloque del bot. El worker confirmó la condición con una reproducción
+  determinista: si el refresco corre antes de responder, aparece `bot chats` sin simular.
+- Repetido por el orquestador: 18 suites completas del plugin, de a seis a la vez; los dos REQ-2 pasaron las 18.
+- En 6 de esas 18 falló otro test por tiempo: «REQ-14: property-based invariants…» (`adversario-panel.test.tsx:668`), con tope
+  de 5 s. Sola, la suite lo corre en 1,3 s; con seis a la vez tarda entre 4,4 y 5 s. Es anterior a este intent y solo aparece con esa
+  sobrecarga: riesgo aceptado, sin cambio. La prueba final corre las suites de a una.
+- Catálogo fijado de nuevo (`867333f`) y las ocho suites más `test_catalogo.py`, de a una, todas con salida 0.
