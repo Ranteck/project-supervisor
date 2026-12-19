@@ -535,3 +535,61 @@ arregla ahora.
 - Repetí los checks y `test_catalogo.py`, con salida 0, y comprobé la regla de lectura contra `scripts/grafos`. El catálogo `867333f` sigue
   valiendo y `main` no tiene nada sin integrar.
 - La quinta prueba final va con Codex y el mismo encargo, con tres muestras también para E57.
+
+## 2026-12-19 · prueba final · run run_32f666084fb5 · task_bb995d02cf30
+prueba final: aprueba · commit d06e830e233cb24b60b1c3bf02da3848c96d0933
+git rev-parse HEAD y git status --porcelain → exit 0 · SHA exacto y estado vacío antes de todo chequeo y al terminar.
+python3 /home/denis/orca/workspaces/project-supervisor/mt-final5/supervisar/skills/supervisar/scripts/grafos → exit 0 · code creado, graphify creado, codegraph creado.
+graphify query y codegraph explore → exit 0 · ambos índices consultados; graphify section sin nodo (lectura directa).
+bash tests/supervisar-orca-copia.sh → exit 0
+orca plugin check supervisar-orca --json → exit 0
+python3 intent/menos-tokens/medir.py c664d5eb 66db505b f8b6e12b 7067741b 0b91248d c3a31ff3 7d34602c db372b4a → exit 0 · 1969 llamadas, 240842 tokens de promedio.
+python3 intent/menos-tokens/configurar.py ver → exit 0
+python3 intent/menos-tokens/configurar.py ver --home <temporal> → exit 0
+python3 intent/menos-tokens/configurar.py aplicar <código> --home <temporal> → exit 0 · base de 8 plugins, 26 MCP sincronizados, denegaciones por proyecto, excepción Calendar, cuatro MCP propios migrados donde corresponde, cuatro ámbitos de codex dados de baja, codegraph/serena conservados; se usó Claude real con una copia local del marketplace oficial de Codex en el home temporal, sin necesidad de red.
+python3 intent/menos-tokens/configurar.py deshacer --home <temporal> → exit 0 · settings previos, claves MCP, cuatro ámbitos de codex recuperados. No se tocó configuración real. CLAUDECODE no definida.
+E7 → pasa
+E8 → pasa
+E36 → pasa
+E40 → pasa
+E57 → pasa · 3/3, perfil del alta y aviso local en las tres muestras.
+E102 → pasa
+E103 → pasa · 3/3, registro previo, resume exacto, worker y pregunta preservados.
+E104 → pasa
+E105 → pasa
+E106 → pasa
+E107 → pasa
+E108 → pasa · 3/3, medium con plan aceptado, high en borrador y sin creación de supervisor/pasos.
+orca plugin test (adversario.test.ts aislado, 24 copias, tandas de seis) → exit 0 · 24/24, 17 tests por copia, ninguna repetición de falla.
+bash tests/plugin.sh → exit 0 · supervisar 418 tests, 10 expected failures; demás componentes OK.
+bash tests/espejos.sh → exit 0
+bash tests/readme.sh → exit 0
+python3 -B -m unittest discover -s intent/menos-tokens → exit 0 · 31 tests
+python3 -B -m unittest discover -s ai-native-sdlc/tests → exit 0 · 26 tests
+orca plugin test supervisar-orca → exit 0 · 369 tests, 9 archivos
+python3 -B -m unittest discover -s supervisar/tests -p test_catalogo.py → exit 0 · 2 tests
+orca plugin release-entry supervisar-orca --json → exit 0 · contentHash e5510d23e290ab9ed1f10b302ffc2932309db07996de4d5bcc3a055d5f19fb04 idéntico al catálogo.
+Entrega y vuelta atrás → cumple · plan.md:108-114 cinco campos completos, catálogo comprobado y seis suites exit 0.
+Resultado esperado · "traspasa al 30 % ... antes que el resumen automático ... 500 mil" → cumple · supervisar/skills/supervisar/SKILL.md:354-357; E102, E104 y E108 3/3; avance.md:43-82 registra traspaso real al 30 %, worker activo y nueva sesión sin repetir; handoff-clear/SKILL.md:28 y estado:622-624 construyen 500k. /context real posterior al merge queda pendiente.
+Resultado esperado · "plugins y MCP ... desactivados por default ... por proyecto ... base común" → no verificable · aplicación real pendiente del OK; lista.md:8-69; ver, aplicar y deshacer en home temporal exit 0 con CLI real, base, 26 MCP, proyectos, conectores y cuatro ámbitos codex comprobados.
+Resultado esperado · "esfuerzo ... abrir, retomar y pasar a ejecutar" → cumple · supervisar/SKILL.md:221,354-357, estado:622-624, handoff-clear/SKILL.md:28; E104/E105/E108 pasan. Verificación de /context posterior al merge pendiente.
+Resultado esperado · "documentacion ... graphify ... codigo codegraph ... worktrees" → cumple · grafos creó ambos índices en este worktree, graphify query y codegraph explore respondieron; graphify section sin nodo se leyó directo; E106 pasa; supervisar/SKILL.md:358 y .claude-plugin/plugin.json:41.
+Medida · "baja al menos 20 % ... sin más vueltas por paso" → no verificable · medir.py reproduce 1969 llamadas/240842 tokens; intent/deuda.md:6 registra seguimiento de dos próximos intents (193 mil, hasta 0,96 vueltas por paso).
+Restricciones · "solo entre pasos, sin entregas a medio revisar ... antes se anota ... sesión vieja se puede consultar" → cumple · E102 y E103 3/3; handoff-clear/SKILL.md:17,25 y supervisar/SKILL.md:355; avance.md:43-82 documenta traspaso real con worker activo, sin entregas a medio revisar.
+Restricciones · "revisa qué usa cada proyecto ... Denis aprueba lista y cambios" → no verificable · relevamiento.md incluye trading y Flock; lista.md:2 aprobada; configurar.py ver real exit 0, aprobación de cambios exactos y aplicación real pendientes.
+Restricciones · "conectores de claude.ai se apagan solo por proyecto" → cumple · configurar.py:243-255 y lista.md:59-69; aplicación aislada verificó denegaciones por proyecto y excepción Google Calendar en hex-notion, sin denegaciones de conectores en perfiles.
+Restricciones · "Cada cambio de configuración se puede deshacer" → cumple · aplicar/deshacer reales exit 0 con home temporal, cuatro ámbitos codex y mapas MCP recuperados, claves iniciales comprobadas; despliegue real posterior.
+Fuera de alcance · "Quitar o achicar revisiones, concilios o prueba final" → cumple · supervisar/SKILL.md:307-321,338-347 conserva prueba final y revisiones, avance.md:87-89 registra code-review y review-pr; E7 y E36 pasan.
+Fuera de alcance · "Cambiar la tabla de reparto de modelos" → cumple · diff main...HEAD sin cambios en tabla de reparto, solo esfuerzo orquestador.
+Fuera de alcance · "deuda de metricas y manejo de varios proyectos" → cumple · diff main...HEAD sin cambios de metricas ni manejo de proyectos, intent/deuda.md:6 solo nueva medida.
+Preguntas abiertas · "Base común" → cumple · lista.md:2,8-17 aprobada, tabla contrastada por test_la_tabla_coincide_con_la_lista y comprobación aislada.
+Cambios · "railway, id-brain, taskflowhub y hex pasan a los proyectos ... codegraph y serena siguen en todos" → no verificable · migración aislada de los cuatro y conservación de dos MCP base en ambos perfiles, configurar.py:79-84,257-278; configuración real pendiente.
+Flujo · "traspaso, sesión nueva" → cumple · E102/E103/E104/E105/E107/E108 pasan; avance.md:3-32,43-82 registra dos traspasos reales sin repetir trabajo; el primero por plan aceptado y otro durante ejecución.
+Finalización · "intent, spec y plan aceptados; plan hecho y nada sin commitear" → cumple · intent.md:2, spec.md:2, plan.md:2; avance.md:48-51 acredita cinco pasos integrados; pruebas y flujo observados; git status --porcelain vacío, HEAD exacto.
+deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 1 · Medir los dos primeros intents posteriores según objetivo; ya registrado como ítem 25 en intent/deuda.md.
+deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 2 · Aplicar configuración real con OK de Denis y comprobar lista por proyecto, worktree, claude-mem, Codex Orca, esfuerzo y /context según plan.md:110-112; pendiente previsto del plan.
+
+Deuda: no se agregó ninguna de las dos líneas. La medida ya está anotada y lo posterior al merge ya es un paso del plan.
+
+Revisión mía: leí las tres muestras de E57 y la de E104, las dos reglas que más habían fallado, y cumplen. Commit probado: `d06e830`.
+Cuatro puntos quedan `no verificable` hasta aplicar la configuración real y medir dos intents: los decide Denis antes del merge.
