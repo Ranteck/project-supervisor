@@ -740,3 +740,9 @@ deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 2 · Completar las dos ope
 
 Deuda: no se agregó ninguna línea. La medida y los conectores ya están anotados, y lo posterior al merge es un paso del plan.
 Las dos líneas `no verificable` son la medida, que Denis ya aceptó (`msg_63075becab4d`), y la `Comprobación:` posterior al merge. Commit probado: `34e0e09`.
+
+## 2026-12-19 · merge del arreglo
+- `<previo>` `5a38458`, `<nuevo>` `133dddd`. La rama integró antes `main` (`panel-auditoria`), sin tocar `configurar.py`, que es el probado en
+  `34e0e09`; después, sus tests, el catálogo y `readme.sh` en 0. El `contentHash` instalado del plugin de Orca es el del catálogo (`aad4e073…`).
+- `ver` desde `main`: mismo código (`aced7744…`), 426 de 428. `pregunta:` a Denis con el comando (`msg_9765d67e0ad0`) y otra por la rama `mt-adv6` (`msg_434bd8026e07`).
+- Falta: que Denis aplique, el resto de la `Comprobación:`, limpieza, archivo y `cierre:` con `34e0e09`.
