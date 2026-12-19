@@ -415,13 +415,27 @@ def cleanup_settings(files):
                     raise
 
 
+def shared_codex(home, op, others):
+    return op["kind"] == "codex" and any(
+        other["kind"] == "codex" and other["profile"] != op["profile"] and
+        other["scope"] == op["scope"] and other["project"] == op["project"] and
+        (home / other["profile"] / "plugins").resolve() ==
+        (home / op["profile"] / "plugins").resolve()
+        for other in others
+    )
+
+
 def check_codex_settings(home, change, started, completed):
+    operations = change["operations"]
     for setting in change["codex_settings"]:
-        indices = [index for index, op in enumerate(change["operations"])
+        indices = [index for index, op in enumerate(operations)
                    if op["kind"] == "codex" and op["file"] == setting["file"]]
         if any(index < completed for index in indices):
             allowed = (setting["after"],)
-        elif any(index < started for index in indices):
+        elif any(index < started or (
+            shared_codex(home, operations[index], operations[:started]) and
+            current(home, operations[index]) == operations[index]["after"]
+        ) for index in indices):
             allowed = (setting["before"], setting["after"])
         else:
             allowed = (setting["before"],)
@@ -436,7 +450,9 @@ def apply(home, journal, state, change):
     check_codex_settings(home, change, started, completed)
     for index, op in enumerate(operations):
         allowed = (op["after"],) if index < completed else (op["before"],)
-        if completed <= index < started:
+        if completed <= index < started or (
+            index >= started and shared_codex(home, op, operations[:started])
+        ):
             allowed = (op["before"], op["after"])
         if current(home, op) not in allowed:
             raise ConfigError(f"Cambió desde la aprobación: {label(op)}")
@@ -457,7 +473,9 @@ def apply(home, journal, state, change):
                         current(home, local) != local["after"]):
                     raise ConfigError(f"No se confirmó el alta local: {label(local)}")
         actual = current(home, op)
-        if index >= started and actual != op["before"]:
+        if index >= started and actual != op["before"] and not (
+            actual == op["after"] and shared_codex(home, op, operations[:index])
+        ):
             raise ConfigError(f"Cambió desde la aprobación: {label(op)}")
         state["started"] = index + 1
         write(journal, state, 0o600)
@@ -486,9 +504,16 @@ def undo(home, journal, state):
         removed = {op["file"] for op in operations
                    if op["kind"] == "codex" and current(home, op) == op["after"]}
         for op in change["codex_settings"]:
-            if op["file"] not in removed:
+            if op["file"] not in removed and not any(
+                candidate["file"] == op["file"] and
+                shared_codex(home, candidate, operations) and
+                current(home, candidate) == candidate["after"]
+                for candidate in change["operations"][state["started"]:]
+            ):
                 continue
             actual = current(home, op)
+            if op["file"] not in removed and actual != op["after"]:
+                continue
             if actual != op["after"]:
                 print(f"Cambió después; se conserva: {label(op)}")
             restore.append({"op": op, "target": op["before"] if actual == op["after"] else actual})
@@ -504,7 +529,8 @@ def undo(home, journal, state):
             write(journal, state, 0o600)
             change_entry(home, op, op["before"], undo=True)
         elif actual != op["before"] or (
-            index < state["completed"] and state.get("undo_inflight") != index
+            index < state["completed"] and state.get("undo_inflight") != index and
+            not shared_codex(home, op, operations[index + 1:])
         ):
             print(f"Cambió después; se conserva: {label(op)}")
         state.pop("undo_inflight", None)

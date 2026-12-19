@@ -247,6 +247,127 @@ class ConfigurarTests(unittest.TestCase):
             self.assertTrue(self.read(profile / "settings.json")["enabledPlugins"][CODEX])
         self.assertIs(self.read(project_settings)["enabledPlugins"][CODEX], False)
 
+    def codex_profiles(self, shared=True):
+        installed = self.settings.parent / "plugins/installed_plugins.json"
+        personal_installed = self.personal.parent / "plugins/installed_plugins.json"
+        entries = [{"scope": "user"}, {"scope": "project", "projectPath": str(self.home)}]
+        self.write(installed, {"plugins": {CODEX: entries}})
+        if shared:
+            personal_installed.parent.symlink_to(installed.parent, target_is_directory=True)
+        else:
+            self.write(personal_installed, self.read(installed))
+        for path in (self.settings, self.personal):
+            data = self.read(path)
+            data["enabledPlugins"][CODEX] = False
+            self.write(path, data)
+        paths = (self.settings, self.personal, installed, personal_installed)
+        return {path: self.read(path) for path in paths}
+
+    def cut_after_first_profile(self, code):
+        change = configurar.plan(self.home)
+        boundary = len(change["operations"]) - 2
+        write = configurar.write
+
+        def cut(path, data, *args, **kwargs):
+            write(path, data, *args, **kwargs)
+            if path == self.state / "copia.json" and data.get("completed") == boundary:
+                raise PermissionError(13, "interrupted")
+
+        with patch.object(configurar, "write", side_effect=cut):
+            self.assertEqual(self.cli_stderr("aplicar", code)[0], 1)
+        state = self.read(self.state / "copia.json")
+        self.assertEqual((state["started"], state["completed"]), (boundary, boundary))
+        self.assertEqual(state["change"], change)
+        self.assertNotIn(CODEX, self.read(self.settings)["enabledPlugins"])
+        self.assertIs(self.read(self.personal)["enabledPlugins"][CODEX], False)
+
+    def assert_shared_codex_undone(self, before):
+        result = self.run_cli("deshacer")
+        self.assertNotIn("Cambió después", result.stdout + result.stderr)
+        for path, expected in before.items():
+            actual = self.read(path)
+            if path.name == "installed_plugins.json":
+                self.assertCountEqual(actual["plugins"][CODEX], expected["plugins"][CODEX])
+            else:
+                self.assertEqual(actual, expected)
+        self.assertTrue(self.personal.parent.joinpath("plugins").is_symlink())
+
+    def assert_shared_codex_applied(self):
+        for path in (self.settings, self.personal):
+            self.assertNotIn(CODEX, self.read(path)["enabledPlugins"])
+        self.assertFalse(self.read(self.settings.parent / "plugins/installed_plugins.json")["plugins"][CODEX])
+        journal = self.read(self.state / "copia.json")
+        self.assertEqual(journal["completed"], len(journal["change"]["operations"]))
+
+    def test_codex_plugins_compartidos_aplicar_y_deshacer(self):
+        before = self.codex_profiles()
+        self.apply()
+        self.assert_shared_codex_applied()
+        self.assert_shared_codex_undone(before)
+
+    def test_codex_plugins_compartidos_retomar_y_deshacer(self):
+        before = self.codex_profiles()
+        code = self.code()
+        self.cut_after_first_profile(code)
+        self.run_cli("aplicar", code)
+        self.assert_shared_codex_applied()
+        self.assert_shared_codex_undone(before)
+
+    def test_codex_plugins_compartidos_deshacer_a_medias(self):
+        before = self.codex_profiles()
+        self.cut_after_first_profile(self.code())
+        self.assert_shared_codex_undone(before)
+
+    def test_codex_sin_enlace_desaparecido_por_fuera_frena(self):
+        self.codex_profiles(shared=False)
+        code = self.code()
+        self.cut_after_first_profile(code)
+        installed = self.personal.parent / "plugins/installed_plugins.json"
+        self.write(installed, {"plugins": {CODEX: []}})
+        result = self.run_cli("aplicar", code, ok=False)
+        self.assertIn("Cambió desde la aprobación", result.stderr)
+        self.assertIs(self.read(self.personal)["enabledPlugins"][CODEX], False)
+
+    def remove_personal_codex_setting(self):
+        data = self.read(self.personal)
+        del data["enabledPlugins"][CODEX]
+        self.write(self.personal, data)
+
+    def test_codex_compartido_retomar_sin_clave_personal(self):
+        before = self.codex_profiles()
+        code = self.code()
+        self.cut_after_first_profile(code)
+        self.remove_personal_codex_setting()
+        self.run_cli("aplicar", code)
+        self.assert_shared_codex_applied()
+        self.assert_shared_codex_undone(before)
+
+    def test_codex_compartido_deshacer_sin_clave_personal(self):
+        before = self.codex_profiles()
+        self.cut_after_first_profile(self.code())
+        self.remove_personal_codex_setting()
+        self.assert_shared_codex_undone(before)
+
+    def test_codex_sin_enlace_clave_personal_ausente_frena(self):
+        self.codex_profiles(shared=False)
+        code = self.code()
+        self.cut_after_first_profile(code)
+        self.remove_personal_codex_setting()
+        result = self.run_cli("aplicar", code, ok=False)
+        self.assertIn("Cambió desde la aprobación", result.stderr)
+        self.assertNotIn(CODEX, self.read(self.personal)["enabledPlugins"])
+
+    def test_codex_compartido_clave_personal_distinta_frena(self):
+        self.codex_profiles()
+        code = self.code()
+        self.cut_after_first_profile(code)
+        data = self.read(self.personal)
+        data["enabledPlugins"][CODEX] = True
+        self.write(self.personal, data)
+        result = self.run_cli("aplicar", code, ok=False)
+        self.assertIn("Cambió desde la aprobación", result.stderr)
+        self.assertIs(self.read(self.personal)["enabledPlugins"][CODEX], True)
+
     def test_claude_mem_en_los_dos_perfiles(self):
         memory = self.home / ".claude-mem/settings.json"
         self.write(memory, {"CLAUDE_MEM_CLAUDE_CONFIG_DIR": SECRET})
