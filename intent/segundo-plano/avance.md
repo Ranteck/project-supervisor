@@ -134,3 +134,18 @@ un motivo `preguntar` no lanzar otra revisión sin la respuesta de Denis, porque
 2. Arreglo del paso 5: rutas sensibles, con tests.
 3. Paso 6 (necesita el 5; el worker pide montar los scripts confiables en `/run/supervisar/scripts`) y paso 8
    (necesita el 4 y el 7). Después 9 y 10.
+
+## 2026-12-20 · revisión de los pasos 5 y 7 · run run_173bb565bfbd
+Ninguna de las dos entregas se aceptó todavía: cada una va con un arreglo, en su mismo worktree.
+- **Paso 5** (`r_c1886cf48fc4`, suite 464 verdes): con los hooks puestos fallan la limpieza de ramas de paso,
+  el renombre y `git gc`, y cada commit tarda cerca de 1 s más; `gh repo new`, `gh release new` y
+  `gh release edit` publican sin permiso; la pregunta sale sin resumen. Arreglo `ctx_94399e6f5dbc` (Codex), que
+  suma las rutas sensibles de la enmienda.
+- **Paso 7** (`r_75614c4946b5`, suite 454 verdes y el fallo esperado del release sin fijar): una pestaña
+  `exited` cuenta como viva y esconde la caída; un episodio se cierra sin que el orquestador vuelva. Arreglo
+  `ctx_eeae6b16f841` (Antigravity).
+- **Aviso real desde la guardia:** `enviar-push` lanzado con `systemd-run` respondió «Mobile push requested» a
+  los 74 s (perfil `~/.claude`). Falta que Denis diga si llegó.
+
+**Para la activación (después del merge):** los intents pausados de palabra, `menu-canales` y `telegram`, hay que
+pausarlos con `nivel pausar` antes de prender el timer; si no, la guardia avisa su caída.
