@@ -152,7 +152,11 @@ usa únicamente cuando Denis elige «todas las recomendadas».
 - **Protegido:** el cambio agrega, modifica, renombra o borra una ruta con un segmento `skills`, `agents`,
   `hooks`, `.claude`, `.codex` o `.claude-plugin`, un `CLAUDE.md` o `AGENTS.md`, algo de
   `supervisar-orca/scripts/`, o un `intent.md` que en la principal dice `Estado: aceptado` (moverlo intacto a
-  `archivo/` no cuenta).
+  `archivo/` no cuenta). También una ruta sensible del proyecto, como el código que mueve dinero: las declara
+  Denis en `~/.config/supervisar/rutas-sensibles`, fuera de todo repo, con una línea por patrón
+  (`<carpeta principal del repo><tab><glob>`). Sin archivo no hay rutas sensibles; con una línea inválida,
+  frena. Adentro del aislamiento queda en solo lectura. (Enmienda aprobada por Denis el 2026-12-20,
+  `msg_a2d6f8482d44`, a.)
 - `freno pedir --operacion integrar|publicar|activar --destino <d>` imprime asunto y cuerpo de la
   `pregunta: freno: …`, con la versión: cada archivo que cambia la feature y su blob.
   `freno habilitar --pregunta <msg_id>` anota el permiso si `respuesta_de_denis` es `a`; cada `msg_id`
@@ -283,6 +287,7 @@ timer de usuario:
 ## Riesgos
 - **Más frenos en este repo:** casi toda feature de project-supervisor toca `skills/`, así que pide un OK
   antes del merge en cualquier nivel. Sale de la restricción del intent y cuenta como pregunta.
+- **Rutas sensibles:** cada merge que las toque suma un OK de Denis, que cuenta como pregunta de freno.
 - **Esquivar a propósito:** un agente puede pedirle a Orca una pestaña sin aislar, reescribir una ref
   remota a mano o declarar un canal falso en `responder`. No se cubre; los secretos siguen fuera de su alcance mientras corra aislado.
 - **Sesiones abiertas a mano por Denis** no corren aisladas: rigen el modo automático y los hooks de git.

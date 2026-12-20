@@ -109,3 +109,28 @@ al celular el aviso de prueba del 2026-12-19 a las 21:27.
 **Para el paso 6:** el inventario de secretos incluye credenciales que cada agente necesita. `aislado` le deja a
 cada uno solo las suyas.
 **Al integrar cada paso que toca `estado`:** fijar el release en `supervisar/orca-catalog.json`.
+
+## 2026-12-20 · traspaso · sesión f5495ec9-9546-4315-b87f-f292c64fb051
+Motivo: 37 % de contexto, con la PC reiniciada a las 14:55. Run `run_173bb565bfbd`.
+
+**Paso 4, aceptado** (`54c70b6`): leído entero, 447 verdes y comprobado en solo lectura contra los datos reales
+de Orca. Una tarea terminada no trae `dispatch_id`, así que el conteo de dos revisiones sin aprobar ve solo las
+que pasaron por `firma`. Para el paso 9: correr `firma` con cada veredicto, también los que no aprueban, y tras
+un motivo `preguntar` no lanzar otra revisión sin la respuesta de Denis, porque el script no lo impide.
+
+**Pasos 5 y 7, entregados y sin revisar en esta sesión:** `7c44727` (Codex, `segundo-plano-p5`) y `2622903`
+(Antigravity, `segundo-plano-p7`). Sus reportes están en `worker_done`: `msg_1169d1f9144c` y `msg_94b62478564a`.
+
+**Decisiones de Denis**
+- Las rutas sensibles de cada proyecto piden su OK para integrarse (`msg_a2d6f8482d44`, a): enmienda en la
+  Tarea 5 del plan. La entrega del paso 5 es anterior y no la tiene: es un arreglo de ese paso.
+- Preguntó si más revisiones dan peor resultado. Lo publicado por Anthropic dice que repetir rondas sobre lo
+  mismo rinde cada vez menos, no que revisar empeore. Se le dijo, sin objeción suya: una pasada de cada revisión
+  prevista, revisar después solo lo que cambió y, si a la tercera ronda no cierra, llevárselo.
+
+**Lo próximo**
+1. Revisar los pasos 5 y 7 (pueden ir en paralelo), integrarlos y fijar el release en
+   `supervisar/orca-catalog.json` (el 7 toca `estado`).
+2. Arreglo del paso 5: rutas sensibles, con tests.
+3. Paso 6 (necesita el 5; el worker pide montar los scripts confiables en `/run/supervisar/scripts`) y paso 8
+   (necesita el 4 y el 7). Después 9 y 10.
