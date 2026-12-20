@@ -194,3 +194,52 @@ recepción en los dos perfiles ya estaba confirmada en el paso 1.
   pestaña ahí, como la del supervisor (`run_dc122bacdcce`, telegram), y no avisa. Con la mudanza a `feat/<slug>`
   es raro; menu-canales y telegram se pausan con `nivel pausar` antes de prender el timer.
 - Release fijado sobre el merge del paso 7 (`3627fed`). Suite completa de la rama verde: `tests/plugin.sh` 515 con 10 xfail, `readme`, `espejos`, la copia de `estado` y `orca plugin test` y `check`.
+
+## 2026-12-20 · paso 8 aceptado y decisión 3 · run run_173bb565bfbd
+- **Paso 8** (`69165c5` + arreglo `a16cd8a`, merge y release `afc876f`): la revisión de Codex (`r_5781bf95c249`)
+  lo rechazó con 4 críticos y 2 importantes; el orquestador encontró además el primero y un menor. Arreglo
+  leído entero (`r_1c5fed1c26fd`, sin hallazgos). Una excepción de Denis a un punto del cierre necesita
+  `punto: <sección> · "<cita>"`, `versión: <sha probado>` y `opciones: a) Aceptar · b) Rechazar`. Suite
+  completa verde: `tests/plugin.sh`, `ai-native-sdlc/tests`, copias, `readme`, `espejos` y `orca plugin`.
+- **Decisión 3** (`decisiones/3-git-fuera-del-aislamiento.md`): un agente aislado movía la principal sin OK
+  (git real sin hooks o escribiendo la ref). Fable (`consultas/1-…-respuesta.md`) propuso que integrar y
+  publicar los haga `freno servir`, fuera de `bwrap`. Denis aprobó la enmienda del plan
+  (`msg_d3c7cd562a9e`, a; `1e9ad27`).
+- **Arreglo de los pasos 5 y 6:** Codex (`ctx_cf06c31b21ef`) lo cortó un filtro de contenido a mitad; su
+  trabajo quedó en `fc8df57` (wip). Sigue `ctx_89b7bd5edb48` (Antigravity) en `segundo-plano-p6`. La entrega
+  del paso 6 (`06d52f1`) se revisa junto con este arreglo.
+
+## 2026-12-20 · traspaso · sesión 9e58c967-64e5-4cdf-9a58-5e141bd4c0be
+Motivo: 29 % de contexto con una entrega grande sin revisar. Run `run_173bb565bfbd`. Hecho y decidido: las entradas
+de arriba (pasos 7 y 8 aceptados, decisión 3 aprobada y plan enmendado en `1e9ad27`).
+
+**Entrega sin revisar:** arreglo de los pasos 5 y 6 en `segundo-plano-p6` (rama `Ranteck/segundo-plano-p6`), commits
+`06d52f1` (paso 6), `fc8df57` (wip de Codex), `e4bdfba` y `3ea46b2` (Antigravity, `ctx_89b7bd5edb48`, `worker_done`
+`msg_d3de17740367`). Se revisan juntos (`7f9c75a`..`3ea46b2` sobre lo integrado) y se aceptan los pasos 5 y 6 a la vez.
+
+**Al revisar**
+- Leé el diff entero. Puntos: `freno servir` y sus unidades; carpeta de control (`control.carpeta_control`) y que
+  todo lector la use; montajes de `aislado` (objetos existentes y `objects/info` en solo lectura con binds por FD,
+  remotos locales con push y `pushInsteadOf`, sin bus de sesión); los tests aceptados tocados (`test_estado`,
+  `test_firma`, `test_nivel`, `test_freno`) cambian solo rutas, sin aserciones; `probar-frenos` juzga por el estado
+  visto desde afuera.
+- El worker fijó `orca-catalog.json` aunque no debía: refijalo vos sobre el merge.
+- Ningún ejecutor quedó en `ejecutores.json`. `claude` falla adentro porque el inventario de secretos tapa su propia
+  configuración (sale vacía); `antigravity` no autentica sin bus de sesión ni credenciales; `claude-personal` y `codex`
+  pasan lo permitido pero fallan la prueba de Orca (worker en carpeta no confiable). Decidir con el arreglo si es
+  del inventario, de `aislado` o de la prueba; si un ejecutor no puede aislarse, va a Denis (Concerns del spec).
+- Codex cortó la tarea por un filtro de contenido de ciberseguridad: para revisar o seguir trabajo de `aislado` o
+  `probar-frenos`, usá Antigravity o un subagente.
+
+**Lo próximo**
+1. Revisar, arreglar si hace falta, integrar, fijar release, suite completa (`tests/plugin.sh`, `ai-native-sdlc/tests`
+   aparte, copias, `readme`, `espejos`, `orca plugin test` y `check`), aceptar pasos 5 (`task_e134be652938`, ya
+   `completed`: sumar el arreglo en `avance.md`) y 6 (`task_e8effc1abdda`).
+2. Paso 9 (reglas en las skills), con la enmienda de la decisión 3; después el 10 y la prueba final.
+
+## 2026-12-20 · revisión del arreglo de los pasos 5 y 6 · run run_173bb565bfbd
+Rango `7f9c75a..3ea46b2`, revisado por el orquestador (`r_dc1f51ee2f79`): no se acepta. Tres escapes críticos de
+`aislado` (archivo `.git` del worktree escribible, archivos de perfil que el host ejecuta después, `uv`/caché
+escribibles), uno importante (`agent-hooks` de Orca) y lectores de `niveles.jsonl` en la ruta vieja tras el merge
+(`estado`, `medidas.py`). Arreglo lanzado con Antigravity (`ctx_5da0752edd8e`, tarea `task_c977e99c0bb5`, hija del paso 6)
+en `segundo-plano-p6`. Falta leer `probar-frenos` y `test_aislado.py` al revisar ese arreglo.
