@@ -250,3 +250,14 @@ foco (objeción de Astra aceptada por Fable en `run_6f0a40f433c7`), con un OK de
 aplicó: enmendar el intent aceptado pide el OK de Denis por el supervisor; quedó como `pregunta:` `msg_384595334639`
 (a: enmendar intent, REQ-11 y plan y medirla en el informe del piloto; b: evaluarla a mano). Frena la prueba final, no
 los pasos 5, 6 ni 9.
+
+## 2026-12-20 · pasos 5 y 6 aceptados
+Arreglos integrados: `d0f90c9` (escapes de `aislado` y lectores de la carpeta de control, `ctx_5da0752edd8e`) y `565339b`
+(`test_aislado.py` a unittest, `ctx_52faf6cdf411`), merge `86051ab`, release fijado en `abccf77`. Suite: `tests/plugin.sh`
+585 OK y 10 fallas esperadas; pytest 578; `ai-native-sdlc` 26; copias, readme, espejos y `orca plugin test` (376) y
+`check` OK. El paso 5 (`task_e134be652938`, ya `completed`) suma estos arreglos. Riesgos aceptados por el orquestador:
+`h_e58b482ee6ab` (carpetas de datos de los perfiles escribibles: texto que leen sesiones futuras) y `h_309cedde6a52`.
+Ningún ejecutor queda certificado en `ejecutores.json`: un proyecto en segundo plano no puede lanzar ejecutores aislados
+hasta que uno pase `probar-frenos` (hoy `claude-personal` y `codex` fallan solo la prueba de Orca). Aparte:
+`tests/plugin.sh` se cuelga con la terminal como entrada (`test_freno.py`, el `gh` falso lee stdin); se propone arreglar
+por separado.
