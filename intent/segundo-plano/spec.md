@@ -1,5 +1,5 @@
 # Spec: proyectos en segundo plano (desde intent.md 2026-12-18, enmendado el 2026-12-19)
-Estado: borrador
+Estado: aceptado
 
 Diseño y alternativas: `revision-cruzada/registro.md`. Nada de esto rige para este mismo intent.
 Salvo REQ-1, REQ-2, REQ-6 y REQ-10, todo vale solo en segundo plano.
