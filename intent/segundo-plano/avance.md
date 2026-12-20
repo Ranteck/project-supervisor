@@ -149,3 +149,12 @@ Ninguna de las dos entregas se aceptó todavía: cada una va con un arreglo, en 
 
 **Para la activación (después del merge):** los intents pausados de palabra, `menu-canales` y `telegram`, hay que
 pausarlos con `nivel pausar` antes de prender el timer; si no, la guardia avisa su caída.
+
+## 2026-12-20 · paso 5 aceptado · run run_173bb565bfbd
+- **Paso 5** (`214fe28`): arreglo `a1ba33f` leído entero y probado en un repo descartable. Un commit en una rama
+  ya no arranca Python; limpieza, renombre y `git gc` andan; borrar o renombrar la principal sigue frenado; las
+  rutas sensibles piden permiso. `test_grafos` falló una vez por carga y pasó 3 de 3 a solas.
+- **Paso 6:** en curso, `ctx_c8b67f4eab31` (Codex), worktree `segundo-plano-p6`.
+- **Paso 7, decisión:** Orca lista igual una pestaña muerta que una dormida, salvo `connected`. Cuenta como viva si
+  `verdict` no es `exited` o si `connected` es verdadero. Límite: dormir a mano la pestaña de un orquestador con
+  trabajo abierto avisa como caída; se calla con `nivel pausar`.
