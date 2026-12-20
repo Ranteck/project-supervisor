@@ -20,8 +20,9 @@ varios cosas». Quiere «poder ofrecer servicios ademas de lo que me toca del la
   cierre (como hoy) y las caídas (orquestador caído, reinicio de la PC).
 - Piloto: flock-validate en foco («donde toda mi atencion va»); project-supervisor y
   trading-engine en segundo plano. Se mira a las 2 semanas o a las 5 features cerradas. Sirve
-  si, además de la tanda inicial, le llegan 3 preguntas o menos por feature y revierte menos de
-  1 de cada 5 decisiones del agente; también se mide la espera más larga de algo que frenaba.
+  si, además de la tanda inicial, le llegan 3 preguntas o menos por feature, revierte menos de
+  1 de cada 5 decisiones del agente y el segundo plano no deja sin cuota a una tarea en foco; también
+  se mide la espera más larga de algo que frenaba.
 
 ## Usuarios y sistemas afectados
 Denis; las skills `supervisar`, `orquestar` y `ai-native-sdlc`; `AI-NATIVE-SDLC.md` y el
@@ -49,3 +50,7 @@ Ninguna previa al spec. Para el spec: qué corre fuera de las sesiones para avis
   En segundo plano, la decisión humana es el intent con su tanda de preguntas, y spec y plan los
   aprueba el orquestador. Denis eligió la opción a (respuesta a `msg_9ccce512604d`): «I can complete
   uh multiple projects at the same time. So I have to approve […] the intent».
+- 2026-12-20: el piloto suma la cuota. En una revisión cruzada aparte (`run_6f0a40f433c7`), Astra objetó
+  que el criterio no medía cuota y Fable lo aceptó; Denis aprobó la enmienda por el supervisor
+  (`msg_384595334639`, respuesta `msg_cc4e94120117`: «a) Sí: enmiendo intent, REQ-11 y plan, y agrego un
+  paso que lo mida en el informe del piloto»).

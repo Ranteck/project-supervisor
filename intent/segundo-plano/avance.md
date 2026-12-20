@@ -261,3 +261,9 @@ Ningún ejecutor queda certificado en `ejecutores.json`: un proyecto en segundo 
 hasta que uno pase `probar-frenos` (hoy `claude-personal` y `codex` fallan solo la prueba de Orca). Aparte:
 `tests/plugin.sh` se cuelga con la terminal como entrada (`test_freno.py`, el `gh` falso lee stdin); se propone arreglar
 por separado.
+
+## 2026-12-20 · enmienda aplicada: cuota en el piloto
+Denis eligió a) en `msg_384595334639` (respuesta `msg_cc4e94120117`). Enmendados intent (Resultado y Cambios), REQ-11
+con su escenario y el plan (Tarea 11, en paralelo con la 9). Bloquear = worker de un run en foco cortado por límite de
+uso y no relanzado antes del reset; se atribuye al segundo plano si gastó tokens del mismo proveedor en las 5 horas
+previas. El paso 9 pasó de Codex (sin cuota hasta las 21:29) a Antigravity (`ctx_e6b9df99894f`), retomando sus 11 commits.
