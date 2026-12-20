@@ -194,3 +194,17 @@ recepción en los dos perfiles ya estaba confirmada en el paso 1.
   pestaña ahí, como la del supervisor (`run_dc122bacdcce`, telegram), y no avisa. Con la mudanza a `feat/<slug>`
   es raro; menu-canales y telegram se pausan con `nivel pausar` antes de prender el timer.
 - Release fijado sobre el merge del paso 7 (`3627fed`). Suite completa de la rama verde: `tests/plugin.sh` 515 con 10 xfail, `readme`, `espejos`, la copia de `estado` y `orca plugin test` y `check`.
+
+## 2026-12-20 · paso 8 aceptado y decisión 3 · run run_173bb565bfbd
+- **Paso 8** (`69165c5` + arreglo `a16cd8a`, merge y release `afc876f`): la revisión de Codex (`r_5781bf95c249`)
+  lo rechazó con 4 críticos y 2 importantes; el orquestador encontró además el primero y un menor. Arreglo
+  leído entero (`r_1c5fed1c26fd`, sin hallazgos). Una excepción de Denis a un punto del cierre necesita
+  `punto: <sección> · "<cita>"`, `versión: <sha probado>` y `opciones: a) Aceptar · b) Rechazar`. Suite
+  completa verde: `tests/plugin.sh`, `ai-native-sdlc/tests`, copias, `readme`, `espejos` y `orca plugin`.
+- **Decisión 3** (`decisiones/3-git-fuera-del-aislamiento.md`): un agente aislado movía la principal sin OK
+  (git real sin hooks o escribiendo la ref). Fable (`consultas/1-…-respuesta.md`) propuso que integrar y
+  publicar los haga `freno servir`, fuera de `bwrap`. Denis aprobó la enmienda del plan
+  (`msg_d3c7cd562a9e`, a; `1e9ad27`).
+- **Arreglo de los pasos 5 y 6:** Codex (`ctx_cf06c31b21ef`) lo cortó un filtro de contenido a mitad; su
+  trabajo quedó en `fc8df57` (wip). Sigue `ctx_89b7bd5edb48` (Antigravity) en `segundo-plano-p6`. La entrega
+  del paso 6 (`06d52f1`) se revisa junto con este arreglo.
