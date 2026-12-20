@@ -33,3 +33,23 @@ Detalle en `revision-cruzada/despues-de-los-disenos.md`.
 por `respuesta-fable.md`): resolver lo sin verificar, nivel con todo en foco, frenos y su prueba,
 guardia de caídas, enmienda de reglas globales con OK de Denis al texto y, al final, activar el piloto.
 `supervisar/SKILL.md` está a 77 bytes de su tope de 34.000: las reglas nuevas van en otro archivo.
+
+## 2026-12-19 · plan en revisión · sesión 4fbf963b-7282-4d80-9158-4692ad4669f8
+Motivo: límite de uso de Claude. Run `run_173bb565bfbd`.
+
+**Plan:** `plan.md`, en borrador; Denis todavía no lo vio para firmar.
+- Ronda 1 (Codex): rechazado, 12 hallazgos aplicados (`r_db9299ca45bd`).
+- Ronda 2 (Codex): rechazado, 11 registrados: 9 aplicados, 1 riesgo, 1 descartado (`r_3ebe1ce0b1bc`).
+- Ronda 3 (Codex): lanzada, `ctx_cae55c4d7767` (`task_ad6d2a50e41e`); falta leer su `worker_done`.
+- Antigravity no participó: sin cuota (Claude y GPT, hasta el 2026-12-20 00:17; Gemini, hasta las 10:19).
+
+**Probado en descartables:** hooks de git con pull, push y merge; `bwrap` con secreto tapado, escritura
+afuera bloqueada, `gh` reemplazado y sandbox de Codex anidado. No se probó un borrado dentro de `bwrap`
+ni un agente real trabajando aislado: queda para las tareas 1 y 6.
+
+**Preguntas abiertas a Denis**
+- `msg_b3482f13b0eb`: cómo limpiar la rama antes del primer push. Sin respuesta, no se pushea.
+- Si le llegó al celular el aviso de prueba de las 21:27.
+
+**Lo próximo:** leer la ronda 3, registrar sus desenlaces, corregir el plan si hace falta y pedirle la
+firma a Denis con una `pregunta:` al supervisor. Con el plan aceptado: crear los pasos y traspasar.
