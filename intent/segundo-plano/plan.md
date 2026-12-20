@@ -1,5 +1,5 @@
 # Plan: proyectos en segundo plano (desde spec.md 2026-12-19 e intent.md 2026-12-18)
-Estado: borrador
+Estado: aceptado
 
 > Para quien ejecuta: cada `### Tarea <n>` es un paso del run; la hace un worker con
 > `superpowers:test-driven-development`, sin delegarla. El orquestador revisa el diff y corre los checks.

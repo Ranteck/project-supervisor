@@ -76,4 +76,10 @@ hallazgos, comprobados en el código y aplicados los siete. El texto corregido n
 - Decisión propia al aplicar el de reglas en el worktree: si la rama cambia `CLAUDE.md`, `AGENTS.md`,
   `.claude/` o `.codex/`, se pide un OK para que rijan ahí (`activar`) y otro para integrarlas.
 
-**Lo próximo:** la firma de Denis. Con el plan aceptado: crear los pasos y traspasar en medium.
+- **Plan aceptado por Denis** (`msg_3eb4342b93ce`, a).
+- Rama reescrita antes del primer push (`msg_b3482f13b0eb`, a): cambian cuatro frases, sin cambiar requisitos.
+  Los SHA citados antes de esta entrada y en `hallazgos.jsonl` son los de antes: `481c21e` es `79db0dc`,
+  `48ceb0e` es `b2a7d12`, `4ca3f94` es `3949dab` y `6ac421d` es `9fba42f`.
+
+**Lo próximo:** tareas 1 y 2 del plan, en paralelo. La 1 necesita a Denis un momento, con el teléfono
+bloqueado.
