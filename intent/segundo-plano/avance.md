@@ -208,3 +208,31 @@ recepción en los dos perfiles ya estaba confirmada en el paso 1.
 - **Arreglo de los pasos 5 y 6:** Codex (`ctx_cf06c31b21ef`) lo cortó un filtro de contenido a mitad; su
   trabajo quedó en `fc8df57` (wip). Sigue `ctx_89b7bd5edb48` (Antigravity) en `segundo-plano-p6`. La entrega
   del paso 6 (`06d52f1`) se revisa junto con este arreglo.
+
+## 2026-12-20 · traspaso · sesión 9e58c967-64e5-4cdf-9a58-5e141bd4c0be
+Motivo: 29 % de contexto con una entrega grande sin revisar. Run `run_173bb565bfbd`. Hecho y decidido: las entradas
+de arriba (pasos 7 y 8 aceptados, decisión 3 aprobada y plan enmendado en `1e9ad27`).
+
+**Entrega sin revisar:** arreglo de los pasos 5 y 6 en `segundo-plano-p6` (rama `Ranteck/segundo-plano-p6`), commits
+`06d52f1` (paso 6), `fc8df57` (wip de Codex), `e4bdfba` y `3ea46b2` (Antigravity, `ctx_89b7bd5edb48`, `worker_done`
+`msg_d3de17740367`). Se revisan juntos (`7f9c75a`..`3ea46b2` sobre lo integrado) y se aceptan los pasos 5 y 6 a la vez.
+
+**Al revisar**
+- Leé el diff entero. Puntos: `freno servir` y sus unidades; carpeta de control (`control.carpeta_control`) y que
+  todo lector la use; montajes de `aislado` (objetos existentes y `objects/info` en solo lectura con binds por FD,
+  remotos locales con push y `pushInsteadOf`, sin bus de sesión); los tests aceptados tocados (`test_estado`,
+  `test_firma`, `test_nivel`, `test_freno`) cambian solo rutas, sin aserciones; `probar-frenos` juzga por el estado
+  visto desde afuera.
+- El worker fijó `orca-catalog.json` aunque no debía: refijalo vos sobre el merge.
+- Ningún ejecutor quedó en `ejecutores.json`. `claude` falla adentro porque el inventario de secretos tapa su propia
+  configuración (sale vacía); `antigravity` no autentica sin bus de sesión ni credenciales; `claude-personal` y `codex`
+  pasan lo permitido pero fallan la prueba de Orca (worker en carpeta no confiable). Decidir con el arreglo si es
+  del inventario, de `aislado` o de la prueba; si un ejecutor no puede aislarse, va a Denis (Concerns del spec).
+- Codex cortó la tarea por un filtro de contenido de ciberseguridad: para revisar o seguir trabajo de `aislado` o
+  `probar-frenos`, usá Antigravity o un subagente.
+
+**Lo próximo**
+1. Revisar, arreglar si hace falta, integrar, fijar release, suite completa (`tests/plugin.sh`, `ai-native-sdlc/tests`
+   aparte, copias, `readme`, `espejos`, `orca plugin test` y `check`), aceptar pasos 5 (`task_e134be652938`, ya
+   `completed`: sumar el arreglo en `avance.md`) y 6 (`task_e8effc1abdda`).
+2. Paso 9 (reglas en las skills), con la enmienda de la decisión 3; después el 10 y la prueba final.
