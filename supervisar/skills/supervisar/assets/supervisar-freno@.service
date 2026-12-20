@@ -1,0 +1,13 @@
+# Sustituir <RUTA_FRENO> por la ruta absoluta al script instalado.
+[Unit]
+Description=Intermediario del freno de Supervisar
+
+[Service]
+Type=exec
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/env python3 <RUTA_FRENO> servir
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+TimeoutStartSec=60
+RuntimeMaxSec=60

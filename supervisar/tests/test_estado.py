@@ -1,3 +1,4 @@
+import hashlib
 import json
 from datetime import datetime, timedelta, timezone
 import os
@@ -33,10 +34,14 @@ class EstadoTest(unittest.TestCase):
         self.run_file = self.repo / ".git/supervisar/run"
         self.run_file.parent.mkdir()
         self.run_file.write_text("run_sup\n")
+        self.home = self.repo / "fixture-home"
+        self.control = self.home / ".local/state/supervisar-control/repos" / hashlib.sha256(
+            os.fsencode((self.repo / ".git").resolve())).hexdigest()
+        self.control.mkdir(parents=True)
         self.log = self.repo / "calls"
         fake = self.repo / "orca"
         fake.symlink_to(TESTS / "orca/orca")
-        self.env = dict(os.environ, PATH=f"{self.repo}:{os.environ['PATH']}",
+        self.env = dict(os.environ, HOME=str(self.home), PATH=f"{self.repo}:{os.environ['PATH']}",
                         FIXTURE_REPO=str(self.repo), FIXTURE_LOG=str(self.log),
                         ORCA_TERMINAL_HANDLE="term_sup")
 
@@ -1160,7 +1165,7 @@ class EstadoTest(unittest.TestCase):
         self.assertEqual(json.loads(output.stderr)["outcome"], "success")
         self.assertIn("Nivel: foco", self.estado().stdout)
 
-        nivel_file = self.repo / ".git/supervisar/nivel"
+        nivel_file = self.control / "nivel"
         nivel_file.write_text("segundo-plano\n", encoding="utf-8")
         for cwd in (self.repo, self.repo / "export"):
             with self.subTest(cwd=cwd.name):
@@ -1171,7 +1176,7 @@ class EstadoTest(unittest.TestCase):
         self.assertIn("Nivel: segundo-plano", self.estado().stdout)
 
     def test_estado_con_nivel_invalido_rige_foco_y_degrada(self):
-        (self.repo / ".git/supervisar/nivel").write_text("basura\n", encoding="utf-8")
+        (self.control / "nivel").write_text("basura\n", encoding="utf-8")
         output = self.estado("--json")
         self.assertEqual(output.returncode, 0, output.stderr)
         report = json.loads(output.stdout)
@@ -1224,7 +1229,7 @@ class EstadoTest(unittest.TestCase):
             copia = Path(solo) / "estado"
             shutil.copy2(ESTADO, copia)
             shutil.copy2(ESTADO.with_name("avisos"), Path(solo) / "avisos")
-            (self.repo / ".git/supervisar/nivel").write_text("segundo-plano\n", encoding="utf-8")
+            (self.control / "nivel").write_text("segundo-plano\n", encoding="utf-8")
             (self.repo / ".git/supervisar/pausas").write_text("export\n", encoding="utf-8")
             res = subprocess.run([sys.executable, str(copia), "--json"], cwd=self.repo,
                                  env=self.env, capture_output=True, text=True)
@@ -1509,7 +1514,7 @@ class EstadoTest(unittest.TestCase):
     def test_aviso_piloto_a_los_14_dias_sale_una_vez_y_json_no_lo_gasta(self):
         fixtures = self.local_fixtures()
         sup_dir = self.repo / ".git" / "supervisar"
-        (sup_dir / "niveles.jsonl").write_text(
+        (self.control / "niveles.jsonl").write_text(
             json.dumps({"fecha": "2026-12-01T10:00:00Z", "anterior": "foco", "nuevo": "segundo-plano", "pestaña": "term_sup"}) + "\n",
             encoding="utf-8",
         )
@@ -1545,7 +1550,7 @@ class EstadoTest(unittest.TestCase):
     def test_aviso_piloto_a_los_5_cierres_delegados_y_copia_sola(self):
         fixtures = self.local_fixtures()
         sup_dir = self.repo / ".git" / "supervisar"
-        (sup_dir / "niveles.jsonl").write_text(
+        (self.control / "niveles.jsonl").write_text(
             json.dumps({"fecha": "2026-12-10T10:00:00Z", "anterior": "foco", "nuevo": "segundo-plano", "pestaña": "term_sup"}) + "\n",
             encoding="utf-8",
         )
@@ -1607,7 +1612,7 @@ class EstadoTest(unittest.TestCase):
             json.dumps({"fecha": "no-es-fecha", "anterior": "foco", "nuevo": "foco"}),
         ):
             with self.subTest(linea=corrupt_line):
-                (sup_dir / "niveles.jsonl").write_text(f"{valid_line}\n{corrupt_line}\n", encoding="utf-8")
+                (self.control / "niveles.jsonl").write_text(f"{valid_line}\n{corrupt_line}\n", encoding="utf-8")
                 res = subprocess.run([sys.executable, str(ESTADO), "--json"], cwd=self.repo, env=env_14, capture_output=True, text=True)
                 self.assertEqual(res.returncode, 0, res.stderr)
                 ev = json.loads(res.stderr)
@@ -1619,3 +1624,23 @@ class EstadoTest(unittest.TestCase):
                 md = subprocess.run([sys.executable, str(ESTADO)], cwd=self.repo, env=env_14, capture_output=True, text=True)
                 self.assertEqual(md.returncode, 0, md.stderr)
                 self.assertIn("niveles", md.stdout.casefold())
+
+    def test_aviso_piloto_lee_niveles_de_carpeta_control_y_no_de_supervisar(self):
+        self.local_fixtures()
+        sup_dir = self.repo / ".git" / "supervisar"
+        custom_ctrl = self.repo / "ctrl_custom"
+        key = hashlib.sha256(os.fsencode((self.repo / ".git").resolve())).hexdigest()
+        repo_ctrl = custom_ctrl / "repos" / key
+        repo_ctrl.mkdir(parents=True, exist_ok=True)
+        (repo_ctrl / "niveles.jsonl").write_text(
+            json.dumps({"fecha": "2026-12-01T10:00:00Z", "anterior": "foco", "nuevo": "segundo-plano", "pestaña": "term_sup"}) + "\n",
+            encoding="utf-8",
+        )
+        # Archivo corrupto en la ruta vieja no debe interferir ni leerse.
+        (sup_dir / "niveles.jsonl").write_text("{corrupto\n", encoding="utf-8")
+        env_ctrl = dict(self.env, SUPERVISAR_CONTROL_DIR=str(custom_ctrl), SUPERVISAR_AHORA="2026-12-15T10:00:00Z")
+        res = subprocess.run([sys.executable, str(ESTADO), "--json"], cwd=self.repo, env=env_ctrl, capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        ev = json.loads(res.stderr)
+        self.assertEqual(ev["outcome"], "success")
+        self.assertTrue(any("Piloto:" in n for n in json.loads(res.stdout)["notices"]))
