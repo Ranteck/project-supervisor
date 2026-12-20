@@ -1,48 +1,49 @@
-# Intención: revisión por riesgo
+# Intención: saber si lo delegado llega bien a `main`
 Autor: Denis · Estado: borrador · Fecha: 2026-12-20
 
 ## Problema
-Denis (2026-12-18, `intent/segundo-plano`): «hoy el pico de botella soy yo». Cada cambio le pide la
-misma revisión, sea cual sea su riesgo. Un informe del 2026-12-19 muestra que Anthropic escala la
-revisión humana por el riesgo del cambio y la mide por regresiones. Denis (2026-12-19): «Sirven para
-reglas de house rules, sirven para metodología y la mayoría me parece que pueden servir en el
-project supervisor»; «iría por todo de una […] y analizar si vale la pena incorporarlo o no».
+«hoy el pico de botella soy yo» (Denis, 2026-12-18). `segundo-plano` ya ataca eso. Sobre un informe
+de cómo trabaja Anthropic, Denis pidió «analizar si vale la pena incorporarlo o no»: casi todo lo
+que vale ya estaba ahí (`mapa.md`) y quedan dos huecos.
+
+- Nada dice si con la delegación llegan más defectos a `main`. El piloto mide preguntas, decisiones
+  revertidas y espera. Los reverts no sirven: acá se arregla hacia adelante.
+- La prueba de cierre la corre y la anota un agente. Ningún repo del piloto tiene CI que corra sus
+  tests.
 
 ## Resultado esperado
-- Tres niveles de riesgo definidos una vez, por lo que toca el cambio y no por quién lo hizo; cada
-  repo lista sus rutas de riesgo alto.
-- El nivel de cada cambio y de cada pregunta decide cuánta aprobación de Denis pide y quién
-  contesta: el supervisor, una tanda o Denis.
-- Antes de bajar una revisión se miden, por proyecto y nivel, las regresiones que llegaron a `main`
-  y el tiempo bloqueado esperando a Denis.
-- `mapa.md` decide cada idea del informe y su destino: entra, entra después o no entra.
+- El arreglo de una regresión nombra el commit que la causó, y `metricas` cuenta las regresiones por
+  proyecto y por feature delegada.
+- project-supervisor y trading-engine tienen cada uno un solo comando de chequeo, y CI lo corre en
+  cada push y PR.
+- Medida: en la revisión del piloto, cada feature delegada tiene su cuenta de regresiones o dice por
+  qué falta.
 
 ## Usuarios y sistemas afectados
-Denis. Fuera del monorepo: `HOUSE-RULES.md`, `AI-NATIVE-SDLC.md` y el `CLAUDE.md` global. Adentro:
-las skills `supervisar`, `orquestar` y `ai-native-sdlc` y el panel `supervisar-orca`. En cada
-proyecto: instrucciones, permisos y hooks.
+Denis; `metricas` y la revisión del piloto; los repos project-supervisor y trading-engine;
+`HOUSE-RULES.md` (una regla, ya revisada por el concilio).
 
 ## Restricciones
-- Con cualquier nivel esperan el OK de Denis el intent y los frenos de `segundo-plano` (REQ-6).
-- No contradice `intent/segundo-plano`, que da autonomía por nivel de proyecto.
-- House rules: genéricas, mínimas, sin redundancia y con concilio antes del plan.
-- Codex y Antigravity tienen poca cuota.
-- Propuesta, sin confirmar: no se baja ninguna revisión antes de medir.
+- No cambia quién aprueba qué: eso es de `segundo-plano`. Lo que lo toque va como enmienda suya, con
+  el OK de Denis.
+- Arranca cuando `segundo-plano` esté en `main`: los dos tocan `metricas`.
+- No agrega preguntas ni firmas para Denis.
+- CI no usa agentes ni credenciales.
 
 ## Fuera de alcance
-Propuesto, sin confirmar:
-- Un supervisor o revisor que mire cada paso de los agentes.
-- Claude Approvals como producto: corre solo en planes Team o Enterprise.
-- Lo que `mapa.md` marca «no entra».
+- Lo que `mapa.md` marca «ya está» o «no entra».
+- Las rutas sensibles por proyecto: Denis las aprobó el 2026-12-20 y están en `segundo-plano`.
+- Cómo aprende el harness de sus fallas (doc. 2 de `mapa.md`): si se hace, es otro intent.
+- Quitar pasos de revisión de las máquinas: se decide con datos del piloto.
 
 ## Preguntas abiertas
 Previas al spec:
-1. ¿Arranca junto con el piloto de `segundo-plano` o después?
-2. ¿Qué resultado diría que sirvió, con qué umbral y cuándo se mira?
-3. ¿El concilio corre solo en riesgo alto?
-4. ¿Una pregunta de riesgo bajo sin respuesta toma su opción por defecto al vencer? Hoy: «nunca
-   tomes el silencio como aprobación».
-5. ¿Dónde están las plantillas de Python y TypeScript del informe?
+1. ¿La cuenta de regresiones entra a las medidas del piloto (enmienda a REQ-11 de `segundo-plano`) o
+   queda como dato aparte de `metricas`?
+2. ¿Cuántas regresiones por feature dirían que la delegación no sirve?
+
+Para el spec: si alcanzan los minutos de CI en trading-engine, que es privado.
 
 ## Cambios
-Ninguno.
+Ninguno. Reescrito el 2026-12-20, antes de aceptarse: la primera versión proponía niveles de riesgo
+que `segundo-plano` ya resuelve.
