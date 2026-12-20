@@ -149,3 +149,48 @@ Ninguna de las dos entregas se aceptó todavía: cada una va con un arreglo, en 
 
 **Para la activación (después del merge):** los intents pausados de palabra, `menu-canales` y `telegram`, hay que
 pausarlos con `nivel pausar` antes de prender el timer; si no, la guardia avisa su caída.
+
+## 2026-12-20 · paso 5 aceptado · run run_173bb565bfbd
+- **Paso 5** (`214fe28`): arreglo `a1ba33f` leído entero y probado en un repo descartable. Un commit en una rama
+  ya no arranca Python; limpieza, renombre y `git gc` andan; borrar o renombrar la principal sigue frenado; las
+  rutas sensibles piden permiso. `test_grafos` falló una vez por carga y pasó 3 de 3 a solas.
+- **Paso 6:** en curso, `ctx_c8b67f4eab31` (Codex), worktree `segundo-plano-p6`.
+- **Paso 7, decisión:** Orca lista igual una pestaña muerta que una dormida, salvo `connected`. Cuenta como viva si
+  `verdict` no es `exited` o si `connected` es verdadero. Límite: dormir a mano la pestaña de un orquestador con
+  trabajo abierto avisa como caída; se calla con `nivel pausar`.
+
+## 2026-12-20 · traspaso · sesión f061f0d5-82bd-452d-bfca-9786c33daefc
+Motivo: 30 % de contexto. Run `run_173bb565bfbd`. Hecho, decisiones y hallazgos: las dos entradas de arriba.
+
+**Workers activos**
+- Paso 6: `ctx_c8b67f4eab31` (Codex). Terminó su primer turno sin hacer nada ni decir la causa; se le pidió
+  retomar (`msg_c7445e07cca6`). Si vuelve a cortar sin trabajo, pararlo y relanzar el mismo spec
+  (`task_ff68c85825ae`) con Antigravity.
+- Arreglo del paso 7: `ctx_eeae6b16f841` (Antigravity), worktree `segundo-plano-p7`.
+
+**Al revisar el arreglo del paso 7**
+- Con datos reales, en solo lectura (`--estado-dir` temporal, `notify-send` y `systemd-run` falsos en el
+  `PATH`), la guardia tiene que ver caídos los orquestadores cuya única pestaña en la carpeta está muerta.
+- «Para cerrar» de `estado` tiene que seguir ofreciendo las pestañas muertas.
+- El fallo de `test_catalogo.py` («main HEAD») se va al fijar el release; `tests/plugin.sh` corre esa suite.
+
+**Lo próximo**
+1. Revisar e integrar el paso 7, fijar el release en `supervisar/orca-catalog.json` y correr la suite completa
+   sobre la rama: después de integrar el paso 5 se corrieron solo sus tests y los de `firma` y `control`.
+2. Lanzar el paso 8, que ya puede ir en paralelo con el 6. Las reglas comunes para workers están en el spec de
+   `task_ff68c85825ae`.
+3. Revisar el paso 6: inventario sin nombres en el repo y `probar-frenos` por efectos observados. Después 9 y 10.
+
+**Sin respuesta:** se le preguntó a Denis en la pestaña si llegó el aviso de las 16:28. No frena nada; la
+recepción en los dos perfiles ya estaba confirmada en el paso 1.
+
+## 2026-12-20 · paso 7 aceptado · run run_173bb565bfbd
+- **Paso 7** (arreglo `6b93ea5`, revisión `r_b5dfae552fe1` sin hallazgos): diff leído entero. Con datos reales, en
+  solo lectura (`--estado-dir` temporal, `notify-send` y `systemd-run` falsos), la guardia ve caído
+  `run_e92cedd7132d` (menu-canales), avisa una vez y la segunda pasada no repite; cada pasada tarda unos 6 s.
+  «Para cerrar» sigue ofreciendo las pestañas muertas de un run cerrado. El aviso de la guardia arranca la sesión
+  con `--strict-mcp-config`.
+- **Límite conocido:** un orquestador registrado en la carpeta principal sale «posible traspaso» mientras viva otra
+  pestaña ahí, como la del supervisor (`run_dc122bacdcce`, telegram), y no avisa. Con la mudanza a `feat/<slug>`
+  es raro; menu-canales y telegram se pausan con `nivel pausar` antes de prender el timer.
+- Release fijado sobre el merge del paso 7 (`3627fed`). Suite completa de la rama verde: `tests/plugin.sh` 515 con 10 xfail, `readme`, `espejos`, la copia de `estado` y `orca plugin test` y `check`.

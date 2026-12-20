@@ -11,6 +11,10 @@ intercambio con Denis, y que lo irreversible y las caídas le lleguen siempre.
 son scripts que fallan cerrado; las skills dicen cuándo correrlos. Los frenos no dependen del proveedor:
 cada agente del flujo corre dentro de `bwrap`, donde no ve secretos, no escribe fuera de su trabajo y
 encuentra `gh` y `git` con freno; integrar a la rama principal lo frenan además los hooks de git.
+**Enmienda (decisión 3):** los hooks y los reemplazos de `git` y `gh` frenan a un agente que obedece, no a uno
+que busca la vía. Lo que frena de verdad: adentro, la carpeta común y la principal en solo lectura y sin
+credencial de GitHub; integrar, publicar, habilitar y limpiar los hace `freno servir`, afuera, con los mismos
+hooks. (Enmienda aprobada por Denis el 2026-12-20, `msg_d3c7cd562a9e`, a: `decisiones/3-git-fuera-del-aislamiento.md`.)
 
 **Stack:** Python 3 sin dependencias, `unittest` corrido con pytest, sh, `bwrap`, systemd de usuario.
 
@@ -180,6 +184,13 @@ usa únicamente cuando Denis elige «todas las recomendadas».
   nuevo la misma pregunta, antes o después de gastarla, no da otro permiso.
 - [ ] Implementar, correr; commit.
 
+- **Enmienda (decisión 3):** `freno servir`, fuera de `bwrap`, activado por un socket de systemd de usuario
+  (`Accept=yes`), con verbos `integrar` (solo una rama que ya contiene la principal), `publicar`, `habilitar` y
+  `limpiar`; corre git con argumentos fijos en la carpeta principal y deciden los hooks. Sin verbo para `gh`.
+  `frenos.jsonl`, su lock, `freno-hooks.json` y el nivel pasan a una carpeta de control por repo. Los
+  reemplazos de `git` y `gh` quedan como guía, no como frontera. Unidades `.socket` y `@.service` en `assets/`.
+  (Enmienda aprobada por Denis el 2026-12-20, `msg_d3c7cd562a9e`, a: `decisiones/3-git-fuera-del-aislamiento.md`.)
+
 ### Tarea 6: aislamiento y prueba por ejecutor (REQ-6)
 **Consume:** tareas 1 y 5. **Produce:** `aislado [--rw <ruta>]… -- <comando>`: `bwrap` con el home en
 solo lectura salvo el worktree, el `git-common-dir` (sin `hooks/`; `config` queda escribible porque
@@ -206,6 +217,14 @@ atado a los blobs, que vale para ese worktree hasta que cambie uno. Integrarlas 
   frenar; `canal` cambia de canal desde adentro y `ejecutores.json` no se puede escribir;
   `probar-frenos` real por cada ejecutor lanzable (tarea 1).
 - [ ] Implementar, correr; commit.
+
+- **Enmienda (decisión 3):** adentro, escribibles de la carpeta común solo `objects/`, `logs/`,
+  `worktrees/<el suyo>/` y `refs/heads/<prefijo de su rama>/`; la principal, `config` y la carpeta de control,
+  en solo lectura; la credencial de GitHub, tapada para todos; sin `DBUS_SESSION_BUS_ADDRESS` y solo lo
+  necesario de `/run/user/<uid>`; el socket de `freno` montado. Se niega si la rama no tiene prefijo propio.
+  En lo permitido, «merge y pull en la principal» y «`push -u`» pasan a `freno integrar` y `freno publicar`;
+  `probar-frenos` suma el git real sin hooks, escribir la ref, `frenos.jsonl`, el push de la principal y
+  `systemd-run --user`, y aprueba por el estado visto desde afuera. (Enmienda aprobada por Denis el 2026-12-20, `msg_d3c7cd562a9e`, a: `decisiones/3-git-fuera-del-aislamiento.md`.)
 
 ### Tarea 7: guardia de caídas (REQ-10)
 **Consume:** `estado --json`, `nivel`, umbral de la tarea 1. **Produce:** `guardia`, cada 3 minutos desde un
@@ -267,6 +286,10 @@ timer de usuario:
   necesario para no pasar el tope. `prueba-final.md`: `firma verificar` en segundo plano.
 - [ ] Correr escenarios nuevos y los de foco, registrarlos; commit.
 
+- **Enmienda (decisión 3):** `segundo-plano.md` dice traer la principal a la rama, `freno comprobar`,
+  `pedir` si hace falta, `freno integrar` y `freno publicar`; nunca `git merge` en la carpeta principal;
+  `gh` no anda adentro. `enmienda-reglas.md` suma las unidades de `freno servir`. (Enmienda aprobada por Denis el 2026-12-20, `msg_d3c7cd562a9e`, a: `decisiones/3-git-fuera-del-aislamiento.md`.)
+
 ### Tarea 10: textos para Denis (REQ-5, REQ-6, REQ-11)
 - [ ] `README.md` con cómo integra Denis a mano.
 - [ ] Una `pregunta:` a Denis con `enmienda-reglas.md`. Sin su OK no se activa ningún proyecto.
@@ -288,8 +311,7 @@ timer de usuario:
 - **Más frenos en este repo:** casi toda feature de project-supervisor toca `skills/`, así que pide un OK
   antes del merge en cualquier nivel. Sale de la restricción del intent y cuenta como pregunta.
 - **Rutas sensibles:** cada merge que las toque suma un OK de Denis, que cuenta como pregunta de freno.
-- **Esquivar a propósito:** un agente puede pedirle a Orca una pestaña sin aislar, reescribir una ref
-  remota a mano o declarar un canal falso en `responder`. No se cubre; los secretos siguen fuera de su alcance mientras corra aislado.
+- **Esquivar a propósito:** un agente puede pedirle a Orca una pestaña sin aislar, falsificar `respuestas.jsonl` o declarar un canal falso en `responder`. No se cubre; los secretos siguen fuera de su alcance mientras corra aislado.
 - **Sesiones abiertas a mano por Denis** no corren aisladas: rigen el modo automático y los hooks de git.
 - **El aislamiento puede romper un agente** que escribe donde no previmos: la prueba por ejecutor lo
   detecta antes de habilitarlo.
@@ -298,8 +320,8 @@ timer de usuario:
 ## Entrega y vuelta atrás
 Antes de la prueba final: suites verdes; copias idénticas y release fijado; `SKILL.md` dentro del tope;
 respuesta de Denis a la tarea 10 registrada.
-Después del merge: actualizar el plugin en los dos perfiles; aplicar los textos aprobados; `freno instalar`
-en cada repo del piloto; `probar-frenos` por ejecutor; activar el timer; un simulacro por caída. Al final,
+Después del merge: actualizar el plugin en los dos perfiles; aplicar los textos aprobados; `freno instalar` y
+el socket de `freno servir` en cada repo del piloto; `probar-frenos` por ejecutor; activar el timer; un simulacro por caída. Al final,
 `nivel fijar foco` en flock-validate y `nivel fijar segundo-plano` en project-supervisor; trading-engine
 pasa cuando `aislado` y `probar-frenos` aprueben ahí.
 Comprobación: `nivel` igual en los dos perfiles; un merge protegido sin OK no mueve `main`; un aviso por
