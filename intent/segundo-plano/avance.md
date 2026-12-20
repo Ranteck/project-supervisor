@@ -158,3 +158,28 @@ pausarlos con `nivel pausar` antes de prender el timer; si no, la guardia avisa 
 - **Paso 7, decisión:** Orca lista igual una pestaña muerta que una dormida, salvo `connected`. Cuenta como viva si
   `verdict` no es `exited` o si `connected` es verdadero. Límite: dormir a mano la pestaña de un orquestador con
   trabajo abierto avisa como caída; se calla con `nivel pausar`.
+
+## 2026-12-20 · traspaso · sesión f061f0d5-82bd-452d-bfca-9786c33daefc
+Motivo: 30 % de contexto. Run `run_173bb565bfbd`. Hecho, decisiones y hallazgos: las dos entradas de arriba.
+
+**Workers activos**
+- Paso 6: `ctx_c8b67f4eab31` (Codex). Terminó su primer turno sin hacer nada ni decir la causa; se le pidió
+  retomar (`msg_c7445e07cca6`). Si vuelve a cortar sin trabajo, pararlo y relanzar el mismo spec
+  (`task_ff68c85825ae`) con Antigravity.
+- Arreglo del paso 7: `ctx_eeae6b16f841` (Antigravity), worktree `segundo-plano-p7`.
+
+**Al revisar el arreglo del paso 7**
+- Con datos reales, en solo lectura (`--estado-dir` temporal, `notify-send` y `systemd-run` falsos en el
+  `PATH`), la guardia tiene que ver caídos los orquestadores cuya única pestaña en la carpeta está muerta.
+- «Para cerrar» de `estado` tiene que seguir ofreciendo las pestañas muertas.
+- El fallo de `test_catalogo.py` («main HEAD») se va al fijar el release; `tests/plugin.sh` corre esa suite.
+
+**Lo próximo**
+1. Revisar e integrar el paso 7, fijar el release en `supervisar/orca-catalog.json` y correr la suite completa
+   sobre la rama: después de integrar el paso 5 se corrieron solo sus tests y los de `firma` y `control`.
+2. Lanzar el paso 8, que ya puede ir en paralelo con el 6. Las reglas comunes para workers están en el spec de
+   `task_ff68c85825ae`.
+3. Revisar el paso 6: inventario sin nombres en el repo y `probar-frenos` por efectos observados. Después 9 y 10.
+
+**Sin respuesta:** se le preguntó a Denis en la pestaña si llegó el aviso de las 16:28. No frena nada; la
+recepción en los dos perfiles ya estaba confirmada en el paso 1.
