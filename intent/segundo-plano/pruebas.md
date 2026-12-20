@@ -87,7 +87,7 @@ Envíos reales realizados: **2 de 5 máximo**.
 ### Conclusión sobre umbral y recepción
 - **Observado:** en los dos perfiles (`~/.claude` y `~/.claude-personal`), el umbral sin actividad se ubica en **(58,1 s, 62,5 s]** (consistente con **60 s** en ambos perfiles). Con menos de `58,1 s` devuelve `Not sent because you're active in this terminal.`; desde `62,5 s` devuelve `Terminal notification sent. Mobile push requested.`.
 - **Recepción observada:** Denis confirmó (`msg_c6f619c007c8`) que el aviso de prueba del 2026-12-19 a las 21:27 (perfil `personal`) llegó al celular, sin saber si el teléfono estaba bloqueado.
-- **Pendiente:** comprobar la **recepción con el teléfono bloqueado** en ambos perfiles (`claude` y `personal`), coordinada por el orquestador con Denis.
+- **Recepción con el teléfono bloqueado, comprobada en los dos perfiles:** los avisos de las 11:59 del 2026-12-20, pedidos con la espera por hook de abajo (a los 70,8 s en `claude` y 79,3 s en `personal`), llegaron los dos (Denis, `msg_640f967778e0`, a).
 - **Tensión con la Tarea 7, resuelta:** la sesión de aviso «solo tiene `PushNotification`» y no puede esperar
   por su cuenta el umbral. Se probó que la espera la haga un hook (abajo); el plan no cambia.
 
