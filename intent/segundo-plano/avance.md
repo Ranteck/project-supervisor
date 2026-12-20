@@ -236,3 +236,10 @@ de arriba (pasos 7 y 8 aceptados, decisión 3 aprobada y plan enmendado en `1e9a
    aparte, copias, `readme`, `espejos`, `orca plugin test` y `check`), aceptar pasos 5 (`task_e134be652938`, ya
    `completed`: sumar el arreglo en `avance.md`) y 6 (`task_e8effc1abdda`).
 2. Paso 9 (reglas en las skills), con la enmienda de la decisión 3; después el 10 y la prueba final.
+
+## 2026-12-20 · revisión del arreglo de los pasos 5 y 6 · run run_173bb565bfbd
+Rango `7f9c75a..3ea46b2`, revisado por el orquestador (`r_dc1f51ee2f79`): no se acepta. Tres escapes críticos de
+`aislado` (archivo `.git` del worktree escribible, archivos de perfil que el host ejecuta después, `uv`/caché
+escribibles), uno importante (`agent-hooks` de Orca) y lectores de `niveles.jsonl` en la ruta vieja tras el merge
+(`estado`, `medidas.py`). Arreglo lanzado con Antigravity (`ctx_5da0752edd8e`, tarea `task_c977e99c0bb5`, hija del paso 6)
+en `segundo-plano-p6`. Falta leer `probar-frenos` y `test_aislado.py` al revisar ese arreglo.
