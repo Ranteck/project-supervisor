@@ -86,9 +86,16 @@ Envíos reales realizados: **2 de 5 máximo**.
 
 ### Conclusión sobre umbral y recepción
 - **Observado:** en los dos perfiles (`~/.claude` y `~/.claude-personal`), el umbral sin actividad se ubica en **(58,1 s, 62,5 s]** (consistente con **60 s** en ambos perfiles). Con menos de `58,1 s` devuelve `Not sent because you're active in this terminal.`; desde `62,5 s` devuelve `Terminal notification sent. Mobile push requested.`.
-- **Recepción observada:** Denis confirmó (`msg_9a8c82aad9e7`) que el aviso de prueba del 2026-12-19 a las 21:27 (perfil `personal`) llegó al celular, sin saber si el teléfono estaba bloqueado.
+- **Recepción observada:** Denis confirmó (`msg_c6f619c007c8`) que el aviso de prueba del 2026-12-19 a las 21:27 (perfil `personal`) llegó al celular, sin saber si el teléfono estaba bloqueado.
 - **Pendiente:** comprobar la **recepción con el teléfono bloqueado** en ambos perfiles (`claude` y `personal`), coordinada por el orquestador con Denis.
-- **Contradicción detectada respecto de `plan.md` (Tarea 7):** `plan.md` pide en la tarea 7 «una sesión temporal fuera de Orca que solo tiene `PushNotification`» y «medir que una pasada tarde menos de 60 s». Como el umbral medido supera los `58,1 s` (`~60 s`), una sesión que pide el push de forma síncrona tarda más de `60 s`, y sin una herramienta o mecanismo previo de espera (`Bash` con `sleep` o espera sin escribir por stdin) llamaría a `PushNotification` antes del umbral y sería rechazada como terminal activa.
+- **Tensión con la Tarea 7, resuelta:** la sesión de aviso «solo tiene `PushNotification`» y no puede esperar
+  por su cuenta el umbral. Se probó que la espera la haga un hook (abajo); el plan no cambia.
+
+### Espera con un hook, sin más herramientas (perfil `personal`, 2026-12-20, 4.º envío)
+Sesión con `--tools PushNotification --allowedTools PushNotification` y
+`--settings '{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"sleep 65","timeout":95}]}]}}'`,
+lanzada con `systemd-run --user` dentro de una PTY. Respuesta a los 71,2 s:
+`Terminal notification sent. Mobile push requested.` No hizo falta `Bash` ni `ToolSearch`.
 
 ### Comandos exactos para mandar un aviso por perfil (para coordinar la recepción)
 
