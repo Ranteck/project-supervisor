@@ -183,3 +183,14 @@ Motivo: 30 % de contexto. Run `run_173bb565bfbd`. Hecho, decisiones y hallazgos:
 
 **Sin respuesta:** se le preguntó a Denis en la pestaña si llegó el aviso de las 16:28. No frena nada; la
 recepción en los dos perfiles ya estaba confirmada en el paso 1.
+
+## 2026-12-20 · paso 7 aceptado · run run_173bb565bfbd
+- **Paso 7** (arreglo `6b93ea5`, revisión `r_b5dfae552fe1` sin hallazgos): diff leído entero. Con datos reales, en
+  solo lectura (`--estado-dir` temporal, `notify-send` y `systemd-run` falsos), la guardia ve caído
+  `run_e92cedd7132d` (menu-canales), avisa una vez y la segunda pasada no repite; cada pasada tarda unos 6 s.
+  «Para cerrar» sigue ofreciendo las pestañas muertas de un run cerrado. El aviso de la guardia arranca la sesión
+  con `--strict-mcp-config`.
+- **Límite conocido:** un orquestador registrado en la carpeta principal sale «posible traspaso» mientras viva otra
+  pestaña ahí, como la del supervisor (`run_dc122bacdcce`, telegram), y no avisa. Con la mudanza a `feat/<slug>`
+  es raro; menu-canales y telegram se pausan con `nivel pausar` antes de prender el timer.
+- Release fijado sobre el merge del paso 7 (`3627fed`). Suite completa de la rama verde: `tests/plugin.sh` 515 con 10 xfail, `readme`, `espejos`, la copia de `estado` y `orca plugin test` y `check`.
