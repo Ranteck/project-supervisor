@@ -243,3 +243,10 @@ Rango `7f9c75a..3ea46b2`, revisado por el orquestador (`r_dc1f51ee2f79`): no se 
 escribibles), uno importante (`agent-hooks` de Orca) y lectores de `niveles.jsonl` en la ruta vieja tras el merge
 (`estado`, `medidas.py`). Arreglo lanzado con Antigravity (`ctx_5da0752edd8e`, tarea `task_c977e99c0bb5`, hija del paso 6)
 en `segundo-plano-p6`. Falta leer `probar-frenos` y `test_aislado.py` al revisar ese arreglo.
+
+## 2026-12-20 · propuesta de enmienda: cuota en el criterio del piloto
+La sesión "home" (`msg_3bd83e3b916a`) propuso sumar al piloto que el segundo plano no deje sin cuota a una tarea en
+foco (objeción de Astra aceptada por Fable en `run_6f0a40f433c7`), con un OK de Denis citado. REQ-11 no la cubre. No se
+aplicó: enmendar el intent aceptado pide el OK de Denis por el supervisor; quedó como `pregunta:` `msg_384595334639`
+(a: enmendar intent, REQ-11 y plan y medirla en el informe del piloto; b: evaluarla a mano). Frena la prueba final, no
+los pasos 5, 6 ni 9.
