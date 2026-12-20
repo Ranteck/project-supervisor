@@ -96,3 +96,16 @@ tarea algo del plan no cierra, se contrasta con el spec antes de seguir.
 **Lo próximo:** pasos 1 y 2 en paralelo, después 3. El 1 deja una decisión en `decisiones/` antes de que
 alguien use su resultado, y si contradice el plan se frena y va a Denis. Falta su respuesta sobre si le llegó
 al celular el aviso de prueba del 2026-12-19 a las 21:27.
+
+## 2026-12-20 · pasos 1 a 3 aceptados · run run_173bb565bfbd
+- **Paso 1:** los cuatro ejecutores se lanzan aislados (`decisiones/1-lanzamiento-aislado.md`). El aviso se pide
+  tras unos 60 s sin actividad y llegó con el teléfono bloqueado en los dos perfiles (`pruebas.md`).
+- **Paso 2:** `nivel`, pausas y `estado`. Hallazgo propio, arreglado: el nivel se aplicaba aunque fallara su
+  registro. Riesgo aceptado: si falla la escritura del nivel, el historial puede tener una línea de más.
+- **Paso 3:** `control.py`, `batch` y `responder --tanda`. La marca de opción recomendada es `(recomendada)`,
+  la que `estado` ya reconocía; `★` no la reconoce.
+- **Pasos 4, 5 y 7:** lanzados en paralelo: `ctx_d2bae1fd4b3b`, `ctx_e9cf6ed05d49` (Codex) y `ctx_587b457cd4de`.
+
+**Para el paso 6:** el inventario de secretos incluye credenciales que cada agente necesita. `aislado` le deja a
+cada uno solo las suyas.
+**Al integrar cada paso que toca `estado`:** fijar el release en `supervisar/orca-catalog.json`.
