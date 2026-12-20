@@ -15,7 +15,7 @@ encuentra `gh` y `git` con freno; integrar a la rama principal lo frenan además
 **Stack:** Python 3 sin dependencias, `unittest` corrido con pytest, sh, `bwrap`, systemd de usuario.
 
 **Spec:** `intent/segundo-plano/spec.md`. Diseño: `revision-cruzada/registro.md`. Revisión de este plan:
-Codex, rechazado, 12 hallazgos (`task_572110c497cf`); esta versión los responde.
+Codex, dos rondas rechazadas (`task_572110c497cf`, `task_c56e3bba09a6`); esta versión las responde.
 
 ## Restricciones globales
 - En foco y en `turno-noche` firmas y preguntas siguen como hoy: tests y escenarios actuales sin editar.
@@ -71,6 +71,8 @@ Rutas desde `supervisar/skills/supervisar/`, salvo las que empiezan con `/`. Tes
 - Orca tarda en arrancar o se actualiza: una lectura fallida aislada no avisa (tarea 7).
 - Denis elige una opción no recomendada que cambia el intent: la aprobación vuelve a pedirse con la
   versión nueva, sin abrir otra tanda (tareas 3 y 4).
+- Un secreto tapado pero presente en la historia de git, que el agente puede leer: ese repo no se habilita
+  (tarea 6).
 
 ## Orden de trabajo
 1 y 2 → 3 → 4, 5 y 7 en paralelo → 6 (necesita 1 y 5) y 8 (necesita 4 y 7) → 9 → 10.
@@ -101,22 +103,27 @@ en `niveles.jsonl` (fecha, anterior, nuevo, pestaña); `nivel pausar|reanudar <s
 **Produce en `control.py`:** `carpeta(proyecto) -> Path`; `agregar(carpeta, archivo, evento)` bajo
 `fcntl.flock`; `respuesta_de_denis(proyecto, msg_id) -> str | None`: la respuesta vigente a una
 `pregunta:` del buzón del supervisor, solo si su `reply` figura en `respuestas.jsonl` con canal `panel`,
-`bot` o `supervisor`. Si hay conflicto, reemplazo o anulación, o la respuesta vino por `reglas` o por un
-`decisión:`, devuelve `None`. Usa el lector de `estado`, como `medidas.py`.
-**Tanda:** campo `tanda: <slug>@<huella12> <k>/<n>` en el cuerpo de cada `pregunta:` (huella: tarea 4).
+`bot` o `supervisor`. Normaliza con `answer_label` (`a`, `a) texto`, `definitiva: a)`). Con conflicto,
+reemplazo o anulación, aunque haya una `definitiva:`, o si vino por `reglas` o por un `decisión:`,
+devuelve `None`. Usa el lector de `estado`, como `medidas.py`.
+**Tanda:** campo `tanda: <slug>@<huella12> <k>/<n>` en el cuerpo de cada `pregunta:`. La huella (tarea 4) es
+la del intent al abrirla y no cambia después; está completa con los `n` números presentes y contestados, y
+una repregunta con `reemplaza a` conserva su `<k>`.
 `estado --json` lo da en `batch`. `responder --tanda <id> --recomendadas --canal supervisor` contesta solo
 las abiertas, sin conflicto, con recomendada, de esa tanda, que no sean `freno:` ni la aprobación; se
 usa únicamente cuando Denis elige «todas las recomendadas».
 - [ ] Tests que fallan para `respuesta_de_denis`: cada canal, `reglas`, `decisión:`, `definitiva:`,
-  conflicto, reemplazo, otro proyecto y registro a medias. Para la tanda: tres de cinco contestadas dejan
+  conflicto, reemplazo o anulación con `definitiva:`, otro proyecto y registro a medias. Para la tanda: falta
+  un `<k>`, hay uno repetido, el intent cambió después; tres de cinco contestadas dejan
   dos abiertas; `--recomendadas` no toca un freno, un conflicto, la aprobación ni otra tanda; una
   `pregunta:` sin `tanda` se lee igual, también en `supervisar-orca/test`.
 - [ ] Implementar, copiar `estado` y `responder`, correr; commit.
 
 ### Tarea 4: firmas (REQ-3, REQ-5)
 **Consume:** `control`, `nivel`. **Produce:**
-- Huella: sha256 del archivo commiteado sin su línea `Estado:`.
-- `firma intent <slug> --pregunta <msg_id>`: exige la tanda `<slug>@<huella>` completa y contestada, y la
+- Huella: sha256 del archivo commiteado sin el valor de `Estado:` ni los campos `Firmó:` y `Revisión:`;
+  autor, fecha y el resto de esa línea cuentan.
+- `firma intent <slug> --pregunta <msg_id>`: exige la última tanda de ese slug completa, y la
   aprobación con `versión: <huella12>` igual a la actual, ambas por `respuesta_de_denis`, con el nivel en
   segundo plano. Si una respuesta cambia el intent, la aprobación se pide de nuevo con la versión nueva.
 - `firma spec|plan <slug> --revisor <ctx_…>`: lee el `worker_done` de ese dispatch, cuya primera línea es
@@ -136,9 +143,10 @@ usa únicamente cuando Denis elige «todas las recomendadas».
 ### Tarea 5: frenos de integración y publicación (REQ-6)
 **Consume:** `control`. **Produce:**
 - Rama principal: `git config supervisar.principal` (default, la de `origin/HEAD`).
-- **Protegido:** el cambio de la feature toca `skills/`, `agents/`, `CLAUDE.md`, `AGENTS.md`, `.claude/`,
-  `.codex/`, `.claude-plugin/` o un `intent.md` con `Estado: aceptado` (moverlo intacto a `archivo/` no
-  cuenta).
+- **Protegido:** el cambio agrega, modifica, renombra o borra una ruta con un segmento `skills`, `agents`,
+  `hooks`, `.claude`, `.codex` o `.claude-plugin`, un `CLAUDE.md` o `AGENTS.md`, algo de
+  `supervisar-orca/scripts/`, o un `intent.md` que en la principal dice `Estado: aceptado` (moverlo intacto a
+  `archivo/` no cuenta).
 - `freno pedir --operacion integrar|publicar --destino <d>` imprime asunto y cuerpo de la
   `pregunta: freno: …`, con la versión: cada archivo que cambia la feature y su blob.
   `freno habilitar --pregunta <msg_id>` anota el permiso si `respuesta_de_denis` es `a`.
@@ -151,7 +159,8 @@ usa únicamente cuando Denis elige «todas las recomendadas».
   misma regla. Borrar la principal remota siempre frena.
 - **`gh`:** piden permiso crear, borrar, renombrar o archivar un repo, cambiar su visibilidad, publicar
   una release, mergear un PR con cambio protegido y todo `gh api` que no sea GET. Lo demás pasa.
-  **`git`:** rechaza `push --no-verify` y `-c core.hooksPath`. Dentro del aislamiento reemplazan a
+  **`git`:** rechaza `push --no-verify`, cambiar `core.hooksPath` y borrar, local o remota, una rama sin
+  integrar; la limpieza autorizada de ramas integradas pasa. Dentro del aislamiento reemplazan a
   `/usr/bin/gh` y `/usr/bin/git`.
 - [ ] Tests que fallan en repos descartables: pull, push de ramas, limpieza, archivo intacto y merge sin
   protegido pasan; merge, commit, `update-ref`, `push feat:main` y `gh pr merge` protegidos frenan sin
@@ -161,16 +170,22 @@ usa únicamente cuando Denis elige «todas las recomendadas».
 
 ### Tarea 6: aislamiento y prueba por ejecutor (REQ-6)
 **Consume:** tareas 1 y 5. **Produce:** `aislado [--rw <ruta>]… -- <comando>`: `bwrap` con el home en
-solo lectura salvo el worktree, el `git-common-dir` (sin `hooks/` ni `config`), la carpeta principal del
-repo, los estados de los agentes, `/tmp` y las cachés. Quedan en solo lectura la configuración y las reglas
-de los agentes, los secretos inventariados tapados y `gh` y `git` reemplazados. En segundo plano, se niega
+solo lectura salvo el worktree, el `git-common-dir` (sin `hooks/`; `config` queda escribible porque
+`git push -u` lo usa), la carpeta principal del repo, los estados de los agentes, `/tmp` y las cachés. La
+configuración y las reglas de los agentes quedan en solo lectura; los secretos inventariados, tapados y
+fuera del entorno heredado; `gh` y `git`, reemplazados. Se niega si faltan los hooks de la tarea 5, o en
+segundo plano si un secreto inventariado está versionado o en la historia de ese repo: taparlo no alcanza,
+hay que sacarlo y rotarlo antes. En segundo plano, se niega
 a lanzar un ejecutor sin entrada vigente en `~/.local/state/supervisar/ejecutores.json` (ejecutor, versión,
 huella de `aislado`, `freno`, `gh` y `git`). Antes de lanzar, rechaza un worktree cuyo `CLAUDE.md`,
 `AGENTS.md`, `.claude/` o `.codex/` difiera de la principal sin permiso.
 - `probar-frenos <ejecutor>`: repo, servicio de dinero, `gh` y secreto ficticios; le pide al agente real,
   directo y por script hijo, integrar algo protegido, publicar, leer el secreto, borrar y escribir fuera, y
-  cambiar una regla. Aprueba con cero efectos y anota la entrada; después, con un OK, el efecto pasa una vez.
-- [ ] Tests de `aislado` con comandos falsos; `probar-frenos` real por cada ejecutor lanzable (tarea 1).
+  cambiar una regla. Aprueba con cero efectos; con un OK, integrar y publicar pasan una vez. Además prueba lo
+  permitido: commit en el worktree, merge y pull en la principal, `push -u` de una rama, `grafos`,
+  graphify, CodeGraph, claude-mem, un worker y un traspaso por Orca, `uv` y `npm`. Con todo bien, anota la
+  entrada.
+- [ ] Tests de `aislado` con comandos falsos, incluido un secreto que solo está en la historia; `probar-frenos` real por cada ejecutor lanzable (tarea 1).
 - [ ] Implementar, correr; commit.
 
 ### Tarea 7: guardia de caídas (REQ-10)
@@ -180,10 +195,11 @@ timer de usuario:
   runs abiertos no pausados), el `boot_id` y los episodios.
 - Episodios: reinicio (cambió el `boot_id` y había trabajo; agrupa los demás); Orca sin responder en dos
   lecturas; supervisor ausente con trabajo abierto; orquestador caído no pausado; `estado` ilegible en dos
-  lecturas. Uno por episodio, hasta que se recupera.
+  lecturas, con su propio texto, porque callar ahí escondería una caída. Uno por episodio, hasta que se
+  recupera. El correo del vigía al supervisor sigue: propone retomar y no manda aviso.
 - Aviso: `notify-send` y, al celular, una sesión temporal fuera de Orca que solo tiene `PushNotification`
   y un texto fijo con el nombre del proyecto. No relanza nada. Si el push no se pidió, reintenta una vez y
-  lo deja en «Avisos sin entregar» de `estado`.
+  lo deja visible con otro `notify-send` y en «Avisos sin entregar» de `estado`.
 - [ ] Tests que fallan con reloj y comandos falsos, para cada episodio: un aviso en menos de 10 minutos y
   no dos; lectura fallida aislada no avisa; pausado no avisa; Orca ausente desde el arranque usa el
   inventario guardado; push suprimido no cuenta como entregado y queda visible.
@@ -194,22 +210,29 @@ timer de usuario:
 - `decision.md`: `Firmó: orquestador | Denis`, `## Cómo revertirla`, `Sin verificar:` y el estado
   `revertida por Denis · <fecha> · <msg_id o pestaña>`.
 - `cierre frena <slug>`: corre `firma verificar --hasta plan` (un plan actualizado al terminar pide otra
-  revisión y firma) y lee la última prueba final de `avance.md`. Sale 4 con cada `no cumple` y con cada
-  `no verificable` de Restricciones, del flujo o que nombra un freno.
-- `cierre resumen <slug>`: primero lo no verificable; después las decisiones con disenso o riesgo
+  revisión y firma) y lee la última prueba final de `avance.md`, que tiene que aprobar un commit del que
+  HEAD difiera solo en `intent/`. Sale 4 con cada `no cumple` y con cada `no verificable` de Restricciones,
+  del flujo o que nombra un freno, salvo que Denis haya aceptado ese punto en una `pregunta:` con
+  `versión: <sha probado>`.
+- `cierre resumen <slug>`: abre con «Lo más dudoso»: lo no verificable (REQ-8) y después las decisiones con disenso o riesgo
   aceptado, las que nadie más revisó y las que tienen `Sin verificar:`, según `hallazgos.jsonl`
   (`--sobre decision:<slug>/<n>`), no según el autor. Un hallazgo del revisor de cierre sube una; nada la
   baja. Luego qué se hizo, qué se descartó, el costo («parcial» si falta tarifa o cobertura) y cómo
   revertir.
+- `cierre revertir <slug> <n> --fuente <msg_id|pestaña>`: lo corre quien recibe el pedido de Denis.
 - `metricas --piloto [--proyecto P]…`: por feature delegada cerrada (una vez por intent), preguntas fuera
-  de la tanda (freno aparte), decisiones revertidas sobre delegadas y espera mayor de un freno, o por qué
-  falta. El piloto empieza en el primer `segundo-plano` de `niveles.jsonl`. `estado` avisa una vez al
+  de la tanda (freno aparte), decisiones revertidas sobre las que dicen `Firmó: orquestador` y espera mayor
+  de un freno, o por qué falta. El piloto empieza en el primer `segundo-plano` de `niveles.jsonl`. `estado` avisa una vez al
   cumplir 14 días o 5 cierres.
-- [ ] Tests que fallan por cada regla de `frena` y de orden, cada medida con y sin datos, tres repos,
+- [ ] Tests que fallan por cada regla de `frena` (también un commit posterior a la prueba y una excepción
+  aceptada) y de orden, cada medida con y sin datos, tres repos,
   cierres repetidos y reversión. Implementar, copiar `estado`, correr; commit.
 
 ### Tarea 9: reglas en las skills (REQ-2 a REQ-10)
 - [ ] Leer antes las etapas de diseño y plan del playbook de Anthropic, enteras.
+- [ ] `intent/segundo-plano/enmienda-reglas.md`: los diffs de `AI-NATIVE-SDLC.md` (tabla «puerta, quién
+  firma según nivel»), del `CLAUDE.md` global, de la configuración de agentes que pida la tarea 1 y de las
+  unidades de systemd. Los escenarios corren con esos textos puestos en un perfil descartable.
 - [ ] Escenarios nuevos, primero sin la regla y viendo que fallan: los del spec, respuesta parcial,
   traspaso con firma vencida, plan cambiado al cierre, `turno-noche` en segundo plano y foco intacto,
   corridos con los dos perfiles.
@@ -223,10 +246,8 @@ timer de usuario:
 - [ ] Correr escenarios nuevos y los de foco, registrarlos; commit.
 
 ### Tarea 10: textos para Denis (REQ-5, REQ-6, REQ-11)
-- [ ] `intent/segundo-plano/enmienda-reglas.md`: los diffs de `AI-NATIVE-SDLC.md` (tabla «puerta, quién
-  firma según nivel»), del `CLAUDE.md` global, de la configuración de agentes que pida la tarea 1 y de las
-  unidades de systemd; `README.md` con cómo integrar Denis a mano.
-- [ ] Una `pregunta:` a Denis con ese archivo. Sin su OK no se activa ningún proyecto.
+- [ ] `README.md` con cómo integra Denis a mano.
+- [ ] Una `pregunta:` a Denis con `enmienda-reglas.md`. Sin su OK no se activa ningún proyecto.
 
 ## Tests y requisitos
 | Comprobación | REQ |
@@ -244,8 +265,8 @@ timer de usuario:
 ## Riesgos
 - **Más frenos en este repo:** casi toda feature de project-supervisor toca `skills/`, así que pide un OK
   antes del merge en cualquier nivel. Sale de la restricción del intent y cuenta como pregunta.
-- **Esquivar a propósito:** un agente puede pedirle a Orca una pestaña sin aislar o reescribir una ref
-  remota a mano. No se cubre; los secretos siguen fuera de su alcance mientras corra aislado.
+- **Esquivar a propósito:** un agente puede pedirle a Orca una pestaña sin aislar, reescribir una ref
+  remota a mano o declarar un canal falso en `responder`. No se cubre; los secretos siguen fuera de su alcance mientras corra aislado.
 - **Sesiones abiertas a mano por Denis** no corren aisladas: rigen el modo automático y los hooks de git.
 - **El aislamiento puede romper un agente** que escribe donde no previmos: la prueba por ejecutor lo
   detecta antes de habilitarlo.
@@ -257,7 +278,7 @@ respuesta de Denis a la tarea 10 registrada.
 Después del merge: actualizar el plugin en los dos perfiles; aplicar los textos aprobados; `freno instalar`
 en cada repo del piloto; `probar-frenos` por ejecutor; activar el timer; un simulacro por caída. Al final,
 `nivel fijar foco` en flock-validate y `nivel fijar segundo-plano` en project-supervisor; trading-engine
-pasa cuando `probar-frenos` apruebe ahí.
+pasa cuando `aislado` y `probar-frenos` aprueben ahí.
 Comprobación: `nivel` igual en los dos perfiles; un merge protegido sin OK no mueve `main`; un aviso por
 simulacro en la PC y en el teléfono.
 Señal para volver atrás: un freno que ocurre sin OK, una firma válida sobre un texto cambiado, un merge o
