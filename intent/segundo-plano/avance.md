@@ -69,3 +69,11 @@ Motivo: 32 % de contexto, con la PC reiniciada a las 10:32. Run `run_173bb565bfb
 **Lo próximo:** leer el `worker_done` de la ronda 3, registrar los desenlaces con `hallazgo revision`
 (rango `481c21e..6ac421d`), corregir `plan.md` si hace falta y pedirle la firma a Denis con una `pregunta:`
 al supervisor. Si sale otro rechazo, llevarle a Denis el punto en disputa en vez de abrir una cuarta ronda.
+
+## 2026-12-20 · plan listo para firmar · sesión 936f8cd8-3d30-4b73-a534-eaa96bf673b1
+**Ronda 3 del plan:** Antigravity (`gemini-4-hydrogen-high`, `ctx_26f34a47a6f6`), aprobado con cambios: siete
+hallazgos, comprobados en el código y aplicados los siete. El texto corregido no tuvo otra pasada.
+- Decisión propia al aplicar el de reglas en el worktree: si la rama cambia `CLAUDE.md`, `AGENTS.md`,
+  `.claude/` o `.codex/`, se pide un OK para que rijan ahí (`activar`) y otro para integrarlas.
+
+**Lo próximo:** la firma de Denis. Con el plan aceptado: crear los pasos y traspasar en medium.
