@@ -50,9 +50,9 @@ en segundo plano (intent, sección Cambios, 2026-12-19). Fuente:
 --- a/CLAUDE.md
 +++ b/CLAUDE.md
 @@ -4,18 +4,23 @@
- 
+
  ## Skills de proceso (superpowers): cuándo aplican
- 
+
 -- `superpowers:brainstorming` y su HARD-GATE aplican solo a features nuevas, proyectos
 +- En segundo plano delegado, supervisar/segundo-plano.md fija las puertas de spec y plan;
 +  conserva la revisión de arquitectura y los checks. En foco y features no delegadas,
