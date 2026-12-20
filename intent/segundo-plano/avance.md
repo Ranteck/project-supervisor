@@ -83,3 +83,16 @@ hallazgos, comprobados en el código y aplicados los siete. El texto corregido n
 
 **Lo próximo:** tareas 1 y 2 del plan, en paralelo. La 1 necesita a Denis un momento, con el teléfono
 bloqueado.
+
+## 2026-12-20 · traspaso · sesión 936f8cd8-3d30-4b73-a534-eaa96bf673b1
+Motivo: plan recién aceptado; la ejecución sigue en una sesión nueva en medium. Run `run_173bb565bfbd`.
+
+**Hecho:** plan aceptado, diez pasos creados en el run (`paso 1` a `paso 10`), rama pusheada. Ningún worker
+lanzado para los pasos.
+
+**Hallazgos abiertos:** ninguno. El texto corregido tras la ronda 3 no tuvo otra pasada: si al ejecutar una
+tarea algo del plan no cierra, se contrasta con el spec antes de seguir.
+
+**Lo próximo:** pasos 1 y 2 en paralelo, después 3. El 1 deja una decisión en `decisiones/` antes de que
+alguien use su resultado, y si contradice el plan se frena y va a Denis. Falta su respuesta sobre si le llegó
+al celular el aviso de prueba del 2026-12-19 a las 21:27.
