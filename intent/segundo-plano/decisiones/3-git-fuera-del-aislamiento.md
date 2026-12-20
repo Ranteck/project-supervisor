@@ -1,5 +1,5 @@
 # 3. Integrar y publicar desde fuera del aislamiento
-Estado: propuesta · Fecha: 2026-12-20 · Firmó: Denis (pendiente)
+Estado: aceptada · Fecha: 2026-12-20 · Firmó: Denis
 
 ## Contexto
 REQ-6 pide que integrar y publicar sin OK «no ocurra» desde cualquier agente o script hijo. Con el diseño
@@ -43,5 +43,5 @@ Volver al diseño del plan aceptado: quitar `freno servir` y sus unidades, devol
 y las Tareas 5, 6 y 9 a su texto anterior. La protección vuelve a ser solo contra un agente que obedece.
 
 ## Quién decidió
-Fable (8.3), `consultas/1-git-dentro-del-aislamiento-respuesta.md`, sobre la consulta del orquestador. Cambia
-el plan que firmó Denis: espera su OK.
+Fable (8.3), `consultas/1-git-dentro-del-aislamiento-respuesta.md`, sobre la consulta del orquestador. Denis aprobó la
+enmienda del plan el 2026-12-20 (`msg_d3c7cd562a9e`, a).
