@@ -17,7 +17,7 @@ que vale ya estaba ahí (`mapa.md`) y quedan dos huecos.
 - project-supervisor y trading-engine tienen cada uno un solo comando de chequeo, y CI lo corre en
   cada push y PR.
 - Medida: en la revisión del piloto, cada feature delegada tiene su cuenta de regresiones o dice por
-  qué falta.
+  qué falta. Es un dato aparte de `metricas`, no una medida oficial del piloto (Denis, 2026-12-20).
 - Una sola regresión importante o crítica de una feature delegada le trae a Denis una pregunta, con
   «volver el proyecto a foco» como recomendada (Denis, 2026-12-20).
 
@@ -38,10 +38,7 @@ Denis; `metricas` y la revisión del piloto; los repos project-supervisor y trad
 - Quitar pasos de revisión de las máquinas: se decide con datos del piloto.
 
 ## Preguntas abiertas
-Previa al spec: ¿la cuenta de regresiones entra a las medidas del piloto (enmienda a REQ-11 de
-`segundo-plano`) o queda como dato aparte de `metricas`?
-
-Para el spec: si alcanzan los minutos de CI en trading-engine, que es privado.
+Ninguna previa al spec. Para el spec: si alcanzan los minutos de CI en trading-engine, que es privado.
 
 ## Cambios
 Ninguno. Reescrito el 2026-12-20, antes de aceptarse: la primera versión proponía niveles de riesgo
