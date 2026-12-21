@@ -310,3 +310,15 @@ aceptaron por lectura del texto. Falta Codex. Todos piden cambio:
 
 **Abierto:** el worktree `segundo-plano-p11` (paso cancelado) tiene cambios sin commitear; se le preguntó a Denis en la
 pestaña si se borra y no contestó. `tests/plugin.sh` se cuelga con la terminal como entrada: arreglo propuesto aparte.
+
+## 2026-12-20 · concilio del paso 9 cerrado: rechazado · run run_173bb565bfbd
+Codex también rechazó (`r_091d5b4ff8cb`, `ctx_3b0cd1cead54`, gpt-6.2-sol medium). Coincidió en `h_182961db16e7`,
+`h_06bef742f96f` y `h_3b7c5f8fa7ab`. El orquestador verificó lo nuevo en el código:
+- `h_55ead97d4a47` importante, pide cambio: un intent aceptado en foco antes de pasar a segundo plano (hoy,
+  `menu-canales` y `telegram`) no puede pasar la prueba final, que exige una firma que no puede existir. Criterio del
+  orquestador: ese intent sigue entero por el flujo de foco (firma Denis) y la prueba final lo reconoce por la
+  fecha de aceptación contra `niveles.jsonl`, no por la cabecera sola. `firma` no cambia: su test aceptado queda.
+- `h_c84093444003` menor, pide cambio: ordenar limpieza de workers, archivo, integración y limpieza propia.
+- `h_16f0dad4a85f` descartado: la regla ya manda publicar la rama de feature sin permiso.
+
+El arreglo único del paso 9 lleva estos dos más los siete de `r_2c0de0ddb1d0`; espera la respuesta de Fable.
