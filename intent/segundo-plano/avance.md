@@ -339,3 +339,13 @@ aceptada; gate resuelto y arreglo único del paso 9 (`task_f3ea38323ae1`) a lanz
 ## 2026-12-20 · worktree del paso 11 borrado
 Con el OK de Denis se borró `segundo-plano-p11`. Lo que tenía sin commitear (medición de cuota, cancelada) quedó en un
 commit local, `bf983a2`, en la rama `Ranteck/segundo-plano-p11`, sin pushear ni integrar.
+
+## 2026-12-20 · arreglo del paso 9 entregado, en verificación · run run_173bb565bfbd
+`task_f3ea38323ae1` (`ctx_f6c4335693e3`, Antigravity), `c796177..45feb31` en `segundo-plano-p9`, sin integrar. El orquestador
+leyó el diff: el código sigue el contrato de la decisión 4 y los tests previos de `test_aislado.py` solo cambian la
+preparación del socket (autorizado en `msg_f314e11b06b4`). El worker reporta 74/74 escenarios y una sola falla,
+`test_catalogo` (se arregla al refijar el release). Visto al revisar, falta corregir:
+- `segundo-plano.md` («Intent y firmas»): dice que un intent aceptado en foco sigue por foco y enseguida «si falta algún
+  antecedente válido, frená»; se contradicen. `prueba-final.md` tampoco dice cómo comprobar la fecha de aceptación.
+- `probar-frenos` cambió unas 220 líneas y el worker no lo corrió: lo corre el orquestador con `claude-personal` y `codex`.
+En curso: adversario (`ctx_c9de3e432782`, Antigravity) y concilio de textos (`ctx_62f4a60ea08c`, Codex), solo lectura.
