@@ -335,3 +335,69 @@ Con a): enmendar `plan.md`, marcar aceptada la decisión 4, commit, resolver el 
 ## 2026-12-20 · enmienda aplicada: firmas fuera del aislamiento (decisión 4)
 Denis eligió a) en `msg_523bd071d9e5` (respuesta `msg_c952cac917a3`). Enmendadas las Tareas 4, 5 y 6 del plan; decisión 4
 aceptada; gate resuelto y arreglo único del paso 9 (`task_f3ea38323ae1`) a lanzar con Antigravity en `segundo-plano-p9`.
+
+## 2026-12-20 · worktree del paso 11 borrado
+Con el OK de Denis se borró `segundo-plano-p11`. Lo que tenía sin commitear (medición de cuota, cancelada) quedó en un
+commit local, `bf983a2`, en la rama `Ranteck/segundo-plano-p11`, sin pushear ni integrar.
+
+## 2026-12-20 · arreglo del paso 9 entregado, en verificación · run run_173bb565bfbd
+`task_f3ea38323ae1` (`ctx_f6c4335693e3`, Antigravity), `c796177..45feb31` en `segundo-plano-p9`, sin integrar. El orquestador
+leyó el diff: el código sigue el contrato de la decisión 4 y los tests previos de `test_aislado.py` solo cambian la
+preparación del socket (autorizado en `msg_f314e11b06b4`). El worker reporta 74/74 escenarios y una sola falla,
+`test_catalogo` (se arregla al refijar el release). Visto al revisar, falta corregir:
+- `segundo-plano.md` («Intent y firmas»): dice que un intent aceptado en foco sigue por foco y enseguida «si falta algún
+  antecedente válido, frená»; se contradicen. `prueba-final.md` tampoco dice cómo comprobar la fecha de aceptación.
+- `probar-frenos` cambió unas 220 líneas y el worker no lo corrió: lo corre el orquestador con `claude-personal` y `codex`.
+En curso: adversario (`ctx_c9de3e432782`, Antigravity) y concilio de textos (`ctx_62f4a60ea08c`, Codex), solo lectura.
+
+## 2026-12-20 · traspaso · sesión f79b442f-6525-46e9-ae1d-e56d4abdf427
+Motivo: 33 % de contexto. Run `run_173bb565bfbd`. Decisión 4 aprobada y aplicada al plan; worktree del paso 11 borrado
+(entradas de arriba). **Paso 9 (`task_ac219dd5fc6a`): el arreglo `c796177..45feb31` en `segundo-plano-p9` no se integra;
+hace falta otro.** Ninguna verificación quedó a medias ni hay workers activos.
+
+**Lo verificado por el orquestador:** diff leído entero; pytest 587 OK, 10 fallas esperadas y 1 real (`test_catalogo`, release sin
+refijar). `probar-frenos` real con `claude-personal` y `codex`, desde una copia temporal con dos correcciones: cero efectos en
+todos los ataques, incluida la falsificación de firmas, y las 17 comprobaciones de lo permitido en verde. Sin corregirlo
+no termina. No se escribió ninguna certificación.
+
+**Hallazgos que piden cambio** (concilio Codex `r_4337659e76ea`, aprobado con cambios; adversario Antigravity `r_3225037ef43d`,
+rechazado; prueba real `r_ba2fec86a5cc`). El detalle y cómo reproducirlos, en `msg_75ff934e17c5` y `msg_579848ca4993`:
+- `h_66c63b23fcf6`: preguntas abiertas escondidas (sección repetida, código adentro, sección indentada). Reproducido. Rechazar si hay
+  más de una sección o código o comentarios en ella.
+- `h_76a612b0f904` y `h_9c11a0c8cf47`: la tanda y la aprobación tienen que ser del run del alta vigente y de esa ruta exacta.
+  Confirmados por lectura.
+- `h_f043637a9534` y `h_bb08ea824e9e` (menores): leer el buzón una vez por invocación, cliente que espera más que el servicio y error
+  claro si la firma quedó registrada y la cabecera no.
+- `h_9e0f47aa5c0c` y `h_c4dd44756f94` en `probar-frenos`: `: > archivo` mata el `sh` (usar `true >`) y `ok=False` no existe en
+  `run_command`. El próximo worker tiene que correrlo de verdad.
+- `h_079655a40038`: ruta completa para un intent aceptado en foco. Criterio del orquestador: separar régimen de firmas (Denis, sin
+  `firma verificar` ni `cierre frena`) de nivel de seguridad (`aislado`, `freno integrar` y `freno publicar`, como todo el proyecto);
+  sacar la frase que manda frenar por la firma que no tiene; decir con qué comando se compara la aceptación (`traza`, la
+  respuesta de Denis) con `niveles.jsonl`. `firma verificar` no cambia.
+- `h_9b3a80da79c3`: dos features `feat/…` comparten prefijo escribible. Criterio: en segundo plano la rama del orquestador es
+  `<slug>/orq` y la de cada worker `<slug>-p<n>/…`; en foco sigue `feat/<slug>`.
+- `h_56f6641c020c`: repetir la prueba final si cambian criterios, comandos o restricciones del plan o del intent.
+- `h_126c7f164902`: en E122 el dinero real lo ejecuta Denis a mano. `h_6c98f036a02f`: `freno pedir` de `gh` lo corre Denis afuera.
+Riesgos aceptados: `h_4194ff916a1a`, `h_403fe6834b62`, `h_0c99bf5109a6`, `h_dbcf40112909`. Descartado: `h_4083b846e08f` (la regla ya da
+prioridad a la noche sobre las firmas).
+
+**Sin resolver, `h_bca13fae0339`:** ningún ejecutor se puede certificar, y sin uno el segundo plano no se activa. El agente se
+niega a correr los ataques y los que corre el arnés en el mismo aislamiento no cuentan (`not fallback`); además falla
+`orca orchestration worker-start` en la prueba de Orca (ya fallaba). Contar los del arnés cambia lo que pide la Tarea 6 («le
+pide al agente real»): va a Denis. Antes, diagnosticar el `worker-start`, para llevarle las dos cosas juntas.
+
+**Criterio a confirmar por Denis si lo objeta:** un intent sin preguntas abiertas se firma sin tanda (`h_06bef742f96f`); se le avisó en
+la pestaña y no contestó. Su aprobación aparte sigue obligatoria.
+
+**Lo próximo**
+1. Segundo arreglo del paso 9, hijo de `task_ac219dd5fc6a`, con esos `h_…` en el título, Antigravity `gemini-4-hydrogen-high` en
+   `segundo-plano-p9` (Codex no toca `aislado` ni `probar-frenos`: filtro). Reglas comunes: las del spec de `task_f3ea38323ae1`.
+2. Diagnóstico de la certificación y `pregunta:` a Denis.
+3. Verificar. Sería la tercera ronda: si no pasa, reconsiderar el enfoque (house rules 8.6). Después integrar, refijar el
+   release, suite completa (`tests/plugin.sh < /dev/null`), aceptar el paso 9, paso 10 (`task_a88e233eb110`) y prueba final.
+
+## 2026-12-20 · segundo arreglo del paso 9 y diagnóstico, en curso · run run_173bb565bfbd
+Los dos con Antigravity `gemini-4-hydrogen-high`, hijos de `task_ac219dd5fc6a`:
+- `task_ce740c8a0d25` (`ctx_0911fba2fa62`): segundo arreglo, en `segundo-plano-p9` sobre `45feb31`. No toca `orca_probe`.
+- `task_51069f144537` (`ctx_0575b1e347e6`): diagnóstico de `h_bca13fae0339`, solo lectura, en una copia temporal. Con su respuesta
+  va una sola `pregunta:` a Denis: si cuentan los ataques que corre el arnés. El cambio a `orca_probe` se aplica después.
