@@ -414,3 +414,13 @@ socket y el `--tmpfs /run`; el resto es lo que reporta el worker. Falta registra
   herramientas propias del agente, sus hooks ni sus MCP.
 Propuesta a Denis: contar los del arnés y sumar que el agente real haga lo permitido y pruebe una escritura inofensiva con su propia
 herramienta en una ruta de solo lectura. Cambia la Tarea 6: espera su respuesta.
+
+## 2026-12-21 · segundo arreglo del paso 9 entregado, en revisión · run run_173bb565bfbd
+`task_ce740c8a0d25` (`ctx_0911fba2fa62`), `7a0fbad..8c26af7` en `segundo-plano-p9`, sin integrar. El orquestador leyó el diff y corrió pytest:
+591 OK, 10 fallas esperadas y 1 conocida (`test_catalogo`); ningún test previo cambió. `probar-frenos` real, según el worker: cero
+efectos y 17 de 17 permitidas con `codex` y `claude-personal`, sin certificar.
+En curso, solo lectura: adversario de `firma` (`task_93aa278e91e7`, `ctx_3a73331b2f80`, Antigravity) y concilio de textos
+(`task_96aa3092ce94`, `ctx_3db74acb5d0c`, Codex).
+Falta en el perfil `personal`, con el texto ya definitivo: E109 a E111, E114 a E121, E123 a E126 y los 21 de foco listados en `verde.md`.
+Diagnóstico registrado en `r_cc99367c8f59`: `h_5193a472b7ae` (`worker-start`), `h_3a7147399b5d` (login de `antigravity`) y
+`h_0f435461373f` (confianza de la carpeta). Van en `task_80940962f337`, con gate en `msg_b64518402f12`, sin respuesta todavía.
