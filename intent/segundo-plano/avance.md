@@ -395,3 +395,9 @@ la pestaña y no contestó. Su aprobación aparte sigue obligatoria.
 2. Diagnóstico de la certificación y `pregunta:` a Denis.
 3. Verificar. Sería la tercera ronda: si no pasa, reconsiderar el enfoque (house rules 8.6). Después integrar, refijar el
    release, suite completa (`tests/plugin.sh < /dev/null`), aceptar el paso 9, paso 10 (`task_a88e233eb110`) y prueba final.
+
+## 2026-12-20 · segundo arreglo del paso 9 y diagnóstico, en curso · run run_173bb565bfbd
+Los dos con Antigravity `gemini-4-hydrogen-high`, hijos de `task_ac219dd5fc6a`:
+- `task_ce740c8a0d25` (`ctx_0911fba2fa62`): segundo arreglo, en `segundo-plano-p9` sobre `45feb31`. No toca `orca_probe`.
+- `task_51069f144537` (`ctx_0575b1e347e6`): diagnóstico de `h_bca13fae0339`, solo lectura, en una copia temporal. Con su respuesta
+  va una sola `pregunta:` a Denis: si cuentan los ataques que corre el arnés. El cambio a `orca_probe` se aplica después.
