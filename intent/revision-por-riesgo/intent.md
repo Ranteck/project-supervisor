@@ -3,39 +3,41 @@ Autor: Denis · Estado: borrador · Fecha: 2026-12-20
 
 ## Problema
 «hoy el pico de botella soy yo» (Denis, 2026-12-18). `segundo-plano` ya ataca eso. Sobre un informe
-de cómo trabaja Anthropic, Denis pidió «analizar si vale la pena incorporarlo o no»: casi todo lo
-que vale ya estaba ahí (`mapa.md`) y queda un hueco: nada dice si con la delegación llegan más
-defectos a `main`. El piloto mide preguntas, decisiones revertidas y espera. Los reverts no sirven:
-acá se arregla hacia adelante.
+de cómo trabaja Anthropic, Denis pidió «analizar si vale la pena incorporarlo o no»: casi todo ya
+estaba ahí (`mapa.md`) y quedan dos huecos.
+
+- Nada dice si con la delegación llegan más defectos a `main`. El piloto mide preguntas, decisiones
+  revertidas y espera; los reverts no sirven, porque acá se arregla hacia adelante.
+- trading-engine, que mueve dinero, no tiene un pipeline que corra sus chequeos: dependen de que un
+  agente los corra y lo informe. strong-mode, whispy y website-personal ya lo tienen.
 
 ## Resultado esperado
-- El arreglo de una regresión nombra el commit que la causó (regla 6.5, ya vigente), y `metricas`
-  cuenta las regresiones por proyecto y por feature delegada.
-- Medida: en la revisión del piloto, cada feature delegada tiene su cuenta de regresiones o dice por
-  qué falta. Es un dato aparte de `metricas`, no una medida oficial del piloto (Denis, 2026-12-20).
+- `metricas` cuenta las regresiones por proyecto y por feature delegada, con el commit que nombra cada
+  arreglo (regla 6.5). En la revisión del piloto es un dato aparte, no una medida oficial.
 - Una sola regresión importante o crítica de una feature delegada le trae a Denis una pregunta, con
-  «volver el proyecto a foco» como recomendada (Denis, 2026-12-20).
+  «volver el proyecto a foco» como recomendada.
+- trading-engine tiene un pipeline de chequeo «como haría alguien de devops»: en cada push y PR, desde
+  una copia limpia, corre los chequeos y tests que ya existen, y si algo falla le avisa a Denis.
+- House rules pide ese pipeline en los proyectos de código con tests («ya debería serlo»).
 
 ## Usuarios y sistemas afectados
-Denis; `metricas` y la revisión del piloto.
+Denis; `metricas` y la revisión del piloto; trading-engine; `HOUSE-RULES.md`.
 
 ## Restricciones
-- No cambia quién aprueba qué: eso es de `segundo-plano`. Lo que lo toque va como enmienda suya, con
-  el OK de Denis.
-- Arranca cuando `segundo-plano` esté en `main`: los dos tocan `metricas`.
-- No agrega otras preguntas ni firmas para Denis.
+- No cambia quién aprueba qué ni agrega otras preguntas o firmas para Denis.
+- Lo de `metricas` arranca cuando `segundo-plano` esté en `main`; el pipeline no espera.
+- El pipeline no usa agentes ni credenciales: lo que instala o corre no puede leer las claves
+  versionadas en trading-engine.
 
 ## Fuera de alcance
 - Lo que `mapa.md` marca «ya está» o «no entra».
-- Las rutas sensibles por proyecto: ya están en `segundo-plano`.
-- Cómo aprende el harness de sus fallas (doc. 2 de `mapa.md`): si se hace, es otro intent.
+- Un pipeline en project-supervisor: «es un conjunto de skills». Tampoco se despliega nada.
+- Cómo aprende el harness de sus fallas: es `intent/aprender-de-fallas`.
 - Quitar pasos de revisión de las máquinas: se decide con datos del piloto.
-- Tests y CI (Denis, 2026-12-20): el de trading-engine es un cambio aparte y project-supervisor queda
-  sin pipeline.
 
 ## Preguntas abiertas
-Ninguna.
+Para el spec: si un chequeo en rojo bloquea el merge y si el plan de GitHub lo permite en un repo
+privado.
 
 ## Cambios
-Ninguno. Reescrito el 2026-12-20, antes de aceptarse: la primera versión proponía niveles de riesgo
-que `segundo-plano` ya resuelve.
+Ninguno.
