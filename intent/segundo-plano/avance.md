@@ -277,3 +277,36 @@ Las reglas del paso 9 no nombran `despertador-limite`: sumarlo cambia el plan y 
 ## 2026-12-20 · enmienda del plan: despertar tras el reset
 Denis eligió a) en `msg_a0bd23e1f4ce` (respuesta `msg_488f3d5b03cb`): la Tarea 9 suma la regla de cuota con
 `despertador-limite`. Pasada al worker del paso 9 (`ctx_e6b9df99894f`).
+
+## 2026-12-20 · traspaso · sesión 12d67a28-d0e9-4e0f-b03c-142b016fef0c
+Motivo: 29 % de contexto con el concilio del paso 9 a medias. Run `run_173bb565bfbd`. Decidido y hecho: entradas de
+arriba (pasos 5 y 6 aceptados; enmienda de cuota revertida; regla del despertar sumada a la Tarea 9).
+
+**Paso 9 (`task_ac219dd5fc6a`), entregado y sin integrar:** rama `Ranteck/segundo-plano-p9`, `aa174f0..651c139`
+(`ctx_5db523164265` de Codex y `ctx_e6b9df99894f` de Antigravity). El orquestador leyó las reglas, las skills, el runner y
+los escenarios; comprobó que los comandos que probó existen con esos argumentos y que los dos diffs de
+`enmienda-reglas.md` aplican sobre las versiones actuales. No repitió los escenarios ni la suite.
+
+**Concilio** (`r_2c0de0ddb1d0`): Antigravity rechazó (`ctx_e76f47d4b0d7`, `msg_6ce34252d16d`, detalle y arreglos propuestos
+ahí). El orquestador confirmó en el código `h_182961db16e7` y la exigencia de tanda de `h_06bef742f96f`; los demás se
+aceptaron por lectura del texto. Falta Codex. Todos piden cambio:
+- `h_182961db16e7` crítico: `firma` y `hallazgo` no pueden escribir desde `aislado`. Consulta a Fable en curso
+  (`consultas/2-registros-desde-aislado.md`, pestaña `term_fdebbcba-91a3-4cd0-a056-8561a41ec346`; avisa a este run).
+  Si la respuesta contradice la decisión 3 o cambia el plan, va a Denis; se registra en `decisiones/4-…`.
+- `h_06bef742f96f`: intent sin preguntas abiertas. Criterio del orquestador: `firma intent` acepta que no haya tanda solo
+  si la sección «Preguntas abiertas» del intent en HEAD dice que no hay ninguna; la aprobación aparte de Denis sigue.
+- `h_d37bba4a9214`: retomar un caído en segundo plano va envuelto en `aislado`; en foco, el comando de `estado` tal cual.
+- `h_3b7c5f8fa7ab`, `h_c9ac126715b5`: escenarios de prueba final y de caído, criterios de E113 a E116, E109 a E119 en
+  `SONNET`, y correr todos y los de foco sobre el texto final con los dos perfiles descartables.
+- `h_b1149fc0e940`, `h_1ec275e57c85`: textos menores.
+
+**Lo próximo**
+1. Codex recupera cuota a las 21:29: segundo revisor del concilio, mismo brief que Antigravity (spec de
+   `task_cebdfc1c0485`), `gpt-6.2-sol` medium, en `segundo-plano-p9`, solo lectura.
+2. Con la respuesta de Fable y el veredicto de Codex, un solo arreglo hijo del paso 9 con todos los `h_…` en el título.
+   Lo de `aislado` no va con Codex: lo corta un filtro.
+3. Revisar, integrar, refijar el release si cambia `supervisar-orca/`, suite completa (`tests/plugin.sh < /dev/null`),
+   aceptar el paso 9; después el 10 (`task_a88e233eb110`) y la prueba final.
+
+**Abierto:** el worktree `segundo-plano-p11` (paso cancelado) tiene cambios sin commitear; se le preguntó a Denis en la
+pestaña si se borra y no contestó. `tests/plugin.sh` se cuelga con la terminal como entrada: arreglo propuesto aparte.
