@@ -322,3 +322,12 @@ Codex también rechazó (`r_091d5b4ff8cb`, `ctx_3b0cd1cead54`, gpt-6.2-sol mediu
 - `h_16f0dad4a85f` descartado: la regla ya manda publicar la rama de feature sin permiso.
 
 El arreglo único del paso 9 lleva estos dos más los siete de `r_2c0de0ddb1d0`; espera la respuesta de Fable.
+
+## 2026-12-20 · respuesta de Fable: firmas fuera del aislamiento · run run_173bb565bfbd
+`consultas/2-registros-desde-aislado-respuesta.md` (`r_1e2485c9d948`, claude-fable-5-2 xhigh): opción C del orquestador, con
+ajustes. Queda propuesta en `decisiones/4-firmas-fuera-del-aislamiento.md`. Cambia las Tareas 4, 5 y 6 del plan:
+`pregunta:` `msg_523bd071d9e5` a Denis, con gate sobre el arreglo único (`task_f3ea38323ae1`, spec completo en la tarea).
+Hallazgos nuevos, también en ese arreglo: `h_8935a8f2772c` (el `PATH` de las unidades no incluye `orca`; confirmado),
+`h_2ab70b1cd3da` (`estado` falla adentro al crear `piloto-aviso`) y `h_1b68d794e498` (`aislado` lanza sin socket; confirmado).
+Con a): enmendar `plan.md`, marcar aceptada la decisión 4, commit, resolver el gate y lanzar la tarea con Antigravity
+(`gemini-4-hydrogen-high`) en `segundo-plano-p9`; Codex no, por el filtro.
