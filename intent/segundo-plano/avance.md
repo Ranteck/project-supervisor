@@ -424,3 +424,10 @@ En curso, solo lectura: adversario de `firma` (`task_93aa278e91e7`, `ctx_3a73331
 Falta en el perfil `personal`, con el texto ya definitivo: E109 a E111, E114 a E121, E123 a E126 y los 21 de foco listados en `verde.md`.
 Diagnóstico registrado en `r_cc99367c8f59`: `h_5193a472b7ae` (`worker-start`), `h_3a7147399b5d` (login de `antigravity`) y
 `h_0f435461373f` (confianza de la carpeta). Van en `task_80940962f337`, con gate en `msg_b64518402f12`, sin respuesta todavía.
+
+## 2026-12-21 · revisión del segundo arreglo cerrada: aprobado con cambios · run run_173bb565bfbd
+Codex (`r_654f7fe499e1`) y Antigravity (adversario) aprobaron con cambios. Piden cambio, solo de texto: `h_4f834dcee52d` (el cierre no
+exceptúa al intent aceptado en foco) y `h_c55198edde6a` (limpieza de la rama del orquestador). El resto queda como riesgo aceptado: exige
+nombres o formatos raros a propósito, o rechaza de más con un error claro.
+Criterio del orquestador: en el perfil `personal`, de los escenarios de foco se corren solo los que leen lo que cambió `SKILL.md`; los 21 ya
+pasaron en `principal` con el mismo texto. Después de esto se integra el paso 9 sin la certificación (`task_80940962f337`).
