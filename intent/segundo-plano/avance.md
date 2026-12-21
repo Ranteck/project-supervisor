@@ -335,3 +335,7 @@ Con a): enmendar `plan.md`, marcar aceptada la decisión 4, commit, resolver el 
 ## 2026-12-20 · enmienda aplicada: firmas fuera del aislamiento (decisión 4)
 Denis eligió a) en `msg_523bd071d9e5` (respuesta `msg_c952cac917a3`). Enmendadas las Tareas 4, 5 y 6 del plan; decisión 4
 aceptada; gate resuelto y arreglo único del paso 9 (`task_f3ea38323ae1`) a lanzar con Antigravity en `segundo-plano-p9`.
+
+## 2026-12-20 · worktree del paso 11 borrado
+Con el OK de Denis se borró `segundo-plano-p11`. Lo que tenía sin commitear (medición de cuota, cancelada) quedó en un
+commit local, `bf983a2`, en la rama `Ranteck/segundo-plano-p11`, sin pushear ni integrar.
