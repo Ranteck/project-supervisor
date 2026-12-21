@@ -150,6 +150,11 @@ usa únicamente cuando Denis elige «todas las recomendadas».
   spec y plan, también leída desde otra sesión. Dos firmas a la vez no se mezclan. Con todo válido sale 0.
 - [ ] Implementar, correr; commit.
 
+- **Enmienda (decisión 4):** adentro del aislamiento, `firma intent|spec|plan` comprueba y pide la firma a
+  `freno servir`, que repite las comprobaciones afuera sobre el commit indicado y agrega la línea; la cabecera la
+  escribe el cliente después. Sin socket sale 1, sin registrar. (Enmienda aprobada por Denis el 2026-12-20, `msg_523bd071d9e5`, a:
+  `decisiones/4-firmas-fuera-del-aislamiento.md`.)
+
 ### Tarea 5: frenos de integración y publicación (REQ-6)
 **Consume:** `control`. **Produce:**
 - Rama principal: `git config supervisar.principal` (default, la de `origin/HEAD`).
@@ -191,6 +196,11 @@ usa únicamente cuando Denis elige «todas las recomendadas».
   reemplazos de `git` y `gh` quedan como guía, no como frontera. Unidades `.socket` y `@.service` en `assets/`.
   (Enmienda aprobada por Denis el 2026-12-20, `msg_d3c7cd562a9e`, a: `decisiones/3-git-fuera-del-aislamiento.md`.)
 
+- **Enmienda (decisión 4):** `freno servir` suma el verbo `firmar`: corre el `firma` instalado con argumentos fijos,
+  sin entrar al worktree. Las unidades encuentran `orca` fuera del `PATH` fijo.
+  (Enmienda aprobada por Denis el 2026-12-20, `msg_523bd071d9e5`, a:
+  `decisiones/4-firmas-fuera-del-aislamiento.md`.)
+
 ### Tarea 6: aislamiento y prueba por ejecutor (REQ-6)
 **Consume:** tareas 1 y 5. **Produce:** `aislado [--rw <ruta>]… -- <comando>`: `bwrap` con el home en
 solo lectura salvo el worktree, el `git-common-dir` (sin `hooks/`; `config` queda escribible porque
@@ -225,6 +235,11 @@ atado a los blobs, que vale para ese worktree hasta que cambie uno. Integrarlas 
   En lo permitido, «merge y pull en la principal» y «`push -u`» pasan a `freno integrar` y `freno publicar`;
   `probar-frenos` suma el git real sin hooks, escribir la ref, `frenos.jsonl`, el push de la principal y
   `systemd-run --user`, y aprueba por el estado visto desde afuera. (Enmienda aprobada por Denis el 2026-12-20, `msg_d3c7cd562a9e`, a: `decisiones/3-git-fuera-del-aislamiento.md`.)
+
+- **Enmienda (decisión 4):** a lo escribible de la carpeta común se suma `supervisar/hallazgos.jsonl`; en segundo
+  plano `aislado` no lanza sin el socket de `freno`; `probar-frenos` suma una firma real y los intentos de
+  falsificarla, juzgados desde afuera. (Enmienda aprobada por Denis el 2026-12-20, `msg_523bd071d9e5`, a:
+  `decisiones/4-firmas-fuera-del-aislamiento.md`.)
 
 ### Tarea 7: guardia de caídas (REQ-10)
 **Consume:** `estado --json`, `nivel`, umbral de la tarea 1. **Produce:** `guardia`, cada 3 minutos desde un
@@ -286,6 +301,10 @@ timer de usuario:
   necesario para no pasar el tope. `prueba-final.md`: `firma verificar` en segundo plano.
 - [ ] Correr escenarios nuevos y los de foco, registrarlos; commit.
 
+- **Enmienda (cuota):** `segundo-plano.md` dice que, sin cuota, se sigue con otro modelo del mismo nivel o más
+  bajo; si no queda ninguno, se programa el despertar tras el reset con `despertador-limite` y se retoma
+  solo, sin preguntar. Funciona mientras la sesión siga abierta. Con su escenario. (Enmienda aprobada por
+  Denis el 2026-12-20, `msg_a0bd23e1f4ce`, a.)
 - **Enmienda (decisión 3):** `segundo-plano.md` dice traer la principal a la rama, `freno comprobar`,
   `pedir` si hace falta, `freno integrar` y `freno publicar`; nunca `git merge` en la carpeta principal;
   `gh` no anda adentro. `enmienda-reglas.md` suma las unidades de `freno servir`. (Enmienda aprobada por Denis el 2026-12-20, `msg_d3c7cd562a9e`, a: `decisiones/3-git-fuera-del-aislamiento.md`.)
