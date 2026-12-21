@@ -273,3 +273,7 @@ Denis cambió su respuesta a `msg_384595334639` (`msg_85925bb32029`, «definitiv
 motivo en `msg_d9cff3e1f321`: si el segundo plano se queda sin cuota, espera el reset y se despierta solo). Intent, spec
 y plan vuelven al texto previo a `77a5632`; paso 11 cancelado y su worker (`ctx_c0db955baf83`) parado, sin integrar nada.
 Las reglas del paso 9 no nombran `despertador-limite`: sumarlo cambia el plan y va como pregunta a Denis.
+
+## 2026-12-20 · enmienda del plan: despertar tras el reset
+Denis eligió a) en `msg_a0bd23e1f4ce` (respuesta `msg_488f3d5b03cb`): la Tarea 9 suma la regla de cuota con
+`despertador-limite`. Pasada al worker del paso 9 (`ctx_e6b9df99894f`).

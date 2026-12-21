@@ -286,6 +286,10 @@ timer de usuario:
   necesario para no pasar el tope. `prueba-final.md`: `firma verificar` en segundo plano.
 - [ ] Correr escenarios nuevos y los de foco, registrarlos; commit.
 
+- **Enmienda (cuota):** `segundo-plano.md` dice que, sin cuota, se sigue con otro modelo del mismo nivel o más
+  bajo; si no queda ninguno, se programa el despertar tras el reset con `despertador-limite` y se retoma
+  solo, sin preguntar. Funciona mientras la sesión siga abierta. Con su escenario. (Enmienda aprobada por
+  Denis el 2026-12-20, `msg_a0bd23e1f4ce`, a.)
 - **Enmienda (decisión 3):** `segundo-plano.md` dice traer la principal a la rama, `freno comprobar`,
   `pedir` si hace falta, `freno integrar` y `freno publicar`; nunca `git merge` en la carpeta principal;
   `gh` no anda adentro. `enmienda-reglas.md` suma las unidades de `freno servir`. (Enmienda aprobada por Denis el 2026-12-20, `msg_d3c7cd562a9e`, a: `decisiones/3-git-fuera-del-aislamiento.md`.)
