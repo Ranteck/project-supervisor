@@ -1,5 +1,5 @@
 # 4. Firmar desde fuera del aislamiento
-Estado: propuesta · Fecha: 2026-12-20
+Estado: aceptada · Fecha: 2026-12-20 · Firmó: Denis
 
 ## Contexto
 El orquestador en segundo plano corre dentro de `aislado`, que deja `<común>/supervisar/` en solo lectura. `firma` y
@@ -18,7 +18,7 @@ C. `firma` adentro comprueba y pide `firmar` por el socket; afuera, el `firma` i
 sobre el commit indicado, sin entrar al worktree del agente, y agrega la línea. La cabecera la escribe el cliente
 después del OK del servicio. Contrato, rutas revisadas y pruebas: `consultas/2-registros-desde-aislado-respuesta.md`.
 
-## Consecuencias (enmienda propuesta al plan)
+## Consecuencias (enmienda al plan)
 - Tarea 4: adentro del aislamiento, `firma intent|spec|plan` pide la firma al servicio; sin socket sale 1 sin registrar.
 - Tarea 5: `freno servir` suma el verbo `firmar`; las unidades encuentran `orca`.
 - Tarea 6: `supervisar/hallazgos.jsonl` se suma a lo escribible de la carpeta común; `aislado` no lanza en segundo
@@ -32,4 +32,5 @@ Quitar el verbo `firmar` y el montaje, y devolver las Tareas 4, 5 y 6 a su texto
 firmas desde el aislamiento, o sea, sin poder activarse.
 
 ## Quién decidió
-Fable (8.3), sobre la consulta del orquestador, que había elegido C. Falta el OK de Denis a la enmienda del plan.
+Fable (8.3), sobre la consulta del orquestador, que había elegido C. Denis aprobó la
+enmienda del plan el 2026-12-20 (`msg_523bd071d9e5`, a).

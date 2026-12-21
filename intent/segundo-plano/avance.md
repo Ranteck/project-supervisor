@@ -331,3 +331,7 @@ Hallazgos nuevos, también en ese arreglo: `h_8935a8f2772c` (el `PATH` de las un
 `h_2ab70b1cd3da` (`estado` falla adentro al crear `piloto-aviso`) y `h_1b68d794e498` (`aislado` lanza sin socket; confirmado).
 Con a): enmendar `plan.md`, marcar aceptada la decisión 4, commit, resolver el gate y lanzar la tarea con Antigravity
 (`gemini-4-hydrogen-high`) en `segundo-plano-p9`; Codex no, por el filtro.
+
+## 2026-12-20 · enmienda aplicada: firmas fuera del aislamiento (decisión 4)
+Denis eligió a) en `msg_523bd071d9e5` (respuesta `msg_c952cac917a3`). Enmendadas las Tareas 4, 5 y 6 del plan; decisión 4
+aceptada; gate resuelto y arreglo único del paso 9 (`task_f3ea38323ae1`) a lanzar con Antigravity en `segundo-plano-p9`.
