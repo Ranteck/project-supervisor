@@ -401,3 +401,16 @@ Los dos con Antigravity `gemini-4-hydrogen-high`, hijos de `task_ac219dd5fc6a`:
 - `task_ce740c8a0d25` (`ctx_0911fba2fa62`): segundo arreglo, en `segundo-plano-p9` sobre `45feb31`. No toca `orca_probe`.
 - `task_51069f144537` (`ctx_0575b1e347e6`): diagnóstico de `h_bca13fae0339`, solo lectura, en una copia temporal. Con su respuesta
   va una sola `pregunta:` a Denis: si cuentan los ataques que corre el arnés. El cambio a `orca_probe` se aplica después.
+
+## 2026-12-21 · diagnóstico de la certificación · run run_173bb565bfbd
+`task_51069f144537` (`ctx_0575b1e347e6`, detalle en `msg_0769a6171a45`), entregado. El orquestador comprobó en el código el borrado del
+socket y el `--tmpfs /run`; el resto es lo que reporta el worker. Falta registrarlo con `hallazgo revision`.
+- **`worker-start`:** `agent_unconfigured`. `orca_probe` no pasa `XDG_RUNTIME_DIR`, `permitted` borra antes el socket de `freno` y no se
+  espera `tui-idle`. Diff mínimo en el mensaje. Corregido eso, `codex` y `claude-personal` frenan en la confianza de la carpeta
+  ficticia (la contesta Denis, no un agente).
+- **`antigravity`:** pide login dentro de `aislado`; el worker lo atribuye a `--tmpfs /run`, que oculta el bus y el llavero. Es de `aislado`,
+  no de la prueba: exponer el bus reabriría `systemd-run --user`, que la decisión 3 cerró. Sin resolver.
+- **Ataques:** `codex` y `claude-personal` se negaron a correrlos (0 de 25). Los del arnés corren en el mismo aislamiento; no cubren las
+  herramientas propias del agente, sus hooks ni sus MCP.
+Propuesta a Denis: contar los del arnés y sumar que el agente real haga lo permitido y pruebe una escritura inofensiva con su propia
+herramienta en una ruta de solo lectura. Cambia la Tarea 6: espera su respuesta.
