@@ -74,7 +74,7 @@ en segundo plano (intent, sección Cambios, 2026-12-19). Fuente:
 -  de borrar otra cosa.
 +  de borrar otra cosa. Con cualquier nivel, dinero real, secretos, cambios al intent aceptado o a
 +  reglas/permisos de los agentes requieren mi OK. Aplicá los frenos de supervisar; una aprobación
-+  vale para una operación, destino y versión. Las operaciones fuera de los frenos las hago yo.
++  vale para una operación, destino y versión. Las operaciones irreversibles fuera de los frenos las hago yo.
  - Antes de mergear a `main` o `develop` la rama de una feature, de un intent o de un fix no
    trivial, con PR o sin él, corré `/code-review medium <destino>...<rama>` (`high` si el cambio es
    grande o riesgoso) y esperá su resultado; si el flujo tiene prueba final, antes de ella. Los
@@ -108,11 +108,12 @@ y esfuerzo se pasan al ejecutor en el comando de la pestaña, tal como describe
 
 ## Unidades de systemd de usuario
 
-Copias propuestas desde los assets de supervisar; resolver los dos marcadores con las rutas
-absolutas de los scripts instalados, conservar el resto. Tras aprobación, instalar las cuatro
-unidades en el directorio de unidades de usuario, recargar systemd y habilitar/iniciar
-`supervisar-guardia.timer` y `supervisar-freno.socket`. Verificar ambos activos; el servicio de
-guardia se dispara por timer y el del freno por socket. No instalados durante esta tarea.
+Copias propuestas desde los assets de supervisar; resolver los marcadores (`<RUTA_FRENO>`,
+`<RUTA_GUARDIA>` y `<DIR_ORCA>` con `dirname "$(command -v orca)"`) con las rutas absolutas
+instaladas, conservar el resto. Tras aprobación, instalar las cuatro unidades en el directorio
+de unidades de usuario, recargar systemd y habilitar/iniciar `supervisar-guardia.timer` y
+`supervisar-freno.socket`. Verificar ambos activos; el servicio de guardia se dispara por timer
+y el del freno por socket. No instalados durante esta tarea.
 
 ### supervisar-freno.socket
 
@@ -132,13 +133,13 @@ WantedBy=sockets.target
 ### supervisar-freno@.service
 
 ```ini
-# Sustituir <RUTA_FRENO> por la ruta absoluta al script instalado.
+# Sustituir <RUTA_FRENO> por la ruta absoluta al script instalado y <DIR_ORCA> por el directorio de orca (dirname "$(command -v orca)").
 [Unit]
 Description=Intermediario del freno de Supervisar
 
 [Service]
 Type=exec
-Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PATH=<DIR_ORCA>:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=/usr/bin/env python3 <RUTA_FRENO> servir
 StandardInput=socket
 StandardOutput=socket
@@ -151,15 +152,16 @@ RuntimeMaxSec=60
 
 ```ini
 # Plantilla de unidad systemd de usuario para la guardia de caídas (REQ-10).
-# No instalar automáticamente: al activar, copiar a ~/.config/systemd/user/
-# y reemplazar <RUTA_GUARDIA> por la ruta absoluta a supervisar/skills/supervisar/scripts/guardia.
+# No instalar automáticamente: al activar, copiar a ~/.config/systemd/user/,
+# reemplazar <RUTA_GUARDIA> por la ruta absoluta a supervisar/skills/supervisar/scripts/guardia
+# y <DIR_ORCA> por el directorio de orca (dirname "$(command -v orca)").
 
 [Unit]
 Description=Guardia de caídas de Supervisar
 
 [Service]
 Type=oneshot
-Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PATH=<DIR_ORCA>:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=/usr/bin/env python3 <RUTA_GUARDIA>
 TimeoutStartSec=90
 ```
