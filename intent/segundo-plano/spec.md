@@ -44,12 +44,8 @@ Salvo REQ-1, REQ-2, REQ-6 y REQ-10, todo vale solo en segundo plano.
   pausado de forma explícita no avisa y conserva sus preguntas. Origen: Resultado, «las caídas».
 - REQ-11 MUST: el piloto pone flock-validate en foco, y project-supervisor y trading-engine en segundo
   plano. A las 2 semanas o 5 cierres informa las preguntas fuera de la tanda (3 o menos por feature),
-  las decisiones revertidas (menos de 1 de cada 5), la espera más larga de un freno y las tareas en
-  foco bloqueadas por cuota que gastó el segundo plano (ninguna). Bloquear es que un worker de un run en
-  foco se corta por límite de uso (aviso `usageLimitReached` de Orca) y su tarea no se relanza con otro
-  ejecutor o modelo antes del reset: espera. Se atribuye al segundo plano si en las 5 horas previas al
-  corte un proyecto en segundo plano gastó tokens del mismo proveedor; el informe da su parte de esos
-  tokens. Origen: Resultado, «Piloto» (enmienda del 2026-12-20).
+  las decisiones revertidas (menos de 1 de cada 5) y la espera más larga de un freno. Origen:
+  Resultado, «Piloto».
 
 ## Capacidades y escenarios
 ### Nivel (REQ-1 a REQ-3)
@@ -75,10 +71,6 @@ Salvo REQ-1, REQ-2, REQ-6 y REQ-10, todo vale solo en segundo plano.
   sin OK de Denis.
 - GIVEN una decisión que un revisor discutió · WHEN la feature cierra · THEN abre el resumen, con cómo
   revertirla, y las tres medidas tienen valor o dicen por qué falta.
-- GIVEN un worker de un run en foco cortado por límite de uso, sin relanzar antes del reset, y tokens
-  del mismo proveedor gastados por un proyecto en segundo plano en las 5 horas previas · WHEN se pide
-  el piloto · THEN cuenta un bloqueo atribuido, con esa parte de tokens; si se relanzó con otro
-  ejecutor antes del reset, no cuenta.
 
 ### Caídas (REQ-10)
 - GIVEN Orca cerrado y la sesión iniciada · WHEN pasan 10 minutos · THEN hay un solo aviso en la PC y

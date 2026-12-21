@@ -80,7 +80,7 @@ Rutas desde `supervisar/skills/supervisar/`, salvo las que empiezan con `/`. Tes
   (tarea 6).
 
 ## Orden de trabajo
-1 y 2 → 3 → 4, 5 y 7 en paralelo → 6 (necesita 1 y 5) y 8 (necesita 4 y 7) → 9 y 11 en paralelo → 10.
+1 y 2 → 3 → 4, 5 y 7 en paralelo → 6 (necesita 1 y 5) y 8 (necesita 4 y 7) → 9 → 10.
 `estado` lo tocan 2, 3, 7 y 8, en ese orden.
 
 ### Tarea 1: cómo lanza Orca a cada ejecutor y el aviso al celular (REQ-6, REQ-10)
@@ -289,19 +289,6 @@ timer de usuario:
 - **Enmienda (decisión 3):** `segundo-plano.md` dice traer la principal a la rama, `freno comprobar`,
   `pedir` si hace falta, `freno integrar` y `freno publicar`; nunca `git merge` en la carpeta principal;
   `gh` no anda adentro. `enmienda-reglas.md` suma las unidades de `freno servir`. (Enmienda aprobada por Denis el 2026-12-20, `msg_d3c7cd562a9e`, a: `decisiones/3-git-fuera-del-aislamiento.md`.)
-
-### Tarea 11: cuota en el piloto (REQ-11)
-**Consume:** tarea 8 (`metricas --piloto`, `medidas.py`) y la telemetría de tokens que ya leen `metricas` y
-`genai.py`. **Produce:** en `metricas --piloto`, por proyecto en foco, los bloqueos por cuota y cuántos se
-atribuyen al segundo plano, con la parte de tokens del mismo proveedor en las 5 horas previas, o por qué
-falta (sin avisos de límite, sin telemetría). El corte sale de los avisos `usageLimitReached` del inbox de
-Orca (`taskId`, `dispatchId`, `agent`, `resetsAt`); es espera si la tarea no tiene otro dispatch iniciado
-antes de `resetsAt`.
-- [ ] Tests que fallan primero: corte con espera y gasto del segundo plano (cuenta), corte relanzado con
-  otro ejecutor antes del reset (no cuenta), corte sin gasto del segundo plano (bloqueo no atribuido),
-  sin avisos y sin telemetría (dicen por qué falta), proveedor distinto (no se atribuye).
-  Implementar, copiar `estado` si cambia, correr; commit.
-- **Enmienda (cuota en el piloto):** tarea agregada el 2026-12-20 con el OK de Denis (`msg_cc4e94120117`, a).
 
 ### Tarea 10: textos para Denis (REQ-5, REQ-6, REQ-11)
 - [ ] `README.md` con cómo integra Denis a mano.

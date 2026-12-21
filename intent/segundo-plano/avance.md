@@ -267,3 +267,9 @@ Denis eligió a) en `msg_384595334639` (respuesta `msg_cc4e94120117`). Enmendado
 con su escenario y el plan (Tarea 11, en paralelo con la 9). Bloquear = worker de un run en foco cortado por límite de
 uso y no relanzado antes del reset; se atribuye al segundo plano si gastó tokens del mismo proveedor en las 5 horas
 previas. El paso 9 pasó de Codex (sin cuota hasta las 21:29) a Antigravity (`ctx_e6b9df99894f`), retomando sus 11 commits.
+
+## 2026-12-20 · enmienda de cuota revertida
+Denis cambió su respuesta a `msg_384595334639` (`msg_85925bb32029`, «definitiva: b) No: el piloto queda como está»;
+motivo en `msg_d9cff3e1f321`: si el segundo plano se queda sin cuota, espera el reset y se despierta solo). Intent, spec
+y plan vuelven al texto previo a `77a5632`; paso 11 cancelado y su worker (`ctx_c0db955baf83`) parado, sin integrar nada.
+Las reglas del paso 9 no nombran `despertador-limite`: sumarlo cambia el plan y va como pregunta a Denis.
