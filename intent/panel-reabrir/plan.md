@@ -115,7 +115,7 @@ Ningún cambio toca un requisito. Salen de las revisiones y los audits; el detal
 - **Reabrir, worker (tarea 3):** la sesión viva se busca en todos los workspaces locales, no solo en los del proyecto, y otra vez justo antes de crear. Las aperturas van de a una. La pestaña recordada vale 60 s si Orca no ve un agente adentro, y se olvida si tiene otra sesión. Tras una apertura sin confirmar, no se abre otra durante 60 s.
 - **`effort`:** si el `estado` instalado es anterior y no lo manda, se usa `high`.
 - **Reabrir, panel (tarea 4):** si la pestaña se abrió pero no se pudo ir a ella, la fila lo dice, y tocarla de nuevo va a esa pestaña. Si Orca no confirma a tiempo, pide fijarse antes de tocar otra vez.
-- **Responder, panel (tarea 5):** el aviso recorta la respuesta a 90 caracteres y su botón dice «Ir a su pestaña»: con el nombre del orquestador no entraba a 320 px, y el mismo texto que el botón del encabezado los confundía. `NoticeState` suma también `entryId` y `tabError`.
+- **Responder, panel (tarea 5):** el aviso recorta la respuesta a 90 caracteres y su botón dice «Ir a la pestaña contestada»: con el nombre del orquestador no entraba a 320 px, y el mismo texto que el botón del encabezado los confundía. `NoticeState` suma también `entryId` y `tabError`.
 
 ## Tests por requisito
 | Requisito | Tests |

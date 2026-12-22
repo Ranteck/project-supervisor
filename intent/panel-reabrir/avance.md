@@ -96,6 +96,6 @@ Pasos 1 a 5 aceptados, con los arreglos de las revisiones y de los audits integr
 ## 2026-12-22 · cierre de los audits y release · sesión 535e38c8-cdde-4282-98f2-61896ad32f7a
 
 - **Audits sobre `9939ca1..a1de1f8`** (`r_a6000b36f453`): Unslop, aprobado; Unslop Anything e Impeccable (18/20), aprobados con el mismo cambio: el botón del aviso no entraba a 320 px con nombres largos. Ahora dice «Ir a su pestaña» (`584b5d3`). `orca plugin test` (487) y `check`, en verde.
-- **Decisión:** no lleva el nombre del orquestador, que ya está en el texto del aviso. Reemplaza «Ir a la pestaña de <orquestador>».
+- **Repaso de ese arreglo:** Unslop Anything e Impeccable (20/20), aprobado; Unslop pidió otro rótulo, porque «su» se podía leer como la pestaña de la pregunta siguiente. Quedó «Ir a la pestaña contestada» (`d145327`), sin el nombre del orquestador, que ya está en el texto del aviso. Reemplaza la decisión anterior de no usar «contestada».
 - **Paso 6:** `feat/segundo-plano` sigue fuera de `main`; REQ-6 pasó a `intent/deuda.md` y su paso en Orca quedó cancelado.
-- Release fijado en `supervisar/orca-catalog.json` sobre `584b5d3`.
+- Release fijado en `supervisar/orca-catalog.json` sobre `d145327`.
