@@ -688,3 +688,10 @@ Motivo: 30 % de contexto. Run `run_173bb565bfbd`, sin workers activos ni pregunt
 4. En paralelo: repaso de los arreglos en contexto nuevo y audits de `unslop-anything`, `unslop` e `impeccable`. Con sus cambios adentro, fijar el release según el `CLAUDE.md` del repo.
 5. Suites completas, prueba final, merge y «Después del merge» del plan, con las reglas globales aprobadas. Borrar `segundo-plano-adv` (limpio), `f2` y `f4`.
 6. Proponerle a Denis, aparte, arreglar la prueba intermitente de `test_grafos.py`.
+
+## 2026-12-22 · retomado: quinta vuelta sobre el parser de `cierre` · run run_173bb565bfbd
+- **Alta mandada** (`msg_d993d2d49397`) y despertar de las 14:49 programado en esta sesión: si se cierra, la 2 y la 4 se lanzan a mano.
+- **Hallazgo recibido** (`msg_f7165b087499`), reproducido: con un veredicto que frena dentro de la cita, o con la cita sin cerrar, la línea se leía como `cumple`. Arreglado, con cinco casos
+  que fallaban antes; `test_cierre.py`, 37 OK. Contra las 511 líneas de revisión reales de `intent/`, la regla no rechaza ninguna.
+  causa: cada arreglo miraba solo lo que quedaba fuera de las citas · cambio: antes del veredicto leído no puede haber comillas sin cerrar ni un veredicto que frena tras una flecha, citado o no.
+- **Límite conocido:** vale el primer veredicto; lo que diga después la evidencia no se interpreta. Si aparece otra vuelta, gramática estricta y rechazar el resto (8.6).
