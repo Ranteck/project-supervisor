@@ -5,7 +5,7 @@ Estado: aceptado
 
 **Objetivo:** tocar un trabajo sin pestaña la reabre, después de responder se puede ir a la pestaña, y responder tarda 2 s o menos.
 
-**Arquitectura:** el worker responde con procesos propios en vez de terminales, y conserva las terminales como respaldo. Reabrir vive en un módulo nuevo, `reabrir.ts`, que usa la API de Orca. El panel solo pide y muestra.
+**Arquitectura:** el worker verifica y envía con procesos propios; para enviar abre una terminal vacía que solo hace de remitente. Sin el CLI de Orca, conserva las terminales de antes como respaldo. Reabrir vive en un módulo nuevo, `reabrir.ts`, que usa la API de Orca. El panel solo pide y muestra.
 
 **Tecnología:** TypeScript (`orca/worker`, `orca`), Python 3 de biblioteca estándar. Sin dependencias ni permisos nuevos.
 
@@ -13,6 +13,8 @@ Estado: aceptado
 
 ## Por qué sin terminal
 Medido hoy: una terminal tarda de 1,5 a 1,9 s en arrancar. Verificar en ella y responder después da más de 2 s aun con una sola. Con el mismo programa, `PATH` y variables del worker, verificar tarda 0,4 s y una llamada a `orca` 0,03 s. El worker no encuentra `orca` en su `PATH`: está en `$ORCA_USER_DATA_PATH/linux-orca-cli-shim`. Si esa carpeta no existe (otro sistema u otra versión), sigue por terminal como hoy. No suma poder: el plugin ya corre comandos por terminal.
+
+Corregido al ejecutar (2026-12-22): `orca orchestration reply` y `send` exigen una terminal remitente (`no_active_sender_terminal`). Verificar va sin terminal; para enviar se abre una propia, sin comando y sin esperar su shell. Medido desde el CLI: crearla, 0,18 a 0,22 s; enviar, 0,07 a 0,10 s. Falta medirlo con el panel instalado.
 
 ## Restricciones globales
 - Reabrir solo con un clic. Nunca dos pestañas para la misma sesión.
@@ -39,7 +41,7 @@ Las tareas 1, 2 y 5 van en paralelo. Después, la 3 y la 4, también en paralelo
 - [ ] `order(row)` devuelve `(created_at, sequence, id)`; sin `sequence`, 0.
 - [ ] `python3 supervisar/tests/test_estado.py` y `tests/supervisar-orca-copia.sh` pasan. Commit con `Fixes:` si se ubica el commit de origen.
 
-### Tarea 2: responder sin terminal
+### Tarea 2: responder sin esperar una terminal
 **Archivos:** `supervisar-orca/src/fuentes.ts`, `src/worker.ts`, `test/worker.test.ts`, `README.md`.
 
 **Produce:**
@@ -47,7 +49,7 @@ Las tareas 1, 2 y 5 van en paralelo. Después, la 3 y la 4, también en paralelo
 - `readProjectState(…, cliDirectory: string | null)` y `sendPanelResponse(…, cliDirectory: string | null)`: con carpeta corren un proceso; con `null`, la terminal de hoy.
 
 - [ ] Tests que fallan, con un `orca` falso en una carpeta temporal:
-  - responder no llama a `terminal.create`, y el `orca` falso recibe un solo `reply` con el texto exacto, también con `'`, `$HOME` y `-x`;
+  - verificar no llama a `terminal.create`; enviar crea una sola terminal, sin comando, como remitente, y el `orca` falso, que rechaza envíos sin remitente, recibe un solo `reply` con el texto exacto, también con `'`, `$HOME` y `-x`;
   - una pregunta ya respondida no genera ningún `reply` y da el mismo aviso que hoy;
   - un proceso cortado por tiempo al enviar da `{ ok: false, uncertain: true }`;
   - la salida 3 de `responder` da lo mismo, por proceso y por terminal (hoy dice «No se envió»);
