@@ -1,5 +1,5 @@
 # Intención: decirle al revisor dónde se rompe cada repo
-Autor: Denis · Estado: borrador · Fecha: 2026-12-20
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-20
 
 ## Problema
 Denis pidió dejar escritos «los intents que salen de tu análisis (guardarraíl de resultado,
@@ -48,4 +48,5 @@ Para el spec: `/code-review` lo lee de la rama por defecto de `origin` (`main` a
 trading-engine), así que rige recién después del merge.
 
 ## Cambios
-Ninguno.
+- 2026-12-22: Denis lo aceptó en la pestaña del supervisor («si, tal cual»), después de que se le
+  explicara qué implica (decisiones del mensaje `msg_0607da370d36`).

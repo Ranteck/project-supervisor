@@ -20,6 +20,15 @@ recomendación de quien armó el mapa; decide Denis.
   Coincide en 13 de las 23 filas del doc. 2. Cambian M11, M12, M14, M16 y S10: el primer mapa las
   dejó en «después» como si bajar la revisión fuera algo futuro, y `segundo-plano` ya lo hace. Se
   ajustan M18, S8 y P7, y se suman H12, M27 y P12.
+- **Decisiones de Denis del 2026-12-22** («si, tal cual», en la pestaña del supervisor, tras la
+  explicación de qué implica cada una; origen: `msg_0607da370d36`):
+  - Acepta `revision-por-riesgo`, `aprender-de-fallas` y `review-md`.
+  - M12: ante una regresión crítica de una feature delegada, no se firma nada delegado en ese
+    proyecto hasta su respuesta. Enmienda de `segundo-plano`; falta cuánto dura.
+  - REQ-11 de `segundo-plano`: sus OK de freno cuentan para la meta de 3 preguntas por feature
+    (cada merge que toque una ruta protegida suma una). Enmienda de `segundo-plano`.
+  - M8 con M24: va la poda del arnés por modelo, una pasada. Falta qué plugin se saca o se configura.
+  - P12: va `permissions.ask` para sus archivos de control. Falta la lista exacta.
 
 Veredictos:
 

@@ -1,5 +1,5 @@
 # Intención: saber si lo delegado llega bien a `main`
-Autor: Denis · Estado: borrador · Fecha: 2026-12-20
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-20
 
 ## Problema
 «hoy el pico de botella soy yo» (Denis, 2026-12-18). `segundo-plano` ya ataca eso. Sobre un informe
@@ -40,4 +40,5 @@ Para el spec: si un chequeo en rojo bloquea el merge y si el plan de GitHub lo p
 privado.
 
 ## Cambios
-Ninguno.
+- 2026-12-22: Denis lo aceptó en la pestaña del supervisor («si, tal cual»), después de que se le
+  explicara qué implica (decisiones del mensaje `msg_0607da370d36`).

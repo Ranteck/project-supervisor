@@ -1,5 +1,5 @@
 # Intención: aprender de las fallas
-Autor: Denis · Estado: borrador · Fecha: 2026-12-20
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-20
 
 ## Problema
 Sobre un segundo informe de cómo trabaja Anthropic, Denis quiso «ver cómo puede servirme esta
@@ -41,4 +41,5 @@ Previas al spec:
 Para el spec: en qué repo se hace la corrida de prueba.
 
 ## Cambios
-Ninguno.
+- 2026-12-22: Denis lo aceptó en la pestaña del supervisor («si, tal cual»), después de que se le
+  explicara qué implica (decisiones del mensaje `msg_0607da370d36`).
