@@ -237,3 +237,4 @@ Motivo: 31 % de contexto. Ningún worker sigue trabajando. **Se entrega en dos p
 
 **Hallazgo ajeno, sin pasar a nadie:** en `supervisar/skills/supervisar/scripts/freno`, `enable()` no comprueba que el resumen que lee Denis coincida con el permiso que habilita. Es de `segundo-plano`. Se le preguntó a Denis en la pestaña si se le pasa a ese orquestador, y no contestó.
 causa: el arreglo de las pestañas dormidas se diseñó sin probar en vivo cómo se comporta Orca · cambio: comprobarlo en Orca real antes de rediseñar
+- **`tests/plugin.sh` sobre `7c66405`:** termina en `OK`, 763 tests de `supervisar` (10 fallos esperados, que ya estaban). Tardó unos 6 minutos; dejó `supervisar/skills/supervisar/scripts/__pycache__/` sin versionar, ya borrado.
