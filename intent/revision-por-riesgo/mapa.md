@@ -42,6 +42,7 @@ recomendación de quien armó el mapa; decide Denis.
   - P12 (`msg_27488f552f6c`, a): aplicado el mismo día. `permissions.ask` con `Edit(...)` en los dos
     perfiles sobre `settings.json` y `settings.local.json` de ambos, sus carpetas `hooks/` y
     `~/.codex/config.toml`. Límite: frena las herramientas de edición, no una escritura por Bash.
+    Sumados (`msg_7cc0f07c582f`, a): `claude plugin`, `claude mcp`, `codex plugin` y `agy plugin` por Bash.
 
 Veredictos:
 
