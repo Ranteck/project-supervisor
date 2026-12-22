@@ -381,3 +381,17 @@ Motivo: 29 % de contexto, antes de lanzar workers. Ninguno sigue trabajando y no
 - **Comprobado:** `plugin.request` acepta `timeoutMs` hasta 120000, así que el tope de 30 s no obliga a acortar la espera.
 - **El id no sirve para reconocer una pestaña dormida tras reiniciar la PC:** las pestañas `sup-trading-engine_v3` y `sup-website-personal`, dormidas, tienen un id distinto del que registraron. La dormida `orq-panel-ya-respondida` sí lo conserva, pero `estado` ya la cuenta como viva.
 - **Falta de Denis:** cerrar y abrir Orca una vez, para la prueba previa de la tarea 7.
+
+## 2026-12-22 · traspaso · sesión 91f1c88e-f332-45ed-b721-afe3d4e51ea2
+
+Motivo: plan recién aceptado; sigue la ejecución en medium. Ningún worker sigue trabajando y no hay preguntas abiertas de este run.
+
+**Pasos creados:** `task_0e75f51bcf9f` (paso 7, pestañas dormidas) y `task_d8b0816bbb72` (paso 6, «Suspendido»), en ese orden. `task_518125144698` es el paso 6 viejo, cancelado; `task_65c09beeb2b7` es la comprobación con el panel instalado, de la entrega 1.
+
+**Lo próximo:**
+1. Prueba previa del paso 7: un plugin descartable con `terminal.read`, `terminal.sendText` y `agents.list`, cargado con `orca plugin dev load` desde el scratchpad, y un workspace `prueba-dormida` con Claude Haiku. El método para dormirla está en «Resultado de la prueba»: matar los procesos de la sesión de prueba con Orca cerrado. Preparar todo antes de pedirle a Denis, por el panel, que cierre y abra Orca, y fijarse que no corte a otros agentes.
+2. Workers de los pasos 7 y 6, uno después del otro. Codex tenía 4 % hasta las 19:48; Gemini, 53 % de las 5 h y 21 % semanal; una pestaña de Claude en Sonnet también sirve.
+3. Lo que sigue en el traspaso anterior, desde el punto 3.
+
+**Descartado:** reconocer la pestaña por su id (cambia tras reiniciar la PC); crear otra pestaña si la dormida no vuelve (puede duplicar la sesión).
+**Tipos de la API del plugin:** `orca plugin types <carpeta>` los escribe; usar una copia en el scratchpad.
