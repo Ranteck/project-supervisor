@@ -300,3 +300,14 @@ deuda · pruebas · impacto 2 · riesgo 1 · esfuerzo 1 · supervisar/tests/test
 **Orquestador, sobre `8f23f1d`:** `orca plugin test`, `test_catalogo`, `test_estado` y `tests/espejos.sh`, en verde.
 **«Suspendido»:** las pausas ya están en `main`; se le propone a Denis con la entrega 2.
 **Hallazgo de `freno`:** confirmado en `enable()`; preguntado a Denis en el panel (`msg_0032d9a43164`).
+
+## 2026-12-22 · merge e instalación de la entrega 1 · sesión 5bc6f1be-d4fb-4fb8-8cd0-586863a9e264
+
+- **Merge** a `main` con fast-forward y push: `<previo>` = `d6c9318fbd9d3542f7ad2d5779a39dc8eef87daf`, `<nuevo>` = `1c509381d57c3c8efd1bccddabc67e9b22b6972e`.
+- **Instalado:** `update` y `restart` hechos; `contentHash` igual al del catálogo (`fc232b18…`), plugin en `running` y `scripts/` sin `__pycache__`.
+- **Preguntado a Denis en el panel, sin gate** (la entrega 2 todavía no tiene tareas): hallazgo de `freno` (`msg_0032d9a43164`), reinicio de Orca para probar las pestañas dormidas (`msg_2bc6f5ff79c3`) y «Suspendido» en la entrega 2 (`msg_57282b159553`).
+
+**Falta comprobar, con la primera respuesta de Denis desde el panel:**
+1. `scripts/` sigue sin `__pycache__` y, tras otro `restart`, el plugin sigue en `running` con el mismo hash.
+2. El aviso «Listo» dibujado: `orca plugin shot` mientras se ve, o que lo mire Denis.
+3. La mediana de `duration_ms`: con estas tres respuestas se completan las cinco (771 y 689 ya medidas; `orca plugin logs` no conserva las viejas).
