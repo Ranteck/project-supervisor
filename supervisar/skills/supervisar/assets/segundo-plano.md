@@ -76,6 +76,31 @@ y su respuesta registrada) contra el historial en
    nueva, también tras un traspaso. Una salida 4 o un error impiden avanzar; `no-delegado` exige
    el flujo de foco. Solo se acepta `válida` para delegación.
 
+## Regresión crítica
+
+Si una feature delegada ya mergeada causa pérdida de datos, dinero, un fallo de seguridad o deja
+`main` inutilizable, el worker que lo detecta avisa a su orquestador. El orquestador con alta
+vigente o el supervisor manda al supervisor la pregunta con asunto
+`pregunta: regresión crítica: <slug> · <qué se rompió>` y cuerpo
+`opciones: a) volver a foco (recomendada) · b) reanudar las firmas`.
+Quien la manda mantiene abierto su intent hasta la respuesta de Denis.
+
+Solo cuenta la respuesta de Denis por el panel, el bot o el supervisor. Si contesta en la pestaña
+del orquestador, pedile que responda por uno de esos canales; nadie manda `decisión:` por esa respuesta, tampoco el
+supervisor (excepción al paso 3 de `SKILL.md`), porque dejaría la pregunta trabada.
+Si la pregunta quedó cerrada, anulada, en conflicto o con una respuesta no válida, mandá otra con
+el mismo comienzo de asunto (`pregunta: regresión crítica: …`, nunca `pregunta: conflicto`) y
+` · reemplaza a <msg_id>` al final; vale la respuesta a la nueva.
+
+`firma spec|plan` rechaza las firmas del proyecto con salida 4, `critical_regression_open` y el id de la
+pregunta mientras alguna siga pendiente. No vence. Si el buzón es ilegible, frena.
+Las firmas ya otorgadas siguen válidas. Con b), se libera esa pregunta, y se vuelve a
+firmar solo cuando no queda ninguna pendiente. Con a), quien recibe
+la respuesta avisa al supervisor con asunto `decisión: <msg_id>` y cuerpo `a) volver a foco`,
+aunque haya llegado por `reply` (excepción a `SKILL.md`); ante ese aviso o si la respuesta pasó
+por él, el supervisor corre `python3 <scripts>/nivel fijar foco --proyecto <worktree>`. Hasta entonces
+no se firma; en foco las aprobaciones pendientes son de Denis.
+
 ## Decisiones y frenos
 
 Una duda tardía fuera de firmas, frenos y cierre se resuelve con la opción recomendada, registrando
