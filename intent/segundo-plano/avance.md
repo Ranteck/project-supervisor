@@ -510,3 +510,5 @@ entero, que salió con 0, y nunca pidió aprobación. Respuesta (`msg_4f2c8c3377
   `r_dfa5e86f33a6`. Adversario: `ctx_ba8202434c31` (`task_34ef42b44105`). Riesgo aceptado: si `nivel fijar` falla entre el historial y el nivel, queda una
   fila adelantada hasta reintentar.
 - **Falta para integrar:** los dos adversarios, repetir las suites de las dos ramas, E127 en los dos perfiles y refijar el release.
+- **Adversario del paso 12, ronda 2 (`r_a84ffbd29813`):** aprobado con cambios, los dos de texto; aplicados por el orquestador en `1f4525c`. Suites de
+  `bb64170` repetidas: 603 y 593, 10 esperadas. Falta E127 en los dos perfiles y después integrar.
