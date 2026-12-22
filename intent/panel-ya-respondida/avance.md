@@ -54,3 +54,12 @@ Fix sin intent propio. Planes aprobados por Denis en el panel:
 - Una pregunta que cite «reemplaza a msg_…» pierde esa frase en pantalla.
 
 **Sigue:** desde el punto 5.
+
+## 2026-12-22 · prueba final · run run_39c9eb13e10d · subagente `ejecutor`
+
+prueba final: aprueba · commit a6e43e3764d8184c75f8ae8880b58dc9f164a2a1
+
+- Plugin 420/420, `plugin check` válido, `tests/plugin.sh`, los 22 módulos de `supervisar/tests`, `ai-native-sdlc/tests`, `readme.sh`, `supervisar-orca-copia.sh` y `espejos.sh` (2:56) → exit 0.
+- Los 12 escenarios pasan y la revisión contra los dos planes no tiene `no cumple`.
+- No verificable sin el panel instalado: capturas, 320 px y tiempo del toque.
+- La primera pasada quedó en `falla` solo por `espejos.sh`. causa: el encargo le puso un tope de 3 minutos y el script tarda eso (en `main` se cortaba igual) · cambio: correrlo con tope propio de 25 minutos.
