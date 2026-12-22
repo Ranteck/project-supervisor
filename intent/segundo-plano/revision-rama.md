@@ -49,5 +49,17 @@ Lista de trabajo: se arregla en una sola tanda cuando lleguen todas las revision
 - R11 importante `aislado:30`: `SUPERVISAR_CONTROL_DIR` no entra al aislamiento. Solo afecta a quien la use; Denis no.
 - R12 menor `freno:876`: `gh pr --body foo merge 5` no se reconoce como merge. Negar opciones antes del subcomando.
 
+## Tests (`pr-review-toolkit`)
+Mutante vivo = el revisor rompió esa línea en una copia y los tests relacionados siguieron en verde. Falta repetir los que se encarguen.
+- P1 = E5. P2 = T7: al corregir la fixture, comprobar también el `code` (`signature_mismatch`).
+- P3 **crítico** (falta de test; hoy anda) `freno:370`, `cierre:390`: nunca se prueba que Denis conteste `b`. Va con T1.
+- P4 importante `cierre:462`: una prueba final que falla con todas las líneas en `cumple`.
+- P5 importante `aislado:324`: ejecutor vencido por otra versión, otra huella o ausente. Lo pide «Foco de revisión» del plan.
+- P6 importante `firma:882,1090,1098,1155,1238`: tabla de rechazos del revisor, cada uno con su `code`; incluye al orquestador anterior tras un traspaso.
+- P7 importante `freno:1021`: `gh repo delete|archive|rename` sin OK. P8 importante `freno:445,1254`: borrar la principal remota; `limpiar` una rama sin integrar.
+- P9 importante `guardia:606,704,828`: reintento tras reinicio, `systemd-run` que falla y falla solo de `terminal list`.
+- P10 importante `test_firma.py:594-800`: comprobar el `code`, no solo la salida 4; tanda sin su última pregunta; dos `sin-veredicto`; cabecera vencida en foco.
+- P11 = E1. P12 menor: `responder:258` y `cierre:474,501,515`, una señal por caso; costo con cobertura completa.
+
 ## Pendientes de llegar
-`pr-review-toolkit` tests, adversario (`task_99056a687f34`) y suites completas.
+Adversario (`task_99056a687f34`) y suites completas.
