@@ -16,6 +16,11 @@ Con las palabras de Denis (2026-12-22):
   (`msg_7ca40b6cebc8`, a).
 - Registrar el tipo, el modelo y el resultado de cada despacho (`msg_6d1b0a49a2c2`, a).
 
+- La cuota de Claude es una sola para todos sus modelos, pero Antigravity tiene la suya propia para
+  Claude y GPT, separada de Gemini y de la cuenta de Claude Code (`agy usage`). Denis: «if there are
+  less quota in other models, for example Antigravity, perhaps the use from their own quota is
+  possible or is worth it». El reparto cuenta cada bolsa por separado, por proveedor y por cuenta.
+
 Métrica: menos workers cortados por cuota y menos esperas. El registro llega a cubrir el 100 % de
 los despachos; hoy el 35 % no tiene modelo.
 
