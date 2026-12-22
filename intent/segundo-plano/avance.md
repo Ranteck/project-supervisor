@@ -616,3 +616,8 @@ Motivo: 29 % de contexto antes de una revisión pesada. Run `run_173bb565bfbd`. 
 - **Suites sobre `31d3915`** (después solo cambiaron docs de `intent/`): pytest 626 y 26 OK, con 10 fallas esperadas; plugin de Orca 376 OK; los seis `.sh` con salida 0 (`plugin.sh`, 636).
 - **Revisiones recibidas:** `/code-review high` y las cuatro de `pr-review-toolkit`; hallazgos y qué está comprobado, en `revision-rama.md`. Falta el adversario; después,
   los arreglos en una tanda, separados por archivo. Cambian `aislado` y `freno`: hay que recertificar `codex`.
+- **Adversario de la rama (`r_5c6dc9e92429`):** aprobado con cambios. Desenlaces y reparto de los arreglos, en `revision-rama.md`; las otras revisiones, en `r_18746ab47565`.
+- **Arreglos, base `9cb767d`, un worktree por tarea (`segundo-plano-f1` a `f4`):** Codex sin cuota hasta las 14:47; no había empezado. La 1 (`task_18662430faef`,
+  `ctx_9efaa5c94849`) y la 3 (`task_112ea04be9c1`, `ctx_68d911ebf367`), con los críticos, pasaron a Antigravity `gemini-helium-high`, que tenía 17 % hasta las 14:42. La 2
+  (`task_fb0f52bdf747`) y la 4 (`task_15ccb64c305b`) están detenidas: se relanzan en Codex medium con `worker-start --task <id> --retry-of <ctx>`
+  (`ctx_b1d46ae88e99` y `ctx_8b1d0fd5fc46`) después de las 14:47. Mientras tanto, el orquestador escribe C1 a C12.
