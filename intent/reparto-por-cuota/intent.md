@@ -33,6 +33,11 @@ Antigravity y los dos perfiles de Claude.
   nombra. Denis (2026-12-22): «esto mismo tiene que ir en un script aparte, donde sea, o en el mismo
   skill, pero que no quede todo pegote». Incluye mudar ahí lo que se sumó hoy al CLAUDE.md.
 
+- Lo que Anthropic desaconseja explícitamente se copia (Denis, 2026-12-22). Relevamiento en
+  `fuentes-anthropic.md`: los procedimientos van en skills y no en CLAUDE.md, el modelo lo elige el
+  código cuando la regla es simple, y modelo y esfuerzo se fijan al lanzar cada worker, no a mitad
+  de su tarea.
+
 ## Fuera de alcance
 - Arreglar la status line (Denis: «Déjalo así»).
 
