@@ -695,5 +695,8 @@ Motivo: 30 % de contexto. Run `run_173bb565bfbd`, sin workers activos ni pregunt
   que fallaban antes; `test_cierre.py`, 37 OK. Contra las 511 líneas de revisión reales de `intent/`, la regla no rechaza ninguna.
   causa: cada arreglo miraba solo lo que quedaba fuera de las citas · cambio: antes del veredicto leído no puede haber comillas sin cerrar ni un veredicto que frena tras una flecha, citado o no.
 - **Límite conocido:** vale el primer veredicto; lo que diga después la evidencia no se interpreta. Si aparece otra vuelta, gramática estricta y rechazar el resto (8.6).
-- **14:10, la 2 y la 4 en curso con Claude Sonnet 5.6 medium**, no con Codex: lo decidió Denis por el supervisor (`msg_d64e22c8deaf`), «it's just code». `ctx_933f986b1558` en `f2` y
-  `ctx_ae80113cecc8` en `f4`, base `ce80987`. El despertar de las 14:49 quedó cancelado. La revisión no cambia: diff entero, mutantes, R1 con cuidado y audits.
+- **14:10, la 2 y la 4 en curso con Claude Sonnet 5.6 medium**, no con Codex: lo decidió Denis por el supervisor (`msg_d64e22c8deaf`), «it's just code». `ctx_42ffad2be750` en `f2` y
+  `ctx_13f3debebdcb` en `f4`, base `ce80987`. El despertar de las 14:49 quedó cancelado. La revisión no cambia: diff entero, mutantes, R1 con cuidado y audits.
+- **Relanzados a los minutos:** `worker-start --agent claude` los abrió con `--dangerously-skip-permissions` y se pararon sin haber tocado nada. Ahora corren con `--permission-mode auto`.
+  causa: para Claude, Orca aplica su ajuste de pestañas nuevas y no hay opción para cambiarlo · cambio: abrir la pestaña con `orca terminal create --command "claude-personal … --permission-mode auto"` y
+  pasarla con `worker-start --terminal <handle>`; mirar los argumentos del proceso después de lanzar.
