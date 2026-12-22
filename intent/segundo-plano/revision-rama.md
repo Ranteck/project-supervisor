@@ -61,5 +61,21 @@ Mutante vivo = el revisor rompió esa línea en una copia y los tests relacionad
 - P10 importante `test_firma.py:594-800`: comprobar el `code`, no solo la salida 4; tanda sin su última pregunta; dos `sin-veredicto`; cabecera vencida en foco.
 - P11 = E1. P12 menor: `responder:258` y `cierre:474,501,515`, una señal por caso; costo con cobertura completa.
 
-## Pendientes de llegar
-Adversario (`task_99056a687f34`) y suites completas.
+## Adversario de la rama integrada (`task_99056a687f34`): aprobado con cambios
+Ninguna vía desde el aislamiento hacia `main`, firmas, frenos, hooks o secretos.
+- A1 = T8. A3 va con T3: `nivel._ahora()` trunca a segundos y Orca guarda milisegundos; un foco fijado en el mismo segundo que la respuesta no cuenta.
+- A2 importante V `aislado:328`: la salida de `freno comprobar` se mezcla con la del comando aislado. A4 importante V `aislado:377`: caché de `uv` vacía, así que
+  `uv run --offline --with pytest` (el comando de «Prueba» del plan) falla adentro.
+- A5 menor `guardia:290`: dos worktrees del mismo repo duplican avisos. Mutantes vivos: `firma:720,827,1253`, `freno:148,444`, `aislado:324`.
+
+## Desenlace
+**Se arreglan** en cuatro tareas, sin archivos compartidos salvo las dos líneas de T1 en `freno` y `cierre`, que son de la primera:
+1. `firma`, `control.py`, `nivel`: T1 con P3, T2, T3 con A3, T6, E5, E6 (aviso), R8, P6, P10, E12 (`firma`), mutantes de `firma`.
+2. `freno`, `gh`, unidad del freno: R2, R4, E8, R7, R12, P7, P8, mutantes de `freno`.
+3. `cierre`, `guardia`, `estado`, `responder` y sus copias: T4, T5, T7, T8, E1, E2, E3, E6 (`cierre`), E7, R2 (`cierre`), R5, R6, P4, P9, P12, A5.
+4. `aislado` y `probar-frenos`: R1, E6, E9, E11, R11, P5, A2, A4.
+Después, el orquestador: C1 a C12, copias y release, recertificar `codex`, audits del plugin y suites.
+
+**Riesgo aceptado:** E4 y E10 (niega, y se resuelve repreguntando con `reemplaza a`); T9 (un run con dos intents ya sale como conflicto en `estado`); del
+adversario: buzón compartido entre proyectos (cada repo tiene su supervisor), línea truncada posterior a un registro válido, `git branch -D` de una rama contenida en
+otra (no se pierde el commit) y escribir el reflog de `main` desde el aislamiento (no mueve la rama).
