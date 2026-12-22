@@ -232,6 +232,57 @@ to use other checkouts containing the pinned commits.
 
    The orchestrator records each verification step's findings with `scripts/hallazgo` (alongside `responder`), appending to `<git common dir>/supervisar/hallazgos.jsonl`, which `metricas` reads.
 
+## Background projects
+
+A project runs in one of two levels, stored per repository and read with `scripts/nivel`:
+
+- **`foco`** (default): you approve intent, spec and plan, as always.
+- **`segundo-plano`**: you answer one batch of questions and approve the intent. The orchestrator then signs the spec and the plan after a fresh review and goes on until the merge. It stops for real money, publishing, deleting, secrets, a change to the intent, or a change to agent rules and permissions.
+
+Only you change the level: tell the supervisor, which runs `scripts/nivel fijar foco|segundo-plano --proyecto <worktree>`. Agents in the background run inside `scripts/aislado`, and only the executors certified by `supervisar/tests/probar-frenos <executor>` may run there. `antigravity` cannot be certified: its login needs the session bus, which the isolation closes.
+
+If a merged background feature causes a critical regression, no spec or plan is signed in that project until you answer the question «regresión crítica» in the panel, the bot or the supervisor chat. If you answer `a`, signing also waits until the project has gone to `foco` and then back to `segundo-plano`, both after your answer.
+
+To authorize something (an intent, a brake, a closing exception or the end of a critical regression), pick the option as it is. An answer with a comment or a condition, such as `a, but not yet`, does not authorize; the orchestrator asks again.
+
+### Setup
+
+Do this once per machine, except step 2, before moving a project to `segundo-plano`. `<scripts>` is the absolute path of `supervisar/skills/supervisar/scripts`.
+
+1. List the files the agents must not read in `~/.config/supervisar/secretos`, one absolute path per line. To let some executors read one, add a tab and their names separated by commas. The file must exist, even if empty. An entry whose file is gone only gives a warning with its line number, so check the lines it names for typos. Claude's session keys are hidden without listing them:
+
+   ```text
+   /home/me/.config/example/token
+   /home/me/.config/other/credentials	codex,claude
+   ```
+
+2. In each repository, run `<scripts>/freno instalar`. It adds the Git hooks described below and sets `gc.packRefs=false`. Run it again after every plugin update: the hooks hold the scripts' path, and the brake refuses hooks from another version. If the script is missing, the hooks still let through anything that neither touches the main branch nor deletes a remote branch.
+3. Copy `supervisar-freno.socket`, `supervisar-freno@.service`, `supervisar-guardia.service` and `supervisar-guardia.timer` from `supervisar/skills/supervisar/assets/` to `~/.config/systemd/user/`. In the two `.service` files, replace `<RUTA_FRENO>` and `<RUTA_GUARDIA>` with the absolute paths of `freno` and `guardia`, and `<DIR_ORCA>` with the output of `dirname "$(command -v orca)"`. Then run:
+
+   ```bash
+   systemctl --user daemon-reload   # again after replacing a unit file
+   systemctl --user enable --now supervisar-freno.socket supervisar-guardia.timer
+   ```
+
+4. Certify each executor you want to use with `supervisar/tests/probar-frenos <executor>`. Repeat it when the executor or the isolation scripts change: `aislado` refuses an outdated certificate.
+
+### Merging by hand
+
+`scripts/freno instalar` adds two Git hooks to a repository. If `origin/HEAD` is not set there, first run `git config supervisar.principal <main branch>`. With the hooks in place:
+
+- **A normal merge or push works as before.** You do not need any extra command. Deleting a remote branch that is not merged is refused.
+- **A merge that changes protected paths is refused** with «Falta OK vigente». Protected paths are `CLAUDE.md`, `AGENTS.md`, an accepted `intent.md`, `supervisar-orca/scripts/`, anything at any depth under `skills/`, `agents/`, `hooks/`, `.claude/`, `.codex/` or `.claude-plugin/`, and the ones you list in `~/.config/supervisar/rutas-sensibles`. Run `git reset --merge` to drop the half-done merge.
+
+To authorize that merge:
+
+1. In the feature's worktree, bring in the main branch and run `scripts/freno pedir --operacion integrar --destino <main branch>`. It prints the subject and the body of a question.
+2. Send them to the supervisor's run with `orca orchestration send`, and answer `a` in the panel, the bot or the supervisor chat.
+3. In the same worktree, run `scripts/freno habilitar --pregunta <msg_id>` and then `scripts/freno integrar <feature branch>`. The second command needs `supervisar-freno.socket` running (see [Setup](#setup)) and the repository's main folder on the main branch with no uncommitted changes.
+
+The approval is valid once, for that destination and that exact content: if either branch changes, ask again. It is also spent if the push does not reach the remote. When the result is «Resultado desconocido», look at the remote before you repeat the push.
+
+`scripts/freno desinstalar` removes the hooks. Run it before you revert or uninstall the plugin: without the script, the hooks refuse any commit on the main branch, the revert included.
+
 ## Question channels
 
 Orchestrator questions notify you through any enabled channels. You can enable several or none:

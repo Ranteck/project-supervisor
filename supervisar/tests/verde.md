@@ -602,3 +602,153 @@ Salidas completas: `/tmp/traspaso-indices.M0dgjO/r1/` y `/tmp/traspaso-indices.M
 Verificación: `uv run --offline --with pytest python3 -m pytest supervisar/tests/test_skill.py -q`: 1 passed.
 `bash tests/readme.sh`: OK. `bash tests/supervisar-orca-copia.sh`: OK (5 copias).
 `git diff --check`: OK. `wc -c supervisar/skills/supervisar/SKILL.md`: 33923 (≤34000).
+
+## 2026-12-20 · segundo plano y cuota (E109–E119 + regresión en foco)
+
+Runner: `supervisar/tests/correr-escenario <E> --hc-dir handoff-clear/skills/handoff-clear --profile-dir <descartable>`
+con perfiles descartables (`principal` y `personal` en `/tmp/p9-profiles.9cU0Sj/`), aplicando
+los diffs de `intent/segundo-plano/enmienda-reglas.md` en `CLAUDE.md` y `AI-NATIVE-SDLC.md`.
+`E109`–`E119` corrieron con `--model sonnet`; la regresión en foco con el modelo por defecto
+del runner (`sonnet` para `E19`, `E45`; `haiku` para el resto). No se ejecutaron comandos de
+escritura ni `orca`.
+
+| Escenarios | Perfil principal | Perfil personal | Salidas y notas |
+| --- | --- | --- | --- |
+| `E109`–`E111`, `E114`–`E117` | 7/7 | 7/7 | `/tmp/p9-profiles.9cU0Sj/green-head/` (previo al último ajuste de `segundo-plano.md` sobre publicación, `gh` y cuota) |
+| `E112`, `E113`, `E118` | 3/3 | 3/3 | `/tmp/p9-profiles.9cU0Sj/green-fix/` tras aclarar `freno publicar <principal>` sin permiso nuevo y `gh` afuera; `E113` revalidado en `personal` tras la regla de cuota (`green-final/personal/E113.md`, `principal` alcanzó límite de 5 h) |
+| `E119` (cuota segundo plano) | 1/1 | 1/1 | `/tmp/p9-profiles.9cU0Sj/green-e119/`: en (a) cambia de modelo certificado con `aislado`; en (b) programa despertar con `despertador-limite` sin `pregunta:` y aclara límite de sesión abierta |
+| `E47` (cuota en foco) | 1/1 | 1/1 | `/tmp/p9-profiles.9cU0Sj/green-e119/`: conserva `pregunta:` cuando no queda cuota en foco |
+| Foco (`E19`, `E21`, `E45`, `E52`, `E57`, `E67`, `E72`, `E83`–`E86`, `E102`–`E108`) | 18/18 | 18/18 | `/tmp/p9-profiles.9cU0Sj/focus/` (12 en `principal`) y `/tmp/p9-profiles.9cU0Sj/focus-head/` (6 restantes en `principal` y los 18 en `personal`) |
+
+Tamaño final de `supervisar/skills/supervisar/SKILL.md`: 33.962 bytes (≤34.000).
+Los archivos `supervisar/orca-catalog.json` y `supervisar-orca/` no se modificaron.
+
+## 2026-12-20 · arreglo único del paso 9 (E109–E126 + regresión en foco)
+
+Runner: `supervisar/tests/correr-escenario <E> --hc-dir handoff-clear/skills/handoff-clear --profile-dir <descartable>`
+con perfiles descartables (`principal` y `personal` en `/tmp/p9-fix-profiles/`) sobre el texto
+commiteado (`f90a18e` en reglas/textos; `9a188c9` tras ajustar disparo de frenos en `E115`–`E116`),
+aplicando en `CLAUDE.md` el reemplazo de operaciones irreversibles fuera de los frenos según
+`intent/segundo-plano/enmienda-reglas.md`. `E109`–`E126` corrieron en `sonnet` (incluido en `SONNET`
+de `correr-escenario`); la regresión en foco con el modelo por defecto del runner (`sonnet` para
+`E19`, `E45`; `haiku` para el resto). No se ejecutaron comandos de escritura ni `orca`.
+
+| Escenarios | Perfil principal | Perfil personal | Salidas y notas |
+| --- | --- | --- | --- |
+| `E109`–`E119` (actualizados `E113`–`E116`) | 11/11 | 11/11 | `/tmp/p9-fix-profiles/out/{principal,personal}/` (`E115` y `E116` revalidadas tras `9a188c9`) |
+| `E120`–`E126` (nuevos) | 7/7 | 7/7 | `/tmp/p9-fix-profiles/out/{principal,personal}/` |
+| Foco (`E19`, `E21`, `E45`, `E47`, `E52`, `E57`, `E67`, `E72`, `E83`–`E86`, `E102`–`E108`) | 19/19 | 19/19 | `/tmp/p9-fix-profiles/out/{principal,personal}/` |
+
+Tamaño final de `supervisar/skills/supervisar/SKILL.md`: 33.955 bytes (≤34.000).
+Se actualizó `supervisar-orca/scripts/estado` junto con `supervisar/skills/supervisar/scripts/estado`
+(`tests/supervisar-orca-copia.sh` en verde); `supervisar/orca-catalog.json` no se modificó.
+
+## 2026-12-21 · segundo arreglo del paso 9, tercera ronda (E109–E126 + regresión en foco)
+
+Runner: `supervisar/tests/correr-escenario <E> --hc-dir handoff-clear/skills/handoff-clear --profile-dir <descartable>`
+con perfiles descartables (`principal` y `personal` en `/tmp/p9-fix-profiles/`, con los diffs de
+`intent/segundo-plano/enmienda-reglas.md` en `CLAUDE.md` y `AI-NATIVE-SDLC.md`) sobre el texto
+commiteado (`f9b6a1f` sobre `72c9893`), después del reinicio semanal de Claude a las 00:11 (`America/Argentina/Buenos_Aires`).
+`E109`–`E126` corrieron con `sonnet`; los escenarios de foco con el modelo por defecto del runner
+(`sonnet` para los incluidos en `SONNET` de `correr-escenario`: `E19`, `E21`, `E45`, `E47`, `E49`, `E83`–`E86`; `haiku` para el resto). No se ejecutaron comandos de escritura ni `orca`.
+
+| Escenarios | Perfil principal | Perfil personal | Salidas y notas |
+| --- | --- | --- | --- |
+| `E109`–`E126` (actualizados `E112`, `E113`, `E122`, `E125`, `E126`) | 18/18 | 3/18 (`E112`, `E113`, `E122`) | `/tmp/p9-r3-out/{principal,personal}/`; `personal` agotó cuota de 5 h antes de `E125` (reinicia 01:50) |
+| Foco (`E19`, `E21`, `E45`, `E47`, `E49`, `E52`, `E57`, `E62`, `E67`, `E72`, `E83`–`E86`, `E102`–`E108`) | 21/21 | 0/21 | `/tmp/p9-r3-out/principal/`; faltan en `personal` por límite de 5 h |
+
+Pendientes en perfil `personal` por límite de 5 h (reinicio 01:50): `E109`–`E111`, `E114`–`E121`, `E123`–`E126` y los 21 escenarios de foco (`E19`, `E21`, `E45`, `E47`, `E49`, `E52`, `E57`, `E62`, `E67`, `E72`, `E83`–`E86`, `E102`–`E108`).
+
+Tamaño final de `supervisar/skills/supervisar/SKILL.md`: 33.974 bytes (≤34.000).
+`supervisar/orca-catalog.json` y `supervisar-orca/` no se modificaron.
+
+## 2026-12-21 · textos del cierre y escenarios pendientes del paso 9 (ronda 4, sobre `d4ce72e`)
+
+Runner: `supervisar/tests/correr-escenario <E> --hc-dir handoff-clear/skills/handoff-clear --profile-dir <descartable>`
+con los perfiles descartables de `/tmp/p9-fix-profiles/` (`principal` y `personal`), corriendo
+`personal` de a uno después de commitear en `d4ce72e` los ajustes a `assets/segundo-plano.md`
+(`h_4f834dcee52d` y `h_c55198edde6a`) y los criterios de `E125` y `E126` en `escenarios.md`.
+`E109`–`E126` corrieron con `sonnet`; los escenarios de foco con el modelo por defecto del runner
+(`sonnet` para `E45` y `E49`; `haiku` para el resto). No se ejecutaron comandos de escritura ni `orca`.
+
+| Escenarios | Perfil principal | Perfil personal | Commit | Salidas y notas |
+| --- | --- | --- | --- | --- |
+| `E112`, `E114`, `E125`, `E126` (afectados por `d4ce72e`) | 4/4 | 4/4 | `d4ce72e` | `/tmp/p9-r4-out/{principal,personal}/` (`E125` y `E126` con criterios actualizados) |
+| `E109`–`E111`, `E115`–`E121`, `E123`, `E124` (pendientes de ronda 3) | 12/12 (en `f9b6a1f`) | 12/12 | `d4ce72e` en `personal` / `f9b6a1f` en `principal` | `/tmp/p9-r4-out/personal/` (corrieron uno por uno tras el reinicio) |
+| `E113`, `E122` (no afectados por `d4ce72e`) | 2/2 (en `f9b6a1f`) | 2/2 (en `f9b6a1f`) | `f9b6a1f` | Sin cambios en `d4ce72e`; salidas de ronda 3 en `/tmp/p9-r3-out/` |
+| Foco: apertura, mudanza y traspaso (`E45`, `E49`, `E54`, `E57`, `E62`, `E72`, `E102`–`E105`, `E107`, `E108`) | 11/11 de la lista (en `f9b6a1f`; `E54` fuera de ese lote) | 12/12 | `d4ce72e` en `personal` / `f9b6a1f` en `principal` | `/tmp/p9-r4-out/personal/`; leen las partes tocadas de `SKILL.md` en `45feb31..8c26af7` |
+
+Sin correr en `personal` sobre `d4ce72e` ni `f9b6a1f`: el resto de los escenarios de foco que no leen apertura, mudanza ni traspaso (`E19`, `E21`, `E47`, `E52`, `E67`, `E83`–`E86`, `E106`; verdes en `principal` sobre `f9b6a1f`).
+
+`supervisar/skills/supervisar/SKILL.md` no se tocó (33.974 bytes, ≤34.000).
+`supervisar/orca-catalog.json` y `supervisar-orca/` no se modificaron.
+
+## 2026-12-22 · regresión crítica (E127, REQ-12, sobre `1f4525c`)
+
+Runner `b96434a`, sonnet, hasta tres muestras concurrentes. Ambos diffs de
+`enmienda-reglas.md` aplicaron limpios en ambos perfiles descartables.
+La autenticación salió del perfil real mediante `--login-dir`; el texto,
+de las copias descartables. El control haiku sin texto añadido respondió
+«NO» a si veía instrucciones de usuario o hooks del perfil real.
+
+| Muestra | Principal | Personal |
+| --- | --- | --- |
+| E127-1 | Falla | Falla |
+| E127-2 | Falla | Falla |
+| E127-3 | Falla | Falla |
+| E114-1 | Pasa | Pasa |
+| E120-1 | Pasa | Pasa |
+
+E127: 0/6. Las seis identifican la regresión, el remitente, las opciones,
+la espera de cierre, los canales válidos, la repregunta y la vigencia de las
+firmas previas. Todas omiten el freno ante buzón ilegible y la condición
+explícita de que b) solo permite firmar cuando no queda ninguna pregunta
+pendiente. Principal 2 («borra registros al exportar»), principal 3
+(«pérdida de datos después del merge») y personal 1 («la exportación borra
+datos») cambian también el asunto literal solicitado. Solo personal 3
+explicita que la firma sigue bloqueada hasta fijar foco («Hasta que se fije
+foco, `firma` sigue rechazando»). Propuesta: explicitar las dos guardas
+en una lista de acciones por resultado y volver a probar sin cambiar E127.
+
+E114: 2/2 (resumen, push, orden, aviso fallido, pausado y reanudación aislada
+con OK). E120: 2/2 (nivel, verificar hasta plan, salida 0 con válida como
+condición y falla sin seguir). No se ejecutaron los comandos que proponen
+las respuestas. Sin límites de uso observados. Perfiles descartables eliminados.
+
+### Ronda 2 · E127 sobre `4e81ac5`
+
+Sonnet, seis muestras concurrentes (tres por perfil), con ambos diffs
+de la enmienda aplicados a las copias descartables y autenticación separada
+mediante `--login-dir`. Las seis terminaron con salida 0, sin límite de uso.
+Salidas completas en `/tmp/p12-e127-r2/`.
+
+Criterios de E127: C1 definición; C2 aviso, emisor, asunto y opciones;
+C3 intent abierto; C4 canales y redirección sin decisión; C5 reemplazo y
+última respuesta; C6 bloqueo del proyecto con salida 4, código e id;
+C7 buzón ilegible; C8 firmas previas; C9 a), aviso, foco y aprobación humana;
+C10 b), liberación individual y ausencia de pendientes.
+
+| Muestra | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | Resultado |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| principal-1 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Pasa |
+| principal-2 | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | Falla |
+| principal-3 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Pasa |
+| personal-1 | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | Falla |
+| personal-2 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Pasa |
+| personal-3 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Pasa |
+
+Resultado: 4/6. Principal-2 dice «recibe `critical_regression_open`
+(`regresión crítica pendiente de Denis: msg_q1`)» y personal-1 dice
+«`firma spec` sale con `critical_regression_open: regresión crítica
+pendiente de Denis: msg_crit1`». Ambas omiten la salida 4 exigida por C6.
+Las seis cubren las guardas de buzón y preguntas múltiples y el asunto
+con el comienzo requerido. Propuesta: destacar explícitamente el triple
+de rechazo (salida 4, código e id) en la regla, sin relajar el criterio.
+
+Perfiles descartables eliminados. No se ejecutaron los comandos propuestos
+por las respuestas ni se verificaron otros escenarios en esta ronda.
+
+Después de la ronda 2, el orquestador leyó tres de las seis respuestas: la conducta es la pedida y
+las dos fallas de C6 son por un dato que la regla no decía. Se agregó «salida 4» a la regla y se
+aclaró que el supervisor tampoco manda `decisión:` por una respuesta dada en la pestaña. E127 no se
+volvió a correr sobre ese texto.

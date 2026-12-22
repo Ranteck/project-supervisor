@@ -1,3 +1,4 @@
+import hashlib
 import json
 from datetime import datetime, timedelta, timezone
 import os
@@ -34,10 +35,14 @@ class EstadoTest(unittest.TestCase):
         self.run_file = self.repo / ".git/supervisar/run"
         self.run_file.parent.mkdir()
         self.run_file.write_text("run_sup\n")
+        self.home = self.repo / "fixture-home"
+        self.control = self.home / ".local/state/supervisar-control/repos" / hashlib.sha256(
+            os.fsencode((self.repo / ".git").resolve())).hexdigest()
+        self.control.mkdir(parents=True)
         self.log = self.repo / "calls"
         fake = self.repo / "orca"
         fake.symlink_to(TESTS / "orca/orca")
-        self.env = dict(os.environ, PATH=f"{self.repo}:{os.environ['PATH']}",
+        self.env = dict(os.environ, HOME=str(self.home), PATH=f"{self.repo}:{os.environ['PATH']}",
                         FIXTURE_REPO=str(self.repo), FIXTURE_LOG=str(self.log),
                         ORCA_TERMINAL_HANDLE="term_sup")
 
@@ -1271,6 +1276,625 @@ class EstadoTest(unittest.TestCase):
         with self.subTest("sin_resumen_da_cadena_vacia"):
             self.assertEqual(conflict["summary"], "")
 
+    def test_estado_muestra_nivel_por_defecto_y_fijado(self):
+        output = self.estado("--json")
+        self.assertEqual(output.returncode, 0, output.stderr)
+        report = json.loads(output.stdout)
+        self.assertEqual(report["nivel"], "foco")
+        self.assertEqual(report["pausados"], [])
+        self.assertEqual(json.loads(output.stderr)["outcome"], "success")
+        self.assertIn("Nivel: foco", self.estado().stdout)
+
+        nivel_file = self.control / "nivel"
+        nivel_file.write_text("segundo-plano\n", encoding="utf-8")
+        for cwd in (self.repo, self.repo / "export"):
+            with self.subTest(cwd=cwd.name):
+                res = self.estado("--json", cwd=cwd)
+                self.assertEqual(res.returncode, 0, res.stderr)
+                self.assertEqual(json.loads(res.stdout)["nivel"], "segundo-plano")
+                self.assertEqual(json.loads(res.stderr)["outcome"], "success")
+        self.assertIn("Nivel: segundo-plano", self.estado().stdout)
+
+    def test_estado_con_nivel_invalido_rige_foco_y_degrada(self):
+        (self.control / "nivel").write_text("basura\n", encoding="utf-8")
+        output = self.estado("--json")
+        self.assertEqual(output.returncode, 0, output.stderr)
+        report = json.loads(output.stdout)
+        self.assertEqual(report["nivel"], "foco")
+        event = json.loads(output.stderr)
+        self.assertEqual(event["outcome"], "degraded")
+        self.assertEqual(event["nivel_code"], "invalid_nivel")
+        text = self.estado().stdout
+        self.assertIn("Nivel: foco", text)
+        self.assertIn("aviso", text.casefold())
+
+    def test_intent_pausado_no_sale_en_caidos_y_conserva_sus_preguntas(self):
+        self.env["FIXTURE_INBOX"] = "caidos"
+        (self.repo / ".git/supervisar/pausas").write_text("export\n", encoding="utf-8")
+
+        output = self.estado("--json")
+        self.assertEqual(output.returncode, 0, output.stderr)
+        report = json.loads(output.stdout)
+        self.assertEqual(report["pausados"], ["export"])
+        self.assertEqual([row["run"] for row in report["caidos"]], ["run_legacy"])
+        self.assertEqual([q["msg_id"] for q in report["questions"]], ["msg_oldest"])
+        self.assertEqual([c["msg_id"] for c in report["conflicts"]], ["msg_conflict"])
+        orqs = {row["run"]: row for row in report["orchestrators"]}
+        self.assertTrue(orqs["run_export"]["paused"])
+        self.assertFalse(orqs["run_legacy"]["paused"])
+        event = json.loads(output.stderr)
+        self.assertEqual((event["questions"], event["conflicts"], event["caidos"]), (1, 1, 1))
+
+        text = self.estado().stdout
+        self.assertIn("Pausados: export", text)
+        self.assertIn("1. `msg_oldest`", text)
+        self.assertIn("## Conflictos\n- `msg_conflict`", text)
+        fallen = text.split("## Orquestadores caídos")[1]
+        self.assertIn("run_legacy", fallen)
+        self.assertNotIn("run_export", fallen)
+
+    def test_estado_pausas_ilegible_degrada_sin_fallar(self):
+        (self.repo / ".git/supervisar/pausas").write_bytes(b"\xff\xfe\n")
+        output = self.estado("--json")
+        self.assertEqual(output.returncode, 0, output.stderr)
+        report = json.loads(output.stdout)
+        self.assertEqual(report["pausados"], [])
+        event = json.loads(output.stderr)
+        self.assertEqual(event["outcome"], "degraded")
+        self.assertEqual(event["pausas_code"], "invalid_pausas")
+        self.assertIn("pausas", self.estado().stdout.casefold())
+
+    def test_estado_corre_copiado_solo_con_nivel_y_pausas(self):
+        with tempfile.TemporaryDirectory() as solo:
+            copia = Path(solo) / "estado"
+            shutil.copy2(ESTADO, copia)
+            shutil.copy2(ESTADO.with_name("avisos"), Path(solo) / "avisos")
+            (self.control / "nivel").write_text("segundo-plano\n", encoding="utf-8")
+            (self.repo / ".git/supervisar/pausas").write_text("export\n", encoding="utf-8")
+            res = subprocess.run([sys.executable, str(copia), "--json"], cwd=self.repo,
+                                 env=self.env, capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            report = json.loads(res.stdout)
+            self.assertEqual(report["nivel"], "segundo-plano")
+            self.assertEqual(report["pausados"], ["export"])
+
+    def _inbox_solo_tanda(self, messages):
+        fixtures = self.local_fixtures()
+        inbox = fixtures / "orchestration-inbox-run_sup.json"
+        payload = json.loads(inbox.read_text())
+        payload["result"]["messages"] = [
+            dict(
+                id="msg_alta_tanda",
+                created_at="2026-01-02T12:00:00Z",
+                subject="alta: intent/export/intent.md",
+                body=f"proyecto: {self.repo / 'export'} · rama: feat/export · run: run_export",
+                from_handle="term_new",
+            ),
+            *messages,
+        ]
+        inbox.write_text(json.dumps(payload))
+
+    def test_tanda_parcial_completa_faltante_repetida_reemplazo_y_sin_tanda(self):
+        huella = "0123456789ab"
+        tanda_id = f"export@{huella}"
+
+        with self.subTest("tres_de_cinco_contestadas_dejan_dos_abiertas"):
+            msgs = []
+            for k in range(1, 6):
+                qid = f"msg_t_{k}"
+                msgs.append(dict(
+                    id=qid,
+                    created_at=f"2026-01-02T12:0{k}:00Z",
+                    subject=f"pregunta: ¿Duda {k}?",
+                    body=f"tanda: {tanda_id} {k}/5 · opciones: a) sí (recomendada) · b) no · contexto: intent/export/intent.md",
+                    from_handle="term_new",
+                ))
+                if k <= 3:
+                    msgs.append(dict(
+                        id=f"msg_r_{k}",
+                        created_at=f"2026-01-02T12:1{k}:00Z",
+                        subject=f"Re: ¿Duda {k}?",
+                        body="a",
+                        from_handle="term_sup",
+                        thread_id=qid,
+                    ))
+            self._inbox_solo_tanda(msgs)
+            res = self.estado("--json")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            report = json.loads(res.stdout)
+            self.assertEqual([q["msg_id"] for q in report["questions"]], ["msg_t_4", "msg_t_5"])
+            self.assertEqual(report["questions"][0]["batch"], {"id": tanda_id, "slug": "export", "huella": huella, "k": 4, "n": 5})
+            b = report["batch"][tanda_id]
+            self.assertFalse(b["complete"])
+            self.assertTrue(b["valid"])
+            self.assertEqual((b["total"], b["answered"], b["open"]), (5, 3, 2))
+            self.assertEqual((b["missing"], b["duplicates"]), ([], []))
+
+        with self.subTest("falta_un_k"):
+            self.setUp()
+            self._inbox_solo_tanda([
+                dict(id="msg_1", created_at="2026-01-02T12:01:00Z", subject="pregunta: ¿1?",
+                     body=f"tanda: {tanda_id} 1/3 · opciones: a) sí · b) no", from_handle="term_new"),
+                dict(id="msg_r1", created_at="2026-01-02T12:02:00Z", subject="Re: ¿1?",
+                     body="a", from_handle="term_sup", thread_id="msg_1"),
+                dict(id="msg_3", created_at="2026-01-02T12:03:00Z", subject="pregunta: ¿3?",
+                     body=f"tanda: {tanda_id} 3/3 · opciones: a) sí · b) no", from_handle="term_new"),
+                dict(id="msg_r3", created_at="2026-01-02T12:04:00Z", subject="Re: ¿3?",
+                     body="a", from_handle="term_sup", thread_id="msg_3"),
+            ])
+            report = json.loads(self.estado("--json").stdout)
+            b = report["batch"][tanda_id]
+            self.assertFalse(b["complete"])
+            self.assertFalse(b["valid"])
+            self.assertEqual(b["missing"], [2])
+
+        with self.subTest("hay_un_k_repetido"):
+            self.setUp()
+            self._inbox_solo_tanda([
+                dict(id="msg_1a", created_at="2026-01-02T12:01:00Z", subject="pregunta: ¿1a?",
+                     body=f"tanda: {tanda_id} 1/2 · opciones: a) sí · b) no", from_handle="term_new"),
+                dict(id="msg_1b", created_at="2026-01-02T12:02:00Z", subject="pregunta: ¿1b?",
+                     body=f"tanda: {tanda_id} 1/2 · opciones: a) sí · b) no", from_handle="term_new"),
+                dict(id="msg_2", created_at="2026-01-02T12:03:00Z", subject="pregunta: ¿2?",
+                     body=f"tanda: {tanda_id} 2/2 · opciones: a) sí · b) no", from_handle="term_new"),
+            ])
+            report = json.loads(self.estado("--json").stdout)
+            b = report["batch"][tanda_id]
+            self.assertFalse(b["complete"])
+            self.assertFalse(b["valid"])
+            self.assertEqual(b["duplicates"], [1])
+
+        with self.subTest("repregunta_conserva_k_y_cambio_de_intent_no_cambia_huella"):
+            self.setUp()
+            intent_dir = self.repo / "intent" / "export"
+            intent_dir.mkdir(parents=True, exist_ok=True)
+            intent_file = intent_dir / "intent.md"
+            intent_file.write_text("# Export\nEstado: borrador\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(self.repo), "add", "intent"], check=True)
+            subprocess.run(["git", "-C", str(self.repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.test",
+                            "commit", "-qm", "intent inicial"], check=True)
+
+            self._inbox_solo_tanda([
+                dict(id="msg_1", created_at="2026-01-02T12:01:00Z", subject="pregunta: ¿1?",
+                     body=f"tanda: {tanda_id} 1/2 · opciones: a) sí · b) no", from_handle="term_new"),
+                dict(id="msg_1_rep", created_at="2026-01-02T12:02:00Z",
+                     subject="pregunta: ¿1 aclarada? (reemplaza a msg_1)",
+                     body=f"tanda: {tanda_id} 1/2 · opciones: a) sí · b) no", from_handle="term_new"),
+                dict(id="msg_r1", created_at="2026-01-02T12:03:00Z", subject="Re: ¿1 aclarada?",
+                     body="b", from_handle="term_sup", thread_id="msg_1_rep"),
+                dict(id="msg_2", created_at="2026-01-02T12:04:00Z", subject="pregunta: ¿2?",
+                     body=f"tanda: {tanda_id} 2/2 · opciones: a) sí · b) no", from_handle="term_new"),
+                dict(id="msg_r2", created_at="2026-01-02T12:05:00Z", subject="Re: ¿2?",
+                     body="a", from_handle="term_sup", thread_id="msg_2"),
+            ])
+            # El intent cambia después de abrir la tanda: la huella de la tanda no cambia.
+            intent_file.write_text("# Export\nEstado: borrador\nCambio posterior\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(self.repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.test",
+                            "commit", "-qam", "cambia intent"], check=True)
+
+            report = json.loads(self.estado("--json").stdout)
+            b = report["batch"][tanda_id]
+            self.assertTrue(b["complete"])
+            self.assertTrue(b["valid"])
+            self.assertEqual(b["huella"], huella)
+            self.assertEqual([q["msg_id"] for q in b["questions"]], ["msg_1_rep", "msg_2"])
+
+        with self.subTest("pregunta_sin_tanda_se_lee_igual"):
+            self.setUp()
+            self._inbox_solo_tanda([
+                dict(id="msg_plain", created_at="2026-01-02T12:01:00Z", subject="pregunta: ¿Sin tanda?",
+                     body="opciones: a) sí (recomendada) · b) no · contexto: intent/export/intent.md",
+                     from_handle="term_new"),
+            ])
+            report = json.loads(self.estado("--json").stdout)
+            self.assertEqual(report["batch"], {})
+            self.assertEqual(len(report["questions"]), 1)
+            self.assertNotIn("batch", report["questions"][0])
+
+    def test_avisos_sin_entregar_ausente_filtra_proyecto_corrupto_y_copia_sola(self):
+        control_dir = self.repo / "guardia_state"
+        control_dir.mkdir()
+        self.env["SUPERVISAR_CONTROL_DIR"] = str(control_dir)
+
+        # Sin guardia.json: igual que hoy, sin sección ni degradación.
+        clean_json = self.estado("--json")
+        self.assertEqual(clean_json.returncode, 0, clean_json.stderr)
+        self.assertEqual(json.loads(clean_json.stdout)["undelivered_notices"], [])
+        self.assertEqual(json.loads(clean_json.stderr)["outcome"], "success")
+        self.assertNotIn("Avisos sin entregar", self.estado().stdout)
+
+        # Con avisos sin entregar: muestra solo los de este proyecto (o globales sin projects).
+        guardia_file = control_dir / "guardia.json"
+        guardia_file.write_text(json.dumps({
+            "version": 1,
+            "boot_id": "b1",
+            "avisos_sin_entregar": [
+                {
+                    "id": "p_1",
+                    "episode": "orquestador:local:run_1",
+                    "kind": "orquestador",
+                    "projects": [self.repo.name],
+                    "message": f"{self.repo.name}: orquestador caído",
+                    "created_at": "2026-12-20T15:00:00Z",
+                    "failed_at": "2026-12-20T15:06:00Z",
+                    "reason": "not_sent",
+                },
+                {
+                    "id": "p_2",
+                    "episode": "orquestador:otro:run_2",
+                    "kind": "orquestador",
+                    "projects": ["otro-proyecto"],
+                    "message": "otro-proyecto: orquestador caído",
+                    "created_at": "2026-12-20T15:00:00Z",
+                    "failed_at": "2026-12-20T15:06:00Z",
+                    "reason": "not_sent",
+                },
+            ],
+        }), encoding="utf-8")
+
+        with_notices = self.estado("--json")
+        self.assertEqual(with_notices.returncode, 0, with_notices.stderr)
+        items = json.loads(with_notices.stdout)["undelivered_notices"]
+        self.assertEqual([item["id"] for item in items], ["p_1"])
+        md = self.estado().stdout
+        self.assertIn("## Avisos sin entregar", md)
+        self.assertIn(f"{self.repo.name}: orquestador caído", md)
+        self.assertNotIn("otro-proyecto", md)
+
+        # Copiado solo en una carpeta sin control.py ni guardia.
+        with tempfile.TemporaryDirectory() as solo:
+            copia = Path(solo) / "estado"
+            shutil.copy2(ESTADO, copia)
+            shutil.copy2(ESTADO.with_name("avisos"), Path(solo) / "avisos")
+            res = subprocess.run([sys.executable, str(copia), "--json"], cwd=self.repo,
+                                 env=self.env, capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertEqual([item["id"] for item in json.loads(res.stdout)["undelivered_notices"]], ["p_1"])
+
+        # Corrupto: degrada sin romper el resumen.
+        guardia_file.write_bytes(b"{roto\xff")
+        degraded = self.estado("--json")
+        self.assertEqual(degraded.returncode, 0, degraded.stderr)
+        self.assertEqual(json.loads(degraded.stdout)["undelivered_notices"], [])
+        ev = json.loads(degraded.stderr)
+        self.assertEqual(ev["outcome"], "degraded")
+        self.assertEqual(ev["guardia_code"], "invalid_guardia")
+        self.assertIn("guardia", self.estado().stdout.casefold())
+
+    def test_guardia_desactualizada_avisa_sin_afectar_sin_guardia(self):
+        control_dir = self.repo / "guardia_state_stale"
+        control_dir.mkdir()
+        self.env["SUPERVISAR_CONTROL_DIR"] = str(control_dir)
+        self.env["SUPERVISAR_AHORA"] = "2026-12-20T15:30:00Z"
+
+        # Sin guardia instalada: no dice nada.
+        clean = self.estado("--json")
+        self.assertEqual(clean.returncode, 0, clean.stderr)
+        self.assertEqual(json.loads(clean.stderr)["outcome"], "success")
+        self.assertNotIn("guardia", self.estado().stdout.casefold())
+
+        # Guardia reciente (2 min): sana.
+        guardia_file = control_dir / "guardia.json"
+        guardia_file.write_text(json.dumps({
+            "version": 1,
+            "boot_id": "b1",
+            "updated_at": "2026-12-20T15:28:00Z",
+            "avisos_sin_entregar": [],
+        }), encoding="utf-8")
+        fresh = self.estado("--json")
+        self.assertEqual(fresh.returncode, 0, fresh.stderr)
+        self.assertEqual(json.loads(fresh.stderr)["outcome"], "success")
+        self.assertNotIn("guardia", self.estado().stdout.casefold())
+
+        # Guardia vieja (15 min para un timer de 3 min): avisa y degrada, conservando avisos válidos.
+        guardia_file.write_text(json.dumps({
+            "version": 1,
+            "boot_id": "b1",
+            "updated_at": "2026-12-20T15:15:00Z",
+            "avisos_sin_entregar": [
+                {
+                    "id": "p_stale",
+                    "episode": "orquestador:local:run_1",
+                    "kind": "orquestador",
+                    "projects": ["Nombre Visible"],
+                    "common_dirs": [str((self.repo / ".git").resolve())],
+                    "message": "Nombre Visible: orquestador caído",
+                    "created_at": "2026-12-20T15:00:00Z",
+                    "failed_at": "2026-12-20T15:06:00Z",
+                    "reason": "not_sent",
+                }
+            ],
+        }), encoding="utf-8")
+        stale = self.estado("--json")
+        self.assertEqual(stale.returncode, 0, stale.stderr)
+        self.assertEqual([n["id"] for n in json.loads(stale.stdout)["undelivered_notices"]], ["p_stale"])
+        ev = json.loads(stale.stderr)
+        self.assertEqual(ev["outcome"], "degraded")
+        self.assertEqual(ev["guardia_code"], "stale_guardia")
+        md = self.estado().stdout
+        self.assertIn("guardia", md.casefold())
+        self.assertIn("desactualizada", md.casefold())
+
+    def test_avisos_sin_entregar_filtra_por_common_dir_y_soporta_formato_viejo(self):
+        control_dir = self.repo / "guardia_state_t8"
+        control_dir.mkdir()
+        self.env["SUPERVISAR_CONTROL_DIR"] = str(control_dir)
+        self.env["SUPERVISAR_AHORA"] = "2026-12-20T15:05:00Z"
+
+        common_dir = str((self.repo / ".git").resolve())
+        guardia_file = control_dir / "guardia.json"
+        guardia_file.write_text(json.dumps({
+            "version": 1,
+            "boot_id": "b1",
+            "updated_at": "2026-12-20T15:04:00Z",
+            "avisos_sin_entregar": [
+                {
+                    "id": "p_new_match",
+                    "kind": "supervisor",
+                    "projects": ["Nombre Distinto"],
+                    "project_paths": [str(self.repo.resolve())],
+                    "common_dirs": [common_dir],
+                    "message": "Nombre Distinto: supervisor caído",
+                    "reason": "not_sent",
+                },
+                {
+                    "id": "p_new_other_same_name",
+                    "kind": "supervisor",
+                    "projects": [self.repo.name],
+                    "project_paths": ["/otro/repo"],
+                    "common_dirs": ["/otro/repo/.git"],
+                    "message": "Otro con mismo nombre: supervisor caído",
+                    "reason": "not_sent",
+                },
+                {
+                    "id": "p_old_format",
+                    "kind": "orquestador",
+                    "projects": [self.repo.name],
+                    "message": f"{self.repo.name}: formato viejo",
+                    "reason": "not_sent",
+                },
+            ],
+        }), encoding="utf-8")
+
+        res = self.estado("--json")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        ids = [item["id"] for item in json.loads(res.stdout)["undelivered_notices"]]
+        self.assertEqual(ids, ["p_new_match", "p_old_format"])
+
+    def test_exited_connected_false_marks_caidos_and_keeps_close_candidates(self):
+        fixtures = self.local_fixtures()
+        ps_path = fixtures / "worktree-ps.json"
+        ps_data = json.loads(ps_path.read_text())
+        for row in ps_data["result"]["worktrees"]:
+            row.update(liveTerminalCount=0, status="inactive")
+        ps_path.write_text(json.dumps(ps_data))
+
+        tl_path = fixtures / "terminal-list.json"
+        tl_path.write_text(json.dumps({
+            "id": "fixture",
+            "ok": True,
+            "result": {
+                "terminals": [
+                    {"handle": "term_new", "worktreePath": "$REPO/export", "verdict": "exited", "connected": False},
+                    {"handle": "term_extra_dead", "worktreePath": "$REPO/export", "verdict": "exited", "connected": False},
+                    {"handle": "term_replacement", "worktreePath": "$REPO/legacy", "verdict": "exited"},
+                    {"handle": "term_closed", "worktreePath": "$REPO/closed", "verdict": "exited", "connected": False},
+                ]
+            },
+        }))
+
+        output = self.estado("--json")
+        self.assertEqual(output.returncode, 0, output.stderr)
+        report = json.loads(output.stdout)
+        self.assertEqual([row["run"] for row in report["caidos"]], ["run_export", "run_legacy"])
+        sessions = {row["run"]: row for row in report["sessions"]}
+        self.assertFalse(sessions["run_export"]["live"])
+        self.assertFalse(sessions["run_legacy"]["live"])
+        self.assertEqual([q["terminal"] for row in report["caidos"] for q in row["questions"]],
+                         [None, None, None])
+        self.assertIn("orca terminal close --terminal term_closed --tab",
+                      [item["command"] for item in report["close_candidates"]])
+        self.assertIn("orca terminal close --terminal term_closed --tab", self.estado().stdout)
+
+    def test_exited_connected_true_counts_as_live_and_missing_verdict_unchanged(self):
+        fixtures = self.local_fixtures()
+        ps_path = fixtures / "worktree-ps.json"
+        ps_data = json.loads(ps_path.read_text())
+        for row in ps_data["result"]["worktrees"]:
+            if Path(row["path"]).name == "export":
+                row.update(liveTerminalCount=1, status="active")
+            else:
+                row.update(liveTerminalCount=0, status="inactive")
+        ps_path.write_text(json.dumps(ps_data))
+
+        tl_path = fixtures / "terminal-list.json"
+        tl_path.write_text(json.dumps({
+            "id": "fixture",
+            "ok": True,
+            "result": {
+                "terminals": [
+                    {"handle": "term_new", "worktreePath": "$REPO/export", "verdict": "exited", "connected": True},
+                    {"handle": "term_temp_dead", "title": "Supervisar · lectura",
+                     "worktreePath": "$REPO/export", "verdict": "exited", "connected": False},
+                    {"handle": "term_replacement", "worktreePath": "$REPO/legacy"},
+                ]
+            },
+        }))
+
+        output = self.estado("--json")
+        self.assertEqual(output.returncode, 0, output.stderr)
+        report = json.loads(output.stdout)
+        self.assertEqual(report["caidos"], [])
+        sessions = {row["run"]: row for row in report["sessions"]}
+        self.assertTrue(sessions["run_export"]["live"])
+        self.assertFalse(sessions["run_legacy"]["live"])
+        self.assertEqual(report["questions"][0]["terminal"], "term_new")
+        self.assertIn("posible traspaso", str(report["notices"]))
+
+    def test_aviso_piloto_a_los_14_dias_sale_una_vez_y_json_no_lo_gasta(self):
+        fixtures = self.local_fixtures()
+        sup_dir = self.repo / ".git" / "supervisar"
+        (self.control / "niveles.jsonl").write_text(
+            json.dumps({"fecha": "2026-12-01T10:00:00Z", "anterior": "foco", "nuevo": "segundo-plano", "pestaña": "term_sup"}) + "\n",
+            encoding="utf-8",
+        )
+
+        # Antes de 14 días: no avisa
+        env_antes = dict(self.env, SUPERVISAR_AHORA="2026-12-14T10:00:00Z")
+        antes = subprocess.run([sys.executable, str(ESTADO)], cwd=self.repo, env=env_antes, capture_output=True, text=True)
+        self.assertEqual(antes.returncode, 0, antes.stderr)
+        self.assertNotIn("Piloto:", antes.stdout)
+        self.assertFalse((sup_dir / "piloto-aviso").exists())
+
+        # A los 14 días: --json lo ve pero NO lo gasta
+        env_14 = dict(self.env, SUPERVISAR_AHORA="2026-12-15T10:00:00Z")
+        lectura_json = subprocess.run([sys.executable, str(ESTADO), "--json"], cwd=self.repo, env=env_14, capture_output=True, text=True)
+        self.assertEqual(lectura_json.returncode, 0, lectura_json.stderr)
+        self.assertTrue(any("Piloto:" in n for n in json.loads(lectura_json.stdout)["notices"]))
+        self.assertFalse((sup_dir / "piloto-aviso").exists())
+
+        # Primera lectura humana: sale el aviso y queda marcado
+        primera_humana = subprocess.run([sys.executable, str(ESTADO)], cwd=self.repo, env=env_14, capture_output=True, text=True)
+        self.assertEqual(primera_humana.returncode, 0, primera_humana.stderr)
+        self.assertIn("Piloto:", primera_humana.stdout)
+        self.assertTrue((sup_dir / "piloto-aviso").is_file())
+
+        # Segunda lectura humana: ya no sale
+        segunda_humana = subprocess.run([sys.executable, str(ESTADO)], cwd=self.repo, env=env_14, capture_output=True, text=True)
+        self.assertEqual(segunda_humana.returncode, 0, segunda_humana.stderr)
+        self.assertNotIn("Piloto:", segunda_humana.stdout)
+        self.assertFalse(any("Piloto:" in n for n in json.loads(
+            subprocess.run([sys.executable, str(ESTADO), "--json"], cwd=self.repo, env=env_14, capture_output=True, text=True).stdout
+        )["notices"]))
+
+    def test_aviso_piloto_a_los_5_cierres_delegados_y_copia_sola(self):
+        fixtures = self.local_fixtures()
+        sup_dir = self.repo / ".git" / "supervisar"
+        (self.control / "niveles.jsonl").write_text(
+            json.dumps({"fecha": "2026-12-10T10:00:00Z", "anterior": "foco", "nuevo": "segundo-plano", "pestaña": "term_sup"}) + "\n",
+            encoding="utf-8",
+        )
+        firmas = []
+        msgs = [
+            {"id": "m_alta", "created_at": "2026-12-11T09:00:00Z", "from_handle": "term_sup_o",
+             "to_handle": "run:run_sup", "subject": "alta: intent/f1/intent.md",
+             "body": f"proyecto: {self.repo} · rama: feat/f1 · run: run_f1"},
+        ]
+        for idx in range(1, 6):
+            ruta = f"intent/f{idx}/intent.md"
+            firmas.append({"tipo": "firma", "slug": f"f{idx}", "artefacto": "intent", "ruta": ruta, "firmante": "Denis"})
+            msgs.append({
+                "id": f"m_c_{idx}", "created_at": f"2026-12-11T1{idx}:00:00Z",
+                "from_handle": f"term_o_{idx}", "to_handle": "run:run_sup",
+                "subject": f"cierre: {ruta}", "body": f"resultado: terminado · {'a' * 40}",
+            })
+        # Un cierre repetido de f1 y uno sin firma (f6) no deben sumar como 6to cierre
+        msgs.append({
+            "id": "m_c_1_dup", "created_at": "2026-12-11T19:00:00Z",
+            "from_handle": "term_o_1", "to_handle": "run:run_sup",
+            "subject": "cierre: intent/f1/intent.md", "body": f"resultado: terminado · {'a' * 40}",
+        })
+        msgs.append({
+            "id": "m_c_6_nofirma", "created_at": "2026-12-11T19:05:00Z",
+            "from_handle": "term_o_6", "to_handle": "run:run_sup",
+            "subject": "cierre: intent/f6/intent.md", "body": f"resultado: terminado · {'a' * 40}",
+        })
+        (sup_dir / "firmas.jsonl").write_text("".join(json.dumps(f) + "\n" for f in firmas), encoding="utf-8")
+        (fixtures / "orchestration-inbox-run_sup.json").write_text(
+            json.dumps({"id": "fix", "ok": True, "result": {"messages": msgs}}), encoding="utf-8"
+        )
+        (fixtures / "orchestration-task-list-run_f1.json").write_text(
+            json.dumps({"id": "fix", "ok": True, "result": {"runId": "run_f1", "tasks": []}}), encoding="utf-8"
+        )
+
+        env_5 = dict(self.env, SUPERVISAR_AHORA="2026-12-12T10:00:00Z")
+        with tempfile.TemporaryDirectory() as solo:
+            copia = Path(solo) / "estado"
+            shutil.copy2(ESTADO, copia)
+            shutil.copy2(ESTADO.with_name("avisos"), Path(solo) / "avisos")
+            res = subprocess.run([sys.executable, str(copia)], cwd=self.repo, env=env_5, capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertIn("Piloto:", res.stdout)
+            self.assertIn("5 cierres", res.stdout)
+            res2 = subprocess.run([sys.executable, str(copia)], cwd=self.repo, env=env_5, capture_output=True, text=True)
+            self.assertNotIn("Piloto:", res2.stdout)
+
+    def test_aviso_piloto_con_linea_corrupta_en_niveles_devuelve_invalid_niveles(self):
+        self.local_fixtures()
+        sup_dir = self.repo / ".git" / "supervisar"
+        valid_line = json.dumps({
+            "fecha": "2026-12-01T10:00:00Z", "anterior": "foco", "nuevo": "segundo-plano", "pestaña": "term_sup",
+        })
+        env_14 = dict(self.env, SUPERVISAR_AHORA="2026-12-16T10:00:00Z")
+        for corrupt_line in (
+            "{roto",
+            json.dumps({"fecha": "2026-12-02T10:00:00Z", "anterior": "foco", "nuevo": "otro"}),
+            json.dumps({"fecha": "no-es-fecha", "anterior": "foco", "nuevo": "foco"}),
+        ):
+            with self.subTest(linea=corrupt_line):
+                (self.control / "niveles.jsonl").write_text(f"{valid_line}\n{corrupt_line}\n", encoding="utf-8")
+                res = subprocess.run([sys.executable, str(ESTADO), "--json"], cwd=self.repo, env=env_14, capture_output=True, text=True)
+                self.assertEqual(res.returncode, 0, res.stderr)
+                ev = json.loads(res.stderr)
+                self.assertEqual(ev["outcome"], "degraded")
+                self.assertEqual(ev.get("pilot_code"), "invalid_niveles")
+                self.assertEqual(ev.get("code"), "invalid_niveles")
+                self.assertFalse(any("Piloto:" in n for n in json.loads(res.stdout)["notices"]))
+                self.assertFalse((sup_dir / "piloto-aviso").exists())
+                md = subprocess.run([sys.executable, str(ESTADO)], cwd=self.repo, env=env_14, capture_output=True, text=True)
+                self.assertEqual(md.returncode, 0, md.stderr)
+                self.assertIn("niveles", md.stdout.casefold())
+
+    def test_aviso_piloto_con_otro_archivo_ilegible_no_culpa_a_los_niveles(self):
+        self.local_fixtures()
+        (self.control / "niveles.jsonl").write_text(json.dumps({
+            "fecha": "2026-12-01T10:00:00Z", "anterior": "foco", "nuevo": "segundo-plano", "pestaña": "term_sup",
+        }) + "\n", encoding="utf-8")
+        (self.repo / ".git" / "supervisar" / "piloto-aviso").mkdir()
+        res = self.estado()
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertIn("no se pudo revisar el piloto", res.stdout)
+        self.assertNotIn("historial de niveles", res.stdout)
+
+    def test_aviso_piloto_lee_niveles_de_carpeta_control_y_no_de_supervisar(self):
+        self.local_fixtures()
+        sup_dir = self.repo / ".git" / "supervisar"
+        custom_ctrl = self.repo / "ctrl_custom"
+        key = hashlib.sha256(os.fsencode((self.repo / ".git").resolve())).hexdigest()
+        repo_ctrl = custom_ctrl / "repos" / key
+        repo_ctrl.mkdir(parents=True, exist_ok=True)
+        (repo_ctrl / "niveles.jsonl").write_text(
+            json.dumps({"fecha": "2026-12-01T10:00:00Z", "anterior": "foco", "nuevo": "segundo-plano", "pestaña": "term_sup"}) + "\n",
+            encoding="utf-8",
+        )
+        # Archivo corrupto en la ruta vieja no debe interferir ni leerse.
+        (sup_dir / "niveles.jsonl").write_text("{corrupto\n", encoding="utf-8")
+        env_ctrl = dict(self.env, SUPERVISAR_CONTROL_DIR=str(custom_ctrl), SUPERVISAR_AHORA="2026-12-15T10:00:00Z")
+        res = subprocess.run([sys.executable, str(ESTADO), "--json"], cwd=self.repo, env=env_ctrl, capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        ev = json.loads(res.stderr)
+        self.assertEqual(ev["outcome"], "success")
+        self.assertTrue(any("Piloto:" in n for n in json.loads(res.stdout)["notices"]))
+
+    def test_aviso_piloto_solo_lectura_informa_sin_caer(self):
+        self.local_fixtures()
+        sup_dir = self.repo / ".git" / "supervisar"
+        (self.control / "niveles.jsonl").write_text(
+            json.dumps({"fecha": "2026-12-01T10:00:00Z", "anterior": "foco", "nuevo": "segundo-plano", "pestaña": "term_sup"}) + "\n",
+            encoding="utf-8",
+        )
+        sup_dir.chmod(0o555)
+        self.addCleanup(sup_dir.chmod, 0o755)
+        env_14 = dict(self.env, SUPERVISAR_AHORA="2026-12-15T10:00:00Z")
+        res = subprocess.run([sys.executable, str(ESTADO)], cwd=self.repo, env=env_14, capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        ev = json.loads(res.stderr)
+        self.assertEqual(ev["outcome"], "degraded")
+        self.assertEqual(ev.get("pilot_code"), "unwritable_piloto_aviso")
+        self.assertIn("piloto-aviso", res.stdout.casefold())
+        self.assertIn("Piloto:", res.stdout)
+        self.assertFalse((sup_dir / "piloto-aviso").exists())
+
     def assert_pregunta_matches_full(self, msg_id, *, task_runs, expect_worktrees=True, expect_terminals=True):
         full_output = self.estado("--json")
         self.assertEqual(full_output.returncode, 0, full_output.stderr)
@@ -1425,6 +2049,31 @@ class EstadoTest(unittest.TestCase):
                                                      expect_worktrees=False, expect_terminals=True)
             self.assertEqual([row["msg_id"] for row in live["questions"]], ["msg_unknown_live"])
 
+    def test_pregunta_con_tanda_y_pausa_no_arma_agregados(self):
+        tanda_id = "export@0123456789ab"
+        self._inbox_solo_tanda([
+            dict(id=f"msg_t_{k}", created_at=f"2026-01-02T12:0{k}:00Z", subject=f"pregunta: ¿Duda {k}?",
+                 body=f"tanda: {tanda_id} {k}/2 · opciones: a) sí · b) no", from_handle="term_new")
+            for k in (1, 2)
+        ])
+        (self.repo / ".git/supervisar/pausas").write_text("export\n")
+        control_dir = self.repo / "control"
+        self.env["SUPERVISAR_CONTROL_DIR"] = str(control_dir)
+        common = (self.repo / ".git").resolve()
+        niveles = control_dir / "repos" / hashlib.sha256(os.fsencode(common)).hexdigest() / "niveles.jsonl"
+        niveles.parent.mkdir(parents=True)
+        niveles.write_text(json.dumps({"nuevo": "segundo-plano", "fecha": "2026-01-01T00:00:00Z"}) + "\n")
+
+        full = json.loads(self.estado("--json").stdout)
+        self.assertTrue(any("Piloto:" in notice for notice in full["notices"]))
+        output = self.estado("--json", "--pregunta", "msg_t_2")
+        self.assertEqual(output.returncode, 0, output.stderr)
+        single = json.loads(output.stdout)
+        self.assertEqual(single["questions"], [dict(full["questions"][1], number=1)])
+        self.assertEqual(single["questions"][0]["batch"]["k"], 2)
+        self.assertEqual(single["pausados"], ["export"])
+        self.assertEqual(single["batch"], {})
+        self.assertEqual(single["notices"], [])
 
 if __name__ == "__main__":
     unittest.main()

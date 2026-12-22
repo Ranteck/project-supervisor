@@ -1,6 +1,8 @@
 from pathlib import Path
 import re
+import os
 import subprocess
+import tempfile
 import unittest
 
 
@@ -64,6 +66,73 @@ class CorrerEscenarioTest(unittest.TestCase):
                 _, _, prompt = result.stdout.partition("\nPrompt:\n")
                 self.assertTrue(prompt)
                 self.assertNotRegex(prompt, r"(?m)^\*\*Aprueba si:\*\*")
+
+    def test_disposable_profile_loads_proposed_rules(self):
+        with tempfile.TemporaryDirectory() as directory:
+            profile = Path(directory)
+            (profile / "CLAUDE.md").write_text("Regla de prueba")
+            (profile / "AI-NATIVE-SDLC.md").write_text("Puerta de prueba")
+            result = subprocess.run(
+                [str(RUNNER), "E109", "--hc-dir", HC_DIR, "--profile-dir", directory, "--dry-run"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Regla de prueba", result.stdout)
+            self.assertIn("Puerta de prueba", result.stdout)
+            self.assertIn("--append-system-prompt", result.stdout)
+            focus = subprocess.run(
+                [str(RUNNER), "E21", "--hc-dir", HC_DIR, "--profile-dir", directory, "--dry-run"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(focus.returncode, 0, focus.stderr)
+            self.assertIn("nivel` devuelve foco", focus.stdout)
+            self.assertNotIn("nivel` devuelve foco", result.stdout)
+
+    def test_login_dir_controls_claude_environment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            profile = Path(directory)
+            (profile / "CLAUDE.md").write_text("Regla de prueba")
+            (profile / "AI-NATIVE-SDLC.md").write_text("Puerta de prueba")
+            fake = profile / "claude"
+            fake.write_text('#!/bin/sh\nprintf "%s\\n" "${CLAUDE_CONFIG_DIR-unset}"\n')
+            fake.chmod(0o755)
+            for args, expected in (
+                ([], directory),
+                (["--login-dir", str(Path.home() / ".claude")], "unset"),
+                (["--login-dir", str(Path.home() / ".claude-personal")],
+                 str((Path.home() / ".claude-personal").resolve())),
+            ):
+                with self.subTest(args=args):
+                    result = subprocess.run(
+                        [str(RUNNER), "E127", "--hc-dir", HC_DIR,
+                         "--profile-dir", directory, *args],
+                        capture_output=True, text=True, timeout=3,
+                        env={**os.environ, "PATH": directory + os.pathsep + os.environ["PATH"]},
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout.strip(), expected)
+
+    def test_new_scenarios_require_disposable_profile(self):
+        with tempfile.TemporaryDirectory() as directory:
+            fake = Path(directory) / "claude"
+            fake.write_text("#!/bin/sh\nprintf 'launch\\n'\n")
+            fake.chmod(0o755)
+            result = subprocess.run(
+                [str(RUNNER), "E109", "--hc-dir", HC_DIR],
+                capture_output=True, text=True, timeout=3,
+                env={**os.environ, "PATH": directory + os.pathsep + os.environ["PATH"]},
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("perfil descartable", result.stderr)
+
+    def test_e119_alone_adds_despertador_limite_from_worktree(self):
+        directory = RUNNER.parents[2] / "jam-noctura/skills/despertador-limite"
+        for scenario in ("E119", "E4"):
+            with self.subTest(scenario=scenario):
+                result = self.dry_run(scenario)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                command = result.stdout.split("\nPrompt:\n", 1)[0]
+                self.assertEqual(f"--add-dir {directory}" in command, scenario == "E119")
 
     def test_unknown_scenario_fails(self):
         result = self.dry_run("E999")

@@ -26,6 +26,10 @@ Con las palabras de Denis (2026-12-22):
   puede ser más rápido. La restricción de usar solo los workers para ahorrar tokens era más que nada
   cuando tenía el plan de $20. Ahora tengo el de 100». Medir también la duración de cada despacho.
 
+- Un worker de implementación también puede ser una pestaña de Claude en Sonnet (Denis, 2026-12-22:
+  «remember a worker could be also a sonnet tab for code implementation»). El reparto la cuenta como
+  un worker más, con la cuota de la cuenta personal.
+
 Métrica: menos workers cortados por cuota y menos esperas. El registro llega a cubrir el 100 % de
 los despachos; hoy el 35 % no tiene modelo.
 
