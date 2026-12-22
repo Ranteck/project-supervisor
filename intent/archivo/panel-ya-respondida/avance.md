@@ -71,3 +71,10 @@ prueba final: aprueba · commit a6e43e3764d8184c75f8ae8880b58dc9f164a2a1
 - Captura de la lista a 320 px con el panel instalado: se ve bien, con «Pestaña cerrada · 1». El detalle no se pudo capturar: `plugin shot --act` pide la ventana de Orca oculta.
 - Aviso enviado a segundo-plano (`run_173bb565bfbd`). `term_11923e5d…` ya no existe tras el reinicio de la PC.
 - Pendiente: tiempo del toque, con la respuesta de Denis a `msg_1332ce8d282e`; después, `cierre:`.
+
+## 2026-12-22 · cierre
+
+- Denis respondió `msg_1332ce8d282e` desde el panel instalado: «a) Sí, está bien».
+- Toque medido con esa respuesta: **3,57 s** desde que arranca la primera terminal hasta el log de envío confirmado (no incluye lo que tarda Orca en abrirla). No llega al objetivo de 2 s. Se reparte en 1,34 s de arranque de zsh antes de leer y 2,2 s de `estado --pregunta` más el envío, que abre otra terminal.
+- Anotado en `intent/deuda.md`: verificar y enviar en una sola terminal. Es una sola medida.
+- La captura del detalle y su aspecto a 320 px quedan sin hacer; Denis lo vio en pantalla al responder.
