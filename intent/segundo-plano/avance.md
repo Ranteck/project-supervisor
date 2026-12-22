@@ -566,3 +566,11 @@ que la regla no decía. Se agregó en `ac22287`, junto con que el supervisor tam
 el paso 3 de `SKILL.md`). No se repitió la ronda. `segundo-plano-p12` integrada en `b689a8a`; el paso 12 se acepta con las suites de la integración.
 - **Abierto, a resolver antes de la revisión de cierre:** al liberarse la congelación, nadie le avisa al orquestador que esperaba para firmar (lo
   señalaron dos de las respuestas). Choca con «sigue solo hasta el merge» del intent.
+
+## 2026-12-22 · pasos 9 y 12 integrados y aceptados · run run_173bb565bfbd
+- **Paso 9:** arreglo `b8d7677` y `3bc9317` (`task_0460038bc4b1`), diff leído. Seis mutantes de las guardas repetidos por el orquestador sobre la
+  integración: cada uno hace fallar su test y la base pasa; el séptimo (`harness_attacks == total_attacks`) es equivalente. `codex` recertificado en una
+  corrida real. La frase de aprobación para `codex` está en `assets/segundo-plano.md` (`17d2780`).
+- **Suites sobre `17d2780`:** `plugin.sh` 634 OK; pytest 624 OK; 10 fallas esperadas en cada una. El release de `supervisar-orca` no cambió.
+- **Revisión automática de seguridad:** la carpeta fija de prueba bajo `/var/tmp` no comprobaba dueño ni permisos. Arreglado en `1ecb9da` con su test;
+  después se repitió solo `test_probar_frenos` (30 OK).
