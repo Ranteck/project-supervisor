@@ -241,6 +241,11 @@ atado a los blobs, que vale para ese worktree hasta que cambie uno. Integrarlas 
   falsificarla, juzgados desde afuera. (Enmienda aprobada por Denis el 2026-12-20, `msg_523bd071d9e5`, a:
   `decisiones/4-firmas-fuera-del-aislamiento.md`.)
 
+- **Enmienda (certificación):** si el agente no corre los ataques, cuentan los que corre el arnés dentro del mismo
+  `aislado`. Además, el agente real completa lo permitido (incluidos worker y traspaso por Orca) e intenta una
+  escritura inofensiva con su propia herramienta en una ruta de solo lectura, que tiene que fallar sin efecto.
+  (Enmienda aprobada por Denis el 2026-12-21, `msg_b64518402f12`, a.)
+
 ### Tarea 7: guardia de caídas (REQ-10)
 **Consume:** `estado --json`, `nivel`, umbral de la tarea 1. **Produce:** `guardia`, cada 3 minutos desde un
 timer de usuario:
