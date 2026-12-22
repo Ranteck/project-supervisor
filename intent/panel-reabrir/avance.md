@@ -311,3 +311,12 @@ deuda · pruebas · impacto 2 · riesgo 1 · esfuerzo 1 · supervisar/tests/test
 1. `scripts/` sigue sin `__pycache__` y, tras otro `restart`, el plugin sigue en `running` con el mismo hash.
 2. El aviso «Listo» dibujado: `orca plugin shot` mientras se ve, o que lo mire Denis.
 3. La mediana de `duration_ms`: con estas tres respuestas se completan las cinco (771 y 689 ya medidas; `orca plugin logs` no conserva las viejas).
+
+**Comprobado con el panel instalado (2026-12-22, 18:36):**
+1. Defecto 1: tras tres respuestas de Denis desde el panel, `scripts/` sigue sin `__pycache__`; con otro `restart`, el plugin sigue en `running` con `fc232b18…`.
+2. Defecto 3: aviso «Listo» visto con `orca plugin shot` a 371 px: ícono en la línea del texto, sin tapar las opciones.
+3. REQ-9 cumple: `duration_ms` 689, 748, 754, 771 y 802, todas por proceso; mediana, 754. Falta el OK de Denis para sacar de `intent/deuda.md` el ítem de los 3,6 s: pedirlo al cierre.
+4. Sin ver en uso real: la fila que sale de «Pestaña cerrada» al reabrir (defecto 2). No hay trabajos caídos; mirarlo con la prueba de las pestañas dormidas.
+
+**Hallazgo de `freno`:** Denis contestó «a) Sí, pasáselo»; enviado a `run_173bb565bfbd` (`msg_7bb18f446ed6`).
+**Esperan a Denis:** `msg_2bc6f5ff79c3` (reinicio de Orca) y `msg_57282b159553` («Suspendido»).
