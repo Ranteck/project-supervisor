@@ -574,3 +574,10 @@ el paso 3 de `SKILL.md`). No se repitió la ronda. `segundo-plano-p12` integrada
 - **Suites sobre `17d2780`:** `plugin.sh` 634 OK; pytest 624 OK; 10 fallas esperadas en cada una. El release de `supervisar-orca` no cambió.
 - **Revisión automática de seguridad:** la carpeta fija de prueba bajo `/var/tmp` no comprobaba dueño ni permisos. Arreglado en `1ecb9da` con su test;
   después se repitió solo `test_probar_frenos` (30 OK).
+
+## 2026-12-22 · paso 10: README y pregunta de las reglas · run run_173bb565bfbd
+- **README de `supervisar`** («Background projects» y «Merging by hand»): el freno a mano se probó en un repo descartable. `freno instalar` falla sin
+  `origin/HEAD` ni `supervisar.principal`; quedó dicho.
+- **Hueco del aviso, resuelto:** al liberarse la última regresión crítica, quien recibe la respuesta avisa a cada run `vivo`. Sin escenario propio.
+- **Abierta:** `msg_804f4f502808`, OK de Denis a `enmienda-reglas.md` (los dos diffs aplican limpios hoy). Tiene su gate en el paso 10. No frena `/code-review high`
+  ni `pr-review-toolkit`; sí la prueba final y la activación.
