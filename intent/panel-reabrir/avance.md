@@ -395,3 +395,11 @@ Motivo: plan recién aceptado; sigue la ejecución en medium. Ningún worker sig
 
 **Descartado:** reconocer la pestaña por su id (cambia tras reiniciar la PC); crear otra pestaña si la dormida no vuelve (puede duplicar la sesión).
 **Tipos de la API del plugin:** `orca plugin types <carpeta>` los escribe; usar una copia en el scratchpad.
+
+## 2026-12-22 · ejecución de la entrega 2 · sesión c339ada6-a6c3-4272-893e-333857fcf5e4
+
+- **Orden cambiado:** el paso 6 va primero, porque el 7 espera a Denis. El plan los ordenaba solo porque comparten archivos, y siguen yendo de a uno.
+- **Paso 6:** `task_f1f7702b52c6`, en `panel-reabrir-p6`, con Claude Sonnet 5.6 en medium (Codex sin cuota hasta las 19:48). Contrato: `suspendidos` con la forma de `caidos` y `questions` vacío, porque sus preguntas siguen en la lista común.
+- **Paso 7, prueba previa preparada:** tres workspaces `prueba-dormida-a|b|c`, con Claude Haiku y pestaña `orq-prueba-dormida-<x>`. Sesiones: a = `fcb0347e-e5d6-4a99-95c6-adc4e049393a`, b = `940d8a9d-2d74-4c4f-b408-dcb78f5f0e50`, c = `23bcaf58-9cd4-40fc-895e-2eb321bb7ece`. Un script espera a que Orca se cierre y corta solo esas tres. El plugin `local.sonda-dormidas` está cargado desde el scratchpad, sin aprobar.
+- **Frenado por:** `msg_40eb5541ac3e` (aprobar ese plugin y cerrar y abrir Orca), con gate en el paso 7.
+- **Después del reinicio:** aprobar el plugin; probar en a mandar el mensaje apenas aparece la sesión, en b mandarlo con espera y en c enfocar después de despertar; contar los procesos por sesión; sacar el plugin (`orca plugin dev unload`) y borrar los tres workspaces y sus ramas.
