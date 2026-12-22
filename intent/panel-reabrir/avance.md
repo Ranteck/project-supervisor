@@ -206,3 +206,34 @@ causa: los audits aprobaron el botón con un ancho estimado, sin verlo dibujado 
 - **Defecto 4** (Denis, `msg_9a3af33befc5`): tras reiniciar Orca, las pestañas de un workspace que no se abrió no salen en ninguna lista, así que el trabajo figura cerrado. Al crear otra y enfocarla, Orca puede despertar también la dormida: dos procesos con la misma sesión. Leído en el código de Orca 1.4.319; la duplicación es inferida, no probada.
 - **Decisión:** `reabrir` abre primero el workspace, espera hasta 10 s a que la sesión despierte y solo crea una pestaña si no hay ninguna `orq-<slug>`. «Pestaña cerrada» no cambia, porque lo fija el spec y no se puede distinguir de antemano; cambia la ayuda de la fila.
 - **Comprobación que se suma tras instalar:** reiniciar Orca, no abrir el workspace, tocar el trabajo y contar los procesos de esa sesión: uno.
+
+## 2026-12-22 · traspaso · sesión 660aacb6-3712-4422-b1a5-002a9582d7a5
+
+Motivo: 31 % de contexto. Ningún worker sigue trabajando. **Se entrega en dos partes:** ahora los defectos 1, 2 y 3; después el 4.
+
+**Entrega 1, lista para su prueba final** (`feat/panel-reabrir`, con `main` hasta `d6c9318`; release fijado en `7c66405`, `fc232b18…`):
+- Código: `1e22521`, `59d6eed`, `a4dfea4` y `bb15907`. El último corrige lo que encontró `r_53674ccace77`: la fila reabierta no vuelve por una lectura en curso, y se programa otra lectura que trae sus preguntas.
+- Revisado sobre `aceddb3`, que además tenía el defecto 4: `/code-review`, las cuatro de `pr-review-toolkit`, los tres audits (`r_f1dc358807cd`) y el adversario (`r_a0320bffbe3b`). Nada pide cambio en esta parte. Al sacar el 4, `supervisar-orca/` quedó idéntico a `bb15907`, y la ayuda de la fila volvió al texto auditado en `d145327`.
+- Suites sobre `7c66405`: `orca plugin test` (507), `check`, catálogo, readme, copia y `ai-native-sdlc`, en verde. El resultado de `tests/plugin.sh` va al final de esta sección. `tests/espejos.sh`, sin correr.
+- No toca `supervisar-orca/scripts/`: los frenos de `segundo-plano` no piden OK por esa ruta. Confirmarlo con `freno comprobar`.
+
+**Entrega 2, defecto 4** (`feat/panel-dormidas`, `5cc854b`, con un test que falla a propósito). Los hallazgos de `r_f1dc358807cd` y `r_a0320bffbe3b` figuran como aplicados, pero se arreglan en esta entrega:
+- La búsqueda por título `orq-<slug>` puede enfocar la pestaña de otra sesión: descartar las que `agents.list` muestra con otro `sessionId`.
+- Sin la carpeta original también hay que abrir y esperar en la principal.
+- El pedido del panel se corta a los 30 s, y la espera de 10 s más la cola puede pasarlo.
+- Si Claude ya terminó en esa pestaña, no informar éxito.
+- Una sesión despertada no recibe la orden de retomar que pide REQ-2.
+- `session_without_terminal` corta la espera mientras la sesión despierta; faltan los textos del panel y del README.
+- **Antes de diseñar**, comprobar en Orca real si una pestaña dormida conserva el título, si `workspace.open` la despierta y si crear otra duplica el proceso. Pide reiniciar Orca: coordinarlo con Denis.
+- La rama ya tiene como ancestros los commits que `feat/panel-reabrir` revirtió (`e333db8`, `24daf07`): para integrarla hay que revertir esos dos reverts.
+
+**Lo próximo:**
+1. Traer `main` si cambió (y volver a fijar el release), correr `tests/espejos.sh` y lanzar la prueba final nueva sobre el HEAD; también tiene que comprobar que los scripts quedan sin `__pycache__`.
+2. Merge, push, `update` y `restart`. Comparar el `contentHash`; responder desde el panel y hacer otro `restart`: tiene que seguir en `running`.
+3. Ver el aviso «Listo» dibujado con `orca plugin shot` sobre el panel instalado (los audits no pudieron: `--scenario` exige la ventana oculta). Completar la mediana de `duration_ms` (van 771 y 689).
+4. Entrega 2. El intent no se cierra ni se archiva hasta terminarla o hasta que Denis acepte dejarla pendiente.
+
+**Descartado:** entregar los cuatro juntos, porque el 4 demoraba el arreglo urgente. **Riesgo aceptado:** `canal` corrido a mano sin `-B` deja caché.
+
+**Hallazgo ajeno, sin pasar a nadie:** en `supervisar/skills/supervisar/scripts/freno`, `enable()` no comprueba que el resumen que lee Denis coincida con el permiso que habilita. Es de `segundo-plano`. Se le preguntó a Denis en la pestaña si se le pasa a ese orquestador, y no contestó.
+causa: el arreglo de las pestañas dormidas se diseñó sin probar en vivo cómo se comporta Orca · cambio: comprobarlo en Orca real antes de rediseñar
