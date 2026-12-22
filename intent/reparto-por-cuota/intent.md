@@ -28,6 +28,10 @@ Antigravity y los dos perfiles de Claude.
   caché y credenciales entre perfiles.
 - Si una lectura falla, la cuota queda «desconocida»: se lanza como hoy, sin suponer nada.
 - La dificultad de la tarea sigue decidiendo si Sonnet alcanza (CLAUDE.md global, regla de cuota).
+- La lógica del reparto (tabla por tipo de tarea, cuota, esfuerzo, Sonnet sin cuota y prueba de
+  subagentes) va en un script o una skill propia, no pegada en el CLAUDE.md global, que solo la
+  nombra. Denis (2026-12-22): «esto mismo tiene que ir en un script aparte, donde sea, o en el mismo
+  skill, pero que no quede todo pegote». Incluye mudar ahí lo que se sumó hoy al CLAUDE.md.
 
 ## Fuera de alcance
 - Arreglar la status line (Denis: «Déjalo así»).
