@@ -958,3 +958,26 @@ Motivo: 31 % de contexto. Sin workers trabajando ni preguntas abiertas a Denis. 
   Desde las 16:41 esperan dormirse dos pestañas de Haiku nacidas aisladas (`bwrap` entre sus ancestros): `term_305378c4-3764-46a2-9bbf-2205b2317e48` (se despierta con un mensaje) y
   `term_2cc1bd94-665f-4fae-9d51-ccc693099fd7` (enfocándola). Al despertar, mirar otra vez si tienen `bwrap` entre sus ancestros, y después cerrarlas.
 - **5. Simulacro de caída:** espera a que Denis pueda mirar, `msg_d8b5d8e8caea` (gate sobre `task_8422a881a33b`).
+
+## 2026-12-22 · paso 6 y defecto de Codex aislado · run run_173bb565bfbd
+- **6. Pestaña dormida:** una pestaña de Claude nacida en `aislado` no se durmió en 46 minutos (umbral, 30). Orca pide el `providerSession` del agente para dormirlo
+  (`agent-hibernation-host-evidence`), y las aisladas no lo informan; las comunes sí. Sin sesión registrada tampoco hay con qué rearmar el comando pelado `claude --resume`. No se vio ningún despertar sin envoltorio.
+  Límite: depende de que esos hooks sigan sin llegar a Orca; si una versión nueva los hace llegar, vuelve el riesgo, porque el comando guardado no lleva `aislado`.
+  Sin verificar: qué pasa al reabrir Orca (se lee en el código, no se probó), por qué no llegan los hooks y lo mismo con Codex, que no arrancó. Un `terminal send` a la pestaña no mostró respuesta en pantalla; no se investigó.
+- **Defecto: `codex` aislado no siempre arranca.** «unable to open database file» en `~/.codex/goals_1.sqlite`. Es una base WAL fuera de `PROFILE_WRITABLE['.codex']` (`scripts/aislado:75-88`), así que queda en solo
+  lectura, y SQLite no la abre si no existe su `-shm`. Reproducido con una copia: sin `-shm` falla; con otro proceso que la tiene abierta, anda. Por eso `probar-frenos` aprobó a las 16:4x y a las 17:27 falló.
+  causa: la lista se armó con las bases que Codex tenía abiertas en ese momento · cambio: la prueba tiene que correr también sin ningún `-shm` ni `-wal` previo.
+
+## 2026-12-22 · traspaso · sesión 3f453114-a478-411a-8160-a9b3d570272d
+Motivo: 30 % de contexto. Sin workers trabajando. Pasos 1 a 4 hechos; todos los proyectos siguen en foco. Las pestañas de prueba están cerradas.
+
+**Lo próximo:**
+1. Arreglar el defecto de Codex con un worker (Antigravity: el filtro de Codex rechaza `aislado`), con el test que lo reproduzca primero. Mirar también `memories_1`, `memories_v2_1`, `queue_1` y los `-shm`/`-wal` de
+   `thread_history_1` y `turn_metadata_1`. Cuidado al ampliar lo escribible: `memories` puede influir en sesiones de afuera; una alternativa es dar una copia propia de esas bases en cada lanzamiento.
+   Cambia `aislado`: después, revisión, suites, recertificar los dos ejecutores y prueba final nueva. El merge toca `skills/`, así que el freno pide el OK de Denis (`freno pedir`, por el panel).
+2. Con Codex arreglado, ver si informa `providerSession`: si lo informa, se duerme y despierta sin `aislado`, y no se activa el segundo plano.
+3. Simulacro de caída y de reinicio cuando Denis conteste `msg_d8b5d8e8caea` (gate `gate_aa788ba0b50f`): dos avisos en la PC y dos en el teléfono. `guardia vigilar` admite `--estado-dir` y `--boot-id-file` para simular sin tocar
+   el estado real; con `--estado-dir` propio, el push es real igual.
+4. Después, los niveles (los cambia el supervisor), la limpieza, el archivo y el `cierre:`, como en el traspaso anterior.
+- **Descartado:** bajar el umbral de hibernación o apagarla para probar (es configuración de Denis); arreglar `aislado` en esta sesión (contexto).
+- **Para decirle a Denis al cierre:** las cuatro unidades son copias en `~/.config/systemd/user`, fuera de los dotfiles.
