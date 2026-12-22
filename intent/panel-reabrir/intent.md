@@ -1,5 +1,5 @@
 # Intención: ir a la pestaña de un trabajo, o reabrirla, desde el panel
-Autor: Denis · Estado: borrador · Fecha: 2026-12-22
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-22
 
 ## Problema
 - El panel dice «Pestaña cerrada», pero para seguir ese trabajo hay que pedírselo al supervisor.
