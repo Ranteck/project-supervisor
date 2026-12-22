@@ -100,3 +100,55 @@ Pasos 1 a 5 aceptados, con los arreglos de las revisiones y de los audits integr
 - **Paso 6:** `feat/segundo-plano` sigue fuera de `main`; REQ-6 pasó a `intent/deuda.md` y su paso en Orca quedó cancelado.
 - Release fijado en `supervisar/orca-catalog.json` sobre `d145327`.
 - **Los tres audits sobre el código que se instala (`d145327`):** aprobado, sin cambios (`r_388599eb34c4`). El botón mide unos 215 px de los 274 disponibles a 320 px; es una estimación, se mira con el panel instalado.
+
+## 2026-12-22 · prueba final · run run_65ac91c463f9 · task_c80c15867fe4
+
+prueba final: aprueba · commit 023c3ecfb3538cec5c28665bbbc338d7f36c4f01
+git rev-parse HEAD y git status --porcelain → exit 0; SHA exacto y estado vacío antes y después.
+python3 /home/denis/Proyectos/project-supervisor/supervisar/skills/supervisar/scripts/grafos → exit 0; ambos índices creados y consultados.
+orca plugin test . (supervisar-orca/) → exit 0; 487/487.
+orca plugin check . (supervisar-orca/) → exit 0; escenarios renderizados.
+python3 supervisar/tests/test_estado.py → exit 0; 77 tests.
+python3 supervisar/tests/test_adversario_reabrir.py → exit 0; 2 tests.
+python3 -m unittest discover -s supervisar/tests -p test_catalogo.py → exit 0; 2 tests.
+bash tests/readme.sh → exit 0.
+bash tests/supervisar-orca-copia.sh → exit 0; cinco scripts idénticos.
+REQ-1 y REQ-3 → pasa; panel.test.tsx:3319 y reabrir.test.ts:92-114, una sola terminal con perfil y sesión originales, foco y reutilización de sesión viva.
+REQ-2 → pasa; reabrir.ts:132-134 y reabrir.test.ts:98, run-use, supervisar, mensajes sin leer, alta y continuación.
+REQ-4 → pasa; reabrir.test.ts:129-135 y reabrir.ts:124-138, fallback a principal con aviso.
+REQ-5 → pasa; reabrir.test.ts:136-146 y panel.test.tsx:3388, tres motivos, cero aperturas.
+REQ-6 → pasa; intent/deuda.md:15; git merge-base --is-ancestor feat/segundo-plano main devolvió 1.
+REQ-7 y REQ-8 → pasa; panel.test.tsx:3188-3308, foco durante envío único, confirmación Enviado a y botón Ir a la pestaña contestada dirige a term_one; sin pestaña no hay botón y sin éxito no hay aviso.
+REQ-9 → pasa; instrumentación: worker.test.ts:863-883 y 1040-1052, duration_ms y transport; 956-969 verifica sin terminal ni reply si ya respondida, y 846-852 comprueba una única terminal remitente en envío confirmado. Mediana real ≤2000 ms: no verificable antes del merge.
+REQ-10 → pasa; worker.test.ts:956-969, cero replies y aviso explícito.
+REQ-11 → pasa; test_estado.py:55-70, cuatro IDs inversos con timestamp idéntico salen por sequence; panel.tsx:925,958 conserva el orden en empate.
+bash tests/plugin.sh → exit 0; validaciones y suites de todos los paquetes incluidas, supervisar 441 tests (10 fallos esperados preexistentes).
+bash tests/espejos.sh (timeout 25m) → exit 0; seis comprobaciones, espejos temporales.
+python3 -m unittest discover -s ai-native-sdlc/tests → exit 0; 26 tests.
+orca plugin test . (suite completa, segunda ejecución en supervisar-orca/) → exit 0; 487/487.
+Aislamiento ORCA_USER_DATA_PATH → pasa; shim falso sin marca, sin reaperturas, respuestas, instalaciones ni actualizaciones reales.
+Entrega y vuelta atrás → pasa; plan.md:137-142 contiene los cinco campos completos.
+Antes de la prueba final → pasa; suites 0, adversario r_d17da9201f50 y revisiones r_3f039641b404 documentados en avance.md:59-60; audits r_43bf44e011d7, r_a6000b36f453, r_696ab2ad94fd y r_388599eb34c4 según evidencia suministrada y repaso final avance.md:98-102. CLAUDE.md:21 contiene la regla; main es ancestro de HEAD; b6b8fef es ancestro de d145327 y git diff d145327 HEAD -- supervisar-orca está vacío; catálogo fijado y test_catalogo verde.
+Después del merge y Comprobación → no verificable; update, restart, hash instalado, menu-canales, permanencia de pestaña, mediana de cinco respuestas y capturas a 320 px pendientes del panel instalado.
+Revisión de cierre (contexto nuevo, código leído y tests ejecutados, sin editar avance.md):
+Resultado esperado · "Avisar de que está suspendido o que la pestaña está cerrada, y si hago clic que me lleve directamente a la pestaña o que me la reabra" → cumple · panel.tsx:650-719 y reabrir.ts:114-159, escenarios de reapertura y foco verdes; Suspendido diferido explícitamente a deuda.md:15 según condición de la rama.
+Resultado esperado · "Una vez que lo mandé, me gustaría poder ir, si tengo ganas" → cumple · panel.tsx:308-322,397-419 y panel.test.tsx:3188,3233 verdes.
+Resultado esperado · "Responder desde el panel tarda 2 s o menos" → no verificable · logs y transporte comprobados con CLI falso; medición del panel instalado posterior al merge.
+Restricciones · "Reabrir gasta cuota: el clic es el OK" → cumple · panel.tsx:33,650-656,699-700.
+Restricciones · "Dos clics no abren dos pestañas, y nunca se abre una sesión distinta" → cumple · reabrir.ts:40-47,114-159; pruebas de duplicados y sesión ya viva verdes.
+Restricciones · "Si no se puede reabrir, la fila lo dice y no abre nada" → cumple · panel.tsx:694-712, reabrir.ts:58-59 y 119-120; tests de bloqueo verdes.
+Restricciones · "Antes de enviar se sigue comprobando que la pregunta esté abierta, y nada se envía dos veces" → cumple · worker.ts:392-413, panel.tsx:253-256; tests con proceso real y CLI falso prueban cero envíos si ya respondida y un envío para pregunta abierta.
+Restricciones · "auditoría de impeccable, unslop y unslop anything sobre el último commit que se instala, incluido b6b8fef" → cumple · evidencia de avance.md:98-102, CLAUDE.md:21, comprobación de ancestro y diff vacío del código desde d145327.
+Fuera de alcance · "Reabrir trabajos o cambiar de pestaña sin un clic" → cumple · panel.tsx:650-656,699-700,416; handlers de acción explícita.
+Fuera de alcance · "Crear una sesión nueva para un trabajo que no tiene sesión guardada" → cumple · reabrir.ts:58-61,119-135 y tests de bloqueo.
+Fuera de alcance · "Pausar o reanudar trabajos desde el panel" → cumple · diff de feature revisado, reapertura mediante sesión guardada; pausa diferida.
+Preguntas abiertas · "Cómo se muestra lo del punto 2" → cumple · decisión en avance.md:8,99 y prueba del aviso con botón.
+Preguntas abiertas · "Suspendido necesita las pausas de segundo-plano" → cumple · rama fuera de main y deuda registrada.
+Preguntas abiertas · "si una sesión cuya carpeta ya no existe se puede retomar desde la carpeta principal" → cumple · reabrir.ts:124-135, test de fallback verde; uso real de menu-canales no verificable.
+Cambios · "orden de las preguntas" → cumple · estado:99-100 y test_estado.py:55-70 ejecutado.
+Flujo · "abrir, enfocar, responder e ir a la pestaña" → cumple · escenarios de panel, worker, estado y procesos con CLI falso ejecutados en las suites; validación del host instalado no verificable.
+Finalización · "intent, spec y plan aceptados, plan hecho y nada sin commitear" → cumple · encabezados aceptados, tareas 1-5 verificadas, tarea 6 diferida conforme al plan y checkout limpio; entrega posterior al merge no verificable.
+deuda · código · impacto 3 · riesgo 1 · esfuerzo 2 · Suspendido (ya registrado en intent/deuda.md:15, no duplicar).
+Pendiente exclusivamente la comprobación posterior al merge indicada por el plan. No se modificaron archivos versionados.
+
+**Merge:** lo «no verificable» es solo lo que el plan aceptado pone en «Después del merge» y «Comprobación».
