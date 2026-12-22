@@ -981,3 +981,14 @@ Motivo: 30 % de contexto. Sin workers trabajando. Pasos 1 a 4 hechos; todos los 
 4. Después, los niveles (los cambia el supervisor), la limpieza, el archivo y el `cierre:`, como en el traspaso anterior.
 - **Descartado:** bajar el umbral de hibernación o apagarla para probar (es configuración de Denis); arreglar `aislado` en esta sesión (contexto).
 - **Para decirle a Denis al cierre:** las cuatro unidades son copias en `~/.config/systemd/user`, fuera de los dotfiles.
+
+## 2026-12-22 · Codex aislado arranca y no queda registrado en Orca · run run_173bb565bfbd
+- **Arranque (`d37864f`):** `codex` aislado usa `CODEX_SQLITE_HOME`, una carpeta descartable por lanzamiento; las bases del host pasan a solo lectura y `sessions` sigue escribible. Reproducido y comprobado con el
+  Codex 0.179.0 real: antes salía 1 en `goals_1.sqlite`; ahora responde en una pestaña de Orca y la base del host no cambia. Límite: retomar esa sesión desde afuera no se probó.
+- **Despertar sin `aislado` (`958bbb8`, `3176a12`):** con Codex arreglado, Orca guardaba su `providerSession` y, según su código, reanuda con `codex resume <id>`, sin envoltorio. El hook leía el token de
+  `~/.config/orca/agent-hooks/endpoint.env`, legible adentro. Ahora esa carpeta se tapa y no pasan las variables `ORCA_AGENT_HOOK_*`, para todos los ejecutores. En pestañas reales, Codex y Claude aislados responden,
+  Orca ve su estado y no guarda sesión.
+  causa: `aislado` filtraba la variable del token pero dejaba legible el archivo con el mismo token · cambio: tests de que ni la carpeta ni las variables llegan adentro.
+- **Revisiones (Antigravity):** `r_e810bcf8020c` y `r_7648d335e990`, las dos «aprobado con cambios»: 1 aplicado (`3176a12`), 5 riesgos aceptados, 1 descartado.
+- **Suites:** 787 tests OK sobre `958bbb8`; `test_aislado` repetida sobre `3176a12`, 79 OK. `test_grafos` falló una vez en paralelo (la intermitente conocida) y pasó después.
+- **Pendiente:** recertificar `claude-personal` y `codex` sobre `3176a12`, prueba final nueva, OK de Denis (`freno pedir`) y merge.
