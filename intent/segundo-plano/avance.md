@@ -644,3 +644,8 @@ preguntas abiertas a Denis. Suites en verde sobre `31d3915`; los arreglos todav�
 4. Un repaso acotado a los arreglos en contexto nuevo, porque el cambio es grande; audits de Unslop e Impeccable sobre el plugin; suites completas, en paralelo.
 5. Prueba final, merge y «Después del merge» del plan, con las reglas globales aprobadas. Borrar `segundo-plano-adv` (sin cambios propios; mirar antes su `git status`) y `f1` a `f4`.
 6. Proponerle a Denis, aparte, arreglar la prueba intermitente de `test_grafos.py`.
+
+## 2026-12-22 · retomado: arreglos 1 y 3 en `ejecutor` · run run_173bb565bfbd
+- **La 3 también se cortó por cuota** (`ctx_597f2ed2a41c`, detenido), sin nada sin commitear. La 1 y la 3 siguen con `project-supervisor:ejecutor` en `f1` y `f3`, dentro de
+  esta sesión: si se cierra, se cortan. Lo sin commitear de `f1` tiene copia en `refs/wip/segundo-plano-f1`; se borra al integrar.
+- **La 2 y la 4:** despertar de esta sesión a las 14:49 para relanzarlas en Codex medium. Si la sesión se cierra, hay que relanzarlas a mano.
