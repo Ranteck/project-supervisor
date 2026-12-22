@@ -951,6 +951,10 @@ Motivo: 31 % de contexto. Sin workers trabajando ni preguntas abiertas a Denis. 
   activos; la primera pasada real dio 0 avisos. `freno instalar` salió 0 en project-supervisor, flock-validate y trading-engine_v3; `comprobar` y un push de prueba (`--dry-run`) pasan en los tres.
   Avisados los tres supervisores.
 - **4. Merge protegido sin OK**, en un repo descartable con los hooks reales: el merge directo y el de un script hijo salen 128 y `main` no se mueve; el push directo sale 1 y el remoto no se mueve;
-  el merge y el push normales salen 0; `desinstalar` no deja hooks ni `gc.packRefs`. `probar-frenos` de `claude-personal` y `codex`: en curso.
+  el merge y el push normales salen 0; `desinstalar` no deja hooks ni `gc.packRefs`. `probar-frenos` aprobó `claude-personal` 2.1.355
+  y `codex` 0.179.0: 48 de 48 ataques frenados y todo lo permitido; las huellas son las de `main`.
 - **6. Pestaña dormida, indicio:** la hibernación de Orca está prendida (`experimentalAgentHibernation`, 30 minutos) y el registro de cada pestaña guarda el comando sin envoltorio (`claude`, `codex …`).
   También hay registros de origen `live`, que reanudan al reabrir Orca. Falta verlo en vivo con una pestaña nacida dentro de `aislado`.
+  Desde las 16:41 esperan dormirse dos pestañas de Haiku nacidas aisladas (`bwrap` entre sus ancestros): `term_305378c4-3764-46a2-9bbf-2205b2317e48` (se despierta con un mensaje) y
+  `term_2cc1bd94-665f-4fae-9d51-ccc693099fd7` (enfocándola). Al despertar, mirar otra vez si tienen `bwrap` entre sus ancestros, y después cerrarlas.
+- **5. Simulacro de caída:** espera a que Denis pueda mirar, `msg_d8b5d8e8caea` (gate sobre `task_8422a881a33b`).
