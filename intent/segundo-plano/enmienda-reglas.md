@@ -6,6 +6,25 @@ aprobación humana de spec y plan; Denis aceptó delegarla para las features cuy
 en segundo plano (intent, sección Cambios, 2026-12-19). Fuente:
 [The AI-native SDLC playbook, Plan, Design y Build/plan mode](https://claude.com/resources/articles/the-ai-native-sdlc-playbook).
 
+## En llano: qué cambia
+
+**Lo que dejás de hacer:** en un proyecto en segundo plano ya no ves el spec ni el plan antes de que se
+escriba el código. Aprobás el intent, con todas sus preguntas juntas; el resto lo ves en el resumen de cierre.
+
+1. **Spec y plan** (`AI-NATIVE-SDLC.md`): hoy los aprobás vos siempre. En segundo plano los firma el
+   orquestador, después de que los revise un agente que no los escribió. En foco sigue como hoy.
+2. **Plan antes de tocar código** (`CLAUDE.md`): hoy espera tu OK, también en un arreglo chico. En segundo
+   plano, dentro de una feature cuyo intent aprobaste, no lo espera.
+3. **Lo que sigue siendo tuyo en cualquier nivel** (los dos archivos): dinero real, publicar, borrar, secretos,
+   cambiar un intent aceptado y cambiar reglas o permisos de los agentes. Cada OK vale para una sola operación.
+4. **Agentes en segundo plano** (`CLAUDE.md`): corren aislados y solo si pasaron la prueba de frenos.
+   Antigravity no la pasó, así que ahí no trabaja. Nunca se saltean los permisos.
+5. **Dos servicios en tu PC** (cuatro unidades de systemd): uno mira cada 3 minutos si se cayó un
+   orquestador y te avisa; el otro frena lo que necesita tu OK.
+
+Se aplica después del merge, en los dos perfiles. Los proyectos en foco no cambian. Sin tu OK no se
+activa ningún proyecto en segundo plano. Se deshace con los pasos de «Vuelta atrás».
+
 ## AI-NATIVE-SDLC.md global (ambos perfiles)
 
 ```diff
