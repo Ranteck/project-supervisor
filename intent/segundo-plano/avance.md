@@ -659,3 +659,10 @@ preguntas abiertas a Denis. Suites en verde sobre `31d3915`; los arreglos todav�
   sus cuatro usos, `b`, respuesta posterior, foco previo, autor y posible autor, truncado) y los 13 mueren. La suite completa se corre con los cuatro arreglos juntos.
   La revisión automática de seguridad pidió resolver el handle de cada `worker_done` contra su worker: no aplica, coinciden en los 46 de este run.
   Reglas, README y Tarea 12 del plan, al día con lo construido.
+- **La 3, aceptada e integrada** (merge de `Ranteck/segundo-plano-f3`, `b70ebd0` a `0054457`). Diff de los scripts leído entero; 16 mutantes repetidos por el orquestador sobre la rama
+  integrada. Uno vivía y se cubrió con un caso nuevo; los 16 mueren. Contra la lista real de repos de Orca, la guardia no da errores falsos.
+  La revisión automática de seguridad señaló que `Revisión: … → "no cumple"`, con el veredicto citado, se salteaba: era válido y quedó en `ce3d932`, con su test.
+  causa: el arreglo quitaba las citas antes de buscar el veredicto · cambio: se prueban también los veredictos citados y las líneas sin prefijo.
+- **Riesgo aceptado de la 3:** si `git commit` vence después de haber commiteado, `cierre revertir` deja el archivo distinto de HEAD (se ve en `git status` y se repite); un aviso
+  puede repetirse una vez si cambia el worktree que representa a un repo.
+- **Faltan:** la 2 y la 4 (14:49), los docstrings (C7, C8, C9, C12) y el release: cambió `supervisar-orca/scripts/estado`.
