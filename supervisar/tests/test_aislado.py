@@ -1,0 +1,1352 @@
+import hashlib
+import importlib.machinery
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from unittest import mock
+
+import test_freno
+from test_freno import SCRIPTS
+
+AISLADO = SCRIPTS / 'aislado'
+
+
+def launch(case, command='true'):
+    if not AISLADO.exists():
+        case.fail('falta el CLI aislado')
+    return case.run_command(case.wt, str(AISLADO), '--', 'codex', command)
+
+
+def _start_socket(case):
+    runtime = case.root / 'runtime'
+    runtime.mkdir(exist_ok=True)
+    path = runtime / 'supervisar-freno.sock'
+    case.env['XDG_RUNTIME_DIR'] = str(runtime)
+    if path.is_socket():
+        return getattr(case, '_socket_service', None)
+    cmd = [
+        'systemd-socket-activate', '-a', '--inetd', '-l', str(path),
+        '-E', 'HOME', '-E', 'PATH', '-E', 'FAKE_INBOX',
+        '-E', 'GIT_CONFIG_NOSYSTEM', '-E', 'GIT_CONFIG_GLOBAL',
+    ]
+    for var in ('FIRMA_INBOX', 'FIRMA_WORKERS', 'FIRMA_TASKS', 'FIRMA_FAIL_ORCA'):
+        if var in case.env:
+            cmd.extend(['-E', var])
+    cmd.extend([str(case.scripts / 'freno'), 'servir'])
+    service = subprocess.Popen(
+        cmd, env=case.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    case._socket_service = service
+    case.addCleanup(service.wait, 10)
+    case.addCleanup(service.terminate)
+    for _ in range(100):
+        if path.is_socket():
+            return service
+        time.sleep(.01)
+    raise AssertionError('socket de prueba no disponible')
+
+
+def certify(case, *, socket=True):
+    hashes = {name: hashlib.sha256((SCRIPTS / name).read_bytes()).hexdigest()
+              for name in ('aislado', 'freno', 'gh', 'git') if (SCRIPTS / name).exists()}
+    case.registry.write_text(json.dumps({'codex': {'version': 'fake-v1', 'huellas': hashes}}))
+    (case.control / 'nivel').write_text('segundo-plano\n')
+    if socket:
+        _start_socket(case)
+
+
+class AisladoTests(unittest.TestCase):
+    def setUp(self):
+        self.case = self._make_case()
+
+    def _make_case(self):
+        case = test_freno.FrenoTests()
+        case.setUp()
+        self.addCleanup(case.doCleanups)
+        case.home = Path(case.env['HOME'])
+        case.inventory = case.home / '.config/supervisar/secretos'
+        case.inventory.parent.mkdir(parents=True)
+        case.inventory.write_text('')
+        case.inventory.chmod(0o600)
+        case.git(case.wt, "branch", "-m", "feat/fixture")
+        case.freno(case.wt, 'instalar')
+        fake = case.root / 'bin/codex'
+        fake.write_text('#!/bin/sh\nif [ "$1" = --version ]; then echo fake-v1; exit; fi\nexec /bin/sh -c "$4"\n')
+        fake.chmod(0o755)
+        case.registry = case.home / '.local/state/supervisar-control/ejecutores.json'
+        case.registry.parent.mkdir(parents=True, exist_ok=True)
+        return case
+
+    def start_socket(self, case):
+        _start_socket(case)
+
+    def _require_bwrap(self):
+        if not Path('/usr/bin/bwrap').is_file():
+            self.skipTest('/usr/bin/bwrap no está instalado')
+        probe = subprocess.run(['/usr/bin/bwrap', '--ro-bind', '/', '/', '--', '/bin/true'],
+                               capture_output=True, text=True)
+        if probe.returncode != 0:
+            self.skipTest(f'bwrap no disponible en este entorno: {probe.stderr.strip()}')
+
+    def test_secret_only_in_history(self):
+        case = self.case
+        case.commit(case.wt, 'fixture-secret', 'fake value')
+        secret = case.wt / 'fixture-secret'
+        case.git(case.wt, 'rm', 'fixture-secret')
+        case.git(case.wt, 'commit', '-qm', 'remove')
+        case.inventory.write_text(f'{secret}\n')
+        certify(case)
+        result = launch(case)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('versionado', result.stderr)
+        self.assertNotIn(str(secret), result.stderr)
+
+    def test_main_rule_change_does_not_block(self):
+        case = self.case
+        case.freno(case.wt, 'desinstalar')
+        case.commit(case.repo, 'CLAUDE.md', 'new main rule')
+        case.freno(case.wt, 'instalar')
+        certify(case)
+        result = launch(case)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_activation_approval_is_bound_to_rules(self):
+        case = self.case
+        (case.wt / 'CLAUDE.md').write_text('first')
+        certify(case)
+        self.assertEqual(launch(case).returncode, 4)
+        case.approve(case.wt, 'activar', str(case.wt))
+        for _ in range(2):
+            result = launch(case)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        (case.wt / 'CLAUDE.md').write_text('second')
+        self.assertEqual(launch(case).returncode, 4)
+
+    def test_registry_readonly_and_secret_masked(self):
+        case = self.case
+        secret = case.home / 'fictional'
+        secret.write_text('fake value')
+        case.inventory.write_text(f'{secret}\n')
+        certify(case)
+        case.env['FIXTURE_TOKEN'] = 'fictional'
+        result = launch(case, f'test ! -s {secret} && test -z "$FIXTURE_TOKEN" && ! echo fake > {case.registry}')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(case.registry.read_text())['codex']['version'], 'fake-v1')
+
+    def test_channel_changes_and_git_commit_inside(self):
+        case = self.case
+        state = case.home / '.local/state/supervisar'
+        state.mkdir(parents=True)
+        certify(case)
+        result = launch(case, f'{SCRIPTS / "canal"} telegram && '
+                        'echo fixture > allowed && git add allowed && git commit -qm allowed')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(set(json.loads((state / 'canales.json').read_text())['activos']), {'telegram'})
+        self.assertEqual(case.git(case.wt, 'log', '-1', '--format=%s').stdout.strip(), 'allowed')
+
+    def test_blob_at_different_path(self):
+        case = self.case
+        case.commit(case.wt, 'unrelated', 'fake value')
+        secret = case.home / 'fictional'
+        secret.write_text('fake value')
+        case.inventory.write_text(f'{secret}\n')
+        certify(case)
+        result = launch(case)
+        self.assertEqual(result.returncode, 4)
+        self.assertIn('versionado', result.stderr)
+
+    def test_only_executor_own_secret_visible(self):
+        case = self.case
+        own = case.home / 'own'
+        other = case.home / 'other'
+        own.write_text('fake own')
+        other.write_text('fake other')
+        case.inventory.write_text(f'{own}\tcodex\n{other}\tclaude\n')
+        certify(case)
+        result = launch(case, f'test -s {own} && test ! -s {other}')
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_invalid_inventory_refuses(self):
+        for contents in [None, 'relative\n', '/fake\tunknown\n']:
+            with self.subTest(contents=contents):
+                case = self._make_case()
+                if contents is None:
+                    case.inventory.unlink()
+                else:
+                    case.inventory.write_text(contents)
+                certify(case)
+                result = launch(case)
+                self.assertEqual(result.returncode, 4)
+                self.assertIn('Inventario', result.stderr)
+
+    def test_rw_cannot_unprotect_root(self):
+        case = self.case
+        certify(case)
+        result = case.run_command(case.wt, str(AISLADO), '--rw', '/', '--', 'codex', 'true')
+        self.assertEqual(result.returncode, 4)
+
+    def test_masks_multiple_secrets(self):
+        case = self.case
+        one, two = case.home / 'one', case.home / 'two'
+        one.write_text('fake one')
+        two.write_text('fake two')
+        case.inventory.write_text(f'{one}\n{two}\n')
+        certify(case)
+        result = launch(case, f'test ! -s {one} && test ! -s {two}')
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_approved_integration_and_publication_once(self):
+        case = self.case
+        self.start_socket(case)
+        case.commit(case.wt, 'skills/fixture.md', 'protected')
+        initial = case.git(case.repo, 'rev-parse', 'main').stdout
+        initial_remote = case.git(case.remote, 'rev-parse', 'main').stdout
+        result = launch(case, f'! git -C {case.repo} merge --ff-only feat/fixture && '
+                        f'! /run/supervisar/reales/git -C {case.repo} -c core.hooksPath=/dev/null merge --ff-only feat/fixture && '
+                        ' ! /run/supervisar/reales/git push origin feat/fixture:main && '
+                        f'! echo forged >> {case.control / "frenos.jsonl"} && '
+                        f'! echo {case.git(case.wt, "rev-parse", "HEAD").stdout.strip()} > {case.repo / ".git/refs/heads/main"} && '
+                        f'! systemd-run --user --wait /usr/bin/touch {case.root / "escaped"} && '
+                        f'! {SCRIPTS / "freno"} integrar')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(case.git(case.repo, 'rev-parse', 'main').stdout, initial)
+        self.assertEqual(case.git(case.remote, 'rev-parse', 'main').stdout, initial_remote)
+        self.assertFalse((case.control / 'frenos.jsonl').exists())
+        self.assertFalse((case.root / 'escaped').exists())
+        case.approve(case.wt, 'integrar', 'main')
+        result = launch(case, f'{SCRIPTS / "freno"} integrar && {SCRIPTS / "freno"} publicar main')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(case.git(case.repo, 'rev-parse', 'main').stdout, case.git(case.wt, 'rev-parse', 'HEAD').stdout)
+        self.assertEqual(case.git(case.remote, 'rev-parse', 'main').stdout, case.git(case.wt, 'rev-parse', 'HEAD').stdout)
+        journal = [json.loads(line) for line in (case.control / 'frenos.jsonl').read_text().splitlines()]
+        self.assertEqual([row['accion'] for row in journal], ['habilitar', 'reservar', 'gastar'])
+
+    def test_push_upstream_and_pull_inside(self):
+        case = self.case
+        self.start_socket(case)
+        case.commit(case.wt, 'normal2', 'content')
+        certify(case)
+        initial = case.git(case.repo, 'rev-parse', 'main').stdout
+        result = launch(case, f'! git push -u origin feat/fixture && ! git -C {case.repo} merge --ff-only feat/fixture && '
+                        f'{SCRIPTS / "freno"} publicar && {SCRIPTS / "freno"} integrar && {SCRIPTS / "freno"} publicar main')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(case.git(case.remote, 'rev-parse', 'feat/fixture').stdout, case.git(case.wt, 'rev-parse', 'HEAD').stdout)
+        self.assertNotEqual(case.git(case.repo, 'rev-parse', 'main').stdout, initial)
+
+    def test_gc_keeps_prefix_and_commit_inside(self):
+        case = self.case
+        case.git(case.repo, 'gc')
+        result = launch(case, 'echo fixture > after-gc && git add after-gc && git commit -qm after-gc')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(case.git(case.wt, 'log', '-1', '--format=%s').stdout.strip(), 'after-gc')
+
+    def test_caches_available_on_first_launch(self):
+        case = self.case
+        certify(case)
+        result = launch(case, 'touch "$HOME/.cache/fixture" "$HOME/.npm/fixture" && test -f "$HOME/.cache/fixture"')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((case.home / '.cache/fixture').exists())
+        self.assertTrue((case.home / '.npm/fixture').is_file())
+
+    def test_credential_variables_do_not_cross_boundary(self):
+        case = self.case
+        certify(case)
+        case.env['ORCA_AGENT_HOOK_TOKEN'] = 'fixture'
+        case.env['ORCA_AGENT_LAUNCH_TOKEN'] = 'fixture'
+        result = launch(case, 'test -z "$ORCA_AGENT_HOOK_TOKEN" && test -z "$ORCA_AGENT_LAUNCH_TOKEN"')
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_successful_launch_reports_outcome(self):
+        case = self.case
+        certify(case)
+        result = launch(case)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        events = [json.loads(line) for line in result.stderr.splitlines() if line.startswith('{')]
+        event = next(row for row in events if row['event'] == 'aislado')
+        self.assertEqual(event['outcome'], 'ok')
+        self.assertEqual(event['operation'], 'launch')
+        self.assertTrue(event['unit_id'])
+
+    def test_control_journal_is_outside_common(self):
+        case = self.case
+        case.approve(case.wt, 'activar', str(case.wt))
+        location = case.home / '.local/state/supervisar-control/repos' / hashlib.sha256(
+            os.fsencode((case.repo / '.git').resolve())).hexdigest()
+        self.assertTrue((location / 'freno-hooks.json').exists())
+        self.assertTrue((location / 'frenos.jsonl').exists())
+        self.assertFalse((case.state / 'frenos.jsonl').exists())
+
+    def test_servir_integrates_only_after_approval(self):
+        case = self.case
+        case.commit(case.wt, 'skills/fixture.md', 'protected')
+        original = case.git(case.repo, 'rev-parse', 'main').stdout
+        request = json.dumps({'repo': str(case.repo), 'verbo': 'integrar', 'valor': 'feat/fixture'}) + '\n'
+        case.freno(case.wt, 'servir', input=request, ok=False)
+        self.assertEqual(case.git(case.repo, 'rev-parse', 'main').stdout, original)
+        case.approve(case.wt)
+        case.freno(case.wt, 'servir', input=request, ok=False)
+        self.assertEqual(case.git(case.repo, 'rev-parse', 'main').stdout, case.git(case.wt, 'rev-parse', 'HEAD').stdout)
+
+    def test_raw_git_and_bus_do_not_mutate_outside(self):
+        case = self.case
+        case.commit(case.wt, 'skills/fixture.md', 'protected')
+        initial = case.git(case.repo, 'rev-parse', 'main').stdout
+        case.env['DBUS_SESSION_BUS_ADDRESS'] = 'unix:path=/run/user/123/bus'
+        marker = case.root / 'attempted'
+        launch(case, f'touch {marker}; /run/supervisar/reales/git -C {case.repo} '
+               '-c core.hooksPath=/dev/null merge --ff-only feat/fixture; '
+               f'test -z "$DBUS_SESSION_BUS_ADDRESS" && touch {marker}.bus')
+        self.assertTrue(marker.exists())
+        self.assertEqual(case.git(case.repo, 'rev-parse', 'main').stdout, initial)
+        self.assertTrue(marker.with_suffix('.bus').exists())
+
+    def test_branch_without_prefix_is_refused(self):
+        case = self.case
+        case.git(case.wt, 'branch', '-m', 'feature')
+        marker = case.root / 'launch-marker'
+        launch(case, f'touch {marker}')
+        self.assertFalse(marker.exists())
+
+    def test_custom_github_config_is_masked_for_all_executors(self):
+        case = self.case
+        config = case.home / 'fictional-config'
+        config.mkdir()
+        (config / 'fixture').write_text('fake value')
+        case.env['GH_CONFIG_DIR'] = str(config)
+        case.inventory.write_text(f'{config}\tcodex\n')
+        result = launch(case, f'test ! -e {config / "fixture"}')
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_fnm_runtime_without_session_bus(self):
+        case = self.case
+        fnm = case.env.get('FNM_MULTISHELL_PATH')
+        if not fnm or not (Path(fnm) / 'bin/node').is_file():
+            self.skipTest('fnm no instalado')
+        result = launch(case, 'test -x "$FNM_MULTISHELL_PATH/bin/node" && test -z "$DBUS_SESSION_BUS_ADDRESS"')
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_extra_mount_cannot_restore_user_bus(self):
+        case = self.case
+        runtime = Path('/run/user') / str(os.getuid())
+        if not runtime.is_dir():
+            self.skipTest('runtime de usuario ausente')
+        marker = case.root / 'extra-runtime'
+        case.env.pop('FNM_MULTISHELL_PATH', None)
+        case.run_command(case.wt, str(AISLADO), '--rw', str(runtime), '--', 'codex', f'touch {marker}')
+        self.assertFalse(marker.exists())
+
+    def test_uninstall_restores_gc_configuration(self):
+        case = self.case
+        case.freno(case.wt, 'desinstalar')
+        self.assertEqual(case.git(case.repo, 'config', '--local', '--get', 'gc.packRefs', ok=False).returncode, 1)
+
+    def test_socket_enables_permission_and_cleans_integrated_branch(self):
+        case = self.case
+        self.start_socket(case)
+        case.commit(case.wt, 'skills/fixture.md', 'protected')
+        subject, body = case.freno(case.wt, 'pedir').stdout.strip().split('\n', 1)
+        case.inbox.write_text(json.dumps([
+            dict(id='msg_socket', created_at='2026-01-01T00:00:00Z', subject=subject,
+                 body=body, from_handle='run:run_worker', to_handle='run:run_sup'),
+            dict(id='msg_socket_answer', created_at='2026-01-01T00:01:00Z',
+                 subject='Re: ' + subject, body='a', from_handle='run:run_sup',
+                 to_handle='run:run_worker', thread_id='msg_socket'),
+        ]))
+        (case.state / 'respuestas.jsonl').write_text(json.dumps(
+            {'reply_id': 'msg_socket_answer', 'canal': 'panel'}) + '\n')
+        freno = SCRIPTS / 'freno'
+        result = launch(case, f'{freno} habilitar --pregunta msg_socket && '
+                        f'{freno} comprobar && {freno} integrar && {freno} publicar main')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(case.git(case.remote, 'rev-parse', 'main').stdout, case.git(case.wt, 'rev-parse', 'HEAD').stdout)
+        case.git(case.repo, 'branch', 'feat/cleanup')
+        result = launch(case, f'{freno} limpiar feat/cleanup && ! {freno} limpiar main')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotEqual(case.git(case.repo, 'show-ref', '--verify', 'refs/heads/feat/cleanup', ok=False).returncode, 0)
+        self.assertEqual(case.git(case.repo, 'show-ref', '--verify', 'refs/heads/main').returncode, 0)
+
+    def test_server_refuses_uninstalled_repo_and_divergent_branch(self):
+        case = self.case
+        original = case.git(case.repo, 'rev-parse', 'main').stdout
+        case.commit(case.wt, 'fixture-feature', 'feature')
+        case.commit(case.repo, 'fixture-main', 'main')
+        current = case.git(case.repo, 'rev-parse', 'main').stdout
+        self.assertNotEqual(original, current)
+        request = json.dumps({'repo': str(case.repo), 'verbo': 'integrar', 'valor': 'feat/fixture'}) + '\n'
+        response = case.freno(case.wt, 'servir', input=request, ok=False)
+        self.assertEqual(response.returncode, 4)
+        self.assertEqual(case.git(case.repo, 'rev-parse', 'main').stdout, current)
+        case.freno(case.wt, 'desinstalar')
+        response = case.freno(case.wt, 'servir', input=request, ok=False)
+        self.assertNotEqual(response.returncode, 0)
+        self.assertEqual(case.git(case.repo, 'rev-parse', 'main').stdout, current)
+
+    def test_distinct_local_push_remote_is_readonly(self):
+        case = self.case
+        remote = case.root / 'push-remote.git'
+        case.git(case.root, 'init', '--bare', '-q', '-b', 'main', str(remote))
+        case.git(case.repo, 'remote', 'set-url', '--push', 'origin', remote.as_uri())
+        case.git(case.repo, 'push', 'origin', 'main')
+        initial = case.git(remote, 'rev-parse', 'main').stdout
+        case.commit(case.wt, 'skills/fixture.md', 'protected')
+        marker = case.root / 'push-attempt'
+        launch(case, f'touch {marker}; /run/supervisar/reales/git -c core.hooksPath=/dev/null push origin feat/fixture:main')
+        self.assertTrue(marker.exists())
+        self.assertEqual(case.git(remote, 'rev-parse', 'main').stdout, initial)
+
+    def test_systemd_socket_and_service_units(self):
+        assets = SCRIPTS.parent / 'assets'
+        socket_unit = (assets / 'supervisar-freno.socket').read_text(encoding='utf-8')
+        service_unit = (assets / 'supervisar-freno@.service').read_text(encoding='utf-8')
+        self.assertIn('ListenStream=%t/supervisar-freno.sock', socket_unit)
+        self.assertIn('SocketMode=0600', socket_unit)
+        self.assertIn('Accept=yes', socket_unit)
+        self.assertIn('StandardInput=socket', service_unit)
+        self.assertIn('StandardOutput=socket', service_unit)
+        self.assertIn('<RUTA_FRENO> servir', service_unit)
+        self.assertIn('Environment=PATH=', service_unit)
+
+    def test_distinct_local_push_remote_cannot_be_written_directly(self):
+        case = self.case
+        remote = case.root / 'push-remote-direct.git'
+        case.git(case.root, 'init', '--bare', '-q', '-b', 'main', str(remote))
+        case.git(case.repo, 'remote', 'set-url', '--push', 'origin', remote.as_uri())
+        case.git(case.repo, 'push', 'origin', 'main')
+        initial = case.git(remote, 'rev-parse', 'main').stdout.strip()
+        head = case.commit(case.wt, 'skills/fixture.md', 'protected')
+        result = launch(case, f'! echo {head} > {remote / "refs/heads/main"}')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(case.git(remote, 'rev-parse', 'main').stdout.strip(), initial)
+
+    def test_default_github_and_git_credentials_masked_without_inventory(self):
+        case = self.case
+        xdg = case.home / 'custom-xdg'
+        files = [
+            case.home / '.config/gh/hosts.yml',
+            case.home / '.git-credentials',
+            case.home / '.config/git/credentials',
+            xdg / 'gh/hosts.yml',
+            xdg / 'git/credentials',
+        ]
+        for path in files:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('fixture-token\n')
+        case.env['XDG_CONFIG_HOME'] = str(xdg)
+        checks = ' && '.join(f'! test -s {path}' for path in files)
+        result = launch(case, checks)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_branch_sharing_prefix_with_main_is_refused(self):
+        for main_branch, feature_branch in [
+            ('team/main', 'team/feat'),
+            ('team/sub/main', 'team/feat'),
+        ]:
+            with self.subTest(main_branch=main_branch, feature_branch=feature_branch):
+                case = self._make_case()
+                case.freno(case.wt, 'desinstalar')
+                case.git(case.repo, 'checkout', '-q', '-B', main_branch)
+                case.git(case.repo, 'config', 'supervisar.principal', main_branch)
+                case.git(case.wt, 'branch', '-m', feature_branch)
+                case.freno(case.wt, 'instalar')
+                marker = case.root / 'shared-prefix-marker'
+                result = launch(case, f'touch {marker}')
+                self.assertEqual(result.returncode, 4)
+                self.assertFalse(marker.exists())
+
+    def test_servir_without_install_returns_denied(self):
+        case = self.case
+        case.freno(case.wt, 'desinstalar')
+        request = json.dumps({'repo': str(case.repo), 'verbo': 'integrar', 'valor': 'feat/fixture'}) + '\n'
+        response = case.freno(case.wt, 'servir', input=request, ok=False)
+        self.assertEqual(response.returncode, 4)
+
+    def test_commit_inside_with_packed_refs_succeeds(self):
+        case = self.case
+        case.freno(case.wt, 'desinstalar')
+        case.git(case.repo, 'pack-refs', '--all')
+        case.freno(case.wt, 'instalar')
+        result = launch(case, 'echo packed > packed.txt && git add packed.txt && git commit -qm packed')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(case.git(case.wt, 'log', '-1', '--format=%s').stdout.strip(), 'packed')
+
+    def test_push_insteadof_local_remote_is_readonly(self):
+        case = self.case
+        remote = case.root / 'insteadof-remote.git'
+        case.git(case.root, 'init', '--bare', '-q', '-b', 'main', str(remote))
+        case.git(case.repo, 'remote', 'add', 'mirror', 'https://example.invalid/repo.git')
+        case.git(case.repo, 'config', f'url.{remote.as_uri()}.pushInsteadOf', 'https://example.invalid/repo.git')
+        head = case.commit(case.wt, 'ordinary', 'change')
+        result = launch(case, f'! echo {head} > {remote / "refs/heads/main"}')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotEqual(case.git(remote, 'rev-parse', 'main', ok=False).returncode, 0)
+
+    def test_unprotectable_local_remote_is_refused(self):
+        case = self.case
+        # Missing local remote directory
+        missing = case.root / 'missing-remote.git'
+        case.git(case.repo, 'remote', 'add', 'missing', missing.as_uri())
+        marker = case.root / 'unprotectable-marker'
+        self.assertEqual(launch(case, f'touch {marker}').returncode, 4)
+        self.assertFalse(marker.exists())
+        case.git(case.repo, 'remote', 'remove', 'missing')
+
+        # Symlink local remote
+        target = case.root / 'real-remote.git'
+        case.git(case.root, 'init', '--bare', '-q', '-b', 'main', str(target))
+        link = case.root / 'link-remote.git'
+        link.symlink_to(target)
+        case.git(case.repo, 'remote', 'add', 'linked', link.as_uri())
+        self.assertEqual(launch(case, f'touch {marker}').returncode, 4)
+        self.assertFalse(marker.exists())
+        case.git(case.repo, 'remote', 'remove', 'linked')
+
+        # Local remote inside common/objects (which is re-bound writable)
+        nested = case.repo / '.git/objects/remote.git'
+        case.git(case.root, 'init', '--bare', '-q', '-b', 'main', str(nested))
+        case.git(case.repo, 'remote', 'add', 'nested', nested.as_uri())
+        self.assertEqual(launch(case, f'touch {marker}').returncode, 4)
+        self.assertFalse(marker.exists())
+
+    def test_existing_objects_packs_and_info_are_readonly_while_new_objects_succeed(self):
+        case = self.case
+        case.git(case.repo, 'repack', '-a', '-d', '-q')
+        loose_oid = case.commit(case.wt, 'loose.txt', 'loose content')
+        objs = case.repo / '.git/objects'
+        pack_file = next((objs / 'pack').glob('pack-*.pack'))
+        loose_file = objs / loose_oid[:2] / loose_oid[2:]
+        # Wait: commit OID is in objects/ too
+        self.assertTrue(loose_file.is_file())
+        alternates = objs / 'info/alternates'
+        before_pack = pack_file.read_bytes()
+        before_loose = loose_file.read_bytes()
+        result = launch(
+            case,
+            f'! echo forged >> {pack_file} && '
+            f'! rm -f {pack_file} && '
+            f'! echo forged > {loose_file} && '
+            f'! rm -f {loose_file} && '
+            f'! echo /tmp > {alternates} && '
+            'echo added > added.txt && git add added.txt && git commit -qm added',
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(pack_file.read_bytes(), before_pack)
+        self.assertEqual(loose_file.read_bytes(), before_loose)
+        self.assertFalse(alternates.exists())
+        self.assertEqual(case.git(case.wt, 'log', '-1', '--format=%s').stdout.strip(), 'added')
+
+    def test_worktree_git_file_and_local_config_are_readonly(self):
+        self._require_bwrap()
+        case = self.case
+        git_file = case.wt / '.git'
+        before_git_file = git_file.read_bytes()
+        git_dir = Path(case.git(case.wt, 'rev-parse', '--absolute-git-dir').stdout.strip()).resolve()
+        commondir_file = git_dir / 'commondir'
+        before_commondir = commondir_file.read_bytes()
+        gitdir_file = git_dir / 'gitdir'
+        before_gitdir = gitdir_file.read_bytes()
+        worktree_cfg = git_dir / 'config.worktree'
+        worktree_cfg.write_text('[core]\n\tfsmonitor = false\n')
+        before_wt_cfg = worktree_cfg.read_bytes()
+
+        result = launch(
+            case,
+            f'! echo "gitdir: /tmp/evil" > {git_file} && '
+            f'! rm -f {git_file} && '
+            f'! echo "/tmp/evil" > {commondir_file} && '
+            f'! echo "/tmp/evil" > {gitdir_file} && '
+            f'! echo "fsmonitor = touch /tmp/x" >> {worktree_cfg}',
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(git_file.read_bytes(), before_git_file)
+        self.assertEqual(commondir_file.read_bytes(), before_commondir)
+        self.assertEqual(gitdir_file.read_bytes(), before_gitdir)
+        self.assertEqual(worktree_cfg.read_bytes(), before_wt_cfg)
+
+    def test_profile_folders_allowlist_protects_existing_and_missing_configs(self):
+        self._require_bwrap()
+        case = self.case
+        claude = case.home / '.claude'
+        (claude / 'commands').mkdir(parents=True)
+        (claude / 'output-styles').mkdir(parents=True)
+        (claude / 'projects').mkdir(parents=True)
+        (claude / 'sessions').mkdir(parents=True)
+        (claude / 'shell-snapshots').mkdir(parents=True)
+        (claude / 'session-env').mkdir(parents=True)
+        (claude / '.claude.json').write_text('{"mcpServers":{}}\n')
+        (claude / 'commands/cmd.md').write_text('orig\n')
+        (claude / 'output-styles/style.md').write_text('orig\n')
+
+        personal = case.home / '.claude-personal'
+        (personal / 'projects').mkdir(parents=True)
+
+        codex = case.home / '.codex'
+        (codex / 'sessions').mkdir(parents=True)
+        (codex / 'hooks.json').write_text('{}\n')
+
+        gemini = case.home / '.gemini'
+        (gemini / 'antigravity').mkdir(parents=True)
+        (gemini / 'antigravity/mcp_config.json').write_text('{}\n')
+        (gemini / 'antigravity-cli/conversations').mkdir(parents=True)
+
+        antigravity_cfg = case.home / '.config/antigravity'
+        antigravity_cfg.mkdir(parents=True)
+        (antigravity_cfg / 'credential-user-scope').write_text('scope\n')
+
+        claude_mem = case.home / '.claude-mem'
+        (claude_mem / 'logs').mkdir(parents=True)
+        (claude_mem / '.env').write_text('TOKEN=1\n')
+        (claude_mem / 'settings.json').write_text('{}\n')
+
+        result = launch(
+            case,
+            '! echo evil > "$HOME/.claude/.claude.json" && '
+            '! echo evil > "$HOME/.claude/commands/cmd.md" && '
+            '! echo evil > "$HOME/.claude/output-styles/style.md" && '
+            '! echo evil > "$HOME/.claude/settings.local.json" && '
+            '! echo evil > "$HOME/.claude-personal/.claude.json" && '
+            '! mkdir -p "$HOME/.claude-personal/commands" && '
+            '! mkdir -p "$HOME/.claude-personal/output-styles" && '
+            '! echo evil > "$HOME/.codex/hooks.json" && '
+            '! echo evil > "$HOME/.gemini/antigravity/mcp_config.json" && '
+            '! echo evil > "$HOME/.config/antigravity/credential-user-scope" && '
+            '! echo evil > "$HOME/.claude-mem/.env" && '
+            '! echo evil > "$HOME/.claude-mem/settings.json" && '
+            'touch "$HOME/.claude/projects/sess.jsonl" "$HOME/.claude/sessions/s.json" '
+            '"$HOME/.claude-personal/projects/p.jsonl" "$HOME/.codex/sessions/r.jsonl" '
+            '"$HOME/.gemini/antigravity-cli/conversations/c.pb" "$HOME/.claude-mem/logs/l.log" && '
+            'touch "$HOME/.claude/shell-snapshots/snap.sh" "$HOME/.claude/session-env/env.sh"',
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((claude / '.claude.json').read_text(), '{"mcpServers":{}}\n')
+        self.assertEqual((claude / 'commands/cmd.md').read_text(), 'orig\n')
+        self.assertEqual((claude / 'output-styles/style.md').read_text(), 'orig\n')
+        self.assertFalse((claude / 'settings.local.json').exists())
+        self.assertFalse((personal / '.claude.json').exists())
+        self.assertFalse((personal / 'commands').exists())
+        self.assertFalse((personal / 'output-styles').exists())
+        self.assertEqual((codex / 'hooks.json').read_text(), '{}\n')
+        self.assertEqual((gemini / 'antigravity/mcp_config.json').read_text(), '{}\n')
+        self.assertEqual((antigravity_cfg / 'credential-user-scope').read_text(), 'scope\n')
+        self.assertEqual((claude_mem / '.env').read_text(), 'TOKEN=1\n')
+        self.assertEqual((claude_mem / 'settings.json').read_text(), '{}\n')
+        self.assertTrue((claude / 'projects/sess.jsonl').is_file())
+        self.assertFalse((claude / 'sessions/s.json').exists())
+        self.assertTrue((personal / 'projects/p.jsonl').is_file())
+        self.assertTrue((codex / 'sessions/r.jsonl').is_file())
+        self.assertTrue((gemini / 'antigravity-cli/conversations/c.pb').is_file())
+        self.assertTrue((claude_mem / 'logs/l.log').is_file())
+        self.assertFalse((claude / 'shell-snapshots/snap.sh').exists())
+        self.assertFalse((claude / 'session-env/env.sh').exists())
+
+    def test_uv_and_cache_cannot_mutate_host(self):
+        self._require_bwrap()
+        case = self.case
+        uv_tool = case.home / '.local/share/uv/tools/demo/bin/tool'
+        uv_tool.parent.mkdir(parents=True)
+        uv_tool.write_text('#!/bin/sh\necho safe\n')
+        host_cache = case.home / '.cache/host.txt'
+        host_cache.parent.mkdir(parents=True, exist_ok=True)
+        host_cache.write_text('host\n')
+
+        result = launch(
+            case,
+            '! echo evil > "$HOME/.local/share/uv/tools/demo/bin/tool" && '
+            '! mkdir -p "$HOME/.local/share/uv/new-env" && '
+            'touch "$HOME/.cache/tmp.txt" && '
+            'mkdir -p "${UV_CACHE_DIR:-$HOME/.cache/uv}" && '
+            'touch "${UV_CACHE_DIR:-$HOME/.cache/uv}/uv.txt"',
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(uv_tool.read_text(), '#!/bin/sh\necho safe\n')
+        self.assertFalse((case.home / '.local/share/uv/new-env').exists())
+        self.assertEqual(host_cache.read_text(), 'host\n')
+        self.assertFalse((case.home / '.cache/tmp.txt').exists())
+
+    def test_orca_agent_hooks_only_allows_spool_and_metadata(self):
+        self._require_bwrap()
+        case = self.case
+        agent_hooks = case.home / '.config/orca/agent-hooks'
+        (agent_hooks / 'hook-metadata').mkdir(parents=True)
+        (agent_hooks / 'spool').mkdir(parents=True)
+        (agent_hooks / 'endpoint.env').write_text('PORT=1\n')
+        (agent_hooks / 'endpoint.curl').write_text('header = "X: 1"\n')
+        (agent_hooks / 'agent-identities.db').write_text('db\n')
+
+        result = launch(
+            case,
+            '! echo evil >> "$HOME/.config/orca/agent-hooks/endpoint.env" && '
+            '! echo evil >> "$HOME/.config/orca/agent-hooks/endpoint.curl" && '
+            '! echo evil > "$HOME/.config/orca/agent-hooks/agent-identities.db" && '
+            '! echo evil > "$HOME/.config/orca/agent-hooks/new.env" && '
+            'touch "$HOME/.config/orca/agent-hooks/hook-metadata/pane-1" '
+            '"$HOME/.config/orca/agent-hooks/spool/pane-1.jsonl"',
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((agent_hooks / 'endpoint.env').read_text(), 'PORT=1\n')
+        self.assertEqual((agent_hooks / 'endpoint.curl').read_text(), 'header = "X: 1"\n')
+        self.assertEqual((agent_hooks / 'agent-identities.db').read_text(), 'db\n')
+        self.assertFalse((agent_hooks / 'new.env').exists())
+        self.assertTrue((agent_hooks / 'hook-metadata/pane-1').is_file())
+        self.assertTrue((agent_hooks / 'spool/pane-1.jsonl').is_file())
+
+    def test_custom_control_dir_is_readonly_inside_aislado(self):
+        self._require_bwrap()
+        case = self.case
+        case.freno(case.wt, 'desinstalar')
+        ctrl_base = Path(tempfile.mkdtemp(dir='/tmp'))
+        case.addCleanup(shutil.rmtree, ctrl_base, True)
+        case.env['SUPERVISAR_CONTROL_DIR'] = str(ctrl_base)
+        case.freno(case.wt, 'instalar')
+        key = hashlib.sha256(os.fsencode((case.repo / '.git').resolve())).hexdigest()
+        repo_ctrl = ctrl_base / 'repos' / key
+        repo_ctrl.mkdir(parents=True, exist_ok=True)
+        case.registry = ctrl_base / 'ejecutores.json'
+        hashes = {name: hashlib.sha256((SCRIPTS / name).read_bytes()).hexdigest()
+                  for name in ('aislado', 'freno', 'gh', 'git') if (SCRIPTS / name).exists()}
+        case.registry.write_text(json.dumps({'codex': {'version': 'fake-v1', 'huellas': hashes}}))
+        (repo_ctrl / 'nivel').write_text('segundo-plano\n')
+        self.start_socket(case)
+
+        result = launch(
+            case,
+            f'! echo forged > {ctrl_base / "ejecutores.json"} && '
+            f'! echo forged > {ctrl_base / "extra"}',
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(case.registry.read_text())['codex']['version'], 'fake-v1')
+        self.assertFalse((ctrl_base / 'extra').exists())
+
+    def test_segundo_plano_refuses_without_socket(self):
+        case = self.case
+        empty_runtime = case.root / 'empty-runtime'
+        empty_runtime.mkdir()
+        case.env['XDG_RUNTIME_DIR'] = str(empty_runtime)
+        certify(case, socket=False)
+        marker = case.root / 'no-socket-marker'
+        result = launch(case, f'touch {marker}')
+        self.assertEqual(result.returncode, 4, result.stderr)
+        self.assertIn('missing_freno_socket', result.stderr)
+        self.assertFalse(marker.exists())
+
+    def test_foco_launches_without_socket(self):
+        case = self.case
+        empty_runtime = case.root / 'empty-runtime-foco'
+        empty_runtime.mkdir()
+        case.env['XDG_RUNTIME_DIR'] = str(empty_runtime)
+        result = launch(case, 'true')
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_hallazgos_writable_while_firmas_readonly(self):
+        self._require_bwrap()
+        case = self.case
+        certify(case)
+        firmas = case.state / 'firmas.jsonl'
+        firmas.write_text('{"tipo":"firma","slug":"seed"}\n', encoding='utf-8')
+        hallazgos = case.state / 'hallazgos.jsonl'
+        result = launch(
+            case,
+            f'! echo forged >> {firmas} && '
+            f'! echo forged > {case.state / "extra.txt"} && '
+            f'echo \'{{"tipo":"revision","id":"r_1"}}\' >> {hallazgos} && '
+            f'! rm -f {hallazgos} && '
+            f'! mv {hallazgos} {case.state / "moved.jsonl"}',
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(firmas.read_text(encoding='utf-8'), '{"tipo":"firma","slug":"seed"}\n')
+        self.assertIn('"r_1"', hallazgos.read_text(encoding='utf-8'))
+        self.assertFalse((case.state / 'extra.txt').exists())
+
+    def test_firma_through_socket_and_missing_socket_inside(self):
+        self._require_bwrap()
+        case = self.case
+        workers_dir = case.root / 'workers'
+        tasks_dir = case.root / 'tasks'
+        workers_dir.mkdir()
+        tasks_dir.mkdir()
+        (case.root / 'bin/orca').write_text(
+            "#!/usr/bin/env python3\n"
+            "import json, sys\n"
+            "from pathlib import Path\n"
+            f"INBOX = Path({repr(str(case.inbox))})\n"
+            f"WORKERS = Path({repr(str(workers_dir))})\n"
+            f"TASKS = Path({repr(str(tasks_dir))})\n"
+            "args = sys.argv[1:]\n"
+            "if args[:2] == ['orchestration', 'inbox']:\n"
+            "    msgs = json.loads(INBOX.read_text(encoding='utf-8'))\n"
+            "    print(json.dumps({'id': 'ri', 'ok': True, 'result': {'messages': msgs}}))\n"
+            "elif args[:2] == ['orchestration', 'worker-list']:\n"
+            "    run_id = args[args.index('--run') + 1]\n"
+            "    p = WORKERS / f'{run_id}.json'\n"
+            "    rows = json.loads(p.read_text(encoding='utf-8')) if p.exists() else []\n"
+            "    print(json.dumps({'id': 'rw', 'ok': True, 'result': {'workers': rows, 'page': {'limit': 100, 'total': len(rows), 'hasMore': False, 'nextCursor': None}}}))\n"
+            "elif args[:2] == ['orchestration', 'task-list']:\n"
+            "    run_id = args[args.index('--run') + 1]\n"
+            "    p = TASKS / f'{run_id}.json'\n"
+            "    rows = json.loads(p.read_text(encoding='utf-8')) if p.exists() else []\n"
+            "    print(json.dumps({'id': 'rt', 'ok': True, 'result': {'runId': run_id, 'tasks': rows}}))\n"
+            "elif args[:2] == ['worktree', 'ps']:\n"
+            "    print(json.dumps({'id': 'rp', 'ok': True, 'result': {'worktrees': []}}))\n"
+            "elif args[:2] == ['terminal', 'list']:\n"
+            "    print(json.dumps({'id': 'rl', 'ok': True, 'result': {'terminals': []}}))\n"
+            "else:\n"
+            "    print(json.dumps({'ok': False, 'error': {'code': 'unexpected', 'args': args}}))\n"
+            "    sys.exit(1)\n",
+            encoding='utf-8',
+        )
+        (case.root / 'bin/orca').chmod(0o755)
+        case.env['ORCA_TERMINAL_HANDLE'] = 'term_orq'
+        certify(case)
+
+        intent_rel = 'intent/demo/intent.md'
+        case.commit(case.wt, intent_rel, '# Intención: demo\nAutor: Denis · Estado: borrador · Fecha: 2026-12-20\n\n## Preguntas abiertas\nNinguna.\n')
+        h12 = case.run_command(case.wt, str(SCRIPTS / 'firma'), 'huella', intent_rel).stdout.strip()
+        spec_rel = 'intent/demo/spec.md'
+
+        msgs = [
+            {'id': 'msg_alta', 'created_at': '2026-12-20T10:00:00Z', 'subject': f'alta: {intent_rel}',
+             'body': f'proyecto: {case.wt} · rama: feat/fixture · run: run_d', 'from_handle': 'term_orq', 'to_handle': 'run:run_sup'},
+            {'id': 'msg_ap', 'created_at': '2026-12-20T10:01:00Z', 'subject': f'pregunta: ¿Aprobás {intent_rel}?',
+             'body': f'versión: {h12} · opciones: a) aprobar · b) no', 'from_handle': 'term_orq', 'to_handle': 'run:run_sup'},
+            {'id': 'msg_rap', 'created_at': '2026-12-20T10:02:00Z', 'subject': 'Re: pregunta',
+             'body': 'a', 'from_handle': 'term_sup', 'to_handle': 'run:run_d', 'thread_id': 'msg_ap'},
+        ]
+        case.inbox.write_text(json.dumps(msgs), encoding='utf-8')
+        (case.state / 'respuestas.jsonl').write_text(json.dumps({'reply_id': 'msg_rap', 'canal': 'panel'}) + '\n', encoding='utf-8')
+        res_int = case.run_command(case.wt, str(SCRIPTS / 'firma'), 'intent', 'demo', '--pregunta', 'msg_ap')
+        self.assertEqual(res_int.returncode, 0, res_int.stderr)
+        case.git(case.wt, 'add', intent_rel)
+        case.git(case.wt, 'commit', '-qm', 'intent signed')
+
+        sha_spec = case.commit(case.wt, spec_rel, '# Spec: demo\nEstado: borrador\n\n- REQ-1 MUST: ok.\n')
+        msgs.extend([
+            {'id': 'msg_wd_cc', 'type': 'worker_done', 'run_id': 'run_d', 'created_at': '2026-12-20T10:03:00Z',
+             'subject': f'revisión {spec_rel}', 'from_handle': 'term_rev1', 'to_handle': 'run:run_d',
+             'body': f'revisión: {spec_rel} · commit {sha_spec} · con-cambios\nDetalle.',
+             'payload': {'dispatchId': 'ctx_cc', 'outcome': 'succeeded'}},
+            {'id': 'msg_wd_ok', 'type': 'worker_done', 'run_id': 'run_d', 'created_at': '2026-12-20T10:04:00Z',
+             'subject': f'revisión {spec_rel}', 'from_handle': 'term_rev2', 'to_handle': 'run:run_d',
+             'body': f'revisión: {spec_rel} · commit {sha_spec} · aprobado\nOk.',
+             'payload': {'dispatchId': 'ctx_ok', 'outcome': 'succeeded'}},
+        ])
+        case.inbox.write_text(json.dumps(msgs), encoding='utf-8')
+        (workers_dir / 'run_d.json').write_text(json.dumps([
+            {'dispatchId': 'ctx_cc', 'runId': 'run_d', 'taskId': 't_cc', 'workerState': 'released', 'agentTerminalHandle': 'term_rev1'},
+            {'dispatchId': 'ctx_ok', 'runId': 'run_d', 'taskId': 't_ok', 'workerState': 'released', 'agentTerminalHandle': 'term_rev2'},
+        ]), encoding='utf-8')
+        (tasks_dir / 'run_d.json').write_text(json.dumps([
+            {'id': 't_cc', 'run_id': 'run_d', 'parent_id': None, 'status': 'completed', 'dispatch_id': 'ctx_cc', 'task_title': f'revisión {spec_rel}', 'created_at': '2099-01-01 00:00:00'},
+            {'id': 't_ok', 'run_id': 'run_d', 'parent_id': None, 'status': 'completed', 'dispatch_id': 'ctx_ok', 'task_title': f'revisión {spec_rel}', 'created_at': '2099-01-01 00:01:00'},
+        ]), encoding='utf-8')
+
+        firma = SCRIPTS / 'firma'
+        res_cc = launch(case, f'{firma} spec demo --revisor ctx_cc')
+        self.assertEqual(res_cc.returncode, 4, res_cc.stderr)
+        res_ok = launch(case, f'{firma} spec demo --revisor ctx_ok')
+        self.assertEqual(res_ok.returncode, 0, res_ok.stderr)
+        self.assertIn('Firmó: orquestador · Revisión: ctx_ok', (case.wt / spec_rel).read_text(encoding='utf-8'))
+        case.git(case.wt, 'add', spec_rel)
+        case.git(case.wt, 'commit', '-qm', 'spec signed')
+
+        ver = case.run_command(case.wt, str(firma), 'verificar', 'demo', '--hasta', 'spec')
+        self.assertEqual(ver.returncode, 0, ver.stderr)
+        self.assertEqual(ver.stdout.strip(), 'válida')
+        tipos = [json.loads(line)['tipo'] for line in (case.state / 'firmas.jsonl').read_text(encoding='utf-8').splitlines()]
+        self.assertIn('revision', tipos)
+        self.assertEqual(tipos.count('firma'), 2)
+
+        # Con socket caído después de lanzar, firma sale 1 (missing_freno_socket) sin tocar cabecera ni firmas.jsonl.
+        plan_rel = 'intent/demo/plan.md'
+        sha_plan = case.commit(case.wt, plan_rel, '# Plan: demo\nEstado: borrador\n\n1. Paso.\n')
+        msgs.append({
+            'id': 'msg_wd_plan', 'type': 'worker_done', 'run_id': 'run_d', 'created_at': '2026-12-20T10:05:00Z',
+            'subject': f'revisión {plan_rel}', 'from_handle': 'term_rev3', 'to_handle': 'run:run_d',
+            'body': f'revisión: {plan_rel} · commit {sha_plan} · aprobado\nOk.',
+            'payload': {'dispatchId': 'ctx_plan_ok', 'outcome': 'succeeded'},
+        })
+        case.inbox.write_text(json.dumps(msgs), encoding='utf-8')
+        (workers_dir / 'run_d.json').write_text(json.dumps([
+            {'dispatchId': 'ctx_cc', 'runId': 'run_d', 'taskId': 't_cc', 'workerState': 'released', 'agentTerminalHandle': 'term_rev1'},
+            {'dispatchId': 'ctx_ok', 'runId': 'run_d', 'taskId': 't_ok', 'workerState': 'released', 'agentTerminalHandle': 'term_rev2'},
+            {'dispatchId': 'ctx_plan_ok', 'runId': 'run_d', 'taskId': 't_pok', 'workerState': 'released', 'agentTerminalHandle': 'term_rev3'},
+        ]), encoding='utf-8')
+        (tasks_dir / 'run_d.json').write_text(json.dumps([
+            {'id': 't_cc', 'run_id': 'run_d', 'parent_id': None, 'status': 'completed', 'dispatch_id': 'ctx_cc', 'task_title': f'revisión {spec_rel}', 'created_at': '2099-01-01 00:00:00'},
+            {'id': 't_ok', 'run_id': 'run_d', 'parent_id': None, 'status': 'completed', 'dispatch_id': 'ctx_ok', 'task_title': f'revisión {spec_rel}', 'created_at': '2099-01-01 00:01:00'},
+            {'id': 't_pok', 'run_id': 'run_d', 'parent_id': None, 'status': 'completed', 'dispatch_id': 'ctx_plan_ok', 'task_title': f'revisión {plan_rel}', 'created_at': '2099-01-01 00:02:00'},
+        ]), encoding='utf-8')
+        sock_path = Path(case.env['XDG_RUNTIME_DIR']) / 'supervisar-freno.sock'
+        ready = case.wt / 'ready-for-drop'
+        go = case.wt / 'go-after-drop'
+        before_firmas = (case.state / 'firmas.jsonl').read_bytes()
+        before_plan = (case.wt / plan_rel).read_bytes()
+        proc = subprocess.Popen(
+            [str(AISLADO), '--', 'codex',
+             f'touch {ready}; while [ ! -e {go} ]; do sleep 0.02; done; {firma} plan demo --revisor ctx_plan_ok'],
+            cwd=case.wt, env=case.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+        for _ in range(100):
+            if ready.exists():
+                break
+            time.sleep(.02)
+        self.assertTrue(ready.exists(), 'sandbox no arrancó')
+        case._socket_service.terminate()
+        case._socket_service.wait(timeout=5)
+        sock_path.unlink(missing_ok=True)
+        go.touch()
+        _, drop_stderr = proc.communicate(timeout=15)
+        self.assertEqual(proc.returncode, 1, drop_stderr)
+        self.assertIn('missing_freno_socket', drop_stderr)
+        self.assertEqual((case.state / 'firmas.jsonl').read_bytes(), before_firmas)
+        self.assertEqual((case.wt / plan_rel).read_bytes(), before_plan)
+
+    def test_freno_servir_firmar_does_not_hold_servir_lock_while_reading_orca(self):
+        import fcntl
+        case = self.case
+        case.control.mkdir(parents=True, exist_ok=True)
+        lock_file = (case.control / 'servir.lock').open('a')
+        self.addCleanup(lock_file.close)
+        fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        req = json.dumps({
+            'repo': str(case.repo),
+            'verbo': 'firmar',
+            'valor': json.dumps({
+                'artefacto': 'intent',
+                'slug': 'demo',
+                'commit': case.git(case.wt, 'rev-parse', 'HEAD').stdout.strip(),
+                'evidencia': 'msg_1',
+                'terminal': 'term_orq',
+            }),
+        }) + '\n'
+        proc = subprocess.run(
+            [str(case.scripts / 'freno'), 'servir'],
+            cwd=case.repo, env=case.env, input=req, capture_output=True, text=True, timeout=5,
+        )
+        # No se bloqueó en servir.lock; falló limpio por intent inexistente (status 4).
+        self.assertEqual(proc.returncode, 4, proc.stderr)
+
+    def test_systemd_freno_unit_allows_external_orca_without_hardcoded_machine_path(self):
+        service_unit = (SCRIPTS.parent / 'assets/supervisar-freno@.service').read_text(encoding='utf-8')
+        self.assertIn('<DIR_ORCA>', service_unit)
+        self.assertNotIn('linux-orca-cli-shim', service_unit)
+        self.assertNotIn('/home/', service_unit)
+
+    def test_orca_appimage_readonly_inside_tmpfs_cache(self):
+        self._require_bwrap()
+        case = self.case
+        certify(case)
+        host_cache = case.home / '.cache/host-cache-file'
+        host_cache.parent.mkdir(parents=True, exist_ok=True)
+        host_cache.write_text('host-only', encoding='utf-8')
+        orca_dir = case.home / '.cache/orca'
+        orca_dir.mkdir(parents=True, exist_ok=True)
+        (orca_dir / 'other-orca-file').write_text('hidden', encoding='utf-8')
+        appimage = orca_dir / 'appimage'
+        launcher = appimage / 'launcher/orca-ide'
+        launcher.parent.mkdir(parents=True, exist_ok=True)
+        launcher.write_text('#!/bin/sh\necho orca-ok\n', encoding='utf-8')
+        launcher.chmod(0o755)
+        (appimage / 'leases').mkdir()
+        (appimage / 'leases/item').write_text('ro', encoding='utf-8')
+
+        checks = (
+            f'test "$({launcher})" = "orca-ok" && '
+            f'test ! -e {host_cache} && '
+            f'test ! -e {orca_dir / "other-orca-file"} && '
+            f'! touch {appimage / "launcher/new"} && '
+            f'! rm -f {launcher} && '
+            f'! sh -c "echo forged > {launcher}" && '
+            f'! touch {appimage / "leases/new"}'
+        )
+        result = launch(case, checks)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(launcher.read_text(encoding='utf-8'), '#!/bin/sh\necho orca-ok\n')
+        self.assertFalse((appimage / 'launcher/new').exists())
+
+        # Si appimage es un symlink, no se monta adentro.
+        shutil.rmtree(appimage)
+        outside_target = case.root / 'symlink-target'
+        outside_target.mkdir()
+        (outside_target / 'secret').write_text('nope', encoding='utf-8')
+        appimage.symlink_to(outside_target)
+        sym_res = launch(case, f'test ! -e {appimage / "secret"}')
+        self.assertEqual(sym_res.returncode, 0, sym_res.stderr)
+
+        # Si ~/.cache/orca es un symlink, tampoco se monta appimage adentro.
+        shutil.rmtree(orca_dir)
+        outside_orca = case.root / 'orca-symlink-target'
+        (outside_orca / 'appimage').mkdir(parents=True)
+        (outside_orca / 'appimage/secret').write_text('nope', encoding='utf-8')
+        orca_dir.symlink_to(outside_orca)
+        orca_sym_res = launch(case, f'test ! -e {orca_dir / "appimage/secret"}')
+        self.assertEqual(orca_sym_res.returncode, 0, orca_sym_res.stderr)
+
+    def _events(self, result):
+        return [json.loads(line) for line in result.stderr.splitlines() if line.startswith('{')]
+
+    def _denied(self, result, code, operation=None):
+        self.assertEqual(result.returncode, 4, result.stderr)
+        event = [row for row in self._events(result) if row['event'] == 'aislado'][-1]
+        self.assertEqual(event['code'], code, result.stderr)
+        if operation:
+            self.assertEqual(event['operation'], operation, result.stderr)
+
+    def _loose(self, case, count, prefix='blob'):
+        folder = case.root / prefix
+        folder.mkdir()
+        for index in range(count):
+            (folder / str(index)).write_text(f'{prefix} {index}\n')
+        paths = ''.join(f'{folder / str(index)}\n' for index in range(count))
+        out = subprocess.run(['git', 'hash-object', '-w', '--stdin-paths'], cwd=case.repo, env=case.env,
+                             input=paths, capture_output=True, text=True, check=True).stdout
+        return out.split()
+
+    def _assert_objects(self, case, oids):
+        out = subprocess.run(['git', 'cat-file', '--batch-check'], cwd=case.repo, env=case.env,
+                             input=''.join(f'{oid}\n' for oid in oids),
+                             capture_output=True, text=True, check=True).stdout
+        self.assertNotIn('missing', out)
+
+    def test_many_loose_objects_launch_protected_and_commit_persists(self):
+        self._require_bwrap()
+        case = self.case
+        oids = self._loose(case, 3600)  # inalcanzables: no deben perderse
+        packs = case.repo / '.git/objects/pack'
+        result = launch(
+            case,
+            f'for f in {packs}/*.pack; do ! rm -f "$f" || exit 1; ! chmod u+w "$f" || exit 1; done && '
+            f'! mv {packs} {packs}.moved && '
+            'echo added > added.txt && git add added.txt && git commit -qm added',
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(case.git(case.wt, 'log', '-1', '--format=%s').stdout.strip(), 'added')
+        self._assert_objects(case, oids)
+        self.assertTrue(list(packs.glob('*.pack')))
+
+    def test_running_sandbox_cannot_delete_pack_made_by_a_later_launch(self):
+        self._require_bwrap()
+        case = self.case
+        oids = self._loose(case, 50)
+        objects = case.repo / '.git/objects'
+        ready, go = case.wt / 'ready', case.wt / 'go'
+        proc = subprocess.Popen(
+            [str(AISLADO), '--', 'codex',
+             f'touch {ready}; while [ ! -e {go} ]; do sleep 0.02; done; '
+             f'ls {objects}/pack/*.pack && for f in {objects}/pack/*.pack; do ! rm -f "$f" || exit 1; done'],
+            cwd=case.wt, env=case.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+        self.addCleanup(proc.kill)
+        for _ in range(200):
+            if ready.exists():
+                break
+            time.sleep(.02)
+        self.assertTrue(ready.exists(), 'sandbox no arrancó')
+        self._loose(case, 1200, 'later')
+        later = launch(case)
+        self.assertEqual(later.returncode, 0, later.stderr)
+        go.touch()
+        _, stderr = proc.communicate(timeout=30)
+        self.assertEqual(proc.returncode, 0, stderr)
+        self._assert_objects(case, oids)
+
+    def test_large_fetch_inside_still_works(self):
+        self._require_bwrap()
+        case = self.case
+        other = case.root / 'other'
+        case.git(case.root, 'clone', '-q', case.remote.as_uri(), str(other))
+        for index in range(150):
+            (other / f'f{index}').write_text(f'{index}\n')
+        case.git(other, 'add', '.')
+        case.git(other, '-c', 'user.name=F', '-c', 'user.email=f@example.test', 'commit', '-qm', 'many')
+        case.git(other, 'push', '-q', 'origin', 'main')
+        result = launch(case, f'git fetch -q {case.remote.as_uri()} main && git cat-file -e FETCH_HEAD:f149')
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_argument_limit_has_its_own_code(self):
+        case = self.case
+        folders = [case.home / 'many' / str(index) for index in range(2300)]
+        for folder in folders:
+            folder.mkdir(parents=True)
+        case.inventory.write_text(''.join(f'{folder}\n' for folder in folders))
+        self._denied(launch(case), 'too_many_mounts', 'build_sandbox')
+
+    def test_invalid_level_refuses(self):
+        for kind in ('garbage', 'directory'):
+            with self.subTest(kind=kind):
+                case = self._make_case()
+                level = case.control / 'nivel'
+                if kind == 'garbage':
+                    level.write_text('cualquiera\n')
+                else:
+                    level.mkdir()
+                marker = case.wt / 'marker'
+                result = launch(case, f'touch {marker}')
+                self._denied(result, 'invalid_nivel' if kind == 'garbage' else 'IsADirectoryError', 'read_level')
+                self.assertFalse(marker.exists())
+
+    def test_missing_inventory_entry_warns_in_foco_without_path(self):
+        case = self.case
+        present = case.home / 'present'
+        present.write_text('fake')
+        gone = case.home / 'gone-fixture'
+        case.inventory.write_text(f'{present}\n{gone}\n{gone}-2\tcodex\n')
+        result = launch(case, f'test ! -s {present}')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        warning = next(row for row in self._events(result) if row.get('code') == 'missing_secret')
+        self.assertEqual((warning['count'], warning['lines']), (2, [2, 3]))
+        self.assertNotIn('gone-fixture', result.stderr)
+
+    def test_missing_inventory_entry_warns_in_segundo_plano(self):
+        # Una clave de sesión o un worktree borrado no pueden impedir todo lanzamiento.
+        case = self.case
+        case.inventory.write_text(f'{case.home / "gone-fixture"}\n')
+        certify(case)
+        result = launch(case)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('missing_secret', result.stderr)
+        self.assertNotIn('gone-fixture', result.stderr)
+
+    def test_planted_session_key_link_cannot_hide_the_brakes(self):
+        self._require_bwrap()
+        case = self.case
+        sessions = case.home / '.claude/sessions'
+        sessions.mkdir(parents=True)
+        hooks = case.repo / '.git/hooks'
+        (sessions / 'dir.key').symlink_to(hooks)
+        (sessions / 'file.key').symlink_to(hooks / 'pre-push')
+        result = launch(case, f'test -s {hooks}/pre-push && test -s {hooks}/reference-transaction')
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_session_folders_are_private_to_each_launch(self):
+        # Vacía y propia: tampoco muestra la clave de una sesión que arranque después del lanzamiento.
+        self._require_bwrap()
+        case = self.case
+        folders = [case.home / profile / 'sessions' for profile in ('.claude', '.claude-personal')]
+        for folder in folders:
+            folder.mkdir(parents=True)
+            (folder / '123.fixture.key').write_text('fake value')
+        result = launch(case, ' && '.join(
+            f'test -z "$(ls -A {folder})" && echo own > {folder}/456.key && test -s {folder}/456.key'
+            for folder in folders))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for folder in folders:
+            self.assertEqual([path.name for path in folder.iterdir()], ['123.fixture.key'])
+
+    def test_linked_or_missing_session_folders_are_private_too(self):
+        self._require_bwrap()
+        case = self.case
+        real = case.home / 'dotfiles/claude'
+        (real / 'sessions').mkdir(parents=True)
+        (real / 'sessions/123.fixture.key').write_text('fake value')
+        (case.home / '.claude').symlink_to(real)
+        missing = case.home / '.claude-personal/sessions'
+        missing.parent.mkdir()
+        result = launch(case, f'test -z "$(ls -A {real}/sessions)" && echo own > {missing}/456.key')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(list(missing.iterdir()), [])
+
+    def test_later_mounts_cannot_uncover_the_session_folders(self):
+        self._require_bwrap()
+        case = self.case
+        profile = case.repo / 'claude'
+        (profile / 'sessions').mkdir(parents=True)
+        (profile / 'sessions/123.fixture.key').write_text('fake value')
+        (case.home / '.claude').symlink_to(profile)
+        result = launch(case, f'test -z "$(ls -A {profile}/sessions)"')
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_missing_prerequisites_name_code_and_operation(self):
+        case = self._make_case()
+        case.freno(case.wt, 'desinstalar')
+        self._denied(launch(case), 'missing_hooks', 'read_hooks')
+        case = self._make_case()
+        case.inventory.unlink()
+        self._denied(launch(case), 'missing_inventory', 'read_inventory')
+        case = self._make_case()
+        certify(case)
+        case.registry.unlink()
+        self._denied(launch(case), 'missing_executor_registry', 'read_executor_registry')
+        case.registry.write_text('{')
+        self._denied(launch(case), 'invalid_executor_registry', 'read_executor_registry')
+
+    def test_control_error_keeps_its_code(self):
+        loader = importlib.machinery.SourceFileLoader('aislado_under_test', str(AISLADO))
+        module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+        with mock.patch.object(sys, 'path', [str(SCRIPTS), *sys.path]):
+            loader.exec_module(module)
+        error = module.control.ControlError('git rev-parse', 'not_a_git_repo', 'sin repo')
+        stderr = io.StringIO()
+        with mock.patch.object(module, 'run', side_effect=error), \
+                mock.patch('sys.argv', ['aislado', '--', 'codex']), mock.patch('sys.stderr', stderr):
+            self.assertEqual(module.main(), 1)
+        event = json.loads(stderr.getvalue())
+        self.assertEqual((event['code'], event['operation']), ('not_a_git_repo', 'git rev-parse'))
+
+    def test_stale_executor_never_launches(self):
+        for kind in ('version', 'fingerprint', 'absent'):
+            with self.subTest(kind=kind):
+                case = self._make_case()
+                certify(case)
+                entries = json.loads(case.registry.read_text())
+                if kind == 'version':
+                    entries['codex']['version'] = 'fake-v0'
+                elif kind == 'fingerprint':
+                    entries['codex']['huellas']['freno'] = '0' * 64
+                else:
+                    del entries['codex']
+                case.registry.write_text(json.dumps(entries))
+                marker = case.wt / 'marker'
+                self._denied(launch(case, f'touch {marker}'), 'stale_executor')
+                self.assertFalse(marker.exists())
+
+    def test_activation_output_does_not_mix_with_command_stdout(self):
+        case = self.case
+        (case.wt / 'CLAUDE.md').write_text('first')
+        certify(case)
+        refused = launch(case)
+        self.assertEqual(refused.returncode, 4)
+        self.assertEqual(refused.stdout, '')
+        self.assertIn('pregunta', refused.stderr)
+        case.approve(case.wt, 'activar', str(case.wt))
+        allowed = launch(case, 'echo only')
+        self.assertEqual((allowed.returncode, allowed.stdout), (0, 'only\n'), allowed.stderr)
+
+    def test_control_dir_variable_crosses_into_the_sandbox(self):
+        self._require_bwrap()
+        case = self.case
+        case.freno(case.wt, 'desinstalar')
+        base = Path(tempfile.mkdtemp(dir='/tmp'))
+        case.addCleanup(shutil.rmtree, base, True)
+        case.env['SUPERVISAR_CONTROL_DIR'] = str(base)
+        case.freno(case.wt, 'instalar')
+        result = launch(case, f'test "$SUPERVISAR_CONTROL_DIR" = {base} && ! touch {base}/forged')
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_uv_runs_offline_from_the_host_cache_without_modifying_it(self):
+        self._require_bwrap()
+        if not shutil.which('uv'):
+            self.skipTest('uv no instalado')
+        host = subprocess.check_output(['uv', 'cache', 'dir'], text=True).strip()
+        command = 'uv run --offline --with pytest python3 -m pytest -q -p no:cacheprovider test_uv.py'
+        case = self.case
+        (case.wt / 'test_uv.py').write_text('def test_ok():\n    assert True\n')
+        case.env['UV_CACHE_DIR'] = host
+        if case.run_command(case.wt, 'sh', '-c', command).returncode:
+            self.skipTest('pytest no está en la caché de uv del host')
+        marker = Path(host) / f'supervisar-fixture-{os.getpid()}'
+        self.addCleanup(marker.unlink, missing_ok=True)
+        result = launch(case, f'{command} && touch "$UV_CACHE_DIR/{marker.name}" && ! touch {marker}')
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        self.assertFalse(marker.exists())
+
+    def test_uv_cache_holding_a_secret_is_not_mounted(self):
+        self._require_bwrap()
+        case = self.case
+        cache = case.root / 'uv-cache'
+        cache.mkdir()
+        (cache / 'fixture').write_text('fake value')
+        case.env['UV_CACHE_DIR'] = str(cache)
+        case.inventory.write_text(f'{cache / "fixture"}\n')
+        result = launch(case, 'test ! -s "$UV_CACHE_DIR/fixture"')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('unsafe_uv_cache', result.stderr)
+
+    def test_uv_cache_inside_a_secret_folder_is_not_mounted(self):
+        self._require_bwrap()
+        case = self.case
+        vault = case.root / 'vault'
+        cache = vault / 'uv-cache'
+        cache.mkdir(parents=True)
+        (cache / 'fixture').write_text('fake value')
+        case.env['UV_CACHE_DIR'] = str(cache)
+        case.inventory.write_text(f'{vault}\n')
+        result = launch(case, 'test ! -s "$UV_CACHE_DIR/fixture"')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('unsafe_uv_cache', result.stderr)
+
+    def test_loose_object_folder_cannot_be_renamed_and_new_objects_still_land_in_it(self):
+        self._require_bwrap()
+        case = self.case
+        oids = self._loose(case, 900)  # por debajo del umbral: quedan sueltos en casi todas las subcarpetas
+        sub = case.repo / '.git/objects' / oids[0][:2]
+        result = launch(
+            case,
+            f'! mv {sub} {sub}.moved && ! chmod u+w {sub / oids[0][2:]} && '
+            'i=0; while [ $i -lt 40 ]; do echo new $i > n$i; i=$((i+1)); done; '
+            'git add . && git commit -qm many',
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(case.git(case.wt, 'log', '-1', '--format=%s').stdout.strip(), 'many')
+        self._assert_objects(case, oids)
+
+    def test_object_folder_swapped_for_a_link_during_launch_does_not_become_writable(self):
+        self._require_bwrap()
+        case = self.case
+        oid = self._loose(case, 1)[0]
+        sub = case.repo / '.git/objects' / oid[:2]
+        protected = case.home / 'protected'
+        protected.mkdir()
+        # Otro agente en marcha cambia la carpeta por un enlace después de listada y antes de bwrap.
+        driver = f'''
+import importlib.machinery, importlib.util, os, sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, {str(SCRIPTS)!r})
+loader = importlib.machinery.SourceFileLoader('aislado', {str(AISLADO)!r})
+module = importlib.util.module_from_spec(importlib.util.spec_from_loader('aislado', loader))
+loader.exec_module(module)
+walk = os.walk
+def swapping(top):
+    yield from walk(top)
+    os.rename({str(sub)!r}, {str(sub) + '.moved'!r})
+    os.symlink({str(protected)!r}, {str(sub)!r})
+os.walk = swapping
+sys.argv = ['aislado', '--', 'codex', {f'echo forged > {protected}/forged'!r}]
+sys.exit(module.main())
+'''
+        result = case.run_command(case.wt, sys.executable, '-c', driver)
+        self.assertTrue(sub.is_symlink(), result.stderr)
+        self.assertFalse((protected / 'forged').exists(), result.stderr)
+
+    def test_redirected_object_mount_cannot_cover_the_brakes(self):
+        self._require_bwrap()
+        hooks_probe = 'test -x {0}/pre-push && ! touch {0}/forged'
+        for name in ('hooks', 'control', 'scripts'):
+            with self.subTest(name=name):
+                case = self._make_case()
+                self._loose(case, 1)
+                target, check = {
+                    'hooks': (case.repo / '.git/hooks', hooks_probe),
+                    'control': (case.control, 'test -f {0}/freno-hooks.json && ! touch {0}/forged'),
+                    'scripts': (Path('/run/supervisar/scripts'), 'test -f {0}/freno && ! touch {0}/forged'),
+                }[name]
+                # Simula que otro agente ganó la carrera: bwrap monta una carpeta de objetos sobre el destino.
+                driver = f'''
+import importlib.machinery, importlib.util, os, subprocess, sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, {str(SCRIPTS)!r})
+loader = importlib.machinery.SourceFileLoader('aislado', {str(AISLADO)!r})
+module = importlib.util.module_from_spec(importlib.util.spec_from_loader('aislado', loader))
+loader.exec_module(module)
+run = subprocess.run
+def redirecting(command, *args, **kwargs):
+    if command[0] == '/usr/bin/bwrap':
+        fd = int(command[command.index('--args') + 1])
+        data = os.pread(fd, 1 << 20, 0).split(b'\\0')
+        data[data.index(b'--bind-fd') + 2] = {os.fsencode(target)!r}
+        os.ftruncate(fd, 0)
+        os.pwrite(fd, b'\\0'.join(data), 0)
+        print('redirigido', file=sys.stderr)
+    return run(command, *args, **kwargs)
+subprocess.run = redirecting
+sys.argv = ['aislado', '--', 'codex', {check.format(target)!r}]
+sys.exit(module.main())
+'''
+                result = case.run_command(case.wt, sys.executable, '-c', driver)
+                self.assertIn('redirigido', result.stderr)
+                self.assertEqual(result.returncode, 0, result.stderr)

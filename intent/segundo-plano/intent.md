@@ -44,4 +44,11 @@ Denis; las skills `supervisar`, `orquestar` y `ai-native-sdlc`; `AI-NATIVE-SDLC.
 Ninguna previa al spec. Para el spec: qué corre fuera de las sesiones para avisar una caída.
 
 ## Cambios
-Ninguno.
+- 2026-12-19: desvío del playbook, aceptado por Denis. El playbook de `ai-native-sdlc` pide que una
+  persona apruebe siempre el paso del spec a construir («A human team mate always makes this call»).
+  En segundo plano, la decisión humana es el intent con su tanda de preguntas, y spec y plan los
+  aprueba el orquestador. Denis eligió la opción a (respuesta a `msg_9ccce512604d`): «I can complete
+  uh multiple projects at the same time. So I have to approve […] the intent».
+- 2026-12-22: ante una regresión crítica de una feature delegada, el orquestador no firma spec ni plan en ese
+  proyecto «hasta tu respuesta, sin vencimiento» (Denis, a en `msg_3e117a02f75d`; la regla, en `75d647b` de
+  `main`). Al contestar elige volver a foco o reanudar las firmas. Lo ya firmado sigue.
