@@ -66,3 +66,7 @@ Pasos 1, 2, 3 y 5 aceptados e integrados en `feat/panel-reabrir` (`f4d0073`), si
 - Si se cierra y se vuelve a abrir el panel mientras reabre, la fila no dice «Abriendo…». El worker igual no abre otra. Se descartó el test del adversario que lo pedía.
 
 **Pendiente:** los tres audits (corren sobre `9939ca1`), fijar el release y la prueba final. Las capturas a 320 px van después del merge: `orca plugin shot --scenario` pide la ventana de Orca oculta.
+
+**Audits sobre `9939ca1`** (`r_43bf44e011d7`): Unslop Anything, Unslop e Impeccable (17/20), los tres «aprobado con cambios». Las suites completas dieron 0 salvo `test_catalogo` en `plugin.sh`, que falla hasta fijar el release. Los cambios que piden van en el worktree `panel-reabrir-audits`. Al integrarlos: suites, los tres audits de nuevo solo sobre ese diff y el release.
+- Resuelto: «Enviado a …» se recorta a 90 caracteres y su botón dice «Ir a la pestaña de <orquestador>».
+- Riesgo aceptado: la fila entera de «Pestaña cerrada» es un botón, así que un clic al leerla la reabre; los errores no se anuncian a un lector de pantalla porque Orca no da esa opción.
