@@ -320,3 +320,15 @@ deuda · pruebas · impacto 2 · riesgo 1 · esfuerzo 1 · supervisar/tests/test
 
 **Hallazgo de `freno`:** Denis contestó «a) Sí, pasáselo»; enviado a `run_173bb565bfbd` (`msg_7bb18f446ed6`).
 **Esperan a Denis:** `msg_2bc6f5ff79c3` (reinicio de Orca) y `msg_57282b159553` («Suspendido»).
+
+## 2026-12-22 · entrega 2: prueba previa con pestañas dormidas · sesión 5bc6f1be-d4fb-4fb8-8cd0-586863a9e264
+
+Denis aprobó reiniciar Orca (`msg_2bc6f5ff79c3`, a) y sumar «Suspendido» a esta entrega (`msg_57282b159553`, a).
+
+**Preparado:** dos workspaces descartables, `prueba-dormida-a` y `prueba-dormida-b` (rama del mismo nombre, sin commits propios), cada uno con una pestaña `orq-prueba-dormida-<x>` y Claude Haiku. Sesiones: a = `59ada361-fc70-462c-806c-3f3a2fc37710`, b = `8bdabeb8-dbac-4365-b827-797856fff09d`. No mandaron alta, así que no aparecen en el panel.
+
+**Después del reinicio, sin que nadie abra esos dos workspaces:**
+1. En los dos: `orca terminal list`, `orca agent list` (¿siguen el título y la sesión?) y `pgrep -af <sesión>`.
+2. **a:** `orca worktree activate --worktree branch:prueba-dormida-a`; medir cuánto tarda en volver la sesión y si es un solo proceso.
+3. **b:** sin abrirlo, crear otra pestaña con `claude-personal --resume <sesión b>`, enfocarla y contar los procesos de esa sesión.
+4. Anotar el resultado acá y borrar los dos workspaces y sus ramas.
