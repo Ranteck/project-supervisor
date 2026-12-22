@@ -621,3 +621,5 @@ Motivo: 29 % de contexto antes de una revisión pesada. Run `run_173bb565bfbd`. 
   `ctx_9efaa5c94849`) y la 3 (`task_112ea04be9c1`, `ctx_68d911ebf367`), con los críticos, pasaron a Antigravity `gemini-helium-high`, que tenía 17 % hasta las 14:42. La 2
   (`task_fb0f52bdf747`) y la 4 (`task_15ccb64c305b`) están detenidas: se relanzan en Codex medium con `worker-start --task <id> --retry-of <ctx>`
   (`ctx_b1d46ae88e99` y `ctx_8b1d0fd5fc46`) después de las 14:47. Mientras tanto, el orquestador escribe C1 a C12.
+- **12:58, Gemini sin cuota hasta las 14:42.** La 1 (casi completa, sin commitear en `segundo-plano-f1`) y la 3 (cuatro commits, `b70ebd0` a `0d1f211`) siguen en Antigravity
+  `claude-opus-5-5-medium` sobre lo hecho, con aviso de que continúan. Los dispatch vigentes salen de `worker-list`. La 2 y la 4 siguen esperando a Codex.
