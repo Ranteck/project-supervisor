@@ -511,4 +511,6 @@ entero, que salió con 0, y nunca pidió aprobación. Respuesta (`msg_4f2c8c3377
   fila adelantada hasta reintentar.
 - **Falta para integrar:** los dos adversarios, repetir las suites de las dos ramas, E127 en los dos perfiles y refijar el release.
 - **Adversario del paso 12, ronda 2 (`r_a84ffbd29813`):** aprobado con cambios, los dos de texto; aplicados por el orquestador en `1f4525c`. Suites de
-  `bb64170` repetidas: 603 y 593, 10 esperadas. Falta E127 en los dos perfiles y después integrar.
+  `bb64170` repetidas: `plugin.sh` 603 OK; pytest 592 y 1 falla, `test_el_hook_no_demora_con_un_comando_colgado` (`test_grafos.py`, que la rama no
+  toca): falla a veces también en `feat/segundo-plano`, con `OSError: Directory not empty`: borra su carpeta temporal mientras el hook en
+  segundo plano escribe en ella. Es de la prueba, no del cambio; arreglarla queda fuera de este paso. Falta E127 en los dos perfiles y después integrar.
