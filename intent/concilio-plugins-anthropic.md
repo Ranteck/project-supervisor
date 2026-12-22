@@ -4,7 +4,7 @@ Pedido de Denis (textual, 2026-12-17, sobre la respuesta de Fable): «Me gusta. 
 
 Actualizado el mismo día: la respuesta tiene un texto nuevo de la 1.4 y más skills. Denis aprobó ese texto y que el mapeo vaya en su `CLAUDE.md` global («Sí, apruebo las dos cosas, actualizá los dos archivos. Conversalo con astra 6.3»). Revisá la versión actual del archivo, no la del commit `ed34a3e`.
 
-## Estado: aplicado antes de Gemini
+## Estado: cerrado (2026-12-22)
 Denis, el 2026-12-17: «Revisá los cambios y pues ya, total, hasta el domingo falta un montón. Si hay algo malo, haces un rollback y chao.» Se aplicó con los ocho cambios de Codex (`concilio-plugins-anthropic-codex.md`). Gemini revisa lo aplicado, no la propuesta.
 
 | Qué | Repo | Commit |
@@ -50,3 +50,12 @@ Un hallazgo pide cambio si falla en el uso normal o si pierde datos o expone sec
 
 ## Después
 Quien orqueste arma el veredicto del concilio (qué pide cambio, qué es riesgo aceptado y qué se descarta, con motivo) y se lo lleva a Denis. Si un hallazgo pide cambio, se corrige o se revierte ese commit y se le avisa; si cambia la 1.4 o la ubicación del mapeo, que Denis aprobó, va primero a Denis con las dos versiones. Si el concilio contradice un punto de diseño, me lo reenviás una vez (8.3).
+
+## Veredicto del concilio (2026-12-22)
+- Codex (`gpt-6.2-sol`, medium, 2026-12-17): aprobado con cambios; sus ocho cambios se aplicaron antes del commit (`concilio-plugins-anthropic-codex.md`).
+- Gemini (`gemini-helium-high`, 2026-12-22, dispatch `ctx_bee7678966d9`, sobre lo aplicado y sin ver a Codex): aprobado, con hallazgos menores y ninguno que pida cambio. No vale contra Hydrogen: Helium reemplazó a Hydrogen en la tabla de reparto ese día.
+- Concilio: **aprobado**. Nada se revierte; la 1.4 y la ubicación del mapeo quedan como Denis las aprobó.
+- Pide cambio, aplicado: la revisión de cierre de `ai-native-sdlc` pedía «que no queden preguntas abiertas» y el spec deja pasar las no bloqueantes a Concerns; daba `no cumple` falsos en el uso normal. Ahora pide que cada una esté respondida o en Concerns.
+- Riesgo aceptado: la 1.4 puede activar en Codex y Antigravity skills instaladas que nadie mapeó; es consultiva y las reglas ganan. La sección del `CLAUDE.md` copiada en `~/.codex/AGENTS.md` y `~/.gemini/GEMINI.md`, que no tienen esos plugins, queda como texto inocuo.
+- Descartados, por menores y sin efecto en el uso normal: citas con números de línea previos a los commits, aportes de `write-spec`, `architecture` y `tech-debt` ya cubiertos, condiciones con margen de criterio, la plantilla de escenario en singular y dónde va la lección de un incidente suelto.
+- Sigue sin probar, como estaba declarado: que un agente dispare cada skill en el flujo real y que no confunda `/code-review` con `engineering:code-review`.
