@@ -34,6 +34,10 @@ recomendación de quien armó el mapa; decide Denis.
   - M8 con M24: va la poda del arnés por modelo, una pasada. Cómo se elige (`msg_eca26426aac3`, a): un
     agente mide con `/skill-doctor` cuánto carga cada plugin y propone qué sacar; Denis aprueba la lista.
     `/skill-doctor` no se había corrido nunca en los dos perfiles (búsqueda en sus sesiones).
+    Resultado (`recorte-arnes.md`, `navegacion-codigo.md`): quedan ponytail, superpowers (`msg_49e7eb179cd8`, a)
+    y claude-mem (`msg_7c4ff49bec23`, c). Serena sale entera (`msg_4c9d5fa0fb76`, a), aplicado el mismo día:
+    sus 4 hooks y su MCP en los dos perfiles de Claude, Codex y Antigravity; el programa queda instalado.
+    anti-ai-writing-tics: Denis la pasa a invocación manual en claude.ai. Falta su OK para remember.
   - P12 (`msg_27488f552f6c`, a): aplicado el mismo día. `permissions.ask` con `Edit(...)` en los dos
     perfiles sobre `settings.json` y `settings.local.json` de ambos, sus carpetas `hooks/` y
     `~/.codex/config.toml`. Límite: frena las herramientas de edición, no una escritura por Bash.
