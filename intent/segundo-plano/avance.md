@@ -649,3 +649,9 @@ preguntas abiertas a Denis. Suites en verde sobre `31d3915`; los arreglos todav�
 - **La 3 también se cortó por cuota** (`ctx_597f2ed2a41c`, detenido), sin nada sin commitear. La 1 y la 3 siguen con `project-supervisor:ejecutor` en `f1` y `f3`, dentro de
   esta sesión: si se cierra, se cortan. Lo sin commitear de `f1` tiene copia en `refs/wip/segundo-plano-f1`; se borra al integrar.
 - **La 2 y la 4:** despertar de esta sesión a las 14:49 para relanzarlas en Codex medium. Si la sesión se cierra, hay que relanzarlas a mano.
+- **13:23, reinicio de la PC.** Run retomado con alta nueva; no se perdió trabajo. Los dos `ejecutor` se reanudaron, y lo sin commitear de `f3` tiene copia en
+  `refs/wip/segundo-plano-f3`. El despertar de las 14:49 sigue programado.
+- **La 1, entregada y leída** (`0196aad`, `a86b3f0`; 104 tests OK, repetidos por el orquestador), con una corrección pedida: E5 rechazaba todo el run si un `worker_done` no traía
+  `filesModified`, y 22 de los 46 de este run no lo traen. Pasa a contarlo como posible autor, que solo bloquea al revisor si es el mismo worker.
+  causa: el spec del arreglo pidió rechazar sin mirar datos reales · cambio: antes de pedir un campo de Orca como obligatorio, contar cuántos mensajes reales lo traen.
+- **Interferencia:** los dos agentes compartían el scratchpad y uno corrió el script de mutantes del otro sobre `f3`. Cada uno tiene ahora su carpeta y la 3 repite sus veredictos.
