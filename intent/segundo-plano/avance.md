@@ -666,3 +666,8 @@ preguntas abiertas a Denis. Suites en verde sobre `31d3915`; los arreglos todav�
 - **Riesgo aceptado de la 3:** si `git commit` vence después de haber commiteado, `cierre revertir` deja el archivo distinto de HEAD (se ve en `git status` y se repite); un aviso
   puede repetirse una vez si cambia el worktree que representa a un repo.
 - **Faltan:** la 2 y la 4 (14:49), los docstrings (C7, C8, C9, C12) y el release: cambió `supervisar-orca/scripts/estado`.
+- **`main` integrada otra vez** (`178af38`; trae `panel-ya-respondida`, aviso `msg_60b95f7cd510`). `estado` conserva `origin`, las listas en paralelo y `--pregunta`; con esa opción no se arma el
+  agregado de la tanda ni el aviso del piloto. Comparado línea a línea con el cambio de `main`; ningún test perdido. Todos los `test_*.py` OK salvo el release, que falta fijar.
+- **Lectura de la prueba final en `cierre`:** otras dos rondas de la revisión automática de seguridad encontraron veredictos citados que se perdían (`a2ff936` y `d259372`).
+  causa: cada arreglo tapaba un formato · cambio: regla única, una flecha fuera de la cita antes del veredicto leído es error de formato y frena.
+- **Sesión:** el despertar de las 14:49 lanza la 2 y la 4; quien las revise mira también los audits que ahora pide el `CLAUDE.md` del repo.
