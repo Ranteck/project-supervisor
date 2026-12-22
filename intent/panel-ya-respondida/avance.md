@@ -63,3 +63,11 @@ prueba final: aprueba · commit a6e43e3764d8184c75f8ae8880b58dc9f164a2a1
 - Los 12 escenarios pasan y la revisión contra los dos planes no tiene `no cumple`.
 - No verificable sin el panel instalado: capturas, 320 px y tiempo del toque.
 - La primera pasada quedó en `falla` solo por `espejos.sh`. causa: el encargo le puso un tope de 3 minutos y el script tarda eso (en `main` se cortaba igual) · cambio: correrlo con tope propio de 25 minutos.
+
+## 2026-12-22 · merge e instalación
+
+- `main`: `981d090` (previo) → `c3ab6e8` (nuevo), avance directo y pusheado. Para deshacer: ese rango, según «Entrega» del `CLAUDE.md`.
+- `orca plugin update` y `restart` hechos; `contentHash` instalado = catálogo (`31f6cbd8…`).
+- Captura de la lista a 320 px con el panel instalado: se ve bien, con «Pestaña cerrada · 1». El detalle no se pudo capturar: `plugin shot --act` pide la ventana de Orca oculta.
+- Aviso enviado a segundo-plano (`run_173bb565bfbd`). `term_11923e5d…` ya no existe tras el reinicio de la PC.
+- Pendiente: tiempo del toque, con la respuesta de Denis a `msg_1332ce8d282e`; después, `cierre:`.
