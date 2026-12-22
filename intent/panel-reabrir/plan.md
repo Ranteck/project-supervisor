@@ -110,6 +110,13 @@ Solo cuando `segundo-plano` esté en `main`. Si no llegó cuando lo demás esté
 - [ ] Tests que fallan: un trabajo pausado y sin pestaña sale en `suspendidos` (misma forma que `caidos`) y no en `caidos`; el vigía no lo da por caído; el panel lo muestra en «Suspendido · N» y se puede tocar.
 - [ ] Implementar y commitear. Reabrirlo no le quita la pausa.
 
+## Construido distinto de lo planeado
+Ningún cambio toca un requisito. Salen de las revisiones y los audits; el detalle está en `avance.md`.
+- **Reabrir, worker (tarea 3):** la sesión viva se busca en todos los workspaces locales, no solo en los del proyecto, y otra vez justo antes de crear. Las aperturas van de a una. La pestaña recordada vale 60 s si Orca no ve un agente adentro, y se olvida si tiene otra sesión. Tras una apertura sin confirmar, no se abre otra durante 60 s.
+- **`effort`:** si el `estado` instalado es anterior y no lo manda, se usa `high`.
+- **Reabrir, panel (tarea 4):** si la pestaña se abrió pero no se pudo ir a ella, la fila lo dice, y tocarla de nuevo va a esa pestaña. Si Orca no confirma a tiempo, pide fijarse antes de tocar otra vez.
+- **Responder, panel (tarea 5):** el aviso recorta la respuesta a 90 caracteres y su botón dice «Ir a su pestaña»: con el nombre del orquestador no entraba a 320 px, y el mismo texto que el botón del encabezado los confundía. `NoticeState` suma también `entryId` y `tabError`.
+
 ## Tests por requisito
 | Requisito | Tests |
 | --- | --- |

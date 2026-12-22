@@ -92,3 +92,10 @@ Pasos 1 a 5 aceptados, con los arreglos de las revisiones y de los audits integr
 **Para la comprobación con el panel instalado:** capturas a 320 px con `orca plugin shot` sobre el plugin instalado (con `--scenario` pide la ventana oculta); mediana de `duration_ms`; reabrir `menu-canales`; que la sesión reabierta salga en `agents.list` antes de 60 s; y si Orca deja la terminal abierta cuando Claude se cierra.
 
 **Limpieza del final:** los workers terminados de este run figuran sin `released`; pararlos con `worker-stop`. Sus worktrees ya no existen.
+
+## 2026-12-22 · cierre de los audits y release · sesión 535e38c8-cdde-4282-98f2-61896ad32f7a
+
+- **Audits sobre `9939ca1..a1de1f8`** (`r_a6000b36f453`): Unslop, aprobado; Unslop Anything e Impeccable (18/20), aprobados con el mismo cambio: el botón del aviso no entraba a 320 px con nombres largos. Ahora dice «Ir a su pestaña» (`584b5d3`). `orca plugin test` (487) y `check`, en verde.
+- **Decisión:** no lleva el nombre del orquestador, que ya está en el texto del aviso. Reemplaza «Ir a la pestaña de <orquestador>».
+- **Paso 6:** `feat/segundo-plano` sigue fuera de `main`; REQ-6 pasó a `intent/deuda.md` y su paso en Orca quedó cancelado.
+- Release fijado en `supervisar/orca-catalog.json` sobre `584b5d3`.
