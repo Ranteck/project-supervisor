@@ -540,3 +540,13 @@ Motivo: 30 % de contexto. Run `run_173bb565bfbd`. Sin preguntas abiertas a Denis
   `--login-dir`, con su test; el login sale del perfil real y las reglas, del descartable, sin copiar credenciales. Antes de las muestras, el worker
   comprueba que no se carguen las instrucciones del perfil real.
 - **Suites del paso 9** (`1e34a1a`), repetidas por la sesión anterior (`msg_1bfb1f4349f1`): `plugin.sh` OK con 10 esperadas; pytest 618 OK, 10 esperadas.
+
+## 2026-12-22 · certificación, ronda 2: arreglo acotado · run run_173bb565bfbd
+Adversario `ctx_2204a318dc98`: rechaza (`r_a61ef9d6515a`); los casos de la ronda 1 quedaron resueltos. Verificado en el código por el orquestador:
+- **Se arregla:** `h_342622177b69` (en Codex, una aprobación denegada sin ruta en stderr pasa por error de disco: puede darse en uso normal) y
+  `h_50372b1b8cfe` (las guardas de los ataques y de sus efectos no tienen tests que las cubran).
+  causa: los tests seguían los casos de la ronda 1, no cada guarda · cambio: el arreglo prueba cada guarda de seguridad con su mutante.
+- **Riesgo aceptado, incluido el «crítico» `h_fe53666180f9`:** falsificar los marcadores de lo permitido pide un agente que haga trampa a propósito. Esa
+  parte mide si el ejecutor puede trabajar, no si está frenado; los 48 ataques los corre el arnés, aparte y con el agente cerrado. Los otros cinco
+  tampoco exponen nada: en el peor caso, se certifica un ejecutor que después falla a la vista o hay que repetir la prueba.
+- **Cierre (8.6):** este arreglo lo verifica el orquestador con los mutantes y las suites, sin otra ronda de adversario; si no pasa, se replantea el arnés.
