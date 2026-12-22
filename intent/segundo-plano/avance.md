@@ -671,3 +671,20 @@ preguntas abiertas a Denis. Suites en verde sobre `31d3915`; los arreglos todav�
 - **Lectura de la prueba final en `cierre`:** otras dos rondas de la revisión automática de seguridad encontraron veredictos citados que se perdían (`a2ff936` y `d259372`).
   causa: cada arreglo tapaba un formato · cambio: regla única, una flecha fuera de la cita antes del veredicto leído es error de formato y frena.
 - **Sesión:** el despertar de las 14:49 lanza la 2 y la 4; quien las revise mira también los audits que ahora pide el `CLAUDE.md` del repo.
+
+## 2026-12-22 · traspaso · sesión 9923ab4d-2a92-409f-b581-bd845dc25a90
+Motivo: 30 % de contexto. Run `run_173bb565bfbd`, sin workers activos ni preguntas abiertas. Los arreglos 1 y 3 y `main` están integrados y pusheados.
+- **Sin empezar:** la 2 (`task_fb0f52bdf747`, último dispatch `ctx_b1d46ae88e99`) y la 4 (`task_15ccb64c305b`, `ctx_8b1d0fd5fc46`). `f2` y `f4` están vacías y al día con la rama
+  (`ce80987`); su base de revisión pasa a ser esa, no `9cb767d`.
+- **Suites:** por archivo, todos los `test_*.py` OK sobre el merge de `main`, salvo el release sin fijar; plugin, 420 OK. Los `.sh` completos, sin correr desde `31d3915`.
+- **Hallazgos abiertos:** los `aplicado` de `r_18746ab47565` y `r_5c6dc9e92429` que tocan a la 2 y la 4.
+- **Descartado:** correr la 2 y la 4 con `ejecutor` antes de las 14:49 (son los frenos: van en Codex medium y la espera es corta); exigir `filesModified` a todo worker (E5).
+
+**Lo próximo**
+1. Programar con `CronCreate` el arranque de las 14:49 (el de la sesión anterior se pierde) y lanzar la 2 y la 4 en Codex medium, `worker-start --task <id> --retry-of <ctx>`,
+   en `f2` y `f4`. Avisarles que la base es `ce80987`, que la línea de `respuesta_de_denis` en `freno` ya cambió y que usen cada uno su carpeta temporal.
+2. Revisar cada diff entero, repetir sus mutantes en copias aparte y mirar con cuidado R1. Antes de aceptar una regla que exige un campo de Orca, contarlo en los mensajes reales.
+3. C7, C8, C9 y C12 (docstrings) y lo que R7 cambie en «Setup» del README y en «Cómo deshacer» del plan. Recertificar `codex` con `probar-frenos`.
+4. En paralelo: repaso de los arreglos en contexto nuevo y audits de `unslop-anything`, `unslop` e `impeccable`. Con sus cambios adentro, fijar el release según el `CLAUDE.md` del repo.
+5. Suites completas, prueba final, merge y «Después del merge» del plan, con las reglas globales aprobadas. Borrar `segundo-plano-adv` (limpio), `f2` y `f4`.
+6. Proponerle a Denis, aparte, arreglar la prueba intermitente de `test_grafos.py`.
