@@ -15,7 +15,7 @@ Reabrir:
 - REQ-5 MUST: sin sesión guardada, sin perfil o sin la conversación en el disco, la fila dice por qué
   no se puede y no abre nada. Origen: Restricciones, "Si no se puede reabrir".
 - REQ-6 SHOULD: con las pausas de `segundo-plano` en `main`, los trabajos pausados se muestran como
-  «Suspendido» y se tocan igual. Origen: Resultado 1.
+  «Suspendido». Origen: Resultado 1.
 
 Responder:
 - REQ-7 MUST: «Ir a la pestaña» funciona mientras se envía, sin cortar el envío; lo que podría enviar
@@ -67,4 +67,4 @@ Responder:
 - Al reabrir, la sesión gasta cuota enseguida, sin esperar otra indicación (REQ-2).
 - REQ-9 puede no alcanzarse con una sola terminal: medí 1,5 a 1,9 s solo para arrancarla y 0,3 s para
   verificar. Si no llega, se prueba sin terminal, si Orca lo permite; si tampoco, te pregunto.
-- Retomar con la carpeta borrada funcionó en un repo de prueba; falta verlo con `menu-canales`.
+- Retomar sin la carpeta anduvo en un repo de prueba; falta `menu-canales`.
