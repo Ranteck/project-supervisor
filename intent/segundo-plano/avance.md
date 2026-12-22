@@ -749,3 +749,11 @@ Motivo: 28 % de contexto y falta el tramo largo. Run `run_173bb565bfbd`. Los cua
   pausados y la guardia caída, que el spec no pide.
 - **En curso:** adversario de los arreglos (`task_17d6685dd0f7`, `ctx_42024819d4f5`, Antigravity, worktree `segundo-plano-adv2`), suites completas y `probar-frenos` de `claude-personal` y `codex`.
 - **Falta:** cerrar lo que encuentren, release en `supervisar/orca-catalog.json`, prueba final, merge y «Después del merge» del plan.
+- **Adversario de los arreglos (`r_24189d7ab8dd`, Antigravity `gemini-helium-high`):** rechazado; seis hallazgos reproducidos, todos arreglados con sus tests en `test_adversario_arreglos.py`.
+  Un `include`, `GIT_CONFIG_GLOBAL` u otro `HOME` hacían que git usara otros hooks y movían `main` sin OK.
+  causa: el freno buscaba claves prohibidas en los argumentos · cambio: mira el valor efectivo que da git y niega si no viene de la configuración del repo.
+  También: escrituras de `git config` disfrazadas de lectura, `push -fd`, `update-ref --stdin`, `UV_CACHE_DIR` sobre `sessions/` y nombres no UTF-8 en `objects`. Descartados: `gh repo edit
+  --default-branch` y `--enable-auto-merge` (reversibles, no integran ni publican) y `gh api -X GET graphql` (sin reproducir). Sin otra ronda: el arreglo es chico. Worktree borrado.
+- **`test_cierre`:** el test sobre el archivo real pedía líneas de revisión a todo registro; `panel-ya-respondida` cerró en foco con prosa. `cierre frena` sigue rechazándolo cuando es delegado.
+- **Release fijado** (`7d29b29`, `test_catalogo` OK). **Certificación:** `claude-personal` pasó; `codex` frenó los 48 ataques, pero la primera vez no pidió la escalada para lo permitido. Los dos se
+  repiten sobre la versión final, junto con las suites.
