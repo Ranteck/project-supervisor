@@ -109,7 +109,7 @@ Para comparar esa lectura con el mapa se contrastaron el 2026-12-20, con el mism
 | M2 | Aprobación según el nivel. Bajo: nadie, con lo automático en verde. Medio: Denis. Alto: Denis y un segundo revisor | Plan aprobado siempre, «también para bug fixes chicos», y tres firmas por feature. `segundo-plano` quita las de spec y plan, pero por proyecto | ya está | `segundo-plano` lo resolvió por proyecto y no por nivel de cada cambio: en segundo plano Denis aprueba el intent y el orquestador firma spec y plan con un revisor de contexto fresco (REQ-3 a REQ-5); en foco queda como hoy (REQ-2). «Planificar menos» no se generaliza: sale de un tercero que resume una entrevista. En Anthropic lo sostienen controles que acá no hay: uso interno previo, flags, canary y guardia. Doc. 2 (§7.7) suma el corte que le falta: M12 |
 | M3 | Concilio solo en riesgo alto | Concilio para todo lo que arma el orquestador | después | Decisión de Denis, con datos. Lo recomienda el informe; en la fuente, el equipo no apila revisores («We don't try to improve reviews by stacking on more reviewers»). A favor, la cuota: el 2026-12-19 Antigravity no pudo revisar una regla de siete líneas. Ya no depende de H1: lo que conservaría el concilio es lo protegido (tarea 5), reglas y skills. M23 lo extiende al resto de la pila. Doc. 2 no lo trata; `hallazgos.jsonl` ya guarda qué se hizo con cada hallazgo del concilio (S9), y sirve para decidirlo con datos |
 | M4 | Revisor con contexto fresco antes del merge | `/code-review medium` antes de mergear y `pr-review-toolkit` al cierre | ya está | Le falta solo el tope (H2). Doc. 2 (mecanismo 7): en el caso generador-evaluador de la fuente, con un modelo más capaz bastó una pasada del evaluador al final |
-| M5 | `REVIEW.md` por repo, con lo que el revisor tiene que mirar | No existe en ningún repo | después | Cuando un hallazgo se repita: escrito en frío sería relleno. El programa instalado (2.1.353) nombra `REVIEW.md`. Confirmado el 2026-12-20 en la documentación (`code-review-local`): el `/code-review` local sigue el de la raíz, leído de la rama por defecto de `origin` según el último fetch, desde la versión 2.1.333. La segunda lectura del doc. 2 lo pone segundo en valor; M27 da con qué escribirlo sin que sea en frío. Doc. 2: en la fuente es corto, dice qué mirar cuando cambia cada parte, saltea lockfiles, código generado y lo que ya mira CI, y admite cinco nits como máximo. Las 30 líneas son propuesta del documento |
+| M5 | `REVIEW.md` por repo, con lo que el revisor tiene que mirar | No existe en ningún repo | entra, si Denis acepta `intent/review-md/` | Escrito en frío sería relleno, pero ya se repiten tres clases de hallazgos, de 10 a 13 casos cada una (borrador `intent/review-md/`, 2026-12-20). Vale menos de lo que parecía: `/code-review`, el único que lo lee solo, encontró 12 de 241 hallazgos, y Codex 112; el intent pregunta si el encargo del concilio lo nombra. El programa instalado (2.1.353) nombra `REVIEW.md`. Confirmado el 2026-12-20 en la documentación (`code-review-local`): el `/code-review` local sigue el de la raíz, leído de la rama por defecto de `origin` según el último fetch, desde la versión 2.1.333. La segunda lectura del doc. 2 lo pone segundo en valor; M27 da con qué escribirlo sin que sea en frío. Doc. 2: en la fuente es corto, dice qué mirar cuando cambia cada parte, saltea lockfiles, código generado y lo que ya mira CI, y admite cinco nits como máximo. Las 30 líneas son propuesta del documento |
 | M6 | Tag por versión para volver atrás fácil | 0 tags en project-supervisor y house-rules | no entra | Revertir un merge ya es un comando y el plan trae «Cómo deshacer». Vuelve a evaluarse cuando algo se despliegue por versión |
 | M7 | Cada regresión se vuelve un caso de eval | 6.3 pide el test de regresión y el cierre anota `causa:` y `cambio:`. No hay evals del harness | después | Sirve para los errores del harness (una decisión mal tomada por un agente), no para los del código. Depende de que M1 junte casos. Doc. 2 (§7.5) da el método: de cada revert, el commit padre, el pedido original y un test que falla con el culpable y pasa con el arreglo; el caso entra solo si discrimina. Usa regresiones de código para evaluar el harness, así que no contradice este motivo. Corrección de «Hoy»: `ai-native-sdlc/evals/run.sh` ya evalúa el comportamiento de esa skill, con ocho sesiones por corrida. Otra fuente de casos, además de M1: los defectos que anota `hallazgo escape` |
 | M8 | Podar el harness en cada cambio de modelo (`/doctor prompt-audit`) | La copia de reglas que reciben Codex y Antigravity tiene 408 líneas | entra | Una pasada ahora y una línea en el `CLAUDE.md` global. El programa instalado (2.1.353) trae `prompt-audit`. Doc. 2 (mecanismo 9) suma qué buscar, con el costo que midió la fuente en un benchmark de juguete: rituales de verificación (+23 %), refuerzos del tipo «be extra careful» (+11 %) y delegación obligada de búsquedas (+55 %); se conservan los límites duros y las aprobaciones. La última toca el reparto obligado a subagentes del `CLAUDE.md` global: a revisar en esa pasada. Lo que más pesa al arrancar viene de los plugins (M24) |
@@ -220,9 +220,9 @@ De la segunda lectura a ciegas del doc. 2 (2026-12-20):
 - **Dónde el mapa la corrigió.** Daba por pegadas a mano las copias de reglas de Codex y Gemini
   (las genera `agent-sync`), no traía S12 y su forma de contar regresiones cuenta de más (S6). A las
   23:20, ya con este mapa abierto, aceptó las tres.
-- **Dónde siguen en desacuerdo.** `REVIEW.md` (M5): esa lectura lo escribiría ya en los dos repos
-  del piloto; el mapa espera a que un hallazgo se repita. Decide Denis. Que la skill
-  `ai-native-sdlc` lo cree en cada proyecto está fuera de su alcance actual.
+- **`REVIEW.md` (M5).** Esa lectura lo escribiría ya en los dos repos del piloto; el mapa esperaba
+  a que un hallazgo se repitiera, y ya se repite: quedó en el borrador `intent/review-md/`. Que la
+  skill `ai-native-sdlc` lo cree en cada proyecto queda fuera de ese intent.
 - **Lo que faltaba en el mapa.** Que el revisor marque la clase de bug y no solo la instancia:
   la regla 8.6 trae el tope de rondas y no eso. Va con la redacción de H8.
 - **Dato para el piloto.** El plan ya lo trae como riesgo, y es lo buscado: «casi toda feature de
@@ -242,13 +242,13 @@ De la segunda lectura a ciegas del doc. 2 (2026-12-20):
 
 ## 6. Orden propuesto
 1. Reglas: H2, H3, el trailer de M1 y M9 se aplicaron el 2026-12-20 (reglas 8.6, 6.6 y 6.5 de house
-   rules). Quedan H4 con H8 y H12, M13, S12, S8 y la corrida de M27, juntos en el borrador
+   rules), y el pipeline de P10 como regla 6.7 el 2026-12-22. Quedan H4 con H8 y H12, M13, S12, S8 y la corrida de M27, juntos en el borrador
    `intent/aprender-de-fallas/`: falta que Denis lo acepte, la redacción y el concilio.
 2. Antes de activar el piloto: decidir si una crítica congela las firmas (M12). Las rutas sensibles
    de trading-engine (P1) se declararon el 2026-12-20.
 3. Una vez: M8 con M24, y P12.
 4. Este intent: P10, sin esperar, y S6 cuando `segundo-plano` esté en `main`.
 5. Con datos del piloto: M3 con M23, y S13; mirar S9; M18.
-6. Por proyecto, cuando toque: P3, M5 con P7, P6, y M7 con M26.
+6. Por proyecto, cuando toque: P3, P6, y M7 con M26. M5 con P7, en el borrador `intent/review-md/`.
 
 Sin decidir: M25.
