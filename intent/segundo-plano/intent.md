@@ -49,3 +49,6 @@ Ninguna previa al spec. Para el spec: qué corre fuera de las sesiones para avis
   En segundo plano, la decisión humana es el intent con su tanda de preguntas, y spec y plan los
   aprueba el orquestador. Denis eligió la opción a (respuesta a `msg_9ccce512604d`): «I can complete
   uh multiple projects at the same time. So I have to approve […] the intent».
+- 2026-12-22: los OK de un freno cuentan para la meta de 3 preguntas o menos por feature; cada merge que
+  toque una ruta protegida suma una. Denis aceptó que así la meta es más difícil de cumplir en
+  project-supervisor (Denis, 2026-12-22, «si, tal cual»; en `main`, `intent/revision-por-riesgo/mapa.md`, `75d647b`).

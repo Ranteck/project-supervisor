@@ -318,6 +318,14 @@ timer de usuario:
 - [ ] `README.md` con cómo integra Denis a mano.
 - [ ] Una `pregunta:` a Denis con `enmienda-reglas.md`. Sin su OK no se activa ningún proyecto.
 
+### Tarea 11: los frenos en la meta del piloto (REQ-11)
+Enmienda aprobada por Denis, 2026-12-22, «si, tal cual»; en `main`, `intent/revision-por-riesgo/mapa.md`, `75d647b`. Cambia «freno aparte» de la Tarea 8.
+**Consume:** `medir_piloto` (tarea 8). **Produce:** la meta de 3 por feature suma las preguntas fuera de la tanda
+y cada `pregunta:` de freno, también si se repite por un cambio de versión. `metricas --piloto` y su JSON muestran
+el total que se compara y, aparte, cuántas fueron de freno y su espera mayor. Los de la tanda siguen sin contar.
+- [ ] Tests que fallan: 3 preguntas y 1 freno no cumple; 2 y 1 cumple; solo frenos cuenta; un freno con fecha
+  ilegible cuenta; sin alta sigue «sin datos». Implementar, correr; commit.
+
 ## Tests y requisitos
 | Comprobación | REQ |
 | --- | --- |

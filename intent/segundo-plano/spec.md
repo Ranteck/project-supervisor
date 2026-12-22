@@ -43,9 +43,9 @@ Salvo REQ-1, REQ-2, REQ-6 y REQ-10, todo vale solo en segundo plano.
   depender de lo que cayó. Un aviso no entregado queda visible. Nada se retoma sin OK. Un intent
   pausado de forma explícita no avisa y conserva sus preguntas. Origen: Resultado, «las caídas».
 - REQ-11 MUST: el piloto pone flock-validate en foco, y project-supervisor y trading-engine en segundo
-  plano. A las 2 semanas o 5 cierres informa las preguntas fuera de la tanda (3 o menos por feature),
-  las decisiones revertidas (menos de 1 de cada 5) y la espera más larga de un freno. Origen:
-  Resultado, «Piloto».
+  plano. A las 2 semanas o 5 cierres informa las preguntas fuera de la tanda, incluidos los OK de freno
+  (3 o menos por feature), las decisiones revertidas (menos de 1 de cada 5) y la espera más larga de un freno. Origen:
+  Resultado, «Piloto»; `## Cambios`, 2026-12-22.
 
 ## Capacidades y escenarios
 ### Nivel (REQ-1 a REQ-3)
