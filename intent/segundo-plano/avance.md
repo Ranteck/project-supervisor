@@ -707,3 +707,13 @@ Motivo: 30 % de contexto. Run `run_173bb565bfbd`, sin workers activos ni pregunt
   - `gh release delete`, `delete-asset`, `upload` y `repo sync` ahora se niegan: borran o publican (REQ-6), y se corren a mano. `upload` lo encontró la revisión automática de seguridad.
   - **Cambio de contrato:** una comprobación de git que no se pudo ejecutar sale 1, no 4; tampoco permite. Un OK gastado por un push que no llegó no se recupera: hay que pedir otro.
   - **Vuelta atrás:** `freno desinstalar` en cada repo antes de revertir. Documentado en README, plan y `assets/segundo-plano.md`, con C8.
+- **La 4, aceptada e integrada** (`6f41f17` a `19f8806`, último merge `80c654b`). Diff leído entero; 16 mutantes repetidos por el orquestador en copias. Vivía el de los objetos sueltos
+  escribibles, y se cubrió; los 16 mueren. `test_aislado.py`, 66 OK; `test_probar_frenos.py`, 32 OK. R1: con más de 1.000 objetos sueltos se empaquetan antes de lanzar y `objects/pack` entra
+  entero en solo lectura; el worker cerró además un hueco previo (renombrar `objects/xx`).
+  - **Cambio del orquestador a E9:** una entrada del inventario que no existe avisa y no frena. Faltan 11 de las 87 reales, 8 por ser claves de sesión de Claude que nacen y mueren con cada
+    sesión: casi cualquier lanzamiento en segundo plano se habría negado.
+    causa: el spec del arreglo pidió negar sin mirar el inventario real, el mismo error que E5 · cambio: contra datos reales antes de exigir, también en los archivos de configuración.
+  - **Hueco encontrado al mirarlo:** el inventario cubría una de las 13 claves de sesión vivas. `aislado` ahora tapa las de los dos perfiles sin listarlas. Escape registrado.
+    Riesgo aceptado: la clave de una sesión que arranca después del lanzamiento queda visible hasta que ese agente termine.
+  - **Sin verificar:** `probar-frenos` con ejecutor real, y la capa de `uv` mientras el `uv` del host escribe en la caché.
+- **Arreglos 1 a 4 integrados.** Faltan C7, C9 y C12 (docstrings), recertificar `codex`, el repaso en contexto nuevo, los audits, el release, las suites y la prueba final.
