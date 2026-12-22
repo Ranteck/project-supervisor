@@ -326,8 +326,9 @@ timer de usuario:
   `<msg_id>` mientras alguna no tenga respuesta de Denis. Retirarla (`anulada:`) no levanta nada. Si el buzón no se
   puede leer, no firma. `firma intent` y `firma verificar` no cambian.
 - Regla en `assets/segundo-plano.md`: qué es crítica (pérdida de datos, dinero, seguridad o `main` inutilizable, ya
-  mergeada), el asunto exacto y que con `a` el supervisor corre `nivel fijar foco`.
-- [ ] Tests que fallan en `test_firma.py`: abierta frena spec y plan de otra feature; respondida `a` o `b` no frena;
+  mergeada), el asunto exacto y que con `a` el supervisor corre `nivel fijar foco`; `a` libera
+  recién después de ese paso por foco. Una pregunta trabada se destraba con otra que diga `reemplaza a <msg_id>`.
+- [ ] Tests que fallan en `test_firma.py`: abierta frena spec y plan de otra feature; respondida `b`, o `a` tras pasar por foco, no frena;
   anulada frena; dos y una respondida, frena; la de otro proyecto no; buzón ilegible, no firma; `verificar` igual que
   hoy; también por `freno servir`. Escenario de la regla. Implementar, correr; commit.
 
