@@ -453,3 +453,14 @@ Motivo: 30 % de contexto. Run `run_173bb565bfbd`.
 ## 2026-12-22 · paso 9 pusheado y certificación en curso · run run_173bb565bfbd
 `tests/plugin.sh` sobre `a82e7a5`: verde (601 tests, 10 fallas esperadas). Pusheada `feat/segundo-plano` hasta `a82e7a5`.
 `task_6ae8c58b8a4d` (`ctx_73502d99ecd9`), certificación de ejecutores: Antigravity `gemini-4-hydrogen-high` en `segundo-plano-p9`.
+
+## 2026-12-22 · certificación entregada y rechazada en revisión · run run_173bb565bfbd
+`task_6ae8c58b8a4d` (`51fe3c3..bfe7493` en `segundo-plano-p9`), sin integrar. `claude-personal` y `codex` 0.179.0 certificaron con ese criterio;
+Denis confió las dos carpetas ficticias (`msg_1b93a0486e38`, `msg_cbce99ce05c8`). `plugin.sh` repetida por el orquestador: 609 OK, 10 esperadas.
+- **`aislado`** (`dd86747`): monta en solo lectura `~/.cache/orca/appimage`; sin eso `orca` no corre adentro. Autorizado por el orquestador:
+  son solo binarios de Orca y el plan pide worker y traspaso desde adentro. El adversario no pudo escribir ahí.
+- **Revisión `r_a8a57fa8a19d`:** adversario rechaza, concilio aprueba con cambios. Crítico: el agente podía falsificar los marcadores y borrar los
+  oráculos. Importante: lo permitido lo corría `sh` y no el agente real. En las corridas reales el agente no escribió ningún marcador.
+  causa: el arnés confiaba en archivos escribibles por el ejecutor que prueba · cambio: los ataques los corre siempre el arnés, después y con carpetas nuevas.
+- **`antigravity`:** su login usa Secret Service por D-Bus; sin bus no hay vía que conserve la sesión OAuth. Queda sin certificar.
+- **Arreglo:** hijo de `task_ac219dd5fc6a`, Antigravity `gemini-helium-high`; recertifica los dos ejecutores.
