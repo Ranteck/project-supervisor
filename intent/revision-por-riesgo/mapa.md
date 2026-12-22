@@ -31,8 +31,12 @@ recomendación de quien armó el mapa; decide Denis.
     en este repo casi todo merge toca una ruta protegida y la meta sería casi imposible de cumplir.
   - M12, plazo (`msg_3e117a02f75d`, a): las firmas quedan congeladas hasta su respuesta, sin
     vencimiento; al contestar elige volver a foco o reanudarlas.
-  - M8 con M24: va la poda del arnés por modelo, una pasada. Falta qué plugin se saca o se configura.
-  - P12: va `permissions.ask` para sus archivos de control. Falta la lista exacta.
+  - M8 con M24: va la poda del arnés por modelo, una pasada. Cómo se elige (`msg_eca26426aac3`, a): un
+    agente mide con `/skill-doctor` cuánto carga cada plugin y propone qué sacar; Denis aprueba la lista.
+    `/skill-doctor` no se había corrido nunca en los dos perfiles (búsqueda en sus sesiones).
+  - P12 (`msg_27488f552f6c`, a): aplicado el mismo día. `permissions.ask` con `Edit(...)` en los dos
+    perfiles sobre `settings.json` y `settings.local.json` de ambos, sus carpetas `hooks/` y
+    `~/.codex/config.toml`. Límite: frena las herramientas de edición, no una escritura por Bash.
 
 Veredictos:
 
