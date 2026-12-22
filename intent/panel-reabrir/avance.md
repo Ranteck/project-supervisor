@@ -195,3 +195,10 @@ Mergeado e instalado (`5668a81d…`), con dos defectos que encontró la comproba
 
 **Decisión:** no se deshace el merge. No se cumple ninguna señal para volver atrás del plan, y el panel funciona.
 causa: los tests no miran qué archivos quedan junto a los scripts, y se corrieron con la variable de la shell que ocultaba el problema · cambio: un test sin esa variable, y responder más `restart` como parte de la comprobación
+
+## 2026-12-22 · arreglos tras instalar · sesión 660aacb6-3712-4422-b1a5-002a9582d7a5
+
+- **Defecto 3** (Denis, `msg_4efda5a555ca`): en el aviso «Listo», «Ir a la pestaña contestada» ocupa una fila entera y se ve enorme. Pasa a ser un botón de ícono en la misma línea del texto, con ese nombre como etiqueta.
+- Los tres defectos van en un solo worker, `task_8eb8517f8ab5`, hijo de la prueba final, en `panel-reabrir-fix2`.
+- **Audits:** antes del merge sobre el código, y otra vez con `orca plugin shot` sobre el panel instalado, no con una medida estimada.
+causa: los audits aprobaron el botón con un ancho estimado, sin verlo dibujado · cambio: mirar el aviso real en el panel instalado antes del cierre
