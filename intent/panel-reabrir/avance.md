@@ -374,3 +374,10 @@ Motivo: 29 % de contexto, antes de lanzar workers. Ninguno sigue trabajando y no
 
 **Descartado:** `agent.resume` y abrir el workspace a ciegas: el primero pide un permiso nuevo y el segundo no despertó nada en la prueba.
 **Sin pushear:** los commits de documentos de `feat/panel-reabrir` posteriores a `1c50938`.
+
+## 2026-12-22 · plan de la entrega 2 aprobado
+
+- Denis aprobó el plan con la excepción (`msg_ec5d4d32f0d6`, a): tarea 7 nueva y tarea 6 ajustada. La excepción está en `## Cambios` del intent.
+- **Comprobado:** `plugin.request` acepta `timeoutMs` hasta 120000, así que el tope de 30 s no obliga a acortar la espera.
+- **El id no sirve para reconocer una pestaña dormida tras reiniciar la PC:** las pestañas `sup-trading-engine_v3` y `sup-website-personal`, dormidas, tienen un id distinto del que registraron. La dormida `orq-panel-ya-respondida` sí lo conserva, pero `estado` ya la cuenta como viva.
+- **Falta de Denis:** cerrar y abrir Orca una vez, para la prueba previa de la tarea 7.

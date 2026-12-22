@@ -32,7 +32,7 @@ Corregido al ejecutar (2026-12-22): `orca orchestration reply` y `send` exigen u
 5. La confirmación llega cuando ya se está en otra pregunta: el aviso lleva a la pestaña correcta (tarea 5).
 
 ## Tareas
-Las tareas 1, 2 y 5 van en paralelo. Después, la 3 y la 4, también en paralelo. La 6 espera a `segundo-plano`.
+Las tareas 1, 2 y 5 van en paralelo. Después, la 3 y la 4, también en paralelo (entrega 1, terminada). La entrega 2 es la 7 y después la 6.
 
 ### Tarea 1: orden de envío
 **Archivos:** `estado` (las dos copias), `supervisar/tests/test_estado.py`.
@@ -103,12 +103,30 @@ Las tareas 1, 2 y 5 van en paralelo. Después, la 3 y la 4, también en paralelo
 - [ ] Cambiar los tests que exigían no avisar tras el avance automático: Denis lo cambió en `msg_5770361bd89a`. Decirlo en el commit.
 - [ ] `orca plugin test` y `check` pasan. Commit.
 
-### Tarea 6: «Suspendido»
-Solo cuando `segundo-plano` esté en `main`. Si no llegó cuando lo demás esté listo, va a `intent/deuda.md` y se entrega sin esto.
-**Archivos:** `estado` (las dos copias), `fuentes.ts`, `protocol.ts`, `reabrir.ts`, `panel.tsx` y sus tests.
+### Tarea 7: pestañas dormidas (defecto 4)
+Aprobada por Denis el 2026-12-22 (`msg_ec5d4d32f0d6`, a). Va antes que la 6, porque comparten archivos.
+**Archivos:** `supervisar-orca/src/reabrir.ts`, `src/panel.tsx`, `README.md`, `test/reabrir.test.ts`, `test/panel.test.tsx`.
 
-- [ ] Tests que fallan: un trabajo pausado y sin pestaña sale en `suspendidos` (misma forma que `caidos`) y no en `caidos`; el vigía no lo da por caído; el panel lo muestra en «Suspendido · N» y se puede tocar.
-- [ ] Implementar y commitear. Reabrirlo no le quita la pausa.
+- [ ] **Prueba previa en Orca real, antes de escribir código:** con un workspace y un plugin descartables, y Denis cerrando y abriendo Orca una vez, ver si `terminal.read` del plugin despierta la pestaña (desde el CLI anduvo, en unos 2 s) y desde qué momento acepta un mensaje. Si no la despierta, frenar y traerle otro diseño a Denis.
+- [ ] Tests que fallan. Sin sesión viva, se buscan en el workspace de la carpeta (o en la principal, si la carpeta no existe) las pestañas con título `orq-<slug>`, sin las que `agents.list` muestra con otra sesión:
+  - ninguna: crea una, como hoy;
+  - una: `terminal.read` la despierta, `agents.list` se consulta cada segundo hasta 30 s, y al aparecer **esa** sesión se usa el `terminalId` nuevo, se manda una sola vez el mensaje de retomar y se enfoca;
+  - una que despierta con otra sesión: no se le escribe ni se la enfoca, y se crea la correcta;
+  - una que no vuelve: no crea nada, y la fila pide cerrarla en Orca y tocar de nuevo;
+  - varias: no despierta ninguna y la fila lo dice;
+  - vuelve, pero falla el mensaje: la enfoca y la fila pide escribirle a mano; otro toque no repite el mensaje;
+  - lista truncada: no crea nada;
+  - dos toques seguidos: un solo despertar, un solo mensaje y una sola sesión.
+- [ ] El panel pide `reabrir` con `timeoutMs: 90_000`. `panel.reopen` suma `woke` y `notified`.
+- [ ] `orca plugin test` y `check` pasan. Commit.
+
+### Tarea 6: «Suspendido»
+Aprobada para esta entrega (`msg_57282b159553`, a). Las pausas ya están en `main`.
+**Archivos:** `estado` (las dos copias), `fuentes.ts`, `protocol.ts`, `worker.ts`, `reabrir.ts`, `panel.tsx`, `panel.check.ts`, `README.md` y sus tests.
+
+- [ ] Tests que fallan: un trabajo pausado y sin pestaña sale en `suspendidos` (misma forma que `caidos`) y no en `caidos`, también pasados los 7 días; sus preguntas siguen en la lista común; un `estado` anterior, sin ese campo, da una lista vacía; el vigía no lo da por caído; el panel lo muestra en «Suspendido · N» y se puede tocar, con los mismos bloqueos.
+- [ ] La fila dice que reabrirlo no le quita la pausa y que la saca el supervisor. Se borra «Si lo pausaste, no hagas nada…» del panel y del README.
+- [ ] Implementar y commitear.
 
 ## Construido distinto de lo planeado
 Ningún cambio toca un requisito. Salen de las revisiones y los audits; el detalle está en `avance.md`.
@@ -123,6 +141,7 @@ Ningún cambio toca un requisito. Salen de las revisiones y los audits; el detal
 | REQ-1, REQ-2, REQ-3 | tareas 3 y 4 |
 | REQ-4 | tarea 3, sin la carpeta |
 | REQ-5 | tareas 3 y 4, `blocked` |
+| REQ-1, REQ-2, REQ-3 con la pestaña dormida | tarea 7 |
 | REQ-6 | tarea 6 |
 | REQ-7, REQ-8 | tarea 5 |
 | REQ-9 | tarea 2, `duration_ms`; mediana con el panel instalado |
@@ -130,6 +149,7 @@ Ningún cambio toca un requisito. Salen de las revisiones y los audits; el detal
 | REQ-11 | tarea 1 |
 
 ## Riesgos
+- Orca no dice qué sesión tiene una pestaña dormida: se puede despertar una sesión vieja con el mismo título. Denis lo aceptó (`msg_ec5d4d32f0d6`).
 - La carpeta del CLI es interna de Orca: si cambia, se vuelve a la terminal y al tiempo de hoy. Se ve en `transport`.
 - `segundo-plano` también cambia `estado` y el catálogo: quien mergee segundo integra `main` y vuelve a fijar el release.
 - No está comprobado que Orca deje abiertas las pestañas que creó el plugin al reiniciarlo o actualizarlo. Se prueba con `menu-canales`, que está sin uso: si se cierra, su conversación sigue en el disco.
@@ -137,8 +157,8 @@ Ningún cambio toca un requisito. Salen de las revisiones y los audits; el detal
 ## Entrega y vuelta atrás
 Antes de la prueba final: suites completas; un agente nuevo intenta romper el cambio; `/code-review medium main...feat/panel-reabrir`; `/pr-review-toolkit:review-pr tests errors comments types`; la línea de «Entrega» del `CLAUDE.md` dice «sobre el último commit que se instala»; `main` integrado; `unslop-anything`, `unslop` e `impeccable` sobre ese último commit, incluido `b6b8fef`; release fijado en `supervisar/orca-catalog.json`.
 Después del merge: en `~/Proyectos/project-supervisor`, `orca plugin update local.supervisar-orca` y `orca plugin restart local.supervisar-orca`.
-Comprobación: `contentHash` instalado igual al del catálogo; Denis reabre `menu-canales` y se abre una sola pestaña con su conversación; esa pestaña sigue abierta después de otro `restart` y otro `update`; mediana de `duration_ms` de cinco respuestas, 2000 o menos; capturas de la lista a 320 px.
-Señal para volver atrás: una respuesta perdida o duplicada, una sesión abierta dos veces o equivocada, o una pestaña de trabajo cerrada por el plugin.
+Comprobación: `contentHash` instalado igual al del catálogo; Denis reabre `menu-canales` y se abre una sola pestaña con su conversación; esa pestaña sigue abierta después de otro `restart` y otro `update`; mediana de `duration_ms` de cinco respuestas, 2000 o menos; capturas de la lista a 320 px. Entrega 2: tocar un trabajo con la pestaña dormida y contar un solo proceso de esa sesión; el caso real, en el próximo reinicio de la PC.
+Señal para volver atrás: una respuesta perdida o duplicada, un mensaje de retomar repetido, una sesión abierta dos veces o equivocada, o una pestaña de trabajo cerrada por el plugin.
 Cómo deshacer: `git diff --binary <previo> <nuevo> | git apply -R --index`, `git commit -m "revert: panel-reabrir"`, push, `update`, `restart` y comprobar el hash previo.
 
 ## Prueba
