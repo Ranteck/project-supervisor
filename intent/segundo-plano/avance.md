@@ -841,3 +841,16 @@ deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · aviso a runs vivos al
 - Suites repetidas enteras en este worktree, partidas en paralelo: todas en 0, con los mismos 748 y 26 tests. El worktree de la prueba sigue en `ff9a151`; el nivel real y las unidades de systemd, sin tocar.
 - Cuatro puntos `no verificable`: se comprueban después del merge. Van a Denis como `pregunta:` antes de mergear.
 - Traspaso: escape de `GIT_CONFIG` registrado (`e_b66b902de2e0`); `task_94b62c7ad2a1` y `task_6c9091b304cc`, cerradas como canceladas.
+
+## 2026-12-22 · fusión con `panel-reabrir` y arreglos · run run_173bb565bfbd
+`panel-reabrir` entró a `main` después de la prueba final de `ff9a151` y cambió el plugin: se fusionó (`97fa057`) y va una prueba final nueva.
+- **Hallazgo del cruce** (`r_3074dc8dd0a8`): el panel reabría un orquestador caído sin `aislado`, también en segundo plano. Arreglado (`08d381b`): la fila queda deshabilitada y la retoma el supervisor.
+  causa: cada rama se probó contra un `main` sin la otra · cambio: al fusionar algo que lanza agentes, revisar que respete el nivel, y tests con el `estado` real.
+- **Adversario del cruce** (`r_053537e039e0`, Opus): aprobado con cambios. Con el nivel o las pausas ilegibles, `estado` caía a foco y avisaba solo por stderr, así que el panel reabría sin aviso. Arreglado (`0e31315`): `estado --json`
+  trae `control_ilegible` y el panel no reabre. Sus tests quedaron en `supervisar-orca/test/adversario-segundo-plano.test.ts`.
+  Riesgo aceptado: si el nivel cambia entre la lectura y la apertura, esa vez se abre como en foco; equivale a haberlo reabierto segundos antes.
+- **Audits de `unslop-anything`, `unslop` e `impeccable`** (`r_9cd7eabbf436`): aprobados con un cambio, el aviso del piloto que culpaba siempre a los niveles (`72feeac`).
+- **Revisión automática de seguridad:** el id de sesión que usa el panel puede empezar con `-` y leerse como opción de `claude`. Viene de `panel-reabrir`, exige una alta y un archivo preparados a propósito; se avisa aparte.
+- **Antes de activar el segundo plano:** comprobar en Orca que una pestaña dormida nacida dentro de `aislado` despierta con el mismo envoltorio al enfocarla o mandarle un mensaje. El orden del plan no se invierte:
+  `orca plugin update` y `restart` van antes de `nivel fijar segundo-plano`, porque el bloqueo del panel rige recién con el plugin nuevo.
+- **Pregunta abierta:** `msg_73bdbaf25a2a`, merge con cuatro puntos no verificables; gate `gate_c6bce8432817` sobre `task_8422a881a33b`.
