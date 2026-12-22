@@ -168,3 +168,30 @@ Pendiente exclusivamente la comprobación posterior al merge indicada por el pla
 **No verificable:** el panel a 320 px. `orca plugin shot --width` recorta la imagen, pero el panel se dibuja a su ancho real (371 px). A 371 y 420 px se ve bien.
 
 **Visto, anterior a este cambio:** cada lectura registra `leer bandeja del vigía · invalid_frame`; ya pasaba antes del merge.
+
+## 2026-12-22 · traspaso · sesión 535e38c8-cdde-4282-98f2-61896ad32f7a
+
+Mergeado e instalado (`5668a81d…`), con dos defectos que encontró la comprobación. Falta arreglarlos antes de cerrar. Motivo del traspaso: 30 % de contexto. Ningún worker sigue trabajando.
+
+**Comprobado con el panel instalado:**
+- Denis reabrió `menu-canales` (`msg_13444233a319`, a): una sola apertura en `panel.reopen`; los toques siguientes fueron a esa pestaña. La sesión volvió a su run y mandó el alta a los 14 s.
+- La pestaña y su proceso siguieron vivos después de `restart` y `update`. Ese `update` contestó «up-to-date», así que no copió nada: repetirlo al instalar el arreglo.
+- `duration_ms` por proceso: 771 y 689. Faltan tres respuestas para la mediana.
+
+**Defecto 1, importante** (`e_64f2f850178c`): después de responder, el próximo arranque del worker deja el plugin caído con «content hash mismatch».
+- Causa: `readEstado` (`supervisar-orca/src/fuentes.ts`, el `SourceFileLoader` de `label_script`) carga la copia de `estado` del plugin y Python escribe `scripts/__pycache__/` ahí adentro. Por terminal no pasaba en esta PC porque la shell define `PYTHONPYCACHEPREFIX`; el envío por proceso no la hereda. En otra PC puede pasar también por terminal.
+- Arreglo propuesto: `sys.dont_write_bytecode = True` en `readEstado` antes de cargar, que cubre los dos transportes. `scripts/canal` importa `canales` y tiene el mismo riesgo al cambiar canales desde el panel: correrlo con `python3 -B`.
+- Test: sin `PYTHONPYCACHEPREFIX`, leer y responder no deja `__pycache__` junto a los scripts. Verlo fallar antes.
+- Mientras tanto, si el panel se cae: borrar `~/.config/orca/plugins/local.supervisar-orca/5668a81d…/scripts/__pycache__` y `orca plugin restart local.supervisar-orca`. Ya se hizo una vez y volvió.
+
+**Defecto 2, menor** (`e_f31e23f29523`; aviso de Denis, `msg_b2706185dc41`): la fila recién reabierta sigue en «Pestaña cerrada», con «Tocá para reabrirla», hasta la lectura siguiente (81 s esa vez). El spec dice que la fila sale de la lista.
+- Arreglo propuesto: en el worker, cuando `reabrir` devuelve `focused: true`, sacar ese trabajo de los `caidos` de `recent.view` y avisar con `pendientes.changed`. La lectura siguiente lo vuelve a mostrar si de verdad sigue caído. Con test.
+
+**Lo próximo:**
+1. Los dos arreglos, con su test, en un worker hijo de `task_c80c15867fe4` (prueba final).
+2. Los tres audits sobre ese diff, release, suites completas y una prueba final nueva que también compruebe que la copia de los scripts queda sin `__pycache__`.
+3. Merge, `update`, `restart`; responder y reiniciar otra vez: el plugin tiene que seguir en `running`.
+4. Lo que queda de «Falta para cerrar» en la sección anterior. El commit probado del `cierre` es el de la prueba final nueva.
+
+**Decisión:** no se deshace el merge. No se cumple ninguna señal para volver atrás del plan, y el panel funciona.
+causa: los tests no miran qué archivos quedan junto a los scripts, y se corrieron con la variable de la shell que ocultaba el problema · cambio: un test sin esa variable, y responder más `restart` como parte de la comprobación
