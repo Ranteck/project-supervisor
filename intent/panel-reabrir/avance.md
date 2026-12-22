@@ -335,3 +335,20 @@ Denis aprobó reiniciar Orca (`msg_2bc6f5ff79c3`, a) y sumar «Suspendido» a es
 
 **Resultado del reinicio (18:41):** la app es otra (PID 298130), pero `orca-terminal-host` (PID 9336, desde las 13:16) sobrevive, y las dos sesiones de prueba siguieron vivas, con el mismo proceso, título y sesión. **Corrige el defecto 4:** reiniciar la app no duerme pestañas. El aviso de Denis vino después de reiniciar la PC a las 13:15, que sí mata ese proceso (causa inferida, sin reproducir).
 **Cambio en la prueba:** Orca tiene «Sleep» en el menú de cada workspace (`worktree.sleep`, leído en 1.4.319): corta las terminales y conserva las pestañas. Se usa en las dos de prueba. Falta ver que se comporte igual que un reinicio de la PC.
+
+**Resultado de la prueba (18:49 a 18:54, Orca 1.4.319).** Denis cerró Orca, maté los procesos de las dos sesiones de prueba y volvió a abrirlo. Las pestañas quedaron como el caso que reportó: título intacto, `ptyId` nulo, ninguna sesión en `agents.list`.
+- **Leer la pestaña dormida la despierta** (b, sin abrir el workspace): `orca terminal read` sobre su id y Orca corrió solo `claude --effort medium --resume <sesión>`. En unos 2 s había un proceso y `agents.list` la mostraba con su sesión. **El id de la terminal cambió al despertar.** En el código, lo hace `startRestoredHandlePane`, que también usan `send` y `wait`.
+- **Abrir el workspace** (a): las dos pestañas desaparecieron y no quedó nada. No representa un reinicio de la PC: `orca-terminal-host` seguía vivo e informó que esas terminales habían terminado. Tras un reinicio real, según el código, abrir el workspace retoma las sesiones guardadas (`resumeSleptWorkspaceAgents`).
+- **Duplicado:** no reproducido, pero el mecanismo queda probado: Orca retoma la sesión de la dormida por su cuenta, así que si el panel ya creó otra con el mismo `--resume` hay dos.
+- El plugin tiene `terminal.list` (`id` y `title`, sin decir si está dormida), `terminal.read`, `terminal.sendText` y `agents.list`, con los permisos que ya pide.
+
+**Diseño para el defecto 4** (reemplaza «abrir el workspace y esperar 10 s»):
+1. Sin sesión viva, `terminal.list` del workspace (original o principal) y candidatas con título `orq-<slug>`, sin las que `agents.list` muestra con otra sesión.
+2. `terminal.read` a la candidata para despertarla; después, `agents.list` cada segundo hasta ver **esa** sesión, con un tope que entre en los 30 s del pedido del panel. Usar el `terminalId` nuevo que da `agents.list`.
+3. Si aparece: `terminal.sendText` con el mensaje de retomar (REQ-2) una sola vez, y foco. Hay que ver que el mensaje no llegue antes de que Claude esté listo.
+4. Si no aparece: no crear otra a ciegas. Si la candidata resulta ser una shell sin Claude, crear la pestaña como hoy; si no se sabe, avisar y no abrir nada.
+5. Sin candidatas, crear como hoy.
+Falta comprobar en Orca real si `terminal.read` del plugin despierta igual que el del CLI, y el caso tras reiniciar la PC.
+
+**«Suspendido» (tarea 6 del plan):** aprobado para esta entrega; las pausas ya están en `estado` (`pausados`). La ayuda de la fila («Si lo pausaste, no hagas nada…») deja de ser cierta y cambia con esto.
+**Limpieza:** los dos workspaces de prueba y sus ramas, borrados (sin cambios propios).
