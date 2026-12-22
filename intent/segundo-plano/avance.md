@@ -581,3 +581,21 @@ el paso 3 de `SKILL.md`). No se repitió la ronda. `segundo-plano-p12` integrada
 - **Hueco del aviso, resuelto:** al liberarse la última regresión crítica, quien recibe la respuesta avisa a cada run `vivo`. Sin escenario propio.
 - **Abierta:** `msg_804f4f502808`, OK de Denis a `enmienda-reglas.md` (los dos diffs aplican limpios hoy). Tiene su gate en el paso 10. No frena `/code-review high`
   ni `pr-review-toolkit`; sí la prueba final y la activación.
+
+## 2026-12-22 · traspaso · sesión 5b5e9983-a659-45b3-aff2-86d9b433fd6d
+Motivo: 29 % de contexto antes de una revisión pesada. Run `run_173bb565bfbd`. Pasos 1 a 9 y 12 aceptados; sin workers activos ni worktrees de workers.
+- **Pregunta abierta:** `msg_804f4f502808` (reglas globales), gate `gate_2349bd7d7642` sobre el paso 10 (`task_a88e233eb110`).
+- **Hallazgos abiertos:** ninguno. Riesgos aceptados de la ronda 2 de la certificación: los seis `riesgo` de `r_a61ef9d6515a`.
+- **Descartado:** otra ronda de adversario para la certificación (8.6) y repetir E127 después de `ac22287`.
+- **Sin correr desde `17d2780`:** las suites completas. Después cambiaron `probar-frenos` y su test (30 OK), `assets/segundo-plano.md` y el README
+  (`tests/readme.sh` OK).
+
+**Lo próximo**
+1. Precisar la Tarea 12 del plan: `a` libera solo tras pasar por foco, y la salida de una pregunta trabada es `reemplaza a`. Sin crear un paso nuevo.
+2. En paralelo, sobre `main...feat/segundo-plano`: `/code-review high` y `pr-review-toolkit:review-pr tests errors comments types`. Traer antes `main`
+   si avanzó. Los `Important` y `Critical` confirmados se arreglan antes de la prueba final; registrar cada revisión con `hallazgo`.
+3. Agente en contexto nuevo que intenta romper `firma`, `freno`, `aislado` y `guardia` (6.4, sección «Prueba» del plan). Las rondas ya hechas por paso
+   no cubren la rama integrada. Codex rechaza `aislado` y `probar-frenos`: Antigravity.
+4. Con la respuesta a `msg_804f4f502808`: resolver el gate y aceptar el paso 10. `b` deja la activación sin hacer y hay que volver a Denis por el intent.
+5. Suites completas, prueba final (paso 8 de `supervisar`), merge y los pasos de «Después del merge» del plan.
+6. Proponerle a Denis, aparte, arreglar la prueba intermitente de `test_grafos.py`.
