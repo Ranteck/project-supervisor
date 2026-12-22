@@ -70,3 +70,25 @@ Pasos 1, 2, 3 y 5 aceptados e integrados en `feat/panel-reabrir` (`f4d0073`), si
 **Audits sobre `9939ca1`** (`r_43bf44e011d7`): Unslop Anything, Unslop e Impeccable (17/20), los tres «aprobado con cambios». Las suites completas dieron 0 salvo `test_catalogo` en `plugin.sh`, que falla hasta fijar el release. Los cambios que piden van en el worktree `panel-reabrir-audits`. Al integrarlos: suites, los tres audits de nuevo solo sobre ese diff y el release.
 - Resuelto: «Enviado a …» se recorta a 90 caracteres y su botón dice «Ir a la pestaña de <orquestador>».
 - Riesgo aceptado: la fila entera de «Pestaña cerrada» es un botón, así que un clic al leerla la reabre; los errores no se anuncian a un lector de pantalla porque Orca no da esa opción.
+
+## 2026-12-22 · traspaso · sesión f233888c-4c67-4016-928a-07b0aeec9e65
+
+Pasos 1 a 5 aceptados, con los arreglos de las revisiones y de los audits integrados en `a1de1f8`, sin pushear. No queda ningún worker trabajando ni preguntas abiertas. Motivo del traspaso: 30 % de contexto.
+
+**Comprobado en `a1de1f8`:** `orca plugin test`, `orca plugin check`, `tests/readme.sh` y las copias, en verde. Las suites completas (Python, `plugin.sh`, `espejos.sh`) no se repitieron ahí: `espejos.sh` corrió en `8dbd458`; el resto, en `9939ca1`.
+
+**Decisiones:**
+- Una pestaña recordada con otra sesión adentro se olvida y se abre la original. Sin agente a la vista, cuenta como viva 60 s.
+- El botón del aviso dice «Ir a la pestaña de <orquestador>», no «contestada»: conserva las palabras de REQ-8.
+- Descartes de los audits: precisar los 7 días y acortar el título de las opciones. Son textos anteriores a este cambio y no fallan.
+
+**Lo próximo:**
+1. Los tres audits, solo sobre `git diff 9939ca1..a1de1f8 -- supervisar-orca`: la regla de Denis los pide sobre el último commit que se instala. Solo lectura, en agentes nuevos.
+2. Paso 6: si `feat/segundo-plano` sigue fuera de `main`, REQ-6 va a `intent/deuda.md`, como dice el plan. Su paso en Orca (`task_518125144698`) queda sin hacer: cerrarlo diciendo por qué.
+3. Poner `plan.md` al día con lo construido en los pasos 3 a 5, si algo cambió.
+4. Fijar el release en `supervisar/orca-catalog.json` y correr las suites completas, en paralelo.
+5. Prueba final, merge, y lo de «Después del merge» y «Comprobación» del plan.
+
+**Para la comprobación con el panel instalado:** capturas a 320 px con `orca plugin shot` sobre el plugin instalado (con `--scenario` pide la ventana oculta); mediana de `duration_ms`; reabrir `menu-canales`; que la sesión reabierta salga en `agents.list` antes de 60 s; y si Orca deja la terminal abierta cuando Claude se cierra.
+
+**Limpieza del final:** los workers terminados de este run figuran sin `released`; pararlos con `worker-stop`. Sus worktrees ya no existen.
