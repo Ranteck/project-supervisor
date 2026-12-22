@@ -332,3 +332,6 @@ Denis aprobó reiniciar Orca (`msg_2bc6f5ff79c3`, a) y sumar «Suspendido» a es
 2. **a:** `orca worktree activate --worktree branch:prueba-dormida-a`; medir cuánto tarda en volver la sesión y si es un solo proceso.
 3. **b:** sin abrirlo, crear otra pestaña con `claude-personal --resume <sesión b>`, enfocarla y contar los procesos de esa sesión.
 4. Anotar el resultado acá y borrar los dos workspaces y sus ramas.
+
+**Resultado del reinicio (18:41):** la app es otra (PID 298130), pero `orca-terminal-host` (PID 9336, desde las 13:16) sobrevive, y las dos sesiones de prueba siguieron vivas, con el mismo proceso, título y sesión. **Corrige el defecto 4:** reiniciar la app no duerme pestañas. El aviso de Denis vino después de reiniciar la PC a las 13:15, que sí mata ese proceso (causa inferida, sin reproducir).
+**Cambio en la prueba:** Orca tiene «Sleep» en el menú de cada workspace (`worktree.sleep`, leído en 1.4.319): corta las terminales y conserva las pestañas. Se usa en las dos de prueba. Falta ver que se comporte igual que un reinicio de la PC.
