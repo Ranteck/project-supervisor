@@ -31,3 +31,24 @@ Run `run_65ac91c463f9`. Intent, spec y plan aceptados por Denis en el panel (`ms
 - Paso 2 no aceptado (`924c7ab`): con el entorno del plugin, `orca orchestration reply` y `send` fallan con `no_active_sender_terminal`. El plan dio por bueno el envío sin terminal porque se había medido `orca` con lecturas, no con un envío.
 - Cambio técnico respecto del plan, sin tocar requisitos: la verificación va sin terminal; para enviar se abre una terminal propia solo como remitente y el envío corre en un proceso, sin esperar la shell. Medido desde el CLI: crear 0,18 a 0,22 s, enviar 0,07 a 0,10 s, cerrar 0,4 s; `estado` completo, 0,66 s. Falta medirlo con el panel instalado (REQ-9).
 - `plan.md` se actualiza con lo construido antes de la revisión de cierre.
+
+## 2026-12-22 · traspaso · sesión aa0fdbeb-3b80-4258-96f1-83f29abbf9ea
+
+Pasos 1, 2, 3 y 5 aceptados e integrados en `feat/panel-reabrir` (`f4d0073`), sin pushear. Motivo del traspaso: 30 % de contexto.
+
+- **Paso 2:** el arreglo (`52d1a7a`) abre una terminal propia, sin comando, como remitente. El `orca` falso ahora rechaza envíos sin remitente.
+- **Paso 3** (`258b183`): revisado contra los tipos de Orca. `agents.list` da el `sessionId` que sirve para retomar; `terminal.create` no tiene opción para que la pestaña sobreviva, y los tipos dicen que dura hasta que el plugin se deshabilita o se elimina.
+- **Paso 4, en curso:** tarea `task_6cd4f0b42bf6`, `ctx_6dbc6e165dd2`, worktree `panel-reabrir-p4` (desde `e9984ac`). Agrega a `protocol.ts` las mismas líneas que el paso 3: si hay conflicto, valen las que ya están.
+- **Paso 6:** `feat/segundo-plano` no está en `main`.
+
+**Comprobado:** en `e9984ac`, 441 tests del plugin; en la rama del paso 3, 457, más los 77 de `estado`, `plugin check`, copias y README. Después de integrar el paso 3 no se volvió a correr la suite. Para correrla sin riesgo, `ORCA_USER_DATA_PATH` apunta a una carpeta con un `orca` falso que deja una marca si lo llaman.
+
+**Hallazgos abiertos:**
+- «Enviado a …» muestra la respuesta entera (hasta 500 caracteres) en la caja de abajo: mirar a 320 px si tapa las opciones.
+- Con el aviso y el encabezado a la vista hay dos botones «Ir a la pestaña» con el mismo nombre accesible: decidirlo en los audits.
+
+**Riesgos aceptados:**
+- Si una señal mata al `orca` que lanza `responder`, sale 1 y el panel dice «No se envió». Es raro y viene de antes.
+- Si no se puede leer la carpeta de conversaciones de un perfil (permisos), el proyecto entero muestra ese error, también al responder.
+
+**Lo próximo:** revisar e integrar el paso 4. Después, lo de «Antes de la prueba final» del plan: suites completas, un agente nuevo que intente romper el cambio, `/code-review medium`, `review-pr`, la línea de «Entrega» del `CLAUDE.md`, `main` integrado, los tres audits sobre el último commit y el release fijado. Actualizar `plan.md` con lo construido en el paso 2. Al final, la prueba final.
