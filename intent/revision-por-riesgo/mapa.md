@@ -244,7 +244,8 @@ De la segunda lectura a ciegas del doc. 2 (2026-12-20):
 1. Reglas: H2, H3, el trailer de M1 y M9 se aplicaron el 2026-12-20 (reglas 8.6, 6.6 y 6.5 de house
    rules), y el pipeline de P10 como regla 6.7 el 2026-12-22. Quedan H4 con H8 y H12, M13, S12, S8 y la corrida de M27, juntos en el borrador
    `intent/aprender-de-fallas/`: falta que Denis lo acepte, la redacción y el concilio.
-2. Antes de activar el piloto: decidir si una crítica congela las firmas (M12). Las rutas sensibles
+2. Antes de activar el piloto: decidir si una crítica congela las firmas (M12) y si los OK de freno
+   cuentan para la meta de 3 preguntas (sección 5). Las rutas sensibles
    de trading-engine (P1) se declararon el 2026-12-20.
 3. Una vez: M8 con M24, y P12.
 4. Este intent: P10, sin esperar, y S6 cuando `segundo-plano` esté en `main`.
