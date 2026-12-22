@@ -623,3 +623,24 @@ Motivo: 29 % de contexto antes de una revisión pesada. Run `run_173bb565bfbd`. 
   (`ctx_b1d46ae88e99` y `ctx_8b1d0fd5fc46`) después de las 14:47. Mientras tanto, el orquestador escribe C1 a C12.
 - **12:58, Gemini sin cuota hasta las 14:42.** La 1 (casi completa, sin commitear en `segundo-plano-f1`) y la 3 (cuatro commits, `b70ebd0` a `0d1f211`) siguen en Antigravity
   `claude-opus-5-5-medium` sobre lo hecho, con aviso de que continúan. Los dispatch vigentes salen de `worker-list`. La 2 y la 4 siguen esperando a Codex.
+
+## 2026-12-22 · traspaso · sesión 06d740fa-b60d-4a40-b731-f098321b6066
+Motivo: 29 % de contexto antes de revisar cuatro entregas, y el ejecutor que sigue corre dentro de la sesión. Run `run_173bb565bfbd`. Los pasos 1 a 10 y 12, aceptados; sin
+preguntas abiertas a Denis. Suites en verde sobre `31d3915`; los arreglos todavía no están integrados.
+- **Arreglos (specs completos en `task-list --full`; base `9cb767d`; carpetas `../segundo-plano-f1` a `f4`):**
+  - 1 (`task_18662430faef`): casi completa, 992 líneas **sin commitear** en `f1`, sin revisar. Dispatch detenido.
+  - 3 (`task_112ea04be9c1`): cuatro commits en `f3`, sin revisar. `ctx_597f2ed2a41c` seguía vivo a las 13:01 con Opus en Antigravity; puede cortarse.
+  - 2 (`task_fb0f52bdf747`) y 4 (`task_15ccb64c305b`): sin empezar. Últimos dispatch: `ctx_b1d46ae88e99` y `ctx_8b1d0fd5fc46`.
+- **Cuota:** Codex vuelve 14:47; Gemini, 14:42 (32 % semanal); Opus en Antigravity, recién el 26. Perfil personal: 60 % de 5 h hasta las 14:10, 5 % semanal.
+- **Hallazgos abiertos:** los `aplicado` de `r_18746ab47565` y `r_5c6dc9e92429`, hasta revisar e integrar los arreglos.
+- **Descartado:** pasar las cuatro tareas a Opus en Antigravity (cuota); aflojar `answer_label` para T1 (cierra preguntas; se agrega `estricta`).
+
+**Lo próximo**
+1. Terminar la 1 en `f1` con `project-supervisor:ejecutor` (Codex y Antigravity sin cuota), sobre lo que hay y con el spec de su tarea; lo mismo la 3 si se cortó. La 2 y la 4,
+   en Codex medium desde las 14:47 con `worker-start --task <id> --retry-of <ctx>`: programar el despertar con `CronCreate`, porque el de la sesión vieja se pierde.
+2. Revisar cada diff entero (8.2), repetir los mutantes que declaren y mirar con cuidado T1, E5 y R1. Integrar primero la 1, que toca una línea de `freno` y otra de `cierre`.
+3. C7, C8, C9 y C12 (docstrings) y lo que R7 cambie en «Setup» del README y en «Cómo deshacer» del plan. Copias de `supervisar-orca/scripts` y release en
+   `supervisar/orca-catalog.json`. Recertificar `codex` con `probar-frenos`.
+4. Un repaso acotado a los arreglos en contexto nuevo, porque el cambio es grande; audits de Unslop e Impeccable sobre el plugin; suites completas, en paralelo.
+5. Prueba final, merge y «Después del merge» del plan, con las reglas globales aprobadas. Borrar `segundo-plano-adv` (sin cambios propios; mirar antes su `git status`) y `f1` a `f4`.
+6. Proponerle a Denis, aparte, arreglar la prueba intermitente de `test_grafos.py`.
