@@ -853,4 +853,6 @@ deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · aviso a runs vivos al
 - **Revisión automática de seguridad:** el id de sesión que usa el panel puede empezar con `-` y leerse como opción de `claude`. Viene de `panel-reabrir`, exige una alta y un archivo preparados a propósito; se avisa aparte.
 - **Antes de activar el segundo plano:** comprobar en Orca que una pestaña dormida nacida dentro de `aislado` despierta con el mismo envoltorio al enfocarla o mandarle un mensaje. El orden del plan no se invierte:
   `orca plugin update` y `restart` van antes de `nivel fijar segundo-plano`, porque el bloqueo del panel rige recién con el plugin nuevo.
-- **Pregunta abierta:** `msg_73bdbaf25a2a`, merge con cuatro puntos no verificables; gate `gate_c6bce8432817` sobre `task_8422a881a33b`.
+- **`msg_73bdbaf25a2a` (merge con puntos no verificables):** Denis contestó «si lo probamos, me llego», sin elegir opción. La pregunta decía que el aviso al celular nunca se había probado, y es falso: llegó con el teléfono bloqueado en los
+  dos perfiles el 2026-12-20 (`pruebas.md`, C). Falta solo el simulacro de caída con el servicio instalado. Se repreguntó: `msg_a74dddcf3a01`, sobre `task_8422a881a33b`.
+  causa: se tomó el `no verificable` del revisor sin mirar `pruebas.md` · cambio: antes de llevar un `no verificable` a Denis, buscar si ya hay evidencia registrada.
