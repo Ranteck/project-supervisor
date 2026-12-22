@@ -11,6 +11,7 @@ async function fixture(action: (env: Awaited<ReturnType<typeof setup>>) => Promi
   const env = await setup()
   try { await action(env) }
   finally {
+    env.releaseAll()
     await env.worker.deactivate()
     process.env.HOME = env.previousHome
     rmSync(env.root, { recursive: true, force: true })
@@ -32,7 +33,12 @@ async function setup() {
     { id: 'main', projectId: 'alpha', hostId: 'local', path: root, kind: 'worktree', name: 'main', branch: 'main' },
     { id: 'lost', projectId: 'alpha', hostId: 'local', path: lost, kind: 'worktree', name: 'lost', branch: 'feat/lost' }
   ]
-  const terminals: { id: string; workspace: string }[] = []
+  const terminals: { id: string; workspace: string; title?: string }[] = []
+  const openedWorkspaces: string[] = []
+  let waits = 0
+  let onOpen: (() => void) | undefined
+  let onWait: ((count: number) => void) | undefined
+  let failOpen = false
   const agents: { terminalId: string | null; sessionId?: string; workspace: string }[] = []
   const created: { title: string; command: string; workspaceId: string }[] = []
   const focused: string[] = []
@@ -41,6 +47,14 @@ async function setup() {
   let truncateWorkspaces = false
   let truncateTerminals = false
   let beforeRead: (() => void) | undefined
+  const gates: Record<string, Promise<void> | undefined> = {}
+  const held: string[] = []
+  const releases: (() => void)[] = []
+  async function pass(method: string) {
+    if (!gates[method]) return
+    held.push(method)
+    await gates[method]
+  }
   let failCreate = false
   let focusResult = true
   let focusThrows = false
@@ -50,8 +64,14 @@ async function setup() {
       'project.list': { projects: [{ id: 'alpha', path: root, name: 'alpha', kind: 'git', hostId: 'local' }], truncated: false },
       'workspace.list': () => ({ workspaces, truncated: truncateWorkspaces }),
       'settings.get': { settings: {} },
+      'workspace.open': ({ workspaceId }) => {
+        openedWorkspaces.push(workspaceId)
+        if (failOpen) throw Object.assign(new Error('open failed'), { code: 'unavailable' })
+        onOpen?.()
+        return { opened: true }
+      },
       'storage.keys': { keys: [] },
-      'statusBar.update': {},
+      'statusBar.update': async () => { await pass('statusBar.update'); return {} },
       'agents.list': ({ workspaceId }) => {
         if (failList && workspaceId === 'main') throw new Error('listing failed')
         return { agents: agents.filter(agent => agent.workspace === workspaceId).map(agent => ({
@@ -72,7 +92,7 @@ async function setup() {
         terminals.push({ id, workspace: args.workspaceId })
         return { terminalId: id }
       },
-      'terminal.read': () => ({ lines, truncated: false }),
+      'terminal.read': async () => { const read = lines; await pass('terminal.read'); return { lines: read, truncated: false } },
       'terminal.close': { closed: true },
       'terminal.focus': ({ terminalId }) => {
         focused.push(terminalId)
@@ -81,10 +101,28 @@ async function setup() {
       }
     }
   })
-  const worker = await mountWorker({ ...main, default: (orca: OrcaWorkerApi) => main.default(orca, undefined, join(root, 'state')) }, { host })
+  const worker = await mountWorker({ ...main, default: (orca: OrcaWorkerApi) => main.default(orca, undefined, join(root, 'state'), async () => { waits++; onWait?.(waits) }) }, { host })
   return { root, lost, previousHome, worker, report, row, workspaces, terminals, agents, created, focused,
     reopen: (params: unknown = input) => worker.request('reabrir', params),
     onRead: (callback: () => void) => { beforeRead = callback },
+    openedWorkspaces, waits: () => waits, failOpening: () => { failOpen = true },
+    onOpen: (callback: () => void) => { onOpen = callback }, onWait: (callback: (count: number) => void) => { onWait = callback },
+    releaseAll: () => { for (const open of releases) open() },
+    hold: (method: 'terminal.read' | 'statusBar.update') => {
+      let open!: () => void
+      gates[method] = new Promise<void>(resolve => { open = resolve })
+      releases.push(open)
+      return {
+        reached: async () => {
+          const deadline = process.hrtime.bigint() + 30_000_000_000n
+          while (!held.includes(method)) {
+            if (process.hrtime.bigint() > deadline) throw new Error('fixture: the read never reached ' + method)
+            await new Promise<void>(resolve => setImmediate(resolve))
+          }
+        },
+        release: () => { gates[method] = undefined; open() }
+      }
+    },
     truncateWorkspaces: () => { truncateWorkspaces = true }, truncateTerminals: () => { truncateTerminals = true },
     failListing: () => { failList = true }, failCreation: () => { failCreate = true },
     unfocused: () => { focusResult = false }, failFocus: () => { focusThrows = true } }
@@ -163,6 +201,7 @@ test('a stale fallen row is rejected after rereading', () => fixture(async env =
 test('missing worktree falls back to the main workspace and tells the session', () => fixture(async env => {
   rmSync(env.lost, { recursive: true })
   assert.deepEqual(await env.reopen(), { opened: true, focused: true })
+  assert.deepEqual(env.openedWorkspaces, [])
   assert.equal(env.created[0].workspaceId, 'main')
   assert.ok(env.created[0].command.includes('Tu carpeta ' + env.lost + ' ya no está disponible'))
 }))
@@ -249,7 +288,6 @@ test('remembered shell expires after startup unless an agent occupies it', () =>
     env.agents.push({ terminalId: 'term_new_1', workspace: 'lost' })
     assert.deepEqual(await env.reopen(), { opened: false, focused: true })
     env.agents.length = 0
-    env.truncateTerminals()
     assert.deepEqual(await env.reopen(), { opened: true, focused: true })
     assert.equal(env.created.length, 2)
   } finally { Date.now = now }
@@ -377,4 +415,112 @@ test('remembered row no longer fallen still focuses live session', () => fixture
     assert.deepEqual(await env.reopen(), { opened: false, focused: true })
     assert.equal(env.created.length, 1)
   } finally { clock.mock.restore() }
+}))
+
+const question = { msg_id: 'msg_q1', orchestrator: 'orq-lost', created_at: '2026-12-22T00:00:00Z', question: '¿Sigo?',
+  summary: '', options: [], options_text: '', recommended: null, context: '', terminal: null }
+
+for (const [stage, method] of [['snapshot', 'terminal.read'], ['vigilar', 'statusBar.update']] as const) {
+  test('a read already in ' + stage + ' cannot bring a reopened row back; a later one can', () => fixture(async env => {
+    const { mock } = await import('node:test')
+    const { readAfterBotRefresh } = await import('./bot-refresh.fixture.ts')
+    await readAfterBotRefresh(env.worker)
+    env.agents.push({ terminalId: 'term_live', sessionId: 'session-1', workspace: 'main' })
+    const now = performance.now()
+    let elapsed = 61_000
+    const clock = mock.method(performance, 'now', () => now + elapsed)
+    try {
+      const gate = env.hold(method)
+      const stale = env.worker.request('pendientes')
+      await gate.reached()
+      // The test kit answers panel requests in order, so the held read goes first.
+      const reopened = env.reopen()
+      while (!env.worker.logs.some(line => line.includes('"event":"panel.reopen"'))) await new Promise<void>(resolve => setImmediate(resolve))
+      await new Promise<void>(resolve => setImmediate(resolve))
+      gate.release()
+      assert.deepEqual(await reopened, { opened: false, focused: true })
+      assert.equal((await stale).projects[0].caidos.length, 0)
+      assert.equal((await env.worker.request('pendientes')).projects[0].caidos.length, 0)
+      elapsed = 122_000
+      assert.deepEqual((await env.worker.request('pendientes')).projects[0].caidos.map(row => row.run), ['run_lost'])
+    } finally { clock.mock.restore() }
+  }))
+}
+
+test('reopening a live session schedules the read that brings its questions back', () => fixture(async env => {
+  const { mock } = await import('node:test')
+  const { readAfterBotRefresh } = await import('./bot-refresh.fixture.ts')
+  Object.assign(env.row, { questions: [question] })
+  await readAfterBotRefresh(env.worker)
+  env.agents.push({ terminalId: 'term_live', sessionId: 'session-1', workspace: 'main' })
+  const reads = () => env.worker.logs.filter(line => line.includes('"event":"panel.refresh"')).length
+  const before = reads()
+  mock.timers.enable({ apis: ['setTimeout'] })
+  try {
+    await env.reopen()
+    Object.assign(env.report, { caidos: [], questions: [question] })
+    mock.timers.tick(60_000)
+    for (let turn = 0; reads() === before && turn < 1000; turn++) await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(reads(), before + 1)
+    const view = await env.worker.request('pendientes')
+    assert.deepEqual(view.projects[0].questions.map(item => item.msg_id), ['msg_q1'])
+  } finally { mock.timers.reset() }
+}))
+
+const found = (env: { worker: { logs: string[] } }) => env.worker.logs.map(line => JSON.parse(line))
+  .findLast(row => row.event === 'panel.reopen').found
+const resumed = { terminalId: 'term_woken', sessionId: 'session-1', workspace: 'lost' }
+
+test('a session that shows up after opening its workspace is focused, not duplicated', () => fixture(async env => {
+  env.onOpen(() => env.agents.push(resumed))
+  assert.deepEqual(await env.reopen(), { opened: false, focused: true })
+  assert.deepEqual(env.openedWorkspaces, ['lost'])
+  assert.deepEqual(env.focused, ['term_woken'])
+  assert.equal(env.created.length, 0)
+  assert.equal(found(env), 'woken')
+}))
+
+test('the woken session is looked up again every second', () => fixture(async env => {
+  env.onWait(count => { if (count === 3) env.agents.push(resumed) })
+  assert.deepEqual(await env.reopen(), { opened: false, focused: true })
+  assert.equal(env.waits(), 3)
+  assert.equal(env.created.length, 0)
+}))
+
+test('a tab of the job that has not resumed yet is focused instead of creating another', () => fixture(async env => {
+  env.terminals.push({ id: 'term_other', workspace: 'lost', title: 'orq-lost-2' }, { id: 'term_sleep', workspace: 'lost', title: 'orq-lost' })
+  assert.deepEqual(await env.reopen(), { opened: false, focused: true })
+  assert.equal(env.waits(), 10)
+  assert.deepEqual(env.focused, ['term_sleep'])
+  assert.equal(env.created.length, 0)
+  assert.equal(found(env), 'dormant')
+}))
+
+test('with no session and no tab after opening, exactly one tab is created', () => fixture(async env => {
+  assert.deepEqual(await env.reopen(), { opened: true, focused: true })
+  assert.deepEqual(env.openedWorkspaces, ['lost'])
+  assert.equal(env.waits(), 10)
+  assert.equal(env.created.length, 1)
+  assert.equal(found(env), 'none')
+}))
+
+test('a truncated tab list without the job tab after opening creates nothing', () => fixture(async env => {
+  env.truncateTerminals()
+  await assert.rejects(env.reopen(), /listar todas las pestañas/)
+  assert.equal(env.created.length, 0)
+}))
+
+test('a workspace that cannot be opened creates nothing', () => fixture(async env => {
+  env.failOpening()
+  await assert.rejects(env.reopen(), /No se pudo reabrir la pestaña/)
+  assert.equal(env.created.length, 0)
+  assert.ok(env.worker.logs.some(line => line.includes('"operation":"workspace.open"') && line.includes('"code":"unavailable"')))
+}))
+
+test('simultaneous requests open the workspace once and share the woken result', () => fixture(async env => {
+  env.onOpen(() => env.agents.push(resumed))
+  const results = await Promise.all([env.reopen(), env.reopen()])
+  assert.deepEqual(results, [{ opened: false, focused: true }, { opened: false, focused: true }])
+  assert.deepEqual(env.openedWorkspaces, ['lost'])
+  assert.equal(env.created.length, 0)
 }))
