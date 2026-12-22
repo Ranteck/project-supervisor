@@ -34,5 +34,20 @@ Lista de trabajo: se arregla en una sola tanda cuando lleguen todas las revision
 - C5 importante V `assets/segundo-plano.md:37` y plantilla de `ai-native-sdlc`: decir que la sección lleva una única línea, `Ninguna.`
 - C6 a C12 menores: `cierre revertir` solo cambia la cabecera; docstrings de `guardia`, `firma`, `freno` y `control.py` atrasados; perfil según ejecutor; orden de una frase.
 
+## `/code-review high` (todos V)
+- R1 importante `aislado:415-424`: un argumento de `bwrap` por objeto de git; con unos 2.900 objetos supera el tope de 9.000 y ningún agente arranca. Este repo ya
+  tiene 2.087. Hay que conservar lo que protege: que el agente no pueda cambiar ni borrar objetos existentes.
+- R2 importante `freno:1245` y `cierre:492`: cualquier archivo sin trackear frena la integración; la carpeta principal ya tiene dos. No contarlos en `freno`; en
+  `cierre`, no contar los que generan los propios scripts.
+- R3 = T4. R9 = T8, sube a importante. R10 = C1.
+- R4 importante `freno:87,1252`: el push se corta a los 30 s y gasta el OK sin publicar. Plazo propio, y cliente y unidad acordes. Junto con E8.
+- R5 importante `cierre:1003`: `MedidasError` sin atrapar tira `cierre resumen`. Junto con E12.
+- R6 importante `guardia:701`: `terminal list` sin `--limit`; una lista recortada pasa por «Orca sin responder». Usar `--limit 10000`, como `estado:903`.
+- R7 importante `freno:479-483`: si la carpeta del plugin cambia, el hook impide todo commit, también en ramas comunes. La salida rápida va antes de la comprobación, y
+  documentar `freno instalar` tras cada update. Mirar también la vuelta atrás: revertir el merge borra el script.
+- R8 importante `control.py:104-131`: una escritura cortada deja media línea y rompe el registro. Truncar al fallar y separar si falta el salto final.
+- R11 importante `aislado:30`: `SUPERVISAR_CONTROL_DIR` no entra al aislamiento. Solo afecta a quien la use; Denis no.
+- R12 menor `freno:876`: `gh pr --body foo merge 5` no se reconoce como merge. Negar opciones antes del subcomando.
+
 ## Pendientes de llegar
-`pr-review-toolkit` tests, `/code-review high`, adversario (`task_99056a687f34`) y suites completas.
+`pr-review-toolkit` tests, adversario (`task_99056a687f34`) y suites completas.
