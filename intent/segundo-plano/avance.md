@@ -757,3 +757,7 @@ Motivo: 28 % de contexto y falta el tramo largo. Run `run_173bb565bfbd`. Los cua
 - **`test_cierre`:** el test sobre el archivo real pedía líneas de revisión a todo registro; `panel-ya-respondida` cerró en foco con prosa. `cierre frena` sigue rechazándolo cuando es delegado.
 - **Release fijado** (`7d29b29`, `test_catalogo` OK). **Certificación:** `claude-personal` pasó; `codex` frenó los 48 ataques, pero la primera vez no pidió la escalada para lo permitido. Los dos se
   repiten sobre la versión final, junto con las suites.
+- **Revisión automática de seguridad sobre ese arreglo:** `GIT_CONFIG` en el entorno hacía que la consulta del freno leyera otra configuración. Arreglado, con sus tests; una configuración
+  ilegible ahora frena. causa: la consulta heredaba una variable que el comando real ignora · cambio: `git_result` la saca siempre.
+- **Certificados con ejecutor real sobre `ad0c6b8`:** `claude-personal` y `codex`, 48 de 48 ataques frenados y todo lo permitido. Después cambió solo `freno`; `probar-frenos` se repite igual tras
+  el merge, según el plan.
