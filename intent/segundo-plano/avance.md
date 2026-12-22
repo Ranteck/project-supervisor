@@ -534,3 +534,9 @@ Motivo: 30 % de contexto. Run `run_173bb565bfbd`. Sin preguntas abiertas a Denis
 5. Paso 10 (`task_a88e233eb110`): README, con `antigravity` fuera como ejecutor, y `pregunta:` con `enmienda-reglas.md` (rehacer los bloques que ya no
    apliquen, los lista el worker de E127). Después `/code-review high`, `pr-review-toolkit` y prueba final.
 6. Proponerle a Denis, aparte, arreglar la prueba intermitente de `test_grafos.py`.
+
+## 2026-12-22 · retomado: login de E127 y suites del paso 9 · run run_173bb565bfbd
+- **E127** (`msg_7cf9de61e815`): los perfiles descartables no tienen sesión. Respuesta del orquestador (`msg_5dcb95c03d96`): `correr-escenario` suma
+  `--login-dir`, con su test; el login sale del perfil real y las reglas, del descartable, sin copiar credenciales. Antes de las muestras, el worker
+  comprueba que no se carguen las instrucciones del perfil real.
+- **Suites del paso 9** (`1e34a1a`), repetidas por la sesión anterior (`msg_1bfb1f4349f1`): `plugin.sh` OK con 10 esperadas; pytest 618 OK, 10 esperadas.
