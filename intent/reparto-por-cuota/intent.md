@@ -1,5 +1,5 @@
 # Intención: reparto de workers según la cuota del momento
-Autor: Denis · Estado: borrador · Fecha: 2026-12-22
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-22
 
 ## Problema
 Los orquestadores eligen el worker con una tabla fija y se enteran de que un proveedor no tiene cuota
@@ -39,3 +39,6 @@ Antigravity y los dos perfiles de Claude.
 ## Preguntas abiertas
 - Umbrales: qué porcentaje frena un modelo tope (Astra, `max`) o baja el esfuerzo, y cuánto consume
   una tarea típica. Hoy no está medido.
+
+## Cambios
+- 2026-12-22: aceptado por Denis en el panel (`msg_2fd8136db480`, a): arranca cuando `segundo-plano` esté en `main`.
