@@ -27,6 +27,9 @@ Responder:
   Origen: Resultado 3.
 - REQ-10 MUST: si la pregunta ya se cerró, no se envía nada y se avisa como hoy. Origen: Restricciones.
 
+- REQ-11 MUST: las preguntas mandadas en el mismo segundo se muestran en el orden en que se enviaron.
+  Origen: Cambios, 2026-12-22. Criterio: cuatro enviadas seguidas se ven 1/4, 2/4, 3/4 y 4/4.
+
 ## Lo que cambia de specs anteriores
 - `canales`, REQ-13 ("avisa solo si el envío falla"): lo reemplaza REQ-8.
 - `responder-desde-panel`, REQ-6 ("tocar una opción envía su texto"): rige la opción más el comentario,

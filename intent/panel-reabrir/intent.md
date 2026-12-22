@@ -41,3 +41,5 @@ los dos perfiles.
   la carpeta principal.
 
 ## Cambios
+- 2026-12-22: suma el orden de las preguntas. "Las preguntas 1/4, 2/4, al panel llegaron desordenados.
+  para fixear" (Denis, 14:42, vía supervisor, `msg_df822dcbf8e0`).
