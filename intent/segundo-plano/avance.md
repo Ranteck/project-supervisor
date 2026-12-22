@@ -736,3 +736,16 @@ Motivo: 28 % de contexto y falta el tramo largo. Run `run_173bb565bfbd`. Los cua
 4. Suites completas repartidas en paralelo, `main` al día, prueba final, merge y «Después del merge» del plan, con las reglas globales aprobadas.
 5. Workers de Claude: pestaña propia con `--permission-mode auto` y `worker-start --terminal`; `--agent claude` los abre con bypass.
 6. Proponerle a Denis, aparte: arreglar la prueba intermitente de `test_grafos.py` y limpiar las 11 entradas muertas de su inventario (solo dan un aviso).
+
+## 2026-12-22 · retomado: última entrega de `f4`, docstrings y audits · run run_173bb565bfbd
+- **`f4` integrada y borrada** (`75a734c`): los objetos se montan antes que los frenos. El mutante que vuelve al orden anterior muere en sus tres casos.
+  Riesgo aceptado: un agente concurrente que le gane la carrera a `bwrap` puede montar una carpeta de objetos sobre otra ruta de la vista aislada. No se reprodujo, no escribe en lo protegido
+  del host y quitar esos montajes reabre algo peor (renombrar `objects/xx` y falsificar un objeto).
+- **Claves de sesión, cerrado** (`1ae3b57`, `629be0b`): cada lanzamiento ve `sessions/` vacía y propia en los dos perfiles, así que tampoco aparecen las claves que nacen después. Se monta al
+  final, sobre la ruta real, y se crea si falta. Los metadatos de una sesión aislada ya no quedan en el host; en el repo nadie los lee.
+- **C7, C9 y C12, hechos** (`a865964`). Al compararlos apareció un bug: `guardia limpiar` refrescaba `updated_at` y escondía que la guardia había dejado de correr. Arreglado, con su test.
+- **Audits de `unslop-anything`, `unslop` e `impeccable`** (`r_d17f607de10b`, sin mirar la interfaz en vivo): aprobado con cambios. Las preguntas que exigen la opción exacta avisan en su `resumen` que
+  con un comentario no autorizan, y la excepción de cierre dice qué no cumple (`9f5c821`). Riesgo aceptado: el resumen del freno recorta la lista de rutas. Descartados: marcar en el panel los intents
+  pausados y la guardia caída, que el spec no pide.
+- **En curso:** adversario de los arreglos (`task_17d6685dd0f7`, `ctx_42024819d4f5`, Antigravity, worktree `segundo-plano-adv2`), suites completas y `probar-frenos` de `claude-personal` y `codex`.
+- **Falta:** cerrar lo que encuentren, release en `supervisar/orca-catalog.json`, prueba final, merge y «Después del merge» del plan.
