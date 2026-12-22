@@ -21,6 +21,11 @@ Con las palabras de Denis (2026-12-22):
   less quota in other models, for example Antigravity, perhaps the use from their own quota is
   possible or is worth it». El reparto cuenta cada bolsa por separado, por proveedor y por cuenta.
 
+- La velocidad también cuenta, no solo el ahorro. Denis (2026-12-22): «por ahí son más lentos al
+  utilizar esos dos agentes. Por ahí vale la pena llenar la cuota de la cuenta personal de Claude porque
+  puede ser más rápido. La restricción de usar solo los workers para ahorrar tokens era más que nada
+  cuando tenía el plan de $20. Ahora tengo el de 100». Medir también la duración de cada despacho.
+
 Métrica: menos workers cortados por cuota y menos esperas. El registro llega a cubrir el 100 % de
 los despachos; hoy el 35 % no tiene modelo.
 
