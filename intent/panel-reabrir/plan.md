@@ -1,0 +1,145 @@
+# Reabrir pestañas desde el panel: plan de implementación (desde spec.md e intent.md, 2026-12-22)
+Estado: aceptado
+
+> **Para quien lo ejecute:** cada tarea va a un worker, con test primero, y el orquestador revisa el diff.
+
+**Objetivo:** tocar un trabajo sin pestaña la reabre, después de responder se puede ir a la pestaña, y responder tarda 2 s o menos.
+
+**Arquitectura:** el worker verifica y envía con procesos propios; para enviar abre una terminal vacía que solo hace de remitente. Sin el CLI de Orca, conserva las terminales de antes como respaldo. Reabrir vive en un módulo nuevo, `reabrir.ts`, que usa la API de Orca. El panel solo pide y muestra.
+
+**Tecnología:** TypeScript (`orca/worker`, `orca`), Python 3 de biblioteca estándar. Sin dependencias ni permisos nuevos.
+
+**Spec:** `intent/panel-reabrir/spec.md`
+
+## Por qué sin terminal
+Medido hoy: una terminal tarda de 1,5 a 1,9 s en arrancar. Verificar en ella y responder después da más de 2 s aun con una sola. Con el mismo programa, `PATH` y variables del worker, verificar tarda 0,4 s y una llamada a `orca` 0,03 s. El worker no encuentra `orca` en su `PATH`: está en `$ORCA_USER_DATA_PATH/linux-orca-cli-shim`. Si esa carpeta no existe (otro sistema u otra versión), sigue por terminal como hoy. No suma poder: el plugin ya corre comandos por terminal.
+
+Corregido al ejecutar (2026-12-22): `orca orchestration reply` y `send` exigen una terminal remitente (`no_active_sender_terminal`). Verificar va sin terminal; para enviar se abre una propia, sin comando y sin esperar su shell. Medido desde el CLI: crearla, 0,18 a 0,22 s; enviar, 0,07 a 0,10 s. Falta medirlo con el panel instalado.
+
+## Restricciones globales
+- Reabrir solo con un clic. Nunca dos pestañas para la misma sesión.
+- Reabrir no tiene tope de tiempo: "Si es reabrir pestañas y eso tarda, bueno, se acepta" (Denis, 2026-12-22). El tope de 2 s es solo para responder.
+- Nada se envía dos veces: ante la duda, el resultado es «Puede que haya llegado».
+- `estado` cambia igual en `supervisar/skills/supervisar/scripts/` y en `supervisar-orca/scripts/`.
+- Los tests nunca tocan el Orca real: borran `ORCA_USER_DATA_PATH` antes de activar el worker.
+- Los logs no llevan el texto de las respuestas ni de las preguntas.
+
+## Foco de revisión
+1. El proceso se corta después de enviar: se informa como incierto, no como fallo (tarea 2).
+2. Una respuesta con comillas, `$` o que empieza con `-` llega igual (tarea 2).
+3. La pestaña reabierta se cierra a mano y se toca otra vez: se reabre, no queda «ya abierta» (tarea 3).
+4. El trabajo volvió por otra vía mientras la fila era vieja: no se abre otra (tarea 3).
+5. La confirmación llega cuando ya se está en otra pregunta: el aviso lleva a la pestaña correcta (tarea 5).
+
+## Tareas
+Las tareas 1, 2 y 5 van en paralelo. Después, la 3 y la 4, también en paralelo. La 6 espera a `segundo-plano`.
+
+### Tarea 1: orden de envío
+**Archivos:** `estado` (las dos copias), `supervisar/tests/test_estado.py`.
+
+- [ ] Test que falla: cuatro preguntas con el mismo `created_at`, `sequence` 1 a 4 e ids en orden inverso salen en el orden de `sequence`. Otro: dos respuestas en el mismo segundo, vale la de menor `sequence`.
+- [ ] `order(row)` devuelve `(created_at, sequence, id)`; sin `sequence`, 0.
+- [ ] `python3 supervisar/tests/test_estado.py` y `tests/supervisar-orca-copia.sh` pasan. Commit con `Fixes:` si se ubica el commit de origen.
+
+### Tarea 2: responder sin esperar una terminal
+**Archivos:** `supervisar-orca/src/fuentes.ts`, `src/worker.ts`, `test/worker.test.ts`, `README.md`.
+
+**Produce:**
+- `orcaCliDirectory(env = process.env): string | null`: la carpeta del CLI si tiene un `orca` ejecutable.
+- `readProjectState(…, cliDirectory: string | null)` y `sendPanelResponse(…, cliDirectory: string | null)`: con carpeta corren un proceso; con `null`, la terminal de hoy.
+
+- [ ] Tests que fallan, con un `orca` falso en una carpeta temporal:
+  - verificar no llama a `terminal.create`; enviar crea una sola terminal, sin comando, como remitente, y el `orca` falso, que rechaza envíos sin remitente, recibe un solo `reply` con el texto exacto, también con `'`, `$HOME` y `-x`;
+  - una pregunta ya respondida no genera ningún `reply` y da el mismo aviso que hoy;
+  - un proceso cortado por tiempo al enviar da `{ ok: false, uncertain: true }`;
+  - la salida 3 de `responder` da lo mismo, por proceso y por terminal (hoy dice «No se envió»);
+  - sin la carpeta, abre las terminales de hoy.
+- [ ] Implementar con `execFile`, reutilizando los programas y el decodificador de marcos actuales. Tope de 23 s por proceso, como hoy. `PATH` = carpeta del CLI + el del worker.
+- [ ] El log `panel.responder` suma `duration_ms`, desde que llega el pedido, y `transport` (`process` o `terminal`), con test.
+- [ ] `orca plugin test` pasa. Commit.
+
+### Tarea 3: reabrir, en el worker
+**Archivos:** crear `supervisar-orca/src/reabrir.ts` y `test/reabrir.test.ts`; cambiar `src/protocol.ts`, `src/fuentes.ts`, `src/worker.ts`, `estado` (las dos copias) y `test_estado.py`.
+
+**Produce:**
+- `Fallen` suma `effort: 'medium' | 'high'` (el que `estado` ya calcula para su comando) y `blocked: 'sin_sesion' | 'sin_perfil' | 'sin_conversacion' | null`.
+- Pedido `reabrir`: entrada `{ project: string; run: string }`, salida `{ opened: boolean; focused: boolean }`.
+
+- [ ] Tests que fallan:
+  - abre una terminal en el workspace de la carpeta con `<perfil> --resume <sesión> --effort <effort> --autocompact 500k -- <mensaje>`, título `orq-<slug>`, y la enfoca;
+  - dos pedidos a la vez crean una sola terminal y reciben el mismo resultado;
+  - si `agents.list` muestra esa sesión en algún workspace del proyecto, la enfoca sin crear;
+  - si la pestaña recordada ya no existe, crea otra;
+  - si al releer el trabajo ya no está caído, no crea nada y lo dice;
+  - sin la carpeta, abre en la principal y el mensaje lo avisa;
+  - sin sesión, sin perfil o sin `~/.claude[-personal]/projects/*/<sesión>.jsonl`, `blocked` dice cuál y el pedido se rechaza;
+  - una entrada con campos de más o ids inválidos se rechaza.
+- [ ] Orden: buscar la pestaña viva; releer con `inflight ?? read()`; crear; enfocar. La pestaña nueva no va en `own`: el vigía la tiene que seguir.
+- [ ] Mensaje: «El usuario reabrió tu pestaña desde el panel. Corré `orca orchestration run-use --id <run>`, cargá `supervisar`, leé los mensajes sin leer, mandá el alta de nuevo y seguí con lo pendiente.» Sin carpeta, suma: «Tu carpeta <ruta> ya no está disponible: estás en la principal del proyecto.»
+- [ ] Log `panel.reopen` con `run`, `outcome`, `opened`, `focused`, `fallback_directory` y, si falla, `operation` y `code`.
+- [ ] `orca plugin test` y `test_estado.py` pasan. Commit.
+
+### Tarea 4: reabrir, en el panel
+**Archivos:** `supervisar-orca/src/panel.tsx`, `src/panel.check.ts`, `test/panel.test.tsx`, `README.md`.
+**Usa:** el pedido `reabrir` y `Fallen.blocked` de la tarea 3.
+
+- [ ] Tests que fallan:
+  - tocar la fila manda `{ project, run }` una sola vez aunque se toque dos veces, y mientras tanto dice «Abriendo…»;
+  - una fila con `blocked` no se puede tocar y dice el motivo;
+  - un error se ve en esa fila, y tocarla otra vez reintenta.
+- [ ] Cada trabajo es un `ListItem`. Textos:
+  - «Tocá para reabrirla: retoma el trabajo sola y gasta cuota. Si lo pausaste, no hagas nada: sale de la lista a los 7 días.»
+  - «No se puede reabrir desde acá: no quedó guardada su sesión.» / «… no se sabe con qué perfil corría.» / «… su conversación ya no está en el disco.», y en los tres: «Pedile al supervisor que lo retome.»
+- [ ] Escenarios de `panel.check.ts`: trabajo que se puede reabrir y trabajo bloqueado. `orca plugin test` y `check` pasan. Commit.
+
+### Tarea 5: ir a la pestaña al responder
+**Archivos:** `supervisar-orca/src/panel.tsx`, `test/panel.test.tsx`, `README.md`.
+
+- [ ] Tests que fallan:
+  - con un envío en curso, «Ir a la pestaña» está activo, tocarlo pide `ir-a-pestana` y no manda otro `responder`; opciones, Enviar y «Ya resuelta» siguen apagados;
+  - al tocar una opción con otra en cola, tras confirmarse aparece «Enviado a …» en la caja de abajo, y su botón pide la pestaña de la primera;
+  - si la pregunta no tiene pestaña, el aviso va sin botón; si el envío falla, no hay aviso de éxito.
+- [ ] `NoticeState` suma `terminal?: string` y `below?: boolean`. El detalle muestra arriba los avisos comunes y abajo los `below`; la lista, los dos.
+- [ ] Cambiar los tests que exigían no avisar tras el avance automático: Denis lo cambió en `msg_5770361bd89a`. Decirlo en el commit.
+- [ ] `orca plugin test` y `check` pasan. Commit.
+
+### Tarea 6: «Suspendido»
+Solo cuando `segundo-plano` esté en `main`. Si no llegó cuando lo demás esté listo, va a `intent/deuda.md` y se entrega sin esto.
+**Archivos:** `estado` (las dos copias), `fuentes.ts`, `protocol.ts`, `reabrir.ts`, `panel.tsx` y sus tests.
+
+- [ ] Tests que fallan: un trabajo pausado y sin pestaña sale en `suspendidos` (misma forma que `caidos`) y no en `caidos`; el vigía no lo da por caído; el panel lo muestra en «Suspendido · N» y se puede tocar.
+- [ ] Implementar y commitear. Reabrirlo no le quita la pausa.
+
+## Construido distinto de lo planeado
+Ningún cambio toca un requisito. Salen de las revisiones y los audits; el detalle está en `avance.md`.
+- **Reabrir, worker (tarea 3):** la sesión viva se busca en todos los workspaces locales, no solo en los del proyecto, y otra vez justo antes de crear. Las aperturas van de a una. La pestaña recordada vale 60 s si Orca no ve un agente adentro, y se olvida si tiene otra sesión. Tras una apertura sin confirmar, no se abre otra durante 60 s.
+- **`effort`:** si el `estado` instalado es anterior y no lo manda, se usa `high`.
+- **Reabrir, panel (tarea 4):** si la pestaña se abrió pero no se pudo ir a ella, la fila lo dice, y tocarla de nuevo va a esa pestaña. Si Orca no confirma a tiempo, pide fijarse antes de tocar otra vez.
+- **Responder, panel (tarea 5):** el aviso recorta la respuesta a 90 caracteres y su botón dice «Ir a la pestaña contestada»: con el nombre del orquestador no entraba a 320 px, y el mismo texto que el botón del encabezado los confundía. `NoticeState` suma también `entryId` y `tabError`.
+
+## Tests por requisito
+| Requisito | Tests |
+| --- | --- |
+| REQ-1, REQ-2, REQ-3 | tareas 3 y 4 |
+| REQ-4 | tarea 3, sin la carpeta |
+| REQ-5 | tareas 3 y 4, `blocked` |
+| REQ-6 | tarea 6 |
+| REQ-7, REQ-8 | tarea 5 |
+| REQ-9 | tarea 2, `duration_ms`; mediana con el panel instalado |
+| REQ-10 | tarea 2, pregunta ya respondida |
+| REQ-11 | tarea 1 |
+
+## Riesgos
+- La carpeta del CLI es interna de Orca: si cambia, se vuelve a la terminal y al tiempo de hoy. Se ve en `transport`.
+- `segundo-plano` también cambia `estado` y el catálogo: quien mergee segundo integra `main` y vuelve a fijar el release.
+- No está comprobado que Orca deje abiertas las pestañas que creó el plugin al reiniciarlo o actualizarlo. Se prueba con `menu-canales`, que está sin uso: si se cierra, su conversación sigue en el disco.
+
+## Entrega y vuelta atrás
+Antes de la prueba final: suites completas; un agente nuevo intenta romper el cambio; `/code-review medium main...feat/panel-reabrir`; `/pr-review-toolkit:review-pr tests errors comments types`; la línea de «Entrega» del `CLAUDE.md` dice «sobre el último commit que se instala»; `main` integrado; `unslop-anything`, `unslop` e `impeccable` sobre ese último commit, incluido `b6b8fef`; release fijado en `supervisar/orca-catalog.json`.
+Después del merge: en `~/Proyectos/project-supervisor`, `orca plugin update local.supervisar-orca` y `orca plugin restart local.supervisar-orca`.
+Comprobación: `contentHash` instalado igual al del catálogo; Denis reabre `menu-canales` y se abre una sola pestaña con su conversación; esa pestaña sigue abierta después de otro `restart` y otro `update`; mediana de `duration_ms` de cinco respuestas, 2000 o menos; capturas de la lista a 320 px.
+Señal para volver atrás: una respuesta perdida o duplicada, una sesión abierta dos veces o equivocada, o una pestaña de trabajo cerrada por el plugin.
+Cómo deshacer: `git diff --binary <previo> <nuevo> | git apply -R --index`, `git commit -m "revert: panel-reabrir"`, push, `update`, `restart` y comprobar el hash previo.
+
+## Prueba
+`orca plugin test` y `orca plugin check` en `supervisar-orca/`; los módulos de `supervisar/tests`; `tests/plugin.sh`, `tests/readme.sh`, `tests/supervisar-orca-copia.sh` y `tests/espejos.sh` (tope de 25 minutos). Todo en exit 0.
