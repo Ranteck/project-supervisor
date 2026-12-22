@@ -941,3 +941,16 @@ Motivo: 31 % de contexto. Sin workers trabajando ni preguntas abiertas a Denis. 
 8. Limpieza: workers sin `released`, worktrees `segundo-plano-final` y `segundo-plano-final2` con sus ramas (solo tienen `__pycache__` sin trackear). Después, archivo y `cierre:`.
 - **Señal para volver atrás y cómo deshacer:** en el plan; los SHA, arriba.
 - **Para el supervisor:** proponerle a Denis arreglar la prueba intermitente de `test_grafos.py` y limpiar las 11 entradas muertas de su inventario.
+
+## 2026-12-22 · después del merge, pasos 1 a 4 · run run_173bb565bfbd
+- **1. Plugin en los dos perfiles:** sin cambios. `~/.claude-personal/plugins` es un enlace a `~/.claude/plugins` y la instalación desde carpeta se lee en vivo (README, «Live editing»): esta sesión
+  cargó las skills de `main`. `claude plugin list` muestra una versión vieja porque es la del registro, no la que se lee. Las sesiones abiertas la toman con `/reload-plugins`.
+- **2. Reglas globales:** los dos diffs aplicaron (el de `CLAUDE.md`, corrido 7 líneas; ninguna frase reemplazada había cambiado) y las líneas son las aprobadas en `msg_575fee48fcb5`.
+  `house-rules` `18d47c1`, dotfiles `c7a7911`, pusheados. `sync-agents --apply` salió 0 y las reglas de Codex y Gemini tienen el texto nuevo.
+- **3. Unidades y frenos:** antes de prender el timer, tres pasadas de `guardia` con dobles: 5 proyectos, 0 avisos. Las cuatro unidades están en `~/.config/systemd/user`, con el socket y el timer
+  activos; la primera pasada real dio 0 avisos. `freno instalar` salió 0 en project-supervisor, flock-validate y trading-engine_v3; `comprobar` y un push de prueba (`--dry-run`) pasan en los tres.
+  Avisados los tres supervisores.
+- **4. Merge protegido sin OK**, en un repo descartable con los hooks reales: el merge directo y el de un script hijo salen 128 y `main` no se mueve; el push directo sale 1 y el remoto no se mueve;
+  el merge y el push normales salen 0; `desinstalar` no deja hooks ni `gc.packRefs`. `probar-frenos` de `claude-personal` y `codex`: en curso.
+- **6. Pestaña dormida, indicio:** la hibernación de Orca está prendida (`experimentalAgentHibernation`, 30 minutos) y el registro de cada pestaña guarda el comando sin envoltorio (`claude`, `codex …`).
+  También hay registros de origen `live`, que reanudan al reabrir Orca. Falta verlo en vivo con una pestaña nacida dentro de `aislado`.
