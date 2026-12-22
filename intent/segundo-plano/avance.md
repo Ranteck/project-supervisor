@@ -655,3 +655,7 @@ preguntas abiertas a Denis. Suites en verde sobre `31d3915`; los arreglos todav�
   `filesModified`, y 22 de los 46 de este run no lo traen. Pasa a contarlo como posible autor, que solo bloquea al revisor si es el mismo worker.
   causa: el spec del arreglo pidió rechazar sin mirar datos reales · cambio: antes de pedir un campo de Orca como obligatorio, contar cuántos mensajes reales lo traen.
 - **Interferencia:** los dos agentes compartían el scratchpad y uno corrió el script de mutantes del otro sobre `f3`. Cada uno tiene ahora su carpeta y la 3 repite sus veredictos.
+- **La 1, aceptada e integrada** (`99e3949`; corrección de E5 y E6 en `55bf966`). Diff de los scripts leído entero; el orquestador repitió 13 mutantes en copias aparte (respuesta estricta en
+  sus cuatro usos, `b`, respuesta posterior, foco previo, autor y posible autor, truncado) y los 13 mueren. La suite completa se corre con los cuatro arreglos juntos.
+  La revisión automática de seguridad pidió resolver el handle de cada `worker_done` contra su worker: no aplica, coinciden en los 46 de este run.
+  Reglas, README y Tarea 12 del plan, al día con lo construido.
