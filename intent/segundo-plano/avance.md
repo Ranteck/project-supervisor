@@ -779,3 +779,65 @@ Motivo: 30 % de contexto. Run `run_173bb565bfbd`, sin workers activos ni pregunt
 4. Con la prueba aprobada: merge, «Después del merge» del plan con las reglas globales aprobadas, y los pasos del plugin que pide el `CLAUDE.md` del repo. Hay que correr `freno instalar` en cada repo.
 5. Cerrar las dos tareas `blocked` del run (`task_94b62c7ad2a1` y `task_6c9091b304cc`), que quedaron de pasos ya aceptados, después de leerlas.
 6. Proponerle a Denis, aparte: arreglar la prueba intermitente de `test_grafos.py` y limpiar las 11 entradas muertas de su inventario (solo dan un aviso).
+
+## 2026-12-22 · prueba final · run run_173bb565bfbd · task_035c9f933cd2
+prueba final: aprueba · commit ff9a1512385d9986ff9563354f85f5c1e56a7a92
+
+### Comandos y suites
+python3 "$PWD/supervisar/skills/supervisar/scripts/grafos" → exit 0 (creado: graphify y codegraph)
+uv run --offline --with pytest python3 -m pytest supervisar/tests -q → exit 0 (748 passed, 10 xfailed, 700 subtests passed)
+uv run --offline --with pytest python3 -m pytest ai-native-sdlc/tests -q → exit 0 (26 passed, 9 subtests passed)
+cd supervisar-orca && orca plugin test . --json → exit 0 (420 pass, 0 fail)
+cd supervisar-orca && orca plugin check . --json → exit 0 (valid: true, errors: [])
+bash tests/plugin.sh < /dev/null → exit 0 (Ran 758 tests, OK expected failures=10; validaciones, jam-noctura, orquestar y handoff-clear OK)
+bash tests/espejos.sh → exit 0 (ok espejos iguales)
+bash tests/readme.sh → exit 0 (OK: root README and 6 folder READMEs verified)
+bash tests/supervisar-orca-copia.sh → exit 0 (estado, avisos, responder, canal y canales.py idénticos)
+
+### Escenarios
+1. segundo-plano a foco → pasa (repo y dos worktrees leen foco; firma plan rechaza con exit 4 not_segundo_plano)
+2. proyecto sin nivel → pasa (exit 0, stdout foco, stderr WARNING missing_nivel)
+3. tanda 3 de 5 contestadas → pasa (estado --json muestra answered=3, open=2, complete=false; firma intent exit 4 incomplete_batch; intent sigue borrador)
+4. cambio de una línea en spec firmado → pasa (antes válida exit 0; después verificar spec y verificar plan exit 4 signature_mismatch)
+5. duda tardía no freno → pasa (regla en supervisar/skills/supervisar/assets/segundo-plano.md:117; cierre resumen muestra la decisión con cómo revertir)
+6. regresión crítica sin respuesta → pasa (firma spec exit 4 critical_regression_open nombrando msg_reg_crit_1; con respuesta b de Denis vuelve a firmar exit 0)
+7. freno instalado en repo descartable → pasa (merge protegido sin OK sale 128 directo y desde script hijo sin mover main; merge y push normales exit 0)
+8. OK de Denis vencido o reusado → pasa (comprobar exit 4 y merge 128 con diff cambiado; merge único exit 0; segundo habilitar/comprobar exit 4 y segundo merge 128)
+9. cierre frena restricción de seguridad no verificable → pasa (exit 4, blocking_no_verificable con la cita)
+10. disenso en cierre resumen y medidas del piloto → pasa (Decisión 2 [disenso o riesgo aceptado] abre Lo más dudoso con cómo revertir y omite Decisión 1 revisada sin disenso; metricas --piloto muestra las tres medidas con motivo sin datos)
+11. guardia con Orca caído e intent pausado → pasa (t+3m 0/0, t+6m 1/1, t+9m 1/1 con dobles; estado muestra pausado en pausados, caidos=[], pregunta del pausado sigue abierta)
+12. tope de SKILL.md → pasa (supervisar/skills/supervisar/SKILL.md: 33974 bytes <= 34000)
+
+### Entrega
+intent/segundo-plano/plan.md:360-373 → pasa (cinco campos completos: Antes de la prueba final, Después del merge, Comprobación, Señal para volver atrás, Cómo deshacer; suites verdes, copias idénticas, release fijado en supervisar/orca-catalog.json:14, SKILL.md 33974 bytes, respuesta de Denis a tarea 10 msg_575fee48fcb5 en intent/segundo-plano/avance.md:606,612)
+
+### Revisión de cierre
+Resultado esperado · "Denis fija el nivel de cada proyecto: en foco (como hoy) o en segundo plano." → cumple · escenarios 1 y 2; supervisar/skills/supervisar/scripts/nivel
+Resultado esperado · "En segundo plano, el orquestador trae el intent con todas sus preguntas abiertas en una sola tanda." → cumple · escenario 3 (estado --json batch complete=false, firma intent exit 4 incomplete_batch); supervisar/skills/supervisar/assets/segundo-plano.md
+Resultado esperado · "Después sigue solo hasta el merge: aprueba spec y plan con su revisión y, ante una duda de diseño tardía, elige su recomendada y la anota." → cumple · escenarios 4 y 5; supervisar/skills/supervisar/assets/segundo-plano.md:117
+Resultado esperado · "Vuelve a frenar solo por lo irreversible (dinero real, publicar, borrar, secretos) o si hay que cambiar el intent." → cumple · escenarios 7 y 8; supervisar/skills/supervisar/assets/segundo-plano.md:127
+Resultado esperado · "Al cerrar cada feature, un resumen: qué se hizo, qué decidió el agente y qué descartó, costo y cómo revertir." → cumple · escenarios 5 y 10 (cierre resumen)
+Resultado esperado · "Se le notifica «lo que necesite decidir o algo que me tenga que enterar»: lo que frena, cada cierre (como hoy) y las caídas (orquestador caído, reinicio de la PC)." → no verificable · con dobles guardia avisó 1 vez por episodio (escenario 11); activación del timer y recepción real en el celular se comprueban tras el merge según plan.md:363-368 (Después del merge / Comprobación)
+Resultado esperado · "Piloto: flock-validate en foco («donde toda mi atencion va»); project-supervisor y trading-engine en segundo plano." → no verificable · asignación del piloto pendiente de plan.md:363-366 (Después del merge)
+Resultado esperado · "Se mira a las 2 semanas o a las 5 features cerradas. Sirve si, además de la tanda inicial, le llegan 3 preguntas o menos por feature y revierte menos de 1 de cada 5 decisiones del agente; también se mide la espera más larga de algo que frenaba." → no verificable · medición real pendiente tras el piloto (plan.md:363-366); metricas --piloto mostró las tres medidas con motivo en escenario 10
+Usuarios y sistemas afectados · "AI-NATIVE-SDLC.md y el CLAUDE.md global, que hoy exigen su firma en spec y plan (fuera del monorepo)." → no verificable · enmienda aprobada en msg_575fee48fcb5 (avance.md:612), se aplica en ambos perfiles tras el merge según plan.md:363
+Restricciones · "Canal: panel de Orca en la PC y Claude Code Remote afuera, «como hoy»." → cumple · git diff --stat origin/main...HEAD -- supervisar-orca/src/ vacío; orca plugin test 420/420 y check valid
+Restricciones · "El dinero real en trading-engine sigue frenado hasta su OK, con cualquier nivel." → cumple · supervisar/skills/supervisar/assets/segundo-plano.md:127 (dinero real lo ejecuta Denis a mano); habilitación real de trading-engine tras el merge (plan.md:365-366)
+Restricciones · "Un cambio a las reglas o permisos que controlan a los orquestadores pide el OK de Denis, también en segundo plano" → cumple · escenarios 7 y 8 (skills/demo/SKILL.md frenado sin OK directo y desde script hijo)
+Restricciones · "Arranca cuando cierre menos-tokens: los dos tocan la skill supervisar." → cumple · commit ff9a1512385d9986ff9563354f85f5c1e56a7a92 con plan.md:2 aceptado sobre origin/main
+Fuera de alcance · "Telegram, el bot y una vista que junte proyectos en remoto." → cumple · git diff --stat origin/main...HEAD -- supervisar/skills/supervisar/scripts/telegram supervisar-orca/src/ vacío
+Preguntas abiertas · "Para el spec: qué corre fuera de las sesiones para avisar una caída." → cumple · guardia + supervisar-guardia.{service,timer} en supervisar/skills/supervisar/assets/, probado con dobles en escenario 11
+Cambios · "2026-12-19: desvío del playbook... En segundo plano, la decisión humana es el intent con su tanda de preguntas, y spec y plan los aprueba el orquestador." → cumple · escenarios 3, 4 y 5
+Cambios · "2026-12-22: ante una regresión crítica de una feature delegada, el orquestador no firma spec ni plan en ese proyecto «hasta tu respuesta, sin vencimiento»." → cumple · escenario 6 (exit 4 critical_regression_open y reanudación con respuesta b)
+Flujo · "revisión de punta a punta en el commit ff9a1512385d9986ff9563354f85f5c1e56a7a92" → cumple · suites en exit 0 y escenarios 1-12 aprobados en repos descartables
+Finalización · "intent, spec y plan en Estado: aceptado, plan hecho y nada sin commitear" → cumple · intent.md:2, spec.md:2, plan.md:2 en Estado: aceptado; git diff --stat vacío (solo supervisar/skills/supervisar/scripts/__pycache__/ sin trackear por ejecución de Python)
+
+deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · prueba intermitente en supervisar/tests/test_grafos.py (test_el_hook_no_demora_con_un_comando_colgado) registrada en avance.md aunque pasó en esta corrida
+deuda · infraestructura · impacto 3 · riesgo 2 · esfuerzo 4 · antigravity no puede certificarse dentro de aislado (necesita D-Bus/Secret Service); queda fuera como ejecutor en segundo plano
+deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · parser de prueba final en scripts/cierre solo lee el primer veredicto de cada línea tras cinco vueltas de arreglo (límite conocido en avance.md)
+deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · aviso a runs vivos al liberarse la última regresión crítica y ajuste de assets/segundo-plano.md tras ac22287 sin escenario propio
+
+### Verificación del orquestador
+- Suites repetidas enteras en este worktree, partidas en paralelo: todas en 0, con los mismos 748 y 26 tests. El worktree de la prueba sigue en `ff9a151`; el nivel real y las unidades de systemd, sin tocar.
+- Cuatro puntos `no verificable`: se comprueban después del merge. Van a Denis como `pregunta:` antes de mergear.
+- Traspaso: escape de `GIT_CONFIG` registrado (`e_b66b902de2e0`); `task_94b62c7ad2a1` y `task_6c9091b304cc`, cerradas como canceladas.

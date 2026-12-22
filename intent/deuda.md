@@ -12,6 +12,9 @@
 | 16 | el resumen de metricas no muestra el balde ajeno (US$ 51), y el consumo de worktrees ya borrados de este proyecto cae ahí (Fable, msg_f347e0b92c83) | código | 2 | 2 | 2 | intent/ | — |
 | 16 | metricas --desde no tiene subtotal de Antigravity por run y por modelo: para comparar el gasto de agy entre intents hay que correr metricas por cada uno (Denis, msg_9fa528d38b6d, a; para decidir la tabla de reparto) | código | 3 | 1 | 2 | intent/ | — |
 | 16 | Responder desde el panel tarda 3,6 s y la meta es 2 s: abre dos terminales temporales (verificar y enviar) y la medida tardó 1,3 s en arrancar zsh; probar verificar y enviar en una sola | código | 3 | 1 | 2 | intent/panel-ya-respondida/ | — |
+| 16 | prueba intermitente en supervisar/tests/test_grafos.py (test_el_hook_no_demora_con_un_comando_colgado) | pruebas | 2 | 2 | 2 | intent/segundo-plano/ | — |
+| 16 | el parser de prueba final de scripts/cierre solo lee el primer veredicto de cada línea | código | 2 | 2 | 2 | intent/segundo-plano/ | — |
+| 16 | sin escenario propio: aviso a runs vivos al liberarse la última regresión crítica y el ajuste de assets/segundo-plano.md posterior a ac22287 | pruebas | 2 | 2 | 2 | intent/segundo-plano/ | — |
 | 15 | «Modelo y effort por rol» de metricas lista modelos y efforts por separado; que el orquestador corrió en Fable xhigh solo se ve emparejado en Turnos (los 20 más caros), así que una sesión Fable xhigh barata no aparece | código | 2 | 1 | 1 | intent/ | — |
 | 15 | README de supervisar-orca: la barra de estado también cuenta conflictos; la tabla de permisos no dice todos los usos de settings:own, storage:own y terminal:send; y al tocar una opción con otra pregunta en cola el panel avanza antes de confirmar y no avisa (REQ-13) | documentación | 2 | 1 | 1 | intent/panel-auditoria/ | — |
 | 15 | supervisar: en foco, cada pregunta: que elige entre alternativas marca una opción con (recomendada); las de aprobación y los frenos no. Después del merge de segundo-plano y con OK de Denis | documentación | 2 | 1 | 1 | intent/archivo/supervisor-a-pedido/ | — |
@@ -21,3 +24,4 @@
 | 12 | Los 30 conectores de claude.ai de la cuenta de ~/.claude siguen prendidos en todos los proyectos: relevar por cuenta y apagar los que no se usan | infraestructura | 2 | 1 | 2 | intent/menos-tokens/ | — |
 | 10 | La plantilla de prueba final no dice desde dónde se corre orca plugin check (va en supervisar-orca, no en la raíz) | documentación | 1 | 1 | 1 | intent/ | — |
 | 10 | README.md:58 de la raíz dice Orca >=1.4.260 y el manifiesto de supervisar-orca pide 1.4.306 | documentación | 1 | 1 | 1 | intent/panel-auditoria/ | — |
+| 10 | Antigravity no puede certificarse dentro de aislado (necesita D-Bus y Secret Service): queda fuera como ejecutor en segundo plano | infraestructura | 3 | 2 | 4 | intent/segundo-plano/ | — |
