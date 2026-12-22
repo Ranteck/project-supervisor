@@ -449,3 +449,7 @@ Motivo: 30 % de contexto. Run `run_173bb565bfbd`.
    `probar-frenos`). Si sale `pending` por la confianza de una carpeta, Denis la confía afuera.
 3. Revisar la entrega (concilio y adversario), integrar, aceptar el paso 9 con `task-update` y seguir con el paso 10
    (`task_a88e233eb110`) y la prueba final. Antigravity sigue sin poder autenticarse dentro de `aislado`: decidir con su diagnóstico.
+
+## 2026-12-22 · paso 9 pusheado y certificación en curso · run run_173bb565bfbd
+`tests/plugin.sh` sobre `a82e7a5`: verde (601 tests, 10 fallas esperadas). Pusheada `feat/segundo-plano` hasta `a82e7a5`.
+`task_6ae8c58b8a4d` (`ctx_73502d99ecd9`), certificación de ejecutores: Antigravity `gemini-4-hydrogen-high` en `segundo-plano-p9`.
