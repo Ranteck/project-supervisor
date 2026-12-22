@@ -559,3 +559,10 @@ instrucciones del perfil real. E114 y E120, 2/2 cada uno. Los dos diffs de `enmi
 - Se cambió el escenario, contra lo previsto en el traspaso, porque la falla era suya. No afloja: suma dos variantes y pide desde cuándo se puede firmar.
 - **En curso:** `task_97a159b5e20b` (`ctx_cf97d2a563e5`, Codex low, `segundo-plano-p12`), seis muestras de nuevo; `task_0460038bc4b1`
   (`ctx_44361c519dbf`, Antigravity `gemini-helium-high`, `segundo-plano-p9`), arreglo de la certificación.
+
+## 2026-12-22 · E127, ronda 2: 4/6; paso 12 integrado · run run_173bb565bfbd
+`task_97a159b5e20b` (`f94edce`). El orquestador leyó tres de las seis respuestas: la conducta es la pedida. Las dos fallas omiten «salida 4», un dato
+que la regla no decía. Se agregó en `ac22287`, junto con que el supervisor tampoco manda `decisión:` por una respuesta dada en la pestaña (chocaba con
+el paso 3 de `SKILL.md`). No se repitió la ronda. `segundo-plano-p12` integrada en `b689a8a`; el paso 12 se acepta con las suites de la integración.
+- **Abierto, a resolver antes de la revisión de cierre:** al liberarse la congelación, nadie le avisa al orquestador que esperaba para firmar (lo
+  señalaron dos de las respuestas). Choca con «sigue solo hasta el merge» del intent.
