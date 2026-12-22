@@ -695,3 +695,5 @@ Motivo: 30 % de contexto. Run `run_173bb565bfbd`, sin workers activos ni pregunt
   que fallaban antes; `test_cierre.py`, 37 OK. Contra las 511 líneas de revisión reales de `intent/`, la regla no rechaza ninguna.
   causa: cada arreglo miraba solo lo que quedaba fuera de las citas · cambio: antes del veredicto leído no puede haber comillas sin cerrar ni un veredicto que frena tras una flecha, citado o no.
 - **Límite conocido:** vale el primer veredicto; lo que diga después la evidencia no se interpreta. Si aparece otra vuelta, gramática estricta y rechazar el resto (8.6).
+- **14:10, la 2 y la 4 en curso con Claude Sonnet 5.6 medium**, no con Codex: lo decidió Denis por el supervisor (`msg_d64e22c8deaf`), «it's just code». `ctx_933f986b1558` en `f2` y
+  `ctx_ae80113cecc8` en `f4`, base `ce80987`. El despertar de las 14:49 quedó cancelado. La revisión no cambia: diff entero, mutantes, R1 con cuidado y audits.
