@@ -599,3 +599,13 @@ Motivo: 29 % de contexto antes de una revisión pesada. Run `run_173bb565bfbd`. 
 4. Con la respuesta a `msg_804f4f502808`: resolver el gate y aceptar el paso 10. `b` deja la activación sin hacer y hay que volver a Denis por el intent.
 5. Suites completas, prueba final (paso 8 de `supervisar`), merge y los pasos de «Después del merge» del plan.
 6. Proponerle a Denis, aparte, arreglar la prueba intermitente de `test_grafos.py`.
+
+## 2026-12-22 · retomado: revisiones de toda la rama · run run_173bb565bfbd
+- **`main` integrada** (`31d3915`), sin conflictos. Suites completas corriendo sobre ella. Tarea 12 del plan precisada (`edb8156`).
+- **Reglas globales:** Denis contestó `msg_804f4f502808` con «Cuáles son los cambios.», que no elige opción. Se agregó «En llano» a
+  `enmienda-reglas.md` y se repreguntó: `msg_575fee48fcb5`, gate `gate_f2616187bdc7`. causa: la pregunta remitía a los diffs · cambio: la
+  explicación en llano va en la pregunta, con lo que Denis pierde primero.
+- **En curso:** `/code-review high`; `pr-review-toolkit` (tests, errors, comments, types); `task_99056a687f34` (`ctx_70deea5b3ae2`, Antigravity
+  `gemini-helium-high`, worktree `segundo-plano-adv`), adversario de la rama integrada.
+- **Audits de Unslop e Impeccable** (pedido de Denis para cambios del plugin, vía `msg_b81f301ed43a`): no aplican. La rama no toca `supervisar-orca/src`,
+  donde está la interfaz; solo cambia las copias de `estado` y `responder` y el release. Si un arreglo toca `src`, se corren.
