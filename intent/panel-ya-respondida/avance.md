@@ -34,3 +34,23 @@ Fix sin intent propio. Planes aprobados por Denis en el panel:
 6. Medir en el panel instalado el tiempo del toque a la confirmación y sacar capturas de una pregunta con resumen y de la fila «Pestaña cerrada».
 7. Mandar a `term_11923e5d-1fa1-406b-8bb9-5e610e3e953d` esa medida y el resultado de los audits. Avisar a `run_173bb565bfbd` (segundo-plano): esta rama cambia `estado` en las dos copias y `orca-catalog.json`; al integrar hay que conservar `origin`, el pool y `--pregunta`, y volver a fijar el release.
 8. Limpiar los worktrees `panel-ya-respondida-adv` y `panel-ya-respondida-demora` (sus workers quedaron abiertos).
+
+## 2026-12-22 · revisiones y release · sesión 5f41755e-e223-4f7c-b3f5-0338de5cf3b3
+
+**Hecho (puntos 1 a 4):**
+- `fe8180b` `estado --pregunta`, aceptado: igual a la lectura completa en 41 preguntas reales; medianas del worker 2,05 s → 1,04 s (abierta) y 0,58 s (cerrada).
+- `b6b8fef` arreglos de las revisiones: el aviso tardío va abajo y no corre las opciones; el rótulo dice cuándo el texto viaja como comentario; los errores del comentario no pisan «Puede que haya llegado» y dicen cuánto sobra.
+- Tests de los dos adversarios integrados, sin ADV-3, ADV2-5 ni ADV2-12 (riesgos aceptados).
+- `main` integrado y release fijado (`26c513c`). Plugin 420/420, Python 437 sin fallas inesperadas.
+
+**Revisiones:** `/code-review medium` y audits de Unslop e Impeccable `r_559d114dc8d6`; adversario `r_18819002e3b7`, aprobado. Cubren hasta `fb7231b`; `b6b8fef` lo revisó el orquestador.
+
+**Cuota:** Codex, Gemini y Opus de Antigravity se agotaron; el adversario, los arreglos y la prueba final van con subagentes `ejecutor`.
+
+**Riesgos aceptados, además de los de arriba:**
+- Volver con «Anterior» antes de la confirmación deja la pregunta ya cerrada con opciones que no hacen nada; se sale con «← Pendientes».
+- «A los 7 días» se cuenta desde la última alta, no desde la pausa; es el texto del plan aprobado.
+- Si Orca se cuelga y se corta `estado`, hasta 8 listas de tareas siguen vivas unos segundos.
+- Una pregunta que cite «reemplaza a msg_…» pierde esa frase en pantalla.
+
+**Sigue:** desde el punto 5.
