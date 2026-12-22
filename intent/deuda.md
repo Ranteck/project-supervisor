@@ -25,6 +25,7 @@
 | 15 | supervisar: en foco, cada pregunta: que elige entre alternativas marca una opción con (recomendada); las de aprobación y los frenos no. Después del merge de segundo-plano y con OK de Denis | documentación | 2 | 1 | 1 | intent/archivo/supervisor-a-pedido/ | — |
 | 15 | supervisar: un orquestador que arranca sin archivo run avisa en una línea que sus preguntas no salen en el panel y propone abrir un supervisor, sin crear el buzón. Después del merge de segundo-plano y con OK de Denis | documentación | 2 | 1 | 1 | intent/archivo/supervisor-a-pedido/ | — |
 | 15 | reabrir desde el panel un trabajo caído de un proyecto en segundo plano: hoy se bloquea y lo retoma el supervisor; falta lanzarlo con aislado | código | 3 | 2 | 3 | intent/segundo-plano/ | — |
+| 15 | test_concurrent_gh_spending_has_one_winner (supervisar/tests/test_freno.py) se cuelga si plugin.sh corre con una terminal en stdin: el gh falso lee stdin y run_command no pasa input; pasar input vacío | pruebas | 2 | 1 | 1 | intent/panel-reabrir/ | — |
 | 12 | traza no muestra qué agente hizo una tarea si su terminal ya se cerró; metricas sí | código | 2 | 1 | 2 | intent/ | — |
 | 12 | metricas no cuenta el costo que informan los hooks de plugins sin tokens (US$ 13,7, probablemente una revisión) (Fable, msg_f347e0b92c83) | código | 2 | 1 | 2 | intent/ | — |
 | 12 | Los 30 conectores de claude.ai de la cuenta de ~/.claude siguen prendidos en todos los proyectos: relevar por cuenta y apagar los que no se usan | infraestructura | 2 | 1 | 2 | intent/menos-tokens/ | — |

@@ -195,3 +195,108 @@ Mergeado e instalado (`5668a81d…`), con dos defectos que encontró la comproba
 
 **Decisión:** no se deshace el merge. No se cumple ninguna señal para volver atrás del plan, y el panel funciona.
 causa: los tests no miran qué archivos quedan junto a los scripts, y se corrieron con la variable de la shell que ocultaba el problema · cambio: un test sin esa variable, y responder más `restart` como parte de la comprobación
+
+## 2026-12-22 · arreglos tras instalar · sesión 660aacb6-3712-4422-b1a5-002a9582d7a5
+
+- **Defecto 3** (Denis, `msg_4efda5a555ca`): en el aviso «Listo», «Ir a la pestaña contestada» ocupa una fila entera y se ve enorme. Pasa a ser un botón de ícono en la misma línea del texto, con ese nombre como etiqueta.
+- Los tres defectos van en un solo worker, `task_8eb8517f8ab5`, hijo de la prueba final, en `panel-reabrir-fix2`.
+- **Audits:** antes del merge sobre el código, y otra vez con `orca plugin shot` sobre el panel instalado, no con una medida estimada.
+causa: los audits aprobaron el botón con un ancho estimado, sin verlo dibujado · cambio: mirar el aviso real en el panel instalado antes del cierre
+- **Defectos 1 a 3, integrados** (`1e22521`, `59d6eed`, `a4dfea4`) junto con `main`, que ya trae `segundo-plano`. `orca plugin test`: 504. `/code-review medium` (`r_53674ccace77`): dos hallazgos importantes en el defecto 2, que van al arreglo siguiente; que `canal` corrido a mano sin `-B` deje caché queda como riesgo aceptado, porque nadie lo llama así.
+- **Defecto 4** (Denis, `msg_9a3af33befc5`): tras reiniciar Orca, las pestañas de un workspace que no se abrió no salen en ninguna lista, así que el trabajo figura cerrado. Al crear otra y enfocarla, Orca puede despertar también la dormida: dos procesos con la misma sesión. Leído en el código de Orca 1.4.319; la duplicación es inferida, no probada.
+- **Decisión:** `reabrir` abre primero el workspace, espera hasta 10 s a que la sesión despierte y solo crea una pestaña si no hay ninguna `orq-<slug>`. «Pestaña cerrada» no cambia, porque lo fija el spec y no se puede distinguir de antemano; cambia la ayuda de la fila.
+- **Comprobación que se suma tras instalar:** reiniciar Orca, no abrir el workspace, tocar el trabajo y contar los procesos de esa sesión: uno.
+
+## 2026-12-22 · traspaso · sesión 660aacb6-3712-4422-b1a5-002a9582d7a5
+
+Motivo: 31 % de contexto. Ningún worker sigue trabajando. **Se entrega en dos partes:** ahora los defectos 1, 2 y 3; después el 4.
+
+**Entrega 1, lista para su prueba final** (`feat/panel-reabrir`, con `main` hasta `d6c9318`; release fijado en `7c66405`, `fc232b18…`):
+- Código: `1e22521`, `59d6eed`, `a4dfea4` y `bb15907`. El último corrige lo que encontró `r_53674ccace77`: la fila reabierta no vuelve por una lectura en curso, y se programa otra lectura que trae sus preguntas.
+- Revisado sobre `aceddb3`, que además tenía el defecto 4: `/code-review`, las cuatro de `pr-review-toolkit`, los tres audits (`r_f1dc358807cd`) y el adversario (`r_a0320bffbe3b`). Nada pide cambio en esta parte. Al sacar el 4, `supervisar-orca/` quedó idéntico a `bb15907`, y la ayuda de la fila volvió al texto auditado en `d145327`.
+- Suites sobre `7c66405`: `orca plugin test` (507), `check`, catálogo, readme, copia y `ai-native-sdlc`, en verde. El resultado de `tests/plugin.sh` va al final de esta sección. `tests/espejos.sh`, sin correr.
+- No toca `supervisar-orca/scripts/`: los frenos de `segundo-plano` no piden OK por esa ruta. Confirmarlo con `freno comprobar`.
+
+**Entrega 2, defecto 4** (`feat/panel-dormidas`, `5cc854b`, con un test que falla a propósito). Los hallazgos de `r_f1dc358807cd` y `r_a0320bffbe3b` figuran como aplicados, pero se arreglan en esta entrega:
+- La búsqueda por título `orq-<slug>` puede enfocar la pestaña de otra sesión: descartar las que `agents.list` muestra con otro `sessionId`.
+- Sin la carpeta original también hay que abrir y esperar en la principal.
+- El pedido del panel se corta a los 30 s, y la espera de 10 s más la cola puede pasarlo.
+- Si Claude ya terminó en esa pestaña, no informar éxito.
+- Una sesión despertada no recibe la orden de retomar que pide REQ-2.
+- `session_without_terminal` corta la espera mientras la sesión despierta; faltan los textos del panel y del README.
+- **Antes de diseñar**, comprobar en Orca real si una pestaña dormida conserva el título, si `workspace.open` la despierta y si crear otra duplica el proceso. Pide reiniciar Orca: coordinarlo con Denis.
+- La rama ya tiene como ancestros los commits que `feat/panel-reabrir` revirtió (`e333db8`, `24daf07`): para integrarla hay que revertir esos dos reverts.
+
+**Lo próximo:**
+1. Traer `main` si cambió (y volver a fijar el release), correr `tests/espejos.sh` y lanzar la prueba final nueva sobre el HEAD; también tiene que comprobar que los scripts quedan sin `__pycache__`.
+2. Merge, push, `update` y `restart`. Comparar el `contentHash`; responder desde el panel y hacer otro `restart`: tiene que seguir en `running`.
+3. Ver el aviso «Listo» dibujado con `orca plugin shot` sobre el panel instalado (los audits no pudieron: `--scenario` exige la ventana oculta). Completar la mediana de `duration_ms` (van 771 y 689).
+4. Entrega 2. El intent no se cierra ni se archiva hasta terminarla o hasta que Denis acepte dejarla pendiente.
+
+**Descartado:** entregar los cuatro juntos, porque el 4 demoraba el arreglo urgente. **Riesgo aceptado:** `canal` corrido a mano sin `-B` deja caché.
+
+**Hallazgo ajeno, sin pasar a nadie:** en `supervisar/skills/supervisar/scripts/freno`, `enable()` no comprueba que el resumen que lee Denis coincida con el permiso que habilita. Es de `segundo-plano`. Se le preguntó a Denis en la pestaña si se le pasa a ese orquestador, y no contestó.
+causa: el arreglo de las pestañas dormidas se diseñó sin probar en vivo cómo se comporta Orca · cambio: comprobarlo en Orca real antes de rediseñar
+- **`tests/plugin.sh` sobre `7c66405`:** termina en `OK`, 763 tests de `supervisar` (10 fallos esperados, que ya estaban). Tardó unos 6 minutos; dejó `supervisar/skills/supervisar/scripts/__pycache__/` sin versionar, ya borrado.
+
+
+## 2026-12-22 · prueba final · run run_65ac91c463f9 · task_624793eeb465
+
+Entrega 1 (defectos 1, 2 y 3). La empezó Codex y la hizo Antigravity, por cuota. Registro: `r_f7d7703abd79`.
+
+prueba final: aprueba · commit 8f23f1d271293803762fc65a52413e4e5a3b7c93
+git rev-parse HEAD y git status --porcelain → exit 0 · SHA 8f23f1d271293803762fc65a52413e4e5a3b7c93 exacto y estado vacío antes y después (tras borrar supervisar/skills/supervisar/scripts/__pycache__/).
+nivel → exit 0 · foco (missing_nivel, normal).
+grafos → exit 0 · outcome ok, code al_dia (graphify al_dia, codegraph al_dia).
+orca plugin test . (supervisar-orca/) → exit 0 · 507/507 tests en 15 archivos, ORCA_USER_DATA_PATH en carpeta temporal con shim falso.
+orca plugin check . (supervisar-orca/) → exit 0 · orca-plugin.json ok, 14 escenarios renderizados.
+python3 supervisar/tests/test_estado.py → exit 0 · 95 tests OK.
+python3 supervisar/tests/test_adversario_reabrir.py → exit 0 · 2 tests OK.
+python3 -m unittest discover -s supervisar/tests -p test_catalogo.py → exit 0 · 2 tests OK.
+bash tests/readme.sh → exit 0 · root README y 6 folder READMEs verificados.
+bash tests/supervisar-orca-copia.sh → exit 0 · cinco scripts idénticos.
+Defecto 1 → pasa · sin PYTHONPYCACHEPREFIX ni PYTHONDONTWRITEBYTECODE, copia temporal de supervisar-orca/ tras readEstado (M1_0_END 0, M1_END 0), responder y canal -B dejó scripts/ sin __pycache__ ni .pyc; control revertido en copia (sin sys.dont_write_bytecode y sin -B) creó scripts/__pycache__/estadocpython-314.pyc y scripts/__pycache__/canales.cpython-314.pyc; supervisar-orca/src/fuentes.ts:34,997 y supervisar-orca/test/worker.test.ts:847-875 (process y terminal).
+Defecto 2 → pasa · al reabrir con éxito sale de «Pestaña cerrada», no vuelve por una lectura ya en curso (snapshot o vigilar) y programa la lectura que trae sus preguntas; si falla o focused=false queda la fila; supervisar-orca/src/worker.ts:147,161-175,630-649 y supervisar-orca/test/reabrir.test.ts:127-159,406-455.
+Defecto 3 → pasa · IconButton icon="terminal" variant="ghost" en la misma línea del texto con nombre accesible «Ir a la pestaña contestada», lleva a la pestaña contestada; supervisar-orca/src/panel.tsx:413-416 y supervisar-orca/test/panel.test.tsx:3291-3309.
+Defecto 4 → no verificable · pestañas dormidas tras reiniciar Orca va en entrega 2 (otra rama); el intent no se cierra con esta entrega.
+REQ-1 y REQ-3 → pasa · doble toque envía una sola apertura con <perfil> --resume <sesión>, y sesión viva se enfoca sin crear; supervisar-orca/src/reabrir.ts:43-179, supervisar-orca/src/panel.tsx:663-702, supervisar-orca/test/reabrir.test.ts:117-172,349-354,384-390 y supervisar-orca/test/panel.test.tsx:3350-3416.
+REQ-2 → pasa · mensaje pide run-use, cargar supervisar, leer mensajes sin leer, mandar el alta y seguir; supervisar-orca/src/reabrir.ts:132-135 y supervisar-orca/test/reabrir.test.ts:117-125.
+REQ-4 → pasa · sin la carpeta abre en la principal y avisa en el mensaje; supervisar-orca/src/reabrir.ts:125-136 y supervisar-orca/test/reabrir.test.ts:188-193.
+REQ-5 → pasa · sin sesión, sin perfil o sin conversación muestra el motivo y no abre nada; supervisar-orca/src/fuentes.ts:520-544, supervisar-orca/src/reabrir.ts:9-15,57-60, supervisar-orca/src/panel.tsx:31-37,704-712, supervisar-orca/test/reabrir.test.ts:194-205 y supervisar-orca/test/panel.test.tsx:3418-3448.
+REQ-6 → pasa · sigue registrado en intent/deuda.md:19; las pausas de segundo-plano llegaron a main en 6b62225 después de la primera entrega y se decide con la entrega 2.
+REQ-7 y REQ-8 → pasa · durante el envío TabButton sigue activo sin repetir ni cortarlo (opciones, Enviar y Ya resuelta apagados), y al confirmarse muestra «Enviado a …» con IconButton «Ir a la pestaña contestada» hacia la pestaña contestada; supervisar-orca/src/panel.tsx:308-322,400-420,741,816 y supervisar-orca/test/panel.test.tsx:3200-3345.
+REQ-9 → pasa · panel.responder registra duration_ms y transport (process/terminal) y verificar no abre terminal; supervisar-orca/src/worker.ts:468-473 y supervisar-orca/test/worker.test.ts:897-911,986-998,1069-1080. Mediana real <=2000 ms: no verificable (se mide con el panel instalado).
+REQ-10 → pasa · pregunta ya respondida no envía reply ni abre terminal y avisa; supervisar-orca/src/worker.ts:402-418,487-500 y supervisar-orca/test/worker.test.ts:986-998.
+REQ-11 → pasa · cuatro preguntas con el mismo timestamp salen por sequence y panel.tsx conserva orden estable en empate; supervisar-orca/scripts/estado:101-102, supervisar/tests/test_estado.py:60-93 y supervisar-orca/src/panel.tsx:947.
+bash tests/plugin.sh < /dev/null → exit 0 · 763 tests de supervisar OK (10 fallos esperados), validaciones y shell tests OK (nota preexistente de main: sin < /dev/null en PTY se colgó en supervisar/tests/test_freno.py:246 test_concurrent_gh_spending_has_one_winner porque fake-gh hace sys.stdin.read() y run_command omite input="").
+bash tests/espejos.sh (timeout 25m) → exit 0 · 6 comprobaciones OK en 4m31s.
+python3 -m unittest discover -s ai-native-sdlc/tests → exit 0 · 26 tests OK.
+Aislamiento ORCA_USER_DATA_PATH → pasa · shim-called.log inexistente antes y después de correr orca plugin test y check; sin acciones en el Orca real.
+Entrega y vuelta atrás → pasa · intent/panel-reabrir/plan.md:137-142 tiene los cinco campos completos.
+Antes de la prueba final → pasa · evidencia en avance.md:205,215-216 (r_53674ccace77, r_f1dc358807cd, r_a0320bffbe3b sobre aceddb3); git diff bb15907 HEAD -- supervisar-orca/ vacío; main (d6c9318) y b6b8fef son ancestros de HEAD; CLAUDE.md:21 contiene «sobre el último commit que se instala»; supervisar/orca-catalog.json fijado con commit 0b3430d754d8d9d1b9c978d5d02f07bf8ec2bcb1 == git subtree split --quiet --prefix=supervisar-orca HEAD y contentHash fc232b18bb241b5667b8b47aa4a3785e8d58328af7dfb35f0e2108008d218950 == orca plugin release-entry supervisar-orca --json.
+Después del merge y Comprobación → no verificable · pendientes de merge, update, restart, hash instalado, captura del aviso y mediana real.
+Revisión de cierre (sin escribir avance.md, contra intent/panel-reabrir/intent.md):
+Resultado esperado · "Avisar de que está suspendido o que la pestaña está cerrada, y si hago clic que me lleve directamente a la pestaña o que me la reabra" → cumple · panel.tsx:663-712, reabrir.ts:43-179, worker.ts:147,161-175,630-649 y tests verdes; Suspendido en intent/deuda.md:19.
+Resultado esperado · "Una vez que lo mandé, me gustaría poder ir, si tengo ganas, que no es que sea obligatorio, ir a la pestaña" → cumple · panel.tsx:308-322,400-420,816 y panel.test.tsx:3200-3345.
+Resultado esperado · "Responder desde el panel tarda 2 s o menos" → no verificable · instrumentación y transporte verificados (worker.ts:468-473, worker.test.ts:897-911); mediana real en el panel instalado pendiente post-merge.
+Restricciones · "Reabrir gasta cuota: el clic es el OK" → cumple · panel.tsx:38,663-708.
+Restricciones · "Dos clics no abren dos pestañas, y nunca se abre una sesión distinta de la de esa fila" → cumple · reabrir.ts:43-179 y reabrir.test.ts:161-172,349-354.
+Restricciones · "Si no se puede reabrir, la fila lo dice y no abre nada" → cumple · panel.tsx:31-37,704-712, reabrir.ts:9-15,57-60 y tests verdes.
+Restricciones · "Antes de enviar se sigue comprobando que la pregunta esté abierta, y nada se envía dos veces" → cumple · worker.ts:402-418,487-500 y worker.test.ts:986-998.
+Restricciones · "Después de hacer una modificación siempre tiene que quedar con la auditoría de impeccable, unslop y unslop anything" → cumple · evidencia r_f1dc358807cd en avance.md:216 sobre aceddb3 con supervisar-orca/ idéntico a bb15907, b6b8fef ancestro de HEAD y CLAUDE.md:21.
+Fuera de alcance · "Reabrir trabajos o cambiar de pestaña sin un clic" → cumple · acciones solo en handlers onPress (panel.tsx:415,708,743).
+Fuera de alcance · "Crear una sesión nueva para un trabajo que no tiene sesión guardada" → cumple · reabrir.ts:57-60 y bloqueo sin_sesion.
+Fuera de alcance · "Pausar o reanudar trabajos desde el panel" → cumple · sin handlers ni UI de pausa/reanudación en supervisar-orca/src/.
+Preguntas abiertas · "Cómo se muestra lo del punto 2" → cumple · botón ícono «Ir a la pestaña contestada» en la misma línea (panel.tsx:413-416, avance.md:8,198).
+Preguntas abiertas · "«Suspendido» necesita las pausas de segundo-plano" → cumple · diferido en intent/deuda.md:19 y decidido en entrega 2 (avance.md:213-229).
+Preguntas abiertas · "si una sesión cuya carpeta ya no existe (hoy, menu-canales) se puede retomar desde la carpeta principal" → cumple · fallback en reabrir.ts:125-136 y reabrir.test.ts:188-193 (comprobación real post-merge no verificable).
+Cambios · "orden de las preguntas" → cumple · supervisar-orca/scripts/estado:101-102 y test_estado.py:60-93.
+Flujo · "reabrir, enfocar, responder e ir a la pestaña sin dejar __pycache__" → cumple · comandos, suites y prueba viva de Defecto 1 con control en verde; defecto 4 y verificación instalada no verificable.
+Finalización · "intent, spec y plan aceptados, plan hecho y nada sin commitear" → cumple · los tres artefactos en Estado: aceptado, tareas 1-5 verificadas, tarea 6 en deuda.md:19, checkout limpio en 8f23f1d271293803762fc65a52413e4e5a3b7c93.
+deuda · código · impacto 3 · riesgo 1 · esfuerzo 2 · «Suspendido» en el panel (REQ-6, ya registrado en intent/deuda.md:19).
+deuda · pruebas · impacto 2 · riesgo 1 · esfuerzo 1 · supervisar/tests/test_freno.py:246 (test_concurrent_gh_spending_has_one_winner) se cuelga si stdin es un PTY abierto porque fake-gh lee sys.stdin.read() y run_command no pasa input="" (preexistente en main).
+
+
+**Orquestador, sobre `8f23f1d`:** `orca plugin test`, `test_catalogo`, `test_estado` y `tests/espejos.sh`, en verde.
+**«Suspendido»:** las pausas ya están en `main`; se le propone a Denis con la entrega 2.
+**Hallazgo de `freno`:** confirmado en `enable()`; preguntado a Denis en el panel (`msg_0032d9a43164`).
