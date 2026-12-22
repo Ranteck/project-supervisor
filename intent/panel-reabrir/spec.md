@@ -1,5 +1,5 @@
 # Spec: ir a la pestaña de un trabajo, o reabrirla (desde intent.md 2026-12-22)
-Estado: borrador
+Estado: aceptado
 
 ## Requisitos
 Reabrir:
