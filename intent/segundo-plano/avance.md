@@ -1062,8 +1062,8 @@ Motivo: 32 % de contexto. Sin workers trabajando. Todos los proyectos siguen en 
 
 - **Pestaña dormida, cerrado:** la de Codex aislada anterior a `958bbb8` se durmió a los 32 minutos (Orca cerró su proceso); con el arreglo, una de Codex y una de Claude seguían vivas a los 42, sin sesión guardada.
   No se despertó la dormida: que vuelva como `codex resume` sale del código de Orca.
-- **Simulacro (`msg_d8b5d8e8caea`, a):** con el estado de `guardia` copiado y un caído ficticio, el aviso de caída y el de reinicio se emitieron una vez cada uno, 18:36 y 18:38; el push de la caída terminó en
-  `mobile_push_requested`. Falta que Denis diga cuáles recibió: `msg_94b69dce8ac4`, con gate sobre `task_8422a881a33b`.
+- **Simulacro (`msg_d8b5d8e8caea`, a):** con el estado de `guardia` copiado y un caído ficticio, el aviso de caída y el de reinicio se emitieron una vez cada uno, 18:36 y 18:38; los dos push terminaron en
+  `mobile_push_requested`. Aprobado: a Denis le llegaron «Los cuatro, dos en la PC y dos en el teléfono» (`msg_94b69dce8ac4`, a). Los dos gates están resueltos.
 - **OK del merge, ya no sirve:** Denis autorizó (`msg_f5e243a591cc`, a) y no se habilitó. `main` avanzó a `1c50938` con `panel-reabrir`, que toca `intent/deuda.md`, uno de los archivos del permiso. Hay que pedirlo de nuevo.
   Su gate está resuelto; `task_797243853cc5` (el merge) no se lanzó.
 
