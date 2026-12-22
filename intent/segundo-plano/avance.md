@@ -917,3 +917,27 @@ deuda · infraestructura · impacto 3 · riesgo 2 · esfuerzo 4 · antigravity n
 deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · parser de prueba final en supervisar/skills/supervisar/scripts/cierre solo lee el primer veredicto de cada línea tras cinco vueltas de arreglo (límite conocido en avance.md)
 deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · aviso a runs vivos al liberarse la última regresión crítica y ajuste de assets/segundo-plano.md tras ac22287 sin escenario propio
 deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · id de sesión en panel-reabrir puede empezar con '-' y leerse como opción de claude (riesgo señalado en avance.md tras fusión con panel-reabrir)
+
+### Verificación del orquestador
+Suites repetidas enteras en este worktree, 21 corridas en 0 (753 y 26 tests, 498 del plugin). Después de `1af2692` solo cambiaron documentos. Los ítems de deuda ya estaban anotados.
+
+## 2026-12-22 · mergeado a `main` · run run_173bb565bfbd
+- **OK de Denis:** «a) Sí, mergear» (`msg_5a79089cabe1`, sobre `msg_a74dddcf3a01`); acepta que lo no verificable se compruebe después. Gate resuelto; `task_8422a881a33b` sigue abierta hasta terminar lo posterior.
+- **SHA:** `<previo>` `53e441e66bd2f015eea8bdc36e513e805bedda09`, `<nuevo>` `6b622252ba1e1cf80e37e484eae71947d1c0074e`. Commit probado, para el `cierre:`: `1af269209146d72d94f57c69615cc60854c46faa`.
+- **Plugin de Orca:** `update` y `restart` hechos; el `contentHash` instalado (`c6599c80…`) es el del release.
+
+## 2026-12-22 · traspaso · sesión fe0bcf88-ef0e-4f7a-b430-0012483742f0
+Motivo: 31 % de contexto. Sin workers trabajando ni preguntas abiertas a Denis. Nada activado todavía: sin reglas globales, sin unidades, sin frenos y todos los proyectos en foco.
+
+**Lo próximo:** «Después del merge» y «Comprobación» del plan, en este orden.
+1. Plugin `project-supervisor` al día en los dos perfiles.
+2. Reglas globales aprobadas (`enmienda-reglas.md`, `msg_575fee48fcb5`), en los dotfiles y para los dos perfiles. El `CLAUDE.md` global cambió el 2026-12-22: comprobar que los diffs aplican. Si solo se corrió el contexto, se adapta;
+   si cambió una frase que el diff reemplaza, mostrárselo a Denis antes. Las reglas de Codex y Gemini las genera `agent-sync`.
+3. Las cuatro unidades de systemd, y `freno instalar` en cada repo del piloto. En este repo trabaja también `orq-panel-reabrir`: avisarle al supervisor antes, porque los hooks rigen para todos sus worktrees.
+4. `probar-frenos` por ejecutor (`claude-personal` y `codex`; Antigravity queda afuera) y un merge protegido sin OK que no mueva `main`, en un repo descartable.
+5. Un simulacro por caída, con recepción en la PC y en el teléfono: Denis tiene que mirar. El canal ya está probado (`pruebas.md`, C).
+6. La pestaña dormida nacida dentro de `aislado`: ver con qué envoltorio despierta. Si despierta sin él, no se activa el segundo plano.
+7. Al final, `nivel fijar foco` en flock-validate y `segundo-plano` en project-supervisor; trading-engine, cuando `aislado` y `probar-frenos` aprueben ahí. El nivel lo cambia el supervisor.
+8. Limpieza: workers sin `released`, worktrees `segundo-plano-final` y `segundo-plano-final2` con sus ramas (solo tienen `__pycache__` sin trackear). Después, archivo y `cierre:`.
+- **Señal para volver atrás y cómo deshacer:** en el plan; los SHA, arriba.
+- **Para el supervisor:** proponerle a Denis arreglar la prueba intermitente de `test_grafos.py` y limpiar las 11 entradas muertas de su inventario.
