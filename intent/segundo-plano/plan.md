@@ -178,7 +178,8 @@ usa únicamente cuando Denis elige «todas las recomendadas».
   publicar la principal si el commit está en la principal local, que ya pasó el freno; si no, aplica la
   misma regla. Borrar la principal remota siempre frena.
 - **`gh`:** piden permiso crear, borrar, renombrar o archivar un repo, cambiar su visibilidad, publicar
-  una release, mergear un PR con cambio protegido y todo `gh api` que no sea GET. Lo demás pasa.
+  una release, mergear un PR con cambio protegido y todo `gh api` que no sea GET. Borrar una release o sus
+  archivos, subirle archivos y `repo sync` se niegan. Lo demás pasa.
   **`git`:** rechaza `push --no-verify`, cambiar `core.hooksPath` y borrar, local o remota, una rama sin
   integrar; la limpieza autorizada de ramas integradas pasa. Dentro del aislamiento reemplazan a
   `/usr/bin/gh` y `/usr/bin/git`.
@@ -367,7 +368,8 @@ Comprobación: `nivel` igual en los dos perfiles; un merge protegido sin OK no m
 simulacro en la PC y en el teléfono.
 Señal para volver atrás: un freno que ocurre sin OK, una firma válida sobre un texto cambiado, un merge o
 push normal bloqueado, o más de un aviso por episodio.
-Cómo deshacer: `nivel fijar foco`; apagar el timer; quitar los dos hooks; volver los lanzamientos a su
+Cómo deshacer: `nivel fijar foco`; apagar el timer; `freno desinstalar` en cada repo, antes de revertir (sin el script,
+los hooks niegan el commit del revert); volver los lanzamientos a su
 comando sin `aislado`; revertir los textos en sus repos; en este, `git diff --binary <previo> <nuevo> |
 git apply -R --index` y `git commit -m "revert: segundo-plano"`.
 

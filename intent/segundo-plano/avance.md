@@ -700,3 +700,10 @@ Motivo: 30 % de contexto. Run `run_173bb565bfbd`, sin workers activos ni pregunt
 - **Relanzados a los minutos:** `worker-start --agent claude` los abrió con `--dangerously-skip-permissions` y se pararon sin haber tocado nada. Ahora corren con `--permission-mode auto`.
   causa: para Claude, Orca aplica su ajuste de pestañas nuevas y no hay opción para cambiarlo · cambio: abrir la pestaña con `orca terminal create --command "claude-personal … --permission-mode auto"` y
   pasarla con `worker-start --terminal <handle>`; mirar los argumentos del proceso después de lanzar.
+- **La 2, aceptada e integrada** (`fd0704d` a `1c86340`, merge `e7f70e6`). Diff leído entero; 13 mutantes repetidos por el orquestador en copias. Vivía el de las opciones antes del
+  subcomando: se cubrió con `gh pr --body view merge 5`, y los 13 mueren. `test_freno.py`, 51 OK.
+  - Hueco que dejó señalado el worker, arreglado por el orquestador: `--help` como valor de otra opción (`gh pr merge 5 -t --help`) salteaba el freno. Escape `e_a3626586349c`.
+    causa: la ayuda se buscaba en cualquier argumento · cambio: solo cuenta la que el parser lee como opción.
+  - `gh release delete`, `delete-asset`, `upload` y `repo sync` ahora se niegan: borran o publican (REQ-6), y se corren a mano. `upload` lo encontró la revisión automática de seguridad.
+  - **Cambio de contrato:** una comprobación de git que no se pudo ejecutar sale 1, no 4; tampoco permite. Un OK gastado por un push que no llegó no se recupera: hay que pedir otro.
+  - **Vuelta atrás:** `freno desinstalar` en cada repo antes de revertir. Documentado en README, plan y `assets/segundo-plano.md`, con C8.
