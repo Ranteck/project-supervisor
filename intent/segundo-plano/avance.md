@@ -613,3 +613,6 @@ Motivo: 29 % de contexto antes de una revisión pesada. Run `run_173bb565bfbd`. 
   con el texto de `enmienda-reglas.md` tal como está en este commit; si un arreglo de las revisiones obliga a cambiarlo, vuelve a Denis.
   El panel no le mostró el `resumen:` de la pregunta (`msg_f3331324f453`): vio título, ruta y opciones. Se le avisó en la pestaña, con los cambios en llano.
 - **Preguntas al panel, hasta que se arregle:** la explicación en llano va en `contexto:`, con la ruta al final y sin « · » adentro.
+- **Suites sobre `31d3915`** (después solo cambiaron docs de `intent/`): pytest 626 y 26 OK, con 10 fallas esperadas; plugin de Orca 376 OK; los seis `.sh` con salida 0 (`plugin.sh`, 636).
+- **Revisiones recibidas:** `/code-review high` y las cuatro de `pr-review-toolkit`; hallazgos y qué está comprobado, en `revision-rama.md`. Falta el adversario; después,
+  los arreglos en una tanda, separados por archivo. Cambian `aislado` y `freno`: hay que recertificar `codex`.
