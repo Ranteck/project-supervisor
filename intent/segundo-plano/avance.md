@@ -717,3 +717,18 @@ Motivo: 30 % de contexto. Run `run_173bb565bfbd`, sin workers activos ni pregunt
     Riesgo aceptado: la clave de una sesión que arranca después del lanzamiento queda visible hasta que ese agente termine.
   - **Sin verificar:** `probar-frenos` con ejecutor real, y la capa de `uv` mientras el `uv` del host escribe en la caché.
 - **Arreglos 1 a 4 integrados.** Faltan C7, C9 y C12 (docstrings), recertificar `codex`, el repaso en contexto nuevo, los audits, el release, las suites y la prueba final.
+
+## 2026-12-22 · traspaso · sesión 7c72fc9c-95a0-4008-bb79-6b2fbc35a6b7
+Motivo: 28 % de contexto y falta el tramo largo. Run `run_173bb565bfbd`. Los cuatro arreglos están integrados y pusheados; sin preguntas abiertas a Denis. `f2` y `adv`, borrados.
+- **Worker activo:** `ctx_13f3debebdcb` (Sonnet, `f4`) entregó y siguió: reordena los montajes de `aislado` para que una carpeta de objetos desviada no pueda tapar hooks, control ni scripts, con su
+  test. Avisa al terminar. Revisar el diff desde `19f8806`, repetir su mutante (volver al orden anterior), correr `test_aislado.py` e integrar. `aislado` cambió en la rama después de su base.
+- **Hallazgos abiertos:** ninguno, salvo ese. Dos escapes registrados hoy: `e_a3626586349c` y `e_2859ad993824`.
+- **Descartado:** negar el lanzamiento por entradas inexistentes del inventario; devolver un OK gastado por un push que no llegó (permitiría usarlo dos veces).
+
+**Lo próximo**
+1. Integrar lo que falta de `f4` y borrar ese worktree. C7, C9 y C12: comparar los docstrings de `guardia`, `firma` y `control.py` con el código; el de `freno` (C8) ya está.
+2. Un repaso de los arreglos en contexto nuevo (rango `9cb767d..` esta rama, foco en `freno` y `aislado`) y, en paralelo, los audits de `unslop-anything`, `unslop` e `impeccable` sobre `supervisar-orca`.
+3. Con todo adentro: recertificar `codex` con `probar-frenos` (Codex tiene cuota desde las 14:47), copias de `supervisar-orca/scripts` y release en `supervisar/orca-catalog.json`.
+4. Suites completas repartidas en paralelo, `main` al día, prueba final, merge y «Después del merge» del plan, con las reglas globales aprobadas.
+5. Workers de Claude: pestaña propia con `--permission-mode auto` y `worker-start --terminal`; `--agent claude` los abre con bypass.
+6. Proponerle a Denis, aparte: arreglar la prueba intermitente de `test_grafos.py` y limpiar las 11 entradas muertas de su inventario (solo dan un aviso).
