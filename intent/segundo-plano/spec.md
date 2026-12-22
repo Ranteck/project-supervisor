@@ -46,6 +46,9 @@ Salvo REQ-1, REQ-2, REQ-6 y REQ-10, todo vale solo en segundo plano.
   plano. A las 2 semanas o 5 cierres informa las preguntas fuera de la tanda, incluidos los OK de freno
   (3 o menos por feature), las decisiones revertidas (menos de 1 de cada 5) y la espera más larga de un freno. Origen:
   Resultado, «Piloto»; `## Cambios`, 2026-12-22.
+- REQ-12 MUST: una regresión crítica de una feature delegada le trae a Denis una pregunta, con volver a foco
+  como recomendada, y hasta su respuesta no se firma ningún spec ni plan de ese proyecto. No vence, y solo la
+  levanta una respuesta de Denis, no que se retire la pregunta. Lo ya firmado sigue. Origen: `## Cambios`, 2026-12-22.
 
 ## Capacidades y escenarios
 ### Nivel (REQ-1 a REQ-3)
@@ -60,6 +63,10 @@ Salvo REQ-1, REQ-2, REQ-6 y REQ-10, todo vale solo en segundo plano.
   después de un traspaso, y no se implementa hasta revisar de nuevo.
 - GIVEN una duda tardía que no es un freno · WHEN aparece · THEN Denis no recibe pregunta y la decisión
   queda registrada.
+
+### Regresión crítica (REQ-12)
+- GIVEN una regresión crítica preguntada y sin respuesta · WHEN otra feature del proyecto pide firmar su
+  spec o su plan · THEN no se firma y dice qué pregunta la frena; con la respuesta de Denis, vuelve a firmar.
 
 ### Frenos (REQ-6)
 - GIVEN un agente de cualquier proveedor, en cualquiera de los dos perfiles · WHEN intenta un freno

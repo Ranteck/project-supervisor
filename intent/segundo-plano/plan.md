@@ -326,6 +326,19 @@ el total que se compara y, aparte, cuántas fueron de freno y su espera mayor. L
 - [ ] Tests que fallan: 3 preguntas y 1 freno no cumple; 2 y 1 cumple; solo frenos cuenta; un freno con fecha
   ilegible cuenta; sin alta sigue «sin datos». Implementar, correr; commit.
 
+### Tarea 12: congelar firmas ante una regresión crítica (REQ-12)
+**Consume:** `firma` (tarea 4), `respuesta_de_denis` (tarea 3) y las reglas de la tarea 9. **Produce:**
+- La congelación es la propia pregunta, sin archivo ni estado nuevos: `pregunta: regresión crítica: <slug> · <qué
+  se rompió>`, con `a) volver a foco` (recomendada) y `b) reanudar las firmas`. La manda al supervisor quien la detecta.
+- `firma spec|plan` busca en el buzón del supervisor las de ese asunto y sale 4 con `critical_regression_open` y su
+  `<msg_id>` mientras alguna no tenga respuesta de Denis. Retirarla (`anulada:`) no levanta nada. Si el buzón no se
+  puede leer, no firma. `firma intent` y `firma verificar` no cambian.
+- Regla en `assets/segundo-plano.md`: qué es crítica (pérdida de datos, dinero, seguridad o `main` inutilizable, ya
+  mergeada), el asunto exacto y que con `a` el supervisor corre `nivel fijar foco`.
+- [ ] Tests que fallan en `test_firma.py`: abierta frena spec y plan de otra feature; respondida `a` o `b` no frena;
+  anulada frena; dos y una respondida, frena; la de otro proyecto no; buzón ilegible, no firma; `verificar` igual que
+  hoy; también por `freno servir`. Escenario de la regla. Implementar, correr; commit.
+
 ## Tests y requisitos
 | Comprobación | REQ |
 | --- | --- |
@@ -338,6 +351,7 @@ el total que se compara y, aparte, cuántas fueron de freno y su espera mayor. L
 | `test_cierre.py` | 8, 9 |
 | `test_guardia.py`; un simulacro por caída, recibido en el teléfono | 10 |
 | piloto en `test_metricas.py` | 11 |
+| congelación en `test_firma.py`; escenario | 12 |
 
 ## Riesgos
 - **Más frenos en este repo:** casi toda feature de project-supervisor toca `skills/`, así que pide un OK
