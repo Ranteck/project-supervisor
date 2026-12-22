@@ -403,3 +403,13 @@ Motivo: plan recién aceptado; sigue la ejecución en medium. Ningún worker sig
 - **Paso 7, prueba previa preparada:** tres workspaces `prueba-dormida-a|b|c`, con Claude Haiku y pestaña `orq-prueba-dormida-<x>`. Sesiones: a = `fcb0347e-e5d6-4a99-95c6-adc4e049393a`, b = `940d8a9d-2d74-4c4f-b408-dcb78f5f0e50`, c = `23bcaf58-9cd4-40fc-895e-2eb321bb7ece`. Un script espera a que Orca se cierre y corta solo esas tres. El plugin `local.sonda-dormidas` está cargado desde el scratchpad, sin aprobar.
 - **Frenado por:** `msg_40eb5541ac3e` (aprobar ese plugin y cerrar y abrir Orca), con gate en el paso 7.
 - **Después del reinicio:** aprobar el plugin; probar en a mandar el mensaje apenas aparece la sesión, en b mandarlo con espera y en c enfocar después de despertar; contar los procesos por sesión; sacar el plugin (`orca plugin dev unload`) y borrar los tres workspaces y sus ramas.
+
+**Paso 6 aceptado:** `7bbd12b`, integrado en `67de0dc`. Diff revisado y checks corridos por el orquestador: `test_estado` (97), propiedades, adversario de reabrir, catálogo, copia, `orca plugin test` y `check`, todo en exit 0. Falta verlo a 320 px y en Orca real.
+
+**Prueba previa del paso 7, primera vuelta (19:19 a 20:15, Orca 1.4.319).** Denis aprobó el plugin y reinició (`msg_40eb5541ac3e`, a).
+- **No probó el despertar:** el script cortó a Claude y dejó viva la shell de cada pestaña, así que no quedaron dormidas.
+  causa: el script buscaba solo el proceso de Claude, no la terminal entera · cambio: `dormir2.sh` corta todo proceso cuya carpeta sea la de prueba, como en la prueba anterior.
+- **Shell sin Claude:** `terminal.read` no despierta nada y `agents.list` queda vacío. Es el caso «no vuelve»: no crear otra.
+- **`terminal.sendText` falla si el workspace no es el activo** (`action_failed`, «terminal is outside the active worktree»), también 3 ms después de `terminal.focus`. Con foco y espera a `workspace.readContext` (unos 0,2 s) anduvo en dos sesiones: un mensaje recibido, una respuesta y un proceso en cada una. El mensaje salió unos 0,7 s después de aparecer la sesión en `agents.list` y no se perdió.
+- **En el código de Orca:** el `terminal.read` del plugin llama al mismo `terminal.read` que el CLI, que usa `startRestoredHandlePane`. Falta verlo.
+- **Segunda vuelta:** `msg_00e54c8d303f` pide otro reinicio, con gate en el paso 7. `dormir2.sh` corre suelto, con registro en `dormir2.log`, en `/tmp/claude-1000/s/342255304201/scratchpad/`; ahí está también la sonda. Después: `a` nunca se abrió, así que va primero y con el flujo completo (`wake`, `focusFirst`, `text`); contar procesos por sesión y repetir con `b`.
