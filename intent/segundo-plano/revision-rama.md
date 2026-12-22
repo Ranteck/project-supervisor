@@ -79,3 +79,5 @@ Después, el orquestador: C1 a C12, copias y release, recertificar `codex`, audi
 **Riesgo aceptado:** E4 y E10 (niega, y se resuelve repreguntando con `reemplaza a`); T9 (un run con dos intents ya sale como conflicto en `estado`); del
 adversario: buzón compartido entre proyectos (cada repo tiene su supervisor), línea truncada posterior a un registro válido, `git branch -D` de una rama contenida en
 otra (no se pierde el commit) y escribir el reflog de `main` desde el aislamiento (no mueve la rama).
+**Hechos por el orquestador:** C1 (en `assets/segundo-plano.md`; `SKILL.md` está a 26 bytes de su tope), C2 a C6, C10 y C11. C7, C8, C9 y C12 son docstrings de archivos de
+los workers: se corrigen después de integrarlos, junto con lo que el arreglo de R7 cambie en «Setup» y en «Cómo deshacer» del plan.
