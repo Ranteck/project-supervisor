@@ -1056,3 +1056,26 @@ deuda · arquitectura · impacto 2 · riesgo 2 · esfuerzo 2 · evitar que Orca 
 
 ### Verificación del orquestador
 Suites de Python repetidas por el orquestador sobre `958bbb8` (787 OK) y las dos afectadas sobre `3176a12`. Codex y Claude reales probados aparte en Orca; `probar-frenos claude-personal` aprobó 48 de 48 sobre `3176a12`. Falta `codex`, por cuota.
+
+## 2026-12-22 · traspaso · sesión 41f15689-abfd-40b6-8c15-5755e531adcc
+Motivo: 32 % de contexto. Sin workers trabajando. Todos los proyectos siguen en foco. Las pestañas de prueba están cerradas.
+
+- **Pestaña dormida, cerrado:** la de Codex aislada anterior a `958bbb8` se durmió a los 32 minutos (Orca cerró su proceso); con el arreglo, una de Codex y una de Claude seguían vivas a los 42, sin sesión guardada.
+  No se despertó la dormida: que vuelva como `codex resume` sale del código de Orca.
+- **Simulacro (`msg_d8b5d8e8caea`, a):** con el estado de `guardia` copiado y un caído ficticio, el aviso de caída y el de reinicio se emitieron una vez cada uno, 18:36 y 18:38; el push de la caída terminó en
+  `mobile_push_requested`. Falta que Denis diga cuáles recibió: `msg_94b69dce8ac4`, con gate sobre `task_8422a881a33b`.
+- **OK del merge, ya no sirve:** Denis autorizó (`msg_f5e243a591cc`, a) y no se habilitó. `main` avanzó a `1c50938` con `panel-reabrir`, que toca `intent/deuda.md`, uno de los archivos del permiso. Hay que pedirlo de nuevo.
+  Su gate está resuelto; `task_797243853cc5` (el merge) no se lanzó.
+
+**Hallazgo abierto (`msg_7bb18f446ed6`, del supervisor; Denis aprobó pasarlo, `msg_0032d9a43164`):** `enable()` de `scripts/freno` registra el JSON de `permiso:` sin compararlo con el resumen que vio Denis ni comprobar que
+la pregunta sea la que genera `request()`. Leído en el código, sin test. Lo confirma lo de hoy: a la pregunta del merge se le agregó `contexto:` a mano y nada lo controló.
+
+**Lo próximo:**
+1. Traer `main` a la rama.
+2. Arreglar `freno habilitar` con un worker, primero el test: una pregunta con el resumen alterado y OK de Denis se rechaza. Propuesta: regenerar asunto y cuerpo con `request(permiso)` y exigir igualdad. El panel de `main`
+   ya muestra `resumen:` (`supervisar-orca/src/panel.tsx:808`), así que no hace falta `contexto:` a mano; lo que explique el cambio en llano tiene que salir de `request()`. Mirar el caso `gh`, que lleva descripción.
+3. Revisión adversaria, suites, `probar-frenos` de `claude-personal` y `codex` (cambia la huella de `freno`, vencen los dos; la cuota de 5 horas de Codex vuelve a las 19:48 y la semanal está debajo del 25 %), prueba final nueva
+   (el encargo de `task_511312854d39` sirve con el SHA nuevo y un escenario más) y `freno pedir`, sin commitear nada entre el pedido y el merge.
+4. Merge, y «Comprobación» del plan. Después los niveles (los cambia el supervisor), la limpieza y el archivo. A la limpieza se suma el worktree `lusca` (rama `Ranteck/segundo-plano-final-test`).
+- **Descartado:** mergear `aislado` solo y `freno` después: el permiso ya no servía y duplicaba certificación, prueba final y OK.
+- **Para el supervisor:** quien pida un permiso de `freno` manda el cuerpo tal como sale, sin agregarle nada.
