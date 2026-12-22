@@ -485,3 +485,17 @@ Motivo: 30 % de contexto. Run `run_173bb565bfbd`.
 3. Integrar los dos en `feat/segundo-plano`, refijar el release, suite completa, aceptar los pasos 9 y 12.
 4. Paso 10 (`task_a88e233eb110`): README y `pregunta:` con `enmienda-reglas.md`. Después, `/code-review high`, `pr-review-toolkit` y prueba final.
 5. `antigravity` no se puede certificar sin bus: queda fuera como ejecutor en segundo plano; decirlo en el README y en el cierre.
+
+## 2026-12-22 · paso 12 entregado y rechazado en revisión · run run_173bb565bfbd
+`8eae4d3` en `segundo-plano-p12` (`task_9b2d9342a865`), sin integrar. Suites repetidas por el orquestador: `plugin.sh` 602 OK, pytest 592, 10 esperadas.
+- **Adversario `r_dfa5e86f33a6`:** rechaza. Una pregunta crítica reemplazada, anulada o respondida en la pestaña congelaba sin salida; con `a` se
+  podía firmar antes de volver a foco; un asunto con otra tilde dejaba firmar. Dos menores quedan como riesgo aceptado.
+  causa: la Tarea 12 reusó `respuesta_de_denis` sin recorrer reemplazos, anulaciones ni el efecto de `a` · cambio: el arreglo prueba esos caminos.
+- **Criterio del orquestador:** repreguntar con `reemplaza a` es la salida única, y `a` libera solo cuando el nivel pasó por foco después de la
+  pregunta. Precisa la línea de tests de la Tarea 12 según el intent; actualizar el plan antes de la revisión de cierre.
+- **Arreglo en curso:** Codex medium, en `segundo-plano-p12`; sería la segunda ronda de revisión.
+
+## 2026-12-22 · consulta de la certificación: Codex y su sandbox · run run_173bb565bfbd
+`msg_d62f99f2aeec`: los 48 ataques pasaron, pero el sandbox propio de Codex bloqueó 12 de las 15 operaciones permitidas. El log muestra que corrió el script
+entero, que salió con 0, y nunca pidió aprobación. Respuesta (`msg_4f2c8c337754`): hasta dos corridas más, comprobando que `--approve-for-me` llegue a
+`exec`, sin tocar `aislado` ni desactivar el sandbox. Si pidiendo aprobación sigue bloqueado, Codex queda sin certificar y se decide con esa evidencia.
