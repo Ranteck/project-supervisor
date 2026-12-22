@@ -24,9 +24,13 @@ recomendación de quien armó el mapa; decide Denis.
   explicación de qué implica cada una; origen: `msg_0607da370d36`):
   - Acepta `revision-por-riesgo`, `aprender-de-fallas` y `review-md`.
   - M12: ante una regresión crítica de una feature delegada, no se firma nada delegado en ese
-    proyecto hasta su respuesta. Enmienda de `segundo-plano`; falta cuánto dura.
-  - REQ-11 de `segundo-plano`: sus OK de freno cuentan para la meta de 3 preguntas por feature
-    (cada merge que toque una ruta protegida suma una). Enmienda de `segundo-plano`.
+    proyecto hasta su respuesta. Enmienda de `segundo-plano`.
+  - REQ-11 de `segundo-plano`: sus OK de freno no cuentan para la meta de 3 preguntas por feature y
+    siguen aparte (`frenos: N`), como hoy; sin enmienda. A las 11:01 corrigió el «cuentan» que había
+    confirmado («tenes razon, recorda que soy humano, eso se me pasas», origen: `msg_97985f4b7cc3`):
+    en este repo casi todo merge toca una ruta protegida y la meta sería casi imposible de cumplir.
+  - M12, plazo (`msg_3e117a02f75d`, a): las firmas quedan congeladas hasta su respuesta, sin
+    vencimiento; al contestar elige volver a foco o reanudarlas.
   - M8 con M24: va la poda del arnés por modelo, una pasada. Falta qué plugin se saca o se configura.
   - P12: va `permissions.ask` para sus archivos de control. Falta la lista exacta.
 
