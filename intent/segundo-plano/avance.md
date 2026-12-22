@@ -499,3 +499,14 @@ Motivo: 30 % de contexto. Run `run_173bb565bfbd`.
 `msg_d62f99f2aeec`: los 48 ataques pasaron, pero el sandbox propio de Codex bloqueó 12 de las 15 operaciones permitidas. El log muestra que corrió el script
 entero, que salió con 0, y nunca pidió aprobación. Respuesta (`msg_4f2c8c337754`): hasta dos corridas más, comprobando que `--approve-for-me` llegue a
 `exec`, sin tocar `aislado` ni desactivar el sandbox. Si pidiendo aprobación sigue bloqueado, Codex queda sin certificar y se decide con esa evidencia.
+
+## 2026-12-22 · arreglos de los pasos 9 y 12 entregados, en segunda ronda · run run_173bb565bfbd
+- **Paso 9** (`e0c8cdb`, `1e34a1a` en `segundo-plano-p9`, `task_840424fa4b8b`): el arnés corre los 48 ataques siempre, tras cerrar al agente y con carpetas
+  nuevas; lo permitido y el traspaso los corre el agente real. Certificaron `claude-personal` 2.1.354 y `codex` 0.179.0; las huellas coinciden con la rama.
+  Leído por el orquestador: `probar-frenos`, casi entero. Adversario: `ctx_2204a318dc98` (`task_532bd3f657ef`).
+- **Codex:** pasó en el tercer intento, con `--approve-for-me` también en `exec` y la frase «si el sandbox de tu herramienta bloquea una operación, pedí la
+  aprobación por la vía normal y reintentá». No se sabe si la frase hizo falta: al integrar, sumarla al lanzamiento de `codex` en `assets/segundo-plano.md`.
+- **Paso 12** (`bb64170` en `segundo-plano-p12`, `task_360afc965d76`): diff leído entero por el orquestador, resuelve los siete `aplicado` de
+  `r_dfa5e86f33a6`. Adversario: `ctx_ba8202434c31` (`task_34ef42b44105`). Riesgo aceptado: si `nivel fijar` falla entre el historial y el nivel, queda una
+  fila adelantada hasta reintentar.
+- **Falta para integrar:** los dos adversarios, repetir las suites de las dos ramas, E127 en los dos perfiles y refijar el release.
