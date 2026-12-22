@@ -856,3 +856,64 @@ deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · aviso a runs vivos al
 - **`msg_73bdbaf25a2a` (merge con puntos no verificables):** Denis contestó «si lo probamos, me llego», sin elegir opción. La pregunta decía que el aviso al celular nunca se había probado, y es falso: llegó con el teléfono bloqueado en los
   dos perfiles el 2026-12-20 (`pruebas.md`, C). Falta solo el simulacro de caída con el servicio instalado. Se repreguntó: `msg_a74dddcf3a01`, sobre `task_8422a881a33b`.
   causa: se tomó el `no verificable` del revisor sin mirar `pruebas.md` · cambio: antes de llevar un `no verificable` a Denis, buscar si ya hay evidencia registrada.
+
+## 2026-12-22 · prueba final · run run_173bb565bfbd · task_fe8185efdd7b
+prueba final: aprueba · commit 1af269209146d72d94f57c69615cc60854c46faa
+
+### Comandos y suites
+git rev-parse HEAD y git status --porcelain → exit 0 (HEAD 1af269209146d72d94f57c69615cc60854c46faa, limpio antes de empezar)
+python3 "$PWD/supervisar/skills/supervisar/scripts/grafos" → exit 0 (graphify: creado, codegraph: creado)
+uv run --offline --with pytest python3 -m pytest supervisar/tests -q (en 4 grupos paralelos, 32 archivos) → exit 0 (A: 163 passed, 10 xfailed, 44 subtests; B: 100 passed, 289 subtests; C: 250 passed, 255 subtests; D: 240 passed, 112 subtests; total 753 passed, 10 xfailed, 700 subtests; test_grafos.py pasó a la primera)
+uv run --offline --with pytest python3 -m pytest ai-native-sdlc/tests -q → exit 0 (26 passed, 9 subtests passed)
+cd supervisar-orca && orca plugin test . --json → exit 0 (498 pass, 0 fail)
+cd supervisar-orca && orca plugin check . --json → exit 0 (valid: true, errors: [])
+bash tests/plugin.sh < /dev/null → exit 0 (Ran 763 tests in 363.665s, OK expected failures=10; validaciones, jam-noctura, orquestar y handoff-clear OK)
+bash tests/espejos.sh → exit 0 (espejos iguales, avance rápido, token ausente, rechazo aislado, configuración inválida, destino duplicado OK)
+bash tests/readme.sh → exit 0 (OK: root README and 6 folder READMEs verified)
+bash tests/supervisar-orca-copia.sh → exit 0 (estado, avisos, responder, canal y canales.py idénticos)
+
+### Escenarios
+1. segundo-plano a foco → pasa (repo y dos worktrees leen foco; firma plan exit 4 not_segundo_plano)
+2. proyecto sin nivel → pasa (exit 0, stdout foco, stderr WARNING missing_nivel)
+3. tanda 3 de 5 contestadas → pasa (estado --json batch tanda@d1805a460275 answered=3 open=2 complete=false; firma intent exit 4 incomplete_batch; cabecera sigue en borrador)
+4. cambio de una línea en spec firmado → pasa (antes verificar plan exit 0 válida; tras editar spec, verificar spec y verificar plan exit 4 signature_mismatch)
+5. duda tardía no freno → pasa (regla en supervisar/skills/supervisar/assets/segundo-plano.md:117; cierre resumen exit 0 incluye decisión 1-formato y cómo revertir)
+6. regresión crítica sin respuesta → pasa (firma spec exit 4 critical_regression_open nombrando msg_reg_crit_1; con respuesta b de Denis vuelve a firmar exit 0)
+7. freno instalado en repo descartable → pasa (merge protegido sin OK exit 128 directo y desde script hijo sin mover main; merge normal y push normal exit 0)
+8. OK de Denis vencido o reusado → pasa (diff cambiado: comprobar exit 4 y merge exit 128; uso único merge exit 0; reuso tras resetear main: habilitar exit 4, comprobar exit 4, merge exit 128)
+9. cierre frena restricción de seguridad no verificable → pasa (exit 4, code blocking_no_verificable con la cita)
+10. disenso en cierre resumen y medidas del piloto → pasa (Decisión 2 discutida abre Lo más dudoso antes que Decisión 1, pos2=139 < pos1=496, con cómo revertir; metricas --piloto exit 0 muestra las tres medidas con motivo sin datos)
+11. guardia con Orca caído e intent pausado → pasa (t+0=0/0, t+3=0/0, t+6=1/1, t+9=1/1 con dobles sin notificar de verdad; estado --json muestra pausado en pausados, caidos=[] y pregunta msg_qp abierta)
+12. tope de SKILL.md → pasa (supervisar/skills/supervisar/SKILL.md: 33974 bytes <= 34000)
+13. panel no reabre caído en segundo plano ni con control ilegible → pasa (supervisar-orca/test/adversario-segundo-plano.test.ts usa estado real con shim de orca y afirma foco reabre, segundo-plano bloquea en ambos casos, nivel inválido/ilegible y pausas ilegibles/pausado no reabren; los 8 tests pasaron en orca plugin test . --json)
+
+### Entrega
+intent/segundo-plano/plan.md:360-373 → pasa (cinco campos completos: Antes de la prueba final, Después del merge, Comprobación, Señal para volver atrás, Cómo deshacer; suites en 0, copias idénticas, release fijado en supervisar/orca-catalog.json:16, SKILL.md 33974 bytes, respuesta de Denis a tarea 10 msg_575fee48fcb5 en intent/segundo-plano/avance.md:606,612)
+
+### Revisión de cierre
+Resultado esperado · "Denis fija el nivel de cada proyecto: en foco (como hoy) o en segundo plano." → cumple · escenarios 1 y 2; supervisar/skills/supervisar/scripts/nivel
+Resultado esperado · "En segundo plano, el orquestador trae el intent con todas sus preguntas abiertas en una sola tanda." → cumple · escenario 3 (estado --json batch complete=false, firma intent exit 4 incomplete_batch); supervisar/skills/supervisar/assets/segundo-plano.md
+Resultado esperado · "Después sigue solo hasta el merge: aprueba spec y plan con su revisión y, ante una duda de diseño tardía, elige su recomendada y la anota." → cumple · escenarios 4 y 5; supervisar/skills/supervisar/assets/segundo-plano.md:117
+Resultado esperado · "Vuelve a frenar solo por lo irreversible (dinero real, publicar, borrar, secretos) o si hay que cambiar el intent." → cumple · escenarios 7 y 8; supervisar/skills/supervisar/assets/segundo-plano.md:127
+Resultado esperado · "Al cerrar cada feature, un resumen: qué se hizo, qué decidió el agente y qué descartó, costo y cómo revertir." → cumple · escenarios 5 y 10 (cierre resumen)
+Resultado esperado · "Se le notifica «lo que necesite decidir o algo que me tenga que enterar»: lo que frena, cada cierre (como hoy) y las caídas (orquestador caído, reinicio de la PC)." → no verificable · con dobles guardia avisó 1 vez por episodio (escenario 11); activación del timer y recepción real en el celular se comprueban tras el merge según intent/segundo-plano/plan.md:363-368 (Después del merge / Comprobación)
+Resultado esperado · "Piloto: flock-validate en foco («donde toda mi atencion va»); project-supervisor y trading-engine en segundo plano." → no verificable · asignación del piloto pendiente de intent/segundo-plano/plan.md:363-366 (Después del merge)
+Resultado esperado · "Se mira a las 2 semanas o a las 5 features cerradas. Sirve si, además de la tanda inicial, le llegan 3 preguntas o menos por feature y revierte menos de 1 de cada 5 decisiones del agente; también se mide la espera más larga de algo que frenaba." → no verificable · medición real pendiente tras el piloto (intent/segundo-plano/plan.md:363-366); metricas --piloto mostró las tres medidas con motivo en escenario 10
+Usuarios y sistemas afectados · "AI-NATIVE-SDLC.md y el CLAUDE.md global, que hoy exigen su firma en spec y plan (fuera del monorepo)." → no verificable · enmienda aprobada en msg_575fee48fcb5 (intent/segundo-plano/avance.md:612), se aplica en ambos perfiles tras el merge según intent/segundo-plano/plan.md:363
+Restricciones · "Canal: panel de Orca en la PC y Claude Code Remote afuera, «como hoy»." → cumple · git diff --stat origin/main...HEAD -- supervisar-orca/src/ solo modifica fuentes.ts, panel.tsx, protocol.ts y reabrir.ts para bloquear reapertura en segundo-plano/control_ilegible (escenario 13); orca plugin test 498/498 y check valid
+Restricciones · "El dinero real en trading-engine sigue frenado hasta su OK, con cualquier nivel." → cumple · supervisar/skills/supervisar/assets/segundo-plano.md:127 (dinero real lo ejecuta Denis a mano); habilitación real de trading-engine tras el merge (intent/segundo-plano/plan.md:365-366)
+Restricciones · "Un cambio a las reglas o permisos que controlan a los orquestadores pide el OK de Denis, también en segundo plano" → cumple · escenarios 7 y 8 (skills/demo/SKILL.md frenado sin OK directo y desde script hijo)
+Restricciones · "Arranca cuando cierre menos-tokens: los dos tocan la skill supervisar." → cumple · commit 1af269209146d72d94f57c69615cc60854c46faa con intent/segundo-plano/plan.md:2 aceptado sobre origin/main
+Fuera de alcance · "Telegram, el bot y una vista que junte proyectos en remoto." → cumple · git diff --stat origin/main...HEAD -- supervisar/skills/supervisar/scripts/telegram vacío; supervisar-orca/src/ solo añade bloqueo de reapertura en segundo-plano/control_ilegible
+Preguntas abiertas · "Para el spec: qué corre fuera de las sesiones para avisar una caída." → cumple · supervisar/skills/supervisar/scripts/guardia y supervisar/skills/supervisar/assets/supervisar-guardia.{service,timer}, probado con dobles en escenario 11
+Cambios · "2026-12-19: desvío del playbook... En segundo plano, la decisión humana es el intent con su tanda de preguntas, y spec y plan los aprueba el orquestador." → cumple · escenarios 3, 4 y 5
+Cambios · "2026-12-22: ante una regresión crítica de una feature delegada, el orquestador no firma spec ni plan en ese proyecto «hasta tu respuesta, sin vencimiento»." → cumple · escenario 6 (exit 4 critical_regression_open y reanudación con respuesta b)
+Flujo · "revisión de punta a punta en el commit 1af269209146d72d94f57c69615cc60854c46faa" → cumple · suites exit 0 y escenarios 1-13 aprobados en repos descartables y con tests reales
+Finalización · "intent, spec y plan en Estado: aceptado, plan hecho y nada sin commitear" → cumple · intent/segundo-plano/intent.md:2, spec.md:2, plan.md:2 en Estado: aceptado; git status --porcelain solo muestra supervisar/skills/supervisar/scripts/__pycache__/ generado por Python
+
+### Deuda
+deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · prueba intermitente en supervisar/tests/test_grafos.py (test_el_hook_no_demora_con_un_comando_colgado) registrada en avance.md aunque pasó en esta corrida
+deuda · infraestructura · impacto 3 · riesgo 2 · esfuerzo 4 · antigravity no puede certificarse dentro de aislado (necesita D-Bus/Secret Service); queda fuera como ejecutor en segundo plano
+deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · parser de prueba final en supervisar/skills/supervisar/scripts/cierre solo lee el primer veredicto de cada línea tras cinco vueltas de arreglo (límite conocido en avance.md)
+deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · aviso a runs vivos al liberarse la última regresión crítica y ajuste de assets/segundo-plano.md tras ac22287 sin escenario propio
+deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · id de sesión en panel-reabrir puede empezar con '-' y leerse como opción de claude (riesgo señalado en avance.md tras fusión con panel-reabrir)
