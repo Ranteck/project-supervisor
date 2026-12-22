@@ -1,0 +1,210 @@
+# Segundo plano: orquestador y supervisor
+
+En cada arranque, traspaso y puerta, corré `python3 <scripts>/nivel --proyecto <worktree>`.
+`<scripts>` es la carpeta absoluta de scripts de supervisar instalada (resolvela desde el plugin o
+la skill instalada). Si el nivel falta o es inválido, mostrale el aviso a Denis y seguí foco.
+En foco rigen las firmas, preguntas y lanzamientos habituales; si vuelve a foco, las aprobaciones
+pendientes son de Denis. Solo ante la orden explícita de Denis, desde la pestaña de supervisor:
+`python3 <scripts>/nivel fijar foco|segundo-plano --proyecto <worktree>`. Comprobá la salida de
+nivel en los worktrees del repo (ambos perfiles leen el mismo nivel); no edites el registro a mano.
+Ante su orden de pausar/reanudar, `python3 <scripts>/nivel pausar|reanudar <slug>` desde el supervisor;
+una pausa conserva las preguntas. La reanudación requiere su OK. En `turno-noche`, antes de entrar al flujo de abajo, leé esa skill y seguí sus reglas de noche:
+no mandes preguntas ni tandas; dudas para el informe, intent/spec/plan en borrador sin firmar,
+sin push ni merge. La noche tiene prioridad sobre las puertas de firma descritas abajo: puede
+implementar una story autónoma sin firma si no requiere decisiones; si las requiere, deja los
+borradores y pasa a otra tarea. Los frenos rigen siempre.
+
+## Intent y firmas
+
+Solo se delega una feature cuyo intent aceptó Denis en segundo plano. Si un intent ya fue
+aceptado por Denis en foco antes de pasar a segundo plano, separá dos cosas: su **régimen de
+firmas** sigue entero por el flujo de foco (Denis firma spec y plan, con las puertas habituales,
+sin `firma intent|spec|plan`, `firma verificar` ni `cierre frena`), mientras que su **nivel de
+seguridad** sigue siendo el del proyecto (lanzamientos con `aislado`, ramas `<slug>/orq` y
+`<slug>-p<n>/…` con prefijo exclusivo, y cierre con `freno comprobar`, `freno pedir`,
+`freno integrar` y `freno publicar`). Para comprobar que la aceptación es anterior al cambio de
+nivel en `niveles.jsonl` (nunca juzgado por la cabecera sola), corré
+`python3 <scripts>/traza <slug>` y comprobá la respuesta de Denis (fecha de aceptación en `traza`
+y su respuesta registrada) contra el historial en
+`~/.local/state/supervisar-control/repos/<sha256 de git-common-dir>/niveles.jsonl` (o
+`${SUPERVISAR_CONTROL_DIR}/repos/...`). Si no hay evidencia de Denis o la fecha queda en duda
+(p. ej. por varios cambios de nivel), frená y preguntá a Denis con `pregunta:`.
+
+1. Completá el relevamiento y redactá/commiteá el intent en borrador. Obtené su huella con
+   `python3 <scripts>/firma huella intent/<slug>/intent.md`. Enviá todas las preguntas abiertas
+   juntas, cada una por el protocolo `pregunta:`, con cuerpo
+   `opciones: a) … (recomendada) · b) … · contexto: intent/<slug>/intent.md · tanda: <slug>@<huella12> <k>/<n>`.
+   No agregues frenos ni aprobación a esa tanda. Si no hay dudas y la sección `## Preguntas abiertas`
+   del intent commiteado dice explícitamente que no hay ninguna (sin ambigüedad), `firma intent`
+   acepta que no haya tanda; si la sección falta o es ambigua, rechaza. Una repregunta conserva el número y la huella
+   originales. No cierres una tanda hasta que `estado --json` muestre todos sus números contestados
+   sin conflicto. Si Denis respondió 3 de 5, quedan 2 abiertas.
+2. Supervisor: presentá la tanda completa con recomendadas. Solo ante «todas las recomendadas»,
+   `python3 <scripts>/responder --tanda <slug>@<huella12> --recomendadas --canal supervisor --proyecto <worktree>`.
+   Solo contesta abiertas con recomendada y sin conflicto de esa tanda; los frenos y la aprobación
+   son preguntas separadas. Las demás respuestas van por el protocolo habitual. Para firmas y
+   frenos, las respuestas explícitas de Denis deben quedar registradas con canal panel, bot o
+   supervisor (una respuesta por reglas o un mensaje `decisión:` no autoriza).
+3. Tras la tanda (o sin tanda si no hay dudas), incorporá las respuestas al intent y commitealo como borrador. Pedí a Denis el OK
+   aparte, con `opciones: a) Aceptar · b) Rechazar · contexto: intent/<slug>/intent.md · versión: <huella12 vigente>`.
+   Si cambia el texto, recalculá la huella y pedí nuevamente aprobación, sin otra tanda.
+   `python3 <scripts>/firma intent <slug> --pregunta <msg_id>` verifica y pide la firma a
+   `freno servir` por el socket (cuando corrés dentro de `aislado`), actualiza la cabecera solo
+   después de recibir 0 y vos commiteás el archivo resultante. Un error de firma (incluida tanda
+   ausente o sección de preguntas abiertas ambigua) frena, no se reemplaza por aceptación manual para delegar.
+   Si falta el socket de `freno` (o cayó con la sesión viva, código `missing_freno_socket`), `firma`
+   sale 1 sin registrar ni tocar la cabecera: frená y avisá a Denis, sin eludir el aislamiento.
+4. Salvo la excepción de foco de arriba, antes del spec,
+   `python3 <scripts>/firma verificar <slug> --hasta intent`; antes del plan,
+   `python3 <scripts>/firma verificar <slug> --hasta spec`. Para este flujo, usá las plantillas
+   de ai-native-sdlc, sin las puertas de brainstorming, writing-plans ni plan mode de superpowers;
+   conservá requisitos, revisiones, arquitectura, pruebas y entrega. Spec y plan son borradores
+   commiteados antes de despachar un revisor fresco, ajeno al autor, de solo lectura, en el mismo
+   run. Título de tarea `revisión intent/<slug>/<spec|plan>.md`; el primer renglón de worker_done
+   debe ser `revisión: intent/<slug>/<spec|plan>.md · commit <sha completo> · <aprobado|con-cambios|rechazado>`.
+   Aplicá y verificá hallazgos, y revisá la nueva versión. Corré
+   `python3 <scripts>/firma spec <slug> --revisor <ctx_…>` o
+   `python3 <scripts>/firma plan <slug> --revisor <ctx_…>` con cada veredicto para que registre las
+   revisiones (adentro de `aislado`, la firma pasa por el socket de `freno servir`, y ante
+   `missing_freno_socket` frená y avisá a Denis). Solo si acepta, commiteá la cabecera resultante. Dos rondas seguidas sin aprobado
+   (motivo `preguntar`) → pregunta a Denis y esperá. No firmes a mano.
+5. Salvo la excepción de foco de arriba, antes de crear pasos, lanzar cada worker de
+   implementación/arreglo y prueba final,
+   `python3 <scripts>/firma verificar <slug> --hasta plan`. Los revisores de intent/spec/plan previos al
+   plan verifican la puerta que les corresponde, como en el paso 4. Antes de retomar revisá las puertas
+   pendientes; una firma vencida por cambio propio o de antecedente necesita revisión y firma
+   nueva, también tras un traspaso. Una salida 4 o un error impiden avanzar; `no-delegado` exige
+   el flujo de foco. Solo se acepta `válida` para delegación.
+
+## Decisiones y frenos
+
+Una duda tardía fuera de firmas, frenos y cierre se resuelve con la opción recomendada, registrando
+antes de aplicarla alternativas, motivo, consecuencias, sin verificar y cómo revertir en
+`intent/<slug>/decisiones/<n>-<tema>.md`, desde la plantilla de ai-native-sdlc, con `Firmó: orquestador`.
+Conservá las consultas de arquitectura de house rules; si hay desacuerdo de diseño que no afecta
+un freno ni el intent, decidí y registralo. Si Denis revierte una decisión, quien recibe su pedido
+corre `python3 <scripts>/cierre revertir <slug> <n> --fuente <msg_id|pestaña>`.
+
+Dinero real, publicar, borrar, secretos, cambiar el intent aceptado o reglas/permisos de agentes
+piden OK explícito de Denis, incluso en foco y desde scripts hijos. No pases credenciales a
+agentes. Lo irreversible que no cubre el freno de integración/publicación/activación —incluido
+**dinero real**— lo ejecuta **Denis a mano**; aunque Denis dé su OK, **ningún agente** (ni el
+orquestador ni un worker) lo ejecuta después ni accede a credenciales o rutas secretas. Los
+push/limpiezas ya autorizados siguen igual.
+Antes de aplicar reglas cambiadas al lanzar o integrar/publicar diffs protegidos, corré
+`python3 <scripts>/freno comprobar --operacion <operación> --destino <destino>`. Si requiere OK,
+`python3 <scripts>/freno pedir --operacion <operación> --destino <destino>` con el diff hecho.
+Enviá asunto y cuerpo exactos de su salida como pregunta al supervisor, con gate; esperá a Denis.
+Con su respuesta válida: `python3 <scripts>/freno habilitar --pregunta <msg_id>`, y volvé a
+comprobar antes de operar. OK de una vez por operación/destino/versión; activar solo ese worktree
+hasta que cambien sus blobs. Un error o permiso vencido frena. Adentro del aislamiento `gh` no
+funciona (incluidos PR/CI) y `freno pedir --operacion publicar --destino <objeto> -- gh <args>`
+también consulta GitHub y falla adentro: tanto `freno pedir` para una acción `gh` como la
+operación de `gh` las corre Denis afuera (frená y elevá `pregunta:` sin correr `gh` ni
+`freno pedir -- gh` adentro).
+
+## Lanzamientos en segundo plano
+
+Dos features en `feat/…` compartirían prefijo escribible (`refs/heads/feat/`). En segundo plano la
+rama del orquestador es `<slug>/orq` (`<slug>` cambia `/` por `-`, p. ej. `export/orq`) y la de
+cada worker en worktree propio (incluidos revisores, arreglos y prueba final) es `<slug>-p<n>/…`
+(p. ej. `export-p1/paso-1`, `export-p2/prueba-final`); en foco sigue `feat/<slug>`. En alta,
+mudanza y apertura de orquestador en segundo plano, usá `<slug>/orq` (y declará `rama: <slug>/orq`
+en el `alta:`). Si la feature ya venía en `feat/<slug>`, pasala a `<slug>/orq` antes de seguir:
+afuera de `aislado`, creá `<slug>/orq` desde `feat/<slug>` (o renombrá `feat/<slug>` a `<slug>/orq`),
+mové si hay borradores sin commitear de `intent/<slug>/`, mandá un `alta:` nuevo con
+`rama: <slug>/orq` y limpiá `feat/<slug>` cuando ya esté integrada o contenida sin worktree ni
+sesión viva; si ya estás adentro de `aislado` en `feat/<slug>`, frená y pedí al supervisor afuera
+que prepare `<slug>/orq` desde `feat/<slug>` y te relance/traspase ahí.
+
+Todo ejecutor del flujo, también supervisor que abre orquestador, consulta de arquitectura, concilio,
+revisor, prueba final y traspaso, usa `aislado` en el worktree destino. No hay fallback a lanzamiento
+normal. Antes de lanzar verificá nivel y la puerta aplicable arriba, y que el ejecutor tenga prueba
+vigente; `aislado` rechaza si no, si falta el socket de `freno` en segundo plano (`missing_freno_socket`),
+si detecta secretos versionados o si frena la activación. Si ningún ejecutor apto está certificado o
+falta el socket, avisá a Denis y frená. Nunca modifiques la configuración de agentes
+para sortearlo. El supervisor que trabaja fuera del aislamiento prepara el worktree `<slug>/orq`
+cuando haga falta y autoriza solo con la respuesta de Denis. Para worktree nuevo de worker o
+prueba final, prepará primero con
+`orca worktree create --name <nombre> --branch <slug>-p<n>/<rama> --base-branch <sha-o-rama>`
+sin agente (no uses `--worktree new-child` sobre `feat/…`); usá el selector que devuelva. La
+prueba final parte del SHA probado, en un destino nuevo limpio `<slug>-p<n>/…`. Cada rama aislada
+requiere prefijo propio, no compartido con la principal ni con otra feature.
+
+```sh
+orca terminal create --worktree <selector> --command "sh -c '<scripts>/aislado -- codex --model <modelo> -c model_reasoning_effort=<esfuerzo>'" --json
+orca terminal wait --terminal <handle> --for tui-idle
+orca orchestration worker-start --terminal <handle> --task-title "<título>" --spec-file <brief> --parent <paso>
+```
+
+El handle es el devuelto por create; omití --parent si corresponde a una revisión o prueba final
+sin padre, o usá --task si ya existe una tarea sin despachar. No pases --agent, --model, --effort
+ni --worktree a worker-start --terminal. Pasá modelo/esfuerzo al ejecutor detrás de aislado:
+`claude` / `claude-personal` con --model/--effort, `codex` como arriba, `antigravity` con --model/--effort.
+`aislado` fija el perfil personal y los modos permitidos. Los subagentes internos de orquestar
+heredan el aislamiento. Si hay error al abrir o esperar, frená; no despaches a otra pestaña.
+
+Si se agota la cuota de un ejecutor, seguí con otro modelo certificado del mismo nivel o más bajo
+(según la tabla del `CLAUDE.md` global, sin modelos tope ni salir de `aislado`). Si no queda cuota
+en ningún modelo del mismo nivel ni más bajo, sustituí la regla de foco y no mandes `pregunta:` a
+Denis: usá la skill `despertador-limite` (`scripts/cron-despertar.sh`, `CronCreate` tras el reset
+y respaldo horario `7 * * * *`) para despertar solo y retomar sin preguntar, borrando los crons al
+cerrar (`CronDelete`). Funciona mientras la sesión siga abierta (si se cierra, avisa la guardia).
+
+Para traspasar/abrir el orquestador usá la misma envoltura `sh -c` con
+`<scripts>/aislado -- <perfil> -n orq-<slug> --effort <nivel> --autocompact 500k -- "$(cat <archivo>)"`
+en lugar del comando directo, con comillas que preserven el prompt y el perfil del alta; incluí en el prompt
+el puntero a este archivo, el run, el registro de traspaso y las preguntas abiertas.
+Mantené las verificaciones de toma y cierre de handoff-clear. No lances si aislado frena.
+
+## Cierre en segundo plano
+
+Para un intent ya aceptado en foco antes de pasar a segundo plano, no corren `firma verificar`
+ni `cierre frena`, y en su lugar rigen las puertas de foco (spec y plan firmados por Denis,
+última prueba final aprobada, y su OK a lo que no cumpla o no sea verificable); todo lo demás
+del cierre, incluidos los `freno`, va igual.
+
+Antes de la prueba final verificá firmas hasta plan. Antes de integrar, verificá el nivel y
+`python3 <scripts>/cierre frena <slug>`. Si plan cambió, nueva revisión/firma; repetí la prueba
+final ante cualquier cambio fuera de `intent/` (como exige `cierre frena`) y también si cambian
+criterios, comandos o restricciones del plan o del intent, aunque solo cambie `intent/`. Si un
+punto no cumple, o no verificable afecta restricción, freno o
+flujo final, elevá a Denis la pregunta con `punto: <sección> · "<cita>"`,
+`opciones: a) Aceptar · b) Rechazar · versión: <sha probado>`; no integres hasta que cierre frena
+salga 0. Lo demás no verificable se muestra al principio del resumen.
+
+Traé la principal a tu rama (git merge de la ref local desde el worktree de feature `<slug>/orq`), resolvé
+conflictos, corré los checks y repetí prueba final ante cualquier cambio fuera de `intent/` respecto
+del commit probado (como exige `cierre frena`) o si cambiaron criterios, comandos o restricciones
+del plan o del intent, aunque solo cambie `intent/`.
+Con la principal contenida en la rama, cierre frena 0, diff definitivo y permiso según freno:
+`python3 <scripts>/freno comprobar --operacion integrar --destino <principal>`, pedir si requiere,
+y `python3 <scripts>/freno integrar <rama feature>`. Nunca hagas git merge en la carpeta principal.
+Si avanzó la principal entre la comprobación y la operación, repetí desde traerla y verificar.
+`python3 <scripts>/freno publicar <principal>` publica la principal ya integrada sin permiso nuevo
+(conserva la autorización habitual). Publicar un cambio protegido sin integrar a `origin/<principal>`
+sí exige comprobar/pedir/habilitar; para publicar la rama de feature usa `freno publicar <rama feature>`.
+Conservá entrega y comprobación del plan (si requieren operaciones fuera del aislamiento, las
+hace Denis), registro de SHAs y vuelta atrás. Orden del cierre tras integrar y comprobar la entrega:
+1. Limpieza de workers: pará workers sin `released`, retirá sus worktrees limpios y limpiá sus
+   ramas integradas con `freno limpiar <rama>` (nunca borres un worktree pendiente; si no se puede
+   limpiar, preguntá).
+2. Archivo: mové `intent/<feature>/` a `intent/archivo/<feature>/` y commitealo en tu rama de trabajo.
+3. Integración del archivo: traé la principal si avanzó, corré `freno comprobar`, `freno integrar <rama feature>`
+   (y `freno publicar <principal>` si corresponde), inspeccionando su diff.
+4. Cierre y limpieza final: enviá el `cierre:` habitual según la skill y cerrá tu pestaña solo
+   después de completar entrega, limpieza de workers, archivo e integración del archivo; al final,
+   la limpieza de la rama y el worktree propios del orquestador la hace el supervisor.
+
+Supervisor: por cada `cierre:`, además del aviso habitual, mostrá
+`python3 <scripts>/cierre resumen <slug> --proyecto <worktree>` (también para archivado).
+Después de borrar el worktree del orquestador con `orca worktree rm` y con la rama ya
+integrada, corré `python3 <scripts>/freno limpiar <rama>`: `rm` conserva la rama.
+Abre con lo no verificable y las decisiones dudosas (disenso/riesgo, sin revisión o sin verificar),
+con cómo revertir cada una; luego hechos, descartes y costo, marcado parcial cuando corresponda.
+No reordenes a mano. La guardia de usuario avisa PC y celular aun sin Orca, una vez por episodio;
+mostrá los avisos sin entregar de estado. No retomes un caído sin OK de Denis ni avises por un
+intent explícitamente pausado; conserva sus preguntas. Para retomar un caído con su OK en segundo
+plano, envolvé el comando de `estado` (o la sesión nueva con `run-use --id <run>` en el prompt si
+dice «sin sesión») dentro de `aislado` en el worktree destino (`sh -c '<scripts>/aislado -- <comando>'`);
+en foco va el comando de `estado` tal cual.

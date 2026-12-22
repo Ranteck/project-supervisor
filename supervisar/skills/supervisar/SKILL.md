@@ -4,20 +4,20 @@ description: Usar SIEMPRE al arrancar o retomar como orquestador de un intent ("
 ---
 
 # Supervisar
-Tras un resumen automático, recargá `supervisar` antes de seguir.
+Tras un resumen automático, recargá `supervisar`. Al arrancar, retomar y antes de cada puerta,
+consultá `python3 <carpeta de esta skill>/scripts/nivel`. Leé
+[assets/segundo-plano.md](assets/segundo-plano.md): nivel y frenos siempre; en segundo plano sus
+ramas, firmas, preguntas, lanzamientos y cierre sustituyen los de abajo; respetá turno-noche.
 
-Cada proyecto (un repo con todos sus worktrees) tiene a lo sumo un supervisor, que coordina sus
-orquestadores por Orca. Su estado vive en
-`$(git rev-parse --path-format=absolute --git-common-dir)/supervisar/`, el mismo para todos los
-worktrees del repo: el archivo `run` tiene el id de su run permanente, que es su dirección, y
-`terminal` tiene su pestaña. Corré git en la carpeta del proyecto (`git -C <carpeta>`); fuera de un
-repo no hay supervisor.
+Cada repo tiene a lo sumo un supervisor para todos sus worktrees. Estado:
+`$(git rev-parse --path-format=absolute --git-common-dir)/supervisar/`, `run` es su dirección permanente y `terminal` su pestaña.
+Corré git en el proyecto (`git -C <carpeta>`); fuera de un repo no hay supervisor.
 
-Hacé commits, push a repos existentes (aunque dispare espejos), PR y merges sin pedir OK.
-Pedí OK para aprobar o enmendar intent, spec o plan, decidir entre alternativas con consecuencias,
-crear, renombrar, archivar o cambiar la visibilidad de un repo, publicar o borrar fuera de la
-limpieza indicada abajo. Si el modo automático bloquea una acción, elevá una `pregunta:` sin
-esquivar el bloqueo.
+En foco, commits, push a existentes (también espejos), PR y merges sin OK; pedí OK para
+firmar/enmendar intent, spec o plan y decisiones con consecuencias. Con cualquier nivel, pedí OK
+para crear, renombrar, archivar o cambiar visibilidad de un repo, publicar, borrar fuera de la
+limpieza autorizada, dinero real, secretos y cambios de reglas/permisos. Si auto bloquea,
+elevá `pregunta:` sin esquivarlo. Aplicá los frenos de assets/segundo-plano.md.
 
 ## Si sos el supervisor
 
@@ -44,12 +44,12 @@ Corrés en una carpeta de tu proyecto y solo ves ese proyecto.
    último remitente en todo el inbox (no solo los últimos 100); si no aparece, `orq-?`, sin
    adivinar. Si falla la carga o la llamada, avisalo al usuario y seguí.
 3. **Preguntas:** si una `pregunta:` de un orquestador con instrucciones viejas la resuelven
-   estas reglas (commit, push, PR, merge, archivo, limpieza, cierre de pestaña, mudanza, perfil
+   estas reglas (sin frenos: commit, push, PR, merge, archivo, limpieza, cierre de pestaña, mudanza, perfil
    de traspaso o cambio de modelo por cuota), verificá que siga abierta y respondé con
    `python3 <carpeta de esta skill>/scripts/responder --id <msg_id> --canal reglas --proyecto <carpeta del proyecto> --body "<opción>"`,
    con solo el identificador exacto de la opción (p. ej. `a`), sin explicación, push ni mostrarla al usuario.
    Nunca uses `orca orchestration reply` directo (`metricas` no sabría el canal): con salida 0 la respuesta ya salió aunque diga `"recorded": false`; con salida 3 no se sabe, así que mirá en `estado` si la pregunta sigue abierta antes de repetirla.
-   Para las demás `pregunta:`, no mandes `PushNotification` en ningún canal y consultá
+   Para otras `pregunta:`, sin `PushNotification` en ningún canal, consultá
    `python3 <carpeta de esta skill>/scripts/canal` (sin argumentos):
    - si `panel` está en los activos (`Canales: …`), mostrala con `AskUserQuestion` y cerrá con
      la lista numerada de preguntas abiertas (y los conflictos aparte, sin número, hasta que
@@ -75,7 +75,7 @@ Corrés en una carpeta de tu proyecto y solo ves ese proyecto.
    `orca orchestration send --to run:<tu run> --subject "decisión: <msg_id>" --body '<respuesta textual>'`
    (si la pregunta tiene opciones, el cuerpo empieza con `<rótulo>) `, p. ej. `a) <respuesta textual>`).
    En el cuerpo, escapá cada comilla simple `'` como `'\''` para preservar la respuesta textual.
-   No la vuelvas a mostrar. Si hay dos respuestas distintas, mostrá ambas y preguntá cuál vale.
+   No la repitas. Con dos respuestas distintas, mostrá ambas y preguntá cuál vale.
    Aceptá respuestas juntas ("1a 2b"). Los números
    valen para la última lista que mostraste: si el usuario responde sobre una anterior, o hubo
    traspaso, confirmá a qué `msg_id` va cada respuesta. Antes de cada `reply`, verificá que siga
@@ -83,16 +83,15 @@ Corrés en una carpeta de tu proyecto y solo ves ese proyecto.
    elija cuál vale, verificá en `estado` que siga abierto y mandá
    `python3 <carpeta de esta skill>/scripts/responder --id <msg_id> --canal supervisor --proyecto <carpeta del proyecto> --body 'definitiva: <elección>'`
    (con su rótulo si eligió una opción; escapá las comillas simples como en `send`); si ya cerró o fue reemplazado, avisale sin mandar `reply`.
-   Si `estado` lista un caído (releelo ante `vigía: orquestador caído`), proponé `orca terminal create --worktree "path:<worktree>" --command "<comando de estado>"` sin rearmar el comando.
-   Si dice «sin sesión», proponé una nueva con el perfil del alta, `run-use --id <run>` en el prompt, esfuerzo y tope de Contexto. En ambos casos, esperá el OK explícito de Denis antes de retomarlo.
+   Si `estado` lista un caído (releelo ante `vigía: orquestador caído`), proponé `orca terminal create --worktree "path:<worktree>" --command "<comando de estado>"` (en foco, tal cual; en segundo plano, envuelto en `aislado`).
+   Si dice «sin sesión», proponé nueva con perfil del alta, `run-use --id <run>` en el prompt, esfuerzo y tope de Contexto. En ambos, esperá OK explícito para retomar.
    Si llega `vigía: orquestador quieto`, mostrale al usuario el run y el resultado del despertar
    (leído, `retenido: <motivo>` o sin efecto); con `retenido: borrador`, decile que esa pestaña tiene
    texto sin enviar.
    Para la línea de tiempo de un intent, a pedido, corré
    `python3 <carpeta de esta skill>/scripts/traza <slug>` y mostrá su salida.
    Para las métricas de un intent o de un rango de fechas, a pedido, corré
-   `python3 <carpeta de esta skill>/scripts/metricas <slug>` o
-   `python3 <carpeta de esta skill>/scripts/metricas --desde <fecha> [--hasta <fecha>]`
+   `python3 <carpeta de esta skill>/scripts/metricas <slug>` o `--desde <fecha> [--hasta <fecha>]`
    (fechas en UTC; sin `--hasta`, llega hasta ahora) y mostrá su salida.
 4. **Resumen, a pedido:** corré `python3 <carpeta de esta skill>/scripts/estado` y mostrá su
    salida, aplicando a sus preguntas abiertas la búsqueda y conflictos del paso 3. Si `estado`
@@ -102,8 +101,8 @@ Corrés en una carpeta de tu proyecto y solo ves ese proyecto.
    Esa sección excluye el intent raíz y las features archivadas en la carpeta principal, el
    worktree o la rama del alta. En la rama, `estado` comprueba la ruta completa
    `intent/archivo/<feature>/intent.md`, incluidas las barras del slug.
-   La sección es informativa incluso si el orquestador ya cerró o el usuario dice «dale».
-   Nunca archives, ofrezcas archivar, pidas una decisión de archivo ni mandes instrucciones para archivar.
+   Es informativa aun si cerró o Denis dice «dale»: no archives, ofrezcas archivo, pidas decisión
+   ni mandes instrucciones para archivar.
    Nunca crees tareas ni respondas o descartes avisos, escribas en otra pestaña o leas el archivo
    del mod.
 
@@ -124,14 +123,14 @@ Corrés en una carpeta de tu proyecto y solo ves ese proyecto.
      quedó y seguí con los demás ítems de «Para cerrar».
 5. **Ideas nuevas:** decí a qué intent de tu proyecto van (si hay uno abierto sobre el mismo tema,
    proponé sumarla ahí) o si piden uno nuevo, y proponé el paso siguiente; si son de otro proyecto,
-   decilo y proponé llevarlas al supervisor de ese proyecto. Para abrir un orquestador aprobado:
-   prepará el destino en `feat/<slug>` (corré `orca worktree ps` y
-   `git branch --list feat/<slug>`; si ya hay worktree en `feat/<slug>` sin sesión viva en `ps`,
-   reusalo; si tiene sesión viva o la rama existe sin worktree, avisá y frená; si no existe,
-   `orca worktree create --name <slug> --branch feat/<slug> --base-branch <rama principal>`; y
-   verificá que la rama del destino sea exactamente `feat/<slug>`). Después usá `handoff-clear` con
-   carpeta `branch:feat/<slug>`, nombre `orq-<slug>`, perfil aprobado, esfuerzo y tope de Contexto,
-   pestaña actual abierta y "Supervisor: run `<id>`; cargá `supervisar`" (sin tu run).
+   decilo y proponé llevarlas al supervisor de ese proyecto. Para abrir un orquestador aprobado
+   (foco `feat/<slug>`; segundo plano `<slug>/orq`, ver `segundo-plano.md`): prepará `<rama>`
+   (`orca worktree ps` y `git branch --list <rama>`; si ya hay worktree ahí sin sesión viva en `ps`,
+   reusalo; con sesión viva o rama sin worktree, avisá y frená; si no existe,
+   `orca worktree create --name <slug> --branch <rama> --base-branch <rama principal>`, y
+   verificá rama exacta `<rama>`). Después `handoff-clear` con carpeta `branch:<rama>`, nombre
+   `orq-<slug>`, perfil aprobado, esfuerzo, tope de Contexto, pestaña actual abierta y
+   "Supervisor: run `<id>`; cargá `supervisar`" (sin tu run).
 6. **Canal:** si Denis dice «usá X» (p. ej. «volvé al panel», «estoy usando Telegram»), corré
    `python3 <carpeta de esta skill>/scripts/canal <canal>` para dejar solo ese canal
    (`panel`, `bot` —el bot Supervisor de Orca— o `telegram`). Para «prendé/apagá X»,
@@ -167,7 +166,7 @@ sin crear un supervisor.
    | solo por una respuesta en tu pestaña que aplicás, al cerrar una repregunta tras `definitiva:`, o al retirar una pregunta (una por pregunta) | `decisión: <id del mensaje de la pregunta>` | `<respuesta textual>` (si tiene opciones, empieza con `<rótulo>) `; para retirar, `anulada: <motivo>`) |
    | terminaste o abandonaste el intent | `cierre: <ruta del intent>` | `resultado: terminado o abandonado · <commit o motivo>` |
 
-   En el alta, `proyecto` admite una ruta absoluta o con `~/`. El perfil sale de
+   En el alta, `proyecto` admite ruta absoluta o `~/`. Perfil:
    `CLAUDE_CONFIG_DIR`: si termina en `.claude-personal` es
    `claude-personal`; si no está o es `~/.claude`, `claude`. En tu pestaña, preguntá con texto y
    terminá el turno, sin AskUserQuestion: bloquea la pestaña y no deja entrar la respuesta del
@@ -179,16 +178,16 @@ sin crear un supervisor.
    para el intent raíz). Si seguís con supervisor y tu prompt no trae `run-use --id` ni
    "Supervisor: run", incluí `/rename orq-<slug>` en tu primera respuesta para el Remote Control.
 
-   **Mudanza:** si seguís con supervisor y arrancás en la carpeta principal fuera de `feat/<slug>`
-   (si ya está en `feat/<slug>`, no hay mudanza ni se saca nada de ahí), después del alta:
-   - Prepará el destino en `feat/<slug>` con el chequeo del paso 5 del supervisor; si frena,
-     seguí en la principal sin traspasar.
-   - Solo si el destino es otro worktree, mové ahí lo sin commitear de `intent/<slug>/` y sacalo
-     de la principal tras confirmar copia sin conflicto (ante conflicto, conservá el borrador,
-     avisá y frená); dejá el resto sin commitear en la principal y nombralo en tu pestaña.
-   - Hacé el traspaso del paso 5 con `orca terminal create --worktree branch:feat/<slug>` y
-     «mandá un alta nuevo» en el prompt: la nueva retoma ese run y manda el alta desde la carpeta
-     y rama nuevas.
+   **Mudanza:** destino `feat/<slug>` en foco o `<slug>/orq` en segundo plano (si venía en
+   `feat/<slug>` en segundo plano, ver `segundo-plano.md`). Si arrancás fuera del destino
+   (si ya estás ahí, no hay mudanza ni se saca nada), tras el alta:
+   - Prepará el destino con el chequeo del paso 5 del supervisor; si frena, seguí en la principal
+     sin traspasar.
+   - Solo si es otro worktree, mové ahí lo sin commitear de `intent/<slug>/` y sacalo de la
+     principal tras confirmar copia sin conflicto (ante conflicto, conservá el borrador, avisá y
+     frená); dejá el resto sin commitear en la principal y nombralo en tu pestaña.
+   - Hacé el traspaso del paso 5 con `orca terminal create --worktree branch:<destino>` y
+     «mandá un alta nuevo» en el prompt: la nueva retoma ese run y manda el alta desde ahí.
 4. Si retiraste una pregunta con `decisión:` `anulada: <motivo>`, ignorá cualquier respuesta
    posterior a ella (incluso `definitiva:`), sin aplicarla. Si llega un `reply` con prefijo
    `definitiva:` (sin distinguir mayúsculas y con texto no vacío detrás; una `definitiva:` vacía se ignora, como hace `estado`) sobre una pregunta no
@@ -219,7 +218,7 @@ sin crear un supervisor.
 5. **Traspaso:**
    - Por contexto o pedido, avisá traspaso y perfil en tu pestaña antes de abrir; seguí `handoff-clear` (registro previo y prompt):
      `orca terminal create --command '<perfil del alta> -n orq-<slug> --effort <nivel> --autocompact 500k -- "$(cat <archivo>)"'`.
-     Nivel: Contexto. Sin preguntar ni escalar. En una mudanza, agregá `--worktree branch:feat/<slug>` a `orca terminal create`.
+     Nivel: Contexto. Sin preguntar ni escalar. En mudanza, agregá `--worktree branch:<destino>` (foco `feat/<slug>`, segundo plano `<slug>/orq`) a `orca terminal create`.
    - En la vieja, repetí `orca terminal wait --terminal <nueva> --for tui-idle` y
      `orca orchestration run-current` hasta `none` o el plazo de `handoff-clear`. Solo con `none`,
      cerrá sin OK como última acción: `orca terminal close --terminal "$ORCA_TERMINAL_HANDLE" --tab`;
