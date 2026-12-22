@@ -352,3 +352,25 @@ Falta comprobar en Orca real si `terminal.read` del plugin despierta igual que e
 
 **«Suspendido» (tarea 6 del plan):** aprobado para esta entrega; las pausas ya están en `estado` (`pausados`). La ayuda de la fila («Si lo pausaste, no hagas nada…») deja de ser cierta y cambia con esto.
 **Limpieza:** los dos workspaces de prueba y sus ramas, borrados (sin cambios propios).
+
+## 2026-12-22 · traspaso · sesión 5bc6f1be-d4fb-4fb8-8cd0-586863a9e264
+
+Motivo: 29 % de contexto, antes de lanzar workers. Ninguno sigue trabajando y no hay preguntas abiertas de este run.
+
+**Entrega 1:** cerrada. En `main` (`1c50938`), pusheada, instalada (`fc232b18…`) y comprobada con el panel en uso. Falta ver en uso real que la fila reabierta sale de «Pestaña cerrada».
+
+**Entrega 2, sin empezar el código:** pestañas dormidas, con el diseño de la sección anterior, y «Suspendido» (tarea 6 del plan; Denis aprobó las dos).
+
+**Decisiones del orquestador:**
+- Partir de `feat/panel-reabrir`, no de `feat/panel-dormidas`: su diseño quedó reemplazado. De esa rama sirven los casos de `test/adversario-dormidas.test.ts` y los hallazgos listados en el traspaso anterior. No integrarla; borrarla pide el OK de Denis, porque no está mergeada.
+- Dos workers con archivos en común (`reabrir.ts`, `worker.ts`, `panel.tsx`): van uno después del otro, o fijando la interfaz en las dos tareas.
+
+**Lo próximo:**
+1. Poner `plan.md` al día con el diseño del defecto 4 y mostrárselo a Denis (foco) antes de implementar; «Suspendido» ya está en el plan aceptado.
+2. Crear los pasos y lanzar los workers. A las 18:00 a Codex le quedaba 4 % hasta las 19:48; a Gemini, 60 % de las 5 h y 22 % semanal. Mirar `agy usage` antes.
+3. `/code-review`, `review-pr`, adversario, los tres audits, release, suites, prueba final, merge, `update` y `restart`.
+4. Tras instalar: repetir la prueba de la pestaña dormida desde el panel y, la próxima vez que Denis reinicie la PC, mirar un caso real.
+5. Al cierre: OK de Denis para sacar de `intent/deuda.md` el ítem de los 3,6 s y el de «Suspendido»; limpiar los worktrees y workers de este run (queda `panel-reabrir-final2`, prueba final de la entrega 1).
+
+**Descartado:** `agent.resume` y abrir el workspace a ciegas: el primero pide un permiso nuevo y el segundo no despertó nada en la prueba.
+**Sin pushear:** los commits de documentos de `feat/panel-reabrir` posteriores a `1c50938`.
