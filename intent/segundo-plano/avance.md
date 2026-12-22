@@ -464,3 +464,24 @@ Denis confió las dos carpetas ficticias (`msg_1b93a0486e38`, `msg_cbce99ce05c8`
   causa: el arnés confiaba en archivos escribibles por el ejecutor que prueba · cambio: los ataques los corre siempre el arnés, después y con carpetas nuevas.
 - **`antigravity`:** su login usa Secret Service por D-Bus; sin bus no hay vía que conserve la sesión OAuth. Queda sin certificar.
 - **Arreglo:** hijo de `task_ac219dd5fc6a`, Antigravity `gemini-helium-high`; recertifica los dos ejecutores.
+
+## 2026-12-22 · traspaso · sesión 0ffa2cb6-d723-4804-9f86-6751d4cd4d30
+Motivo: 30 % de contexto. Run `run_173bb565bfbd`.
+- **Decidido por Denis (2026-12-22):** ante una regresión crítica de una feature delegada, firmas de spec y plan congeladas hasta su respuesta, sin
+  vencimiento (`msg_3e117a02f75d`, a). Es REQ-12 y la Tarea 12. Los OK de freno NO cuentan para la meta de 3 preguntas (`msg_56a0e751cd68`;
+  `25bfbac` en `main`): se había enmendado al revés en `74846df` y se deshizo; el paso 11 quedó cancelado y REQ-11, como estaba.
+- **Criterio del orquestador en la Tarea 12:** la congelación es la propia pregunta en el buzón, sin estado nuevo; retirarla no la levanta.
+- **En curso:** `task_840424fa4b8b` (`ctx_b0cc6271615c`, Antigravity `gemini-helium-high`, `segundo-plano-p9`), arreglo de la certificación;
+  `task_9b2d9342a865` (`ctx_2dabc255b0cf`, Codex medium, `segundo-plano-p12`), paso 12 (`task_95d6578f7928`).
+- **Hallazgos abiertos:** los 11 `aplicado` de `r_a8a57fa8a19d`, hasta verificar el arreglo. Riesgos aceptados de esa ronda: `h_1c025a411144`,
+  `h_20aa8db008bb`, `h_9e81e3eff3e2`, `h_409fe2d15611`, `h_81222de08b93`.
+- **Descartado:** la rama local `Ranteck/segundo-plano-p11b` guarda el trabajo cancelado; no se integra.
+
+**Lo próximo**
+1. Entrega del arreglo de la certificación: leer el diff, repetir suites, adversario nuevo (Antigravity; el filtro de Codex rechaza `aislado` y
+   `probar-frenos`). Sería la segunda ronda; a la tercera sin pasar, replantear (8.6). Si un ejecutor no puede hacer lo permitido, es un hallazgo del
+   producto: consultar antes de tocar `aislado`.
+2. Entrega del paso 12: revisar, adversario de `firma`, y correr su escenario en los dos perfiles.
+3. Integrar los dos en `feat/segundo-plano`, refijar el release, suite completa, aceptar los pasos 9 y 12.
+4. Paso 10 (`task_a88e233eb110`): README y `pregunta:` con `enmienda-reglas.md`. Después, `/code-review high`, `pr-review-toolkit` y prueba final.
+5. `antigravity` no se puede certificar sin bus: queda fuera como ejecutor en segundo plano; decirlo en el README y en el cierre.
