@@ -152,3 +152,19 @@ deuda · código · impacto 3 · riesgo 1 · esfuerzo 2 · Suspendido (ya regist
 Pendiente exclusivamente la comprobación posterior al merge indicada por el plan. No se modificaron archivos versionados.
 
 **Merge:** lo «no verificable» es solo lo que el plan aceptado pone en «Después del merge» y «Comprobación».
+
+## 2026-12-22 · merge e instalación · sesión 535e38c8-cdde-4282-98f2-61896ad32f7a
+
+- **Merge** a `main` con fast-forward y push: `<previo>` = `937eea0e8599fc604987a8e64aa4896c7340ab6d`, `<nuevo>` = `55c73d3406715ee32e2830e436fc5089bbea0ac0`.
+- **Instalado:** `update` y `restart` hechos. `contentHash` igual al del catálogo (`5668a81d…`). El panel carga sin errores.
+- **Preguntado a Denis** (`msg_13444233a319`, con gate): reabrir `menu-canales`.
+
+**Falta para cerrar:**
+1. La respuesta de Denis, y en `orca plugin logs local.supervisar-orca`, una sola apertura en `panel.reopen`.
+2. Con esa pestaña abierta, otro `restart` y otro `update`: tiene que seguir abierta. También, que la sesión salga en `agents.list` antes de 60 s.
+3. Mediana de `duration_ms` de cinco `panel.responder` con `transport: process`: 2000 o menos. Si cumple, sacar de `intent/deuda.md` el ítem de los 3,6 s, con OK de Denis.
+4. Archivar la carpeta y mandar el `cierre`, con `023c3ecfb3538cec5c28665bbbc338d7f36c4f01` como commit probado.
+
+**No verificable:** el panel a 320 px. `orca plugin shot --width` recorta la imagen, pero el panel se dibuja a su ancho real (371 px). A 371 y 420 px se ve bien.
+
+**Visto, anterior a este cambio:** cada lectura registra `leer bandeja del vigía · invalid_frame`; ya pasaba antes del merge.
