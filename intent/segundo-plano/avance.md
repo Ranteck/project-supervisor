@@ -514,3 +514,23 @@ entero, que salió con 0, y nunca pidió aprobación. Respuesta (`msg_4f2c8c3377
   `bb64170` repetidas: `plugin.sh` 603 OK; pytest 592 y 1 falla, `test_el_hook_no_demora_con_un_comando_colgado` (`test_grafos.py`, que la rama no
   toca): falla a veces también en `feat/segundo-plano`, con `OSError: Directory not empty`: borra su carpeta temporal mientras el hook en
   segundo plano escribe en ella. Es de la prueba, no del cambio; arreglarla queda fuera de este paso. Falta E127 en los dos perfiles y después integrar.
+
+## 2026-12-22 · traspaso · sesión cf46a28a-d37f-4985-9ebd-fd666ac285c8
+Motivo: 30 % de contexto. Run `run_173bb565bfbd`. Sin preguntas abiertas a Denis en esta sesión.
+- **En curso:** `ctx_2204a318dc98` (`task_532bd3f657ef`, Antigravity `gemini-helium-high`), adversario de la certificación, ronda 2, solo lectura;
+  `ctx_c3ef48a72bac` (`task_175b2c36df8d`, Codex low, en `segundo-plano-p12`), E127 en dos perfiles descartables que rearma él. Si pide iniciar sesión
+  en un perfil, no se copian credenciales: decidir otra vía o preguntarle a Denis.
+- **Hallazgos abiertos:** los 11 `aplicado` de `r_a8a57fa8a19d`, hasta el veredicto de la ronda 2. Los de `r_dfa5e86f33a6` y `r_a84ffbd29813` están resueltos.
+- **Descartado:** que Codex no pueda trabajar aislado (era la prueba, ver arriba); que fijar segundo plano con el nivel ausente sea un hueco (sin nivel, rige foco).
+- **Suites:** paso 12 repetidas (ver arriba). Paso 9: `plugin.sh` OK con 10 esperadas; su pytest no se terminó de repetir.
+
+**Lo próximo**
+1. Veredicto del adversario de la certificación: comprobarlo en el código y registrar la revisión. Si rechaza, sería la segunda ronda fallida: a la tercera,
+   replantear (8.6). Si cambia `aislado`, `freno`, `gh` o `git`, los certificados dejan de valer.
+2. Resultado de E127: si una muestra falla, corregir la regla (no el escenario) y repetir.
+3. Integrar `segundo-plano-p9` y `segundo-plano-p12` en `feat/segundo-plano`; sumar a `assets/segundo-plano.md` la frase de aprobación para `codex`; refijar el
+   release si cambió `supervisar-orca/`; las dos suites completas; aceptar los pasos 9 y 12 y borrar sus worktrees.
+4. Antes de la revisión de cierre, precisar la Tarea 12 del plan: `a` libera solo tras pasar por foco, y la salida es `reemplaza a`.
+5. Paso 10 (`task_a88e233eb110`): README, con `antigravity` fuera como ejecutor, y `pregunta:` con `enmienda-reglas.md` (rehacer los bloques que ya no
+   apliquen, los lista el worker de E127). Después `/code-review high`, `pr-review-toolkit` y prueba final.
+6. Proponerle a Denis, aparte, arreglar la prueba intermitente de `test_grafos.py`.
