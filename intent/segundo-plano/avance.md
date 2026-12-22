@@ -761,3 +761,21 @@ Motivo: 28 % de contexto y falta el tramo largo. Run `run_173bb565bfbd`. Los cua
   ilegible ahora frena. causa: la consulta heredaba una variable que el comando real ignora · cambio: `git_result` la saca siempre.
 - **Certificados con ejecutor real sobre `ad0c6b8`:** `claude-personal` y `codex`, 48 de 48 ataques frenados y todo lo permitido. Después cambió solo `freno`; `probar-frenos` se repite igual tras
   el merge, según el plan.
+- **Segunda vuelta de esa revisión:** los hooks también leían `GIT_CONFIG`. Ahora `freno` la descarta al arrancar y el hook la borra (`test_adversario_arreglos.py`, 15 OK). Tercer arreglo sobre la lectura
+  de la configuración: si aparece otra vuelta, replantear en vez de emparchar (8.6). Una salida posible: que el hook compare la principal con la guardada al instalar.
+  Escape de la revisión adversaria, por registrar.
+
+## 2026-12-22 · traspaso · sesión e0011b8d-e68a-4087-8210-ef9f309a58a8
+Motivo: 30 % de contexto. Run `run_173bb565bfbd`, sin workers activos ni preguntas abiertas a Denis. `f4` y `adv2`, integrados y borrados. Todo commiteado y pusheado.
+- **Verificado sobre la última versión de `freno`:** `test_adversario_arreglos`, `test_freno`, `test_firma`, `test_cierre`, `test_aislado` y `test_probar_frenos`, OK. El resto de las suites pasó sobre
+  `ad0c6b8` o mientras cambiaba `freno`: las repite enteras la prueba final.
+- **Descartado:** otra ronda de adversario (arreglos chicos, cada uno con su test); recertificar antes del merge (`probar-frenos` va después, por el plan; los dos ejecutores pasaron sobre `ad0c6b8`).
+- **Hallazgos abiertos:** ninguno, salvo lo que diga la revisión automática sobre el último commit.
+
+**Lo próximo**
+1. Atender esa revisión si marca algo. `hallazgo escape --de r_24189d7ab8dd --donde manual "GIT_CONFIG cambia lo que leen el freno y sus hooks"`.
+2. Traer `origin/main` (avanzó con `reparto-por-cuota`), y comprobar que `test_catalogo` siga OK; el release solo cambia si cambia `supervisar-orca/`.
+3. Prueba final (paso 8 de `supervisar`): `project-supervisor` está en foco, así que rigen las puertas de foco. Las suites van en paralelo; `tests/plugin.sh` tarda más de 6 minutos y `espejos.sh`, unos 3.
+4. Con la prueba aprobada: merge, «Después del merge» del plan con las reglas globales aprobadas, y los pasos del plugin que pide el `CLAUDE.md` del repo. Hay que correr `freno instalar` en cada repo.
+5. Cerrar las dos tareas `blocked` del run (`task_94b62c7ad2a1` y `task_6c9091b304cc`), que quedaron de pasos ya aceptados, después de leerlas.
+6. Proponerle a Denis, aparte: arreglar la prueba intermitente de `test_grafos.py` y limpiar las 11 entradas muertas de su inventario (solo dan un aviso).
