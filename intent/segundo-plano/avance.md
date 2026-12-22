@@ -722,7 +722,11 @@ Motivo: 30 % de contexto. Run `run_173bb565bfbd`, sin workers activos ni pregunt
 Motivo: 28 % de contexto y falta el tramo largo. Run `run_173bb565bfbd`. Los cuatro arreglos están integrados y pusheados; sin preguntas abiertas a Denis. `f2` y `adv`, borrados.
 - **Worker activo:** `ctx_13f3debebdcb` (Sonnet, `f4`) entregó y siguió: reordena los montajes de `aislado` para que una carpeta de objetos desviada no pueda tapar hooks, control ni scripts, con su
   test. Avisa al terminar. Revisar el diff desde `19f8806`, repetir su mutante (volver al orden anterior), correr `test_aislado.py` e integrar. `aislado` cambió en la rama después de su base.
-- **Hallazgos abiertos:** ninguno, salvo ese. Dos escapes registrados hoy: `e_a3626586349c` y `e_2859ad993824`.
+- **Revisión automática de seguridad de `aislado`, sobre las claves de sesión:** 1) un enlace plantado en `sessions/` tapaba los hooks en el lanzamiento siguiente: arreglado, con su test. causa: se
+  montó sobre rutas de una carpeta escribible sin mirar su tipo · cambio: solo archivos regulares. 2) **Abierto:** las claves creadas después del lanzamiento se ven. Evaluar un tmpfs en
+  `sessions/` del perfil que el ejecutor no usa, y en el propio si `probar-frenos` anda; de paso cierra la carrera entre mirar el tipo y montar. 3) Negar por entradas inexistentes: descartado, porque
+  también faltan las de worktrees borrados; el aviso queda.
+- **Hallazgos abiertos:** esos dos. Dos escapes registrados hoy: `e_a3626586349c` y `e_2859ad993824`.
 - **Descartado:** negar el lanzamiento por entradas inexistentes del inventario; devolver un OK gastado por un push que no llegó (permitiría usarlo dos veces).
 
 **Lo próximo**
