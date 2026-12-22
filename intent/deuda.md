@@ -17,6 +17,9 @@
 | 16 | el parser de prueba final de scripts/cierre solo lee el primer veredicto de cada línea | código | 2 | 2 | 2 | intent/segundo-plano/ | — |
 | 16 | sin escenario propio: aviso a runs vivos al liberarse la última regresión crítica y el ajuste de assets/segundo-plano.md posterior a ac22287 | pruebas | 2 | 2 | 2 | intent/segundo-plano/ | — |
 | 16 | «Suspendido» en el panel (REQ-6 de panel-reabrir): mostrar aparte los trabajos pausados sin pestaña y poder reabrirlos; necesita las pausas de segundo-plano en main | código | 3 | 1 | 2 | intent/panel-reabrir/ | — |
+| 16 | id de sesión en panel-reabrir puede empezar con '-' y leerse como opción de claude (riesgo señalado en intent/segundo-plano/avance.md) | código | 2 | 2 | 2 | intent/segundo-plano/ | — |
+| 16 | retomar una sesión de Codex aislada desde afuera no se probó y probar-frenos no exige que no exista -shm/-wal previo (intent/segundo-plano/avance.md:970,987) | pruebas | 2 | 2 | 2 | intent/segundo-plano/ | — |
+| 16 | evitar que Orca registre providerSession de sesiones aisladas depende de que el hook siga requiriendo ~/.config/orca/agent-hooks/endpoint.env y ORCA_AGENT_HOOK_* (intent/segundo-plano/avance.md:965-966,990-991) | arquitectura | 2 | 2 | 2 | intent/segundo-plano/ | — |
 | 15 | «Modelo y effort por rol» de metricas lista modelos y efforts por separado; que el orquestador corrió en Fable xhigh solo se ve emparejado en Turnos (los 20 más caros), así que una sesión Fable xhigh barata no aparece | código | 2 | 1 | 1 | intent/ | — |
 | 15 | README de supervisar-orca: la barra de estado también cuenta conflictos; la tabla de permisos no dice todos los usos de settings:own, storage:own y terminal:send; y al tocar una opción con otra pregunta en cola el panel avanza antes de confirmar y no avisa (REQ-13) | documentación | 2 | 1 | 1 | intent/panel-auditoria/ | — |
 | 15 | supervisar: en foco, cada pregunta: que elige entre alternativas marca una opción con (recomendada); las de aprobación y los frenos no. Después del merge de segundo-plano y con OK de Denis | documentación | 2 | 1 | 1 | intent/archivo/supervisor-a-pedido/ | — |
@@ -25,6 +28,7 @@
 | 12 | traza no muestra qué agente hizo una tarea si su terminal ya se cerró; metricas sí | código | 2 | 1 | 2 | intent/ | — |
 | 12 | metricas no cuenta el costo que informan los hooks de plugins sin tokens (US$ 13,7, probablemente una revisión) (Fable, msg_f347e0b92c83) | código | 2 | 1 | 2 | intent/ | — |
 | 12 | Los 30 conectores de claude.ai de la cuenta de ~/.claude siguen prendidos en todos los proyectos: relevar por cuenta y apagar los que no se usan | infraestructura | 2 | 1 | 2 | intent/menos-tokens/ | — |
+| 12 | las cuatro unidades de systemd instaladas son copias en ~/.config/systemd/user fuera de los dotfiles (intent/segundo-plano/avance.md:983) | infraestructura | 2 | 1 | 2 | intent/segundo-plano/ | — |
 | 10 | La plantilla de prueba final no dice desde dónde se corre orca plugin check (va en supervisar-orca, no en la raíz) | documentación | 1 | 1 | 1 | intent/ | — |
 | 10 | README.md:58 de la raíz dice Orca >=1.4.260 y el manifiesto de supervisar-orca pide 1.4.306 | documentación | 1 | 1 | 1 | intent/panel-auditoria/ | — |
 | 10 | Antigravity no puede certificarse dentro de aislado (necesita D-Bus y Secret Service): queda fuera como ejecutor en segundo plano | infraestructura | 3 | 2 | 4 | intent/segundo-plano/ | — |

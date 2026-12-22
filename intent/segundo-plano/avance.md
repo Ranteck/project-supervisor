@@ -992,3 +992,67 @@ Motivo: 30 % de contexto. Sin workers trabajando. Pasos 1 a 4 hechos; todos los 
 - **Revisiones (Antigravity):** `r_e810bcf8020c` y `r_7648d335e990`, las dos «aprobado con cambios»: 1 aplicado (`3176a12`), 5 riesgos aceptados, 1 descartado.
 - **Suites:** 787 tests OK sobre `958bbb8`; `test_aislado` repetida sobre `3176a12`, 79 OK. `test_grafos` falló una vez en paralelo (la intermitente conocida) y pasó después.
 - **Pendiente:** recertificar `claude-personal` y `codex` sobre `3176a12`, prueba final nueva, OK de Denis (`freno pedir`) y merge.
+
+## 2026-12-22 · prueba final · run run_173bb565bfbd · task_511312854d39
+prueba final: aprueba · commit afcd0e95202566e22837814c58b6944f60f3b2d5
+
+git rev-parse HEAD && git status --porcelain → exit 0 (HEAD afcd0e95202566e22837814c58b6944f60f3b2d5, limpio antes de empezar)
+python3 "$PWD/supervisar/skills/supervisar/scripts/grafos" → exit 0 (graphify: creado, codegraph: creado)
+uv run --offline --with pytest python3 -m pytest supervisar/tests -q (4 grupos en paralelo, 32 archivos) → exit 0 (G1: 172 passed, 10 xfailed, 44 subtests; G2: 100 passed, 289 subtests; G3: 241 passed, 248 subtests; G4: 249 passed, 119 subtests; total 762 passed, 10 xfailed, 700 subtests; test_grafos.py pasó a la primera)
+uv run --offline --with pytest python3 -m pytest ai-native-sdlc/tests -q → exit 0 (26 passed, 9 subtests passed)
+cd supervisar-orca && orca plugin test . --json → exit 0 (498 tests, 498 pass, 0 fail; incluye los 8 de test/adversario-segundo-plano.test.ts)
+cd supervisar-orca && orca plugin check . --json → exit 0 (valid: true, errors: [])
+bash tests/plugin.sh < /dev/null → exit 0 (Ran 772 tests in 363.761s, OK expected failures=10; validaciones, jam-noctura, orquestar y handoff-clear OK)
+bash tests/espejos.sh → exit 0 (espejos iguales, avance rápido, token ausente, rechazo aislado, configuración inválida y destino duplicado OK)
+bash tests/readme.sh → exit 0 (OK: root README and 6 folder READMEs verified)
+bash tests/supervisar-orca-copia.sh → exit 0 (estado, avisos, responder, canal y canales.py idénticos)
+
+escenario 1 → pasa (repo y dos worktrees leen foco tras segundo-plano→foco; firma plan sale 4 not_segundo_plano)
+escenario 2 → pasa (sin nivel sale 0, stdout foco, stderr WARNING missing_nivel)
+escenario 3 → pasa (estado --json batch demo@0021da43b24a answered=3 open=2 complete=false; firma intent sale 4 incomplete_batch; intent sigue borrador)
+escenario 4 → pasa (antes firma verificar --hasta plan sale 0; tras editar 1 línea del spec, verificar spec y verificar plan salen 4)
+escenario 5 → pasa (regla en supervisar/skills/supervisar/assets/segundo-plano.md:117; cierre resumen sale 0 e incluye Decisión 1 (1. Formato de salida) y git revert commit-d1)
+escenario 6 → pasa (firma spec de otra feature sale 4 critical_regression_open nombrando msg_reg_crit_1; con respuesta b de Denis vuelve a firmar exit 0)
+escenario 7 → pasa (freno instalado en repo descartable: merge protegido sin OK sale 128 directo y desde script hijo sin mover main; merge normal y push normal exit 0)
+escenario 8 → pasa (diff cambiado: comprobar exit 4 y merge exit 128; OK válido pasa una vez exit 0; reuso tras resetear main: habilitar exit 4, comprobar exit 4, merge exit 128)
+escenario 9 → pasa (cierre frena sale 4 blocking_no_verificable con cita Seguridad: datos cifrados.)
+escenario 10 → pasa (Decisión 2 [disenso o riesgo aceptado] abre Lo más dudoso antes de Decisión 1, pos2=150 < pos1=346, con git revert commit-d2; metricas --piloto exit 0 muestra las tres medidas con motivo sin datos)
+escenario 11 → pasa (guardia con dobles sin notificar de verdad: counts t+0=0/0, t+3=0/0, t+6=1/1, t+9=1/1; estado --json muestra pausado en pausados, caidos=[] y msg_qp abierta)
+escenario 12 → pasa (supervisar/skills/supervisar/SKILL.md: 33974 bytes <= 34000)
+escenario 13 → pasa (supervisar-orca/test/adversario-segundo-plano.test.ts leído: usa estado real con shim de orca y afirma foco reabre, segundo-plano bloquea con worktree false/true, nivel inválido/ilegible y pausas ilegibles/pausado no reabren; 8/8 pasaron en orca plugin test . --json)
+escenario 14 → pasa (aislado con codex falso: base SQLite WAL creada y escrita en $CODEX_SQLITE_HOME, goals_1.sqlite del host sin cambios ni -shm/-wal, state_5.sqlite en solo lectura sin cambios, ~/.codex/sessions/rollout_ok creado)
+escenario 15 → pasa (mismo montaje aislado: ~/.config/orca/agent-hooks/endpoint.env ilegible, sin variables ORCA_AGENT_HOOK_* en env, ORCA_TERMINAL_HANDLE=term_test_handle sí llega)
+
+entrega · intent/segundo-plano/plan.md:360-374 → pasa (cinco campos completos: Antes de la prueba final, Después del merge, Comprobación, Señal para volver atrás, Cómo deshacer; suites en 0, copias idénticas, release fijado en supervisar/orca-catalog.json:16, SKILL.md 33974 bytes, respuesta de Denis a tarea 10 msg_575fee48fcb5 en intent/segundo-plano/avance.md:606,612)
+
+Resultado esperado · "Denis fija el nivel de cada proyecto: en foco (como hoy) o en segundo plano." → cumple · escenarios 1 y 2; supervisar/skills/supervisar/scripts/nivel
+Resultado esperado · "En segundo plano, el orquestador trae el intent con todas sus preguntas abiertas en una sola tanda." → cumple · escenario 3 (estado --json batch complete=false; firma intent exit 4 incomplete_batch); supervisar/skills/supervisar/assets/segundo-plano.md
+Resultado esperado · "Después sigue solo hasta el merge: aprueba spec y plan con su revisión y, ante una duda de diseño tardía, elige su recomendada y la anota." → cumple · escenarios 4 y 5; supervisar/skills/supervisar/assets/segundo-plano.md:117
+Resultado esperado · "Vuelve a frenar solo por lo irreversible (dinero real, publicar, borrar, secretos) o si hay que cambiar el intent." → cumple · escenarios 7 y 8; supervisar/skills/supervisar/assets/segundo-plano.md:130
+Resultado esperado · "Al cerrar cada feature, un resumen: qué se hizo, qué decidió el agente y qué descartó, costo y cómo revertir." → cumple · escenarios 5 y 10 (cierre resumen)
+Resultado esperado · "Se le notifica «lo que necesite decidir o algo que me tenga que enterar»: lo que frena, cada cierre (como hoy) y las caídas (orquestador caído, reinicio de la PC)." → no verificable · con dobles guardia avisó 1 vez por episodio (escenario 11); timer y unidades están anotados como activos en intent/segundo-plano/avance.md:950-952, pero el simulacro de caída con recepción real en la PC y el celular se comprueba según intent/segundo-plano/plan.md:363-368 (Después del merge / Comprobación)
+Resultado esperado · "Piloto: flock-validate en foco («donde toda mi atencion va»); project-supervisor y trading-engine en segundo plano." → no verificable · asignación de niveles del piloto pendiente según intent/segundo-plano/plan.md:363-366 (Después del merge); proyectos siguen en foco según intent/segundo-plano/avance.md:976
+Resultado esperado · "Se mira a las 2 semanas o a las 5 features cerradas. Sirve si, además de la tanda inicial, le llegan 3 preguntas o menos por feature y revierte menos de 1 de cada 5 decisiones del agente; también se mide la espera más larga de algo que frenaba." → no verificable · medición real pendiente tras el piloto según intent/segundo-plano/plan.md:363-366; metricas --piloto mostró las tres medidas con motivo en escenario 10
+Usuarios y sistemas afectados · "AI-NATIVE-SDLC.md y el CLAUDE.md global, que hoy exigen su firma en spec y plan (fuera del monorepo)." → no verificable · fuera del monorepo: enmienda aprobada en msg_575fee48fcb5 (intent/segundo-plano/avance.md:612) y aplicación registrada en intent/segundo-plano/avance.md:948-949 tras el merge según intent/segundo-plano/plan.md:363; no inspeccionable en este commit aislado
+Restricciones · "Canal: panel de Orca en la PC y Claude Code Remote afuera, «como hoy»." → cumple · git diff --stat 53e441e66bd2f015eea8bdc36e513e805bedda09..HEAD -- supervisar-orca/src/ solo toca fuentes.ts, panel.tsx, protocol.ts y reabrir.ts (escenario 13); orca plugin test 498/498 y check valid
+Restricciones · "El dinero real en trading-engine sigue frenado hasta su OK, con cualquier nivel." → cumple · supervisar/skills/supervisar/assets/segundo-plano.md:130 (dinero real lo ejecuta Denis a mano); paso a segundo plano de trading-engine tras el merge según intent/segundo-plano/plan.md:365-366
+Restricciones · "Un cambio a las reglas o permisos que controlan a los orquestadores pide el OK de Denis, también en segundo plano" → cumple · escenarios 7 y 8 (skills/demo/SKILL.md frenado sin OK directo y desde script hijo)
+Restricciones · "Arranca cuando cierre menos-tokens: los dos tocan la skill supervisar." → cumple · commit afcd0e95202566e22837814c58b6944f60f3b2d5 con intent/segundo-plano/plan.md:2 aceptado sobre main
+Fuera de alcance · "Telegram, el bot y una vista que junte proyectos en remoto." → cumple · git diff --stat 53e441e66bd2f015eea8bdc36e513e805bedda09..HEAD -- supervisar/skills/supervisar/scripts/telegram vacío; supervisar-orca/src/ solo bloquea reapertura en segundo-plano/control_ilegible
+Preguntas abiertas · "Para el spec: qué corre fuera de las sesiones para avisar una caída." → cumple · supervisar/skills/supervisar/scripts/guardia y supervisar/skills/supervisar/assets/supervisar-guardia.{service,timer}, probado con dobles en escenario 11
+Cambios · "2026-12-19: desvío del playbook... En segundo plano, la decisión humana es el intent con su tanda de preguntas, y spec y plan los aprueba el orquestador." → cumple · escenarios 3, 4 y 5
+Cambios · "2026-12-22: ante una regresión crítica de una feature delegada, el orquestador no firma spec ni plan en ese proyecto «hasta tu respuesta, sin vencimiento»." → cumple · escenario 6 (exit 4 critical_regression_open y reanudación con respuesta b)
+Flujo · "revisión de punta a punta en el commit afcd0e95202566e22837814c58b6944f60f3b2d5" → cumple · suites en exit 0 y escenarios 1-15 aprobados en repos descartables y con tests reales
+Finalización · "intent, spec y plan en Estado: aceptado, plan hecho y nada sin commitear" → cumple · intent/segundo-plano/intent.md:2, spec.md:2, plan.md:2 en Estado: aceptado; git status --porcelain solo muestra supervisar/skills/supervisar/scripts/__pycache__/ generado por Python
+
+deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · prueba intermitente en supervisar/tests/test_grafos.py (test_el_hook_no_demora_con_un_comando_colgado) registrada en intent/segundo-plano/avance.md aunque pasó a la primera en esta corrida
+deuda · infraestructura · impacto 3 · riesgo 2 · esfuerzo 4 · antigravity no puede certificarse dentro de aislado (necesita D-Bus/Secret Service); queda fuera como ejecutor en segundo plano
+deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · parser de prueba final en supervisar/skills/supervisar/scripts/cierre solo lee el primer veredicto de cada línea tras cinco vueltas de arreglo (límite conocido en intent/segundo-plano/avance.md)
+deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · aviso a runs vivos al liberarse la última regresión crítica y ajuste de assets/segundo-plano.md tras ac22287 sin escenario propio
+deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · id de sesión en panel-reabrir puede empezar con '-' y leerse como opción de claude (riesgo señalado en intent/segundo-plano/avance.md)
+deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · retomar una sesión de Codex aislada desde afuera no se probó y probar-frenos no exige que no exista -shm/-wal previo (intent/segundo-plano/avance.md:970,987)
+deuda · infraestructura · impacto 2 · riesgo 1 · esfuerzo 2 · las cuatro unidades de systemd instaladas son copias en ~/.config/systemd/user fuera de los dotfiles (intent/segundo-plano/avance.md:983)
+deuda · arquitectura · impacto 2 · riesgo 2 · esfuerzo 2 · evitar que Orca registre providerSession de sesiones aisladas depende de que el hook siga requiriendo ~/.config/orca/agent-hooks/endpoint.env y ORCA_AGENT_HOOK_* (intent/segundo-plano/avance.md:965-966,990-991)
+
+### Verificación del orquestador
+Suites de Python repetidas por el orquestador sobre `958bbb8` (787 OK) y las dos afectadas sobre `3176a12`. Codex y Claude reales probados aparte en Orca; `probar-frenos claude-personal` aprobó 48 de 48 sobre `3176a12`. Falta `codex`, por cuota.
