@@ -24,3 +24,10 @@ Run `run_65ac91c463f9`. Intent, spec y plan aceptados por Denis en el panel (`ms
 **Hallazgo incluido en la tarea 2:** `responder` sale con 3 cuando no sabe si envió, y el panel lo muestra como «No se envió».
 
 **Lo próximo:** lanzar las tareas 1, 2 y 5 en paralelo, cada una en su worktree; al integrarlas, la 3 y la 4.
+
+## 2026-12-22 · ejecución · pasos 1 y 2
+
+- Paso 1 aceptado (`872dc1d`). Con los cuatro mensajes reales de Denis, el orden queda 1/4 a 4/4.
+- Paso 2 no aceptado (`924c7ab`): con el entorno del plugin, `orca orchestration reply` y `send` fallan con `no_active_sender_terminal`. El plan dio por bueno el envío sin terminal porque se había medido `orca` con lecturas, no con un envío.
+- Cambio técnico respecto del plan, sin tocar requisitos: la verificación va sin terminal; para enviar se abre una terminal propia solo como remitente y el envío corre en un proceso, sin esperar la shell. Medido desde el CLI: crear 0,18 a 0,22 s, enviar 0,07 a 0,10 s, cerrar 0,4 s; `estado` completo, 0,66 s. Falta medirlo con el panel instalado (REQ-9).
+- `plan.md` se actualiza con lo construido antes de la revisión de cierre.
