@@ -609,3 +609,5 @@ Motivo: 29 % de contexto antes de una revisión pesada. Run `run_173bb565bfbd`. 
   `gemini-helium-high`, worktree `segundo-plano-adv`), adversario de la rama integrada.
 - **Audits de Unslop e Impeccable** (pedido de Denis para cambios del plugin, vía `msg_b81f301ed43a`): no aplican. La rama no toca `supervisar-orca/src`,
   donde está la interfaz; solo cambia las copias de `estado` y `responder` y el release. Si un arreglo toca `src`, se corren.
+- **Reglas globales aprobadas:** Denis, `a) Aprobar tal cual` (`msg_575fee48fcb5`). Paso 10 aceptado. Se aplican después del merge, en los dos perfiles,
+  con el texto de `enmienda-reglas.md` tal como está en este commit; si un arreglo de las revisiones obliga a cambiarlo, vuelve a Denis.
