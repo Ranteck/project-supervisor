@@ -99,3 +99,4 @@ Pasos 1 a 5 aceptados, con los arreglos de las revisiones y de los audits integr
 - **Repaso de ese arreglo:** Unslop Anything e Impeccable (20/20), aprobado; Unslop pidió otro rótulo, porque «su» se podía leer como la pestaña de la pregunta siguiente. Quedó «Ir a la pestaña contestada» (`d145327`), sin el nombre del orquestador, que ya está en el texto del aviso. Reemplaza la decisión anterior de no usar «contestada».
 - **Paso 6:** `feat/segundo-plano` sigue fuera de `main`; REQ-6 pasó a `intent/deuda.md` y su paso en Orca quedó cancelado.
 - Release fijado en `supervisar/orca-catalog.json` sobre `d145327`.
+- **Los tres audits sobre el código que se instala (`d145327`):** aprobado, sin cambios (`r_388599eb34c4`). El botón mide unos 215 px de los 274 disponibles a 320 px; es una estimación, se mira con el panel instalado.
