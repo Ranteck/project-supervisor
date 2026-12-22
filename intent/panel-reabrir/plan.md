@@ -1,5 +1,5 @@
 # Reabrir pestañas desde el panel: plan de implementación (desde spec.md e intent.md, 2026-12-22)
-Estado: borrador
+Estado: aceptado
 
 > **Para quien lo ejecute:** cada tarea va a un worker, con test primero, y el orquestador revisa el diff.
 
