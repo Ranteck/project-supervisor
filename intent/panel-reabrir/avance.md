@@ -52,3 +52,17 @@ Pasos 1, 2, 3 y 5 aceptados e integrados en `feat/panel-reabrir` (`f4d0073`), si
 - Si no se puede leer la carpeta de conversaciones de un perfil (permisos), el proyecto entero muestra ese error, también al responder.
 
 **Lo próximo:** revisar e integrar el paso 4. Después, lo de «Antes de la prueba final» del plan: suites completas, un agente nuevo que intente romper el cambio, `/code-review medium`, `review-pr`, la línea de «Entrega» del `CLAUDE.md`, `main` integrado, los tres audits sobre el último commit y el release fijado. Actualizar `plan.md` con lo construido en el paso 2. Al final, la prueba final.
+
+## 2026-12-22 · revisión e integración · sesión f233888c-4c67-4016-928a-07b0aeec9e65
+
+- **Paso 4** aceptado (`28202b1`, integrado en `8dbd458`). `main` integrado en `9ebb0c2`: solo documentos.
+- **Revisiones sobre `a7f8c88..8dbd458`:** `/code-review medium` y `review-pr` (`r_3f039641b404`), y un adversario nuevo con Codex (`r_d17da9201f50`, aprobado con cambios). Lo importante: `effort` se perdía y todo se reabría en `high`; la pestaña recordada podía ser una shell sin Claude u otra sesión; una sesión viva en otro proyecto o en un workspace recién creado se abría dos veces; y una apertura sin confirmar permitía abrir otra.
+- **Arreglos** integrados en `9939ca1` (`task_cbdec1b0e7a4`), con los tests del adversario. En esa rama: `orca plugin test`, `orca plugin check`, `readme.sh` y las copias, en verde.
+- La pestaña recordada vale 60 s mientras Orca no informa un agente adentro. Falta comprobar con el panel instalado que la sesión reabierta aparece antes en `agents.list`.
+
+**Riesgos aceptados:**
+- Si se tocan varias filas seguidas, las aperturas van de a una y la última puede decir que tardó demasiado aunque después se abra.
+- Un envío que tarda más de 23 s queda como «Puede que haya llegado».
+- Si se cierra y se vuelve a abrir el panel mientras reabre, la fila no dice «Abriendo…». El worker igual no abre otra. Se descartó el test del adversario que lo pedía.
+
+**Pendiente:** los tres audits (corren sobre `9939ca1`), fijar el release y la prueba final. Las capturas a 320 px van después del merge: `orca plugin shot --scenario` pide la ventana de Orca oculta.
