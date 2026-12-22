@@ -16,6 +16,7 @@ Medido hoy: una terminal tarda de 1,5 a 1,9 s en arrancar. Verificar en ella y r
 
 ## Restricciones globales
 - Reabrir solo con un clic. Nunca dos pestañas para la misma sesión.
+- Reabrir no tiene tope de tiempo: "Si es reabrir pestañas y eso tarda, bueno, se acepta" (Denis, 2026-12-22). El tope de 2 s es solo para responder.
 - Nada se envía dos veces: ante la duda, el resultado es «Puede que haya llegado».
 - `estado` cambia igual en `supervisar/skills/supervisar/scripts/` y en `supervisar-orca/scripts/`.
 - Los tests nunca tocan el Orca real: borran `ORCA_USER_DATA_PATH` antes de activar el worker.
