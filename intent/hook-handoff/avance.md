@@ -89,3 +89,34 @@ Run `run_960d823c5c65`. Commits: `edaaef7..3c25c7f` en `hook-handoff/orq` y `a6e
 1. Al llegar el paso 3: leer el diff, correr la suite repartida por archivo y aceptarlo o mandar un arreglo.
 2. Con la respuesta de Denis, resolver el gate y mandar un solo arreglo del paso 4 con lo de arriba.
 3. Después, el paso 5.
+
+## 2026-12-23 · traspaso · sesión d0bd8e95-6df4-4cea-a0f5-7a1340bf3adf
+Run `run_960d823c5c65`. Commits: `7dc5a00..1b9f4b0` y el de este registro en `hook-handoff/orq`, locales, sin pushear. Incluye `main` hasta `6264419`.
+
+**Hecho**
+- Paso 3 aceptado: `7dc5a00` y su arreglo `e0374e3` (siete defectos de la revisión y uno que encontró el worker: anular un aviso fallaba y dejaba el estado abierto).
+- Paso 4 aceptado: `a6ec1ce` y `c92e7e7`, integrados en `1b9f4b0`. Denis respondió a) a `msg_308bb37e1b77`: el supervisor traspasa sin `aislado`
+  también en segundo plano. E8, E102 y E128 (hoy E131) en 3 de 3, calificados por el worker; leí una muestra. Su worktree y su rama ya se borraron.
+- Suite completa sobre `7dc5a00`: solo fallan los dos tests conocidos de `test_aislado.py`. Sobre `1b9f4b0` corrí `test_traspaso` (51), `test_skill`,
+  `test_correr_escenario`, `test_nivel`, `test_catalogo` y `readme.sh`, en verde. `handoff-clear` pasó sobre `e0374e3`.
+
+**Decisiones**
+- Cambia el plan: una respuesta de `terminal create` con texto y sin `term_…` vuelve a `pendiente` y pide mirar `terminal list`; sin texto sigue en `esperando`.
+  Los rechazos de permisos reales llegan como texto libre y dejaban la sesión trabada 5 minutos con un aviso falso. Falta pasarlo a `plan.md` al cerrar.
+- `nacio_sobre` se apaga si la sesión bajó del umbral. Un envío fallido se reintenta una vez, salvo timeout, y si no sale va a `systemMessage`.
+- Si el hook rechaza el worktree de una mudanza, se traspasa en la carpeta actual y la nueva se muda.
+- E128 pasó a E131 porque `main` ocupó E128 a E130.
+
+**Descartes (riesgo aceptado)**
+- Con `nacio_sobre` vigente no se rechaza abrir y cerrar en un mismo comando: ahí el hook no ordena traspasar.
+- Un rechazo cuyo texto cite un `term_…` se toma como apertura; al vencer el plazo avisa.
+
+**Abierto**
+- Paso 5 sin lanzar. `SUPERVISAR_TRASPASO_UMBRAL=5` no sirve: esta sesión estaba en 13 % a poco de arrancar, así que nacería sobre el umbral y el hook no
+  ordenaría nada. Medir el primer turno de cada perfil y usar un valor por encima.
+- Sin capturar de un Claude Code real: `tool_response` de `PostToolBatch` con la apertura hecha, rechazada por permisos y cancelada. Va en el paso 5.
+- `tests/plugin.sh` completo y `claude plugin validate` sin correr sobre `1b9f4b0`; el segundo pide confirmación de Denis. Los dos fallos de `test_aislado.py` siguen siendo de `run_173bb565bfbd`.
+
+**Lo próximo**
+1. Paso 5: prueba real en Orca, con lo de «Abierto».
+2. Después, lo de «Antes de la prueba final» del plan: adversario sobre `traspaso`, `/code-review high`, revisión de cierre, freno y OK de Denis.
