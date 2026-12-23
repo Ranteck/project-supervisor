@@ -1283,6 +1283,8 @@ export async function readProjectState(orca: OrcaWorkerApi, projectId: string, m
 export type ClosedReason = typeof closureReasons[number] | 'conflict'
 
 type SourceIssue = { operation: string; code: string }
+/** One attempted read of a project; reads that were not attempted have no entry. */
+export type ProjectRead = { project: string; read: 'estado' | 'mail'; failure?: SourceIssue }
 
 export async function snapshot(orca: OrcaWorkerApi, failures: SourceIssue[], skipped: SourceIssue[], own: Set<string>, estadoPath: string, cliDirectory: string | null = null) {
   const view: Snapshot = { projects: [], incomplete: false, complete: false }
@@ -1290,10 +1292,11 @@ export async function snapshot(orca: OrcaWorkerApi, failures: SourceIssue[], ski
   view.incomplete = truncated || workspaceTruncated
   const watched = workspaces.filter(w => w.hostId === 'local' && local.some(p => p.id === w.projectId))
   const unreadable = new Set<string>()
+  const reads: ProjectRead[] = []
   if (!local.length) {
     const complete = !view.incomplete
     view.complete = complete
-    return { view, settings, watched, workspaceId: workspace?.id, unreadable, projects: [], mail: [], complete }
+    return { view, settings, watched, workspaceId: workspace?.id, unreadable, projects: [], mail: [], complete, known: [], reads }
   }
   const watch = watched.length > 0
 
@@ -1307,6 +1310,8 @@ export async function snapshot(orca: OrcaWorkerApi, failures: SourceIssue[], ski
     }
   })()
   const projects: Omit<Project, 'agents'>[] = []
+  // Projects that can still be read; the watcher forgets the failures of the rest.
+  const known: string[] = []
   view.projects = local.flatMap((project, index): ProjectView[] => {
     const result = batch.results.get(index)
     if (result === 'missing-directory') {
@@ -1314,40 +1319,50 @@ export async function snapshot(orca: OrcaWorkerApi, failures: SourceIssue[], ski
       return []
     }
     if (result === null) return []
+    known.push(project.id)
     const row = { id: project.id, name: project.name, questions: [], conflicts: [], caidos: [], suspendidos: [] }
     const outcome = result ?? batch.missing
     if (outcome instanceof SourceError) {
       unreadable.add(project.id)
-      failures.push({ operation: outcome.operation, code: outcome.code })
+      const failure = { operation: outcome.operation, code: outcome.code }
+      failures.push(failure)
+      reads.push({ project: project.id, read: 'estado', failure })
       return [{ ...row, error: outcome.message }]
     }
+    let discarded: SourceIssue | undefined
     try {
       const { vigia, run: _run, ...panel } = parseReport(record(outcome.value), code => {
         unreadable.add(project.id)
-        failures.push({ operation: 'interpretar estado', code })
+        discarded = { operation: 'interpretar estado', code }
+        failures.push(discarded)
       })
+      reads.push({ project: project.id, read: 'estado', failure: discarded })
       if (vigia) projects.push({ id: project.id, name: project.name, ...vigia })
       return [{ ...row, ...panel }]
     } catch (cause) {
       unreadable.add(project.id)
-      if (cause instanceof SourceError) {
-        failures.push({ operation: cause.operation, code: cause.code })
-        return [{ ...row, error: cause.message }]
-      }
-      failures.push({ operation: 'interpretar estado', code: 'invalid_report' })
+      const failure = cause instanceof SourceError
+        ? { operation: cause.operation, code: cause.code }
+        : { operation: 'interpretar estado', code: 'invalid_report' }
+      failures.push(failure)
+      reads.push({ project: project.id, read: 'estado', failure })
+      if (cause instanceof SourceError) return [{ ...row, error: cause.message }]
       return [{ ...row, error: 'estado devolvió un informe inválido.' }]
     }
   })
   let mail: Mail[] = []
   if (workspace && projects.length) {
+    let failure: SourceIssue | undefined
     try {
       mail = await readMail(orca, workspace.id, own, projects, cliDirectory)
     } catch (error) {
       if (!(error instanceof SourceError)) throw error
-      failures.push({ operation: error.operation, code: error.code })
+      failure = { operation: error.operation, code: error.code }
+      failures.push(failure)
     }
+    reads.push(...projects.map(project => ({ project: project.id, read: 'mail' as const, failure })))
   }
   const complete = !view.incomplete && !statusTruncated && !failures.length
   view.complete = complete
-  return { view, settings, watched, workspaceId: workspace?.id, unreadable, projects, mail, complete }
+  return { view, settings, watched, workspaceId: workspace?.id, unreadable, projects, mail, complete, known, reads }
 }
