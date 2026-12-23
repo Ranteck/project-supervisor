@@ -158,9 +158,9 @@ dos y `supervisar/tests/escenarios.md` (E6, E7, E43 y uno nuevo).
   Caso: la exportación horaria a Langfuse del supervisor.
 - El comando de traspaso lleva `--json` en las dos skills y en `segundo-plano.md`.
 - Una pregunta abierta a Denis no demora el traspaso. Sin cuota, `despertador-limite` programa la vuelta y después se traspasa.
-- [ ] Escenario nuevo en rojo con las reglas viejas: supervisor al 30 % con un loop de fondo y una pregunta abierta.
-- [ ] Cambiar las reglas; correr los cuatro escenarios con `supervisar/tests/correr-escenario` (2 de 3 muestras).
-- [ ] Commit: `docs(supervisar): make the 30 % handoff automatic`.
+- [x] Escenario nuevo en rojo con las reglas viejas: supervisor al 30 % con un loop de fondo y una pregunta abierta.
+- [x] Cambiar las reglas; correr los cuatro escenarios con `supervisar/tests/correr-escenario` (2 de 3 muestras).
+- [x] Commit: `docs(supervisar): make the 30 % handoff automatic`.
 
 ### Tarea 5: prueba real en Orca
 **Archivos:** `intent/hook-handoff/avance.md`.
