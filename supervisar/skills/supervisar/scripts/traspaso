@@ -1,0 +1,2520 @@
+#!/usr/bin/env python3
+"""Hook de Claude Code que ordena el traspaso desde el 30 % y bloquea nuevos lanzamientos."""
+from contextlib import contextmanager
+from datetime import date, datetime, timedelta
+import fcntl
+from functools import lru_cache
+import json
+import math
+import os
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+import time
+
+_SCRIPT_DIR = Path(__file__).resolve().parent
+
+UMBRAL_DEFAULT = 30
+TURNOS_MARGEN = 5
+TIMEOUT_ORCA = 2.0
+# Más corto: run-current, git, los dos envíos y terminal list tienen que entrar en el timeout del hook (10 s).
+TIMEOUT_REINTENTO = 1.0
+TIMEOUT_GIT = 1.5
+PLAZO_ESPERA_S = 300.0
+LOCK_TIMEOUT_S = 1.0
+LOCK_RETRY_S = 0.01
+CUOTA_RETENCION_S = 86_400.0
+CUOTA_MAX_ENTRADAS = 500
+MAX_STOP_REASON = 9_500
+
+_HERRAMIENTAS_LANZAMIENTO = frozenset({"Agent", "Task", "Workflow"})
+_SUBCOMANDOS_ORCA = frozenset({
+    ("orchestration", "worker-start"),
+    ("terminal", "create"),
+    ("worktree", "create"),
+    ("agent", "launch"),
+})
+_GIT_OPCIONES_CON_VALOR = frozenset({
+    "-C", "-c", "--git-dir", "--work-tree", "--namespace",
+    "--super-prefix", "--config-env", "--exec-path",
+})
+_TIMEOUT_OPCIONES_CON_VALOR = frozenset({"-s", "--signal", "-k", "--kill-after"})
+_ENV_OPCIONES_CON_VALOR = frozenset({
+    "-u", "--unset", "-C", "--chdir", "-S", "--split-string",
+    "--default-signal", "--ignore-signal", "--block-signal",
+})
+
+_PALABRAS_RESERVADAS = frozenset({"if", "elif", "then", "else", "do", "while", "until", "!", "{"})
+_ORCA_FLAGS_CON_VALOR = frozenset({
+    "--command", "--spec", "--spec-file", "--title", "--task-title",
+    "--body", "--body-file", "--name", "--branch", "--base-branch",
+    "--worktree", "--prompt", "--cwd", "--terminal", "--parent",
+})
+_GIT_WORKTREE_FLAGS_CON_VALOR = frozenset({"-b", "-B", "--reason"})
+_SUBSHELL_FLAGS_CON_VALOR = frozenset({"-o", "+o", "-O", "+O"})
+
+_RE_UMBRAL = re.compile(r"[0-9]+")
+_RE_ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
+_RE_ORCA_VAR = re.compile(r"\$\{?ORCA[A-Z0-9_]*\}?")
+_INTENT_SLUG_PAT = r"[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*"
+_ARTEFACTO_PAT = r"(?:intent|plan|spec)\.md"
+_FIN_RUTA_PAT = r"(?=$|[\s'\"`),;]|\.(?=\s|$))"
+_RE_INTENT_RAIZ = re.compile(rf"(?:^|[\s:'\"`(])intent/intent\.md{_FIN_RUTA_PAT}")
+_RE_PLAN_SPEC_RAIZ = re.compile(rf"(?:^|[\s:'\"`(])intent/(?:plan|spec)\.md{_FIN_RUTA_PAT}")
+_RE_INTENT_PATH = re.compile(rf"(?:^|[\s:'\"`(])intent/({_INTENT_SLUG_PAT})/{_ARTEFACTO_PAT}{_FIN_RUTA_PAT}")
+_RE_INTENT_DIR = re.compile(rf"(?:^|[\s:'\"`(])intent/({_INTENT_SLUG_PAT})/?(?=$|[\s'\"`),]|;(?=\s|$))")
+_RE_NOMBRE_PROPIO = re.compile(r"(?:sup|orq)-[A-Za-z0-9][A-Za-z0-9._-]*")
+_RE_HEREDOC = re.compile(r"<<(-?)[ \t]*(?:'([^']*)'|\"([^\"]*)\"|\\([^\s;|&<>()]+)|([^\s;|&<>()'\"\\]+))")
+_RE_TERM_HANDLE = re.compile(r"term_[A-Za-z0-9][A-Za-z0-9_-]*")
+_RE_TERM_CREADA = re.compile(r"Created terminal (term_[A-Za-z0-9][A-Za-z0-9_-]*)")
+# Un rechazo puede citar un handle que no abrió nada.
+_RE_RECHAZO = re.compile(r"\s*(?:Permission |The user doesn't want|The server-side auto mode|PreToolUse:|Ya existe|Bloqueado|No podés|Abrí la pestaña)")
+_SIN_SALIDA = "(Bash completed with no output)"
+_RE_EXIT_CODE = re.compile(r"^Exit code\s+([1-9][0-9]*)\b")
+_RE_CIERRE_CAMPO = re.compile(r"^\s*-\s*\*\*[^*]+:\*\*\s*(.*)$")
+_RE_FICHA_RUTA = re.compile(r"^\s*-\s*\*\*Ruta:\*\*\s*(.+?)\s*$", re.MULTILINE)
+_RE_TEMPLATE_PLACEHOLDER = re.compile(r"<[^>\n]+>")
+
+_ESTADOS_CON_BLOQUEO_LANZAMIENTO = frozenset({"pendiente", "abriendo", "esperando"})
+_ESTADOS_SIN_CIERRE_PROPIO = frozenset({"abriendo", "esperando", "falla"})
+_ESTADOS_ABIERTOS = frozenset({"pendiente", "abriendo", "esperando", "falla"})
+_CAMPOS_AVISO = ("avisado", "aviso_msg_id", "aviso_run_sup")
+_CAMPOS_APERTURA = ("handle_nuevo", "apertura_ts", "apertura_tool_use_id")
+_CAUSAS_CREATE = {
+    "error": "el comando que abre la pestaña nueva dio error",
+    "sin_pestana": "el comando que abre la pestaña nueva no devolvió ninguna pestaña",
+    "sin_resultado": "la apertura de la pestaña nueva quedó sin resultado",
+}
+
+
+def _cargar_medida():
+    medida_dir = _SCRIPT_DIR.parents[3] / "handoff-clear" / "skills" / "handoff-clear" / "scripts"
+    if str(medida_dir) not in sys.path:
+        sys.path.insert(0, str(medida_dir))
+    from medida import SinMedida, medir
+    return SinMedida, medir
+
+
+def _leer_umbral() -> int:
+    raw = os.environ.get("SUPERVISAR_TRASPASO_UMBRAL")
+    if raw is None:
+        return UMBRAL_DEFAULT
+    s = raw.strip()
+    if not _RE_UMBRAL.fullmatch(s):
+        return UMBRAL_DEFAULT
+    valor = int(s)
+    return valor if 1 <= valor <= 99 else UMBRAL_DEFAULT
+
+
+def _ahora() -> float:
+    # SUPERVISAR_TRASPASO_AHORA: epoch en segundos para inyectar el reloj solo en tests.
+    raw = os.environ.get("SUPERVISAR_TRASPASO_AHORA")
+    if raw:
+        try:
+            valor = float(raw.strip())
+            if math.isfinite(valor) and valor >= 0:
+                return valor
+        except ValueError:
+            pass
+    return time.time()
+
+
+def _home_dir() -> Path:
+    return Path(os.environ.get("HOME") or os.path.expanduser("~"))
+
+
+def _config_dir() -> str:
+    return os.environ.get("CLAUDE_CONFIG_DIR") or str(_home_dir() / ".claude")
+
+
+def _perfil_actual() -> str:
+    cfg = os.environ.get("CLAUDE_CONFIG_DIR", "").rstrip("/")
+    if not cfg:
+        return "claude"
+    base = os.path.basename(cfg)
+    if base in (".claude", ".claude-personal"):
+        return base.lstrip(".")
+    return cfg
+
+
+def _rutas_estado() -> tuple[Path, Path]:
+    base = _home_dir() / ".local" / "state" / "supervisar"
+    return base / "traspaso", base / "traspaso.log"
+
+
+def _ruta_lock_sesion(sesion: str) -> Path:
+    state_dir, _ = _rutas_estado()
+    return state_dir / f"{sesion}.lock"
+
+
+def _rutas_cuota() -> tuple[Path, Path]:
+    state_dir, _ = _rutas_estado()
+    return state_dir / "cuota.json", state_dir / "cuota.lock"
+
+
+@contextmanager
+def _con_lock(lock_path: Path, timeout_s: float = LOCK_TIMEOUT_S):
+    """Toma un flock exclusivo sin bloquear, con reintentos cortos hasta timeout_s.
+
+    Devuelve "ok", "timeout" o "error" (OSError al crear/abrir la carpeta o el lock).
+    """
+    fd: int | None = None
+    estado_lock = "timeout"
+    try:
+        try:
+            lock_path.parent.mkdir(parents=True, exist_ok=True)
+            fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+        except OSError:
+            estado_lock = "error"
+            yield estado_lock
+            return
+
+        limite = time.monotonic() + timeout_s
+        while True:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                estado_lock = "ok"
+                break
+            except BlockingIOError:
+                restante = limite - time.monotonic()
+                if restante <= 0:
+                    break
+                time.sleep(min(LOCK_RETRY_S, restante))
+            except OSError:
+                estado_lock = "error"
+                break
+        yield estado_lock
+    finally:
+        if fd is not None:
+            if estado_lock == "ok":
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_UN)
+                except OSError:
+                    pass
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+
+
+def _escribir_json_atomico(destino: Path, data: object, prefix: str) -> None:
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=destino.parent,
+            prefix=prefix,
+            delete=False,
+        ) as tmp:
+            tmp_path = tmp.name
+            json.dump(data, tmp, ensure_ascii=False)
+            tmp.flush()
+        os.replace(tmp_path, destino)
+    except BaseException:
+        if tmp_path:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+        raise
+
+
+def _leer_cuota() -> list[dict]:
+    ruta, _ = _rutas_cuota()
+    try:
+        with open(ruta, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, UnicodeDecodeError, ValueError):
+        return []
+    return [e for e in data if isinstance(e, dict)] if isinstance(data, list) else []
+
+
+def _registrar_cuota(sesion: str, ahora: float) -> None:
+    ruta, lock_path = _rutas_cuota()
+    perfil = _perfil_actual()
+    with _con_lock(lock_path) as estado_lock:
+        if estado_lock != "ok":
+            codigo = "lock_timeout" if estado_lock == "timeout" else "estado_error"
+            _registrar("error", sesion=sesion, codigo=codigo)
+            return
+        corte = ahora - CUOTA_RETENCION_S
+        entradas = [
+            e for e in _leer_cuota()
+            if isinstance(e.get("ts"), (int, float))
+            and not isinstance(e.get("ts"), bool)
+            and e["ts"] >= corte
+        ]
+        entradas.append({"session_id": sesion, "perfil": perfil, "ts": ahora})
+        if len(entradas) > CUOTA_MAX_ENTRADAS:
+            entradas = entradas[-CUOTA_MAX_ENTRADAS:]
+        try:
+            _escribir_json_atomico(ruta, entradas, ".cuota.")
+        except OSError:
+            _registrar("error", sesion=sesion, codigo="estado_error")
+
+
+def _hay_cuota_posterior(sesion: str, perfil: str, apertura_ts: float) -> bool:
+    for e in _leer_cuota():
+        ts = e.get("ts")
+        if not isinstance(ts, (int, float)) or isinstance(ts, bool):
+            continue
+        if ts <= apertura_ts:
+            continue
+        if e.get("session_id") == sesion or e.get("perfil") == perfil:
+            return True
+    return False
+
+
+def _session_id_valido(sesion: object) -> str | None:
+    if not isinstance(sesion, str) or not sesion:
+        return None
+    if sesion in (".", "..") or "/" in sesion or "\\" in sesion or "\x00" in sesion:
+        return None
+    return sesion
+
+
+def _registrar(
+    evento: str,
+    *,
+    sesion: str | None = None,
+    rol: str | None = None,
+    run: str | None = None,
+    turno: int | None = None,
+    codigo: str | None = None,
+    detalle: str | None = None,
+    hook: str | None = None,
+) -> None:
+    # Nunca escribir comandos, prompts ni textos de la conversación.
+    _, log_path = _rutas_estado()
+    entrada = {
+        "ts": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "event": evento,
+        "session_id": sesion,
+        "rol": rol,
+        "run": run,
+        "turno": turno,
+        "codigo": codigo,
+    }
+    if detalle:
+        entrada["detalle"] = detalle
+    if hook:
+        entrada["hook"] = hook
+    try:
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entrada, ensure_ascii=False) + "\n")
+    except OSError:
+        pass  # El hook nunca falla por no poder escribir el registro.
+
+
+def _detalle_error(exc: BaseException) -> str:
+    """Tipo@archivo:línea del último frame; nunca el mensaje, que puede citar la conversación."""
+    tb = exc.__traceback__
+    if tb is None:
+        return type(exc).__name__
+    while tb.tb_next is not None:
+        tb = tb.tb_next
+    return f"{type(exc).__name__}@{Path(tb.tb_frame.f_code.co_filename).name}:{tb.tb_lineno}"
+
+
+def _leer_estado(sesion: str) -> dict:
+    state_dir, _ = _rutas_estado()
+    ruta = state_dir / f"{sesion}.json"
+    try:
+        with open(ruta, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, UnicodeDecodeError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _guardar_estado(sesion: str, estado: dict) -> None:
+    state_dir, _ = _rutas_estado()
+    _escribir_json_atomico(state_dir / f"{sesion}.json", estado, f".{sesion}.")
+
+
+def _actualizar_estado(sesion: str, mutador) -> tuple[bool, dict]:
+    """Lee, muta y guarda el estado bajo flock de la sesión. Devuelve (ok, estado)."""
+    with _con_lock(_ruta_lock_sesion(sesion)) as estado_lock:
+        if estado_lock != "ok":
+            codigo = "lock_timeout" if estado_lock == "timeout" else "estado_error"
+            _registrar("error", sesion=sesion, codigo=codigo)
+            return False, {}
+        estado = _leer_estado(sesion)
+        nuevo = mutador(estado)
+        if nuevo is None:
+            return True, estado
+        try:
+            _guardar_estado(sesion, nuevo)
+        except OSError:
+            _registrar("error", sesion=sesion, codigo="estado_error")
+            return False, estado
+        return True, nuevo
+
+
+class _Marco:
+    __slots__ = ("kind", "actual", "in_single", "in_double", "in_outer_double", "paren_depth")
+
+    def __init__(self, kind: str, *, in_outer_double: bool = False) -> None:
+        self.kind = kind  # "top" | "cmdsub" | "backtick" | "arith"
+        self.actual: list[str] = []
+        self.in_single = False
+        self.in_double = False
+        self.in_outer_double = in_outer_double
+        self.paren_depth = 0
+
+
+def _vaciar_segmento(actual: list[str], segmentos: list[str]) -> None:
+    if actual:
+        seg = "".join(actual).strip()
+        if seg:
+            segmentos.append(seg)
+        actual.clear()
+
+
+def _es_inicio_comando(actual: list[str]) -> bool:
+    if not actual:
+        return True
+    ult = "".join(actual).strip()
+    if not ult:
+        return True
+    return ult.split()[-1] in _PALABRAS_RESERVADAS
+
+
+def _consumir_heredocs(texto: str, pos: int, pendientes: list[tuple[str, bool]]) -> int:
+    n = len(texto)
+    while pendientes and pos < n:
+        nl = texto.find("\n", pos)
+        if nl == -1:
+            linea = texto[pos:]
+            pos = n
+        else:
+            linea = texto[pos:nl]
+            pos = nl + 1
+        delim, strip_tabs = pendientes[0]
+        comparar = linea.rstrip("\r")
+        if strip_tabs:
+            comparar = comparar.lstrip("\t")
+        if comparar == delim:
+            pendientes.pop(0)
+    return pos
+
+
+def _extraer_segmentos(texto: str) -> list[str] | None:
+    """Extrae comandos (incluyendo sustituciones y agrupadores) sin cuerpos de heredoc.
+
+    Usa una sola pasada con pila explícita. Devuelve None si quedan comillas,
+    sustituciones, aritmética o heredocs sin cerrar.
+    """
+    segmentos: list[str] = []
+    stack: list[_Marco] = [_Marco("top")]
+    pendientes: list[tuple[str, bool]] = []
+    i = 0
+    n = len(texto)
+
+    while i < n:
+        m = stack[-1]
+        ch = texto[i]
+
+        if m.kind == "arith":
+            if ch == "\\" and i + 1 < n and texto[i + 1] == "\n":
+                i += 2
+                continue
+            if ch == "\\" and i + 2 < n and texto[i + 1] == "\r" and texto[i + 2] == "\n":
+                i += 3
+                continue
+            if texto.startswith("$((", i):
+                stack.append(_Marco("arith"))
+                i += 3
+                continue
+            if texto.startswith("$(", i):
+                stack.append(_Marco("cmdsub"))
+                i += 2
+                continue
+            if ch == "`":
+                stack.append(_Marco("backtick"))
+                i += 1
+                continue
+            if ch == "(":
+                m.paren_depth += 1
+                i += 1
+                continue
+            if ch == ")":
+                if m.paren_depth > 0:
+                    m.paren_depth -= 1
+                    i += 1
+                    continue
+                if i + 1 < n and texto[i + 1] == ")":
+                    stack.pop()
+                    stack[-1].actual.append("0")
+                    i += 2
+                    continue
+                return None
+            i += 1
+            continue
+
+        if m.in_single:
+            m.actual.append(ch)
+            if ch == "'":
+                m.in_single = False
+            i += 1
+            continue
+
+        if m.in_double:
+            if ch == "\\":
+                if i + 1 >= n:
+                    return None
+                nxt = texto[i + 1]
+                if nxt == "\n":
+                    i += 2
+                    continue
+                if nxt == "\r" and i + 2 < n and texto[i + 2] == "\n":
+                    i += 3
+                    continue
+                if m.kind == "backtick" and m.in_outer_double and nxt == '"':
+                    i += 1
+                    continue
+                if m.kind == "backtick" and nxt == "`":
+                    m.actual.append("`")
+                    i += 2
+                    continue
+                m.actual.append(ch)
+                m.actual.append(nxt)
+                i += 2
+                continue
+            if texto.startswith("$((", i):
+                stack.append(_Marco("arith"))
+                i += 3
+                continue
+            if texto.startswith("$(", i):
+                stack.append(_Marco("cmdsub"))
+                i += 2
+                continue
+            if ch == "`":
+                stack.append(_Marco("backtick", in_outer_double=True))
+                i += 1
+                continue
+            if ch == '"':
+                m.actual.append(ch)
+                m.in_double = False
+                i += 1
+                continue
+            m.actual.append(ch)
+            i += 1
+            continue
+
+        # Fuera de comillas (top, cmdsub o backtick)
+        if ch == "\\":
+            if i + 1 >= n:
+                return None
+            nxt = texto[i + 1]
+            if nxt == "\n":
+                i += 2
+                continue
+            if nxt == "\r" and i + 2 < n and texto[i + 2] == "\n":
+                i += 3
+                continue
+            if m.kind == "backtick" and m.in_outer_double and nxt == '"':
+                i += 1
+                continue
+            if m.kind == "backtick" and nxt == "`":
+                m.actual.append("`")
+                i += 2
+                continue
+            m.actual.append(ch)
+            m.actual.append(nxt)
+            i += 2
+            continue
+        if ch == "'":
+            m.actual.append(ch)
+            m.in_single = True
+            i += 1
+            continue
+        if ch == '"':
+            m.actual.append(ch)
+            m.in_double = True
+            i += 1
+            continue
+        if texto.startswith("$((", i):
+            stack.append(_Marco("arith"))
+            i += 3
+            continue
+        if texto.startswith("$(", i):
+            stack.append(_Marco("cmdsub"))
+            i += 2
+            continue
+        if ch == "`":
+            if m.kind == "backtick":
+                _vaciar_segmento(m.actual, segmentos)
+                stack.pop()
+                stack[-1].actual.append("$(_)")
+                i += 1
+                continue
+            stack.append(_Marco("backtick", in_outer_double=False))
+            i += 1
+            continue
+        if ch == ")":
+            _vaciar_segmento(m.actual, segmentos)
+            if m.kind == "cmdsub":
+                stack.pop()
+                stack[-1].actual.append("$(_)")
+            i += 1
+            continue
+        if ch == "(":
+            if i + 1 < n and texto[i + 1] == "(" and _es_inicio_comando(m.actual):
+                _vaciar_segmento(m.actual, segmentos)
+                stack.append(_Marco("arith"))
+                i += 2
+                continue
+            _vaciar_segmento(m.actual, segmentos)
+            i += 1
+            continue
+        if ch == "#" and (not m.actual or m.actual[-1] in " \t"):
+            nl = texto.find("\n", i)
+            i = n if nl == -1 else nl
+            continue
+        if texto.startswith("<<<", i):  # here-string
+            m.actual.append("<<<")
+            i += 3
+            continue
+        if texto.startswith("<<", i):
+            hm = _RE_HEREDOC.match(texto, i)
+            if hm:
+                strip_tabs = hm.group(1) == "-"
+                delim = next(g for g in hm.groups()[1:] if g is not None)
+                pendientes.append((delim, strip_tabs))
+                i = hm.end()
+                continue
+        if ch == "\n":
+            _vaciar_segmento(m.actual, segmentos)
+            i += 1
+            if pendientes:
+                i = _consumir_heredocs(texto, i, pendientes)
+            continue
+        if ch == ";":
+            _vaciar_segmento(m.actual, segmentos)
+            i += 1
+            continue
+        if ch == "|":
+            _vaciar_segmento(m.actual, segmentos)
+            i += 2 if (i + 1 < n and texto[i + 1] in "|&") else 1
+            continue
+        if ch == "&":
+            if i + 1 < n and texto[i + 1] == "&":
+                _vaciar_segmento(m.actual, segmentos)
+                i += 2
+                continue
+            prev = texto[i - 1] if i > 0 else ""
+            nxt = texto[i + 1] if i + 1 < n else ""
+            # Redirecciones como 2>&1, <&0 o &> no separan comandos.
+            if prev in "><" or nxt == ">":
+                m.actual.append(ch)
+                i += 1
+                continue
+            _vaciar_segmento(m.actual, segmentos)
+            i += 1
+            continue
+        m.actual.append(ch)
+        i += 1
+
+    if len(stack) != 1 or stack[0].in_single or stack[0].in_double or pendientes:
+        return None
+    _vaciar_segmento(stack[0].actual, segmentos)
+    return segmentos
+
+
+def _saltar_env_flags(tokens: list[str], i: int) -> int:
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok == "--":
+            return i + 1
+        if tok in _ENV_OPCIONES_CON_VALOR:
+            i += 2
+            continue
+        if tok.startswith("--") and "=" in tok and tok.split("=", 1)[0] in _ENV_OPCIONES_CON_VALOR:
+            i += 1
+            continue
+        if tok.startswith("-") and tok != "-":
+            i += 1
+            continue
+        break
+    return i
+
+
+def _saltar_timeout_flags(tokens: list[str], i: int) -> int:
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok == "--":
+            i += 1
+            break
+        if tok in _TIMEOUT_OPCIONES_CON_VALOR:
+            i += 2
+            continue
+        if tok.startswith("--") and "=" in tok and tok.split("=", 1)[0] in _TIMEOUT_OPCIONES_CON_VALOR:
+            i += 1
+            continue
+        if tok.startswith("-") and tok != "-":
+            i += 1
+            continue
+        break
+    if i < len(tokens):
+        i += 1  # duración <n>
+    return i
+
+
+def _saltar_prefijos(tokens: list[str]) -> list[str] | None:
+    i = 0
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok in _PALABRAS_RESERVADAS:
+            i += 1
+            continue
+        if _RE_ASSIGN.match(tok):
+            i += 1
+            continue
+        base = os.path.basename(tok)
+        if base == "rtk":
+            i += 1
+            if i < len(tokens) and tokens[i] == "bypass":
+                i += 1
+            continue
+        if base == "timeout":
+            i = _saltar_timeout_flags(tokens, i + 1)
+            continue
+        if base == "env":
+            i = _saltar_env_flags(tokens, i + 1)
+            continue
+        if base == "command":
+            i += 1
+            if i < len(tokens) and tokens[i] in ("-v", "-V"):
+                return None
+            while i < len(tokens) and tokens[i] in ("-p", "--"):
+                fin = tokens[i] == "--"
+                i += 1
+                if fin:
+                    break
+            continue
+        break
+    return tokens[i:]
+
+
+def _saltar_git_globales(tokens: list[str]) -> list[str]:
+    i = 0
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok == "--":
+            return tokens[i + 1:]
+        if tok in _GIT_OPCIONES_CON_VALOR:
+            i += 2
+            continue
+        if tok.startswith(("-C", "-c")) and len(tok) > 2:
+            i += 1
+            continue
+        if tok.startswith("--") and "=" in tok and tok.split("=", 1)[0] in _GIT_OPCIONES_CON_VALOR:
+            i += 1
+            continue
+        if tok.startswith("-") and tok != "-":
+            i += 1
+            continue
+        break
+    return tokens[i:]
+
+
+def _es_orca(tok: str) -> bool:
+    base = os.path.basename(tok)
+    return base in ("orca", "orca-ide") or bool(_RE_ORCA_VAR.fullmatch(base))
+
+
+def _extraer_flag(args: list[str], flag: str) -> str | None:
+    valor: str | None = None
+    i = 0
+    while i < len(args):
+        tok = args[i]
+        if tok == flag and i + 1 < len(args):
+            valor = args[i + 1]
+            i += 2
+            continue
+        if tok.startswith(flag + "="):
+            valor = tok[len(flag) + 1:]
+        i += 1
+    return valor
+
+
+def _extraer_flag_command(args: list[str]) -> str | None:
+    return _extraer_flag(args, "--command")
+
+
+def _es_cierre_propio(args: list[str]) -> bool:
+    term = _extraer_flag(args, "--terminal")
+    if term is None:
+        # Sin --terminal cierra la activa; con otro worktree no es la propia.
+        return _extraer_flag(args, "--worktree") in (None, "active", "current")
+    if term in ("$ORCA_TERMINAL_HANDLE", "${ORCA_TERMINAL_HANDLE}"):
+        return True
+    propio = os.environ.get("ORCA_TERMINAL_HANDLE", "")
+    return bool(propio and term == propio)
+
+
+def _es_apertura_propia(args: list[str], nombre: str | None) -> bool:
+    # Sin nombre propio válido, terminal create pasa y cuenta como su apertura.
+    if not nombre:
+        return True
+    cmd_val = _extraer_flag_command(args)
+    if cmd_val is None:
+        return False
+    es_propio = _tiene_nombre_propio(cmd_val, nombre)
+    return es_propio is True or es_propio is None
+
+
+def _tiene_nombre_propio(command_val: str, nombre_propio: str) -> bool | None:
+    """Devuelve True si --command lleva `-n <nombre_propio>` antes de `--`, False si no, None si no se puede leer."""
+    try:
+        tokens = shlex.split(command_val, comments=False, posix=True)
+    except ValueError:
+        return None
+    if not tokens:
+        return False
+
+    # Envuelto en `sh -c '...'` / `bash -c '...'` (segundo plano con aislado).
+    if os.path.basename(tokens[0]) in ("sh", "bash") and len(tokens) >= 3 and tokens[1] == "-c":
+        try:
+            tokens = shlex.split(tokens[2], comments=False, posix=True)
+        except ValueError:
+            return None
+
+    # Si corre detrás de `aislado`, el `--` de aislado precede al comando de Claude.
+    inicio = 0
+    for idx, tok in enumerate(tokens):
+        if os.path.basename(tok) == "aislado":
+            for j in range(idx + 1, len(tokens)):
+                if tokens[j] == "--":
+                    inicio = j + 1
+                    break
+            break
+
+    i = inicio
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok == "--":
+            return False
+        if tok == "-n" and i + 1 < len(tokens):
+            return tokens[i + 1] == nombre_propio
+        i += 1
+    return False
+
+
+def _pide_ayuda(args: list[str], flags_con_valor: frozenset[str]) -> bool:
+    i = 0
+    while i < len(args):
+        tok = args[i]
+        if tok == "--":
+            return False
+        if tok in flags_con_valor:
+            i += 2
+            continue
+        if tok in ("--help", "-h"):
+            return True
+        i += 1
+    return False
+
+
+def _extraer_script_shell(tokens: list[str]) -> str | None:
+    if not tokens or os.path.basename(tokens[0]) not in ("sh", "bash"):
+        return None
+    i = 1
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok == "--":
+            return None
+        if tok in _SUBSHELL_FLAGS_CON_VALOR:
+            i += 2
+            continue
+        if tok.startswith("--") and tok != "--":
+            i += 1
+            continue
+        if tok.startswith("-") and tok != "-":
+            if "c" in tok[1:]:
+                return tokens[i + 1] if i + 1 < len(tokens) else None
+            i += 1
+            continue
+        return None
+    return None
+
+
+def _analizar_comandos_orca(
+    comando: str,
+    *,
+    _profundidad: int = 0,
+) -> tuple[list[tuple[str, list[str]]], list[list[str]]] | None:
+    """Devuelve (lanzamientos, cierres) en posición de comando, o None si el comando es dudoso."""
+    segmentos = _extraer_segmentos(comando)
+    if segmentos is None:
+        return None
+
+    lanzamientos: list[tuple[str, list[str]]] = []
+    cierres: list[list[str]] = []
+    for seg in segmentos:
+        try:
+            tokens = shlex.split(seg, comments=False, posix=True)
+        except ValueError:
+            # Ante la duda (comillas sin cerrar o escape raro), dejar pasar.
+            continue
+        reales = _saltar_prefijos(tokens)
+        if not reales:
+            continue
+        if _es_orca(reales[0]):
+            par = tuple(reales[1:3])
+            if par in _SUBCOMANDOS_ORCA:
+                args = reales[3:]
+                if not _pide_ayuda(args, _ORCA_FLAGS_CON_VALOR):
+                    lanzamientos.append((f"orca {par[0]} {par[1]}", args))
+            elif par == ("terminal", "close"):
+                args = reales[3:]
+                if not _pide_ayuda(args, _ORCA_FLAGS_CON_VALOR):
+                    cierres.append(args)
+        elif os.path.basename(reales[0]) == "git":
+            rest = _saltar_git_globales(reales[1:])
+            if len(rest) >= 2 and rest[0] == "worktree" and rest[1] == "add":
+                args = rest[2:]
+                if not _pide_ayuda(args, _GIT_WORKTREE_FLAGS_CON_VALOR):
+                    lanzamientos.append(("git worktree add", args))
+        elif _profundidad == 0:
+            script = _extraer_script_shell(reales)
+            if script:
+                internos = _analizar_comandos_orca(script, _profundidad=1)
+                if internos:
+                    lanzamientos.extend(internos[0])
+                    cierres.extend(internos[1])
+    return lanzamientos, cierres
+
+
+def _llamar_run_current(cwd: str) -> tuple[bool, str | None, str, str | None]:
+    """Devuelve (ok, run_id, objective, codigo_error)."""
+    try:
+        proc = subprocess.run(
+            ["orca", "orchestration", "run-current", "--json"],
+            cwd=cwd or None,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=TIMEOUT_ORCA,
+        )
+    except FileNotFoundError:
+        return False, None, "", "orca_no_encontrado"
+    except subprocess.TimeoutExpired:
+        return False, None, "", "orca_timeout"
+    except OSError:
+        return False, None, "", "orca_error"
+
+    try:
+        data = json.loads(proc.stdout)
+    except (ValueError, TypeError):
+        return False, None, "", "orca_json_invalido"
+
+    if not isinstance(data, dict):
+        return False, None, "", "orca_json_invalido"
+
+    if proc.returncode != 0 or data.get("ok") is not True:
+        err = data.get("error")
+        codigo = err.get("code") if isinstance(err, dict) and isinstance(err.get("code"), str) else "orca_error"
+        return False, None, "", codigo
+
+    result = data.get("result")
+    if not isinstance(result, dict):
+        return False, None, "", "orca_json_invalido"
+
+    run_id = result.get("runId")
+    if run_id is not None and not isinstance(run_id, str):
+        return False, None, "", "orca_json_invalido"
+    objective = result.get("objective")
+    return True, run_id or None, objective if isinstance(objective, str) else "", None
+
+
+@lru_cache(maxsize=None)  # una sola consulta por evento: el hook tiene 10 s
+def _llamar_terminal_list(cwd: str) -> tuple[bool, set[str], str | None]:
+    """Devuelve (ok, handles_vivos, codigo_error)."""
+    try:
+        proc = subprocess.run(
+            ["orca", "terminal", "list", "--limit", "10000", "--json"],
+            cwd=cwd or None,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=TIMEOUT_ORCA,
+        )
+    except FileNotFoundError:
+        return False, set(), "orca_no_encontrado"
+    except subprocess.TimeoutExpired:
+        return False, set(), "orca_timeout"
+    except OSError:
+        return False, set(), "orca_error"
+
+    try:
+        data = json.loads(proc.stdout)
+    except (ValueError, TypeError):
+        return False, set(), "orca_json_invalido"
+
+    if not isinstance(data, dict) or proc.returncode != 0 or data.get("ok") is not True:
+        err = data.get("error") if isinstance(data, dict) else None
+        codigo = err.get("code") if isinstance(err, dict) and isinstance(err.get("code"), str) else "orca_error"
+        return False, set(), codigo
+
+    result = data.get("result")
+    terminales = result.get("terminals") if isinstance(result, dict) else None
+    if not isinstance(terminales, list):
+        return False, set(), "orca_json_invalido"
+
+    handles = {
+        t["handle"]
+        for t in terminales
+        if isinstance(t, dict) and isinstance(t.get("handle"), str) and t["handle"]
+    }
+    return True, handles, None
+
+
+def _llamar_send_orca(
+    cwd: str, run_sup: str, asunto: str, cuerpo: str, *, timeout: float = TIMEOUT_ORCA
+) -> tuple[bool, str | None, str | None]:
+    """Devuelve (ok, message_id, codigo_error). Nunca pasa --run (protocolo de SKILL.md)."""
+    try:
+        proc = subprocess.run(
+            [
+                "orca", "orchestration", "send",
+                "--to", f"run:{run_sup}",
+                "--subject", asunto,
+                "--body", cuerpo,
+                "--json",
+            ],
+            cwd=cwd or None,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+    except FileNotFoundError:
+        return False, None, "orca_no_encontrado"
+    except subprocess.TimeoutExpired:
+        return False, None, "orca_timeout"
+    except OSError:
+        return False, None, "orca_error"
+
+    try:
+        data = json.loads(proc.stdout)
+    except (ValueError, TypeError):
+        return False, None, "orca_json_invalido"
+
+    if not isinstance(data, dict) or proc.returncode != 0 or data.get("ok") is not True:
+        err = data.get("error") if isinstance(data, dict) else None
+        codigo = err.get("code") if isinstance(err, dict) and isinstance(err.get("code"), str) else "orca_error"
+        return False, None, codigo
+
+    result = data.get("result")
+    mid = result.get("messageId") if isinstance(result, dict) else None
+    return True, mid.strip() if isinstance(mid, str) and mid.strip() else None, None
+
+
+def _info_repo(cwd: str) -> tuple[str, str, str | None, str | None]:
+    """Devuelve (repo_root, nombre_repo, run_supervisor, codigo_error)."""
+    try:
+        proc = subprocess.run(
+            ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+            cwd=cwd or None,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=TIMEOUT_GIT,
+        )
+    except subprocess.TimeoutExpired:
+        return "", "", None, "git_timeout"
+    except OSError:
+        return "", "", None, "git_error"
+
+    if proc.returncode != 0:
+        return "", "", None, None  # Fuera de un repo git no hay supervisor.
+
+    common_raw = proc.stdout.strip()
+    if not common_raw:
+        return "", "", None, None
+    common_dir = Path(common_raw)
+    repo_root = str(common_dir.parent)
+    repo = common_dir.parent.name
+    run_file = common_dir / "supervisar" / "run"
+    try:
+        sup_run = run_file.read_text(encoding="utf-8").strip() or None
+    except OSError:
+        sup_run = None
+    return repo_root, repo, sup_run, None
+
+
+def _validar_nombre_propio(nombre: str | None) -> str | None:
+    if not nombre or not _RE_NOMBRE_PROPIO.fullmatch(nombre):
+        return None
+    return nombre
+
+
+def _slug_desde_path(raw: str) -> str | None:
+    partes = [p for p in raw.rstrip(".").strip("/").split("/") if p]
+    if not partes or any(p in (".", "..") for p in partes) or partes in (["intent.md"], ["plan.md"], ["spec.md"]):
+        return None
+    return "-".join(partes)
+
+
+def _nombre_orquestador(objective: str, repo: str, titulo: str) -> str | None:
+    titulo_valido = _validar_nombre_propio(titulo) if titulo.startswith("orq-") else None
+    nombre_raiz = (_validar_nombre_propio(f"orq-{repo}") if repo else None) or titulo_valido
+    if _RE_INTENT_RAIZ.search(objective):
+        return nombre_raiz
+    match_path = _RE_INTENT_PATH.search(objective)
+    if match_path:
+        slug = _slug_desde_path(match_path.group(1))
+        return _validar_nombre_propio(f"orq-{slug}") if slug else None
+    if "/intent.md" not in objective:
+        for match_dir in _RE_INTENT_DIR.finditer(objective):
+            slug = _slug_desde_path(match_dir.group(1))
+            if slug:
+                return _validar_nombre_propio(f"orq-{slug}")
+    return nombre_raiz if _RE_PLAN_SPEC_RAIZ.search(objective) else titulo_valido
+
+
+def _cierre_informe_completo(texto: str) -> bool:
+    m = re.search(r"^##\s+Cierre\s*$", texto, re.MULTILINE)
+    if not m:
+        return False
+    resto = texto[m.end():]
+    siguiente = re.search(r"^##\s+", resto, re.MULTILINE)
+    seccion = resto[: siguiente.start()] if siguiente else resto
+    campos = 0
+    for linea in seccion.splitlines():
+        cm = _RE_CIERRE_CAMPO.match(linea)
+        if not cm:
+            continue
+        campos += 1
+        valor = cm.group(1).strip()
+        if not valor or _RE_TEMPLATE_PLACEHOLDER.search(valor):
+            return False
+    return campos > 0
+
+
+def _buscar_informe_turno_noche(repo_root: str, repo_name: str, cwd: str, ahora: float) -> Path | None:
+    """Busca un informe de turno-noche activo (hoy o ayer) según las rutas de jam-noctura."""
+    tn_dir = _home_dir() / "Documentos" / "turno-noche"
+    if not tn_dir.is_dir():
+        return None
+
+    hoy = date.fromtimestamp(ahora)
+    fechas = [hoy.isoformat(), (hoy - timedelta(days=1)).isoformat()]
+    nombres = {n for n in (repo_name, Path(cwd).name if cwd else "") if n}
+    rutas_proj = {
+        str(Path(r).resolve())
+        for r in (repo_root, cwd)
+        if r
+    }
+
+    candidatos: list[Path] = []
+    for fecha in fechas:
+        for nombre in sorted(nombres):
+            ficha = tn_dir / f"{fecha}-{nombre}.ficha.md"
+            if ficha.is_file():
+                candidatos.append(ficha)
+        try:
+            for ficha in sorted(tn_dir.glob(f"{fecha}-*.ficha.md")):
+                if ficha in candidatos:
+                    continue
+                try:
+                    contenido = ficha.read_text(encoding="utf-8")
+                except (OSError, UnicodeDecodeError):
+                    continue
+                rm = _RE_FICHA_RUTA.search(contenido)
+                if not rm:
+                    continue
+                ruta_raw = rm.group(1).strip().strip("`")
+                if not ruta_raw or _RE_TEMPLATE_PLACEHOLDER.search(ruta_raw):
+                    continue
+                try:
+                    if str(Path(os.path.expanduser(ruta_raw)).resolve()) in rutas_proj:
+                        candidatos.append(ficha)
+                except OSError:
+                    continue
+        except OSError:
+            continue
+
+    for ficha in candidatos:
+        informe = ficha.with_name(ficha.name.removesuffix(".ficha.md") + ".md")
+        if not informe.is_file():
+            continue
+        try:
+            texto = informe.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        if not _cierre_informe_completo(texto):
+            return informe
+    return None
+
+
+def _escribir_en_turno_noche(informe: Path, linea: str) -> bool:
+    tmp_path: str | None = None
+    try:
+        texto = informe.read_text(encoding="utf-8")
+        base = texto.rstrip("\n")
+        m = re.search(r"^##\s+Para el usuario\s*$", texto, re.MULTILINE)
+        if m:
+            pos_despues = m.end()
+            resto = texto[pos_despues:]
+            sig = re.search(r"^##\s+", resto, re.MULTILINE)
+            if sig:
+                corte = pos_despues + sig.start()
+                antes = texto[:corte].rstrip("\n")
+                despues = texto[corte:]
+                nuevo = f"{antes}\n{linea}\n\n{despues}"
+            else:
+                nuevo = f"{base}\n{linea}\n"
+        else:
+            nuevo = f"{base}\n\n## Para el usuario\n{linea}\n"
+
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=informe.parent,
+            prefix=f".{informe.name}.",
+            delete=False,
+        ) as tmp:
+            tmp_path = tmp.name
+            tmp.write(nuevo)
+            tmp.flush()
+        os.replace(tmp_path, informe)
+        return True
+    except (OSError, UnicodeDecodeError):
+        if tmp_path:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+        return False
+
+
+def _limpiar_contexto(texto: str) -> str:
+    limpio = " ".join(texto.split())
+    return limpio.replace(" · ", ", ")
+
+
+def _etiqueta_aviso(sesion: str, nombre: str | None) -> str:
+    return nombre if nombre else sesion
+
+
+def _texto_aviso(tipo: str, etiqueta: str, motivo: str) -> str:
+    u = _leer_umbral()
+    if tipo == "traspaso":
+        return (
+            f"La sesión {etiqueta} llegó al {u} % de su contexto y tenía que pasarle el trabajo a una nueva, "
+            f"pero {motivo}. Sigue abierta y conserva el trabajo, pero no puede lanzar trabajo nuevo. "
+            f"Con a) cierra la pestaña que falló y prueba otra vez; con b), o si no contestás, queda así."
+        )
+    que_paso = (
+        f"La sesión {etiqueta} ya arrancó con el {u} % o más de su contexto usado y no se le pidió pasar el trabajo a una nueva."
+        if tipo == "nacio_sobre"
+        else f"No se pudo saber si la sesión {etiqueta} llegó al {u} % de su contexto porque {motivo}."
+    )
+    return (
+        f"{que_paso} Puede seguir trabajando y lanzando, pero no va a traspasar sola. "
+        f"Con a) prueba traspasar ahora; con b), o si no contestás, sigue así."
+    )
+
+
+def _reclamar_aviso_para_anular(sesion: str) -> tuple[str, str] | None:
+    reclamado: list[tuple[str, str]] = []
+
+    def _mut(estado: dict) -> dict | None:
+        mid = estado.get("aviso_msg_id")
+        rsup = estado.get("aviso_run_sup")
+        if isinstance(mid, str) and mid and isinstance(rsup, str) and rsup:
+            reclamado.append((rsup, mid))
+            nuevo = dict(estado)
+            nuevo.pop("aviso_msg_id", None)
+            nuevo.pop("aviso_run_sup", None)
+            return nuevo
+        return None
+
+    ok, _ = _actualizar_estado(sesion, _mut)
+    if not ok or not reclamado:
+        return None
+    return reclamado[0]
+
+
+def _anular_aviso_si_hay(
+    sesion: str, rol: str | None, run_id: str | None, cwd: str, *, timeout: float = TIMEOUT_ORCA,
+    texto: str = "anulada: traspaso resuelto",
+) -> None:
+    reclamado = _reclamar_aviso_para_anular(sesion)
+    if not reclamado:
+        return
+    run_sup, msg_id = reclamado
+    ok, _, err = _llamar_send_orca(cwd, run_sup, f"decisión: {msg_id}", texto, timeout=timeout)
+    if ok:
+        _registrar("aviso_anulado", sesion=sesion, rol=rol, run=run_id, codigo="aviso_anulado")
+    else:
+        _registrar("error", sesion=sesion, rol=rol, run=run_id, codigo=err or "aviso_anular_error")
+        _actualizar_estado(sesion, lambda e: {**e, "aviso_run_sup": run_sup, "aviso_msg_id": msg_id})
+
+
+def _enviar_aviso_si_corresponde(
+    sesion: str,
+    rol: str,
+    nombre: str | None,
+    run_id: str | None,
+    sup_run: str | None,
+    repo_root: str,
+    repo_name: str,
+    cwd: str,
+    razon_llana: str,
+    ahora: float,
+    *,
+    turno: int | None,
+    tipo: str = "traspaso",
+) -> str | None:
+    """Marca avisado antes de enviar para no duplicar; devuelve texto para systemMessage si no llegó a panel ni informe."""
+    reclamado = False
+
+    def _marcar_avisado(estado: dict) -> dict | None:
+        nonlocal reclamado
+        # avisado guarda el tipo: el de traspaso fallido sale aunque ya haya salido otro.
+        previo = estado.get("avisado")
+        if previo == "traspaso" or (previo and tipo != "traspaso"):
+            return None
+        reclamado = True
+        nuevo = dict(estado)
+        nuevo["avisado"] = tipo
+        return nuevo
+
+    ok_lock, _ = _actualizar_estado(sesion, _marcar_avisado)
+    if not ok_lock or not reclamado:
+        return None
+
+    # El estado guarda un solo id: se anula el anterior antes de pisarlo. Timeout corto por el límite del hook.
+    _anular_aviso_si_hay(
+        sesion, rol, run_id, cwd, timeout=TIMEOUT_REINTENTO, texto="anulada: la reemplaza un aviso nuevo"
+    )
+
+    etiqueta = _etiqueta_aviso(sesion, nombre)
+    texto = _limpiar_contexto(_texto_aviso(tipo, etiqueta, razon_llana))
+    ts_texto = datetime.fromtimestamp(ahora).strftime("%Y-%m-%d %H:%M")
+
+    informe = _buscar_informe_turno_noche(repo_root, repo_name, cwd, ahora)
+    if informe is not None:
+        linea = f"- {texto} ({ts_texto})"
+        if _escribir_en_turno_noche(informe, linea):
+            _actualizar_estado(sesion, lambda e: {**e, "aviso_destino": "turno_noche"})
+            _registrar("aviso", sesion=sesion, rol=rol, run=run_id, turno=turno, codigo="aviso_turno_noche")
+            return None
+        _registrar("error", sesion=sesion, rol=rol, run=run_id, turno=turno, codigo="turno_noche_no_escribible")
+
+    if sup_run:
+        asunto = f"pregunta: el traspaso de {etiqueta} no se completó"
+        cuerpo = f"opciones: a) Reintentar · b) Dejarla así · contexto: {texto}"
+        ok_send, msg_id, err_send = _llamar_send_orca(cwd, sup_run, asunto, cuerpo)
+        # Tras un timeout el mensaje pudo haber salido: reintentar lo duplicaría.
+        if not ok_send and err_send != "orca_timeout":
+            ok_send, msg_id, err_send = _llamar_send_orca(cwd, sup_run, asunto, cuerpo, timeout=TIMEOUT_REINTENTO)
+        if ok_send:
+            def _guardar_mid(e: dict) -> dict:
+                nuevo = dict(e)
+                nuevo["aviso_destino"] = "panel"
+                nuevo["aviso_run_sup"] = sup_run
+                if msg_id:
+                    nuevo["aviso_msg_id"] = msg_id
+                return nuevo
+
+            _actualizar_estado(sesion, _guardar_mid)
+            _registrar("aviso", sesion=sesion, rol=rol, run=run_id, turno=turno, codigo="aviso_panel")
+            return None
+        _registrar("error", sesion=sesion, rol=rol, run=run_id, turno=turno, codigo=err_send or "aviso_error")
+
+    _actualizar_estado(sesion, lambda e: {**e, "aviso_destino": "system_message"})
+    _registrar("aviso", sesion=sesion, rol=rol, run=run_id, turno=turno, codigo="aviso_system_message")
+    return texto
+
+
+def _campos_inicio() -> dict:
+    return {
+        "estado": None,
+        "motivo_falla": None,
+        "razon_falla": None,
+        "causa_create": None,
+        "apertura_ts": None,
+        "apertura_tool_use_id": None,
+        "handle_nuevo": None,
+        "adopcion_ts": None,
+        "aviso_cancelada": False,
+        "cuota_handle_vivo": False,
+        "stop_prompt_ids": [],
+        "avisado": False,
+        "aviso_msg_id": None,
+        "aviso_run_sup": None,
+        "aviso_destino": None,
+    }
+
+
+def _resolver_rol(
+    sesion: str,
+    cwd: str,
+    titulo: str,
+    estado: dict,
+    *,
+    usar_titulo: bool = True,
+) -> tuple[str | None, str | None, str | None, str, str, str | None, dict]:
+    """Devuelve (rol, nombre_propio, run_id, repo_root, repo_name, sup_run, estado_actualizado)."""
+    ok, run_id, objective, codigo_err = _llamar_run_current(cwd)
+    if not ok:
+        fuera_de_orca = not os.environ.get("ORCA_TERMINAL_HANDLE") and codigo_err in ("stable_pane_required", "orca_no_encontrado")
+        if not fuera_de_orca:
+            _registrar("error", sesion=sesion, codigo=codigo_err)
+        return None, None, None, "", "", None, estado
+
+    # Antes de cada decisión sobre un estado abierto: si tuvo run y ya no es suyo, pasa a hecho.
+    if estado.get("tuvo_run") and (not run_id or (estado.get("run_id") and run_id != estado.get("run_id"))):
+        if estado.get("estado") != "hecho":
+            _actualizar_estado(sesion, lambda e: {**e, "estado": "hecho"})
+            _registrar("traspaso_hecho", sesion=sesion, run=estado.get("run_id"), codigo="run_cedido")
+        _anular_aviso_si_hay(sesion, estado.get("rol"), estado.get("run_id"), cwd)
+        if not run_id:
+            return None, None, run_id, "", "", None, estado
+        estado = _leer_estado(sesion)  # con otro run, según su rol, empieza de cero
+
+    if estado.get("estado") == "hecho" and not run_id:
+        return None, None, run_id, "", "", None, estado
+
+    repo_root, repo, sup_run, git_err = _info_repo(cwd)
+    if git_err:
+        _registrar("error", sesion=sesion, run=run_id, codigo=git_err)
+        return None, None, run_id, "", "", None, estado
+
+    if run_id and sup_run and run_id == sup_run:
+        rol, nombre = "supervisor", _validar_nombre_propio(f"sup-{repo}" if repo else None)
+    elif run_id and "intent/" in objective:
+        rol, nombre = "orquestador", _validar_nombre_propio(_nombre_orquestador(objective, repo, titulo))
+    elif usar_titulo and titulo.startswith("orq-"):
+        rol, nombre = "orquestador", _validar_nombre_propio(titulo)
+    else:
+        return None, None, run_id, repo_root, repo, sup_run, estado
+
+    if run_id and (not estado.get("tuvo_run") or estado.get("run_id") != run_id or estado.get("estado") == "hecho"):
+        def _marcar_run(e: dict) -> dict:
+            nuevo = dict(e)
+            if e.get("estado") == "hecho":
+                nuevo.update(_campos_inicio())
+                # Ciclo nuevo: vuelve a avisar, pero no pierde una anulación sin enviar.
+                nuevo.update({k: e[k] for k in ("aviso_msg_id", "aviso_run_sup") if k in e})
+            nuevo["tuvo_run"] = True
+            nuevo["run_id"] = run_id
+            nuevo["rol"] = rol
+            nuevo["perfil"] = _perfil_actual()
+            return nuevo
+
+        ok_upd, actualizado = _actualizar_estado(sesion, _marcar_run)
+        if ok_upd:
+            estado = actualizado
+
+    return rol, nombre, run_id, repo_root, repo, sup_run, estado
+
+
+def _texto_margen(turnos: int) -> str:
+    if turnos <= TURNOS_MARGEN:
+        quedan = (TURNOS_MARGEN + 1) - turnos
+        if quedan == 1:
+            return "Queda 1 turno"
+        return f"Quedan {quedan} turnos"
+    return "sin margen"
+
+
+def _texto_nombre(nombre_propio: str | None) -> str:
+    if nombre_propio:
+        return f"Escribí literalmente -n {nombre_propio} dentro de --command para tu propio traspaso."
+    return "No pude determinar tu nombre propio (-n) para el traspaso."
+
+
+def _emitir_json(data: dict) -> None:
+    sys.stdout.write(json.dumps(data, ensure_ascii=False) + "\n")
+
+
+def _tool_use_id_evento(evento: str, payload: dict) -> str | None:
+    if evento == "PreToolUse":
+        tid = payload.get("tool_use_id")
+        return tid if isinstance(tid, str) and tid else None
+    if evento == "PostToolBatch":
+        calls = payload.get("tool_calls")
+        if isinstance(calls, list):
+            for call in reversed(calls):
+                if isinstance(call, dict):
+                    tid = call.get("tool_use_id")
+                    if isinstance(tid, str) and tid:
+                        return tid
+    return None
+
+
+def _recortar(texto: object, limite: int = 180) -> str:
+    if not isinstance(texto, str):
+        return ""
+    limpio = " ".join(texto.split())
+    return limpio if len(limpio) <= limite else limpio[: limite - 1] + "…"
+
+
+def _formatear_pendientes_stop(payload: dict) -> str:
+    lineas: list[str] = []
+    crons = payload.get("session_crons")
+    if isinstance(crons, list) and crons:
+        lineas.append("Despertadores activos (session_crons) a pasar a la sesión nueva:")
+        for c in crons:
+            if not isinstance(c, dict):
+                continue
+            cid = _recortar(c.get("id") or "?", 60)
+            sched = _recortar(c.get("schedule") or "?", 60)
+            tipo = "recurrente" if c.get("recurring") else "una vez"
+            prompt = _recortar(c.get("prompt"), 140)
+            item = f"- {cid} ({sched}, {tipo})"
+            if prompt:
+                item += f": {prompt}"
+            lineas.append(item)
+
+    tareas = payload.get("background_tasks")
+    if isinstance(tareas, list) and tareas:
+        lineas.append("Procesos de fondo activos (background_tasks) a pasar a la sesión nueva:")
+        for t in tareas:
+            if not isinstance(t, dict):
+                continue
+            tid = _recortar(t.get("id") or "?", 60)
+            ttype = _recortar(t.get("type") or "?", 40)
+            status = _recortar(t.get("status") or "?", 30)
+            desc = _recortar(t.get("description"), 140)
+            cmd = _recortar(t.get("command"), 180)
+            item = f"- {tid} ({ttype}, {status})"
+            if desc:
+                item += f": {desc}"
+            if cmd:
+                item += f" [{cmd}]"
+            lineas.append(item)
+
+    return "\n".join(lineas)
+
+
+def _texto_esperando(run_id: str | None, handle_nuevo: str | None) -> str:
+    if not run_id:
+        ref = f" ({handle_nuevo})" if handle_nuevo else ""
+        return (
+            f"Traspaso abierto{ref} sin run que consultar: verificá las tres líneas de la sesión nueva "
+            f"(handoff-clear, paso 3). El cierre propio está permitido."
+        )
+    if handle_nuevo:
+        return (
+            f"Traspaso en espera de toma en {handle_nuevo}: esperá la toma y cerrá. "
+            f"Usá orca terminal wait --terminal {handle_nuevo} --for tui-idle y orca orchestration run-current hasta none "
+            f"para no girar en vacío; no cierres esta pestaña antes."
+        )
+    return (
+        "Traspaso en espera de toma (sin handle registrado): esperá la toma y cerrá. "
+        "Consultá orca orchestration run-current hasta none para no girar en vacío; no cierres esta pestaña antes."
+    )
+
+
+def _texto_orden_pendiente(turnos: int, nombre: str | None, estado: dict) -> str:
+    margen = _texto_margen(turnos)
+    handle = estado.get("handle_nuevo") if isinstance(estado.get("handle_nuevo"), str) else None
+    partes: list[str] = []
+    if estado.get("motivo_falla") == "traspaso":
+        partes.append(
+            f"Contexto sobre el umbral (turno {turnos}). "
+            f"Los nuevos lanzamientos están bloqueados; traspasá ahora con handoff-clear."
+        )
+    elif turnos <= TURNOS_MARGEN:
+        partes.append(
+            f"Contexto sobre el umbral (turno {turnos}). {margen} antes de bloquear nuevos lanzamientos. "
+            f"No empieces pasos nuevos: cerrá lo empezado y traspasá con handoff-clear."
+        )
+    else:
+        partes.append(
+            f"Contexto sobre el umbral (turno {turnos}, sin margen). "
+            f"Los nuevos lanzamientos están bloqueados; traspasá ahora con handoff-clear."
+        )
+    if estado.get("cuota_handle_vivo") and handle:
+        partes.append(f"Se detectó un límite de cuota: cerrá {handle} y abrí otra pestaña de traspaso.")
+    elif handle:
+        partes.append(f"Cerrá {handle} antes de abrir otra pestaña de traspaso.")
+    if estado.get("aviso_cancelada"):
+        partes.append("La apertura anterior quedó sin resultado: mirá antes en orca terminal list si la pestaña quedó abierta.")
+    partes.append(_texto_nombre(nombre))
+    return " ".join(partes)
+
+
+def _buscar_llamada_create(tool_calls: object, apertura_tool_use_id: str | None, nombre: str | None) -> dict | None:
+    if not isinstance(tool_calls, list):
+        return None
+    if apertura_tool_use_id:
+        for call in tool_calls:
+            if isinstance(call, dict) and call.get("tool_use_id") == apertura_tool_use_id:
+                return call
+        return None
+    for call in tool_calls:
+        if not isinstance(call, dict) or call.get("tool_name") != "Bash":
+            continue
+        ti = call.get("tool_input")
+        cmd = ti.get("command") if isinstance(ti, dict) else None
+        if not isinstance(cmd, str):
+            continue
+        analisis = _analizar_comandos_orca(cmd)
+        if not analisis:
+            continue
+        for tipo, args in analisis[0]:
+            if tipo == "orca terminal create" and _es_apertura_propia(args, nombre):
+                return call
+    return None
+
+
+def _normalizar_respuesta(resp: object) -> object:
+    """Une en un texto la lista de bloques que ve el modelo; el resto queda igual."""
+    if isinstance(resp, list):
+        return "\n".join(b["text"] for b in resp if isinstance(b, dict) and isinstance(b.get("text"), str))
+    return resp
+
+
+def _respuesta_tiene_texto(resp: object) -> bool:
+    resp = _normalizar_respuesta(resp)
+    if isinstance(resp, dict):
+        resp = resp["stdout"] if "stdout" in resp else json.dumps(resp)
+    return isinstance(resp, str) and resp.strip() not in ("", _SIN_SALIDA)
+
+
+def _respuesta_es_error(call: dict) -> bool:
+    if call.get("is_error") is True:
+        return True
+    resp = _normalizar_respuesta(call.get("tool_response"))
+    if isinstance(resp, dict):
+        if resp.get("is_error") is True or resp.get("interrupted") is True:
+            return True
+        rc = resp.get("exit_code")
+        if isinstance(rc, int) and not isinstance(rc, bool) and rc != 0:
+            return True
+        if resp.get("ok") is False:
+            return True
+        stdout = resp.get("stdout")
+        if isinstance(stdout, str):
+            try:
+                parsed = json.loads(stdout)
+                if isinstance(parsed, dict) and parsed.get("ok") is False:
+                    return True
+            except (ValueError, TypeError):
+                pass
+    elif isinstance(resp, str):
+        if _RE_EXIT_CODE.match(resp.strip()):
+            return True
+        try:
+            parsed = json.loads(resp)
+            if isinstance(parsed, dict) and parsed.get("ok") is False:
+                return True
+        except (ValueError, TypeError):
+            pass
+    return False
+
+
+def _handles_de_json(texto: str):
+    """Handles de cada objeto JSON incrustado en el texto."""
+    decoder = json.JSONDecoder()
+    i = texto.find("{")
+    for _ in range(200):  # cota para salidas enormes llenas de llaves
+        if i == -1:
+            return
+        try:
+            data, fin = decoder.raw_decode(texto, i)
+        except (ValueError, RecursionError):
+            i = texto.find("{", i + 1)
+            continue
+        result = data.get("result") if isinstance(data, dict) else None
+        if isinstance(result, dict):
+            term = result.get("terminal")
+            handle = term.get("handle") if isinstance(term, dict) else result.get("handle")
+            if isinstance(handle, str) and handle:
+                yield handle
+        i = texto.find("{", fin)
+
+
+def _extraer_handle(resp: object, comando: str) -> tuple[str | None, bool]:
+    """Devuelve (handle, confiable). Nunca el propio ni uno que ya nombraba el comando."""
+    resp = _normalizar_respuesta(resp)
+    if isinstance(resp, dict):
+        resp = resp["stdout"] if "stdout" in resp else json.dumps(resp)
+    if not isinstance(resp, str):
+        return None, False
+    ajenos = {*_RE_TERM_HANDLE.findall(comando), os.environ.get("ORCA_TERMINAL_HANDLE", "")}
+    for handle in [*_handles_de_json(resp), *_RE_TERM_CREADA.findall(resp)]:
+        if handle not in ajenos:
+            return handle, True
+    if not _RE_RECHAZO.match(resp):
+        for handle in _RE_TERM_HANDLE.findall(resp):
+            if handle not in ajenos:
+                return handle, False
+    return None, False
+
+
+def _resultado_create(llamada: dict) -> tuple[str | None, str | None]:
+    """Devuelve (handle, causa); con causa None la pestaña se da por abierta."""
+    entrada = llamada.get("tool_input")
+    comando = entrada.get("command") if isinstance(entrada, dict) else None
+    respuesta = llamada.get("tool_response")
+    handle, confiable = _extraer_handle(respuesta, comando if isinstance(comando, str) else "")
+    error = _respuesta_es_error(llamada)
+    # Con un handle confiable el Exit code es de otro comando de la misma llamada.
+    if handle and (confiable or not error):
+        return handle, None
+    if error:
+        return None, "error"
+    # Un rechazo llega como texto libre: con salida y sin handle, la pestaña no se da por abierta.
+    return None, "sin_pestana" if _respuesta_tiene_texto(respuesta) else None
+
+
+def _anotar_apertura(sesion: str, tool_use_id: str | None, ahora: float) -> None:
+    """Recuerda una apertura propia sin cambiar el estado del traspaso."""
+    _actualizar_estado(sesion, lambda e: {
+        **e,
+        "estado": None if e.get("estado") == "hecho" else e.get("estado"),
+        "apertura_ts": ahora,
+        "apertura_tool_use_id": tool_use_id,
+        "handle_nuevo": None,
+    })
+
+
+def _anotar_resultado(sesion: str, payload: dict, estado: dict) -> dict:
+    llamada = _buscar_llamada_create(payload.get("tool_calls"), estado.get("apertura_tool_use_id"), None)
+    handle = _resultado_create(llamada)[0] if llamada else None
+    ok, nuevo = _actualizar_estado(sesion, lambda e: {
+        **e,
+        "apertura_tool_use_id": None,
+        "handle_nuevo": handle,
+        "apertura_ts": e.get("apertura_ts") if handle else None,
+    })
+    return nuevo if ok else estado
+
+
+def _handle_vivo(sesion: str, rol: str, run_id: str | None, cwd: str, handle: str) -> bool | None:
+    ok, handles, err = _llamar_terminal_list(cwd)
+    if not ok:
+        _registrar("error", sesion=sesion, rol=rol, run=run_id, codigo=err)
+        return None
+    return handle in handles
+
+
+def _adoptar_apertura(sesion: str, rol: str, run_id: str | None, cwd: str, estado: dict, ahora: float) -> dict:
+    """Al cruzar el umbral, retoma la apertura propia que quedó anotada sin estado."""
+    handle = estado.get("handle_nuevo")
+    if estado.get("estado") is not None or not (handle or estado.get("apertura_tool_use_id")):
+        return estado
+    nuevo_estado: str | None = "abriendo"
+    if handle:
+        # Sin respuesta de Orca se la da por viva: peor sería abrir otra.
+        nuevo_estado = None if _handle_vivo(sesion, rol, run_id, cwd, handle) is False else "esperando"
+
+    def _mut(e: dict) -> dict | None:
+        if e.get("estado") is not None:
+            return None
+        if nuevo_estado is None:
+            return {**e, **dict.fromkeys(_CAMPOS_APERTURA)}
+        return {**e, "estado": nuevo_estado, "adopcion_ts": ahora}
+
+    ok, nuevo = _actualizar_estado(sesion, _mut)
+    return nuevo if ok else estado
+
+
+def _revisar_vencimiento_espera(
+    sesion: str,
+    rol: str,
+    nombre: str | None,
+    run_id: str | None,
+    sup_run: str | None,
+    repo_root: str,
+    repo_name: str,
+    cwd: str,
+    ahora: float,
+    turnos: int | None,
+) -> tuple[str | None, dict, str | None]:
+    """Evalúa si venció el plazo de 5 min en esperando/abriendo.
+
+    Devuelve (resultado, estado_actualizado, system_message):
+    resultado: "cuota" | "falla" | None (no venció o error de lock).
+    """
+    perfil = _perfil_actual()
+    estado_actual = _leer_estado(sesion)
+    apertura_ts = estado_actual.get("apertura_ts")
+    if estado_actual.get("estado") not in ("esperando", "abriendo"):
+        return None, estado_actual, None
+    if not isinstance(apertura_ts, (int, float)) or isinstance(apertura_ts, bool):
+        return None, estado_actual, None
+    # Una apertura hecha bajo el umbral empieza a correr recién cuando se adopta.
+    desde = apertura_ts
+    adopcion_ts = estado_actual.get("adopcion_ts")
+    if isinstance(adopcion_ts, (int, float)) and not isinstance(adopcion_ts, bool):
+        desde = max(apertura_ts, adopcion_ts)
+    if ahora < desde + PLAZO_ESPERA_S:
+        return None, estado_actual, None
+
+    if _hay_cuota_posterior(sesion, perfil, float(apertura_ts)):
+        def _a_pendiente_cuota(e: dict) -> dict | None:
+            if e.get("estado") not in ("esperando", "abriendo"):
+                return None
+            nuevo = dict(e)
+            nuevo["estado"] = "pendiente"
+            nuevo["apertura_tool_use_id"] = None
+            nuevo["cuota_handle_vivo"] = bool(e.get("handle_nuevo"))
+            nuevo["stop_prompt_ids"] = []
+            nuevo["aviso_cancelada"] = False
+            return nuevo
+
+        ok, nuevo_e = _actualizar_estado(sesion, _a_pendiente_cuota)
+        if ok and nuevo_e.get("estado") == "pendiente":
+            _registrar("cuota_espera", sesion=sesion, rol=rol, run=run_id, turno=turnos, codigo="cuota_reintento")
+            return "cuota", nuevo_e, None
+        return None, nuevo_e, None
+
+    razon_llana = "pasaron 5 minutos sin que la nueva tomara el trabajo"
+
+    def _a_falla(e: dict) -> dict | None:
+        if e.get("estado") not in ("esperando", "abriendo"):
+            return None
+        nuevo = dict(e)
+        nuevo["estado"] = "falla"
+        nuevo["motivo_falla"] = "traspaso"
+        nuevo["razon_falla"] = razon_llana
+        nuevo["apertura_tool_use_id"] = None
+        return nuevo
+
+    ok, nuevo_e = _actualizar_estado(sesion, _a_falla)
+    if not ok or nuevo_e.get("estado") != "falla":
+        return None, nuevo_e, None
+
+    _registrar("falla", sesion=sesion, rol=rol, run=run_id, turno=turnos, codigo="plazo_vencido")
+    sys_msg = _enviar_aviso_si_corresponde(
+        sesion, rol, nombre, run_id, sup_run, repo_root, repo_name, cwd, razon_llana, ahora, turno=turnos
+    )
+    return "falla", nuevo_e, sys_msg
+
+
+def _manejar_nacio_sobre(
+    sesion: str,
+    rol: str,
+    nombre: str | None,
+    run_id: str | None,
+    sup_run: str | None,
+    repo_root: str,
+    repo_name: str,
+    cwd: str,
+    ahora: float,
+    turnos: int,
+) -> str | None:
+    """Marca la falla y avisa; devuelve el texto para systemMessage si hace falta."""
+    razon_llana = "nació sin margen de contexto"
+
+    def _marcar(e: dict) -> dict | None:
+        if e.get("estado") == "falla" and e.get("motivo_falla") == "nacio_sobre":
+            return None
+        nuevo = dict(e)
+        nuevo["estado"] = "falla"
+        nuevo["motivo_falla"] = "nacio_sobre"
+        nuevo["razon_falla"] = razon_llana
+        return nuevo
+
+    ok, _ = _actualizar_estado(sesion, _marcar)
+    if not ok:
+        return None
+    return _enviar_aviso_si_corresponde(
+        sesion, rol, nombre, run_id, sup_run, repo_root, repo_name, cwd, razon_llana, ahora, turno=turnos, tipo="nacio_sobre"
+    )
+
+
+def _guardas_nacio_sobre(
+    sesion: str,
+    rol: str,
+    nombre: str | None,
+    run_id: str | None,
+    cwd: str,
+    turnos: int,
+    lanzamientos: list[tuple[str, list[str]]] | None,
+    cierres: list[list[str]],
+    tool_use_id: str | None,
+    ahora: float,
+) -> dict | None:
+    """Sin orden ni bloqueo de lanzamientos: una sola pestaña propia y no cerrarse mientras exista."""
+    estado = _leer_estado(sesion)
+    handle = estado.get("handle_nuevo")
+    vivo = bool(handle) and _handle_vivo(sesion, rol, run_id, cwd, handle) is True
+    cierra = any(_es_cierre_propio(args) for args in cierres)
+    # Sin nombre no se distingue el traspaso de un worker: ninguna apertura es propia.
+    abre = bool(nombre) and any(t == "orca terminal create" and _es_apertura_propia(args, nombre) for t, args in lanzamientos or [])
+
+    def _denegar(razon: str, codigo: str) -> dict:
+        return _denegar_pre_tool_use(sesion, rol, run_id, turnos, razon, codigo)
+
+    if cierra and run_id and (abre or vivo or estado.get("apertura_tool_use_id")):
+        return _denegar(
+            "No podés cerrar esta pestaña mientras haya un traspaso abierto y tu run siga siendo tuyo.",
+            "cierre_propio_bloqueado",
+        )
+    if abre:
+        if vivo:
+            return _denegar(f"Ya existe la pestaña de traspaso {handle}: cerrá {handle} antes de abrir otra.", "segunda_apertura_bloqueada")
+        en_curso = False
+
+        def _mut(e: dict) -> dict | None:
+            nonlocal en_curso
+            if e.get("apertura_tool_use_id"):
+                en_curso = True
+                return None
+            return {**e, "apertura_ts": ahora, "apertura_tool_use_id": tool_use_id, "handle_nuevo": None}
+
+        _actualizar_estado(sesion, _mut)
+        if en_curso:
+            return _denegar("Ya hay una apertura de traspaso en curso en esta sesión.", "segunda_apertura_bloqueada")
+    if cierra:
+        _anular_aviso_si_hay(sesion, rol, run_id, cwd)
+    return None
+
+
+def _manejar_post_tool_batch(
+    sesion: str,
+    rol: str,
+    nombre: str | None,
+    run_id: str | None,
+    sup_run: str | None,
+    repo_root: str,
+    repo_name: str,
+    cwd: str,
+    turnos: int,
+    payload: dict,
+    estado: dict,
+    ahora: float,
+) -> None:
+    actual = estado.get("estado")
+
+    if actual == "falla":
+        return
+
+    tardia = estado.get("apertura_tool_use_id")
+    if actual == "pendiente" and tardia and _buscar_llamada_create(payload.get("tool_calls"), tardia, nombre):
+        ok, estado = _actualizar_estado(sesion, lambda e: {**e, "estado": "abriendo"})
+        if not ok:
+            return
+        actual = "abriendo"
+
+    if actual == "abriendo":
+        llamada = _buscar_llamada_create(payload.get("tool_calls"), estado.get("apertura_tool_use_id"), nombre)
+        if llamada is None:
+            def _cancelada(e: dict) -> dict | None:
+                if e.get("estado") != "abriendo":
+                    return None
+                return {
+                    **e,
+                    "estado": "pendiente",
+                    "apertura_tool_use_id": None,
+                    "aviso_cancelada": True,
+                    "causa_create": "sin_resultado",
+                }
+
+            ok, nuevo_e = _actualizar_estado(sesion, _cancelada)
+            if not ok:
+                return
+            ctx = _texto_orden_pendiente(turnos, nombre, nuevo_e)
+            _registrar("orden", sesion=sesion, rol=rol, run=run_id, turno=turnos, codigo="apertura_cancelada")
+            _emitir_json({"hookSpecificOutput": {"hookEventName": "PostToolBatch", "additionalContext": ctx}})
+            return
+
+        handle, causa = _resultado_create(llamada)
+        if causa:
+            con_texto = _respuesta_tiene_texto(llamada.get("tool_response"))
+
+            def _fallida(e: dict) -> dict | None:
+                if e.get("estado") != "abriendo":
+                    return None
+                return {
+                    **e,
+                    "estado": "pendiente",
+                    "apertura_tool_use_id": None,
+                    "handle_nuevo": None,
+                    "aviso_cancelada": con_texto,
+                    "cuota_handle_vivo": False,
+                    "causa_create": causa,
+                }
+
+            ok, nuevo_e = _actualizar_estado(sesion, _fallida)
+            if not ok:
+                return
+            ctx = _texto_orden_pendiente(turnos, nombre, nuevo_e)
+            _registrar("orden", sesion=sesion, rol=rol, run=run_id, turno=turnos, codigo="create_fallo")
+            _emitir_json({"hookSpecificOutput": {"hookEventName": "PostToolBatch", "additionalContext": ctx}})
+            return
+
+        def _a_esperando(e: dict) -> dict | None:
+            if e.get("estado") != "abriendo":
+                return None
+            return {
+                **e,
+                "estado": "esperando",
+                "handle_nuevo": handle,
+                "apertura_tool_use_id": None,
+                "aviso_cancelada": False,
+                "cuota_handle_vivo": False,
+                "causa_create": None,
+            }
+
+        ok, nuevo_e = _actualizar_estado(sesion, _a_esperando)
+        if not ok:
+            return
+        ctx = _texto_esperando(run_id, nuevo_e.get("handle_nuevo"))
+        _registrar("orden", sesion=sesion, rol=rol, run=run_id, turno=turnos, codigo="esperando_toma")
+        _emitir_json({"hookSpecificOutput": {"hookEventName": "PostToolBatch", "additionalContext": ctx}})
+        return
+
+    if actual == "esperando":
+        resultado, nuevo_e, sys_msg = _revisar_vencimiento_espera(
+            sesion, rol, nombre, run_id, sup_run, repo_root, repo_name, cwd, ahora, turnos
+        )
+        if resultado == "falla":
+            if sys_msg:
+                _emitir_json({"systemMessage": sys_msg})
+            return
+        if resultado == "cuota":
+            ctx = _texto_orden_pendiente(turnos, nombre, nuevo_e)
+            _emitir_json({"hookSpecificOutput": {"hookEventName": "PostToolBatch", "additionalContext": ctx}})
+            return
+        ctx = _texto_esperando(run_id, nuevo_e.get("handle_nuevo"))
+        _registrar("orden", sesion=sesion, rol=rol, run=run_id, turno=turnos, codigo="esperando_toma")
+        _emitir_json({"hookSpecificOutput": {"hookEventName": "PostToolBatch", "additionalContext": ctx}})
+        return
+
+    # Estado None o pendiente
+    if actual is None:
+        ok, nuevo_e = _actualizar_estado(sesion, lambda e: e if e.get("estado") else {**e, "estado": "pendiente"})
+        if ok:
+            estado = nuevo_e
+    ctx = _texto_orden_pendiente(turnos, nombre, estado)
+    _registrar("orden", sesion=sesion, rol=rol, run=run_id, turno=turnos, codigo="orden_traspaso")
+    _emitir_json({
+        "hookSpecificOutput": {
+            "hookEventName": "PostToolBatch",
+            "additionalContext": ctx,
+        }
+    })
+
+
+def _denegar_pre_tool_use(sesion: str, rol: str, run_id: str | None, turnos: int, razon: str, codigo: str) -> dict:
+    _registrar("rechazo", sesion=sesion, rol=rol, run=run_id, turno=turnos, codigo=codigo)
+    return {
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": razon,
+        }
+    }
+
+
+def _manejar_pre_tool_use(
+    sesion: str,
+    rol: str,
+    nombre: str | None,
+    run_id: str | None,
+    sup_run: str | None,
+    repo_root: str,
+    repo_name: str,
+    cwd: str,
+    turnos: int,
+    tool_name: str,
+    lanzamientos: list[tuple[str, list[str]]] | None,
+    cierres: list[list[str]],
+    tool_use_id: str | None,
+    estado: dict,
+    ahora: float,
+) -> None:
+    salida: dict = {}
+    # En esperando/abriendo revisamos vencimiento antes de decidir.
+    if estado.get("estado") in ("esperando", "abriendo"):
+        resultado, nuevo_e, sys_msg = _revisar_vencimiento_espera(
+            sesion, rol, nombre, run_id, sup_run, repo_root, repo_name, cwd, ahora, turnos
+        )
+        if resultado is not None:
+            estado = nuevo_e
+            if sys_msg:
+                salida["systemMessage"] = sys_msg
+
+    salida.update(_decidir_pre_tool_use(
+        sesion, rol, nombre, run_id, cwd, turnos, tool_name, lanzamientos, cierres, tool_use_id, estado, ahora
+    ) or {})
+    if salida:
+        _emitir_json(salida)
+
+
+def _decidir_pre_tool_use(
+    sesion: str,
+    rol: str,
+    nombre: str | None,
+    run_id: str | None,
+    cwd: str,
+    turnos: int,
+    tool_name: str,
+    lanzamientos: list[tuple[str, list[str]]] | None,
+    cierres: list[list[str]],
+    tool_use_id: str | None,
+    estado: dict,
+    ahora: float,
+) -> dict | None:
+    """Aplica las reglas de la llamada y devuelve el rechazo, si corresponde."""
+    actual = estado.get("estado")
+
+    # En falla por sin_medida o nacio_sobre no rige bloqueo.
+    if actual == "falla" and estado.get("motivo_falla") in ("sin_medida", "nacio_sobre"):
+        if any(_es_cierre_propio(args) for args in cierres):
+            _anular_aviso_si_hay(sesion, rol, run_id, cwd)
+        return
+
+    # 1. Cierre propio con run: prohibido en abriendo, esperando y falla.
+    cierre_propio = any(_es_cierre_propio(args) for args in cierres)
+    if cierre_propio and run_id and (actual in _ESTADOS_SIN_CIERRE_PROPIO or estado.get("cuota_handle_vivo")):
+        razon = (
+            f"No podés cerrar esta pestaña en estado {actual}: tu run sigue siendo tuyo. "
+            f"Esperá la toma o cerrá la pestaña nueva fallida antes de reintentar."
+        )
+        return _denegar_pre_tool_use(sesion, rol, run_id, turnos, razon, "cierre_propio_bloqueado")
+
+    abre_y_cierra = cierre_propio and any(
+        tipo == "orca terminal create" and _es_apertura_propia(args, nombre) for tipo, args in lanzamientos or []
+    )
+    if abre_y_cierra and run_id:
+        razon = (
+            "Abrí la pestaña nueva y cerrá esta en llamadas separadas: el cierre va recién cuando "
+            "orca orchestration run-current dé none."
+        )
+        return _denegar_pre_tool_use(sesion, rol, run_id, turnos, razon, "apertura_con_cierre")
+
+    # 2. Analizar lanzamientos: si hay alguno no-propio, se bloquea según estado/margen.
+    tiene_apertura_propia = False
+    motivo_tipo: str | None = None
+    if tool_name in _HERRAMIENTAS_LANZAMIENTO:
+        motivo_tipo = tool_name
+    elif lanzamientos:
+        for tipo, args in lanzamientos:
+            if tipo == "orca terminal create" and _es_apertura_propia(args, nombre):
+                tiene_apertura_propia = True
+                continue
+            motivo_tipo = tipo
+            break
+
+    bloquea_otros = (
+        actual in ("abriendo", "esperando")
+        or estado.get("motivo_falla") == "traspaso"
+        or turnos > TURNOS_MARGEN
+    )
+    if motivo_tipo is not None and bloquea_otros:
+        razon = (
+            f"Bloqueado en el turno {turnos} sobre el umbral: "
+            f"no se permite {motivo_tipo} hasta traspasar con handoff-clear. "
+            f"{_texto_nombre(nombre)}"
+        )
+        return _denegar_pre_tool_use(sesion, rol, run_id, turnos, razon, "lanzamiento_bloqueado")
+
+    # 3. Apertura propia: una sola a la vez, nunca mientras handle_nuevo siga vivo en Orca.
+    if tiene_apertura_propia:
+        for _ in range(2):
+            e_snap = _leer_estado(sesion)
+            handle_check = e_snap.get("handle_nuevo") if isinstance(e_snap.get("handle_nuevo"), str) else None
+            vivo: bool | None = None
+            if handle_check:
+                ok_list, handles, err_list = _llamar_terminal_list(cwd)
+                if not ok_list:
+                    _registrar("error", sesion=sesion, rol=rol, run=run_id, turno=turnos, codigo=err_list)
+                    return
+                vivo = handle_check in handles
+
+            decision: list[tuple[str, str]] = []
+            reintentar = False
+
+            def _intentar_abrir(e: dict) -> dict | None:
+                nonlocal reintentar
+                st = e.get("estado")
+                h = e.get("handle_nuevo") if isinstance(e.get("handle_nuevo"), str) else None
+                if st == "abriendo":
+                    decision.append(("deny", "Ya hay una apertura de traspaso en curso en esta sesión."))
+                    return None
+                if st == "esperando" and not h:
+                    decision.append(("deny", "Ya hay un traspaso esperando toma (sin handle registrado); esperá a que venza el plazo."))
+                    return None
+                if h:
+                    if h != handle_check:
+                        reintentar = True
+                        return None
+                    if vivo:
+                        decision.append(("deny", f"Ya existe la pestaña de traspaso {h}: cerrá {h} antes de abrir otra."))
+                        return None
+                return {
+                    **e,
+                    "estado": "abriendo",
+                    "apertura_ts": ahora,
+                    "apertura_tool_use_id": tool_use_id,
+                    "handle_nuevo": None,
+                    "aviso_cancelada": False,
+                    "cuota_handle_vivo": False,
+                    "causa_create": None,
+                }
+
+            ok_lock, _ = _actualizar_estado(sesion, _intentar_abrir)
+            if not ok_lock:
+                return
+            if reintentar:
+                continue
+            if decision:
+                _, razon = decision[0]
+                return _denegar_pre_tool_use(sesion, rol, run_id, turnos, razon, "segunda_apertura_bloqueada")
+            else:
+                _registrar("apertura", sesion=sesion, rol=rol, run=run_id, turno=turnos, codigo="apertura_permitida")
+            break
+
+    # 4. Última ocasión para retirar un aviso abierto: PreToolUse del cierre propio permitido.
+    if cierre_propio:
+        _anular_aviso_si_hay(sesion, rol, run_id, cwd)
+
+
+def _manejar_stop(
+    sesion: str,
+    rol: str,
+    nombre: str | None,
+    run_id: str | None,
+    sup_run: str | None,
+    repo_root: str,
+    repo_name: str,
+    cwd: str,
+    turnos: int,
+    payload: dict,
+    estado: dict,
+    ahora: float,
+) -> None:
+    actual = estado.get("estado")
+
+    if actual == "falla":
+        return
+
+    if actual == "abriendo":
+        # El turno terminó sin el resultado del create (Escape); si llega igual, su id lo reconoce.
+        ok, estado = _actualizar_estado(sesion, lambda e: {
+            **e,
+            "estado": "pendiente",
+            "aviso_cancelada": True,
+            "causa_create": "sin_resultado",
+        } if e.get("estado") == "abriendo" else None)
+        if not ok:
+            return
+        actual = estado.get("estado")
+
+    por_cuota = False
+    if actual == "esperando":
+        resultado, nuevo_e, sys_msg = _revisar_vencimiento_espera(
+            sesion, rol, nombre, run_id, sup_run, repo_root, repo_name, cwd, ahora, turnos
+        )
+        if resultado == "falla":
+            if sys_msg:
+                _emitir_json({"systemMessage": sys_msg})
+            return
+        if resultado == "cuota":
+            por_cuota = True
+        else:
+            # En esperando frena siempre hasta el plazo, solo si pudo guardar estado.
+            ok_lock, _ = _actualizar_estado(sesion, lambda e: e)
+            if not ok_lock:
+                return
+            razon = _texto_esperando(run_id, nuevo_e.get("handle_nuevo"))
+            _registrar("stop_bloqueo", sesion=sesion, rol=rol, run=run_id, turno=turnos, codigo="stop_esperando")
+            _emitir_json({"decision": "block", "reason": razon})
+            return
+
+    prompt_id = payload.get("prompt_id")
+    tiene_prompt = isinstance(prompt_id, str) and bool(prompt_id)
+    paso_a_falla = False
+    estado_guardado: dict = {}
+
+    def _mut_stop(e: dict) -> dict | None:
+        nonlocal paso_a_falla
+        if e.get("estado") == "falla":
+            return None
+        nuevo = dict(e)
+        vistos = nuevo.get("stop_prompt_ids")
+        if not isinstance(vistos, list):
+            vistos = []
+        repetido = prompt_id in vistos if tiene_prompt else bool(payload.get("stop_hook_active")) and not por_cuota
+        if repetido:
+            paso_a_falla = True
+            razon = "terminó dos veces sin abrir la sesión nueva"
+            causa = _CAUSAS_CREATE.get(nuevo.get("causa_create"))
+            nuevo["estado"] = "falla"
+            nuevo["motivo_falla"] = "traspaso"
+            nuevo["razon_falla"] = f"{razon} porque {causa}" if causa else razon
+            return nuevo
+        nuevo["estado"] = "pendiente"
+        if tiene_prompt:
+            nuevo["stop_prompt_ids"] = [*vistos[-50:], prompt_id]
+        return nuevo
+
+    ok_lock, estado_guardado = _actualizar_estado(sesion, _mut_stop)
+    if not ok_lock:
+        return
+    if estado_guardado.get("estado") == "falla" and not paso_a_falla:
+        return
+
+    if paso_a_falla:
+        razon_llana = estado_guardado.get("razon_falla") or "terminó dos veces sin abrir la sesión nueva"
+        _registrar("falla", sesion=sesion, rol=rol, run=run_id, turno=turnos, codigo="stop_sin_abrir")
+        sys_msg = _enviar_aviso_si_corresponde(
+            sesion, rol, nombre, run_id, sup_run, repo_root, repo_name, cwd, razon_llana, ahora, turno=turnos
+        )
+        if sys_msg:
+            _emitir_json({"systemMessage": sys_msg})
+        return
+
+    detalle = (
+        "los nuevos lanzamientos están bloqueados"
+        if estado_guardado.get("motivo_falla") == "traspaso"
+        else _texto_margen(turnos)
+    )
+    partes = [
+        _texto_orden_pendiente(turnos, nombre, estado_guardado)
+        if (estado_guardado.get("cuota_handle_vivo") or estado_guardado.get("aviso_cancelada"))
+        else (
+            f"Contexto sobre el umbral (turno {turnos}; {detalle}). "
+            f"No termines el turno todavía: iniciá el traspaso con handoff-clear ahora. "
+            f"{_texto_nombre(nombre)}"
+        )
+    ]
+    pendientes = _formatear_pendientes_stop(payload)
+    if pendientes:
+        partes.append(pendientes)
+    razon = "\n".join(partes)
+    if len(razon) > MAX_STOP_REASON:
+        razon = razon[: MAX_STOP_REASON - 1] + "…"
+
+    _registrar("stop_bloqueo", sesion=sesion, rol=rol, run=run_id, turno=turnos, codigo="stop_bloqueado")
+    _emitir_json({
+        "decision": "block",
+        "reason": razon,
+    })
+
+
+def _manejar_sin_medida_stop(sesion: str, cwd: str, codigo: str, ahora: float) -> None:
+    estado = _leer_estado(sesion)
+    # Sin transcript legible no hay título: el rol sale solo de run-current y el archivo run.
+    rol, nombre, run_id, repo_root, repo_name, sup_run, estado = _resolver_rol(
+        sesion, cwd, "", estado, usar_titulo=False
+    )
+    if rol is None:
+        return
+
+    razon_llana = (
+        "no se conoce el tamaño de su ventana de contexto"
+        if codigo == "sin_ventana"
+        else "no se pudo leer su historial"
+    )
+
+    def _marcar(e: dict) -> dict | None:
+        # Una falla de traspaso no se pisa: al volver a medir se daría por resuelta sin haber bajado.
+        if e.get("motivo_falla") == "traspaso" or (e.get("estado") == "falla" and e.get("motivo_falla") == "sin_medida"):
+            return None
+        return {
+            **e,
+            "estado": "falla",
+            "motivo_falla": "sin_medida",
+            "razon_falla": razon_llana,
+        }
+
+    ok, guardado = _actualizar_estado(sesion, _marcar)
+    if not ok or guardado.get("motivo_falla") == "traspaso":
+        return
+    sys_msg = _enviar_aviso_si_corresponde(
+        sesion, rol, nombre, run_id, sup_run, repo_root, repo_name, cwd, razon_llana, ahora, turno=None, tipo="sin_medida"
+    )
+    if sys_msg:
+        _emitir_json({"systemMessage": sys_msg})
+
+
+def _manejar_bajo_umbral(sesion: str, cwd: str, estado: dict) -> None:
+    tiene_abierto = estado.get("estado") in _ESTADOS_ABIERTOS
+    tiene_aviso = bool(estado.get("aviso_msg_id") and estado.get("aviso_run_sup"))
+    if not tiene_abierto and not tiene_aviso:
+        return
+    if tiene_aviso:
+        _anular_aviso_si_hay(sesion, estado.get("rol"), estado.get("run_id"), cwd)
+    def _al_inicio(e: dict) -> dict:
+        nuevo = {**e, **_campos_inicio(), **{k: e[k] for k in (*_CAMPOS_APERTURA, *_CAMPOS_AVISO) if k in e}}
+        # Retirado, no borrado: otra falla de traspaso avisa de nuevo y los demás tipos no.
+        if nuevo["avisado"] == "traspaso":
+            nuevo["avisado"] = "traspaso_retirado"
+        return nuevo
+
+    # La apertura y el aviso sobreviven a un resumen automático a mitad del traspaso.
+    _actualizar_estado(sesion, _al_inicio)
+
+
+def _procesar(payload: dict) -> None:
+    if os.environ.get("CLAUDE_CODE_ENTRYPOINT", "").startswith("sdk"):
+        return
+    evento = payload.get("hook_event_name")
+    if evento == "StopFailure":
+        sesion = _session_id_valido(payload.get("session_id"))
+        if sesion is not None:
+            _registrar_cuota(sesion, _ahora())
+        return
+    if evento not in ("PostToolBatch", "PreToolUse", "Stop"):
+        return
+    if payload.get("agent_id"):
+        return
+
+    tool_name = payload.get("tool_name") if evento == "PreToolUse" else ""
+    if not isinstance(tool_name, str):
+        tool_name = ""
+    lanzamientos: list[tuple[str, list[str]]] | None = None
+    cierres: list[list[str]] = []
+
+    # Camino rápido: en PreToolUse de Bash que no lanza ni cierra nada no leemos transcript ni Orca.
+    if evento == "PreToolUse":
+        if tool_name == "Bash":
+            tool_input = payload.get("tool_input")
+            cmd = tool_input.get("command") if isinstance(tool_input, dict) else None
+            if not isinstance(cmd, str) or not cmd.strip():
+                return
+            analisis = _analizar_comandos_orca(cmd)
+            if not analisis:
+                return
+            lanzamientos, cierres = analisis
+            if not lanzamientos and not cierres:
+                return
+        elif tool_name not in _HERRAMIENTAS_LANZAMIENTO:
+            return
+
+    sesion = _session_id_valido(payload.get("session_id"))
+    if sesion is None:
+        _registrar("error", codigo="sin_sesion")
+        return
+    ahora = _ahora()
+    cwd = payload.get("cwd") if isinstance(payload.get("cwd"), str) else os.getcwd()
+    transcript = payload.get("transcript_path")
+    if not isinstance(transcript, str) or not transcript:
+        _registrar("error", sesion=sesion, codigo="sin_transcript")
+        if evento == "Stop":
+            _manejar_sin_medida_stop(sesion, cwd, "sin_transcript", ahora)
+        return
+
+    try:
+        sin_medida_cls, medir_fn = _cargar_medida()
+    except Exception as exc:
+        _registrar("error", sesion=sesion, codigo="error_interno", detalle=_detalle_error(exc), hook=evento)
+        return
+
+    tool_use_id = _tool_use_id_evento(evento, payload)
+    umbral = _leer_umbral()
+    try:
+        medida = medir_fn(_config_dir(), transcript, sesion, tool_use_id=tool_use_id, umbral=umbral)
+    except sin_medida_cls as exc:
+        _registrar("error", sesion=sesion, codigo=exc.codigo)
+        if evento == "Stop":
+            _manejar_sin_medida_stop(sesion, cwd, exc.codigo, ahora)
+        return
+
+    if medida is None:
+        if evento == "Stop":
+            _registrar("error", sesion=sesion, codigo="sin_turnos")
+            _manejar_sin_medida_stop(sesion, cwd, "sin_turnos", ahora)
+        return
+    if medida.lanzada_por_sdk:
+        return
+
+    estado = _leer_estado(sesion)
+    if medida.turnos == 0:
+        _manejar_bajo_umbral(sesion, cwd, estado)
+        # Sin llamar a Orca: solo se anota la pestaña que abre con su propio título.
+        if evento == "PreToolUse" and medida.titulo and any(
+            t == "orca terminal create" and _tiene_nombre_propio(_extraer_flag_command(args) or "", medida.titulo) is True
+            for t, args in lanzamientos or []
+        ):
+            _anotar_apertura(sesion, tool_use_id, ahora)
+        elif evento == "PostToolBatch":
+            estado = _leer_estado(sesion)
+            if estado.get("apertura_tool_use_id"):
+                _anotar_resultado(sesion, payload, estado)
+        return
+    motivo = estado.get("motivo_falla") if estado.get("estado") == "falla" else None
+    if motivo == "sin_medida" or (motivo == "nacio_sobre" and not medida.nacio_sobre):
+        _manejar_bajo_umbral(sesion, cwd, estado)  # vuelve al inicio y anula el aviso
+        estado = _leer_estado(sesion)
+
+    # Resultado de una apertura anotada sin estado (hecha bajo el umbral).
+    if evento == "PostToolBatch" and estado.get("estado") is None and estado.get("apertura_tool_use_id"):
+        estado = _anotar_resultado(sesion, payload, estado)
+
+    # En PreToolUse bajo el margen, solo omitimos Orca si no hay create/close ni estado avanzado.
+    if evento == "PreToolUse" and medida.turnos <= TURNOS_MARGEN:
+        es_create = any(t == "orca terminal create" for t, _ in (lanzamientos or []))
+        anotada = estado.get("handle_nuevo") or estado.get("apertura_tool_use_id") or estado.get("motivo_falla") == "traspaso"
+        if not es_create and not cierres and not anotada and estado.get("estado") not in ("abriendo", "esperando", "falla", "hecho"):
+            return
+
+    rol, nombre, run_id, repo_root, repo_name, sup_run, estado = _resolver_rol(sesion, cwd, medida.titulo, estado)
+    if rol is None:
+        return
+
+    if medida.nacio_sobre:
+        sys_msg = _manejar_nacio_sobre(sesion, rol, nombre, run_id, sup_run, repo_root, repo_name, cwd, ahora, medida.turnos)
+        salida: dict = {"systemMessage": sys_msg} if sys_msg else {}
+        if evento == "PreToolUse":
+            salida.update(_guardas_nacio_sobre(
+                sesion, rol, nombre, run_id, cwd, medida.turnos, lanzamientos, cierres, tool_use_id, ahora
+            ) or {})
+        elif evento == "PostToolBatch":
+            estado = _leer_estado(sesion)
+            if estado.get("apertura_tool_use_id"):
+                _anotar_resultado(sesion, payload, estado)
+        else:
+            _actualizar_estado(sesion, lambda e: {**e, "apertura_tool_use_id": None} if e.get("apertura_tool_use_id") else None)
+        if salida:
+            _emitir_json(salida)
+        return
+
+    estado = _adoptar_apertura(sesion, rol, run_id, cwd, estado, ahora)
+
+    if evento == "PostToolBatch":
+        _manejar_post_tool_batch(sesion, rol, nombre, run_id, sup_run, repo_root, repo_name, cwd, medida.turnos, payload, estado, ahora)
+    elif evento == "PreToolUse":
+        _manejar_pre_tool_use(
+            sesion, rol, nombre, run_id, sup_run, repo_root, repo_name, cwd,
+            medida.turnos, tool_name, lanzamientos, cierres, tool_use_id, estado, ahora,
+        )
+    elif evento == "Stop":
+        _manejar_stop(sesion, rol, nombre, run_id, sup_run, repo_root, repo_name, cwd, medida.turnos, payload, estado, ahora)
+
+
+def main() -> int:
+    payload: object = None
+    try:
+        crudo = sys.stdin.read()
+        try:
+            payload = json.loads(crudo)
+        except ValueError:
+            _registrar("error", codigo="json_invalido")
+            return 0
+        if not isinstance(payload, dict):
+            _registrar("error", codigo="json_invalido")
+            return 0
+        _procesar(payload)
+    except Exception as exc:
+        datos = payload if isinstance(payload, dict) else {}
+        evento = datos.get("hook_event_name")
+        _registrar(
+            "error", sesion=_session_id_valido(datos.get("session_id")), codigo="error_interno",
+            detalle=_detalle_error(exc), hook=evento if isinstance(evento, str) else None,
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

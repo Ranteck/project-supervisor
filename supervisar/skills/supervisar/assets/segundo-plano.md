@@ -130,7 +130,7 @@ que prepare `<slug>/orq` desde `feat/<slug>` y te relance/traspase ahí.
 
 Todo ejecutor del flujo, también supervisor que abre orquestador, consulta de arquitectura, concilio,
 revisor, prueba final y traspaso, usa `aislado` en el worktree destino. No hay fallback a lanzamiento
-normal. Antes de lanzar verificá nivel y la puerta aplicable arriba, y que el ejecutor tenga prueba
+normal. Única excepción: el supervisor que se traspasa a sí mismo abre directo, sin `aislado`, con el comando de «Contexto» de `supervisar`, en los dos niveles; orquestadores, workers, revisores y retomas siguen con `aislado`, y si frena no se lanza. Antes de lanzar verificá nivel y la puerta aplicable arriba, y que el ejecutor tenga prueba
 vigente; `aislado` rechaza si no, si falta el socket de `freno` en segundo plano (`missing_freno_socket`),
 si detecta secretos versionados, si el nivel es inválido o si frena la activación. Adentro, git no hace
 `gc` ni `repack`, y `uv` anda sin red con la caché del host. Si ningún ejecutor apto está certificado o
@@ -228,8 +228,8 @@ cerrar (`CronDelete`). Funciona mientras la sesión siga abierta (si se cierra, 
 
 Para traspasar/abrir el orquestador usá la misma envoltura `sh -c` con
 `<scripts>/aislado -- <perfil> -n orq-<slug> --effort <nivel> --autocompact 500k -- "$(cat <archivo>)"`
-en lugar del comando directo, con comillas que preserven el prompt y el perfil del alta; incluí en el prompt
-el puntero a este archivo, el run, el registro de traspaso y las preguntas abiertas.
+en lugar del comando directo, con `--json` y comillas que preserven el prompt y el perfil del alta; incluí en el prompt
+el puntero a este archivo, el run, el registro de traspaso y los pendientes de `handoff-clear`.
 Mantené las verificaciones de toma y cierre de handoff-clear. No lances si aislado frena.
 
 ## Cierre en segundo plano

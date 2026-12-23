@@ -7,6 +7,7 @@
 | 25 | prueba manual de Denis en Orca instalado y Telegram; confirmar activación, respuesta y apagado según plan.md:144-146. | pruebas | 3 | 2 | 1 | intent/menu-canales/ | — |
 | 25 | Medir los dos primeros intents que cierren después de menos-tokens: con medir.py, 193 mil tokens por llamada del orquestador o menos; con metricas, hasta 0,96 vueltas por paso. | pruebas | 3 | 2 | 1 | intent/menos-tokens/ | — |
 | 25 | supervisar/SKILL.md no dice qué hace el supervisor con los avisos `vigía: no puedo leer` y `vigía: respuesta sin atender` | documentación | 3 | 2 | 1 | intent/panel-reabrir/ | — |
+| 25 | desde el 2027-01-03: medir el hook de traspaso (REQ-11) y comparar con relevamiento.md: orca orchestration inbox --limit 3000 --full --json > inbox.json; python3 intent/archivo/hook-handoff/medir.py inbox.json 2026-12-24 2027-01-03 ~/.claude ~/.claude-personal; meta: 9 de cada 10 sesiones de supervisor y orquestador con 15 turnos o menos pasadas de 300 mil | pruebas | 3 | 2 | 1 | intent/hook-handoff/ | — |
 | 21 | pestañas hibernadas por Orca no salen en el panel (entrega 3) | código | 4 | 3 | 3 | intent/panel-reabrir/ | — |
 | 20 | estado acepta una definitiva: sobre una pregunta ya anulada; supervisar dice que se ignora | código | 2 | 2 | 1 | intent/ | — |
 | 20 | metricas cuenta como construcción un arreglo cuyo padre no es un paso: 18 vueltas sin contar en 7 runs (Fable, msg_f347e0b92c83) | código | 3 | 2 | 2 | intent/ | intent/intent.md |
@@ -27,6 +28,7 @@
 | 16 | aislado: de una carpeta del inventario solo se mira si su ruta está en git; no se compara el contenido de sus archivos | código | 2 | 2 | 2 | intent/segundo-plano/ | — |
 | 16 | Telegram muestra abierta una pregunta contestada con texto libre | código | 2 | 2 | 2 | intent/panel-reabrir/ | — |
 | 16 | el vigía avisa «traspaso pendiente o duplicado» si una pregunta recibe texto libre y después una opción: compara solo la pestaña de origen (vigia.ts, condición d; caso msg_968369adeb1c) | código | 2 | 2 | 2 | intent/panel-reabrir/ | — |
+| 16 | traspaso: tres riesgos menores de la última revisión (nombre tomado de otro .md de intent/, nacio_sobre sin nombre se cierra antes de la toma, pregunta vieja abierta si falla su anulación) | código | 2 | 2 | 2 | intent/hook-handoff/ | — |
 | 15 | «Modelo y effort por rol» de metricas lista modelos y efforts por separado; que el orquestador corrió en Fable xhigh solo se ve emparejado en Turnos (los 20 más caros), así que una sesión Fable xhigh barata no aparece | código | 2 | 1 | 1 | intent/ | — |
 | 15 | README de supervisar-orca: la barra de estado también cuenta conflictos; la tabla de permisos no dice todos los usos de settings:own, storage:own y terminal:send; y al tocar una opción con otra pregunta en cola el panel avanza antes de confirmar y no avisa (REQ-13) | documentación | 2 | 1 | 1 | intent/panel-auditoria/ | — |
 | 15 | supervisar: en foco, cada pregunta: que elige entre alternativas marca una opción con (recomendada); las de aprobación y los frenos no. Después del merge de segundo-plano y con OK de Denis | documentación | 2 | 1 | 1 | intent/archivo/supervisor-a-pedido/ | — |
@@ -37,6 +39,7 @@
 | 12 | metricas no cuenta el costo que informan los hooks de plugins sin tokens (US$ 13,7, probablemente una revisión) (Fable, msg_f347e0b92c83) | código | 2 | 1 | 2 | intent/ | — |
 | 12 | Los 30 conectores de claude.ai de la cuenta de ~/.claude siguen prendidos en todos los proyectos: relevar por cuenta y apagar los que no se usan | infraestructura | 2 | 1 | 2 | intent/menos-tokens/ | — |
 | 12 | las cuatro unidades de systemd instaladas son copias en ~/.config/systemd/user fuera de los dotfiles (intent/segundo-plano/avance.md:983) | infraestructura | 2 | 1 | 2 | intent/segundo-plano/ | — |
+| 12 | traspaso: si el resumen automático deja sobre el 30 % a una sesión con un traspaso fallido, pasa a nacio_sobre y se desbloquea | código | 2 | 1 | 2 | intent/hook-handoff/ | — |
 | 10 | La plantilla de prueba final no dice desde dónde se corre orca plugin check (va en supervisar-orca, no en la raíz) | documentación | 1 | 1 | 1 | intent/ | — |
 | 10 | README.md:58 de la raíz dice Orca >=1.4.260 y el manifiesto de supervisar-orca pide 1.4.306 | documentación | 1 | 1 | 1 | intent/panel-auditoria/ | — |
 | 10 | Antigravity no puede certificarse dentro de aislado (necesita D-Bus y Secret Service): queda fuera como ejecutor en segundo plano | infraestructura | 3 | 2 | 4 | intent/segundo-plano/ | — |

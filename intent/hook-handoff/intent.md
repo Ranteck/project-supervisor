@@ -1,5 +1,7 @@
 # Intención: hook de handoff
-Autor: Denis · Estado: borrador · Fecha: 2026-12-23
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-23
+Aceptación: Denis, `msg_4d8efd2ee8a1` a la pregunta `msg_b235644b9956`, versión de3a20fd253a. Sin firma formal:
+`firma` la rechazó con `not_segundo_plano` porque el proyecto ya había vuelto a foco.
 
 ## Problema
 El traspaso al 30 % (`intent/archivo/menos-tokens/`) depende de que el agente corra `scripts/contexto`
@@ -18,7 +20,9 @@ Denis mire la pestaña ni se entere.
 
 Medida (propuesta), 10 días después de instalarlo: bajan la parte de los tokens de entrada gastada
 sobre 300 mil (hoy 27,5 %) y los turnos que una sesión sigue pasada del umbral (hoy: mediana 10; una
-de cada diez, 86 o más). Umbrales: pregunta abierta.
+de cada diez, 86 o más). Meta de turnos: 9 de
+cada 10 sesiones de supervisor y orquestador cierran con 15 o menos pasadas del umbral (hoy, 88); la del
+gasto se fija al medir.
 
 ## Usuarios y sistemas afectados
 Denis. Las sesiones de supervisor y de orquestador de los dos perfiles; las skills `supervisar` y
@@ -28,19 +32,24 @@ Denis. Las sesiones de supervisor y de orquestador de los dos perfiles; las skil
 - No cambia lo aceptado en `menos-tokens`: umbral de 30 %, traspaso "solo entre pasos, sin entregas a
   medio revisar" y resumen automático "solo para cuando el traspaso falle".
 - No depende de que Denis mire la pestaña ni de que el agente decida medir.
+- Pasado el margen, la sesión no puede lanzar trabajo nuevo hasta traspasar; sí puede cerrar y guardar
+  lo que ya recibió (Denis, `msg_d55e6b35116a`, a).
+- El supervisor también traspasa solo, sin pedir OK, y se lo dice a Denis en una línea
+  (`msg_5eefc9f8f480`, a). Cambia la regla de `supervisar` que hoy solo lo propone.
+- Se aplica a supervisores y orquestadores, en foco y en segundo plano (`msg_9d5021dced4c`, a).
+- Margen de 5 turnos desde el 30 % para cerrar lo que estaba a medias (`msg_b1f90869360a`, a). El 5
+  es criterio del supervisor, sin medición: se puede ajustar después de usarlo.
 
 ## Fuera de alcance
 - Mover el resumen automático (400 mil por defecto, 500 mil en orquestadores): Fable recomendó no
   tocarlo (evidencia relevada el 2026-12-22).
 - Bajar el contexto de arranque: Denis, "ya estoy intentando bajarlo".
+- Workers y sesiones sueltas: el hook no los obliga a traspasar (`msg_9d5021dced4c`, a).
 
 ## Preguntas abiertas
-Antes del spec:
-1. Si la sesión sigue trabajando después de la orden: ¿insistir en cada turno, impedirle lanzar
-   trabajo nuevo o avisarle a Denis por el panel?
-2. ¿El supervisor traspasa solo, sin proponérselo a Denis?
-3. ¿Aplica también a sesiones en foco y workers?
-4. ¿Cuántos turnos pasada del 30 % se le toleran a una sesión para cerrar lo recibido?
+Ninguna.
 
 ## Cambios
-Ninguno.
+- 2026-12-23: la meta de turnos pasa de 5 (el margen) a 15 para 9 de cada 10 sesiones. El traspaso solo ya
+  lleva 5 turnos de mediana y 8 en los largos (`relevamiento.md`); el 15 es una estimación. El margen de 5
+  no cambia. Aprobó Denis (`msg_6be7e9fa8276` a `msg_3d08405fabe2`, a).
