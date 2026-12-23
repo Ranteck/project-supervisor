@@ -3,7 +3,7 @@
 | Prioridad | Ítem | Tipo | Impacto | Riesgo | Esfuerzo | Origen | Intent |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 28 | Cada actualización automática de Claude Code vence la certificación de ejecutores y frena todos los lanzamientos en segundo plano hasta repetir probar-frenos (2.1.354 a 2.1.357 en tres días) | infraestructura | 4 | 3 | 2 | intent/segundo-plano/ | — |
-| 28 | el vigía (condiciones a y g) manda correo a un orquestador dormido en segundo plano y Orca lo retomaría sin `aislado` (inferido en avance.md, sin probar) | código | 4 | 3 | 2 | intent/panel-reabrir/ | — |
+| 28 | una pestaña común (sin `aislado`) que se durmió en foco y sigue dormida al pasar a segundo plano: cualquier correo la retoma sin aislar, también el del vigía (condiciones a y g). Las lanzadas con `aislado` no se duermen (comprobado el 2026-12-23) | código | 4 | 3 | 2 | intent/panel-reabrir/ | — |
 | 25 | prueba manual de Denis en Orca instalado y Telegram; confirmar activación, respuesta y apagado según plan.md:144-146. | pruebas | 3 | 2 | 1 | intent/menu-canales/ | — |
 | 25 | Medir los dos primeros intents que cierren después de menos-tokens: con medir.py, 193 mil tokens por llamada del orquestador o menos; con metricas, hasta 0,96 vueltas por paso. | pruebas | 3 | 2 | 1 | intent/menos-tokens/ | — |
 | 25 | supervisar/SKILL.md no dice qué hace el supervisor con los avisos `vigía: no puedo leer` y `vigía: respuesta sin atender` | documentación | 3 | 2 | 1 | intent/panel-reabrir/ | — |

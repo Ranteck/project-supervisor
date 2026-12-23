@@ -1213,3 +1213,12 @@ Pedido del supervisor (`msg_65f60d9cea24`), decidido por Denis en el panel (`msg
 `main` (`b436913`) integrado en la rama (`b74b52b`).
 
 **En curso:** dos pestañas descartables con `aislado`, en `prueba-dormida-e3`: `prueba-aislado-a` (`run_28509179135d`) recibirá un `send --type handoff`, como el del vigía; `prueba-aislado-b` (`run_fac1a7f7eb71`), una respuesta (`reply` a `msg_f3f2615b67ea`). Terminaron su turno a las 17:16. `/tmp/medir-aislado.py`, en segundo plano en esta sesión, espera a que duerman, manda los dos correos y mira si el proceso retomado cuelga de `bwrap`. No enfocarlas. Al terminar, cerrarlas.
+
+**Resultado: no se confirma, no se toca código.** Una pestaña lanzada con `aislado` no se duerme, así que ningún correo la despierta.
+- **En vivo:** `prueba-aislado-a` y `-b` seguían despiertas a las 18:07, 50 minutos después de terminar su turno (17:17); Orca las enganchó por última vez a las 17:16 y 17:31, y su umbral es de 30 minutos. La prueba común se durmió a los 31. No se mandó ningún correo: no había dormidas a las que mandárselo.
+- **En el código de Orca 1.4.321:** `agent-hibernation-host-evidence` descarta al agente sin `providerSession`, y `agent-hibernation-planner` usa 30 minutos. En `worktree ps`, las aisladas no traen `orcaSessionId`; las comunes, sí.
+- **Por qué:** `aislado` tapa `~/.config/orca/agent-hooks` y no pasa `ORCA_AGENT_HOOK_*` desde `958bbb8` (2026-12-22), justamente para esto. `segundo-plano` ya había medido 46 minutos sin dormirse.
+- **Lo que queda:** una pestaña común que se durmió en foco y sigue dormida al pasar a segundo plano. A esa, cualquier correo la retoma sin aislar (el despertar común está probado; con el nivel cambiado, no). Arreglar `a` y `g` cubriría solo el correo del vigía. El ítem de `intent/deuda.md` quedó corregido con esto.
+- **Límite:** depende de que Orca siga necesitando esos hooks; ya está en la deuda de `segundo-plano`.
+
+Las dos pestañas de prueba están cerradas.
