@@ -648,3 +648,28 @@ Permiso de Denis: `msg_f57535bfc42e`, a. `<previo>` = `b3a8726`; `<nuevo>` = `d3
 - **Panel a 320 px:** dibuja sin errores el detalle de una pregunta y el aviso «Listo», con texto y botón en su lugar.
 - **Falta comprobar:** «Suspendido» dibujado (hoy no hay ningún trabajo pausado) y un solo proceso al tocar un trabajo con la pestaña dormida tras un reinicio. Se hacen con la entrega 3.
 - **Ya estaba antes de instalar:** `panel.refresh` sale `degraded` por `leer bandeja del vigía`, `invalid_frame`, en cada lectura desde al menos las 22:27. No es de esta entrega; sin investigar.
+
+## 2026-12-22 · traspaso · sesión 050c805d-b997-4bcf-ba84-12179ff1b228
+
+Motivo: 31 % de contexto. No hay workers trabajando ni preguntas abiertas de este run. La entrega 2 está en `main` e instalada, y el supervisor ya tiene el aviso (`msg_c0602c1ff6b9`).
+
+**Lo próximo:**
+1. **Arreglo del vigía, antes de la entrega 3.** Denis: "a) Sí: orq-panel-reabrir lo arregla como fix aparte apenas instale la entrega 2, y después sigue con la entrega 3" (`msg_3fa2e432d7f0`, sobre `msg_3fdd1f5f5b06`). El pedido completo del supervisor es `msg_f3a592fd39c1`.
+   - Comprobado acá: `leer bandeja del vigía` da `invalid_frame` en cada `panel.refresh`, desde antes de instalar.
+   - Causa probable según el supervisor, sin reproducir: `readVigiaMail` emite 44347 bytes y `terminal.read` recorta a los últimos 32768 caracteres, así que se pierde `_BEGIN` y falla `decodeFrame` (`supervisar-orca/src/fuentes.ts`); `pythonFrame` deja pasar 45000 bytes. Está probando el recorte en una terminal real y manda el resultado.
+   - Su propuesta: `runProcess` con `cliDirectory` también en `snapshot`/`readProjects` y en `readMail`, con la terminal donde no haya CLI; mirar el límite de 23 s de `runProcess` para el lote. Primero, un test con un `terminal.read` que recorte a 32768 y falle por eso.
+   - Presentarle a Denis un plan corto antes de tocar código. Después, igual que siempre: worker, revisión, los tres audits sobre el último commit, release, prueba final, permiso de `freno` y `update` y `restart`.
+2. **Entrega 3, pestañas hibernadas.** El diagnóstico y la idea de diseño están en «pestañas dormidas con «Sleep»».
+   - La prueba está en marcha: `orq-prueba-hiberna-a` y `-b`, quietas desde las 23:03. A las 23:31 seguían vivas; Orca pide unos 30 minutos fuera de foco. Que nadie las abra. La espera en segundo plano muere con esta sesión: volver a mirar con `orca terminal list --json` (hibernada = `ptyId` nulo y `connected: true`).
+   - Al hibernar: en `a`, `orca terminal send` con un texto y contar los procesos de su sesión (`pgrep -af <sesión>`); en `b`, `orca terminal read` primero, para confirmar que no despierta, y después `send`. Borrar los dos workspaces y sus ramas.
+   - Con el resultado, plan de la entrega 3 para que lo apruebe Denis: el intent se aceptó en foco y no se delega, aunque el proyecto pase a segundo plano.
+   - Quedan para comprobar ahí: «Suspendido» dibujado y un solo proceso al tocar un trabajo con la pestaña dormida tras un reinicio.
+3. **Nivel:** el supervisor va a pasar el proyecto a segundo plano. Consultar `nivel` antes de cada puerta: cambia cómo se lanza (`aislado`) y las ramas (`<slug>/orq`), no quién firma.
+4. **Al cierre:** OK de Denis para sacar de `intent/deuda.md` los ítems de los 3,6 s y de «Suspendido», y para borrar `feat/panel-dormidas`. Limpiar `panel-reabrir-final2`, `-final3` y `-final4`, con sus ramas.
+
+**Aprendido:**
+- El permiso de `freno` incluye todos los archivos que cambian, también `avance.md`: después de pedirlo, ningún commit hasta integrar.
+- `freno integrar` exige la carpeta principal sin cambios en archivos versionados. Si los hay y no son propios, pedírselo a su dueño.
+- `orca plugin shot … --width 320` captura el panel instalado con la ventana a la vista; `--scenario` y `--act`, no.
+
+**Descartado:** invertir `is_live_terminal` (rompe la guardia) y usar `agent.resume` (podría duplicar la sesión).
