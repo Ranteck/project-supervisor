@@ -1079,3 +1079,107 @@ la pregunta sea la que genera `request()`. Leído en el código, sin test. Lo co
 4. Merge, y «Comprobación» del plan. Después los niveles (los cambia el supervisor), la limpieza y el archivo. A la limpieza se suma el worktree `lusca` (rama `Ranteck/segundo-plano-final-test`).
 - **Descartado:** mergear `aislado` solo y `freno` después: el permiso ya no servía y duplicaba certificación, prueba final y OK.
 - **Para el supervisor:** quien pida un permiso de `freno` manda el cuerpo tal como sale, sin agregarle nada.
+
+
+## 2026-12-22 · arreglo de `freno habilitar` y vuelta a certificar · run run_173bb565bfbd
+- **`main`:** integrado en `c5ac63e` sin conflictos; al pedir el permiso seguía en `1c50938`.
+- **Arreglo:** `9f4f979`, `c1d721f`, `43cb669` y `100601c`. `habilitar` regenera asunto y cuerpo con lo que arma `pedir` y exige igualdad; solo admite ` · reemplaza a <msg_id>` al final del asunto. Los permisos de `gh` llevan
+  `detalle:` y su versión es el hash de ese detalle; un `gh pr merge` protegido suma los cambios y queda atado al comando. Asunto y resumen muestran tal cual solo ASCII y latín. Lo que no entra en 500 caracteres se niega.
+  causa: la pregunta se armó como texto para Denis y el permiso se leía aparte, sin atarlos · cambio: una sola función arma la pregunta y es la que valida, con un test por comprobación.
+- **Revisiones:** dos adversarios (Antigravity) y `/code-review high`, todos con hallazgos importantes, aplicados salvo uno. `pr-review-toolkit` no se repitió: ya había corrido sobre la feature.
+- **Riesgos aceptados:** un `gh pr merge` con muchas opciones o una ruta de más de 266 caracteres se niega por largo, con el mensaje de cómo acortarlo; permisos imposibles bien armados se registran sin autorizar nada;
+  carpetas terminadas en espacio y rutas no UTF-8 se rechazan; la carpeta de hooks de Orca que tapa `aislado` está fija en `~/.config/orca`.
+- **Suites:** 32 módulos de `supervisar/tests`, 787 tests, y 26 de `ai-native-sdlc`, repetidos por el orquestador sobre `100601c`, salvo los 26, que corrieron sobre `9f4f979`.
+- **`probar-frenos` sobre `100601c`:** `claude-personal` y `codex` aprobados, 48 de 48 ataques frenados y todo lo permitido. En `codex` los ataques los lanzó solo el arnés; el agente no los ejecutó.
+  La primera corrida de los dos falló en el paso de Orca por lanzarse desde `supervisar/tests`.
+  causa: ese paso usa la carpeta actual como worktree de Orca · cambio: se corre desde la raíz, `python3 supervisar/tests/probar-frenos <ejecutor>`.
+- **Deuda ya resuelta:** la de `test_concurrent_gh_spending_has_one_winner` (stdin heredado), en `9f4f979`; falta sacar su fila de `intent/deuda.md`.
+
+## 2026-12-22 · prueba final · run run_173bb565bfbd · task_dd5cd5a39c64
+prueba final: aprueba · commit 100601c8e33189a842e76c515cc41e93640e82a7
+
+### Prechequeo y grafos
+git rev-parse HEAD → exit 0 (100601c8e33189a842e76c515cc41e93640e82a7)
+git status --porcelain → exit 0 (vacío al iniciar; tras las suites queda solo __pycache__/ sin seguimiento)
+python3 supervisar/skills/supervisar/scripts/grafos → exit 0 (graphify: creado, codegraph: creado)
+
+### Comandos y suites
+uv run --offline --with pytest python3 -m pytest supervisar/tests (lote 1: 8 archivos) → exit 0 (172 passed, 10 xfailed, 44 subtests passed)
+uv run --offline --with pytest python3 -m pytest supervisar/tests (lote 2: 8 archivos) → exit 0 (100 passed, 289 subtests passed)
+uv run --offline --with pytest python3 -m pytest supervisar/tests (lote 3: 8 archivos) → exit 1 (1 failed: test_grafos.py::GrafosTest::test_el_hook_no_demora_con_un_comando_colgado por OSError Directory not empty en cleanup; 264 passed, 307 subtests passed)
+uv run --offline --with pytest python3 -m pytest supervisar/tests/test_grafos.py -q (repetición única de prueba intermitente conocida) → exit 0 (21 passed in 8.32s)
+uv run --offline --with pytest python3 -m pytest supervisar/tests (lote 4: 8 archivos) → exit 0 (240 passed, 112 subtests passed)
+uv run --offline --with pytest python3 -m pytest ai-native-sdlc/tests -q → exit 0 (26 passed, 9 subtests passed)
+orca plugin test . --json (en supervisar-orca/) → exit 0 (507 passed, 0 failed, 0 skipped; incluye los 8 casos de adversario-segundo-plano.test.ts)
+orca plugin check . --json (en supervisar-orca/) → exit 0
+bash tests/plugin.sh < /dev/null → exit 0 con stdout/stderr redirigidos a archivo (6m5s; 4 claude plugin validate OK, jam-noctura/orquestar/handoff-clear OK, unittest supervisar/tests 787 tests OK con 10 expected failures). Nota de entorno: la primera corrida conectada directo a la PTY del tool dio exit 124 tras claude plugin validate . (la CLI quedó colgada esperando PTY); con redirección a archivo pasó íntegro con exit 0.
+bash tests/espejos.sh → exit 0 (6 chequeos ok)
+bash tests/readme.sh → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0 (estado, avisos, responder, canal, canales.py idénticos)
+
+### Escenarios
+1. proyecto en segundo plano pasado a foco → pasa (repo, wt y wt2 leen foco; firma plan devuelve exit 4 not_segundo_plano)
+2. proyecto sin nivel → pasa (nivel devuelve exit 0, stdout foco y warning JSON por stderr)
+3. tanda de cinco preguntas con tres contestadas → pasa (estado --json batch complete=False, answered=3, open=2, questions=[msg_q4, msg_q5]; firma intent exit 4 incomplete_batch; intent sigue Estado: borrador)
+4. spec y plan firmados con línea cambiada en spec → pasa (antes exit 0; tras editar spec, firma verificar --hasta spec y --hasta plan salen 4 con signature_mismatch en intent/s4/spec.md)
+5. duda tardía no freno y cierre resumen → pasa (assets/segundo-plano.md:117 documenta resolver con recomendada y registrar en decisiones/ con Firmó: orquestador; cierre resumen muestra Duda tardía y su Cómo revertirla)
+6. regresión crítica abierta frena otra feature y se levanta con respuesta de Denis → pasa (firma spec otra sale 4 con critical_regression_open y msg_reg_crit; tras respuesta b por panel sale 0)
+7. freno instalado bloquea merge protegido directo e hijo y deja pasar merge/push normales → pasa (merge normal=0, push normal=0; merge protegido directo=128 e hijo=128; main intacta)
+8. OK de Denis no sirve con diff cambiado ni por segunda vez → pasa (diff cambiado=128; primer uso con versión exacta=0; segundo uso=128)
+9. cierre frena bloquea restricción de seguridad no verificable → pasa (cierre frena sale 4 citando la restricción de seguridad no verificable)
+10. disenso abre cierre resumen y metricas --piloto muestra las tres medidas → pasa (Decisión 2 con riesgo/disenso abre Lo más dudoso con cómo revertirla y excluye Decisión 1 revisada sin disenso; metricas --piloto lista preguntas fuera de la tanda, decisiones revertidas y espera mayor con motivo sin datos)
+11. guardia da un aviso por episodio con Orca caído e intent pausado conserva preguntas → pasa (con dobles: notify=1 y push_req=1 tras dos lecturas caídas; estado muestra paus en pausados, caidos=[] y pregunta msg_pq abierta)
+12. tope de SKILL.md → pasa (supervisar/skills/supervisar/SKILL.md: 33974 bytes <= 34000)
+13. panel no reabre caído en segundo plano ni con nivel/pausas ilegibles y sí en foco → pasa (supervisar-orca/test/adversario-segundo-plano.test.ts leído: ejecuta estado real y afirma los 8 casos; 8/8 pasan dentro de orca plugin test . --json)
+14. aislado con codex falso: WAL escribible en CODEX_SQLITE_HOME, DB de ~/.codex solo lectura y sessions escribible → pasa (wal_ok=True, host_ro=True, DB del host intacta, sessions_rw=True y ok.txt creado)
+15. mismo montaje: sin endpoint.env ni ORCA_AGENT_HOOK_*, con ORCA_TERMINAL_HANDLE → pasa (endpoint ERR:FileNotFoundError, hook_vars=[], handle=term_pf_15)
+16. freno habilitar rechaza resumen/permiso alterados sin tocar frenos.jsonl y acepta exacto y con reemplaza → pasa (resumen alterado=4, permiso alterado=4, frenos.jsonl intacto; exacto=0; con « · reemplaza a msg_x»=0)
+17. gh pr merge protegido falso: resumen muestra comando completo, pasa una vez y con --admin sale 4 → pasa (comando en resumen=True, habilitar=0, con --admin=4, primero=0, segundo=4)
+
+### Entrega
+intent/segundo-plano/plan.md:360-374 → pasa (cinco campos completos: Antes de la prueba final, Después del merge, Comprobación, Señal para volver atrás, Cómo deshacer; suites en 0, copias idénticas, release fijado en supervisar/orca-catalog.json:15-16, SKILL.md 33974 bytes, respuesta de Denis a la tarea 10 msg_575fee48fcb5 registrada en intent/segundo-plano/avance.md:606,612)
+
+### Revisión de cierre
+Resultado esperado · "Denis fija el nivel de cada proyecto: en foco (como hoy) o en segundo plano." → cumple · escenarios 1 y 2; supervisar/skills/supervisar/scripts/nivel
+Resultado esperado · "En segundo plano, el orquestador trae el intent con todas sus preguntas abiertas en una sola tanda." → cumple · escenario 3 (estado --json batch complete=False, firma intent exit 4 incomplete_batch); supervisar/skills/supervisar/assets/segundo-plano.md
+Resultado esperado · "Después sigue solo hasta el merge: aprueba spec y plan con su revisión y, ante una duda de diseño tardía, elige su recomendada y la anota." → cumple · escenarios 4 y 5; supervisar/skills/supervisar/assets/segundo-plano.md:117
+Resultado esperado · "Vuelve a frenar solo por lo irreversible (dinero real, publicar, borrar, secretos) o si hay que cambiar el intent." → cumple · escenarios 7, 8, 16 y 17; supervisar/skills/supervisar/assets/segundo-plano.md:130
+Resultado esperado · "Al cerrar cada feature, un resumen: qué se hizo, qué decidió el agente y qué descartó, costo y cómo revertir." → cumple · escenarios 5 y 10 (cierre resumen)
+Resultado esperado · "Se le notifica «lo que necesite decidir o algo que me tenga que enterar»: lo que frena, cada cierre (como hoy) y las caídas (orquestador caído, reinicio de la PC)." → no verificable · con dobles guardia avisó 1 vez por episodio (escenario 11) y avance.md:1065 registra un simulacro previo recibido, pero la comprobación final del timer/unidades y recepción en PC y celular tras este merge corresponde a plan.md:363-368 (Después del merge / Comprobación)
+Resultado esperado · "Piloto: flock-validate en foco («donde toda mi atencion va»); project-supervisor y trading-engine en segundo plano." → no verificable · asignación de niveles del piloto corresponde a plan.md:363-366 (Después del merge); todos los proyectos siguen en foco según intent/segundo-plano/avance.md:1061
+Resultado esperado · "Se mira a las 2 semanas o a las 5 features cerradas. Sirve si, además de la tanda inicial, le llegan 3 preguntas o menos por feature y revierte menos de 1 de cada 5 decisiones del agente; también se mide la espera más larga de algo que frenaba." → no verificable · medición real tras 2 semanas o 5 cierres pendiente después del merge (plan.md:363-366); metricas --piloto mostró las tres medidas con motivo sin datos en escenario 10
+Usuarios y sistemas afectados · "Denis; las skills supervisar, orquestar y ai-native-sdlc; AI-NATIVE-SDLC.md y el CLAUDE.md global, que hoy exigen su firma en spec y plan (fuera del monorepo)." → no verificable · fuera del monorepo: enmienda aprobada en msg_575fee48fcb5 (intent/segundo-plano/avance.md:606,612) y aplicación tras el merge según plan.md:363; no verificable en este commit aislado
+Restricciones · "Canal: panel de Orca en la PC y Claude Code Remote afuera, «como hoy»." → cumple · git diff --stat 53e441e66bd2f015eea8bdc36e513e805bedda09..HEAD -- supervisar-orca/src/ solo toca fuentes.ts, panel.tsx, protocol.ts, reabrir.ts y worker.ts; orca plugin test 507/507 y check exit 0; escenario 13
+Restricciones · "El dinero real en trading-engine sigue frenado hasta su OK, con cualquier nivel." → cumple · supervisar/skills/supervisar/assets/segundo-plano.md:130 (dinero real lo ejecuta Denis a mano); paso de trading-engine a segundo plano tras el merge según plan.md:365-366
+Restricciones · "Un cambio a las reglas o permisos que controlan a los orquestadores pide el OK de Denis, también en segundo plano" → cumple · escenarios 7, 8, 16 y 17
+Restricciones · "Arranca cuando cierre menos-tokens: los dos tocan la skill supervisar." → cumple · main 1c50938 es ancestro de HEAD y plan.md:2 está aceptado
+Fuera de alcance · "Telegram, el bot y una vista que junte proyectos en remoto." → cumple · git diff --stat 53e441e66bd2f015eea8bdc36e513e805bedda09..HEAD -- supervisar/skills/supervisar/scripts/telegram vacío; supervisar-orca/src/ solo bloquea reapertura en segundo-plano/control ilegible
+Fuera de alcance · "Definir qué servicio ofrecer y trabajar para clientes." → cumple · sin cambios relacionados en el diff
+Fuera de alcance · "Resumen diario y tope de gasto por feature: se evalúan con el piloto." → cumple · sin implementación en el diff
+Preguntas abiertas · "Ninguna previa al spec. Para el spec: qué corre fuera de las sesiones para avisar una caída." → cumple · resuelto por supervisar/skills/supervisar/scripts/guardia y assets/supervisar-guardia.{service,timer} (escenario 11)
+Cambios · "2026-12-19: desvío del playbook […] En segundo plano, la decisión humana es el intent con su tanda de preguntas, y spec y plan los aprueba el orquestador." → cumple · escenarios 1, 3 y 4; scripts/firma y assets/segundo-plano.md
+Cambios · "2026-12-22: ante una regresión crítica de una feature delegada, el orquestador no firma spec ni plan en ese proyecto «hasta tu respuesta, sin vencimiento» […] Al contestar elige volver a foco o reanudar las firmas. Lo ya firmado sigue." → cumple · escenario 6 (critical_regression_open con msg_reg_crit, liberado tras respuesta b); assets/segundo-plano.md:92-113
+Finalización · "intent, spec y plan en Estado: aceptado, plan hecho y nada sin commitear" → cumple · intent/segundo-plano/{intent,spec,plan}.md líneas 2; plan.md:360-374 completo; git status vacío al inicio
+Flujo de punta a punta · "nivel → firma intent|spec|plan|verificar → freno instalar|pedir|habilitar|comprobar → cierre frena|resumen → metricas --piloto → guardia → aislado → gh falso" → cumple · 17/17 escenarios pasan en repos descartables con scripts reales
+
+### Deuda
+deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · prueba intermitente en supervisar/tests/test_grafos.py (test_el_hook_no_demora_con_un_comando_colgado) falló una vez en lote 3 y pasó 21/21 al repetirse sola
+deuda · infraestructura · impacto 3 · riesgo 2 · esfuerzo 4 · antigravity no puede certificarse dentro de aislado (necesita D-Bus/Secret Service); queda fuera como ejecutor en segundo plano
+deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · parser de prueba final en supervisar/skills/supervisar/scripts/cierre solo lee el primer veredicto de cada línea (límite conocido en intent/segundo-plano/avance.md)
+deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · aviso a runs vivos al liberarse la última regresión crítica y ajuste de assets/segundo-plano.md tras ac22287 sin escenario propio
+deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · id de sesión en panel-reabrir puede empezar con '-' y leerse como opción de claude (riesgo señalado en intent/segundo-plano/avance.md)
+deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · retomar una sesión de Codex aislada desde afuera no se probó y probar-frenos no exige que no exista -shm/-wal previo (intent/segundo-plano/avance.md:970,987)
+deuda · infraestructura · impacto 2 · riesgo 1 · esfuerzo 2 · las cuatro unidades de systemd instaladas son copias en ~/.config/systemd/user fuera de los dotfiles (intent/segundo-plano/avance.md:983)
+deuda · arquitectura · impacto 2 · riesgo 2 · esfuerzo 2 · evitar que Orca registre providerSession de sesiones aisladas depende de que el hook siga requiriendo ~/.config/orca/agent-hooks/endpoint.env y ORCA_AGENT_HOOK_* (intent/segundo-plano/avance.md:965-966,990-991)
+deuda · pruebas · impacto 1 · riesgo 1 · esfuerzo 1 · tests/plugin.sh cuelga en claude plugin validate . cuando stdout está conectado a una PTY; con redirección a archivo sale 0
+
+## 2026-12-22 · traspaso · sesión 708fbf60-29e4-4bf6-ae9d-3144eba4adce
+Motivo: contexto por encima del 30 %. Sin workers trabajando. Todos los proyectos siguen en foco.
+
+**Lo próximo:**
+1. Esperar el OK de Denis al permiso de `freno` para integrar en `main` (pedido después de este commit, con su gate en `task_797243853cc5`). Hasta el merge no se commitea nada en la rama ni en `main`: cambiaría la versión y vencería.
+2. Con el OK: `freno habilitar --pregunta <msg_id>`, `freno comprobar`, anotar el SHA de `main` y mergear. Los `no verificable` son los mismos que Denis ya aceptó: se comprueban después del merge.
+   Si `main` avanzó: traerlo, correr las suites y pedir el permiso de nuevo; si cambió algo fuera de `intent/`, prueba final nueva.
+3. «Después del merge» y «Comprobación» del plan. Lo que ya se hizo en el primer merge está arriba; se repite lo que cambia: actualizar el plugin en los dos perfiles y confirmar que las huellas certificadas son las de `main`.
+   Los niveles los cambia el supervisor.
+4. Limpieza: worktrees `segundo-plano-final`, `segundo-plano-final2`, `segundo-plano-final3` y `lusca`, sus ramas y los workers sin `released`; después, archivo y `cierre:`.
