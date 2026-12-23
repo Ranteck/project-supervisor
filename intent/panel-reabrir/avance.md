@@ -981,4 +981,6 @@ El paso 10 sigue trabajando. El 15 espera al 12, porque comparten archivos.
 
 **Reinicio de Orca (cerca de las 11:07):** los workers de los pasos 10 y 15 (`ctx_b57958fe6608`, `task_57d4390fec2b`) siguen vivos; no se relanzó nada.
 
-**Falla del panel tras el reinicio** (`msg_f22c9c611bfa`, `msg_76714ba2b82b`): causa confirmada y arreglo propuesto en `tarea-16.md`, en borrador. Pregunta `msg_8ce9a2d17bc4`, con gate sobre `task_5778de97cd35`. Si se aprueba, va después del 15. Captura: `~/.claude-personal/plans/panel-reabrir/captura-reinicio-pestana-cerrada.png`.
+**Falla del panel tras el reinicio** (`msg_f22c9c611bfa`, `msg_76714ba2b82b`): causa confirmada y arreglo aprobado como tarea 16 de `plan.md`. Pregunta `msg_8ce9a2d17bc4`, con gate sobre `task_5778de97cd35`. Si se aprueba, va después del 15. Captura: `~/.claude-personal/plans/panel-reabrir/captura-reinicio-pestana-cerrada.png`.
+
+**Tarea 16 aprobada** (`msg_ae39db3b9e78`, "a) Sumarlo a la entrega 3 como tarea 16"): pasada a `plan.md`; gate `gate_8543f3fceaf8` resuelto. Paso `task_5778de97cd35`. Se lanza cuando se integre el 15, porque comparten el README.
