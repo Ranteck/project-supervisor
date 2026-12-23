@@ -137,11 +137,11 @@ El estado se lee y escribe bajo `flock` de la sesión. Transiciones desde el 30 
 - Si después traspasa o baja del 30 %, manda `decisión: <msg_id>` con `anulada: traspaso resuelto`. La última ocasión es el
   `PreToolUse` de su propio `terminal close`.
 
-- [ ] Tests en rojo: cada fila de la tabla y cada punto de arriba; dos `PreToolUse` simultáneos dejan pasar una sola apertura; reloj inyectado por variable de entorno; dos fallas en la misma
+- [x] Tests en rojo: cada fila de la tabla y cada punto de arriba; dos `PreToolUse` simultáneos dejan pasar una sola apertura; reloj inyectado por variable de entorno; dos fallas en la misma
   sesión dan un solo `send`; tras una falla, `worker-start` se rechaza y el traspaso propio pasa; `nacio_sobre`
   avisa una vez y deja lanzar; una marca de cuota vieja no tapa una falla real; con cuota y la pestaña nueva viva, cerrarla y abrir otra
   termina en `hecho`; apertura cancelada sin resultado; informe de turno noche sin permiso de escritura.
-- [ ] Implementar. Commit: `feat(supervisar): confirm the handoff and report the ones that fail`.
+- [x] Implementar. Commit: `feat(supervisar): confirm the handoff and report the ones that fail`.
 
 ### Tarea 4: reglas
 **Archivos:** `supervisar/skills/supervisar/SKILL.md` («Contexto», paso 5 y paso 4 de «Si reportás a uno»),
