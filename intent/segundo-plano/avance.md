@@ -1516,3 +1516,21 @@ deuda · infraestructura · impacto 1 · riesgo 1 · esfuerzo 1 · correr las su
 2. En `~/Proyectos/project-supervisor`: comprobar que `aislado` y `freno` instalados son los del merge, `nivel` igual en los dos perfiles y `real.sh` con los scripts de `main`. `supervisar-orca/` no cambió: no hay que actualizar el plugin.
 3. Anotar las comprobaciones, commitear en `main` y pushear. Es el primer push desde `1ad6a8a`: antes, releer que lo nuevo no nombre proyectos con secretos ni rutas.
 4. Avisar al supervisor que se puede volver a segundo plano, con orden de Denis, y seguir los pasos 4 y 5 del traspaso de la sesión 5ac1bc67, con el commit probado `0290ee32f5964634e74efba15aacc7e255de6eb9`.
+
+## 2026-12-23 · cuarto merge a `main` · run run_173bb565bfbd
+- **OK de Denis:** «a) Autorizar» (`msg_349605ef97c7`, sobre `msg_8ccbd04c263b`); permiso habilitado y gastado. Gate resuelto.
+- **SHA:** `<previo>` `ccdbc64e68a2889bbb150db9aba575fffb5ac369`, `<nuevo>` `5f1f7d6c1c72907a9dd1b1b19c1f0e7cc4255ddc`. Commit probado, para el `cierre:`: `0290ee32f5964634e74efba15aacc7e255de6eb9`.
+- **Comprobación:** `real.sh` con los scripts de `main` sale 0. Con el socket real de systemd, `claude-personal` hizo un commit adentro de `aislado` y se leyó completo desde la carpeta principal: era lo que faltaba probar. Socket y timer activos. El nivel se lee igual en los dos perfiles (`foco`).
+- **`supervisar-orca/`** no cambió: no hace falta actualizar el plugin de Orca.
+- **Antes del push:** revisada toda la historia por publicar; no aparecen rutas del inventario ni claves. Se publica con `freno publicar main`, que no pide permiso nuevo porque `main` ya está integrado; `freno comprobar --operacion publicar` sale 4 igual y no aplica a este caso.
+- **Limpieza:** borrado el worktree `segundo-plano-final5`.
+
+## 2026-12-23 · traspaso · sesión 82bb8ced-f260-4fcd-8636-1bd5e6f9a3b2
+Motivo: 30 % de contexto. Sin workers. Proyecto en foco. El código está mergeado y comprobado; solo queda el cierre.
+
+- **Abierta:** la pregunta a Denis sobre volver a segundo plano, con gate en `task_8422a881a33b`; el id va en el prompt de traspaso.
+
+**Lo próximo:**
+1. Con la respuesta, resolver el gate. Si dice que sí, el nivel lo fija el supervisor (`nivel fijar segundo-plano`); esperar su aviso y comprobar que los dos perfiles lo leen y que `aislado -- claude-personal --version` sale 0 acá. Si dice que no, el cierre sigue en foco.
+2. Seguir los pasos 4 y 5 del traspaso de la sesión 5ac1bc67: archivar en `intent/archivo/segundo-plano/`, integrar, publicar y mandar `cierre:` con el commit probado de arriba. En segundo plano, la rama pasa antes a `segundo-plano/orq`.
+- **Para decirle a Denis al cierre:** quedan las ramas locales `Ranteck/segundo-plano-p11` y `-p11b` (respaldo de un paso descartado), las cuatro unidades de systemd fuera de los dotfiles y `codex` sin certificado, así que solo Claude corre en segundo plano.
