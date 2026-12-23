@@ -1085,3 +1085,75 @@ Motivo: 29 % de contexto. Pasos 10 a 16, adversario, `/code-review`, `review-pr`
 - El spec de esa tarea es provisorio: con la respuesta, cancelarla y lanzar otra con el spec completo. Base: `~/.claude-personal/plans/panel-reabrir/prueba-final-8-9.md`, con los REQ-12 a 23, la tarea 16 y el SHA nuevo. Con b, antes se integra `main`.
 
 **Respuesta de Denis** (`msg_2290c7c5bc17`): "a) Aceptar esos dos fallos y seguir ahora". Vale solo para esos dos tests y por ese motivo. Gate resuelto y tarea provisoria cancelada; la prueba final va sobre este commit.
+
+## 2026-12-23 · prueba final · run run_65ac91c463f9 · task_8da45ac208c6
+
+Entrega 3, sobre `9d41d29`, con Claude Sonnet.
+
+prueba final: aprueba · commit 9d41d29e6c004e6c0a6df2652f9bdbec779d49b7
+
+No hay repos adicionales.
+
+## Chequeos
+Antes de probar: `git rev-parse HEAD` = 9d41d29 y `git status --porcelain` vacío. Al final, lo mismo, ya borrados los `__pycache__`.
+Régimen de firmas: el intent se aceptó el 2026-12-22 17:36Z (`traza panel-reabrir`), antes del primer cambio de `niveles.jsonl` (2026-12-23 02:36Z, anterior: foco). Rige foco, sin `firma verificar`.
+`grafos` → exit 0 (al_dia)
+`orca plugin test supervisar-orca` → exit 0 (659 tests, 0 fallas, 0 skips)
+`orca plugin check supervisar-orca` → exit 0
+`bash tests/readme.sh` → exit 0
+`bash tests/supervisar-orca-copia.sh` → exit 0
+`bash tests/espejos.sh` → exit 0 (294 s)
+`git merge-base --is-ancestor origin/main HEAD` → exit 0 (origin/main 6264419)
+`python3 -m unittest discover -s ai-native-sdlc/tests` → exit 0 (26 tests)
+`bash tests/plugin.sh < /dev/null` → exit 1, solo por la falla aceptada (807 tests, 2 fallas, 10 expected failures). Los pasos anteriores del script pasaron y `supervisar/tests` es el último, así que no quedó nada por correr aparte.
+  falla aceptada: `test_aislado.test_large_fetch_inside_still_works` (línea 1190): `128 != 0`; `error: no es posible escribir archivo …/.git/objects/86/43cf…: Enlace cruzado entre dispositivos no permitido`, `unable to migrate temporary objects`.
+  falla aceptada: `test_aislado.test_loose_object_folder_cannot_be_renamed_and_new_objects_still_land_in_it` (línea 1405): `128 != 0`; mismo error «Enlace cruzado entre dispositivos no permitido».
+  `git diff 6264419 HEAD -- …/scripts/aislado …/tests/test_aislado.py` → vacío
+
+## Escenarios
+Probados con los tests y carpetas temporales, no con el Orca real.
+Dormida en su grupo, plegado, fuera del contador, y no dada por caída (REQ-12, REQ-16) → pasa (test_estado.py:294-397; panel.test.tsx:3955; test_guardia.py:810; guardia:399-400)
+Dos toques: misma pestaña, conversación comprobada, un solo pedido, sin crear nada (REQ-13) → pasa (reabrir.test.ts:521, 646, 816)
+30 s sin volver u otra conversación: no escribe; segundo plano o nivel ilegible: no despierta (REQ-14, REQ-15) → pasa (reabrir.test.ts:838, 888, 896, 915)
+«Ir a la nueva» con el texto, también tras un rechazo, sin enviar ni pisar un borrador (REQ-17, REQ-18) → pasa (panel.test.tsx:3853-3950; test_estado.py:415)
+Tres lecturas con error: un aviso con lectura y código, también tras reiniciar (REQ-19) → pasa (vigia-worker.test.ts, «the third failed read notifies each supervisor once per failure, across restarts»)
+Texto libre sin atender: despierta una vez, avisa al supervisor, queda pendiente, solo registrar no envía (REQ-20 a REQ-23) → pasa (vigia-worker.test.ts, casos «free text: …»; vigia.test.ts:148-182)
+Recién iniciado: «comprobando las pestañas» y nada dado por cerrado (tarea 16) → pasa (reabrir.test.ts:1032-1100; panel.test.tsx:3995; vigia-worker.test.ts, «a startup read does not report a fallen orchestrator…»)
+Release = subtree split y contentHash → pasa (commit 67ef3f98bbb083c057b86f73cdf6a6ce5b55494b; contentHash b3913b6a2c8a708a106a2a86cc413f238616c2de5bf43c783862f79c7dafe7c2)
+
+## Entrega
+`## Entrega y vuelta atrás` → pasa: la entrega 3 remite a «La de arriba», que tiene los cinco campos, y suma su comprobación y su señal.
+Antes de la prueba final → pasa. Comprobado aquí: suites (con la excepción), `main` integrado, b6b8fef ancestro, CLAUDE.md:21, release fijado. Por registro de avance.md, sin repetirlo: adversario r_1aa9c5a538ea, /code-review medium r_859b43023334 (sobre 83e48af..HEAD, el rango de la entrega 3), review-pr r_f0d190cbebad y audits r_6a38735fe658 y r_77ae2e17272d; d611a84 es el último commit que toca supervisar-orca/.
+Después del merge y Comprobación → no verificable (update, restart, hash instalado, dormir y despertar de verdad, correo a una dormida, reinicio de Orca, capturas a 320 px).
+
+## Revisión de cierre
+La hice yo, sin delegar; para los chequeos también leí spec, plan y avance.
+Resultado 1 · «si hago clic que me lleve directamente a la pestaña o que me la reabra» → cumple · reabrir.ts:164-430, reabrir.test.ts:521 y 816; en el panel instalado, no comprobado para dormidas
+Resultado 2 · «poder ir… a la pestaña» → cumple · panel.tsx:448
+Resultado 3 · «2 s o menos» → no verificable · este commit no está instalado; hay registro de la entrega 1 (mediana 754 ms, avance.md:318) y worker.ts:506-524 sigue midiendo duration_ms
+Restricción · «Reabrir gasta cuota: el clic es el OK» → cumple · panel.test.tsx:3955 (despierta al tocar)
+Restricción · «Dos clics no abren dos pestañas… nunca una sesión distinta» → cumple · reabrir.test.ts:646, 816, 896, 908, con la excepción aprobada
+Restricción · «Si no se puede reabrir, la fila lo dice y no abre nada» → cumple · reabrir.test.ts:915-945
+Restricción · «se sigue comprobando que la pregunta esté abierta, y nada se envía dos veces» → cumple · tests de envío y de reemplazo en verde (panel.test.tsx:3901)
+Restricción · auditorías sobre el último commit que se instala → cumple · avance.md, «release de la entrega 3» (por registro)
+Cambio · orden de las preguntas → cumple · estado:101, test_estado.py:108 y 125
+Cambio · excepción de la sesión vieja con el mismo título → cumple · reabrir.test.ts:896
+Cambio · «Ir a la nueva» conserva el texto → cumple · panel.tsx:494, panel.test.tsx:3853-3932
+Cambio · aviso cuando el vigía no lee → cumple · vigia-worker.ts:177-220 y sus tests
+Cambio · texto libre sin atender → cumple · vigia.test.ts:148-182 y casos «free text» de vigia-worker.test.ts
+Fuera de alcance · reabrir sin un clic → cumple · el panel reabre solo al tocar; el despertar por correo del vigía es la enmienda aprobada
+Fuera de alcance · sesión nueva sin sesión guardada → cumple · reabrir.ts:13 y 190 (sin_sesion)
+Fuera de alcance · pausar o reanudar desde el panel → cumple · panel.tsx no tiene ese control
+Pregunta abierta · cómo se muestra el punto 2 → cumple · panel.tsx:448
+Pregunta abierta · «Suspendido» → cumple · panel.tsx:38 y 1129
+Pregunta abierta · carpeta que ya no existe → cumple · avance.md:177 (menu-canales reabierta)
+Finalización · intent, spec y plan aceptados, plan hecho, nada sin commitear → cumple · cabeceras, merges en avance.md (las casillas del plan siguen sin marcar), git status vacío
+Flujo de punta a punta → no verificable · solo tests y `orca plugin check`; no se usó el Orca real
+
+## Para decidir (no hace fallar)
+Los 30 s de REQ-14 empiezan después de que Orca acepta el byte para despertar (reabrir.ts, `deadline`), y ese envío puede tardar hasta su tope de 23 s; en ese caso la fila avisa más tarde que 30 s desde el toque.
+deuda · código · impacto 4 · riesgo 3 · esfuerzo 2 · el vigía (condiciones a y g) manda correo a un orquestador dormido en segundo plano y Orca lo retomaría sin `aislado` (inferido en avance.md, sin probar)
+deuda · documentación · impacto 3 · riesgo 2 · esfuerzo 1 · supervisar/SKILL.md no dice qué hace el supervisor con los avisos `vigía: no puedo leer` y `vigía: respuesta sin atender`
+deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 2 · dos tests de test_aislado fallan con git 2.98.0 (arreglo en segundo-plano)
+
+Logs de las corridas: /tmp/prueba-final-kMHI1B/

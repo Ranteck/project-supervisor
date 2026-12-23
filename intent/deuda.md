@@ -2,14 +2,17 @@
 
 | Prioridad | Ítem | Tipo | Impacto | Riesgo | Esfuerzo | Origen | Intent |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 28 | el vigía (condiciones a y g) manda correo a un orquestador dormido en segundo plano y Orca lo retomaría sin `aislado` (inferido en avance.md, sin probar) | código | 4 | 3 | 2 | intent/panel-reabrir/ | — |
 | 25 | prueba manual de Denis en Orca instalado y Telegram; confirmar activación, respuesta y apagado según plan.md:144-146. | pruebas | 3 | 2 | 1 | intent/menu-canales/ | — |
 | 25 | Medir los dos primeros intents que cierren después de menos-tokens: con medir.py, 193 mil tokens por llamada del orquestador o menos; con metricas, hasta 0,96 vueltas por paso. | pruebas | 3 | 2 | 1 | intent/menos-tokens/ | — |
+| 25 | supervisar/SKILL.md no dice qué hace el supervisor con los avisos `vigía: no puedo leer` y `vigía: respuesta sin atender` | documentación | 3 | 2 | 1 | intent/panel-reabrir/ | — |
 | 21 | pestañas hibernadas por Orca no salen en el panel (entrega 3) | código | 4 | 3 | 3 | intent/panel-reabrir/ | — |
 | 20 | estado acepta una definitiva: sobre una pregunta ya anulada; supervisar dice que se ignora | código | 2 | 2 | 1 | intent/ | — |
 | 20 | metricas cuenta como construcción un arreglo cuyo padre no es un paso: 18 vueltas sin contar en 7 runs (Fable, msg_f347e0b92c83) | código | 3 | 2 | 2 | intent/ | intent/intent.md |
 | 20 | los README (supervisar/README.md:230, supervisar-orca/README.md:92) mandan a orca plugin update ranteck.supervisar-orca, pero la instalación local de Denis se llama local.supervisar-orca; sirve a quien instala desde el catálogo, no es el comando de esta máquina | documentación | 2 | 2 | 1 | intent/canales/ | — |
 | 20 | revisión del piloto de segundo-plano: decidir si se elimina el supervisor. Solo si se cumplen las tres: Denis contesta la mayoría de las preguntas sin pedirle que se las explique (anotar durante el piloto en cuáles lo pidió: respuestas.jsonl guarda solo el canal), puede contestar desde afuera sin su sesión, y nivel, worktrees, limpieza y retomar caídos tienen otro lugar (Denis, 2026-12-22) | arquitectura | 3 | 1 | 1 | intent/archivo/supervisor-a-pedido/ | — |
 | 20 | reabrir desde el panel usa datos del alta sin acotar: rechazar ids de sesión que empiecen con guion, pasar --resume=<id> y no copiar la ruta de la carpeta en el mensaje a la sesión | código | 2 | 2 | 1 | intent/panel-reabrir/ | — |
+| 20 | dos tests de test_aislado fallan con git 2.98.0 (arreglo en segundo-plano) | pruebas | 3 | 2 | 2 | intent/panel-reabrir/ | — |
 | 16 | traza --exportar no borra de Langfuse los spans que ya no genera: hay que borrar la traza antes | código | 2 | 2 | 2 | intent/ | — |
 | 16 | el resumen de metricas no muestra el balde ajeno (US$ 51), y el consumo de worktrees ya borrados de este proyecto cae ahí (Fable, msg_f347e0b92c83) | código | 2 | 2 | 2 | intent/ | — |
 | 16 | metricas --desde no tiene subtotal de Antigravity por run y por modelo: para comparar el gasto de agy entre intents hay que correr metricas por cada uno (Denis, msg_9fa528d38b6d, a; para decidir la tabla de reparto) | código | 3 | 1 | 2 | intent/ | — |
