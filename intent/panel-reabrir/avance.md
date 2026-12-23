@@ -691,3 +691,5 @@ Plan del arreglo del vigía: pedido a Denis en `msg_4b07b794e396`. Medido hoy: l
 Denis aprobó el plan (`msg_db1f87806011`, a). El proyecto pasó a segundo plano y la rama ahora es `panel-reabrir/orq`. Paso `task_e4f67d8a7fc6`, sin worker: `aislado` se negó a abrir Codex con `versioned_secret`, «15 secreto(s) versionado(s)» (`unit_id` `eac749552db34d698a7cf2fd237adf57`).
 - Causa sin conocer: no se leyó el inventario. Pedido al supervisor que lo diagnostique quien mantiene `aislado`. No se lanza por otra vía.
 - Listo para retomar: worktree `panel-reabrir-p8` (`panel-reabrir-p8/vigia`, desde `72122b4`) y el brief en `~/.claude-personal/plans/panel-reabrir/brief-paso8.md`.
+
+**Destrabado:** era una falsa alarma, verificada por el supervisor: archivos vacíos del inventario coinciden con el blob vacío del repo. Denis volvió el proyecto a foco (`msg_6bbf0aafa0ea`, a) y la tarea 8 va con el lanzamiento habitual. La rama sigue siendo `panel-reabrir/orq`. `orq-segundo-plano` corrige `aislado` a la vez: quien integre segundo trae `main`. Avisar al supervisor antes de integrar.
