@@ -1343,3 +1343,22 @@ Motivo: 30 % de contexto. Sin workers, gates ni preguntas abiertas. Proyecto en 
 4. Pasar el diseño a `decisiones/` sin detalle que sirva para atacar algo sin arreglar; prueba final nueva; permiso de `freno`; merge; actualizar `main`.
 5. Avisar al supervisor que se puede volver a segundo plano, con orden de Denis, y seguir el cierre del traspaso anterior (pasos 3 a 5), con el commit probado nuevo.
 - **Sin push desde `1ad6a8a`:** el repo es público y los tests describen fallas todavía abiertas. Pushear cuando estén arregladas.
+
+## 2026-12-23 · traspaso · sesión 22bffb72-8b1c-4a30-bb7f-ea9f0b2c491a
+Motivo: 29 % de contexto; el resultado de la próxima revisión llegaría pasado el 30 %. Sin workers, gates ni preguntas abiertas. Proyecto en foco.
+
+- **Hecho:** los 12 arreglos (`f8d223b`, `7d323b6`, `92915e8`, `79dd665`); `main` (`6264419`) en la rama (`2de7bbf`); tercera ronda (`2f52dae`, `e32a437`, `9aca04e`, `7e022ce`) y `49ad33d`. Leí los diffs enteros.
+- **Suites, corridas por mí:** sobre `7e022ce`, 909 pasan y falla una, la intermitente de `test_grafos.py` ya anotada como deuda; sola, pasa. Sobre `49ad33d` repetí solo `test_freno.py` (166) y `test_grafos.py` (21).
+- **Segunda revisión adversaria (`r_a5f575af070e`): rechazado.** Todo se arregló en la tercera ronda, que todavía no tiene revisión adversaria. De la mía salió `49ad33d` (`r_ceb848287846`).
+- **Decidido por el orquestador, distinto del diseño de Fable:**
+  - Cada pedido incorpora solo el almacén de su worktree, con lock propio, y los demás verbos no incorporan. Motivo: con cola, lock y tope comunes, una worktree frenaba los commits de todas.
+  - Un objeto de más de 600 MiB se conserva y hace fallar el pedido de su worktree.
+  - Se escribe en modo estricto; `--literally` queda solo para árboles con modos como `040000`. La puerta rechaza rutas repetidas.
+- **Descartado:** sumar topes sobre la cola común, porque no la aísla; tolerar `040000` por configuración, porque git 2.98 no lo permite.
+- **Riesgos aceptados:** un `fetch` enorme demora el commit de su worktree y repetirlo avanza; un objeto histórico mal formado se descarta con aviso y rompe solo esa rama.
+- **Tope de `SKILL.md`:** 40.000 bytes, OK de Denis (`msg_ddbe1743fa78`), en `2cf01f5`. **flock-validate** ya está en foco, según su supervisor (`msg_25ad352dc700`); no lo comprobé.
+
+**Lo próximo:**
+1. Tercera revisión adversaria (Opus, contexto nuevo) con `almacen-adversario-3.md`, en la carpeta git del worktree. Si rechaza por algo grave, no mandar otra ronda igual: replantear con Fable, con la evidencia (8.6).
+2. Seguir los pasos 2 a 5 de «Lo próximo» del traspaso anterior (sesión 72ecd4cc). `/code-review` y `review-pr` van en Opus porque es seguridad. Al pasar el diseño a `decisiones/`, sumar los cambios de arriba.
+- **Sin push desde `1ad6a8a`,** por el mismo motivo que antes.
