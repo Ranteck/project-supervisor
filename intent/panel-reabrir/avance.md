@@ -1083,3 +1083,5 @@ Motivo: 29 % de contexto. Pasos 10 a 16, adversario, `/code-review`, `review-pr`
 **Prueba final frenada:** `test_aislado` tiene dos fallos (`test_large_fetch_inside_still_works` y `test_loose_object_folder_cannot_be_renamed_and_new_objects_still_land_in_it`) y el plan pide todo en exit 0. La rama no cambia `aislado` ni ese test respecto de `main` (`6264419`). Coinciden con la falla de git 2.98.0, actualizado hoy, que `segundo-plano` tiene en arreglo.
 - Pregunta `msg_7a91453139ef` (a: aceptar esos dos y seguir; b: esperar a que el arreglo esté en `main`), con gate sobre `task_e50cdfa0af87`. Sin respuesta no hay excepción: no escribirla en el brief.
 - El spec de esa tarea es provisorio: con la respuesta, cancelarla y lanzar otra con el spec completo. Base: `~/.claude-personal/plans/panel-reabrir/prueba-final-8-9.md`, con los REQ-12 a 23, la tarea 16 y el SHA nuevo. Con b, antes se integra `main`.
+
+**Respuesta de Denis** (`msg_2290c7c5bc17`): "a) Aceptar esos dos fallos y seguir ahora". Vale solo para esos dos tests y por ese motivo. Gate resuelto y tarea provisoria cancelada; la prueba final va sobre este commit.
