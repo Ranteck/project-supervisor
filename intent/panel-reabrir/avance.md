@@ -745,4 +745,10 @@ Motivo: 30 % de contexto. No hay workers trabajando ni preguntas abiertas de est
 
 **Para que decida Denis, sin frenar el release:**
 - Telegram sigue mostrando como abierta una pregunta con texto libre. Ya pasaba antes y la tarea 9 cubre solo el panel y el bot.
-- Si el orquestador no repregunta, la pregunta queda oculta en el panel y solo se ve en `estado`. Propuesta: que la skill `supervisar` le pida al supervisor mostrar esa sección e insistirle al orquestador. Cambia una regla de agentes.
+- Si el orquestador no repregunta, la pregunta queda oculta en el panel y solo se ve en `estado`. Propuesta: que el vigía despierte solo al orquestador cuando una respuesta con texto libre lleva un rato sin atender, como ya hace con otros avisos. No depende de que Denis ni el supervisor miren. Es comportamiento nuevo: pide su OK.
+
+**Arreglos aceptados:** `ef99fd4` (Codex bajo, `ctx_800feeed3949`), integrado en `9477769`; `origin/main` (`75aa093`) integrado en `854b986`. Diff leído. Checks repetidos por el orquestador: 563/563 tests del plugin, `check` y copia en exit 0.
+
+**Audits sobre `ef99fd4`** (`unslop-anything`, `unslop` e `impeccable`, sobre `854b986`, `r_8932092345da`): aprobados. Es el último commit que cambia `supervisar-orca/`. Quedan cuatro menores como riesgo aceptado, todos de textos en casos raros: el aviso del bot sin título o con dos mensajes que no concuerdan, «Se cerró en otro lado» ante un texto libre que llega por chat y un error de lectura que todavía nombra la terminal. No repetir salvo que esa carpeta cambie.
+
+**Release fijado:** `3f8622e…` con `contentHash` `97c5f58a…`; `test_catalogo` en verde.
