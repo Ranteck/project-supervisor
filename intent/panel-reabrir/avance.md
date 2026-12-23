@@ -564,3 +564,8 @@ causa: las pruebas previas imitaron el reposo cortando procesos con Orca cerrado
 
 **Arreglo del aviso aceptado:** `d0dd13c` (`task_215e3c568ea1`), integrado en `8647dce`. Diff leído y checks corridos por el orquestador: `orca plugin test` (551), `check`, readme y copia, en exit 0. Es el último commit que cambia `supervisar-orca/`; los tres audits se repiten sobre él.
 **Release fijado** otra vez: commit `7e4c9142`, `contentHash` `d8118c4b…`. `segundo-plano` no toca `supervisar-orca/`, así que tendría que seguir valiendo al traer `main`; comprobarlo ahí con `test_catalogo`.
+
+**Audits sobre `d0dd13c`** (los tres, `r_6a42add37d47`): aprobados, sin cambios pedidos. Es el último commit que cambia `supervisar-orca/` y el que se instala. No repetir salvo que esa carpeta cambie.
+- **Riesgo aceptado:** el aviso queda en el panel hasta que se lo cierra, aunque el trabajo ya se haya retomado.
+
+**En espera:** el merge de `segundo-plano` y la respuesta a `msg_dc6a02f1c37e`. Después: traer `main`, `test_catalogo`, checks y otra prueba final.
