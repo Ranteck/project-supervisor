@@ -829,3 +829,14 @@ Motivo: 30 % de contexto. El turno noche terminó y Denis reabrió la pestaña d
 4. **Con sus respuestas,** enmendar el intent en `## Cambios` solo por lo que apruebe, revisar el borrador (nadie más lo leyó), pasarlo a `spec.md` y `plan.md` y pedirle la aprobación. Primera tarea: la 10, la prueba en vivo con el plugin.
 
 **Al cierre del intent:** a la limpieza ya anotada se suman `panel-reabrir-adv9` (`2727c4a`, tests del adversario, sin integrar a propósito) y `panel-reabrir-final5`.
+
+## 2026-12-23 · tareas 8 y 9 integradas e instaladas · sesión e6f40c0e-2c87-4593-8b56-8110369e5235
+
+Permiso de `freno`: `msg_ca3821818969`, "a) Autorizar". `<previo>` = `75aa09386af2ed37494a5ae5cf9a3a310f3ceb7c`, `<nuevo>` = `83e48af49da9fe2b87bfbe4b16a0846636209139`, publicado. `update` y `restart` hechos.
+
+**Comprobación:**
+- el `contentHash` instalado es el del catálogo, `c3fe9335…`;
+- desde el reinicio, los `panel.refresh` salen con `failures` vacío; hasta el último anterior, todos daban `invalid_frame` en `leer bandeja del vigía`;
+- `msg_6b8b285f317a`, contestada con texto libre, seguía después del `restart` en «Contestadas con otro texto», fuera de las preguntas abiertas de `estado`. No se miró el panel dibujado.
+
+**Entrega 3:** Denis contestó tres de las cuatro decisiones (`entrega-3.md`); las dos que agrandan el intent están en sus `## Cambios`. Falta la 4: `msg_27a9c5919938`.

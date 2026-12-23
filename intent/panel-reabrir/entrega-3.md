@@ -16,6 +16,10 @@ Comprobado en vivo el 2026-12-22 (`avance.md`, «prueba en vivo de pestañas hib
 La función `wake` de `src/reabrir.ts` despierta leyendo: sirve tras reiniciar la PC, no acá.
 
 ## Decisiones para Denis
+Respondidas el 2026-12-23 por el panel: 1a (`msg_d9d3dd19a4fe`), 2a (`msg_f5867c5fad96`) y 3b
+(`msg_25909677eb2c`). La 4 (`msg_6b8b285f317a`) la contestó con una pregunta, "no le puede avisar al
+supervisor para que lo despierte el?", y sigue abierta en `msg_27a9c5919938`.
+
 1. **Dónde se ven.** Dormir es lo normal en un orquestador que espera, así que no es un trabajo caído.
    - a) **Un grupo aparte, «Dormida», plegado y sin sumar al contador (recomendada).** Se ve qué se
      puede retomar sin confundirlo con algo roto.

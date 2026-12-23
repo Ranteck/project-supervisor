@@ -47,3 +47,8 @@ los dos perfiles.
   sesión tiene una pestaña dormida, así que al tocar una fila puede despertarse una sesión vieja con
   el mismo título; el panel no le escribe ni va a ella (Denis, `msg_ec5d4d32f0d6`: "a) Aprobar el
   plan, con la excepción").
+- 2026-12-23: suma avisar cuando otra pregunta reemplaza a la que Denis está contestando, con un botón
+  para ir a la nueva que conserva su texto, sin enviarlo ni elegir opción (Denis, por el panel,
+  `msg_f5867c5fad96`: "a) Enmendar el intent y sumarlo a la entrega 3").
+- 2026-12-23: suma que el vigía le avise al supervisor cuando no puede leer sus datos (Denis, por el
+  panel, `msg_25909677eb2c`: "b) El vigía le avisa al supervisor").
