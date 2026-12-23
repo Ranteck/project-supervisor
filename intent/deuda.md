@@ -13,7 +13,6 @@
 | 16 | traza --exportar no borra de Langfuse los spans que ya no genera: hay que borrar la traza antes | código | 2 | 2 | 2 | intent/ | — |
 | 16 | el resumen de metricas no muestra el balde ajeno (US$ 51), y el consumo de worktrees ya borrados de este proyecto cae ahí (Fable, msg_f347e0b92c83) | código | 2 | 2 | 2 | intent/ | — |
 | 16 | metricas --desde no tiene subtotal de Antigravity por run y por modelo: para comparar el gasto de agy entre intents hay que correr metricas por cada uno (Denis, msg_9fa528d38b6d, a; para decidir la tabla de reparto) | código | 3 | 1 | 2 | intent/ | — |
-| 16 | Responder desde el panel tarda 3,6 s y la meta es 2 s: abre dos terminales temporales (verificar y enviar) y la medida tardó 1,3 s en arrancar zsh; probar verificar y enviar en una sola | código | 3 | 1 | 2 | intent/panel-ya-respondida/ | — |
 | 16 | prueba intermitente en supervisar/tests/test_grafos.py (test_el_hook_no_demora_con_un_comando_colgado) | pruebas | 2 | 2 | 2 | intent/segundo-plano/ | — |
 | 16 | el parser de prueba final de scripts/cierre solo lee el primer veredicto de cada línea | código | 2 | 2 | 2 | intent/segundo-plano/ | — |
 | 16 | sin escenario propio: aviso a runs vivos al liberarse la última regresión crítica y el ajuste de assets/segundo-plano.md posterior a ac22287 | pruebas | 2 | 2 | 2 | intent/segundo-plano/ | — |

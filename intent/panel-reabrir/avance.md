@@ -908,3 +908,9 @@ Motivo: plan recién aceptado (`msg_147ed8d917f3`, "a) Aprobar el plan"), con 25
 - **Qué falta saber:** cuándo cambia ese id. Se sumó a la medición del paso 10. Con eso se decide cómo reconocerla y recién ahí se acepta el paso.
 
 **Paso 13 lanzado:** `task_dd800b9db777`, `ctx_5914c47a44e6`, Claude Sonnet 5.6 en medium (Codex tiene poca cuota semanal), en `panel-reabrir-p13`, rama `panel-reabrir-p13/reemplazo`.
+
+**Paso 13 aceptado:** `a334226`, merge `c8619aa`. Diff revisado; `orca plugin test` (573), `check` y copia en verde, corridos por el orquestador. Se apartó del plan en que `ClosedNotice` no suma un campo: su id ya nombra la pregunta vieja. Falta mirarlo a 320 px (escenario `reemplazada` de `panel.check.ts`).
+
+**Orden cambiado:** el 14 va antes que el 12, que espera el resultado del 10. `task_4879767ffdb6`, `ctx_e8e22cced86a`, Claude Sonnet 5.6 en medium, en `panel-reabrir-p14`, rama `panel-reabrir-p14/vigia-no-lee`.
+
+**Deuda 16 cerrada:** `duration_ms` corre desde que el worker recibe el pedido hasta que termina el envío (`worker.ts`, `answerQuestion`), así que cubre verificar y enviar. Las últimas 20 respuestas dieron entre 628 y 785 ms, según el supervisor.
