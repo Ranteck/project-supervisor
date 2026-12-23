@@ -99,7 +99,7 @@ trae el nombre esperado y pide escribirlo literal en `--command`.
   - Corpus de comandos sacados de las dos skills y de `segundo-plano.md`, más `git -C <dir> worktree add` y `<ruta>/orca-ide`, cada uno con y sin `rtk`: lanzamiento o permitido.
   - `Stop` al 30 %: `decision == "block"` una vez por `prompt_id`, y el motivo lista `session_crons` y `background_tasks`.
   - JSON inválido, Orca caído o transcript ausente: salida 0, sin rechazo y con línea de error en el registro.
-- [ ] Implementar hasta que pasen. `bash tests/plugin.sh` en verde.
+- [x] Implementar hasta que pasen. `bash tests/plugin.sh` en verde.
 - [x] Commit: `feat(supervisar): order the handoff at 30 % and block new launches`.
 
 ### Tarea 3: toma, fallas y cuota

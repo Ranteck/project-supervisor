@@ -233,3 +233,14 @@ cada `terminal create`, y el plan lo prohíbe.
 2. Pasar a `plan.md` los cambios de comportamiento (handle, cuota, apertura bajo el 30 %, respuesta de `create` sin handle).
 3. Revisión de cierre con un agente fresco, `freno comprobar/pedir --operacion integrar --destino main`, OK de Denis, merge y «Después del merge» del plan.
 - Suite completa (`bash tests/plugin.sh`) sobre `10b8c8a`: rc=0, 1047 tests de `supervisar` OK (10 fallos esperados), validación del plugin incluida.
+
+## 2026-12-23 · segundo arreglo aceptado · run_960d823c5c65
+- `2afe75c` (`task_680a753bfa58`, Sonnet): los cinco puntos de la sección anterior, con 9 tests nuevos; 8 fallaban antes y el noveno es una guarda.
+- Revisión en contexto nuevo sobre `daa6a91..2afe75c` (`r_e9ffe0f72b3c`): aprobado. Tres menores como riesgo aceptado: un `objective` con `plan.md` o
+  `spec.md` de la raíz y otro `.md` de `intent/` toma el nombre de ese archivo (el rechazo dice cuál espera); `nacio_sobre` sin nombre puede cerrarse
+  antes de la toma; si falla la anulación previa, la pregunta vieja queda abierta en el panel.
+- Peor caso de tiempo, con Orca y git al borde de sus topes: 8,4 s; 9,4 s con un aviso anterior abierto (tope del hook: 10 s).
+- `bash tests/plugin.sh` sobre `2afe75c`: rc=0, 1056 tests de `supervisar` OK (10 fallos esperados), validación del plugin incluida.
+- `plan.md` tiene los cambios de comportamiento («Cambios al implementar»).
+
+**Lo próximo:** prueba final con la revisión de cierre; después `freno pedir --operacion integrar --destino main` y OK de Denis.
