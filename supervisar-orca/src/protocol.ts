@@ -10,6 +10,7 @@ export type Question = {
   context: string
   terminal: string | null
   free_text?: string
+  replaces?: string[]
 }
 
 export type ReplyInput = { project: string; msg_id: string; action: 'reply' | 'resuelta'; body?: string }
@@ -40,6 +41,9 @@ export type Fallen = {
   questions: Question[]
 }
 
+// A job whose tab Orca put to sleep; `terminal` is that tab's handle.
+export type Dormant = Fallen & { terminal: string }
+
 export type ProjectView = {
   id: string
   name: string
@@ -47,6 +51,7 @@ export type ProjectView = {
   conflicts: Conflict[]
   caidos: Fallen[]
   suspendidos: Fallen[]
+  dormidas?: Dormant[]
   error?: string
 }
 
@@ -76,7 +81,7 @@ export type ChannelStatus =
   | { kind: 'telegram'; delivering: boolean }
   | { kind: 'invalid' }
 
-export type Snapshot = { projects: ProjectView[]; incomplete: boolean; complete: boolean; channels?: ChannelsView; bot?: BotStatus }
+export type Snapshot = { projects: ProjectView[]; incomplete: boolean; complete: boolean; checking?: boolean; channels?: ChannelsView; bot?: BotStatus }
 
 // Bot relay contract, mapped from `orca bot item … --json` by the item reader.
 export type BotEvent = {

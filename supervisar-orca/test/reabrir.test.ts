@@ -1,14 +1,18 @@
 import './isolated-orca.fixture.ts'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
+import { mock } from 'node:test'
 import { assert, mockHost, mountWorker, test } from 'orca/testing'
+import { mountStarted } from './started.fixture.ts'
 import * as main from '../src/worker.ts'
 import type { OrcaWorkerApi } from 'orca/worker'
+import { reopener } from '../src/reabrir'
+import type { Dormant, Snapshot } from '../src/protocol'
 
 const input = { project: 'alpha', run: 'run_lost' }
-async function fixture(action: (env: Awaited<ReturnType<typeof setup>>) => Promise<void>) {
-  const env = await setup()
+async function fixture(action: (env: Awaited<ReturnType<typeof setup>>) => Promise<void>, mount = mountStarted) {
+  const env = await setup(mount)
   try { await action(env) }
   finally {
     env.releaseAll()
@@ -17,7 +21,7 @@ async function fixture(action: (env: Awaited<ReturnType<typeof setup>>) => Promi
     rmSync(env.root, { recursive: true, force: true })
   }
 }
-async function setup() {
+async function setup(mount: typeof mountStarted) {
   const previousHome = process.env.HOME!
   const root = mkdtempSync(join(tmpdir(), 'reopen-'))
   process.env.HOME = root
@@ -106,7 +110,7 @@ async function setup() {
       }
     }
   })
-  const worker = await mountWorker({ ...main, default: (orca: OrcaWorkerApi) => main.default(orca, undefined, join(root, 'state'),
+  const worker = await mount({ ...main, default: (orca: OrcaWorkerApi) => main.default(orca, undefined, join(root, 'state'),
     async (ms: number) => { pauses.push(ms); onWait?.(pauses.length) }) }, { host })
   return { root, lost, previousHome, worker, report, row, workspaces, terminals, agents, created, focused,
     reopen: (params: unknown = input) => worker.request('reabrir', params),
@@ -709,4 +713,415 @@ test('the root intent tab is named after the folder, not the visible project nam
   assert.deepEqual(await env.reopen(), { opened: false, focused: true })
   assert.deepEqual(env.reads, ['term_asleep'])
   assert.equal(env.created.length, 0)
+}))
+
+// Sleeping tabs are woken through the CLI: a fake `orca` answers `terminal list` and `terminal send`.
+const fakeCli = `#!/usr/bin/python3
+import json, pathlib, sys
+here = pathlib.Path(__file__).parent
+state = json.loads((here / "state.json").read_text())
+args = sys.argv[1:]
+with (here / "calls.jsonl").open("a") as calls:
+    calls.write(json.dumps(args) + "\\n")
+def fail(code):
+    print(json.dumps({"ok": False, "error": {"code": code, "message": "private detail"}}))
+    sys.exit(1)
+if args[:2] == ["terminal", "list"]:
+    if state.get("listError"):
+        fail(state["listError"])
+    print(json.dumps({"ok": True, "result": {"terminals": state["tabs"], "truncated": state["truncated"]}}))
+elif args[:2] == ["terminal", "send"]:
+    if state["after"] is not None:
+        state["tabs"] = state["after"]
+        (here / "state.json").write_text(json.dumps(state))
+    if state["send"] == "stale":
+        fail("terminal_handle_stale")
+    if state["send"] == "garbage":
+        print("not json")
+    else:
+        print(json.dumps({"ok": True, "result": {"send": {"handle": args[3], "accepted": state["send"] == "ok", "bytesWritten": 1}}}))
+else:
+    sys.exit(99)
+`
+const sleepingTab = (handle = 'term_sleep', leafId = 'leaf') => ({ handle, tabId: 'tab', leafId, title: 'orq-lost',
+  ptyId: null as string | null, connected: true, verdict: 'exited' })
+const awakeTab = (handle = 'term_sleep', leafId?: string) => ({ ...sleepingTab(handle, leafId), ptyId: 'pty', connected: false, verdict: 'unverifiable' })
+
+async function dormant(action: (env: ReturnType<typeof setupDormant>) => Promise<void>) {
+  const { mock } = await import('node:test')
+  let now = Date.now()
+  const clock = mock.method(Date, 'now', () => now)
+  const env = setupDormant(ms => { now += ms })
+  try { await action(env) }
+  finally {
+    clock.mock.restore()
+    rmSync(env.root, { recursive: true, force: true })
+  }
+}
+function setupDormant(advance: (ms: number) => void) {
+  const root = mkdtempSync(join(tmpdir(), 'wake-'))
+  const conversations = join(process.env.HOME!, '.claude/projects/wake')
+  mkdirSync(conversations, { recursive: true })
+  writeFileSync(join(conversations, 'session-wake.jsonl'), '')
+  writeFileSync(join(root, 'orca'), fakeCli, { mode: 0o755 })
+  const cli = { tabs: [sleepingTab('term_twin', 'twin'), sleepingTab()], truncated: false, send: 'ok', after: null as null | object[],
+    listError: '' }
+  cli.after = [cli.tabs[0], awakeTab()]
+  const save = () => writeFileSync(join(root, 'state.json'), JSON.stringify(cli))
+  save()
+  const calls = () => existsSync(join(root, 'calls.jsonl'))
+    ? readFileSync(join(root, 'calls.jsonl'), 'utf8').trim().split('\n').map(line => JSON.parse(line) as string[]) : []
+  const row: Dormant = {
+    run: 'run_lost', msg_id: 'msg_alta', created_at: '2026-12-22T00:00:00Z', session: 'session-wake', profile: 'claude',
+    worktree: root, status: 'inactive', intent: 'intent/lost/intent.md', effort: 'medium', blocked: null,
+    questions: [], terminal: 'term_sleep'
+  }
+  const project = { id: 'alpha', name: 'alpha', questions: [], conflicts: [], caidos: [], suspendidos: [], dormidas: [row] }
+  const snapshot: Snapshot = { projects: [project], complete: true, incomplete: false }
+  // Orca lists the session of a sleeping tab too.
+  const agents = [{ terminalId: 'term_sleep', sessionId: 'session-wake' }, { terminalId: 'term_twin', sessionId: 'session-twin' }]
+  // Agents of a second workspace, listed only when a test adds some.
+  const elsewhere: typeof agents = []
+  const events: string[] = []
+  const sent: { terminalId: string; text: string; enter?: boolean }[] = []
+  const logs: string[] = []
+  let accepted = true
+  let onWait = () => {}
+  let onFocus = () => {}
+  let onRefresh = () => {}
+  const orca = { log: (line: string) => logs.push(line), host: { call: async (method: string, args: any) => {
+    switch (method) {
+      case 'project.list': return { projects: [{ id: 'alpha', hostId: 'local', kind: 'git', path: root, name: 'alpha' }], truncated: false }
+      case 'workspace.list': return { workspaces: ['main', ...(elsewhere.length ? ['other'] : [])].map(id =>
+        ({ id, projectId: 'alpha', hostId: 'local', path: root, kind: 'worktree' })), truncated: false }
+      case 'agents.list': events.push('agents'); return { agents: args.workspaceId === 'other' ? elsewhere : agents }
+      case 'terminal.focus': events.push('focus ' + args.terminalId); onFocus(); return { focused: true }
+      case 'workspace.readContext': return { terminals: [{ id: 'term_sleep' }, { id: 'term_new' }] }
+      case 'terminal.sendText': events.push('sendText'); sent.push(args); return { accepted }
+      default: throw new Error('unexpected host method: ' + method)
+    }
+  } } } as unknown as OrcaWorkerApi
+  let directory: string | null = root
+  let reopen: ReturnType<typeof reopener> | undefined
+  return { root, cli, save, calls, row, project, agents, elsewhere, events, sent, logs,
+    bytes: () => calls().filter(args => args[1] === 'send'),
+    withoutCli: () => { directory = null },
+    reject: () => { accepted = false },
+    onWait: (fn: () => void) => { onWait = fn }, onFocus: (fn: () => void) => { onFocus = fn },
+    onRefresh: (fn: () => void) => { onRefresh = fn },
+    reopen: (run = 'run_lost') => (reopen ??= reopener(orca, async () => snapshot, async () => { onRefresh(); return snapshot },
+      async ms => { advance(ms); onWait() }, directory))({ project: 'alpha', run }) }
+}
+
+test('two taps and a second row of the same session wake the row tab once and send one message', () => dormant(async env => {
+  env.project.dormidas.push({ ...env.row, run: 'run_alias' })
+  const results = await Promise.all([env.reopen(), env.reopen(), env.reopen('run_alias')])
+  assert.deepEqual(results[0], { opened: false, focused: true })
+  assert.deepEqual(env.bytes(), [['terminal', 'send', '--terminal', 'term_sleep', '--text', '\x15', '--json']])
+  assert.equal(env.sent.length, 1)
+  assert.equal(env.sent[0].terminalId, 'term_sleep')
+  assert.match(env.sent[0].text, /run-use --id run_lost.*supervisar/)
+  // The session is checked before going to the tab and again before typing.
+  assert.ok(env.events.indexOf('agents') < env.events.indexOf('focus term_sleep'))
+  assert.deepEqual(env.events.slice(-3), ['focus term_sleep', 'agents', 'sendText'])
+  assert.ok(env.logs.every(line => !line.includes(env.root) && !line.includes('run-use')))
+}))
+
+test('a tab that wakes with a new handle gets the message there', () => dormant(async env => {
+  env.cli.after = [awakeTab('term_new')]
+  env.save()
+  env.onWait(() => { env.agents[0].terminalId = 'term_new' })
+  await env.reopen()
+  assert.deepEqual(env.sent.map(item => item.terminalId), ['term_new'])
+}))
+
+test('a tab that does not return in 30 seconds gets no message, and owes it for the next tap', () => dormant(async env => {
+  env.cli.after = null
+  env.save()
+  const before = Date.now()
+  await assert.rejects(env.reopen(), /no volvió/)
+  assert.ok(Date.now() - before >= 30_000 && Date.now() - before < 32_000)
+  assert.equal(env.bytes().length, 1)
+  assert.equal(env.sent.length, 0)
+  assert.ok(env.logs.at(-1)!.includes('"code":"wake_timeout"'))
+  // It came back late, on a new handle, and the fresh read no longer lists it.
+  env.cli.tabs = [awakeTab('term_new')]
+  env.save()
+  env.agents[0].terminalId = 'term_new'
+  env.project.dormidas.length = 0
+  await env.reopen()
+  await env.reopen().catch(() => undefined)
+  assert.equal(env.bytes().length, 1)
+  assert.deepEqual(env.sent.map(item => item.terminalId), ['term_new'])
+}))
+
+test('a tab that already returned is only focused', () => dormant(async env => {
+  env.cli.tabs = [awakeTab()]
+  env.save()
+  assert.deepEqual(await env.reopen(), { opened: false, focused: true })
+  env.project.dormidas.length = 0
+  await env.reopen()
+  assert.equal(env.bytes().length, 0)
+  assert.equal(env.sent.length, 0)
+}))
+
+test('a conversation already awake in another tab is only focused there', () => dormant(async env => {
+  env.elsewhere.push({ terminalId: 'term_other', sessionId: 'session-wake' })
+  env.cli.tabs = [sleepingTab(), awakeTab('term_other', 'other')]
+  env.save()
+  assert.deepEqual(await env.reopen(), { opened: false, focused: true })
+  assert.equal(env.bytes().length, 0)
+  assert.equal(env.sent.length, 0)
+  assert.deepEqual(env.events.filter(event => event !== 'agents'), ['focus term_other'])
+}))
+
+test('with the conversation also asleep in another tab, only the row tab is woken', () => dormant(async env => {
+  env.elsewhere.push({ terminalId: 'term_other', sessionId: 'session-wake' })
+  env.cli.tabs = [sleepingTab(), sleepingTab('term_other', 'other')]
+  env.cli.after = [env.cli.tabs[1], awakeTab()]
+  env.save()
+  await env.reopen()
+  assert.deepEqual(env.bytes().map(args => args[3]), ['term_sleep'])
+  assert.deepEqual(env.sent.map(item => item.terminalId), ['term_sleep'])
+}))
+
+test('another conversation in the row tab before waking gets nothing', () => dormant(async env => {
+  env.agents[0].sessionId = 'session-other'
+  await assert.rejects(env.reopen(), /otra conversación/)
+  assert.equal(env.bytes().length, 0)
+  assert.deepEqual(env.events.filter(event => event !== 'agents'), [])
+  assert.ok(env.logs.at(-1)!.includes('"code":"session_changed"'))
+}))
+
+test('a tab that returns with another conversation is not visited or written to', () => dormant(async env => {
+  env.cli.after = null
+  env.save()
+  env.onWait(() => {
+    env.cli.tabs = [awakeTab()]
+    env.save()
+    env.agents[0].sessionId = 'session-other'
+  })
+  await assert.rejects(env.reopen(), /otra conversación/)
+  assert.deepEqual(env.events.filter(event => event !== 'agents'), [])
+}))
+
+test('a conversation that changes while focusing gets no Enter', () => dormant(async env => {
+  env.onFocus(() => { env.agents[0].sessionId = 'session-other' })
+  assert.deepEqual(await env.reopen(), { opened: false, focused: true, notified: false })
+  assert.equal(env.sent.length, 0)
+}))
+
+for (const blocked of ['segundo_plano', 'control_ilegible'] as const) {
+  test('a sleeping tab is not woken with ' + blocked, () => dormant(async env => {
+    env.row.blocked = blocked
+    await assert.rejects(env.reopen())
+    assert.equal(env.calls().length, 0)
+    assert.equal(env.sent.length, 0)
+  }))
+}
+
+test('without the Orca CLI a sleeping tab is not woken and the row says why', () => dormant(async env => {
+  env.withoutCli()
+  await assert.rejects(env.reopen(), /CLI de Orca/)
+  assert.equal(env.events.length, 0)
+  assert.ok(env.logs.at(-1)!.includes('"code":"no_cli"'))
+}))
+
+for (const [name, change] of [
+  ['a missing row', (cli: any) => { cli.tabs = [] }],
+  ['a truncated list', (cli: any) => { cli.truncated = true }],
+  ['a row without ptyId', (cli: any) => { delete cli.tabs[1].ptyId }],
+  ['a closed tab', (cli: any) => { cli.tabs[1].connected = false }]
+] as const) {
+  test(name + ' is not woken', () => dormant(async env => {
+    change(env.cli)
+    env.save()
+    await assert.rejects(env.reopen(), /comprobar la pestaña/)
+    assert.equal(env.bytes().length, 0)
+    assert.equal(env.sent.length, 0)
+  }))
+}
+
+test('a rejected wake byte is not repeated in the tap and owes no message', () => dormant(async env => {
+  env.cli.send = 'rejected'
+  env.cli.after = null
+  env.save()
+  await assert.rejects(env.reopen(), /no aceptó/)
+  assert.equal(env.bytes().length, 1)
+  assert.ok(env.logs.at(-1)!.includes('"code":"send_failed"'))
+  env.cli.tabs = [awakeTab()]
+  env.save()
+  await env.reopen()
+  assert.equal(env.sent.length, 0)
+}))
+
+test('an uncertain wake byte is not resent and the return is still awaited', () => dormant(async env => {
+  env.cli.send = 'garbage'
+  env.save()
+  assert.deepEqual(await env.reopen(), { opened: false, focused: true })
+  assert.equal(env.bytes().length, 1)
+  assert.equal(env.sent.length, 1)
+}))
+
+test('an unaccepted resume message is not sent again', () => dormant(async env => {
+  env.reject()
+  assert.deepEqual(await env.reopen(), { opened: false, focused: true, notified: false })
+  await env.reopen()
+  assert.equal(env.sent.length, 1)
+  assert.equal(env.bytes().length, 1)
+}))
+
+test('a row that the fresh read brings as blocked is not woken', () => dormant(async env => {
+  env.onRefresh(() => { env.row.blocked = 'segundo_plano' })
+  await assert.rejects(env.reopen(), /segundo plano/)
+  assert.equal(env.bytes().length, 0)
+  assert.equal(env.sent.length, 0)
+}))
+
+test('a row that estado no longer lists is not woken while its tab sleeps', () => dormant(async env => {
+  env.onRefresh(() => { env.project.dormidas.length = 0 })
+  await assert.rejects(env.reopen(), /cambió desde la última lectura/)
+  assert.equal(env.bytes().length, 0)
+  assert.equal(env.sent.length, 0)
+}))
+
+test('a failed tab list logs the code Orca returned and nothing else', () => dormant(async env => {
+  env.cli.listError = 'runtime_unavailable'
+  env.save()
+  await assert.rejects(env.reopen(), /comprobar la pestaña/)
+  assert.ok(env.logs.at(-1)!.includes('"cause_code":"runtime_unavailable"'), env.logs.at(-1))
+  assert.ok(env.logs.every(line => !line.includes('private detail')))
+}))
+
+test('a rejected wake byte logs the code Orca returned', () => dormant(async env => {
+  env.cli.send = 'stale'
+  env.cli.after = null
+  env.save()
+  await assert.rejects(env.reopen(), /no aceptó/)
+  assert.ok(env.logs.at(-1)!.includes('"cause_code":"terminal_handle_stale"'), env.logs.at(-1))
+  assert.ok(env.logs.every(line => !line.includes('private detail')))
+}))
+
+// The fake clock starts before the worker activates: 30 s of startup are measured from there.
+async function startup(action: (env: Awaited<ReturnType<typeof setup>>, advance: (ms: number) => void,
+  nextRead: () => Promise<void>) => Promise<void>) {
+  let now = 1_000
+  const clock = mock.method(performance, 'now', () => now)
+  mock.timers.enable({ apis: ['setTimeout'] })
+  const advance = (ms: number) => { now += ms; mock.timers.tick(ms) }
+  try {
+    await fixture(env => {
+      const reads = () => env.worker.logs.filter(line => line.includes('"event":"panel.refresh"')).length
+      let seen = 0
+      return action(env, advance, async () => {
+        for (let turn = 0; reads() === seen && turn < 100_000; turn++) await new Promise<void>(resolve => setImmediate(resolve))
+        assert.equal(reads(), seen + 1)
+        seen = reads()
+        await new Promise<void>(resolve => setImmediate(resolve))
+      })
+    }, mountWorker)
+  } finally {
+    mock.timers.reset()
+    clock.mock.restore()
+  }
+}
+
+const lostRows = (env: { row: Awaited<ReturnType<typeof setup>>['row'] }) =>
+  [1, 2, 3, 4, 5, 6].map(number => ({ ...env.row, run: 'run_lost_' + number }))
+
+test('a startup read with six closed tabs is provisional and the next one finds them alive', () => startup(async (env, advance, nextRead) => {
+  env.report.caidos = lostRows(env)
+  const first = await env.worker.request('pendientes')
+  await nextRead()
+  assert.deepEqual(first.projects[0].caidos, [])
+  assert.equal(first.incomplete, true)
+  assert.equal(first.complete, false)
+  env.report.caidos = []
+  advance(15_000)
+  await nextRead()
+  const view = await env.worker.request('pendientes')
+  assert.deepEqual(view.projects[0].caidos, [])
+  assert.equal(view.incomplete, false)
+  assert.equal(view.complete, true)
+}))
+
+const shown = async (env: { worker: Awaited<ReturnType<typeof setup>>['worker'] }) =>
+  (await env.worker.request('pendientes')).projects[0].caidos.map(row => row.run)
+
+test('a tab really closed at startup shows up once a read starts after the first 30 seconds', () => startup(async (env, advance, nextRead) => {
+  assert.deepEqual(await shown(env), [])
+  await nextRead()
+  const log = env.worker.logs.map(line => JSON.parse(line)).find(row => row.event === 'panel.refresh')
+  assert.equal(log.outcome, 'degraded')
+  assert.equal(log.caidos, 1)
+  assert.deepEqual(log.skipped, [{ operation: 'comprobar pestañas', code: 'provisional_read' }])
+  advance(15_000)
+  await nextRead()
+  assert.deepEqual(await shown(env), [])
+  advance(15_000)
+  await nextRead()
+  assert.deepEqual(await shown(env), ['run_lost'])
+  assert.equal((await env.worker.request('pendientes')).incomplete, false)
+}))
+
+test('a tab closed after the first 30 seconds shows up at once', () => startup(async (env, advance, nextRead) => {
+  advance(30_000)
+  assert.deepEqual(await shown(env), ['run_lost'])
+  await nextRead()
+}))
+
+test('a paused job without a tab also makes the startup read provisional', () => startup(async (env, _advance, nextRead) => {
+  suspend(env)
+  const view = await env.worker.request('pendientes')
+  await nextRead()
+  assert.deepEqual(view.projects[0].suspendidos, [])
+  assert.equal(view.checking, true)
+}))
+
+test('reabrir during the startup recheck creates nothing', () => startup(async (env, _advance, nextRead) => {
+  await env.worker.request('pendientes')
+  await nextRead()
+  await assert.rejects(env.reopen(), /El plugin recién arranca y está comprobando las pestañas\. Probá en unos segundos\./)
+  assert.deepEqual(env.created, [])
+}))
+
+test('status changes and refresh requests do not postpone the startup recheck', () => startup(async (env, advance, nextRead) => {
+  const event = { workspaceId: null, paneKey: 'fixture:pane', state: 'waiting' as const, receivedAt: 1 }
+  await env.worker.request('pendientes')
+  await nextRead()
+  for (let second = 0; second < 14; second++) {
+    advance(1_000)
+    await env.worker.emit('agent.status.changed', event)
+    await env.worker.request('pendientes', { refresh: true })
+  }
+  env.report.caidos = []
+  advance(1_000)
+  await nextRead()
+}))
+
+test('stopping during the startup recheck leaves no read scheduled', () => startup(async (env, advance, nextRead) => {
+  await env.worker.request('pendientes')
+  await nextRead()
+  await env.worker.deactivate()
+  const lines = env.worker.logs.length
+  advance(10 * 60_000)
+  for (let turn = 0; turn < 100; turn++) await new Promise<void>(resolve => setImmediate(resolve))
+  assert.equal(env.worker.logs.length, lines)
+}))
+
+test('a failed startup recheck is retried 15 s later, and not after the first 30 seconds', () => startup(async (env, advance, nextRead) => {
+  await env.worker.request('pendientes')
+  await nextRead()
+  // Not a per-project failure: the whole read throws.
+  env.workspaces.push(null as never)
+  advance(15_000)
+  await nextRead()
+  advance(15_000)
+  await nextRead()
+  const outcomes = () => env.worker.logs.map(line => JSON.parse(line))
+    .filter(row => row.event === 'panel.refresh').map(row => row.outcome)
+  assert.deepEqual(outcomes(), ['degraded', 'error', 'error'])
+  advance(15_000)
+  for (let turn = 0; turn < 100; turn++) await new Promise<void>(resolve => setImmediate(resolve))
+  assert.equal(outcomes().length, 3)
 }))

@@ -86,7 +86,8 @@ def read_project(root, marker):
         if not code:
             report = json.loads(result.stdout)
             question_fields = ("msg_id", "orchestrator", "created_at", "question", "options",
-                               "options_text", "recommended", "context", "terminal", "run", "summary", "free_text")
+                               "options_text", "recommended", "context", "terminal", "run", "summary", "free_text",
+                               "replaces")
 
             def project_questions(rows, extra=()):
                 if not isinstance(rows, list):
@@ -104,11 +105,12 @@ def read_project(root, marker):
                 questions=project_questions(report["questions"]),
                 conflicts=[with_labels(item) for item in project_questions(report["conflicts"], ("answers",))],
                 **{key: [
-                    {**{field: item[field] for field in fallen_fields},
+                    {**{field: item[field] for field in fields},
                      **({"effort": item["effort"]} if "effort" in item else {}),
                      "questions": project_questions(item["questions"])}
                     for item in report.get(key, [])
-                ] for key in ("caidos", "suspendidos")},
+                ] for key, fields in (("caidos", fallen_fields), ("suspendidos", fallen_fields),
+                                      ("dormidas", fallen_fields + ("terminal",)))},
                 **{field: report[field] for field in ("nivel", "control_ilegible") if field in report},
             )
             if reply_to:
@@ -142,7 +144,7 @@ print(batch + "_END 0", flush=True)`
 const readVigiaMail = pythonFrame + `from datetime import datetime, timezone
 import re, subprocess, sys
 
-batch, handles = sys.argv[1:]
+batch, handles, free = sys.argv[1:]
 registered = set(json.loads(handles))
 
 def mail_rows(command, key):
@@ -191,6 +193,8 @@ def read_mail(marker):
                 altas[row["id"]] = dict(kind="alta", run=run_id, intent=intent)
                 if sender in live:
                     live_runs.add(run_id)
+        # A free text answer is still unattended when its orchestrator tab is gone.
+        live_runs |= set(json.loads(free))
         altas = {msg: alta for msg, alta in altas.items() if alta["run"] in live_runs}
         routes = {(row["from_handle"], row["to_handle"]) for row in rows if row["id"] in altas}
         orchestrators = {"run:" + run for run in live_runs}
@@ -444,7 +448,7 @@ export function orcaCliDirectory(env = process.env): string | null {
   }
 }
 
-function runProcess(args: string[], cliDirectory: string, operation: string, terminalId?: string, timeout = 23_000) {
+export function runProcess(args: string[], cliDirectory: string, operation: string, terminalId?: string, timeout = 23_000) {
   const env: NodeJS.ProcessEnv = { ...process.env, PATH: [cliDirectory, process.env.PATH].filter(Boolean).join(delimiter) }
   env.SUPERVISAR_FRAME_LIMIT = '500000'
   delete env.ORCA_TERMINAL_HANDLE
@@ -506,6 +510,8 @@ function question(row: Record<string, unknown>): Question {
     question: string(row.question),
     summary: row.summary === undefined ? '' : string(row.summary),
     ...(row.free_text !== undefined && { free_text: string(row.free_text) }),
+    // Installed estado versions predating replacements omit the field.
+    ...(row.replaces !== undefined && { replaces: list(row.replaces).map(id => identifier(id, /^msg_/)) }),
     options,
     options_text: string(row.options_text),
     recommended,
@@ -514,7 +520,7 @@ function question(row: Record<string, unknown>): Question {
   }
 }
 
-type Report = Pick<ProjectView, 'questions' | 'conflicts' | 'caidos' | 'suspendidos'> &
+type Report = Pick<ProjectView, 'questions' | 'conflicts' | 'caidos' | 'suspendidos' | 'dormidas'> &
   { run?: string; vigia?: Omit<Project, 'id' | 'name' | 'agents'> }
 
 function missingFile(cause: unknown): boolean {
@@ -618,14 +624,18 @@ function parseReport(data: Record<string, unknown>, onDiscard?: (code: string) =
   if (data.control_ilegible !== undefined && typeof data.control_ilegible !== 'boolean') throw new TypeError('control_ilegible')
   const unsafe = data.control_ilegible ? 'control_ilegible' : data.nivel === 'segundo-plano' ? 'segundo_plano' : null
   const pending: Project['questions'] = []
+  const libres: Project['questions'] = []
   const report: Report = {
     caidos: list(data.caidos === undefined ? [] : data.caidos).map(row => fallen(row, unsafe)),
     suspendidos: list(data.suspendidos === undefined ? [] : data.suspendidos).map(row => fallen(row, unsafe)),
+    dormidas: list(data.dormidas === undefined ? [] : data.dormidas).map(row =>
+      ({ ...fallen(row, unsafe), terminal: identifier(record(row).terminal, /^term_/) })),
     questions: parseRows(data.questions, 'invalid_question', row => {
       const parsed = question(row)
       if (data.vigia && row.run != null) {
         const run = identifier(row.run, /^run_/)
         if (parsed.free_text === undefined) pending.push({ id: parsed.msg_id, run })
+        else libres.push({ id: parsed.msg_id, run, ...(parsed.terminal && { terminal: parsed.terminal }) })
       }
       return parsed
     }),
@@ -643,7 +653,9 @@ function parseReport(data: Record<string, unknown>, onDiscard?: (code: string) =
       run: identifier(meta.run, /^run_/),
       supervisor: meta.supervisor === '' ? '' : identifier(meta.supervisor, /^term_/),
       caidos: report.caidos,
-      questions: pending
+      questions: pending,
+      libres,
+      dormidas: report.dormidas
     }
     report.run ??= report.vigia.run
   }
@@ -797,7 +809,8 @@ async function readMail(orca: OrcaWorkerApi, workspaceId: string, own: Set<strin
   const marker = 'SUPERVISAR_MAIL_' + randomUUID().replaceAll('-', '')
   const operation = 'leer bandeja del vigía'
   const handles = projects.flatMap(({ run, supervisor }) => supervisor ? ['run:' + run, supervisor] : ['run:' + run])
-  const args = [marker, JSON.stringify(handles)]
+  const free = projects.flatMap(({ libres }) => libres?.map(question => question.run) ?? [])
+  const args = [marker, JSON.stringify(handles), JSON.stringify(free)]
   const batch = await (async () => {
     if (cliDirectory) {
       const result = await runProcess(['python3', '-u', '-c', readVigiaMail, ...args], cliDirectory, operation)
@@ -1280,6 +1293,8 @@ export async function readProjectState(orca: OrcaWorkerApi, projectId: string, m
 export type ClosedReason = typeof closureReasons[number] | 'conflict'
 
 type SourceIssue = { operation: string; code: string }
+/** One attempted read of a project; reads that were not attempted have no entry. */
+export type ProjectRead = { project: string; read: 'estado' | 'mail'; failure?: SourceIssue }
 
 export async function snapshot(orca: OrcaWorkerApi, failures: SourceIssue[], skipped: SourceIssue[], own: Set<string>, estadoPath: string, cliDirectory: string | null = null) {
   const view: Snapshot = { projects: [], incomplete: false, complete: false }
@@ -1287,10 +1302,11 @@ export async function snapshot(orca: OrcaWorkerApi, failures: SourceIssue[], ski
   view.incomplete = truncated || workspaceTruncated
   const watched = workspaces.filter(w => w.hostId === 'local' && local.some(p => p.id === w.projectId))
   const unreadable = new Set<string>()
+  const reads: ProjectRead[] = []
   if (!local.length) {
     const complete = !view.incomplete
     view.complete = complete
-    return { view, settings, watched, workspaceId: workspace?.id, unreadable, projects: [], mail: [], complete }
+    return { view, settings, watched, workspaceId: workspace?.id, unreadable, projects: [], mail: [], complete, known: [], reads }
   }
   const watch = watched.length > 0
 
@@ -1304,6 +1320,8 @@ export async function snapshot(orca: OrcaWorkerApi, failures: SourceIssue[], ski
     }
   })()
   const projects: Omit<Project, 'agents'>[] = []
+  // Projects that can still be read; the watcher forgets the failures of the rest.
+  const known: string[] = []
   view.projects = local.flatMap((project, index): ProjectView[] => {
     const result = batch.results.get(index)
     if (result === 'missing-directory') {
@@ -1311,40 +1329,50 @@ export async function snapshot(orca: OrcaWorkerApi, failures: SourceIssue[], ski
       return []
     }
     if (result === null) return []
+    known.push(project.id)
     const row = { id: project.id, name: project.name, questions: [], conflicts: [], caidos: [], suspendidos: [] }
     const outcome = result ?? batch.missing
     if (outcome instanceof SourceError) {
       unreadable.add(project.id)
-      failures.push({ operation: outcome.operation, code: outcome.code })
+      const failure = { operation: outcome.operation, code: outcome.code }
+      failures.push(failure)
+      reads.push({ project: project.id, read: 'estado', failure })
       return [{ ...row, error: outcome.message }]
     }
+    let discarded: SourceIssue | undefined
     try {
       const { vigia, run: _run, ...panel } = parseReport(record(outcome.value), code => {
         unreadable.add(project.id)
-        failures.push({ operation: 'interpretar estado', code })
+        discarded = { operation: 'interpretar estado', code }
+        failures.push(discarded)
       })
+      reads.push({ project: project.id, read: 'estado', failure: discarded })
       if (vigia) projects.push({ id: project.id, name: project.name, ...vigia })
       return [{ ...row, ...panel }]
     } catch (cause) {
       unreadable.add(project.id)
-      if (cause instanceof SourceError) {
-        failures.push({ operation: cause.operation, code: cause.code })
-        return [{ ...row, error: cause.message }]
-      }
-      failures.push({ operation: 'interpretar estado', code: 'invalid_report' })
+      const failure = cause instanceof SourceError
+        ? { operation: cause.operation, code: cause.code }
+        : { operation: 'interpretar estado', code: 'invalid_report' }
+      failures.push(failure)
+      reads.push({ project: project.id, read: 'estado', failure })
+      if (cause instanceof SourceError) return [{ ...row, error: cause.message }]
       return [{ ...row, error: 'estado devolvió un informe inválido.' }]
     }
   })
   let mail: Mail[] = []
   if (workspace && projects.length) {
+    let failure: SourceIssue | undefined
     try {
       mail = await readMail(orca, workspace.id, own, projects, cliDirectory)
     } catch (error) {
       if (!(error instanceof SourceError)) throw error
-      failures.push({ operation: error.operation, code: error.code })
+      failure = { operation: error.operation, code: error.code }
+      failures.push(failure)
     }
+    reads.push(...projects.map(project => ({ project: project.id, read: 'mail' as const, failure })))
   }
   const complete = !view.incomplete && !statusTruncated && !failures.length
   view.complete = complete
-  return { view, settings, watched, workspaceId: workspace?.id, unreadable, projects, mail, complete }
+  return { view, settings, watched, workspaceId: workspace?.id, unreadable, projects, mail, complete, known, reads }
 }

@@ -95,6 +95,7 @@ export default defineCheck({
       }
     }
   },
+  comprobando: { requests: { pendientes: { ...snapshot(project('alpha', {})), incomplete: true, complete: false, checking: true } } },
   una: { requests: { pendientes: snapshot(project('alpha', { questions: [largo] })) } },
   'bot-pendientes': {
     requests: {
@@ -130,6 +131,25 @@ export default defineCheck({
   'caido-bloqueado': { requests: { pendientes: snapshot(project('alpha', { caidos: [caidoBloqueado] })) } },
   'suspendido-reabrir': { requests: { pendientes: snapshot(project('alpha', { suspendidos: [caido] })) } },
   'suspendido-bloqueado': { requests: { pendientes: snapshot(project('alpha', { suspendidos: [caidoBloqueado] })) } },
+  'dormida': { requests: { pendientes: snapshot(project('alpha', { dormidas: [{ ...caido, terminal: 'term_demo', questions: [] }] })) } },
+  'reemplazada': {
+    requests: {
+      pendientes: snapshot(project('alpha', {
+        questions: [question('msg_nueva', { replaces: ['msg_cerrada'] })]
+      }))
+    },
+    persisted: {
+      plugin: {
+        closedNotices: [{
+          id: entryId('alpha', 'msg_cerrada'),
+          text: 'La pregunta de orq-deploy ya no está en la cola. Tu borrador no se envió: «Esperemos a que termine el build»'
+        }],
+        drafts: {
+          [entryId('alpha', 'msg_cerrada')]: 'Esperemos a que termine el build'
+        }
+      }
+    }
+  },
   'cerrada-afuera': {
     requests: { pendientes: lista },
     persisted: {

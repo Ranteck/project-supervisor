@@ -25,7 +25,8 @@ aprobado con cambios (`task_ad6d2a50e41e`). Esta versión los aplica.
 ## Restricciones globales
 - En foco y en `turno-noche` firmas y preguntas siguen como hoy: tests y escenarios actuales sin editar.
 - Sin nivel válido rige foco, con aviso. Una puerta que no puede comprobar algo no deja avanzar.
-- `supervisar/skills/supervisar/SKILL.md` no pasa de 34.000 bytes (hoy 33.923).
+- `supervisar/skills/supervisar/SKILL.md` no pasa de 40.000 bytes (antes, 34.000; Denis, 2026-12-23,
+  «a) Subir el tope a 40.000», `msg_ddbe1743fa78`): nivel y frenos pasan ahí desde `segundo-plano.md`.
 - `estado` y `responder` quedan idénticos a sus copias en `supervisar-orca/scripts`
   (`tests/supervisar-orca-copia.sh`), y se vuelve a fijar el release en `supervisar/orca-catalog.json`.
 - `AI-NATIVE-SDLC.md`, el `CLAUDE.md` global, los dotfiles y la configuración de los agentes no se tocan
