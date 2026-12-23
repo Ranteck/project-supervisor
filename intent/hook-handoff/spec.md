@@ -1,4 +1,4 @@
-# Spec: hook de handoff (desde intent.md 2026-12-23)
+# Spec: hook de handoff (desde intent.md 2026-12-23, enmendado)
 Estado: borrador
 
 Datos: `relevamiento.md`. «Turno»: una respuesta del modelo. «Traspasó»: la sesión nueva tomó el run.
@@ -12,7 +12,7 @@ Datos: `relevamiento.md`. «Turno»: una respuesta del modelo. «Traspasó»: la
 - REQ-3 MUST: desde el sexto turno se rechaza, con el motivo, lanzar workers, subagentes, workflows,
   pestañas y worktrees, salvo para su propio traspaso. Origen: `msg_d55e6b35116a`, `msg_b1f90869360a`.
 - REQ-4 MUST: el bloqueo no impide revisar, correr checks, commitear, pushear, mandar mensajes ni crear los
-  pasos de un plan aceptado. Origen: "sí puede cerrar y guardar".
+  pasos de un plan aceptado. Origen: "sí puede cerrar".
 - REQ-5 MUST: si va a terminar un turno sobre el 30 % sin traspasar, se lo hace seguir una vez con la orden,
   aunque espere una respuesta de Denis: la pregunta pasa a la nueva. Origen: "sin que Denis mire".
 - REQ-6 MUST: el supervisor traspasa sin pedir OK y se lo dice a Denis en una línea.
@@ -24,7 +24,8 @@ Datos: `relevamiento.md`. «Turno»: una respuesta del modelo. «Traspasó»: la
 - REQ-9 MUST: si el traspaso falla, no se puede medir o la sesión nace sobre el 30 %, cesan la orden y
   REQ-5, no se abren más pestañas y sale un aviso por sesión: al panel o, en turno noche, al informe. El
   bloqueo sigue solo si falló el traspaso, hasta que se logre o el resumen automático baje del 30 %.
-  Origen: "solo para cuando el traspaso falle"; `msg_d55e6b35116a`.
+  Quedarse sin cuota no es una falla: espera sin avisar y traspasa cuando vuelve.
+  Origen: "solo para cuando el traspaso falle"; `msg_d55e6b35116a`; `msg_5ed1501c1285`.
 - REQ-10 MUST: las reglas de `supervisar` (también en segundo plano) y `handoff-clear` coinciden con el
   hook. Siguen vigentes no empezar pasos desde el 30 % y traspasar al aceptarse el plan. Origen: "Cambia
   la regla".
@@ -46,8 +47,9 @@ Datos: `relevamiento.md`. «Turno»: una respuesta del modelo. «Traspasó»: la
 - THEN lanzan y terminan sin orden ni rechazo
 
 ### Toma (REQ-8, 9)
-- GIVEN una sesión nueva que no toma el run (sin cuota, `aislado` caído)
+- GIVEN una sesión nueva que no toma el run (`aislado` caído)
 - THEN la vieja queda abierta con sus despertadores, avisa una vez, puede terminar turnos y no lanza
+- GIVEN que falta cuota · THEN espera sin avisar y, al volver, traspasa
 
 ### Sin medida o nacida al 35 % (REQ-9)
 - THEN avisa una vez y trabaja sin orden ni bloqueo
@@ -57,8 +59,7 @@ Datos: `relevamiento.md`. «Turno»: una respuesta del modelo. «Traspasó»: la
 - WHEN pasan 10 días · THEN un informe compara con la línea de base.
 
 ## Concerns
-- **Meta de turnos:** el intent pone 5, pero el traspaso solo ya lleva 5 de mediana y 8 en los largos.
-  Propongo que 9 de cada 10 cierren en 15 o menos (hoy, 88): es una estimación y pide enmienda.
+- **Meta de 15 turnos:** es una estimación (5 de margen, 8 de traspaso, 2 de resguardo).
 - **Subagentes:** pasado el margen, revisa sin ellos.
 - **La charla con el supervisor** puede cambiar de pestaña.
 - **Es una guarda contra olvidos:** un comando disfrazado puede eludirla.
