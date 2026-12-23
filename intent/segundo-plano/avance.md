@@ -1386,3 +1386,9 @@ Motivo: 29 % de contexto; el resultado de la próxima revisión llegaría pasado
 - **Informe:** `almacen-tarea-4-informe.md`, en la carpeta git del worktree. Salidas en `/var/tmp/almacen-4/`.
 - **Riesgo aceptado:** una carpeta del almacén cambiada por un enlace no se sigue ni se cuenta; hacerlo es a propósito y rompe solo la rama propia.
 - **Sigue:** cuarta revisión adversaria con `almacen-adversario-4.md`; después, los pasos 2 a 5 de la sesión 72ecd4cc.
+
+## 2026-12-23 · cuarta revisión adversaria: aprobado con cambios · run run_173bb565bfbd
+- **Resultado** (`r_3794889e58c9`): 1 importante y 5 menores, sin críticos. Lo grave de las rondas anteriores sigue cerrado. Comprobé en el código y en las salidas el importante y el segundo.
+- **Va a arreglo:** `almacen-tarea-5.md`, en la carpeta git del worktree. Son cambios chicos: los reviso yo y los cubre el `/code-review high` de toda la rama, sin otra ronda adversaria.
+- **Riesgos aceptados:** un objeto rechazado que el principal ya tiene igual frena; una worktree nueva con el nombre de una borrada hereda su objeto retenido, con el mensaje correcto.
+- **Sigue:** los pasos 2 a 5 de la sesión 72ecd4cc.
