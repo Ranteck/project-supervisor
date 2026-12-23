@@ -1,5 +1,6 @@
 # Spec: hook de handoff (desde intent.md 2026-12-23, enmendado)
-Estado: borrador
+Estado: aceptado
+Aprobación: Denis, `msg_f90a3c5da5ec` a la pregunta `msg_daf49d0d16c5` (a, margen de 5 turnos), commit 8d545f0.
 
 Datos: `relevamiento.md`. «Turno»: una respuesta del modelo. «Traspasó»: la sesión nueva tomó el run.
 
