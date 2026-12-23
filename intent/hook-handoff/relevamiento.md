@@ -49,8 +49,9 @@ perfil personal, `claude -p --permission-mode auto` en Sonnet, con hooks de prue
 - El transcript se escribe con demora y puede no incluir los últimos mensajes: la medida puede atrasarse.
 - Dentro de un subagente, la entrada trae `agent_id`. Documentado.
 
-Sin verificar: si una sesión ya abierta toma los hooks nuevos al actualizar el plugin, y lo anterior en una
-sesión interactiva y en el perfil principal. Va como prueba en el plan.
+Una sesión ya abierta no toma los hooks nuevos: `claude plugin update --help` dice «restart required to
+apply». Sin verificar: lo anterior en una sesión interactiva y en el perfil principal. Va como prueba en el
+plan.
 
 ## Revisión del spec
 Codex (`ctx_a1b0af551ae0`) y Antigravity (`ctx_b340696a86a8`) revisaron el commit 829051e: aprobado con
