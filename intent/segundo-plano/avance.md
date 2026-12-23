@@ -1325,3 +1325,21 @@ Motivo: 30 % de contexto. Sin workers, gates ni preguntas abiertas. Los tres mer
 - **Fable (8.3):** almacén de objetos propio por worktree, que la PC incorpora recalculando los hashes. Diseño completo en `fable-objetos.md`, en la carpeta git de este worktree; pasa a `decisiones/` cuando esté arreglado.
   Descartó mi opción (almacén como alternate del repo) y montar un git viejo.
 - **Espera:** Denis decide si va completo (`msg_e15b4aceb32e`, gate en `task_853d58fa4498`). No volver a segundo plano ni lanzar con `aislado` hasta terminar.
+
+## 2026-12-23 · traspaso · sesión 72ecd4cc-0f8e-4f0d-a98f-f80734daaf53
+Motivo: 30 % de contexto. Sin workers, gates ni preguntas abiertas. Proyecto en foco. `main` sigue en `83e48af`.
+
+- **OK de Denis:** arreglo completo de `aislado` con el diseño de Fable y sus límites (`msg_79c425d859f5`), con la versión de git en el certificado. Falta pedirle el permiso de `freno`.
+- **Hecho:** `task_c7c0a9e6795b` (Antigravity) implementó el almacén en `5ce8c51..577f526`. Leí el diff entero y repetí las tres suites afectadas: 260 OK. Las demás, solo según el worker.
+- **Sin aprobar:** el adversario (Opus) lo rechazó: 3 críticos, 4 importantes y 2 menores; yo sumé 1 importante y 2 menores. Leí las salidas de los tres críticos. Todos van a arreglo.
+- **Decidido por el orquestador, distinto del diseño de Fable:** un objeto rechazado se registra, pero no hace fallar el pedido; si no, una worktree frena a todas.
+- **Descartado:** Codex para implementar: cerró el turno a los 3 segundos y le queda 9 % semanal (vuelve el 26/12), que hace falta para certificarlo. A Gemini le quedaba 12 % antes de la implementación.
+- **Archivos, en la carpeta git de este worktree:** `fable-objetos.md` (diseño), `almacen-tarea-1.md` y `almacen-tarea-2.md` (arreglos, lista para lanzar). Reproducciones en `/var/tmp/adv-objetos/`.
+
+**Lo próximo:**
+1. Lanzar `almacen-tarea-2.md`: Antigravity medio si `agy usage` da; si no, `project-supervisor:ejecutor`. Revisar el diff y las suites; segunda pasada del adversario sobre los arreglos, en contexto nuevo.
+2. Traer `main`; `/code-review high main...feat/segundo-plano`; `/pr-review-toolkit:review-pr tests errors comments types` sobre `1ad6a8a..HEAD`; suites completas.
+3. `probar-frenos` de `claude-personal` y `codex` desde la raíz, y `real.sh` (en la carpeta git) sobre este repo. Los certificados viejos no tienen el campo `git`: vencen los dos.
+4. Pasar el diseño a `decisiones/` sin detalle que sirva para atacar algo sin arreglar; prueba final nueva; permiso de `freno`; merge; actualizar `main`.
+5. Avisar al supervisor que se puede volver a segundo plano, con orden de Denis, y seguir el cierre del traspaso anterior (pasos 3 a 5), con el commit probado nuevo.
+- **Sin push desde `1ad6a8a`:** el repo es público y los tests describen fallas todavía abiertas. Pushear cuando estén arregladas.
