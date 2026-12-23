@@ -1368,3 +1368,11 @@ Motivo: 29 % de contexto; el resultado de la próxima revisión llegaría pasado
 - **Verificado por mí:** la salida del crítico (se descarta un objeto válido y el pedido sale 0) y, en el código, la causa de otros tres.
 - **Replanteo (8.6):** es la tercera ronda que falla en qué objetos entran y cuáles se descartan. Consulta en `fable-objetos-consulta-2.md` y respuesta en `fable-objetos-respuesta-2.md`, en la carpeta git de este worktree. Pestaña `fable-objetos-2`.
 - **Sigue:** con la respuesta, registrar los hallazgos con su desenlace, escribir la tarea del arreglo y lanzarla. Nada de esto se pushea todavía.
+
+## 2026-12-23 · respuesta de Fable sobre los objetos rechazados · run run_173bb565bfbd
+- **Decisión de diseño:** se borra solo lo que ya entró al principal o lo que no es el objeto que su nombre dice. El pedido sale 0 solo si entró todo; lo demás se conserva y frena el commit de esa worktree. Contrato en `fable-objetos-respuesta-2.md`.
+- **Pendiente de Denis:** el límite nuevo, que una worktree quede frenada hasta sacar el objeto o ampliar la lista (`msg_4a8849f5b223`, `gate_f693c25aa492` en `task_4e1b15160f0f`). Reemplaza al riesgo aceptado «se descarta con aviso».
+- **Tarea lista:** `almacen-tarea-4.md`, en la carpeta git del worktree. No lanzarla antes de la respuesta; si elige b, cambiar el punto A.
+- **Registrado:** `r_e2cdf87d137d` (adversario) y `r_59930b7d5d1c` (Fable).
+- **Riesgos aceptados por el orquestador:** muchas conexiones ociosas a propósito frenan los commits mientras duren; un árbol gigante retenido se relee en cada lanzamiento, con tope de 30 s.
+- **Después del arreglo:** cuarta revisión adversaria y los pasos 2 a 5 de «Lo próximo» de la sesión 72ecd4cc.
