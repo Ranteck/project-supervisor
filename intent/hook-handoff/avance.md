@@ -244,3 +244,47 @@ cada `terminal create`, y el plan lo prohíbe.
 - `plan.md` tiene los cambios de comportamiento («Cambios al implementar»).
 
 **Lo próximo:** prueba final con la revisión de cierre; después `freno pedir --operacion integrar --destino main` y OK de Denis.
+
+## 2026-12-23 · prueba final · run run_960d823c5c65 · task_68b4ff8ba4ed
+prueba final: aprueba · commit 78b0e7b09070296ef9811c43e35f8204a257b48e
+
+COMANDOS
+git rev-parse HEAD + git status --porcelain (al empezar) → exit 0, SHA correcto y árbol limpio
+nivel --proyecto → exit 0, foco (no corre firma verificar)
+grafos → exit 0, al_dia
+PYTHONDONTWRITEBYTECODE=1 bash tests/plugin.sh → exit 0 (supervisar: 1056 tests OK, 10 fallos esperados; plugin validate incluido, con advertencias en dos de sus corridas)
+medir.py <inbox> 2026-12-12 2026-12-23 → exit 0, reproduce la tabla exacta (personal 27,4 %; supervisor 9, 22/352; orquestador 42, 7,5/78; ambos 51, 11/88; otra 19, 10/38; traspaso 5/8 y 3/7; principal 18,8 %). El inbox se leyó con orca-ide (--limit 3000) y la copia se borró. Los lanzamientos 57/250 del relevamiento no salen de medir.py y no los comprobé.
+Árbol al final: la suite dejó supervisar/skills/supervisar/scripts/__pycache__/ sin seguimiento (módulos ajenos a esta rama); lo borré y git status --porcelain quedó vacío.
+
+ESCENARIOS (driver propio sobre el script traspaso, HOME temporal y orca falso)
+Orquestador cruza 30 %: orden y margen en turnos 1-5, worker-start rechazado en el 6; git commit, git push, send y su traspaso pasan (también el supervisor) → pasa
+Stop sin traspasar: frena una vez; con apertura y run perdido queda libre; el segundo Stop sin abrir no vuelve a frenar y avisa una vez → pasa
+La nueva no toma en 5 min: un solo aviso, sigue bloqueado para lanzar y para cerrarse, puede terminar turnos → pasa
+sin_medida y después traspaso fallido: salen el primer aviso, su anulación y el del traspaso → pasa
+Worker, agent_id, claude -p (transcript sdk-cli y variable de entorno), suelta y run sin intent/ al 40 %: salida vacía → pasa
+Reglas (supervisar/SKILL.md, segundo-plano.md, handoff-clear) sin contradicción hallada con el hook; sus comandos documentados se comportan como dicen en el turno 6; plugin.json registra PostToolBatch, PreToolUse, Stop y StopFailure → pasa
+Orca real: no repetida; evidencia en avance.md «paso 5, prueba real» (#1-#7 y #9 pasan o medidos; #8 aislado no probado; umbral de prueba 10).
+
+ENTREGA
+Los cinco campos de «Entrega y vuelta atrás» están completos. Antes de la prueba final, según avance.md: adversario (task_5e7c2fa763a6), /code-review high (dos pasadas y revisión fresca de 2afe75c), pr-review-toolkit y suite, hechos. PENDIENTE (no es falla): freno comprobar y OK de Denis antes del merge. main no tiene commits que falten en HEAD.
+
+REVISIÓN DE CIERRE (la hice yo, no un agente aparte, y ya había leído spec y plan; no escribí avance.md)
+Resultado esperado · "mida el contexto en cada turno y le inyecte la orden al 30 %" → cumple · escenario 1 y avance #1
+Resultado esperado · "El traspaso ocurre sin que Denis mire la pestaña" → cumple · avance #2 y #3 (umbral 10)
+Resultado esperado · "bajan el gasto sobre 300 mil y los turnos pasados del umbral" → no verificable · se mide a 10 días de instalado
+Restricciones · "umbral de 30 %, solo entre pasos, resumen automático solo si falla" → cumple · UMBRAL_DEFAULT=30, la orden dice no empezar pasos, el diff no cambia el resumen automático
+Restricciones · "No depende de que Denis mire ni de que el agente decida medir" → cumple · hooks en .claude-plugin/plugin.json (sesiones abiertas: recién al reiniciar o traspasar)
+Restricciones · "Pasado el margen no lanza; sí cierra y guarda" → cumple · escenario 1
+Restricciones · "El supervisor traspasa sin OK y lo dice en una línea" → cumple · supervisar/SKILL.md «Contexto» y avance #3
+Restricciones · "supervisores y orquestadores, en foco" → cumple · escenarios y avance #1-#3
+Restricciones · "y en segundo plano" → no verificable · el hook no mira el nivel y aislado deja escribir su estado, pero no se probó dentro de aislado (avance #8)
+Restricciones · "Margen de 5 turnos" → cumple · TURNOS_MARGEN=5, rechazo desde el 6
+Fuera de alcance · "no mover el resumen, no bajar el arranque, workers y sueltas fuera" → cumple · git diff main...HEAD y escenario 5
+Preguntas abiertas · "Ninguna" → cumple · intent.md
+Cambios · "meta 15 turnos, margen 5 no cambia" → cumple en el margen; la meta, no verificable hasta medir
+Finalización · "intent, spec y plan aceptados, plan hecho, nada sin commitear" → cumple · cabeceras, sin casillas pendientes, árbol limpio
+Flujo de punta a punta → cumple · escenarios sobre el script real y avance #1-#5
+
+deuda · pruebas · impacto 3 · riesgo 3 · esfuerzo 2 · probar el hook de traspaso dentro de aislado con un ejecutor certificado
+deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · la suite deja __pycache__ sin seguimiento en supervisar/scripts aun con PYTHONDONTWRITEBYTECODE=1
+deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · tres riesgos menores de la última revisión de traspaso (nombre tomado de otro .md de intent/, nacio_sobre sin nombre se cierra antes de la toma, pregunta vieja abierta si falla su anulación)
