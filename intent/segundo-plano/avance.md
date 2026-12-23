@@ -1398,3 +1398,4 @@ Motivo: 29 % de contexto; el resultado de la próxima revisión llegaría pasado
 - **Suites, corridas por mí sobre `424cbcb`:** 933 pasan y 10 xfail. `main` (`6264419`) ya está en la rama.
 - **En curso:** `/code-review high main...feat/segundo-plano` y `review-pr` (tests, errors, comments, types) sobre `1ad6a8a..424cbcb`, en Opus.
 - **Sigue:** arreglar lo confirmado; después, los pasos 3 a 5 de la sesión 72ecd4cc (`probar-frenos` de los dos ejecutores y `real.sh`, diseño a `decisiones/`, prueba final, permiso de `freno`, merge).
+- **Orden de merges:** panel-reabrir integra primero (`msg_3c1227ba6ea4`; espera el permiso de Denis). Traer `main` después de eso y antes de la prueba final. No toca `aislado` ni `freno`.
