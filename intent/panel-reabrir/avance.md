@@ -701,3 +701,5 @@ Denis aprobó el plan (`msg_db1f87806011`, a). El proyecto pasó a segundo plano
 **Tarea 8 aceptada:** `47ec76e`, integrada en `0215023`. Checks repetidos por el orquestador: 557/557 tests, `check` y copia en exit 0. El recorte por la vía del plugin se comprueba al instalar.
 **En marcha:** tarea 9 (`ctx_069ce5eb684e`, Codex medio, `panel-reabrir-p9`) y adversario de la 8 (`ctx_d26ad48caf0d`, Antigravity, `panel-reabrir-adv8`), los dos desde `0215023`. Briefs en `~/.claude-personal/plans/panel-reabrir/`.
 **Después:** revisar e integrar la 9, adversario de la 9, `/code-review medium main...panel-reabrir/orq`, los tres audits, fijar el release, prueba final, avisos, `freno`, merge, `update` y `restart`.
+
+**Orden de merge:** `orq-segundo-plano` integra primero su arreglo de `aislado` (prueba final sobre `2f7ef59`, `msg_63304740603f`). No mover `main` hasta su aviso; después, traer `main` y recién ahí la prueba final.
