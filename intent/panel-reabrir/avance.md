@@ -673,3 +673,13 @@ Motivo: 31 % de contexto. No hay workers trabajando ni preguntas abiertas de est
 - `orca plugin shot … --width 320` captura el panel instalado con la ventana a la vista; `--scenario` y `--act`, no.
 
 **Descartado:** invertir `is_live_terminal` (rompe la guardia) y usar `agent.resume` (podría duplicar la sesión).
+
+## 2026-12-22 · prueba en vivo de pestañas hibernadas · sesión e2e3d12d-8d2c-43e2-a87f-85ddba1096b5
+
+Orca hibernó `orq-prueba-hiberna-a` y `-b` antes de las 23:35, tras unos 30 minutos quietas. Las dos quedaron con `ptyId` nulo, `connected: true`, `verdict: exited` y ningún proceso.
+- **Leer no despierta:** `orca terminal read` en `b` devolvió la pantalla guardada y 20 s después seguía hibernada.
+- **Enviar sí:** `orca terminal send --text … --enter` despertó las dos. Mismo handle, misma pestaña, misma sesión (`--resume`), un solo proceso y el mensaje recibido una vez; respondieron en menos de 15 s.
+- **Ojo para el diseño:** Orca las retomó sin el `--model haiku --permission-mode auto` con que se abrieron. En sus procesos solo figura `--effort medium`.
+- **Sin probar:** el `terminal.sendText` del plugin, que solo escribe en el workspace activo (acá se usó el CLI), y qué muestra `agents.list` para una hibernada.
+
+Plan del arreglo del vigía: pedido a Denis en `msg_4b07b794e396`. Medido hoy: la bandeja ocupa 45.730 caracteres (33.714 bytes de datos) y sale completa en 0,4 s como proceso; el estado de los 13 proyectos, en 3,5 s.
