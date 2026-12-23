@@ -58,3 +58,9 @@ cambios los dos. Descartes:
 - **Eximir del traspaso a quien espera una respuesta de Denis** (Antigravity): esperar a Denis es lo que
   más hacen estas sesiones, y la excepción dejaría el problema como está. La regla vigente ya pasa las
   preguntas abiertas a la sesión nueva.
+
+## Para el plan
+- **Procesos de fondo de la sesión** (supervisor, `msg_c28f21f2e593`): mueren al cerrar la vieja, igual que los
+  despertadores de REQ-8. Caso real: el supervisor exporta a Langfuse cada hora con un loop en segundo plano
+  (log en `.git/supervisar/langfuse-export.log`). La vieja lo frena y la nueva lo relanza después de tomar
+  el run, para que no corran dos. `background_tasks` de `Stop` permite detectarlos.
