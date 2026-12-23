@@ -745,7 +745,7 @@ Motivo: 30 % de contexto. No hay workers trabajando ni preguntas abiertas de est
 
 **Para que decida Denis, sin frenar el release:**
 - Telegram sigue mostrando como abierta una pregunta con texto libre. Ya pasaba antes y la tarea 9 cubre solo el panel y el bot.
-- Si el orquestador no repregunta, la pregunta queda oculta en el panel y solo se ve en `estado`. Propuesta: que el vigía despierte solo al orquestador cuando una respuesta con texto libre lleva un rato sin atender, como ya hace con otros avisos. No depende de que Denis ni el supervisor miren. Es comportamiento nuevo: pide su OK.
+- (Detalle y opciones en `entrega-3.md`, decisión 4.) Si el orquestador no repregunta, la pregunta queda oculta en el panel y solo se ve en `estado`. Propuesta: que el vigía despierte solo al orquestador cuando una respuesta con texto libre lleva un rato sin atender, como ya hace con otros avisos. No depende de que Denis ni el supervisor miren. Es comportamiento nuevo: pide su OK.
 
 **Arreglos aceptados:** `ef99fd4` (Codex bajo, `ctx_800feeed3949`), integrado en `9477769`; `origin/main` (`75aa093`) integrado en `854b986`. Diff leído. Checks repetidos por el orquestador: 563/563 tests del plugin, `check` y copia en exit 0.
 
@@ -815,3 +815,5 @@ Desde este worktree, con `F=/home/denis/Proyectos/project-supervisor/supervisar/
 4. Con el `a` de Denis: anotar `<previo>` = `git rev-parse main`; `python3 $F integrar panel-reabrir/orq`; `python3 $F publicar main`.
 5. En `~/Proyectos/project-supervisor`: `orca plugin update local.supervisar-orca` y `orca plugin restart local.supervisar-orca`.
 6. Comprobar: `source.contentHash` de `orca plugin list --json` igual a `c3fe93358d246670398479ed9c504bcfc46e7df391239574aa4fdc3c403412b4`; tres `panel.refresh` seguidos sin `leer bandeja del vigía` en `failures`; y una pregunta con respuesta de texto libre que siga oculta después del `restart`.
+
+**Entrega 3:** spec y plan en borrador en `entrega-3.md`, con cuatro decisiones para Denis. Sin implementar.
