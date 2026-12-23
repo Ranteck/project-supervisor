@@ -749,6 +749,12 @@ Motivo: 30 % de contexto. No hay workers trabajando ni preguntas abiertas de est
 
 **Arreglos aceptados:** `ef99fd4` (Codex bajo, `ctx_800feeed3949`), integrado en `9477769`; `origin/main` (`75aa093`) integrado en `854b986`. Diff leído. Checks repetidos por el orquestador: 563/563 tests del plugin, `check` y copia en exit 0.
 
-**Audits sobre `ef99fd4`** (`unslop-anything`, `unslop` e `impeccable`, sobre `854b986`, `r_8932092345da`): aprobados. Es el último commit que cambia `supervisar-orca/`. Quedan cuatro menores como riesgo aceptado, todos de textos en casos raros: el aviso del bot sin título o con dos mensajes que no concuerdan, «Se cerró en otro lado» ante un texto libre que llega por chat y un error de lectura que todavía nombra la terminal. No repetir salvo que esa carpeta cambie.
+**`/pr-review-toolkit:review-pr tests errors comments types`** sobre `d3f3f29..49d3ab6` (`r_8cb774072685`): sin críticos. Aplicado en `80fbcb6`, `a99e52c` y `c9d1988`: el README describía las lecturas por terminal y no explicaba el texto libre; faltaba un test de que el vigía y la barra lo ignoran (falla si se saca la condición); y faltaban unos comentarios con el porqué. Riesgo aceptado, todo en casos raros:
+- una vista del panel de hasta un minuto puede contestar con una opción una pregunta que ya tenía texto libre;
+- la pregunta de un trabajo caído no dice que ya tuvo texto libre;
+- la tanda no informa qué pregunta salteó;
+- falta un test del bot, que está en pausa.
 
-**Release fijado:** `3f8622e…` con `contentHash` `97c5f58a…`; `test_catalogo` en verde.
+**Audits sobre `c9d1988`** (`unslop-anything`, `unslop` e `impeccable`; `r_8932092345da` y su repetición): aprobados los tres. Es el último commit que cambia `supervisar-orca/` y el que se instala. Quedan cuatro menores como riesgo aceptado, todos de textos en casos raros: el aviso del bot sin título o con dos mensajes que no concuerdan, «Se cerró en otro lado» ante un texto libre que llega por chat y un error de lectura que todavía nombra la terminal. No repetir salvo que esa carpeta cambie.
+
+**Release fijado:** `8c90acfeb99395cc9ac225d4c4fef10800d4fce3`, con `contentHash` `c3fe93358d246670398479ed9c504bcfc46e7df391239574aa4fdc3c403412b4`; `test_catalogo` en verde. Checks del orquestador sobre el mismo código: 564/564 tests del plugin, `check`, copia y readme en exit 0, y los 799 tests de Python.
