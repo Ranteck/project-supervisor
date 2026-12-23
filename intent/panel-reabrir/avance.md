@@ -569,3 +569,11 @@ causa: las pruebas previas imitaron el reposo cortando procesos con Orca cerrado
 - **Riesgo aceptado:** el aviso queda en el panel hasta que se lo cierra, aunque el trabajo ya se haya retomado.
 
 **En espera:** el merge de `segundo-plano` y la respuesta a `msg_dc6a02f1c37e`. Después: traer `main`, `test_catalogo`, checks y otra prueba final.
+
+## 2026-12-22 · integración con segundo-plano · sesión 050c805d-b997-4bcf-ba84-12179ff1b228
+
+**Decisión de Denis (`msg_4c6993b8929c`, sobre `msg_dc6a02f1c37e`):** "a) Instalar ahora lo que está listo y arreglar las dormidas en la entrega siguiente". La entrega 2 se instala aunque una pestaña hibernada por Orca no salga en el panel; eso es la entrega 3, y el intent sigue abierto.
+
+`segundo-plano` entró a `main` (`b3a8726`) y está integrado acá en `d3dd890`, sin conflictos. No cambió `supervisar-orca/`: el release fijado y los audits sobre `d0dd13c` siguen valiendo (`test_catalogo`, en verde).
+
+**Prueba de hibernación real, para la entrega 3:** workspaces `prueba-hiberna-a` (sesión `edbe503d-a287-4f6b-9d07-fd679d35a8dd`) y `prueba-hiberna-b` (`eea7b34d-d3fe-4675-9221-542e3d0b81c7`), con Claude Haiku, quietas desde las 23:03. Al hibernar: ver `terminal list`, mandar un mensaje con `orca terminal send` y contar los procesos por sesión. Después se borran con sus ramas.
