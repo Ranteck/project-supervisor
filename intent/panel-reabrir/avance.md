@@ -711,3 +711,22 @@ Denis aprobó el plan (`msg_db1f87806011`, a). El proyecto pasó a segundo plano
 - **Riesgo aceptado:** el código `estado_exit` ante un corte de 9 s de Orca al leer la bandeja, que ya existía, y el margen con CRLF en la terminal de respaldo, que igual da error y no datos a medias.
 
 **Tarea 9:** diff de `75ce84f` leído sin objeciones. Falta su `worker_done`, repetir los checks e integrarla. `test_catalogo` va a fallar hasta que se fije el release: es lo esperado.
+
+## 2026-12-23 · traspaso · sesión e2e3d12d-8d2c-43e2-a87f-85ddba1096b5
+
+Motivo: 30 % de contexto. No hay workers trabajando ni preguntas abiertas de este run. Las tareas 8 y 9 están aceptadas e integradas en `panel-reabrir/orq` (`91065b9`), sin pushear ni instalar. Rige foco.
+
+**Tarea 9 aceptada:** `75ce84f`. Checks repetidos por el orquestador: 560/560 tests del plugin, `check` y copia en exit 0; 794 tests de Python con una sola falla, `test_catalogo`, porque el release sin fijar no coincide. Se corrige en el paso 3.
+
+**Lo próximo:**
+1. **Revisiones de las dos tareas juntas,** en paralelo: un adversario nuevo para la 9 (molde: `~/.claude-personal/plans/panel-reabrir/brief-adversario8.md`) y `/code-review medium` sobre `72122b4..HEAD` (tareas 8 y 9). Registrar los desenlaces con `hallazgo`.
+2. **Un worker de arreglos** con `h_85ce5c038099` (detalle en «Adversario de la 8») y lo que pidan esas revisiones.
+3. **Audits** `unslop-anything`, `unslop` e `impeccable` sobre el último commit de `supervisar-orca/`; después, fijar el release en `supervisar/orca-catalog.json`. La sección nueva de `estado`, «Contestadas con otro texto, a la espera del orquestador», entra en el de textos.
+4. **Esperar el aviso de `orq-segundo-plano`** (`run_173bb565bfbd`): integra primero su arreglo de `aislado`, y hasta entonces no se mueve `main`. Después, traer `main`, volver a fijar el release y correr la prueba final sobre ese commit.
+5. **Antes de integrar,** avisar al supervisor y a `run_173bb565bfbd`. `freno comprobar` va a pedir permiso: cambia `supervisar/skills/supervisar/scripts/estado`. Con el permiso pedido, ningún commit hasta integrar. Luego `freno integrar`, push, `update` y `restart`.
+6. **Comprobar lo instalado:** hash igual al del catálogo; tres `panel.refresh` seguidos sin `leer bandeja del vigía` en `failures`; y una pregunta con respuesta de texto libre que siga oculta tras el `restart`.
+7. **Entrega 3, pestañas hibernadas:** la prueba en vivo está hecha («prueba en vivo de pestañas hibernadas»). Plan para que lo firme Denis y, como punto aparte, la enmienda por la pregunta reemplazada mientras escribe (`msg_b619b2b63b20`). También proponerle mostrar en el panel cuando falla la lectura del vigía.
+
+**Al cierre del intent:** además de lo ya anotado en el traspaso anterior, limpiar `panel-reabrir-adv8`. Su rama tiene un commit sin integrar a propósito (`cbb0fe8`, solo tests del adversario).
+
+**Descartado:** integrar `adversario-vigia.test.ts` entero (758 líneas, 6 tests fallan por riesgos ya aceptados).
