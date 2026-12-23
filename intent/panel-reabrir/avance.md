@@ -978,3 +978,7 @@ El paso 10 sigue trabajando. El 15 espera al 12, porque comparten archivos.
 **Paso 15:** en `panel-reabrir-p15`, rama `panel-reabrir-p15/texto-libre`, brief `brief-paso15.md`. Precisión que el plan no trae: una dormida de un proyecto en segundo plano no se despierta por correo, porque Orca la retomaría sin `aislado`; el aviso va directo al supervisor.
 
 **Hallazgo abierto, de antes:** `a` y `g` mandan correo a cualquier orquestador quieto, también a uno dormido en segundo plano, y eso lo retomaría sin `aislado` (inferido de la prueba del paso 10, sin probar). Queda fuera de esta entrega: proponerlo aparte.
+
+**Reinicio de Orca (cerca de las 11:07):** los workers de los pasos 10 y 15 (`ctx_b57958fe6608`, `task_57d4390fec2b`) siguen vivos; no se relanzó nada.
+
+**Falla del panel tras el reinicio** (`msg_f22c9c611bfa`, `msg_76714ba2b82b`): causa confirmada y arreglo propuesto en `tarea-16.md`, en borrador. Pregunta `msg_8ce9a2d17bc4`, con gate sobre `task_5778de97cd35`. Si se aprueba, va después del 15. Captura: `~/.claude-personal/plans/panel-reabrir/captura-reinicio-pestana-cerrada.png`.
