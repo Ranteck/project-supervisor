@@ -872,3 +872,5 @@ Codex medio, contexto nuevo, dos pasadas (`ctx_c1fff80c9c81`, `ctx_e0bc7197b88a`
 - **Dato nuevo:** Orca también duerme supervisores (hoy, dos de siete pestañas dormidas). De ahí sale el REQ-23.
 - **Riesgo aceptado:** un aviso del vigía pendiente se pierde si se reinicia el plugin mientras `estado` sigue fallando; ya estaba en Concerns.
 - **Descartado:** contar el despertar de `a` o `g` como el de `h`. Avisan cosas distintas, y Denis pidió despertar al que leyó y no atendió.
+
+**Spec de la entrega 3 aceptado** (`msg_4215eca0a754`, a) y pasado a `spec.md`. Antes Denis había contestado con una pregunta (`msg_2561fdd6ada5`), que no contó como aprobación. El plan sigue en borrador en `entrega-3.md`.
