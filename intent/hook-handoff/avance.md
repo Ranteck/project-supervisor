@@ -53,3 +53,39 @@ Run `run_960d823c5c65`. Commits: `0861522` y el de este registro, locales, sin p
 
 **Lo próximo**
 1. Lanzar el worker del paso 1 (hijo de su paso, con `--parent`), revisarlo y aceptarlo; después, el orden del plan.
+
+## 2026-12-23 · traspaso · sesión 53a21d85-e150-4d63-8095-a7d8b6c2f825
+Run `run_960d823c5c65`. Commits: `edaaef7..3c25c7f` en `hook-handoff/orq` y `a6ec1ce` en `hook-handoff-p4/reglas`, locales, sin pushear.
+
+**Hecho**
+- Paso 1 aceptado (`edaaef7`): sin diferencias con el `contexto` anterior en unos 45 transcripts reales; peor caso 0,115 s con 19,9 MB.
+- Paso 2 aceptado (`4b5360b` y su arreglo `3c25c7f`): contra 1063 comandos reales ya no se escapa ninguna de las formas de lanzar buscadas (antes, 70).
+- Paso 4 entregado y revisado, sin aceptar (`a6ec1ce`, worktree `hook-handoff-reglas`): E6, E7, E43 y E128 en 2 de 2, calificados por el worker.
+
+**Decisiones**
+- Sin nombre propio válido, `terminal create` pasa y cuenta como apertura propia: si no, la sesión no podría traspasar.
+- `SinMedida` avisa solo en `Stop` y solo con rol; `CLAUDE_CODE_ENTRYPOINT` que empieza con `sdk` deja afuera a `claude -p` (probado).
+- El segundo `Stop` del mismo `prompt_id` sin abrir pasa a `falla`. Cambia una aserción de un test del paso 2.
+- Paso 4 en Sonnet: a Gemini le quedaba 9 % semanal, y a Codex, 9 %.
+
+**Descartes**
+- Rechazar los comandos que no se pueden analizar, y exigir que `--command` abra Claude (revisión automática de seguridad): el plan deja pasar
+  ante la duda y el spec acepta que es una guarda contra olvidos.
+- `nohup`, `xargs` y scripts en archivos: mismo motivo.
+
+**Abierto**
+- Paso 3 en curso: `ctx_9199a71e1336` (tarea `task_6aa699fe8ad8`), Antigravity, en la carpeta del orquestador. Sus tres dudas se contestaron en `msg_d2ad114ff5ee`.
+- Pregunta a Denis `msg_308bb37e1b77`, con gate `gate_32d203290f1b` en el paso 4: si el supervisor traspasa fuera de `aislado` en segundo plano.
+- Al paso 4 le falta: E8 (pide proponer y esperar OK) y el criterio 1 de E102 (medir en cada turno) contradicen la regla nueva; aplicar la
+  respuesta de Denis; comparar los textos con lo que haga el paso 3; integrar su rama y borrar el worktree.
+- Una mudanza con `orca worktree create` después del turno 5 se rechaza. No se decidió si alcanza con prepararla antes.
+- `tests/plugin.sh` no queda en verde: `test_large_fetch_inside_still_works` y
+  `test_loose_object_folder_cannot_be_renamed_and_new_objects_still_land_in_it` de `test_aislado.py` fallan también en `2fba01b`, por «Enlace
+  cruzado entre dispositivos». Son de `run_173bb565bfbd`; hay que resolverlos antes de integrar.
+- `claude plugin validate` sin correr sobre `a6ec1ce`: una regla de Denis pide su confirmación.
+- Un worker de Codex arrancó sin herramienta para ejecutar comandos (`ctx_eae29bf160ed`). Causa desconocida.
+
+**Lo próximo**
+1. Al llegar el paso 3: leer el diff, correr la suite repartida por archivo y aceptarlo o mandar un arreglo.
+2. Con la respuesta de Denis, resolver el gate y mandar un solo arreglo del paso 4 con lo de arriba.
+3. Después, el paso 5.
