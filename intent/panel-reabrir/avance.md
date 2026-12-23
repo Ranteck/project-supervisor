@@ -1049,3 +1049,25 @@ Motivo: 30 % de contexto. Aceptados e integrados: 10 a 15. Sin preguntas ni gate
 **`main` (`6264419`) integrado** en `0ccb00f`, sin conflictos y sin cambios en `supervisar-orca/`. `test_nivel`, `test_correr_escenario` y `test_estado`, en verde.
 
 **Audits en marcha sobre `dc36e3f`** (`unslop-anything`, `unslop` e `impeccable`), en subagentes de esta sesión, sobre lo que cambió desde `c9d1988`. `orca plugin shot --scenario` sigue sin poder usarse: la captura a 320 px va con el panel instalado.
+
+**Audits terminados** sobre `dc36e3f` (`r_6a38735fe658`): `unslop-anything` e `impeccable`, aprobados; `unslop`, con cambios. Se arreglan cinco en un retoque: `h_49f17d52fe5e` (importante: «Abrila en Orca» no dice que falta escribirle «seguí»), `h_61c38be15fb9`, `h_3cd9bd332868`, `h_804a67ac7a89` y `h_9770ba578272`. Tres quedan como riesgo; el aviso de lectura fallida no nombra el proyecto, pero cada supervisor cubre uno solo.
+
+## 2026-12-23 · traspaso · sesión 1c173425-f721-45dc-b1a2-251dc3758d40
+
+Motivo: 29 % de contexto. Pasos 10 a 16, adversario, `/code-review`, `review-pr` y sus arreglos: aceptados e integrados. Sin preguntas ni gates abiertos. Rige foco. Rama sin pushear, desde `83e48af`.
+
+**Trabajando:** solo el retoque de los audits, `task_ce54e92ad0de`, `ctx_4462e0003de5`, Codex `gpt-6.2-sol` en low, en `panel-reabrir-ret3`. Brief: `~/.claude-personal/plans/panel-reabrir/brief-retoque-audits-e3.md`. Si se corta por cuota (la semanal de Codex estaba al 89 % a las 09:52), seguirlo con Claude Sonnet en una pestaña propia.
+
+**Lo próximo:**
+1. **Al reportar el retoque:** leer el diff, correr `orca plugin test` (hoy 657), `check` y copia en paralelo, integrar y borrar el worktree.
+2. **Repetir los tres audits** solo sobre el diff del retoque: la regla de Denis pide que cubran el último commit que se instala.
+3. **Fijar el release** en `supervisar/orca-catalog.json`, según «Entrega» del `CLAUDE.md` del repo. Con eso `test_catalogo` pasa a verde.
+4. **Prueba final** (paso 8 de `supervisar`), sobre el commit con el release fijado.
+5. **Integrar:** avisar antes al supervisor y a `run_173bb565bfbd`, `freno` (la rama toca scripts de `supervisar`), anotar el SHA de `main`, merge, `update`, `restart` y comprobar el `contentHash`.
+6. **Con el panel instalado:** capturar a 320 px; despertar una dormida de verdad y mandar un aviso por correo a otra; y pedirle a Denis, por el panel, que reinicie Orca y lo mire los primeros 45 s.
+
+**Para proponerle a Denis aparte, sin frenar esta entrega:**
+- `supervisar/SKILL.md` no dice qué hace el supervisor con `vigía: no puedo leer` ni `vigía: respuesta sin atender`. Cambiarla pide su OK.
+- `a` y `g` mandan correo también a un orquestador dormido en segundo plano, y Orca lo retomaría sin `aislado` (inferido, sin probar).
+
+**Al cierre del intent:** el ítem de las pestañas hibernadas en `intent/deuda.md`; y los worktrees `adv8`, `adv9` y `final2` a `final5`, con sus ramas.
