@@ -457,3 +457,27 @@ Motivo: 29 % de contexto. No hay preguntas abiertas de este run.
 - **Riesgo aceptado:** con varias reaperturas lentas en cola, el pedido del panel puede vencer a los 90 s antes del aviso «Falta pedirle que retome».
 
 **Arreglo en marcha:** `task_7a7f206618e3` (`ctx_84c6e70021d1`), Claude Sonnet 5.6 en medium, en `panel-reabrir-fix4`, que sale de `8b4e4fb` y ya trae los tests del adversario. Al aceptarlo se integran los dos; después se borran `panel-reabrir-fix4` y `panel-reabrir-adv2`, y siguen los tres audits.
+
+**Arreglos aceptados:** `147cb12`, integrado en `60f142e` con los tests del adversario (`8b4e4fb`), que pasan sin editarse. Diff revisado y checks corridos por el orquestador: `orca plugin test` (550) y `check`, copia, readme, catálogo, `test_estado` (99), propiedades, guardia y los tres módulos adversarios de `estado` que tocan esto, todo en exit 0. Worktrees `panel-reabrir-p7`, `-fix4` y `-adv2` borrados con sus ramas.
+- Se cambió una aserción de `adversario-reabrir.test.ts`: exigía la ruta con caracteres de shell en el mensaje, y ahora esa ruta se omite.
+
+**Audits de la entrega 2** (`unslop-anything`, `unslop` e `impeccable`, sobre `1c50938..60f142e`, `r_f1ecd3900b34`): aprobados con dos retoques de texto, aplicados en `03c88ce` (550 tests y `check` en exit 0). Es el último commit que cambia `supervisar-orca/`: lo auditado más esos dos textos.
+- **Riesgo aceptado:** con varios avisos a la vez, los botones «Cerrar aviso» comparten nombre, como los que ya había.
+- **Sin comprobar:** el panel dibujado. `orca plugin shot --scenario` pide la ventana de Orca oculta, y Denis no puede minimizarla; se captura el panel instalado.
+
+**Release fijado** en `a9615d0`: commit `2ffa2e2f`, `contentHash` `32df353f…`. El instalado sigue siendo `fc232b18…`.
+
+## 2026-12-22 · traspaso · sesión d2f383ff-7f18-42ed-95c8-04a2b717fb15
+
+Motivo: 30 % de contexto. Ningún worker sigue trabajando y no hay preguntas abiertas de este run. Los pasos 6 y 7 están aceptados.
+
+**Lo próximo:**
+1. Ver si `main` avanzó (`orq-segundo-plano` también cambia `estado` y el catálogo). Si avanzó, integrarla, repetir los checks y volver a fijar el release.
+2. Prueba final con un worker nuevo. El borrador está en `/tmp/claude-1000/s/793602180789/scratchpad/pf-head.md`: reemplazar `@@SHA@@` por el HEAD completo. Si `/tmp` se borró, rehacerlo desde `assets/prueba-final.md` de `supervisar`.
+3. Si aprueba: anotar el SHA de `main`, mergear, push, `update` y `restart` en la carpeta principal, y comparar el `contentHash` instalado con el del catálogo.
+4. Comprobación de la entrega 2: capturas del panel instalado con «Suspendido»; tocar un trabajo con la pestaña dormida y contar un solo proceso de esa sesión. Necesita que Denis cierre y abra Orca; el caso real queda para el próximo reinicio de la PC.
+5. Al cierre: OK de Denis para sacar de `intent/deuda.md` el ítem de los 3,6 s y el de «Suspendido», y para borrar `feat/panel-dormidas` (sin mergear). Limpiar `panel-reabrir-final2` y la prueba final nueva.
+
+**Descartado:** avisarle a la sesión reabierta que el intent sigue en pausa (el clic es el OK de Denis para retomar).
+**Fuera de este cambio, sin tocar:** un trabajo caído, no pausado, tampoco sale en «Pestaña cerrada» si su carpeta tiene otra terminal viva (`estado` lo trata como posible traspaso).
+**Sin pushear:** todos los commits de `feat/panel-reabrir` posteriores a `1c50938`.
