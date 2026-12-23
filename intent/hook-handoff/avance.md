@@ -327,3 +327,15 @@ Motivo: 31 % de contexto. Foco. Sin workers activos, despertadores ni procesos d
   con el commit probado (`78b0e7b09070296ef9811c43e35f8204a257b48e` si no hay otra prueba final). La deuda del REQ-11 ya apunta a `intent/archivo/`.
 - **Limpieza:** las pestañas `arreglo-traspaso` y `arreglo2-traspaso` siguen abiertas porque `avisos` no pudo leerlas: que las cierre Denis. Este worktree lo borra el supervisor.
 - **Sin confirmar:** que el workflow «Sincronizar espejos» de `main` haya terminado bien; seguía corriendo.
+
+## 2026-12-23 · aviso en cada falla nueva · run_960d823c5c65 · task_7eb06e9ca616
+- **Respuesta de Denis:** «a) Avisar en cada falla nueva (★)» (`msg_d0040f084f3c`); gate resuelto. REQ-9 y «Avisos» enmendados en `c0abca3`.
+- **`2eb1313`** (task_5ac422b22d58): tras bajar del 30 %, otra falla de traspaso avisa de nuevo; los avisos de los otros tipos no se repiten. El test que
+  fijaba un solo aviso pasó a esperar dos, porque cambió el requisito.
+- **Revisiones:** `/code-review medium` (`r_c14188fd8978`) y adversario Codex (`r_8d59bb4cd5bf`, 12 secuencias al azar con 26 fallas y su resumen).
+- **`cecf90d`** (task_5d6b10ed9518): no poder medir no pisa una falla de traspaso durante un reintento (`h_9e9bd33a3bed`), y un aviso reemplazado ya no se
+  retira como «traspaso resuelto» (`h_65f9e62f0ab8`). Revisado por el orquestador, sin otra pasada por su tamaño.
+- **Riesgos aceptados:** la pregunta vieja queda abierta si falla su anulación y el envío siguiente anda (`h_721735b3b341`, `h_fb5b8f05f716`; el adversario la
+  calificó de importante, pero no pierde trabajo y ya estaba en la deuda); si el resumen automático deja sobre el 30 % a una sesión con un traspaso fallido,
+  pasa a `nacio_sobre` y se desbloquea.
+- **No se repitió:** la prueba en Orca real, la de dentro de `aislado` ni `pr-review-toolkit`; el cambio es solo de los avisos.
