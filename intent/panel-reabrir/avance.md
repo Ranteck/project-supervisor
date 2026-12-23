@@ -685,3 +685,9 @@ Orca hibernó `orq-prueba-hiberna-a` y `-b` antes de las 23:35, tras unos 30 min
 Plan del arreglo del vigía: pedido a Denis en `msg_4b07b794e396`. Medido hoy: la bandeja ocupa 45.730 caracteres (33.714 bytes de datos) y sale completa en 0,4 s como proceso; el estado de los 13 proyectos, en 3,5 s.
 
 **Para el plan de la entrega 3, hallazgo de Denis vía supervisor (`msg_b619b2b63b20`):** escribía un comentario en una pregunta cuando otra la reemplazó. El panel rechazó el envío, y está bien porque las opciones habían cambiado, pero lo dejó en la pregunta vieja y tuvo que buscar la nueva y copiar su texto. Propuesta: avisar apenas se reemplaza, con un botón para ir a la nueva que conserve el texto, sin enviarlo ni elegir opción. No está en el intent: pide una enmienda con su OK, como punto aparte. Fuera de la tarea 8.
+
+## 2026-12-22 · tarea 8 bloqueada por `aislado` · sesión e2e3d12d-8d2c-43e2-a87f-85ddba1096b5
+
+Denis aprobó el plan (`msg_db1f87806011`, a). El proyecto pasó a segundo plano y la rama ahora es `panel-reabrir/orq`. Paso `task_e4f67d8a7fc6`, sin worker: `aislado` se negó a abrir Codex con `versioned_secret`, «15 secreto(s) versionado(s)» (`unit_id` `eac749552db34d698a7cf2fd237adf57`).
+- Causa sin conocer: no se leyó el inventario. Pedido al supervisor que lo diagnostique quien mantiene `aislado`. No se lanza por otra vía.
+- Listo para retomar: worktree `panel-reabrir-p8` (`panel-reabrir-p8/vigia`, desde `72122b4`) y el brief en `~/.claude-personal/plans/panel-reabrir/brief-paso8.md`.
