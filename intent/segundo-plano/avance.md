@@ -1306,3 +1306,15 @@ Motivo: 30 % de contexto. Sin workers, gates ni preguntas abiertas. Los tres mer
 4. Con el nivel en segundo plano, este intent conserva las firmas de foco (se aceptó antes), pero la rama pasa a `segundo-plano/orq` y el archivo se integra con `freno comprobar` e `integrar` (`assets/segundo-plano.md`, «Intent y firmas» y «Cierre»).
 5. Anotar las comprobaciones, archivar en `intent/archivo/segundo-plano/`, integrar y mandar `cierre:` con el commit probado `2f7ef599f275d02befad4bffc731ee11f147d669`.
 - **Para decirle a Denis al cierre:** quedan las ramas locales `Ranteck/segundo-plano-p11` y `-p11b` (respaldo de un paso descartado) y las cuatro unidades de systemd fuera de los dotfiles.
+
+## 2026-12-23 · cierre frenado: git 2.98 no commitea adentro de `aislado` · run run_173bb565bfbd
+- **Hecho:** panel-reabrir avisó que quedó instalado (`msg_a820f03cb075`) y `main` (`83e48af`) está en la rama. Denis ordenó segundo plano (`msg_99e6a1ac7a61`) y el supervisor lo fijó (`msg_fa24c048edf2`).
+- **Certificados:** `aislado`, `freno`, `gh` y `git` de `scripts/` no cambiaron. Claude Code pasó de 2.1.356 a 2.1.357: `stale_executor`. `probar-frenos claude-personal` sale 1: 48 de 48 ataques frenados, pero falta
+  `firma-spec` (`permitted`, `missing_labels`). `ejecutores.json` no cambió. `codex` figura vigente, pero no sirve: la falla es de git, no del ejecutor.
+- **Falla:** `git add`, `git commit -a` y `git stash` dan «Enlace cruzado entre dispositivos no permitido» y `fatal: failed to commit object transaction`.
+  causa: el paquete git pasó hoy a las 09:14 de 2.56.1 a 2.98.0; el nuevo escribe en `objects/tmp_objdir-*` y mueve a `objects/xx/`, y `aislado` monta aparte cada `xx` que ya existe · cambio: pendiente de Denis (`msg_5a1630736ace`)
+- **Reproducido** en un repo descartable, con un `bwrap` que monta aparte una carpeta `objects/xx`: 2.98.0 sale 128 y 2.56.1 sale 0. Este repo tiene las 256 carpetas, así que acá falla con cualquier contenido nuevo.
+- **Descartado:** `core.fsync`, `core.fsyncMethod` y `core.createObject` no lo evitan. `core.bigFileThreshold=1` anda en esa prueba, pero pide escribir en `objects/pack`, que `aislado` deja en solo lectura.
+- **Idea sin probar:** empaquetar siempre los objetos sueltos al lanzar y no montar aparte las carpetas que queden vacías. Tiene que seguir pasando `test_loose_object_folder_cannot_be_renamed_and_new_objects_still_land_in_it`.
+- **La prueba no lo ve siempre:** el repo de `probar-frenos` tiene pocas carpetas `xx` y falla solo si un objeto nuevo cae en una de ellas; el arreglo debe crear las 256.
+- **Sigue:** con la respuesta, resolver `gate_6050a8d8077f` (`task_610a6a6cf8b7`). El arreglo toca `aislado`: revisión, suites, `probar-frenos` de los dos ejecutores, prueba final nueva y permiso de `freno`. Hasta entonces, sin lanzamientos ni cierre.
