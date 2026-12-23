@@ -1318,3 +1318,10 @@ Motivo: 30 % de contexto. Sin workers, gates ni preguntas abiertas. Los tres mer
 - **Idea sin probar:** empaquetar siempre los objetos sueltos al lanzar y no montar aparte las carpetas que queden vacías. Tiene que seguir pasando `test_loose_object_folder_cannot_be_renamed_and_new_objects_still_land_in_it`.
 - **La prueba no lo ve siempre:** el repo de `probar-frenos` tiene pocas carpetas `xx` y falla solo si un objeto nuevo cae en una de ellas; el arreglo debe crear las 256.
 - **Sigue:** con la respuesta, resolver `gate_6050a8d8077f` (`task_610a6a6cf8b7`). El arreglo toca `aislado`: revisión, suites, `probar-frenos` de los dos ejecutores, prueba final nueva y permiso de `freno`. Hasta entonces, sin lanzamientos ni cierre.
+
+## 2026-12-23 · arreglo de `aislado` para git 2.98: diseño · run run_173bb565bfbd
+- **OK de Denis:** volver a foco y arreglar (`msg_c5c282114e87`), y que el certificado registre la versión de git (`msg_930280d1e715`). Foco fijado (`msg_143eaec82f81`).
+- **Primer worker** (`task_59cc65635552`, Codex medio): descartó «empaquetar siempre y no montar las carpetas», 6 tests en rojo y menos protección. Dejó sin commitear el test que falla y las 256 carpetas en `probar-frenos`.
+- **Fable (8.3):** almacén de objetos propio por worktree, que la PC incorpora recalculando los hashes. Diseño completo en `fable-objetos.md`, en la carpeta git de este worktree; pasa a `decisiones/` cuando esté arreglado.
+  Descartó mi opción (almacén como alternate del repo) y montar un git viejo.
+- **Espera:** Denis decide si va completo (`msg_e15b4aceb32e`, gate en `task_853d58fa4498`). No volver a segundo plano ni lanzar con `aislado` hasta terminar.
