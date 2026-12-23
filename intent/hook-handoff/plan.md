@@ -164,12 +164,12 @@ dos y `supervisar/tests/escenarios.md` (E6, E7, E43 y uno nuevo).
 
 ### Tarea 5: prueba real en Orca
 **Archivos:** `intent/hook-handoff/avance.md`.
-- [ ] Con `claude --plugin-dir <worktree>`, un run descartable y `SUPERVISAR_TRASPASO_UMBRAL=5` (solo para pruebas; entero
+- [x] Con `claude --plugin-dir <worktree>`, un run descartable y `SUPERVISAR_TRASPASO_UMBRAL=5` (solo para pruebas; entero
   de 1 a 99, si no, 30), en pestañas interactivas en modo auto: un orquestador en cada perfil y un supervisor de un
   repo de prueba. Comprobar orden a mitad de tarea, rechazo, traspaso, toma y cierre; un traspaso que no toma el run
   deja un solo aviso y se recupera; un loop y un cron de prueba no se pierden ni se duplican; un worker de Claude
   y un `claude -p` no ven nada. Confirmar con `traspaso.log` que corrió el código del worktree. Repetir uno dentro de `aislado` si hay ejecutor certificado; si no, anotarlo.
-- [ ] Anotar salidas, latencia y lo que no se pudo probar. La cuota y el turno noche quedan con tests simulados: no se provocan en real.
+- [x] Anotar salidas, latencia y lo que no se pudo probar. La cuota y el turno noche quedan con tests simulados: no se provocan en real.
 
 ## Tests por requisito
 | Comportamiento | REQ | Tarea |
