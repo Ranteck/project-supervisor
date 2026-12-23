@@ -1,5 +1,7 @@
 # Intención: hook de handoff
-Autor: Denis · Estado: borrador · Fecha: 2026-12-23
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-23
+Aceptación: Denis, `msg_4d8efd2ee8a1` a la pregunta `msg_b235644b9956`, versión de3a20fd253a. Sin firma formal:
+`firma` la rechazó con `not_segundo_plano` porque el proyecto ya había vuelto a foco.
 
 ## Problema
 El traspaso al 30 % (`intent/archivo/menos-tokens/`) depende de que el agente corra `scripts/contexto`
