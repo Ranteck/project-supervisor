@@ -1043,3 +1043,9 @@ Motivo: 30 % de contexto. Aceptados e integrados: 10 a 15. Sin preguntas ni gate
 - **Test intermitente, causa encontrada:** es del test. `advanceAndFlush` no espera la E/S real del refresco del bot; reproducido ocupando los hilos de libuv.
 
 **Arreglos lanzados:** `task_2cdc2225bfa2`, `ctx_bafab05df044`, Claude Sonnet 5.6 en medium, en `panel-reabrir-fixe3`, rama `panel-reabrir-fixe3/arreglos`, que parte de `77c2f66`. Al integrarla entran también los tests del adversario; después se borran los dos worktrees.
+
+**Arreglos aceptados e integrados** (`dc36e3f`, merge `d8877d7`; incluye los tests del adversario, `77c2f66`). Diff leído; corridos por el orquestador: `orca plugin test` 657, `check` y copia en verde; Python, 804 tests con los tres fallos conocidos (el `commit` del catálogo y dos de `test_aislado`). Un assert de `reabrir.test.ts` cambió porque cambió el mensaje pedido en `h_f6993f151e9b`. Worktrees y ramas `adve3` y `fixe3`, borrados.
+
+**`main` (`6264419`) integrado** en `0ccb00f`, sin conflictos y sin cambios en `supervisar-orca/`. `test_nivel`, `test_correr_escenario` y `test_estado`, en verde.
+
+**Audits en marcha sobre `dc36e3f`** (`unslop-anything`, `unslop` e `impeccable`), en subagentes de esta sesión, sobre lo que cambió desde `c9d1988`. `orca plugin shot --scenario` sigue sin poder usarse: la captura a 320 px va con el panel instalado.
