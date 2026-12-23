@@ -184,6 +184,9 @@ Ajustes de las dos revisiones (`avance.md`, 2026-12-23). Donde contradicen la Ta
 - **`nacio_sobre`:** no bloquea lanzamientos, pero admite una sola apertura propia viva y no se cierra mientras exista.
 - **Reintento fallido tras una falla:** el bloqueo sigue, también en los turnos 1 a 5.
 - **Avisos:** uno de cada ciclo de run, más el de traspaso fallido si el anterior era de otro tipo: esa sesión queda bloqueada y Denis tiene que saberlo.
+  Desde la enmienda de REQ-9 (`msg_d0040f084f3c`), si la sesión baja del 30 % y otro traspaso falla, sale un aviso nuevo; dentro de una misma
+  falla sigue siendo uno, y los de `sin_medida` y `nacio_sobre` no se repiten. `test_p8_un_solo_aviso_tras_resumen` fijaba la regla vieja y
+  pasa a esperar dos preguntas.
 
 ## Tests por requisito
 | Comportamiento | REQ | Tarea |
@@ -196,7 +199,7 @@ Ajustes de las dos revisiones (`avance.md`, 2026-12-23). Donde contradicen la Ta
 | El supervisor traspasa y avisa en una línea | 6 | 4, 5 |
 | Worker, subagente, suelta y `claude -p`, sin efecto; dos perfiles | 7 | 2, 5 |
 | No cierra sin la toma; pasa despertadores y procesos | 8 | 3, 4 |
-| Un aviso por sesión; cuota sin aviso | 9 | 3, 5 |
+| Un aviso por falla de traspaso y uno por sesión de los otros; cuota sin aviso | 9 | 3, 5 |
 | Reglas y hook coinciden | 10 | 4 |
 | `medir.py <inbox> 2026-12-12 2026-12-23` da la tabla de `relevamiento.md` (comprobado el 2026-12-23) | 11 | prueba final |
 

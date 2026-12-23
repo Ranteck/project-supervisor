@@ -312,3 +312,67 @@ Con el OK: `freno habilitar`, `freno comprobar`, merge y «Después del merge» 
 **Límite conocido que faltó informar antes del OK:** si un traspaso falla, el resumen automático baja del 30 % (se retira el aviso y se desbloquea) y en el mismo run
 falla otro traspaso, la sesión se bloquea de nuevo sin aviso. Lo reprodujo la revisión `r_e9ffe0f72b3c`; sigue la regla «un aviso por sesión» (REQ-9) y
 `test_p8_un_solo_aviso_tras_resumen` lo fija. Se le pregunta a Denis si se cambia; el intent no se archiva hasta su respuesta.
+
+## 2026-12-23 · traspaso · sesión 4a19eec3-9531-4053-8ec9-dba47d38be52
+Motivo: 31 % de contexto. Foco. Sin workers activos, despertadores ni procesos de fondo. El hook está mergeado, pusheado e instalado; falta decidir y cerrar.
+- **Abierta:** `msg_d8639383a92a` (¿avisar también en la segunda falla de la misma sesión?), con gate `gate_c56c77c78ea5` en `task_7eb06e9ca616`. No archivar antes de su respuesta.
+
+**Lo próximo, con la respuesta (resolver antes el gate):**
+- **a) Avisar en cada falla nueva:** enmendar REQ-9 en `spec.md` y «Avisos» en `plan.md` citando la respuesta. Un worker Sonnet nuevo con TDD, hijo de `task_7eb06e9ca616`:
+  cuando el aviso de traspaso se anula al bajar del umbral, `avisado` deja de tapar la falla siguiente, sin repetir avisos de una misma falla ni de
+  `sin_medida`. `test_p8_un_solo_aviso_tras_resumen` pasa a esperar dos preguntas: cambia porque cambió el requisito (6.2). Después revisión fresca, suite, prueba
+  final nueva, `freno pedir`, OK de Denis y otra vez «Después del merge».
+- **b) Dejarlo así:** sumar el límite a `intent/deuda.md`.
+- **Cierre, en los dos casos:** mover la carpeta a `intent/archivo/hook-handoff/` (`docs: archive the hook-handoff intent`), integrar y pushear `main`, y mandar `cierre:`
+  con el commit probado (`78b0e7b09070296ef9811c43e35f8204a257b48e` si no hay otra prueba final). La deuda del REQ-11 ya apunta a `intent/archivo/`.
+- **Limpieza:** las pestañas `arreglo-traspaso` y `arreglo2-traspaso` siguen abiertas porque `avisos` no pudo leerlas: que las cierre Denis. Este worktree lo borra el supervisor.
+- **Sin confirmar:** que el workflow «Sincronizar espejos» de `main` haya terminado bien; seguía corriendo.
+
+## 2026-12-23 · aviso en cada falla nueva · run_960d823c5c65 · task_7eb06e9ca616
+- **Respuesta de Denis:** «a) Avisar en cada falla nueva (★)» (`msg_d0040f084f3c`); gate resuelto. REQ-9 y «Avisos» enmendados en `c0abca3`.
+- **`2eb1313`** (task_5ac422b22d58): tras bajar del 30 %, otra falla de traspaso avisa de nuevo; los avisos de los otros tipos no se repiten. El test que
+  fijaba un solo aviso pasó a esperar dos, porque cambió el requisito.
+- **Revisiones:** `/code-review medium` (`r_c14188fd8978`) y adversario Codex (`r_8d59bb4cd5bf`, 12 secuencias al azar con 26 fallas y su resumen).
+- **`cecf90d`** (task_5d6b10ed9518): no poder medir no pisa una falla de traspaso durante un reintento (`h_9e9bd33a3bed`), y un aviso reemplazado ya no se
+  retira como «traspaso resuelto» (`h_65f9e62f0ab8`). Revisado por el orquestador, sin otra pasada por su tamaño.
+- **Riesgos aceptados:** la pregunta vieja queda abierta si falla su anulación y el envío siguiente anda (`h_721735b3b341`, `h_fb5b8f05f716`; el adversario la
+  calificó de importante, pero no pierde trabajo y ya estaba en la deuda); si el resumen automático deja sobre el 30 % a una sesión con un traspaso fallido,
+  pasa a `nacio_sobre` y se desbloquea.
+- **No se repitió:** la prueba en Orca real, la de dentro de `aislado` ni `pr-review-toolkit`; el cambio es solo de los avisos.
+
+## 2026-12-23 · prueba final · run run_960d823c5c65 · task_e010ca26804e
+prueba final: aprueba · commit 3c1db61464203a795332b88ee9a13fd8567d0540
+
+git rev-parse HEAD + git status --porcelain (al empezar) → exit 0, SHA correcto y árbol limpio
+nivel --proyecto . → exit 0, foco (no corrí firma verificar)
+grafos → exit 0, al_dia
+PYTHONDONTWRITEBYTECODE=1 bash tests/plugin.sh → exit 0 (supervisar: 1062 tests OK, 10 fallos esperados; claude plugin validate pasa, con advertencias; borré el __pycache__ conocido y el árbol quedó limpio)
+Segunda falla tras bajar del 30 %: aviso anulado, segundo aviso y lanzamientos bloqueados → pasa
+Misma falla con 8 turnos y 16 fines de turno más: un solo envío → pasa
+sin_medida y nacio_sobre a lo sumo una vez, también tras un aviso de traspaso retirado (ahí, cero) → pasa
+Stop sin medida (sin ventana y sin transcript) en falla, pendiente, abriendo y esperando: no cambia estado, no envía ni anula, sigue bloqueado → pasa
+Orquestador: orden en turnos 1-5, worker-start rechazado en el 6; commit, push, send y su traspaso pasan → pasa
+Worker, agent_id, claude -p, suelta sin run y con run sin intent/ al 40 %: salida vacía, sin estado ni avisos → pasa
+
+ENTREGA: los cinco campos están completos. Antes de la prueba final (avance.md): adversario hecho (Codex, r_8d59bb4cd5bf); suite hecha (la repetí); /code-review high corrió sobre el código original y sobre el cambio de REQ-9 fue medium (r_c14188fd8978), no high como dice el plan; pr-review-toolkit no se repitió. Lo no repetido (Orca real, aislado, pr-review-toolkit) me parece justificado: el diff de producción es de pocas líneas y solo toca avisos y su estado, sin cambiar roles, bloqueo en el umbral ni plugin.json. Observación: cecf90d solo lo revisó el orquestador. freno comprobar y OK de Denis quedan para después.
+
+REVISIÓN DE CIERRE (la hice yo, sin agente aparte y habiendo leído spec y plan; no escribí avance.md)
+Resultado esperado · "mida el contexto en cada turno y le inyecte la orden al 30 %" → cumple · escenario del orquestador; .claude-plugin/plugin.json registra el hook
+Resultado esperado · "El traspaso ocurre sin que Denis mire la pestaña" → cumple · avance.md paso 5 #2 y #3 y prueba en aislado, sobre código anterior a REQ-9
+Resultado esperado · "bajan el gasto sobre 300 mil y los turnos pasados del umbral" → no verificable · se mide a 10 días de instalado
+Restricciones · "umbral 30 %, solo entre pasos, resumen automático solo si falla" → cumple · traspaso:20 UMBRAL_DEFAULT=30; el diff no toca el resumen
+Restricciones · "No depende de que Denis mire ni de que el agente decida medir" → cumple · hooks en plugin.json
+Restricciones · "Pasado el margen no lanza; sí cierra y guarda" → cumple · escenario del orquestador; límite aceptado: resumen que deja sobre 30 % pasa a nacio_sobre (en deuda)
+Restricciones · "El supervisor traspasa sin OK y lo dice en una línea" → cumple · avance.md paso 5 #3
+Restricciones · "supervisores y orquestadores, foco y segundo plano" → cumple · avance.md paso 5 y prueba en aislado
+Restricciones · "Margen de 5 turnos" → cumple · traspaso:21 TURNOS_MARGEN=5
+Fuera de alcance · "resumen, arranque, workers y sueltas" → cumple · git diff main...HEAD y escenario sin efecto
+Preguntas abiertas · "Ninguna" → cumple · intent.md
+Cambios · "meta 15 turnos, margen 5 no cambia" → cumple en el margen; la meta, no verificable hasta medir
+Finalización · "intent, spec y plan aceptados, nada sin commitear" → cumple · cabeceras y git status limpio
+Flujo de punta a punta → cumple · escenarios sobre el script real con orca falso
+Sin líneas de deuda nuevas.
+
+**Suite del orquestador** sobre `cecf90d`: `tests/plugin.sh` rc=0, 1062 tests y 10 fallos esperados.
+**Permiso:** se pide con `freno pedir --operacion integrar --destino main` sobre el commit que trae esta línea; no commitear ni mover `main` hasta el merge.
+Con el OK: `freno habilitar`, `freno comprobar`, merge y «Después del merge» del plan. Commit probado, para el `cierre:`: `3c1db61464203a795332b88ee9a13fd8567d0540`.

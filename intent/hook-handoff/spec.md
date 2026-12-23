@@ -1,6 +1,7 @@
 # Spec: hook de handoff (desde intent.md 2026-12-23, enmendado)
 Estado: aceptado
 Aprobación: Denis, `msg_f90a3c5da5ec` a la pregunta `msg_daf49d0d16c5` (a, margen de 5 turnos), commit 8d545f0.
+Enmienda de REQ-9 (2026-12-23): Denis, `msg_d0040f084f3c` a la pregunta `msg_d8639383a92a` (a, avisar en cada falla nueva).
 
 Datos: `relevamiento.md`. «Turno»: una respuesta del modelo. «Traspasó»: la sesión nueva tomó el run.
 
@@ -23,10 +24,11 @@ Datos: `relevamiento.md`. «Turno»: una respuesta del modelo. «Traspasó»: la
 - REQ-8 MUST: la vieja no se cierra hasta que la nueva tomó el run y recibió preguntas, avisos, workers
   activos y despertadores. Origen: `menos-tokens`, "que no se pierda info necesaria".
 - REQ-9 MUST: si el traspaso falla, no se puede medir o la sesión nace sobre el 30 %, cesan la orden y
-  REQ-5, no se abren más pestañas y sale un aviso por sesión: al panel o, en turno noche, al informe. El
+  REQ-5, no se abren más pestañas y sale un aviso: al panel o, en turno noche, al informe. Es uno por
+  sesión, salvo el del traspaso fallido, que sale de nuevo si falla otra vez después de desbloquearse. El
   bloqueo sigue solo si falló el traspaso, hasta que se logre o el resumen automático baje del 30 %.
   Quedarse sin cuota no es una falla: espera sin avisar y traspasa cuando vuelve.
-  Origen: "solo para cuando el traspaso falle"; `msg_d55e6b35116a`; `msg_5ed1501c1285`.
+  Origen: "solo para cuando el traspaso falle"; `msg_d55e6b35116a`; `msg_5ed1501c1285`; `msg_d0040f084f3c`.
 - REQ-10 MUST: las reglas de `supervisar` (también en segundo plano) y `handoff-clear` coinciden con el
   hook. Siguen vigentes no empezar pasos desde el 30 % y traspasar al aceptarse el plan. Origen: "Cambia
   la regla".
@@ -50,6 +52,7 @@ Datos: `relevamiento.md`. «Turno»: una respuesta del modelo. «Traspasó»: la
 ### Toma (REQ-8, 9)
 - GIVEN una sesión nueva que no toma el run (`aislado` caído)
 - THEN la vieja queda abierta con sus despertadores, avisa una vez, puede terminar turnos y no lanza
+- GIVEN que el traspaso falló, el resumen automático bajó del 30 % y falla otro traspaso · THEN avisa otra vez
 - GIVEN que falta cuota · THEN espera sin avisar y, al volver, traspasa
 
 ### Sin medida o nacida al 35 % (REQ-9)
