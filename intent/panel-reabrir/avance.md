@@ -419,3 +419,26 @@ Motivo: plan recién aceptado; sigue la ejecución en medium. Ningún worker sig
 - Foco, `workspace.readContext` a los 0,2 a 0,4 s, `sendText` una vez: un mensaje recibido, una respuesta y un solo proceso por sesión.
 - Orca la retoma con `claude --effort medium --resume <sesión>`, sin `--autocompact 500k`: la sesión despertada usa el tope por defecto. No se cambia acá.
 - Plugin de prueba, workspaces y ramas: borrados.
+
+## 2026-12-22 · traspaso · sesión c339ada6-a6c3-4272-893e-333857fcf5e4
+
+Motivo: 29 % de contexto. No hay preguntas abiertas de este run.
+
+**Hecho:** paso 6 («Suspendido») aceptado e integrado; prueba previa del paso 7, aprobada. Nada instalado.
+**En marcha:** paso 7, `task_63c71b9ad37e` (`ctx_7db04ac780bd`), en `panel-reabrir-p7`, con Claude Sonnet 5.6 en medium. Es hija de `task_0e75f51bcf9f`.
+
+**Decisiones del orquestador para el paso 7 (están en su tarea):**
+- Orden: despertar, enfocar, esperar `workspace.readContext` y un solo `sendText`.
+- La salida de `reabrir` suma `notified?: false`. Si el mensaje no se confirma, va un aviso arriba de la lista y no en la fila, como decía el plan: la fila desaparece cuando la sesión vuelve.
+- Pestaña con shell y sin Claude: espera los 30 s y pide cerrarla. No se crea otra, porque Orca no permite distinguirla de una dormida que tarda.
+
+**Lo próximo:**
+1. Revisar la entrega del paso 7: diff completo y checks propios. Mirar que el mensaje no pueda salir dos veces, que no se escriba en una pestaña con otra sesión y que `worker.ts` no se lleve el aviso de `notified: false`. Integrar, `grafos`, y borrar su worktree y su rama.
+2. Sobre la entrega 2 completa (`1c50938..feat/panel-reabrir`): adversario en contexto nuevo, `/code-review medium main...feat/panel-reabrir` y `/pr-review-toolkit:review-pr tests errors comments types`, con `hallazgo revision` por cada una.
+3. Integrar `main` si avanzó (`orq-segundo-plano` también cambia `estado` y el catálogo). Audits `unslop-anything`, `unslop` e `impeccable` sobre el último commit que se instala, con capturas a 320 px de «Suspendido». Release en `supervisar/orca-catalog.json`.
+4. Suites completas, en paralelo; prueba final; merge, `update` y `restart`; comprobación del plan.
+5. Al cierre: OK de Denis para sacar de `intent/deuda.md` el ítem de los 3,6 s y el de «Suspendido», y para borrar `feat/panel-dormidas` (sin mergear); limpiar los worktrees y workers de este run que quedan (`panel-reabrir-final2` y los que liste `git worktree list`).
+
+**Sin comprobar:** el caso tras un reinicio real de la PC. La prueba lo imita cortando las terminales con Orca cerrado.
+**Aprendido:** el `alta:` lleva en `proyecto` la ruta del worktree. Con la carpeta principal, `estado` no encuentra la pestaña y el trabajo sale sin pestaña viva.
+**Sin pushear:** todos los commits de `feat/panel-reabrir` posteriores a `1c50938`.
