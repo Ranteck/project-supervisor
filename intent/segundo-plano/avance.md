@@ -1376,3 +1376,13 @@ Motivo: 29 % de contexto; el resultado de la próxima revisión llegaría pasado
 - **Registrado:** `r_e2cdf87d137d` (adversario) y `r_59930b7d5d1c` (Fable).
 - **Riesgos aceptados por el orquestador:** muchas conexiones ociosas a propósito frenan los commits mientras duren; un árbol gigante retenido se relee en cada lanzamiento, con tope de 30 s.
 - **Después del arreglo:** cuarta revisión adversaria y los pasos 2 a 5 de «Lo próximo» de la sesión 72ecd4cc.
+
+## 2026-12-23 · cuarta ronda del almacén aceptada; en revisión adversaria · run run_173bb565bfbd
+- **Denis:** a) conservar el objeto y frenar solo esa worktree (respuesta a `msg_4a8849f5b223`). En la pestaña del orquestador sumó: «tambien que revise porque fallo» y «que sea basado en evidencia». Se leyó de dos formas y se hicieron las dos: el agente frenado investiga antes de borrar, y el informe explica las fallas de la tercera revisión.
+- **Hecho** (`task_4e1b15160f0f`, Sonnet): `68019d6`, `ade6645`, `c260433`. Leí el diff entero. Sumé un arreglo al comando documentado para sacar un objeto, que no corría solo; el test ahora lo prueba tal cual.
+- **Suites, corridas por mí:** 925 pasan y 10 xfail.
+- **Por qué falló la tercera ronda:** los tres defectos de código los introdujo `9aca04e`, medido corriendo las reproducciones commit por commit.
+  causa: se tomó como formato inválido todo lo que git rechaza en modo estricto, y se borraba con salida 0; ningún test commiteaba un enlace · cambio: lo no previsto se conserva y frena, y hay un test por cada caso.
+- **Informe:** `almacen-tarea-4-informe.md`, en la carpeta git del worktree. Salidas en `/var/tmp/almacen-4/`.
+- **Riesgo aceptado:** una carpeta del almacén cambiada por un enlace no se sigue ni se cuenta; hacerlo es a propósito y rompe solo la rama propia.
+- **Sigue:** cuarta revisión adversaria con `almacen-adversario-4.md`; después, los pasos 2 a 5 de la sesión 72ecd4cc.
