@@ -20,7 +20,9 @@ Denis mire la pestaña ni se entere.
 
 Medida (propuesta), 10 días después de instalarlo: bajan la parte de los tokens de entrada gastada
 sobre 300 mil (hoy 27,5 %) y los turnos que una sesión sigue pasada del umbral (hoy: mediana 10; una
-de cada diez, 86 o más). La meta de turnos es el margen de 5; la del gasto se fija al medir.
+de cada diez, 86 o más). Meta de turnos: 9 de
+cada 10 sesiones de supervisor y orquestador cierran con 15 o menos pasadas del umbral (hoy, 88); la del
+gasto se fija al medir.
 
 ## Usuarios y sistemas afectados
 Denis. Las sesiones de supervisor y de orquestador de los dos perfiles; las skills `supervisar` y
@@ -48,4 +50,6 @@ Denis. Las sesiones de supervisor y de orquestador de los dos perfiles; las skil
 Ninguna.
 
 ## Cambios
-Ninguno.
+- 2026-12-23: la meta de turnos pasa de 5 (el margen) a 15 para 9 de cada 10 sesiones. El traspaso solo ya
+  lleva 5 turnos de mediana y 8 en los largos (`relevamiento.md`); el 15 es una estimación. El margen de 5
+  no cambia. Aprobó Denis (`msg_6be7e9fa8276` a `msg_3d08405fabe2`, a).
