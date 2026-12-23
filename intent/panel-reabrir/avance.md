@@ -497,3 +497,12 @@ Motivo: 30 % de contexto. Ningún worker sigue trabajando y no hay preguntas abi
 - Comprobado: esa rama no toca `supervisar-orca/` ni `estado`, y se integra sin conflictos (`git merge-tree`).
 - Después: traer `main`, volver a fijar el release, repetir los checks y lanzar otra prueba final sobre ese commit. La que está en marcha sirve para encontrar fallas antes, no para mergear.
 - El merge de esta rama cambia rutas protegidas (`supervisar/skills/supervisar/scripts/estado` y `supervisar-orca/scripts/`), así que, según el supervisor, también pide `freno pedir`, con su asunto y cuerpo sin cambios. Confirmarlo con `freno comprobar`.
+
+**Cómo duerme y despierta Orca (código de 1.4.319, sin prueba en vivo).** Lo leyó un subagente; lo marcado ✔ lo comprobó el orquestador en `orcad-server.js` o en el renderer.
+- ✔ Hay hibernación automática (`experimentalAgentHibernation`), aparte del «Sleep» del menú. Según el subagente está prendida en la configuración de Denis y duerme a un agente que terminó su turno tras 30 minutos fuera de foco. Entonces es un caso de uso normal, no raro. Las tres de hoy coinciden con ella (inferido).
+- ✔ `readTerminal` devuelve la pantalla guardada de una hibernada **antes** de llegar a `startRestoredHandlePane`: leerla no la despierta. Por eso anduvo en la prueba previa, que cortaba procesos con Orca cerrado, y no con las de hoy.
+- ✔ `sendTerminal` con texto o Enter sí pasa por `startRestoredHandlePane`, que llama a `wakeSleptAgentHandle`. El `terminal.sendText` del plugin usa esa vía, solo en el workspace activo.
+- `terminal.list` del plugin da solo `id` y `title`: no dice si duerme. Según el subagente, tampoco hay un campo que separe con seguridad dormida de muerta; la hibernada se ve como `ptyId` nulo, `connected: true` y `verdict: exited`, y la del menú, como una muerta (inferido).
+
+**Idea para el diseño de las dormidas, sin aprobar:** `estado` las informa en una lista aparte, sin tocar `is_live_terminal`; al tocar la fila, activar su workspace y mandar el mensaje una sola vez, que es lo que la despierta. No usar `agent.resume`: podría duplicar la sesión (inferido).
+**Falta probar en vivo:** que ese envío retome la misma sesión con un solo proceso, y qué muestra `agents.list` para una hibernada.
