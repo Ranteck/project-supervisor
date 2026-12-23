@@ -1183,3 +1183,15 @@ Motivo: contexto por encima del 30 %. Sin workers trabajando. Todos los proyecto
 3. «Después del merge» y «Comprobación» del plan. Lo que ya se hizo en el primer merge está arriba; se repite lo que cambia: actualizar el plugin en los dos perfiles y confirmar que las huellas certificadas son las de `main`.
    Los niveles los cambia el supervisor.
 4. Limpieza: worktrees `segundo-plano-final`, `segundo-plano-final2`, `segundo-plano-final3` y `lusca`, sus ramas y los workers sin `released`; después, archivo y `cierre:`.
+
+## 2026-12-22 · segundo merge a `main` · run run_173bb565bfbd
+- **OK de Denis:** «a) Autorizar» (respuesta a `msg_7629ed3a5d0a`, `msg_178326572257`). `freno habilitar` lo aceptó, `freno comprobar` dio vigente con el script de la rama y con el de `main`, y el merge lo gastó. Gate resuelto.
+- **SHA:** `<previo>` `1c509381d57c3c8efd1bccddabc67e9b22b6972e`, `<nuevo>` `b3a8726cab8630d6720545894d7df4d2c71a6996`, avance rápido y pusheado. Commit probado, para el `cierre:`: `100601c8e33189a842e76c515cc41e93640e82a7`;
+  fuera de `intent/`, `main` es igual a ese commit. Para deshacer toda la feature hay que revertir también el primer merge (`53e441e..6b62225`).
+- **Después del merge:** el plugin se lee en vivo desde la carpeta principal, en los dos perfiles. `supervisar-orca/` no cambió y el `contentHash` instalado (`fc232b18…`) es el del release. Las unidades de systemd son las plantillas
+  con sus rutas completadas; el socket y el timer están activos y la última pasada de `guardia` dio 0 avisos nuevos.
+- **Comprobación:** `claude-personal` 2.1.356 y `codex` 0.179.0 tienen prueba vigente: versión y huellas iguales a las de `main`. El merge protegido sin OK y el simulacro de caída ya se habían comprobado (arriba); no se repitieron.
+  El nivel se lee igual desde los dos perfiles en project-supervisor y trading-engine_v3 (`foco`).
+- **Limpieza:** workers terminados; borrados los worktrees `lusca` y `segundo-plano-final`, `-final2` y `-final3`, con sus ramas. Quedan a propósito las ramas locales `Ranteck/segundo-plano-p11` y `-p11b`, respaldo de un paso descartado.
+- **Deuda:** sacada la fila de `test_concurrent_gh_spending_has_one_winner`, resuelta en `9f4f979`.
+- **Falta:** los niveles del piloto (los fija el supervisor), comprobarlos en los dos perfiles, archivar y mandar `cierre:`.
