@@ -991,3 +991,31 @@ El paso 10 sigue trabajando. El 15 espera al 12, porque comparten archivos.
 - **Para la prueba final:** el despertar por correo de una dormida se probó solo con un Orca simulado.
 
 **Paso 16 lanzado:** `task_d49dbcd20580`, `ctx_6438b418d332`, Claude Sonnet 5.6 en medium, en `panel-reabrir-p16`, rama `panel-reabrir-p16/tras-reinicio`, brief `brief-paso16.md`. Precisión que el plan no trae: una fila de «Suspendido» en los primeros 30 s también vuelve provisoria la lectura, porque una pausada viva sin enganchar corre el mismo riesgo.
+
+**Paso 10 aceptado** (`resultado-paso10.md`). Limpieza comprobada: sin pestañas, workspaces, ramas ni plugin de prueba. Lo que faltaba medir no cambia el paso 12:
+- `tabId` y `leafId` tampoco cambiaron en la segunda dormida, que se volvió a despertar por correo.
+- **Retomada fallida** (probada una vez): queda una shell con `ptyId` no nulo, `terminal.focus` da `true` y `agents.list` quita la sesión. El panel exige las dos cosas, `ptyId` y la sesión en `agents.list`, así que no escribe. No se midió cuánto tarda la lista en quitarla.
+- El informe propone exigir además un proceso `--resume <sesión>`. **Descartado:** solo cubre ese intervalo, y el pedido de retomar no lleva caracteres activos de shell (riesgo ya aceptado).
+
+## 2026-12-23 · traspaso · sesión 4c82e6ee-8247-469c-94be-22515f124180
+
+Motivo: 30 % de contexto. Aceptados e integrados: 10 a 15. Sin preguntas ni gates abiertos. Rige foco. Rama sin pushear, desde `83e48af`.
+
+**Trabajando:** solo el paso 16, `task_d49dbcd20580` (paso `task_5778de97cd35`), `ctx_6438b418d332`, Claude Sonnet, en `panel-reabrir-p16`. A las 11:47 tenía cambios sin commitear. No relanzarlo si sigue vivo. Si se cortó por cuota (la ventana estaba al 93 % a las 11:30 y se renueva a la 1:50), seguirlo con otro modelo del mismo nivel sobre esos cambios.
+
+**Lo próximo:**
+1. **Al reportar el 16:** leer el diff completo; correr `orca plugin test`, `check` y la copia, en paralelo; integrar, aceptar, borrar su worktree. El brief le pide frenar con ask si algún test actual queda desactualizado: no aflojarlos sin mirar el motivo.
+2. **Cierre de la entrega 3,** sobre la rama integrada (`83e48af..HEAD`): adversario, `/code-review medium` y `/pr-review-toolkit:review-pr tests errors comments types`. Van a la vez y con una sola llamada a `hallazgo revision` por cada uno.
+3. **Después:** tres audits (`unslop-anything`, `unslop`, `impeccable`) sobre el último commit que se instala, volver a fijar el release, prueba final y permiso de `freno`. Avisar antes al supervisor y a `run_173bb565bfbd`. Anotar el SHA de `main` antes del merge.
+4. **Al informar el resultado del 16,** avisarle al supervisor: lo pidió en `msg_76714ba2b82b`.
+
+**Para el adversario:**
+- El test «a project whose estado answers skip leaves no failure and no rereading», que falló una vez sin causa conocida.
+- Tiempo total de un toque a una dormida que no vuelve: el envío del byte puede tardar hasta 23 s (tope de `runProcess`) y los 30 s de espera corren después. REQ-14 dice 30 s.
+- Las tareas 12 y 16 juntas: tocar una dormida justo tras reiniciar Orca.
+
+**Para la prueba final:** despertar una dormida de verdad desde el panel instalado y un aviso por correo a otra; reiniciar Orca y mirar el panel los primeros 45 s (eso lo hace Denis: pedirlo); mirar a 320 px los escenarios `dormida`, `reemplazada` y el nuevo de la 16.
+
+**Hallazgo abierto, fuera de esta entrega:** `a` y `g` mandan correo también a un orquestador dormido en segundo plano, y Orca lo retomaría sin `aislado` (inferido, sin probar). Falta proponérselo a Denis aparte.
+
+**Al cierre del intent:** el ítem de las pestañas hibernadas en `intent/deuda.md` y la limpieza anotada en los traspasos anteriores.
