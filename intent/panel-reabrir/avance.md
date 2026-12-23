@@ -1071,3 +1071,11 @@ Motivo: 29 % de contexto. Pasos 10 a 16, adversario, `/code-review`, `review-pr`
 - `a` y `g` mandan correo también a un orquestador dormido en segundo plano, y Orca lo retomaría sin `aislado` (inferido, sin probar).
 
 **Al cierre del intent:** el ítem de las pestañas hibernadas en `intent/deuda.md`; y los worktrees `adv8`, `adv9` y `final2` a `final5`, con sus ramas.
+
+## 2026-12-23 · release de la entrega 3 · sesión 6d7e1ec8-ec06-4a7a-8161-5d6f2f87a285
+
+**Retoque aceptado e integrado** (`d611a84`, merge `2fc0737`). Diff leído; corridos por el orquestador: `orca plugin test` 659, `check` y copia en verde. Worktree y rama borrados.
+
+**Audits repetidos** sobre `f8140ef..d611a84` (`r_77ae2e17272d`): `unslop-anything`, `unslop` e `impeccable`, aprobados. Cuatro menores quedan como riesgo aceptado y uno se descarta: ninguno falla en el uso normal. `d611a84` es el último commit que toca `supervisar-orca/`.
+
+**Release fijado:** `67ef3f98bbb083c057b86f73cdf6a6ce5b55494b`, con `contentHash` `b3913b6a2c8a708a106a2a86cc413f238616c2de5bf43c783862f79c7dafe7c2`; `test_catalogo` en verde. `main` sigue en `6264419`, ya integrado.
