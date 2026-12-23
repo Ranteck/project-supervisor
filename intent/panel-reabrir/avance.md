@@ -967,3 +967,8 @@ Motivo: 29 % de contexto, antes de lanzar el paso 12. Aceptados: 11, 13 y 14. Si
 - Si un toque anterior la despertó y venció antes de verla volver, el mensaje de retomar se manda una vez en el toque siguiente.
 
 El paso 10 sigue trabajando. El 15 espera al 12, porque comparten archivos.
+
+**Paso 12 revisado, con arreglo pedido** (`0d1350d`): diff leído; 608 tests del plugin, `check` y copia en verde, corridos por el orquestador. Defecto: si la sesión de la fila ya corre despierta en otra pestaña, el toque levanta un segundo proceso sobre la misma conversación. Arreglo: en `panel-reabrir-p12`, brief `brief-paso12-arreglo.md`.
+- **Apartamientos aceptados:** otro toque con la pestaña todavía dormida vuelve a mandar Ctrl+U (se comprueba justo antes que siga dormida); sin CLI no hace nada, ni siquiera enfocar; una fila de «Pestaña cerrada» que la lectura fresca da como dormida pide actualizar.
+- **Riesgo aceptado:** si la retomada falla y queda una shell, el pedido de retomar puede escribirse ahí; no lleva caracteres activos.
+- **Para la prueba final:** despertar una pestaña de verdad desde el panel instalado; los tests usan un CLI falso.
