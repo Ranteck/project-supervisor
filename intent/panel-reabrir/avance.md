@@ -902,3 +902,9 @@ Motivo: plan recién aceptado (`msg_147ed8d917f3`, "a) Aprobar el plan"), con 25
 - **Contrato para el panel:** `dormidas` tiene los campos de `caidos` más `terminal`, con `questions` vacío; cada pregunta abierta suma `replaces`, `[]` si no reemplaza a ninguna.
 - **Codex:** al paso 11 le hizo falta un segundo mensaje, porque cerró el primer turno sin empezar. Tiene 89 % de la cuota semanal usada: los pasos 12 a 15 van con Sonnet o Antigravity si se corta.
 - **Deuda 16** (`msg_e81291e8d1e0`, del supervisor): al tocar `worker.ts` (pasos 12 o 14), confirmar que `duration_ms` cubre verificar y enviar. Si es así, cerrar el ítem de `intent/deuda.md`: las últimas 20 respuestas dieron entre 628 y 785 ms.
+
+**Paso 11 integrado, sin cerrar** (`4c64faf`, merge `6a6bdee`). Diff revisado. Corridos por el orquestador: suite de Python (801; fallan 2 de `test_aislado`, que también fallan en la base, y el `commit` del catálogo, que se fija en el release), copia, `orca plugin test` y `check`.
+- **Falta por REQ-12:** `orq-conexion-simple` (flock-validate) duerme, pero su pestaña es `term_0f310a03…` y su alta dice `term_5cb12242…`. `estado` busca por el id del alta, como pide el plan, y no la informa: la da como «posible traspaso».
+- **Qué falta saber:** cuándo cambia ese id. Se sumó a la medición del paso 10. Con eso se decide cómo reconocerla y recién ahí se acepta el paso.
+
+**Paso 13 lanzado:** `task_dd800b9db777`, `ctx_5914c47a44e6`, Claude Sonnet 5.6 en medium (Codex tiene poca cuota semanal), en `panel-reabrir-p13`, rama `panel-reabrir-p13/reemplazo`.
