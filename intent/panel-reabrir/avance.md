@@ -481,3 +481,14 @@ Motivo: 30 % de contexto. Ningún worker sigue trabajando y no hay preguntas abi
 **Descartado:** avisarle a la sesión reabierta que el intent sigue en pausa (el clic es el OK de Denis para retomar).
 **Fuera de este cambio, sin tocar:** un trabajo caído, no pausado, tampoco sale en «Pestaña cerrada» si su carpeta tiene otra terminal viva (`estado` lo trata como posible traspaso).
 **Sin pushear:** todos los commits de `feat/panel-reabrir` posteriores a `1c50938`.
+
+## 2026-12-22 · pestañas dormidas con «Sleep» · sesión 050c805d-b997-4bcf-ba84-12179ff1b228
+
+`main` no avanzó desde `1c50938`. Prueba final de la entrega 2 en marcha sobre `bc09253`: `task_251011883306` (`ctx_9edaaf783d3d`, Antigravity), en `panel-reabrir-final3`.
+
+**Defecto, avisado por el supervisor (`msg_b6e2fbe2909d`) y verificado:** una pestaña dormida por Orca queda con `ptyId` nulo, `connected: true` y `verdict: exited`. `is_live_terminal` (`supervisar-orca/scripts/estado:917`) la cuenta como viva, así que el trabajo no sale en «Pestaña cerrada» ni en «Suspendido» y la tarea 7 no llega a actuar.
+- **Por qué no se invierte la regla:** la fijó `segundo-plano` (`6b93ea5`, con tests en `test_estado` y `test_guardia`) para que la guardia no dé por caído a un orquestador en reposo. Las dormidas tienen que ir aparte.
+- **Sin comprobar:** el supervisor vio que `orca terminal read` no despertó en unos 15 s tres pestañas dormidas con «Sleep». Contradice las pruebas previas, que imitaban el reposo cortando procesos con Orca cerrado. Hay que probarlo antes de diseñar.
+- **Las `sup-*`** no son orquestadores: mostrarlas sería otro alcance.
+
+**Pregunta abierta:** `msg_dc6a02f1c37e` (instalar la entrega 2 y dejar las dormidas para la siguiente, o esperar), con gate en la tarea «merge e instalación de la entrega 2».
