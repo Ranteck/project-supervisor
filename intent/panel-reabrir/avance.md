@@ -1189,3 +1189,9 @@ Motivo: 29 % de contexto. Sin workers trabajando, gates ni preguntas abiertas. R
 **Al cerrar la prueba:** desde el run de la prueba, o con su terminal, `cierre: intent/prueba-dormida/intent.md` con `resultado: abandonado · prueba descartable`; cerrar su pestaña y borrar el worktree y la rama `Ranteck/prueba-dormida-e3`.
 
 **Al cierre del intent** (paso 6 de `supervisar`): cerrar `task_42e19de57e60`; el ítem de las pestañas hibernadas en `intent/deuda.md`; los worktrees `adv8`, `adv9` y `final2` a `final6`, con sus ramas; proponerle a Denis los dos puntos del traspaso anterior, que ya están en la deuda; archivar y mandar `cierre:`.
+
+## 2026-12-23 · comprobaciones con el panel instalado · sesión ffa3addc-88cd-448c-9c83-94e9b1f18974
+
+- **Refrescos:** cuatro `panel.refresh` seguidos con `failures` vacío, de 15:50:51 a 15:55:06. Cumple los tres del plan.
+- **Dormida:** a las 16:30 la pestaña de prueba tiene `ptyId` nulo, ningún proceso de su sesión y figura en `dormidas`. Su transcript tenía 125 líneas antes del toque.
+- **En curso:** `msg_8a5bbb495c7e` le pide a Denis los dos toques; gate `gate_c824d0017cce` sobre `task_42e19de57e60`. Con la respuesta, seguir por el paso 2 del traspaso anterior.
