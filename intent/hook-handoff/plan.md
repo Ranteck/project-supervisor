@@ -1,5 +1,6 @@
 # Hook de handoff: plan de implementación (desde spec.md e intent.md, 2026-12-23)
-Estado: borrador
+Estado: aceptado
+Aprobación: Denis, `msg_82083315fd83` a la pregunta `msg_54e00c03be71` (a), commit 0861522.
 
 > **Para los workers:** una tarea por worker, con TDD. Marcá cada paso con `- [ ]` → `- [x]`.
 
