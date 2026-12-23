@@ -7,6 +7,7 @@
 | 25 | prueba manual de Denis en Orca instalado y Telegram; confirmar activación, respuesta y apagado según plan.md:144-146. | pruebas | 3 | 2 | 1 | intent/menu-canales/ | — |
 | 25 | Medir los dos primeros intents que cierren después de menos-tokens: con medir.py, 193 mil tokens por llamada del orquestador o menos; con metricas, hasta 0,96 vueltas por paso. | pruebas | 3 | 2 | 1 | intent/menos-tokens/ | — |
 | 25 | supervisar/SKILL.md no dice qué hace el supervisor con los avisos `vigía: no puedo leer` y `vigía: respuesta sin atender` | documentación | 3 | 2 | 1 | intent/panel-reabrir/ | — |
+| 25 | desde el 2027-01-03: medir el hook de traspaso (REQ-11) y comparar con relevamiento.md: orca orchestration inbox --limit 3000 --full --json > inbox.json; python3 intent/archivo/hook-handoff/medir.py inbox.json 2026-12-24 2027-01-03 ~/.claude ~/.claude-personal; meta: 9 de cada 10 sesiones de supervisor y orquestador con 15 turnos o menos pasadas de 300 mil | pruebas | 3 | 2 | 1 | intent/hook-handoff/ | — |
 | 21 | pestañas hibernadas por Orca no salen en el panel (entrega 3) | código | 4 | 3 | 3 | intent/panel-reabrir/ | — |
 | 20 | estado acepta una definitiva: sobre una pregunta ya anulada; supervisar dice que se ignora | código | 2 | 2 | 1 | intent/ | — |
 | 20 | metricas cuenta como construcción un arreglo cuyo padre no es un paso: 18 vueltas sin contar en 7 runs (Fable, msg_f347e0b92c83) | código | 3 | 2 | 2 | intent/ | intent/intent.md |

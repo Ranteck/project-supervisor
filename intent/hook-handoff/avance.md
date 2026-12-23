@@ -299,3 +299,12 @@ Cierra el #8 del paso 5 y el `no verificable` de segundo plano de la prueba fina
 **Queda sin verificar** solo la medida a los 10 días de instalado (REQ-11), que ya está en el plan.
 **Permiso:** se pide con `freno pedir --operacion integrar --destino main` sobre el commit que trae esta línea. No commitear en la rama ni mover `main` hasta el merge.
 Con el OK: `freno habilitar`, `freno comprobar`, merge y «Después del merge» del plan. Commit probado, para el `cierre:`: `78b0e7b09070296ef9811c43e35f8204a257b48e`.
+
+## 2026-12-23 · merge a `main` · run_960d823c5c65
+- **OK de Denis:** «a) Autorizar» por el panel (`msg_2666fa9999eb`, sobre `msg_ae275f98ef48`); permiso habilitado y gate resuelto.
+- **SHA:** `<previo>` `b436913c3c2e488c189980d64afb6e757e39f616`, `<nuevo>` `f9f97a8101a58db145f7d991350d0f2cdc1f0aa1`. Commit probado: `78b0e7b09070296ef9811c43e35f8204a257b48e`.
+  Pusheado; antes, revisado lo que se publicaba: sin claves ni proyectos ajenos.
+- **Instalado el 2026-12-23:** `f9f97a8101a5` en `claude` y `claude-personal`, en los alcances user y project. Los archivos instalados son iguales a los de `main` y el
+  hook instalado sale 0.
+- **Falta observar:** que la sesión nueva del supervisor deje líneas en `traspaso.log` al pasar el 30 %. Las sesiones abiertas toman el hook al reiniciarse o traspasar.
+- **Medición del REQ-11:** en `intent/deuda.md`, desde el 2027-01-03, con el comando para los dos perfiles.
