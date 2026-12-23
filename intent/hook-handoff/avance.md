@@ -312,3 +312,18 @@ Con el OK: `freno habilitar`, `freno comprobar`, merge y «Después del merge» 
 **Límite conocido que faltó informar antes del OK:** si un traspaso falla, el resumen automático baja del 30 % (se retira el aviso y se desbloquea) y en el mismo run
 falla otro traspaso, la sesión se bloquea de nuevo sin aviso. Lo reprodujo la revisión `r_e9ffe0f72b3c`; sigue la regla «un aviso por sesión» (REQ-9) y
 `test_p8_un_solo_aviso_tras_resumen` lo fija. Se le pregunta a Denis si se cambia; el intent no se archiva hasta su respuesta.
+
+## 2026-12-23 · traspaso · sesión 4a19eec3-9531-4053-8ec9-dba47d38be52
+Motivo: 31 % de contexto. Foco. Sin workers activos, despertadores ni procesos de fondo. El hook está mergeado, pusheado e instalado; falta decidir y cerrar.
+- **Abierta:** `msg_d8639383a92a` (¿avisar también en la segunda falla de la misma sesión?), con gate `gate_c56c77c78ea5` en `task_7eb06e9ca616`. No archivar antes de su respuesta.
+
+**Lo próximo, con la respuesta (resolver antes el gate):**
+- **a) Avisar en cada falla nueva:** enmendar REQ-9 en `spec.md` y «Avisos» en `plan.md` citando la respuesta. Un worker Sonnet nuevo con TDD, hijo de `task_7eb06e9ca616`:
+  cuando el aviso de traspaso se anula al bajar del umbral, `avisado` deja de tapar la falla siguiente, sin repetir avisos de una misma falla ni de
+  `sin_medida`. `test_p8_un_solo_aviso_tras_resumen` pasa a esperar dos preguntas: cambia porque cambió el requisito (6.2). Después revisión fresca, suite, prueba
+  final nueva, `freno pedir`, OK de Denis y otra vez «Después del merge».
+- **b) Dejarlo así:** sumar el límite a `intent/deuda.md`.
+- **Cierre, en los dos casos:** mover la carpeta a `intent/archivo/hook-handoff/` (`docs: archive the hook-handoff intent`), integrar y pushear `main`, y mandar `cierre:`
+  con el commit probado (`78b0e7b09070296ef9811c43e35f8204a257b48e` si no hay otra prueba final). La deuda del REQ-11 ya apunta a `intent/archivo/`.
+- **Limpieza:** las pestañas `arreglo-traspaso` y `arreglo2-traspaso` siguen abiertas porque `avisos` no pudo leerlas: que las cierre Denis. Este worktree lo borra el supervisor.
+- **Sin confirmar:** que el workflow «Sincronizar espejos» de `main` haya terminado bien; seguía corriendo.
