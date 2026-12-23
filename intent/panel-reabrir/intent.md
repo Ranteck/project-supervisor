@@ -52,3 +52,6 @@ los dos perfiles.
   `msg_f5867c5fad96`: "a) Enmendar el intent y sumarlo a la entrega 3").
 - 2026-12-23: suma que el vigía le avise al supervisor cuando no puede leer sus datos (Denis, por el
   panel, `msg_25909677eb2c`: "b) El vigía le avisa al supervisor").
+- 2026-12-23: suma que el vigía despierte al orquestador que no atendió una respuesta en texto libre y,
+  si no reacciona, le avise al supervisor (Denis, por el panel, `msg_27a9c5919938`: "a) Despierta
+  directo al orquestador y, si no reacciona, le avisa al supervisor").
