@@ -984,3 +984,8 @@ El paso 10 sigue trabajando. El 15 espera al 12, porque comparten archivos.
 **Falla del panel tras el reinicio** (`msg_f22c9c611bfa`, `msg_76714ba2b82b`): causa confirmada y arreglo aprobado como tarea 16 de `plan.md`. Pregunta `msg_8ce9a2d17bc4`, con gate sobre `task_5778de97cd35`. Si se aprueba, va después del 15. Captura: `~/.claude-personal/plans/panel-reabrir/captura-reinicio-pestana-cerrada.png`.
 
 **Tarea 16 aprobada** (`msg_ae39db3b9e78`, "a) Sumarlo a la entrega 3 como tarea 16"): pasada a `plan.md`; gate `gate_8543f3fceaf8` resuelto. Paso `task_5778de97cd35`. Se lanza cuando se integre el 15, porque comparten el README.
+
+**Paso 15 aceptado e integrado** (`efb2fc1`, merge `eed4fc2`; el plugin de la rama combinada es idéntico al probado). Diff leído; `orca plugin test` 631, `check` y copia en verde, corridos por el orquestador. Worktree y rama borrados.
+- **Aceptado:** dos respuestas distintas sin atender del mismo run pueden dar dos despertares en la misma lectura (REQ-20 es uno por respuesta). El episodio de una respuesta superada queda guardado hasta que se cierra la pregunta.
+- **Para el adversario:** el test «a project whose estado answers skip leaves no failure and no rereading» le falló una vez al worker (5 relecturas en vez de 4). No se repitió en ocho corridas simultáneas del archivo; causa sin conocer.
+- **Para la prueba final:** el despertar por correo de una dormida se probó solo con un Orca simulado.
