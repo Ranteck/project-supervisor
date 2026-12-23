@@ -926,3 +926,36 @@ Motivo: plan recién aceptado (`msg_147ed8d917f3`, "a) Aprobar el plan"), con 25
 - Una pestaña a la que se le mató solo Claude parece dormida a los 30 minutos, y el envío la retoma con su sesión: se acepta, porque es lo que se quiere al tocarla.
 
 **Paso 11, arreglo:** `task` en `panel-reabrir-p11`: reconocer la pestaña también por `sender_pane_key` del alta (`tabId:leafId`). `orq-conexion-simple` queda afuera: se reabrió en otra pestaña sin mandar alta.
+
+**Pasos 11 y 14 aceptados e integrados** (`8255526`, merge `7a6dfbe`; `821bcae`, merge `3e7553b`). En la rama combinada: `orca plugin test` 589 y `check` en verde antes de integrar el arreglo del 11, que solo toca `estado`; después, suite de Python (802 tests; fallan los 2 de `test_aislado`, que fallan también en la base, y el `commit` del catálogo) y copia. Worktrees y ramas de los pasos 11, 13 y 14, borrados.
+
+## 2026-12-23 · traspaso · sesión c83a0e91-e662-48f8-a0b0-1f783a0cf9cb
+
+Motivo: 29 % de contexto, antes de lanzar el paso 12. Aceptados: 11, 13 y 14. Sin preguntas ni gates abiertos. Rige foco. Rama sin pushear.
+
+**Trabajando:** solo el paso 10, `task_4163f25be9a6`, `ctx_0831f3e15a7f` (Claude Sonnet, pestaña `paso10-prueba-viva`). Le falta medir la segunda dormida (hacia las 11:05), completar el informe y limpiar `prueba-despertar-a` y `-b` y el plugin descartable. No relanzarlo.
+
+**Lo próximo:**
+1. **Paso 12,** `task_356a69a89576`, sin esperar al 10: lo que falta medir no lo cambia. Worker hijo en un worktree propio desde esta rama; molde: `~/.claude-personal/plans/panel-reabrir/brief-paso14.md`.
+2. **Al reportar el 10:** leer `resultado-paso10.md`, comprobar que la limpieza se hizo y cerrar `task_703dd8f276fb`.
+3. **Paso 15,** `task_dbf725d15571`, después del 12. Al orquestador dormido se lo despierta por correo a su run: funciona y conserva el modo de permisos. Con una dormida, `agents.list` no prueba que esté despierta.
+4. **Al final,** lo del punto 4 del traspaso anterior: adversario, `/code-review medium`, `/pr-review-toolkit:review-pr tests errors comments types`, tres audits, release, prueba final y permiso de `freno`, avisando antes al supervisor y a `run_173bb565bfbd`.
+
+**Diseño del paso 12, según la prueba en vivo:**
+- **Antes de despertar:** `agents.list` del workspace tiene que mostrar, para el `terminal` de la fila de `dormidas`, la sesión de esa fila. Si muestra otra o ninguna, no se manda nada y la fila lo dice.
+- **Despertar:** desde el worker, con el CLI (`runProcess` y `cliDirectory`), `orca terminal send --terminal <handle> --text <U+0015>`, sin `--enter`. Justo antes, `orca terminal list --json` tiene que seguir dando los tres campos de una dormida: si ya despertó, no se manda, porque Ctrl+U borraría lo que Denis haya escrito.
+- **Confirmar:** hasta 30 s, la fila con el mismo `tabId` y `leafId` con `ptyId` no nulo; de ahí sale el `handle` vigente. No exigir `connected` ni `live`: sin foco queda `unverifiable`.
+- **Después:** `resume`, que enfoca, vuelve a comprobar la sesión y manda el mensaje una vez.
+- **Cambia respecto del plan:** esperar a que `agents.list` muestre la sesión no alcanza, porque también la muestra dormida. La señal es `ptyId`.
+- **Sin CLI** (`cliDirectory` nulo): no se puede despertar; la fila lo dice.
+
+**Descartado:** despertar sin texto, con `terminal.focus` o activando el workspace (no despiertan, o mueven la vista y despiertan una sola); mandar el pedido de retomar por correo en lugar de `resume` (se aparta del plan aprobado sin necesidad).
+
+**Hallazgos abiertos:**
+- `sessions` de `estado` da por ausente, y como «posible traspaso», a una dormida cuyo id cambió. Es de antes y no afecta al panel.
+- Falta mirar a 320 px el aviso «La reemplazó otra pregunta» (escenario `reemplazada`).
+- README, vigía: dice que relee cada 60 s mientras haya una falla sin avisar; con «Solo registrar» ya no. Corregirlo en el paso 15, que toca ese archivo.
+
+**Cuota:** Codex, 89 % de la semanal usada a las 09:52. Los pasos 13 y 14 los hizo Claude Sonnet en medium, sin problemas: pestaña propia con `--permission-mode auto` y `worker-start --terminal`.
+
+**Al cierre del intent:** cerrar en `intent/deuda.md` el ítem de las pestañas hibernadas y hacer la limpieza anotada en los traspasos anteriores.
