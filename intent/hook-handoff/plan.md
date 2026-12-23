@@ -57,12 +57,12 @@ class SinMedida(Exception): ...           # código: sin_transcript | sin_ventan
 - Se conservan el filtro de `<synthetic>` y el cálculo de ventana de hoy.
 - `lanzada_por_sdk`: `entrypoint` empieza con `sdk`. `titulo`: último `customTitle` o `agentName`.
 
-- [ ] Tests en rojo: 299.999 de 1 millón da `turnos == 0` y 300.000 da 1; dos líneas con el mismo id cuentan 1;
+- [x] Tests en rojo: 299.999 de 1 millón da `turnos == 0` y 300.000 da 1; dos líneas con el mismo id cuentan 1;
   un `isSidechain` no cuenta; seis ids dan 6; tras `compact_boundary` y un turno al 10 % da 0;
   `tool_use_id` ausente suma 1 sobre el umbral y da 0 al 10 %; dos herramientas del mismo turno dan el mismo número;
   transcript vacío da `None`; primer turno al 35 % da `nacio_sobre`; ventana desconocida da `SinMedida("sin_ventana")`.
-- [ ] Mover la lógica de `contexto` a `medida.py`. Los casos actuales de `test_contexto.sh` pasan sin editarlos.
-- [ ] Commit: `feat(handoff-clear): count turns past the context threshold`.
+- [x] Mover la lógica de `contexto` a `medida.py`. Los casos actuales de `test_contexto.sh` pasan sin editarlos.
+- [x] Commit: `feat(handoff-clear): count turns past the context threshold`.
 
 ### Tarea 2: orden y bloqueo
 **Archivos:** crear `supervisar/skills/supervisar/scripts/traspaso` y `supervisar/tests/test_traspaso.py`; cambiar

@@ -41,5 +41,8 @@ sh orquestar/tests/check.sh
 echo "=== handoff-clear/tests/test_contexto.sh ==="
 bash handoff-clear/tests/test_contexto.sh
 
+echo "=== handoff-clear/tests ==="
+python3 -m unittest discover -s handoff-clear/tests
+
 echo "=== supervisar/tests ==="
 python3 -m unittest discover -s supervisar/tests
