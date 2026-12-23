@@ -894,3 +894,9 @@ Motivo: plan recién aceptado (`msg_147ed8d917f3`, "a) Aprobar el plan"), con 25
 **A tener en cuenta:** `orq-segundo-plano` y `orq-hook-handoff` cambian `supervisar` a la vez; quien integre después trae `main`.
 
 **Al cierre del intent:** sigue la limpieza anotada en los traspasos anteriores.
+
+## 2026-12-23 · ejecución de la entrega 3 · sesión c83a0e91-e662-48f8-a0b0-1f783a0cf9cb
+
+- **Paso 10** (prueba en vivo): `task_4163f25be9a6`, `ctx_0831f3e15a7f`, Claude Sonnet 5.6 en medium, en este worktree y sin tocar el repo. Informe: `~/.claude-personal/plans/panel-reabrir/resultado-paso10.md`. Crea los workspaces `prueba-despertar-a` y `-b`, y los borra al terminar.
+- **Paso 11** (`estado`): `task_3a5502260032`, `ctx_7c7a38779973`, Codex en medium, en `panel-reabrir-p11`.
+- **Contrato para el panel:** `dormidas` tiene los campos de `caidos` más `terminal`, con `questions` vacío; cada pregunta abierta suma `replaces`, `[]` si no reemplaza a ninguna.
