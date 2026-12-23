@@ -864,3 +864,11 @@ Motivo: lo pidió Denis, con 29 % de contexto. Las tareas 8 y 9 están integrada
 **Al cierre del intent:** sigue pendiente la limpieza anotada en los traspasos anteriores: workers sin `released` y sus worktrees, incluidos `panel-reabrir-adv8` y `-adv9`, con tests sin integrar a propósito.
 
 **Corrección, 09:34: volvimos a foco** (`msg_c5c282114e87`, vía supervisor en `msg_df2c9316740e`): git 2.98 rompió los commits dentro de `aislado`. El paso 1 de arriba ya no aplica: la revisión del borrador se lanza ya, sin `aislado`, con el lanzamiento habitual y Codex medio. No tocar `aislado` ni `probar-frenos`: los arregla `run_173bb565bfbd`. Se abrió `orq-hook-handoff`, que va a cambiar reglas de `supervisar`: puede chocar con esta rama al integrar.
+
+## 2026-12-23 · revisión del borrador de la entrega 3 · sesión 9afeb284-c9ee-4e81-9651-394b8b1e11b1
+
+Codex medio, contexto nuevo, dos pasadas (`ctx_c1fff80c9c81`, `ctx_e0bc7197b88a`): 12 y 4 hallazgos, comprobados en el código. Aplicados 14.
+- **Lo central:** `orca terminal list` no dice qué sesión hay en una pestaña dormida. El panel la despierta sin texto, comprueba la conversación y recién ahí escribe. La tarea 10 dice si se puede; si no, frena la 12.
+- **Dato nuevo:** Orca también duerme supervisores (hoy, dos de siete pestañas dormidas). De ahí sale el REQ-23.
+- **Riesgo aceptado:** un aviso del vigía pendiente se pierde si se reinicia el plugin mientras `estado` sigue fallando; ya estaba en Concerns.
+- **Descartado:** contar el despertar de `a` o `g` como el de `h`. Avisan cosas distintas, y Denis pidió despertar al que leyó y no atendió.

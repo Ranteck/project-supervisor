@@ -49,7 +49,7 @@ Vigía (Origen: Cambios, 2026-12-23):
   minutos por defecto), el vigía despierta al orquestador, una vez por respuesta. Atendida es que la
   pregunta se cerró o se reemplazó.
 - REQ-21 MUST: si pasa otro umbral y sigue sin atender, o no se pudo despertar al orquestador (también si
-  está dormido), el vigía le avisa al supervisor, una vez. Si la atendió, no hay aviso.
+  está dormido y un correo no lo despierta), el vigía le avisa al supervisor, una vez. Si la atendió, no hay aviso.
 - REQ-23 MUST: si el supervisor no está o está ocupado, los avisos de REQ-19 y REQ-21 quedan pendientes
   hasta que se puedan entregar o dejen de hacer falta.
 - REQ-22 MUST: con «Solo registrar despertares» activado, nada de esto se envía: queda en el log.
@@ -119,7 +119,7 @@ de escribirle, o si solo despierta al ir a ella: el intent dice que el panel no 
 **Archivos:** las dos copias de `estado`, `supervisar/tests/test_estado.py`.
 - [ ] Una pestaña con `ptyId` presente y nulo, `connected: true` y `verdict: exited`, que sea la del último
   alta de un intent abierto y siga en su carpeta, sale en una lista nueva, `dormidas`, con los campos de
-  `caidos`. También si está pausado: en ese caso no sale en `suspendidos`.
+  `caidos` y el handle de esa pestaña. También si está pausado: en ese caso no sale en `suspendidos`.
 - [ ] Una viva, una caída, una sin el campo `ptyId`, un `cierre:` y un intent archivado siguen como hoy. Sus
   preguntas siguen en la lista común.
 - [ ] Cada pregunta abierta trae `replaces`: los ids que reemplaza, también a través de otras (A → B → C: C
@@ -130,10 +130,10 @@ de escribirle, o si solo despierta al ir a ella: el intent dice que el panel no 
 **Archivos:** `src/protocol.ts`, `src/fuentes.ts`, `src/worker.ts`, `src/reabrir.ts`, `src/panel.tsx`,
 `src/panel.check.ts`, `README.md`, `test/reabrir.test.ts`, `test/worker.test.ts`, `test/panel.test.tsx`.
 - [ ] Grupo «Dormida · N», plegado, fuera del contador. Un `estado` anterior, sin `dormidas`, da lista vacía.
-- [ ] `reabrir` acepta una dormida: la despierta como diga la tarea 10, espera hasta 30 s a que `agents.list`
+- [ ] `reabrir` acepta una dormida: despierta la pestaña de ese handle, sin buscarla por título, como diga la tarea 10, espera hasta 30 s a que `agents.list`
   muestre esa sesión en esa pestaña y recién ahí usa `resume`, que ya enfoca, vuelve a comprobar y manda el
   mensaje una vez. No crea pestañas.
-- [ ] Tests: dos toques, un mensaje; no vuelve, cero mensajes, y otro toque después tampoco duplica; vuelve
+- [ ] Tests: dos toques, un mensaje; dos pestañas con el mismo título, solo la de la fila; no vuelve, cero mensajes, y otro toque después tampoco duplica; vuelve
   otra sesión, cero mensajes y sin ir a ella; ya había vuelto sola, solo enfoca; segundo plano y control
   ilegible; envío no aceptado o incierto, no se repite.
 
@@ -167,12 +167,16 @@ de escribirle, o si solo despierta al ir a ella: el intent dice que el panel no 
 - [ ] Condición nueva, `h`: pregunta abierta con `free_text`, todas sus respuestas en la bandeja (mismo hilo) ya
   leídas y el orquestador quieto. Vence al umbral desde lo último entre la respuesta más nueva y el comienzo de
   su quietud; esa respuesta identifica el episodio. Con una sin leer siguen `a` y `g`.
-- [ ] Si `g` o `a` ya despertaron ese run en la misma lectura, `h` espera a la siguiente.
-- [ ] Orquestador dormido o sin pestaña segura, con la lectura completa: directo al supervisor.
+- [ ] La bandeja trae también las respuestas a los runs con `free_text` abierto cuya pestaña no figura. Sin
+  ninguna respuesta a la vista, `h` no da por leída la pregunta.
+- [ ] Si `g` o `a` ya despertaron ese run en la misma lectura, `h` espera a la siguiente. Ese despertar no
+  reemplaza al de `h`: uno avisa que hay algo sin leer y el otro, que lo leyó y no lo atendió.
+- [ ] Orquestador dormido, con la lectura completa: se lo despierta por correo si la tarea 10 mostró que
+  funciona y vuelve con los mismos permisos; si no, directo al supervisor. Sin pestaña, directo al supervisor.
 - [ ] El episodio va en `storage`, pero no copia el cierre de `g`: el segundo plazo es el umbral configurado, no
   dos minutos; antes de avisar comprueba que siga sin atender; y sin supervisor queda pendiente, no cerrado.
 - [ ] Tests: atendida antes, nada; despierta una vez; sigue igual, un aviso; atendida entre medio, ninguno;
-  dormido; dos respuestas, la última sin leer, nada; pasa de no leída a leída tras un aviso de `a` o `g`; `g`
+  dormido; sin pestaña en la lista; dos respuestas, la última sin leer, nada; pasa de no leída a leída tras un aviso de `a` o `g`; `g`
   y `h` a la vez, un solo despertar; otro texto libre, otro episodio; proyecto ilegible, no se cierra;
   supervisor ausente u ocupado, le llega después; reinicio.
 
