@@ -972,3 +972,9 @@ El paso 10 sigue trabajando. El 15 espera al 12, porque comparten archivos.
 - **Apartamientos aceptados:** otro toque con la pestaña todavía dormida vuelve a mandar Ctrl+U (se comprueba justo antes que siga dormida); sin CLI no hace nada, ni siquiera enfocar; una fila de «Pestaña cerrada» que la lectura fresca da como dormida pide actualizar.
 - **Riesgo aceptado:** si la retomada falla y queda una shell, el pedido de retomar puede escribirse ahí; no lleva caracteres activos.
 - **Para la prueba final:** despertar una pestaña de verdad desde el panel instalado; los tests usan un CLI falso.
+
+**Paso 12 aceptado e integrado** (`694f37d`, merge `511f987`). En la rama combinada, corridos por el orquestador: `orca plugin test` 610, `check` y copia en verde. Worktree y rama borrados. Falta mirar a 320 px los escenarios `dormida` y `reemplazada`.
+
+**Paso 15:** en `panel-reabrir-p15`, rama `panel-reabrir-p15/texto-libre`, brief `brief-paso15.md`. Precisión que el plan no trae: una dormida de un proyecto en segundo plano no se despierta por correo, porque Orca la retomaría sin `aislado`; el aviso va directo al supervisor.
+
+**Hallazgo abierto, de antes:** `a` y `g` mandan correo a cualquier orquestador quieto, también a uno dormido en segundo plano, y eso lo retomaría sin `aislado` (inferido de la prueba del paso 10, sin probar). Queda fuera de esta entrega: proponerlo aparte.
