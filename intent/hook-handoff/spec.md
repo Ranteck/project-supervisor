@@ -1,66 +1,65 @@
 # Spec: hook de handoff (desde intent.md 2026-12-23)
 Estado: borrador
 
-Datos: `relevamiento.md`. «Turno» es una respuesta del modelo, como en la medición del intent.
+Datos: `relevamiento.md`. «Turno»: una respuesta del modelo. «Traspasó»: la sesión nueva tomó el run.
 
 ## Requisitos
-- REQ-1 MUST: en cada turno de un supervisor o un orquestador se mide el contexto sin que el agente haga
-  nada. Origen: Restricciones, "ni de que el agente decida medir".
-- REQ-2 MUST: desde el 30 %, el agente recibe en cada turno la orden de traspasar y cuántos turnos de
-  margen le quedan, también a mitad de una tarea, hasta que abre la sesión nueva. Origen: Resultado.
-- REQ-3 MUST: pasados 5 turnos desde el 30 %, se rechaza todo lanzamiento (workers, subagentes, workflows,
-  pestañas y worktrees) con el motivo, salvo lo que abre su propio traspaso.
-  Origen: Restricciones, `msg_d55e6b35116a` y `msg_b1f90869360a`.
-- REQ-4 MUST: ese bloqueo no impide revisar lo recibido, correr checks, commitear, mandar mensajes ni
-  crear los pasos de un plan aceptado. Origen: Restricciones, "sí puede cerrar y guardar".
-- REQ-5 MUST: desde el 30 %, si el agente quiere terminar su turno sin haber traspasado, se lo hace seguir
-  con la orden; si aun así no traspasa, vale REQ-8. Origen: Resultado, "sin que Denis mire".
+- REQ-1 MUST: en cada turno de un supervisor u orquestador (con supervisor o sin él) se mide el contexto
+  solo, con un turno de atraso como máximo. Origen: Restricciones, "ni de que el
+  agente decida medir".
+- REQ-2 MUST: desde el 30 % inclusive y hasta que traspasó, recibe en cada turno la orden de traspasar y el
+  margen que queda. El margen es para cerrar lo empezado. Origen: Resultado; "solo entre pasos".
+- REQ-3 MUST: desde el sexto turno se rechaza, con el motivo, lanzar workers, subagentes, workflows,
+  pestañas y worktrees, salvo para su propio traspaso. Origen: `msg_d55e6b35116a`, `msg_b1f90869360a`.
+- REQ-4 MUST: el bloqueo no impide revisar, correr checks, commitear, pushear, mandar mensajes ni crear los
+  pasos de un plan aceptado. Origen: "sí puede cerrar y guardar".
+- REQ-5 MUST: si va a terminar un turno sobre el 30 % sin traspasar, se lo hace seguir una vez con la orden,
+  aunque espere una respuesta de Denis: la pregunta pasa a la nueva. Origen: "sin que Denis mire".
 - REQ-6 MUST: el supervisor traspasa sin pedir OK y se lo dice a Denis en una línea.
-  Origen: Restricciones, `msg_5eefc9f8f480`.
-- REQ-7 MUST: workers, subagentes y sesiones sueltas no reciben orden ni bloqueo. Rige igual en los dos
-  perfiles, en foco y en segundo plano. Origen: Restricciones, `msg_9d5021dced4c`; Usuarios.
-- REQ-8 MUST: si el traspaso falla, no se puede medir o la sesión nueva arranca sobre el 30 %, no se abren
-  más pestañas y Denis recibe un solo aviso por el panel. Si el resumen automático la baja del 30 %,
-  terminan la orden y el bloqueo. Origen: Restricciones, "solo para cuando el traspaso falle".
-- REQ-9 MUST: `supervisar` y `handoff-clear` dicen lo mismo que hace el hook. Origen: Restricciones, "Cambia la regla".
-- REQ-10 MUST: 10 días después de instalarlo se repite la medición del intent con el mismo cálculo.
-  Origen: Resultado, Medida.
+  Origen: `msg_5eefc9f8f480`.
+- REQ-7 MUST: workers, subagentes y sesiones sueltas no reciben orden ni bloqueo. Rige en los dos perfiles,
+  en foco y en segundo plano. Origen: `msg_9d5021dced4c`; Usuarios.
+- REQ-8 MUST: la vieja no se cierra hasta que la nueva tomó el run y recibió preguntas, avisos, workers
+  activos y despertadores. Origen: `menos-tokens`, "que no se pierda info necesaria".
+- REQ-9 MUST: si el traspaso falla, no se puede medir o la sesión nace sobre el 30 %, cesan la orden y
+  REQ-5, no se abren más pestañas y sale un aviso por sesión: al panel o, en turno noche, al informe. El
+  bloqueo sigue solo si falló el traspaso, hasta que se logre o el resumen automático baje del 30 %.
+  Origen: "solo para cuando el traspaso falle"; `msg_d55e6b35116a`.
+- REQ-10 MUST: las reglas de `supervisar` (también en segundo plano) y `handoff-clear` coinciden con el
+  hook. Siguen vigentes no empezar pasos desde el 30 % y traspasar al aceptarse el plan. Origen: "Cambia
+  la regla".
+- REQ-11 MUST: a los 10 días se repite la medición con `medir.py`, por rol y perfil. Origen: Medida.
 
 ## Escenarios
-### Orden y margen (REQ-1, 2, 4)
-- GIVEN un orquestador al 31 % que revisa una entrega
-- THEN recibe la orden con el margen, termina la revisión, la registra y traspasa
-
-### Bloqueo (REQ-3, 4)
-- GIVEN un orquestador con 6 turnos pasados del 30 %
-- WHEN lanza un worker, commitea y abre su traspaso
-- THEN solo se rechaza el worker, con el motivo
+### Margen y bloqueo (REQ-1 a 4)
+- GIVEN un orquestador que llega al 30 % revisando una entrega
+- WHEN en el quinto turno la registra y en el sexto lanza un worker, commitea y abre su traspaso
+- THEN vio la orden en cada turno y solo se rechaza el worker
 
 ### Fin de turno (REQ-5, 6)
-- GIVEN un supervisor al 30 % que ya le contestó a Denis
+- GIVEN un supervisor al 30 % con una pregunta abierta a Denis
 - WHEN va a terminar el turno
-- THEN sigue, avisa en una línea y la sesión nueva retoma su run
+- THEN avisa en una línea y la nueva sigue con su run y esa pregunta
 
 ### Afuera (REQ-7)
 - GIVEN un worker, un subagente y una sesión suelta al 40 %
-- WHEN lanzan algo o terminan
-- THEN no ven orden ni rechazo
+- THEN lanzan y terminan sin orden ni rechazo
 
-### Fallas (REQ-8)
-- GIVEN un traspaso que no abre, una medición imposible o una sesión que nace al 35 %
-- THEN hay un solo aviso en el panel, ninguna pestaña de más y ningún ciclo
+### Toma (REQ-8, 9)
+- GIVEN una sesión nueva que no toma el run (sin cuota, `aislado` caído)
+- THEN la vieja queda abierta con sus despertadores, avisa una vez, puede terminar turnos y no lanza
 
-### Reglas y medida (REQ-9, 10)
-- WHEN se leen las dos skills · THEN ninguna pide proponerle el traspaso a Denis.
-- WHEN pasan 10 días · THEN un informe compara gasto y turnos por rol con los de hoy.
+### Sin medida o nacida al 35 % (REQ-9)
+- THEN avisa una vez y trabaja sin orden ni bloqueo
+
+### Reglas y medida (REQ-10, 11)
+- WHEN se comparan las reglas con el hook · THEN ninguna lo contradice.
+- WHEN pasan 10 días · THEN un informe compara con la línea de base.
 
 ## Concerns
-- **La meta de turnos del intent no se puede cumplir.** Pide 5, pero el traspaso solo ya lleva 6 (mediana)
-  y 13 en los largos. Propongo que 9 de cada 10 sesiones cierren en 18 o menos (5 + 13; hoy, 87).
-  Requiere enmendar el intent.
+- **Meta de turnos:** el intent pone 5, pero el traspaso solo ya lleva 5 de mediana y 8 en los largos.
+  Propongo que 9 de cada 10 cierren en 15 o menos (hoy, 88): es una estimación y pide enmienda.
 - **Subagentes:** pasado el margen, revisa sin ellos.
 - **La charla con el supervisor** puede cambiar de pestaña.
-- **Lo que vive en la sesión** (despertadores, tareas en segundo plano) se pierde al cerrarla: el plan
-  tiene que pasarlo a la nueva.
 - **Es una guarda contra olvidos:** un comando disfrazado puede eludirla.
-- **Sesiones sin rol reconocible:** quedan afuera; son el 13 % del gasto pasado del umbral.
+- **Orquestadores sin run ni nombre `orq-…`:** el hook no los reconoce y quedan afuera.

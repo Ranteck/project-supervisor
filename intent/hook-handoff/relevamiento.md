@@ -2,24 +2,32 @@
 Fecha: 2026-12-23 · Orquestador, run `run_960d823c5c65`
 
 ## Mediciones
-Transcripts del perfil personal, del 2026-12-12 al 2026-12-22. Un turno es una respuesta del modelo
+Del 2026-12-12 al 2026-12-22, con `medir.py` (uso en su cabecera). Un turno es una respuesta del modelo
 (`message.id` sin repetir, sin subagentes), la misma unidad del intent. El rol sale del `alta:` con ese
 id de sesión o del título `sup-…` / `orq-…`; sin ninguno, «otra».
 
-| Rol | Sesiones pasadas de 300 mil | Parte del gasto pasado del umbral | Mediana de turnos de más | Lanzamientos ya pasadas |
-| --- | --- | --- | --- | --- |
-| Supervisor | 9 | 37 % | 22 | 57 |
-| Orquestador | 42 | 50 % | 7,5 | 250 |
-| Otra | 19 | 13 % | 10 | 20 |
+Perfil personal:
 
-- En total, 70 sesiones y 27,4 % de los tokens de entrada; mediana 10,5 turnos y percentil 90 de 87.
-- «Lanzamientos» cuenta `worker-start`, pestañas, worktrees, subagentes y workflows. Incluye el propio
-  traspaso, así que es un techo.
-- Un traspaso, desde que carga `handoff-clear` hasta que cierra la pestaña vieja, en las 55 sesiones que
-  lo empezaron con 280 mil tokens o más: mediana 6 turnos, percentil 90 de 13. Hasta abrir la nueva (35
-  con dato): mediana 3, percentil 90 de 7. Estas 55 no están limitadas a los 10 días.
+| Rol | Sesiones pasadas de 300 mil | Parte del gasto pasado del umbral | Turnos de más: mediana / p90 |
+| --- | --- | --- | --- |
+| Supervisor | 9 | 37 % | 22 / 352 |
+| Orquestador | 42 | 50 % | 7,5 / 78 |
+| Supervisor + orquestador | 51 | 87 % | 11 / 88 |
+| Otra | 19 | 13 % | 10 / 38 |
+
+- En total, 70 sesiones y 27,4 % de los tokens de entrada. El intent dice 27,5 %; la diferencia no se
+  investigó.
+- Un traspaso, desde que carga `handoff-clear` hasta que cierra la pestaña vieja, en las 27 sesiones que lo
+  empezaron con 280 mil tokens o más: mediana 5 turnos, p90 de 8. Hasta abrir la nueva (26 con dato):
+  mediana 3, p90 de 7.
+- Lanzamientos hechos ya pasadas del umbral, contados aparte: 57 de supervisores y 250 de orquestadores.
+  Cuenta `worker-start`, pestañas, worktrees, subagentes y workflows, e incluye el propio traspaso: es
+  un techo.
 - Las 261 ventanas registradas en `context-window/` del perfil personal son de 1 millón; el tope de
   resumen (500 mil) no las cambia. El 30 % son 300 mil.
+
+Perfil principal: 18,8 % del gasto pasado del umbral, con 4 sesiones de supervisor y ninguna de
+orquestador; muy pocas para fijar una meta.
 
 ## Qué hay hoy
 - `handoff-clear/skills/handoff-clear/scripts/contexto` ya calcula el porcentaje desde el transcript.
@@ -29,12 +37,24 @@ id de sesión o del título `sup-…` / `orq-…`; sin ninguno, «otra».
 - `orca orchestration run-current` tarda 0,03 s y dice si la pestaña coordina un run.
 
 ## Hooks de Claude Code
-Fuente: `code.claude.com/docs/en/hooks`, leída en parte por un subagente; falta releerla para el plan.
-- `additionalContext` le llega al modelo a mitad de la tarea (`PostToolUse`, `PostToolBatch`, `Stop`…).
-- `PreToolUse` puede rechazar una llamada con motivo. Si el hook falla o vence, la llamada pasa.
-- `Stop` con `decision: "block"` hace seguir al agente.
-- Dentro de un subagente, la entrada trae `agent_id`.
-- El transcript se escribe con demora y puede no incluir el último mensaje: la medida puede atrasarse.
+Documentación: `code.claude.com/docs/en/hooks.md`, leída el 2026-12-23. Prueba propia: Claude Code 2.1.357,
+perfil personal, `claude -p --permission-mode auto` en Sonnet, con hooks de prueba pasados por `--settings`.
+- `PreToolUse` con `deny` rechaza la llamada en modo auto y el agente lee el motivo. Probado.
+- `Stop` con `decision: "block"` hace seguir al agente una vez, y `stop_hook_active` avisa que ya viene de
+  un bloqueo. Probado. Tope documentado: 8 continuaciones seguidas, y la cuenta vuelve a cero con cada
+  herramienta que usa el agente, así que no alcanza para cortar un ciclo.
+- `Stop` recibe `background_tasks` y `session_crons`: se puede saber qué se perdería al cerrar. Probado.
+- `additionalContext` le llega al modelo a mitad de la tarea. Probado con `PostToolUse`.
+- Si un hook falla o vence, la acción sigue, salvo con `onFailure: "block"`. Documentado.
+- El transcript se escribe con demora y puede no incluir los últimos mensajes: la medida puede atrasarse.
+- Dentro de un subagente, la entrada trae `agent_id`. Documentado.
 
-Sin verificar: el rechazo con `--permission-mode auto`, el tope de bloqueos seguidos de `Stop` y si una
-sesión abierta toma los hooks nuevos al actualizar el plugin.
+Sin verificar: si una sesión ya abierta toma los hooks nuevos al actualizar el plugin, y lo anterior en una
+sesión interactiva y en el perfil principal. Va como prueba en el plan.
+
+## Revisión del spec
+Codex (`ctx_a1b0af551ae0`) y Antigravity (`ctx_b340696a86a8`) revisaron el commit 829051e: aprobado con
+cambios los dos. Descartes:
+- **Eximir del traspaso a quien espera una respuesta de Denis** (Antigravity): esperar a Denis es lo que
+  más hacen estas sesiones, y la excepción dejaría el problema como está. La regla vigente ya pasa las
+  preguntas abiertas a la sesión nueva.
