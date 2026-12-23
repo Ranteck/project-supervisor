@@ -640,3 +640,11 @@ Cambios · "orden de las preguntas" → cumple · estado:101, test_estado.py:60,
 Cambios · "excepción ... pestaña dormida ... sesión vieja ... el panel no le escribe ni va a ella" → cumple · reabrir.ts:73-74,95-101, reabrir.test.ts:584,662.
 Flujo · "reabrir / retomar / Suspendido" → cumple · tests de estado, worker y panel con host falso (reabrir.test.ts:482,517, panel.test.tsx:3675,3736); pendiente aceptado por Denis para la hibernación real; comprobación instalada y reinicio no verificables.
 Finalización · "intent, spec y plan aceptados, plan hecho y nada sin commitear" → no verificable · los tres Estado: aceptado (línea 2); entrega 2 probada, intent continúa explícitamente abierto para entrega 3 según avance.md:575.
+
+## 2026-12-22 · merge e instalación de la entrega 2 · sesión 050c805d-b997-4bcf-ba84-12179ff1b228
+
+Permiso de Denis: `msg_f57535bfc42e`, a. `<previo>` = `b3a8726`; `<nuevo>` = `d3f3f29`, integrado con `freno integrar` y publicado en `origin/main`.
+- **Instalado:** `update` y `restart` hechos; el `contentHash` instalado es `d8118c4b…`, igual al del catálogo (antes, `fc232b18…`). El plugin queda en `running` y `panel.refresh` ya informa `suspendidos`.
+- **Panel a 320 px:** dibuja sin errores el detalle de una pregunta y el aviso «Listo», con texto y botón en su lugar.
+- **Falta comprobar:** «Suspendido» dibujado (hoy no hay ningún trabajo pausado) y un solo proceso al tocar un trabajo con la pestaña dormida tras un reinicio. Se hacen con la entrega 3.
+- **Ya estaba antes de instalar:** `panel.refresh` sale `degraded` por `leer bandeja del vigía`, `invalid_frame`, en cada lectura desde al menos las 22:27. No es de esta entrega; sin investigar.
