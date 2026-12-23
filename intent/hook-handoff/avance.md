@@ -175,3 +175,42 @@ en real; rechazo en worker o `claude -p` pasado el turno 5.
 **Limpieza:** pestañas cerradas; loop y cron de prueba muertos con sus sesiones; el único `pregunta:` de prueba quedó anulado; carpeta descartable y
 worktrees borrados; el repo quedó oculto en Orca (`repo hide`). Quedan: capturas en `/tmp/claude-hook-handoff-p5/capturas` (los debug logs traen contexto
 de sesión: no publicarlos), estados y log en `~/.local/state/supervisar/traspaso*`, los runs descartables y la confianza de la carpeta en los dos perfiles.
+
+## 2026-12-23 · revisiones antes de la prueba final · sesión 0d89a5f3-5b7e-4a23-b30b-b24bc95112e3
+Cortada por límite de uso. Paso 5 aceptado (`2a3c7fb`). Sobre `2a3c7fb` corrieron `/code-review high main...hook-handoff/orq`, `pr-review-toolkit`
+(tests, errores, comentarios, tipos) y el adversario (`task_5e7c2fa763a6`, `ctx_19c660afa1fe`: aprobado con cambios). **El arreglo no está lanzado.**
+Informe y tests del adversario: `/tmp/claude-hook-handoff-p5/adversario/` (se pierde al reiniciar): `test_hallazgos.py`, 20 tests en rojo.
+
+**A arreglar en `traspaso`** (líneas de `2a3c7fb`; leí el código de todos, sin correr yo los tests del adversario)
+1. Handle (`:1586`): con texto antes del JSON toma el primer `term_…`, que puede ser el propio o uno recién cerrado. Leer `result.terminal.handle` del JSON
+   incrustado o `Created terminal term_…`; nunca el propio. Sin eso, la sesión queda sin salida o abre dos pestañas.
+2. Cuota (`:1640`, `:2030`): si el plazo vence en un `Stop` con el `prompt_id` ya visto, da `falla` y aviso. Vaciar `stop_prompt_ids` y no fallar en esa llamada;
+   en `pendiente` con `cuota_handle_vivo`, rechazar el cierre propio.
+3. `<<<` (`:554`) se lee como heredoc y el comando entero pasa sin control.
+4. `create` abierto pero con `Exit code` de otro comando de la misma llamada (`:1755`): se descarta el handle y se permite otra pestaña. Conservarlo.
+5. `hecho` definitivo (`:1336`): un `run-current` sin run antes de `run-use`, al retomar, apaga el hook. Salir de `hecho` si la sesión vuelve a tener el mismo run.
+6. `nacio_sobre` (`:2246`): sale antes de las guardas. Aplicar las de apertura y cierre propios, y anular el aviso al cerrar, sin bloquear lanzamientos.
+7. Reintento fallido tras `falla` (`:1930`): vuelve a `pendiente` y levanta el bloqueo. Mirar `motivo_falla == "traspaso"` en cualquier estado.
+8. Resumen automático con una apertura en curso (`:2149`): borra el handle. Conservarlo.
+9. `Stop` en `abriendo` tras un Escape: pasar a `pendiente` con `aviso_cancelada`; y que el aviso diga si lo que falló fue el `create`.
+10. Avisos: `UnicodeDecodeError` en fichas e informe pierde el aviso (`:1103`, `:1125`, `:1136`); si falla el envío de la anulación, no olvidar el id (`:1201`).
+11. Registro: `error_interno` sin sesión, evento ni `archivo:línea` (`:2273`, `:2211`); `medida is None` en `Stop` no avisa ni registra (`:2224`).
+12. Nombre (`:63`): `intent/x/intent.md.` y `intent/x/plan.md` dan un nombre malo o ninguno.
+13. Cierre propio sin `--terminal` (`:721`), f-strings que piden Python 3.12 (`:1148`, `:1150`), salida temprana sin `ORCA_TERMINAL_HANDLE`, y código
+    muerto (`_analizar_lanzamientos`, `ultimo_stop_ts`).
+
+**Reglas:** `supervisar/SKILL.md:413` y su README: sin el plugin `project-supervisor` no hay hook, así que se mide con `contexto`; y si el hook avisa que nació
+sobre el umbral o no pudo medir, se sigue trabajando. `handoff-clear/SKILL.md:24`: si la pestaña vieja sigue abierta, no pasar sus pendientes.
+
+**Tests que faltan:** bloqueo en `abriendo`/`esperando` en los turnos 1 a 5; correr desde un worktree; ficha de ayer y por `Ruta`; argv de `terminal list` y su
+falla; mutantes M1, M14, M16, M17, M19 y M20 del adversario.
+
+**Sin decidir:** una apertura hecha bajo el 30 % no se recuerda y, si la espera cruza el umbral, se abre otra. Arreglarlo pide consultar a Orca bajo el 30 % en
+cada `terminal create`, y el plan lo prohíbe.
+
+**Riesgo aceptado (criterio mío):** 503 y 307 ms al abrir el traspaso; `terminal split`; salida del `create` capturada en una variable o archivo; los de «Riesgos aceptados» del informe.
+
+**Lo próximo**
+1. Un worker con el arreglo, partiendo de `test_hallazgos.py`. El título de la tarea lleva los ids de `hallazgo revision`, que falta correr para las tres revisiones.
+2. Revisarlo, otra pasada de revisión si es grande y las suites completas.
+3. Pasar a `plan.md` los cambios de comportamiento; pedir a Denis por el panel `claude plugin validate`; revisión de cierre, freno y OK para integrar.
