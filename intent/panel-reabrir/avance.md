@@ -442,3 +442,12 @@ Motivo: 29 % de contexto. No hay preguntas abiertas de este run.
 **Sin comprobar:** el caso tras un reinicio real de la PC. La prueba lo imita cortando las terminales con Orca cerrado.
 **Aprendido:** el `alta:` lleva en `proyecto` la ruta del worktree. Con la carpeta principal, `estado` no encuentra la pestaña y el trabajo sale sin pestaña viva.
 **Sin pushear:** todos los commits de `feat/panel-reabrir` posteriores a `1c50938`.
+
+## 2026-12-22 · entrega 2: paso 7 y revisiones · sesión d2f383ff-7f18-42ed-95c8-04a2b717fb15
+
+**Paso 7 aceptado:** `e12b044`, integrado en `66cdeb8`. Diff revisado y checks corridos por el orquestador (`orca plugin test` y `check`, copia, catálogo), todo en exit 0.
+- **Duda del worker resuelta:** `agents.list` da el título `orq-<slug>` al despertar (salida de la prueba previa, sesiones `a` y `b`), así que «volvió con otra sesión» se detecta.
+- **Test viejo cambiado:** «remembered shell expires after startup» exigía crear con la lista de pestañas truncada; el plan pide no crear nada.
+- **Riesgo aceptado:** si Claude saliera entre aparecer en `agents.list` y `sendText`, el texto llegaría a la shell. Los backticks correrían solo `orca orchestration run-use` y `supervisar`; el id del run admite solo letras, números, `_` y `-`.
+
+**Revisiones en marcha sobre `1c50938..66cdeb8`:** adversario `task_e9177e35f4b3` (`ctx_b0bc5594b652`, Codex, en `panel-reabrir-adv2`), `/code-review medium` y `review-pr` (tests, errores, comentarios, tipos; Sonnet).
