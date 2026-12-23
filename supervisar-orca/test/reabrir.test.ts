@@ -1,7 +1,7 @@
 import './isolated-orca.fixture.ts'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { assert, mockHost, mountWorker, test } from 'orca/testing'
 import * as main from '../src/worker.ts'
 import type { OrcaWorkerApi } from 'orca/worker'
@@ -28,13 +28,20 @@ async function setup() {
   const row = { run: 'run_lost', msg_id: 'msg_alta', created_at: '2026-12-22T00:00:00Z',
     session: 'session-1', profile: 'claude', worktree: lost, status: 'inactive',
     intent: 'intent/lost/intent.md', effort: 'medium', questions: [] }
-  const report = { questions: [], conflicts: [], caidos: [row] }
+  const report = { questions: [], conflicts: [], caidos: [row], suspendidos: [] as (typeof row)[] }
   const workspaces = [
     { id: 'main', projectId: 'alpha', hostId: 'local', path: root, kind: 'worktree', name: 'main', branch: 'main' },
     { id: 'lost', projectId: 'alpha', hostId: 'local', path: lost, kind: 'worktree', name: 'lost', branch: 'feat/lost' }
   ]
-  const terminals: { id: string; workspace: string }[] = []
-  const agents: { terminalId: string | null; sessionId?: string; workspace: string }[] = []
+  const terminals: { id: string; workspace: string; title?: string }[] = []
+  const agents: { terminalId: string | null; sessionId?: string; workspace: string; title?: string }[] = []
+  const reads: string[] = []
+  const sent: { terminalId: string; text: string; enter?: boolean }[] = []
+  const active: string[] = []
+  const pauses: number[] = []
+  let onWake: (() => void) | undefined
+  let onWait: ((count: number) => void) | undefined
+  let send: () => { accepted: boolean } = () => ({ accepted: true })
   const created: { title: string; command: string; workspaceId: string }[] = []
   const focused: string[] = []
   let lines: string[] = []
@@ -64,7 +71,7 @@ async function setup() {
       'agents.list': ({ workspaceId }) => {
         if (failList && workspaceId === 'main') throw new Error('listing failed')
         return { agents: agents.filter(agent => agent.workspace === workspaceId).map(agent => ({
-          ...agent, agent: 'claude', title: 'orq-lost', state: 'working', stateStartedAt: 0
+          agent: 'claude', title: 'orq-lost', state: 'working', stateStartedAt: 0, ...agent
         })) }
       },
       'terminal.list': ({ workspaceId }) => ({ terminals: terminals.filter(terminal => terminal.workspace === workspaceId), truncated: truncateTerminals }),
@@ -78,10 +85,19 @@ async function setup() {
         created.push(args)
         if (failCreate) throw Object.assign(new Error('create timed out'), { code: 'timeout' })
         const id = 'term_new_' + created.length
-        terminals.push({ id, workspace: args.workspaceId })
+        terminals.push({ id, workspace: args.workspaceId, title: args.title })
         return { terminalId: id }
       },
-      'terminal.read': async () => { const read = lines; await pass('terminal.read'); return { lines: read, truncated: false } },
+      'terminal.read': async ({ terminalId }) => {
+        if (terminalId !== 'term_read') {
+          reads.push(terminalId)
+          onWake?.()
+          return { lines: ['SECRETO DE LA TERMINAL'], truncated: false }
+        }
+        const read = lines; await pass('terminal.read'); return { lines: read, truncated: false }
+      },
+      'workspace.readContext': () => ({ branch: 'feat/lost', displayName: 'lost', terminals: active.map(id => ({ id })) }),
+      'terminal.sendText': (args) => { sent.push(args); return send() },
       'terminal.close': { closed: true },
       'terminal.focus': ({ terminalId }) => {
         focused.push(terminalId)
@@ -90,9 +106,13 @@ async function setup() {
       }
     }
   })
-  const worker = await mountWorker({ ...main, default: (orca: OrcaWorkerApi) => main.default(orca, undefined, join(root, 'state')) }, { host })
+  const worker = await mountWorker({ ...main, default: (orca: OrcaWorkerApi) => main.default(orca, undefined, join(root, 'state'),
+    async (ms: number) => { pauses.push(ms); onWait?.(pauses.length) }) }, { host })
   return { root, lost, previousHome, worker, report, row, workspaces, terminals, agents, created, focused,
     reopen: (params: unknown = input) => worker.request('reabrir', params),
+    reads, sent, active, pauses, onWake: (callback: () => void) => { onWake = callback },
+    onWait: (callback: (count: number) => void) => { onWait = callback },
+    onSend: (callback: () => { accepted: boolean }) => { send = callback },
     onRead: (callback: () => void) => { beforeRead = callback },
     releaseAll: () => { for (const open of releases) open() },
     hold: (method: 'terminal.read' | 'statusBar.update') => {
@@ -274,9 +294,10 @@ test('remembered shell expires after startup unless an agent occupies it', () =>
     env.agents.push({ terminalId: 'term_new_1', workspace: 'lost' })
     assert.deepEqual(await env.reopen(), { opened: false, focused: true })
     env.agents.length = 0
-    env.truncateTerminals()
-    assert.deepEqual(await env.reopen(), { opened: true, focused: true })
-    assert.equal(env.created.length, 2)
+    await assert.rejects(env.reopen(), /Cerrala en Orca/)
+    assert.deepEqual(env.reads, ['term_new_1'])
+    assert.equal(env.pauses.length, 30)
+    assert.equal(env.created.length, 1)
   } finally { Date.now = now }
 }))
 
@@ -452,4 +473,240 @@ test('reopening a live session schedules the read that brings its questions back
     const view = await env.worker.request('pendientes')
     assert.deepEqual(view.projects[0].questions.map(item => item.msg_id), ['msg_q1'])
   } finally { mock.timers.reset() }
+}))
+
+const suspend = (env: { report: { caidos: unknown[]; suspendidos: unknown[] } }) => {
+  env.report.suspendidos.push(...env.report.caidos.splice(0))
+}
+
+test('a suspended job reopens and leaves its list', () => fixture(async env => {
+  suspend(env)
+  assert.equal((await env.worker.request('pendientes')).projects[0].suspendidos.length, 1)
+  assert.deepEqual(await env.reopen(), { opened: true, focused: true })
+  assert.equal(env.created.length, 1)
+  assert.equal((await env.worker.request('pendientes')).projects[0].suspendidos.length, 0)
+}))
+
+test('a job paused between the two reads is still reopenable', () => fixture(async env => {
+  await env.worker.request('pendientes')
+  suspend(env)
+  assert.deepEqual(await env.reopen(), { opened: true, focused: true })
+  assert.equal(env.created.length, 1)
+}))
+
+test('a suspended job keeps the same blocks', () => fixture(async env => {
+  suspend(env)
+  Object.assign(env.report, { nivel: 'segundo-plano' })
+  await assert.rejects(env.reopen(), /segundo plano/)
+  assert.equal((await env.worker.request('pendientes', { refresh: true })).projects[0].suspendidos[0].blocked, 'segundo_plano')
+  assert.equal(env.created.length, 0)
+}))
+
+type Env = Awaited<ReturnType<typeof setup>>
+const asleep = (env: Env, id = 'term_asleep', workspace = 'lost', title = 'orq-lost') =>
+  env.terminals.push({ id, workspace, title })
+// Orca gives a woken tab a new terminal id.
+const wakes = (env: Env, workspace = 'lost') => env.onWake(() => {
+  env.agents.push({ terminalId: 'term_awake', sessionId: 'session-1', workspace })
+  env.active.push('term_awake')
+})
+const wakesUnseen = (env: Env) => env.onWake(() => env.agents.push({ terminalId: 'term_awake', sessionId: 'session-1', workspace: 'lost' }))
+const reopenLog = (env: Env) => JSON.parse(env.worker.logs.filter(line => line.includes('"event":"panel.reopen"')).at(-1)!)
+const notReturned = /La pestaña de este trabajo sigue en Orca, pero no volvió\. Cerrala en Orca\./
+
+test('a sleeping tab is woken, focused and told once to resume', () => fixture(async env => {
+  asleep(env)
+  wakes(env)
+  assert.deepEqual(await env.reopen(), { opened: false, focused: true })
+  assert.deepEqual(env.reads, ['term_asleep'])
+  assert.deepEqual(env.focused, ['term_awake'])
+  assert.equal(env.created.length, 0)
+  assert.equal(env.sent.length, 1)
+  assert.equal(env.sent[0].terminalId, 'term_awake')
+  assert.equal(env.sent[0].enter, true)
+  assert.match(env.sent[0].text, /^El usuario reabrió tu pestaña.*run-use --id run_lost.*seguí con lo pendiente\.$/)
+  const log = reopenLog(env)
+  assert.deepEqual([log.outcome, log.woke, log.notified, log.opened], ['success', true, true, false])
+  assert.ok(env.worker.logs.every(line => !line.includes('SECRETO') && !line.includes('El usuario reabrió')))
+}))
+
+test('a sleeping tab in the main workspace is told that its folder is gone', () => fixture(async env => {
+  rmSync(env.lost, { recursive: true })
+  asleep(env, 'term_asleep', 'main')
+  wakes(env, 'main')
+  assert.deepEqual(await env.reopen(), { opened: false, focused: true })
+  assert.ok(env.sent[0].text.includes('Tu carpeta ' + env.lost + ' ya no está disponible'))
+}))
+
+test('tabs with another title or another session are not candidates', () => fixture(async env => {
+  asleep(env, 'term_alike', 'lost', 'orq-lost-2')
+  asleep(env, 'term_other')
+  env.agents.push({ terminalId: 'term_other', sessionId: 'session-9', workspace: 'lost' })
+  assert.deepEqual(await env.reopen(), { opened: true, focused: true })
+  assert.deepEqual(env.reads, [])
+  assert.equal(env.created.length, 1)
+}))
+
+test('several candidate tabs: none is woken and nothing is created', () => fixture(async env => {
+  asleep(env)
+  asleep(env, 'term_asleep_2')
+  await assert.rejects(env.reopen(), /Hay varias pestañas de este trabajo en Orca\. Cerrá las que sobran\./)
+  assert.deepEqual(env.reads, [])
+  assert.equal(env.created.length, 0)
+}))
+
+test('a truncated tab listing neither wakes nor creates', () => fixture(async env => {
+  asleep(env)
+  env.truncateTerminals()
+  await assert.rejects(env.reopen(), /listar todas las pestañas/)
+  assert.deepEqual(env.reads, [])
+  assert.equal(env.created.length, 0)
+}))
+
+test('a tab that never comes back is left alone after 30 one-second waits', () => fixture(async env => {
+  asleep(env)
+  await assert.rejects(env.reopen(), notReturned)
+  assert.deepEqual(env.pauses, Array(30).fill(1000))
+  assert.equal(env.created.length, 0)
+  assert.equal(env.sent.length, 0)
+  assert.equal(reopenLog(env).code, 'wake_timeout')
+}))
+
+test('a tab that cannot be read is left alone', () => fixture(async env => {
+  asleep(env)
+  env.onWake(() => { throw Object.assign(new Error('read failed'), { code: 'action_failed' }) })
+  await assert.rejects(env.reopen(), notReturned)
+  assert.equal(env.created.length, 0)
+  const log = reopenLog(env)
+  assert.deepEqual([log.code, log.cause_code], ['wake_failed', 'action_failed'])
+}))
+
+test('a tab that wakes with another session is not touched and the right one is created', () => fixture(async env => {
+  asleep(env)
+  env.onWake(() => env.agents.push({ terminalId: 'term_wrong', sessionId: 'session-9', workspace: 'lost' }))
+  assert.deepEqual(await env.reopen(), { opened: true, focused: true })
+  assert.deepEqual(env.focused, ['term_new_1'])
+  assert.equal(env.sent.length, 0)
+  assert.deepEqual([reopenLog(env).woke, reopenLog(env).woke_other], [true, true])
+}))
+
+test('a session that was already in another tab with that title does not count as the woken one', () => fixture(async env => {
+  asleep(env)
+  env.agents.push({ terminalId: 'term_old', sessionId: 'session-9', workspace: 'lost' })
+  env.onWait(count => {
+    if (count !== 2) return
+    env.agents.push({ terminalId: 'term_awake', sessionId: 'session-1', workspace: 'lost' })
+    env.active.push('term_awake')
+  })
+  assert.deepEqual(await env.reopen(), { opened: false, focused: true })
+  assert.deepEqual(env.focused, ['term_awake'])
+}))
+
+test('the message waits until the workspace is active', () => fixture(async env => {
+  asleep(env)
+  wakesUnseen(env)
+  env.onWait(count => { if (count === 3) env.active.push('term_awake') })
+  assert.deepEqual(await env.reopen(), { opened: false, focused: true })
+  assert.equal(env.sent.length, 1)
+}))
+
+for (const [name, arrange, focused, operation, code] of [
+  ['the workspace never becomes active', wakesUnseen, true, 'workspace.readContext', 'workspace_not_active'],
+  ['focus is refused', (env: Env) => { wakes(env); env.unfocused() }, false, 'terminal.focus', 'not_focused'],
+  ['focus fails', (env: Env) => { wakes(env); env.failFocus() }, false, 'terminal.focus', 'timeout'],
+  ['sendText fails', (env: Env) => { wakes(env); env.onSend(() => { throw Object.assign(new Error('no'), { code: 'action_failed' }) }) }, true, 'terminal.sendText', 'action_failed'],
+  ['sendText is not accepted', (env: Env) => { wakes(env); env.onSend(() => ({ accepted: false })) }, true, 'terminal.sendText', 'not_accepted']
+] as const) {
+  test('a woken tab reports an unconfirmed message when ' + name, () => fixture(async env => {
+    asleep(env)
+    arrange(env)
+    assert.deepEqual(await env.reopen(), { opened: false, focused, notified: false })
+    assert.equal(env.created.length, 0)
+    assert.equal(env.sent.length, operation === 'terminal.sendText' ? 1 : 0)
+    const log = reopenLog(env)
+    assert.deepEqual([log.outcome, log.woke, log.notified, log.operation, log.code], ['degraded', true, false, operation, code])
+    assert.ok(env.worker.logs.every(line => !line.includes('El usuario reabrió')))
+  }))
+}
+
+test('a second tap after a failed message only focuses the live session', () => fixture(async env => {
+  asleep(env)
+  wakes(env)
+  env.onSend(() => ({ accepted: false }))
+  await env.reopen()
+  assert.deepEqual(await env.reopen(), { opened: false, focused: true })
+  assert.equal(env.sent.length, 1)
+  assert.equal(env.reads.length, 1)
+}))
+
+test('two taps share one wake-up, one message and one session', () => fixture(async env => {
+  asleep(env)
+  wakes(env)
+  const results = await Promise.all([env.reopen(), env.reopen()])
+  assert.deepEqual(results, [{ opened: false, focused: true }, { opened: false, focused: true }])
+  assert.deepEqual([env.reads.length, env.sent.length, env.created.length], [1, 1, 0])
+}))
+
+test('an agent with another title that shows up while waking does not stop the wait', () => fixture(async env => {
+  asleep(env)
+  env.onWake(() => env.agents.push({ terminalId: 'term_else', sessionId: 'session-7', workspace: 'lost', title: 'orq-else' }))
+  env.onWait(count => {
+    if (count !== 2) return
+    env.agents.push({ terminalId: 'term_awake', sessionId: 'session-1', workspace: 'lost' })
+    env.active.push('term_awake')
+  })
+  assert.deepEqual(await env.reopen(), { opened: false, focused: true })
+  assert.deepEqual([env.focused.length, env.sent.length, env.created.length], [1, 1, 0])
+}))
+
+test('a session that changed before typing is reported and nothing is typed', () => fixture(async env => {
+  asleep(env)
+  wakesUnseen(env)
+  env.onWait(count => {
+    if (count !== 3) return
+    env.agents[0].sessionId = 'session-9'
+    env.active.push('term_awake')
+  })
+  assert.deepEqual(await env.reopen(), { opened: false, focused: true, notified: false })
+  assert.equal(env.sent.length, 0)
+  assert.equal(reopenLog(env).code, 'session_changed')
+}))
+
+test('a tab that wakes late gets the message once, even when it is not confirmed', () => fixture(async env => {
+  asleep(env)
+  await assert.rejects(env.reopen(), notReturned)
+  assert.equal(reopenLog(env).woke, true)
+  env.agents.push({ terminalId: 'term_awake', sessionId: 'session-1', workspace: 'lost' })
+  env.active.push('term_awake')
+  env.onSend(() => ({ accepted: false }))
+  assert.deepEqual(await env.reopen(), { opened: false, focused: true, notified: false })
+  assert.deepEqual(await env.reopen(), { opened: false, focused: true })
+  assert.equal(env.sent.length, 1)
+  assert.match(env.sent[0].text, /run-use --id run_lost/)
+}))
+
+test('the message has no backticks and keeps an ordinary folder path', () => fixture(async env => {
+  rmSync(env.lost, { recursive: true })
+  asleep(env, 'term_asleep', 'main')
+  wakes(env, 'main')
+  await env.reopen()
+  assert.ok(!env.sent[0].text.includes('`'))
+  assert.ok(env.sent[0].text.includes('Tu carpeta ' + env.lost + ' ya no'))
+}))
+
+test('a folder path with shell characters is left out of the message', () => fixture(async env => {
+  env.row.worktree = env.lost + '-$(x)'
+  asleep(env, 'term_asleep', 'main')
+  wakes(env, 'main')
+  await env.reopen()
+  assert.ok(env.sent[0].text.includes(' Tu carpeta ya no está disponible: estás en la principal del proyecto.'))
+}))
+
+test('the root intent tab is named after the folder, not the visible project name', () => fixture(async env => {
+  env.row.intent = 'intent/intent.md'
+  asleep(env, 'term_asleep', 'lost', 'orq-' + basename(env.root))
+  wakes(env)
+  assert.deepEqual(await env.reopen(), { opened: false, focused: true })
+  assert.deepEqual(env.reads, ['term_asleep'])
+  assert.equal(env.created.length, 0)
 }))

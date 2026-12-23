@@ -43,3 +43,7 @@ los dos perfiles.
 ## Cambios
 - 2026-12-22: suma el orden de las preguntas. "Las preguntas 1/4, 2/4, al panel llegaron desordenados.
   para fixear" (Denis, 14:42, vía supervisor, `msg_df822dcbf8e0`).
+- 2026-12-22: excepción a "nunca se abre una sesión distinta de la de esa fila". Orca no dice qué
+  sesión tiene una pestaña dormida, así que al tocar una fila puede despertarse una sesión vieja con
+  el mismo título; el panel no le escribe ni va a ella (Denis, `msg_ec5d4d32f0d6`: "a) Aprobar el
+  plan, con la excepción").

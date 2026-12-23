@@ -133,7 +133,8 @@ function validateChannelsInput(input: unknown): ChannelsInput {
 export default function activate(
   orca: OrcaWorkerApi,
   estadoPath = fileURLToPath(new URL('../scripts/estado', import.meta.url)),
-  stateDir = defaultStateDir()
+  stateDir = defaultStateDir(),
+  wait = (ms: number) => new Promise<void>(resolve => { setTimeout(resolve, ms) })
 ) {
   let started = -Infinity
   let stopped = false
@@ -166,7 +167,8 @@ export default function activate(
       ...filtered,
       projects: filtered.projects.map(project => ({
         ...project,
-        caidos: project.caidos.filter(item => !reopened.has(JSON.stringify([project.id, item.run])))
+        caidos: project.caidos.filter(item => !reopened.has(JSON.stringify([project.id, item.run]))),
+        suspendidos: project.suspendidos.filter(item => !reopened.has(JSON.stringify([project.id, item.run])))
       }))
     }
   }
@@ -190,6 +192,7 @@ export default function activate(
         recent = { view, complete: source.complete }
         orca.log(JSON.stringify({ event: 'panel.refresh', id, outcome: failures.length || view.incomplete ? 'degraded' : 'success',
           projects: view.projects.length, caidos: view.projects.reduce((sum, project) => sum + project.caidos.length, 0),
+          suspendidos: view.projects.reduce((sum, project) => sum + project.suspendidos.length, 0),
           failures, skipped }))
         watchDeadline = stopped ? undefined : await vigilar(orca, { ...source, view, projects }, own,
           terminal => !stopped && !unsafe.get(terminal), id)
@@ -626,7 +629,7 @@ export default function activate(
     () => {
       clearTimeout(timer)
       return inflight ?? read()
-    })
+    }, wait)
   orca.panels.handle('reabrir', async input => {
     try {
       const result = await reopen(input)
@@ -646,7 +649,7 @@ export default function activate(
     } catch (cause) {
       if (cause instanceof SourceError && cause.code === 'invalid_input') {
         orca.log(JSON.stringify({ event: 'panel.reopen', id: randomUUID(), run: null, outcome: 'rejected',
-          opened: false, focused: false, fallback_directory: false, operation: cause.operation, code: cause.code }))
+          opened: false, focused: false, woke: false, notified: false, fallback_directory: false, operation: cause.operation, code: cause.code }))
         throw new PanelError('invalid_params', cause.message, cause.code, cause.operation, cause)
       }
       throw toPanelError(cause, 'reabrir trabajo', 'No se pudo reabrir la pestaña.')
