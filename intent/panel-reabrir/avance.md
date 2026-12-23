@@ -862,3 +862,5 @@ Motivo: lo pidió Denis, con 29 % de contexto. Las tareas 8 y 9 están integrada
 **Al integrar la entrega 3:** estos commits de `intent/` cambian el intent aceptado, así que `freno` va a pedir permiso; van en el mismo pedido.
 
 **Al cierre del intent:** sigue pendiente la limpieza anotada en los traspasos anteriores: workers sin `released` y sus worktrees, incluidos `panel-reabrir-adv8` y `-adv9`, con tests sin integrar a propósito.
+
+**Corrección, 09:34: volvimos a foco** (`msg_c5c282114e87`, vía supervisor en `msg_df2c9316740e`): git 2.98 rompió los commits dentro de `aislado`. El paso 1 de arriba ya no aplica: la revisión del borrador se lanza ya, sin `aislado`, con el lanzamiento habitual y Codex medio. No tocar `aislado` ni `probar-frenos`: los arregla `run_173bb565bfbd`. Se abrió `orq-hook-handoff`, que va a cambiar reglas de `supervisar`: puede chocar con esta rama al integrar.
