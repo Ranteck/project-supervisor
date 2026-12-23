@@ -758,3 +758,60 @@ Motivo: 30 % de contexto. No hay workers trabajando ni preguntas abiertas de est
 **Audits sobre `c9d1988`** (`unslop-anything`, `unslop` e `impeccable`; `r_8932092345da` y su repetición): aprobados los tres. Es el último commit que cambia `supervisar-orca/` y el que se instala. Quedan cuatro menores como riesgo aceptado, todos de textos en casos raros: el aviso del bot sin título o con dos mensajes que no concuerdan, «Se cerró en otro lado» ante un texto libre que llega por chat y un error de lectura que todavía nombra la terminal. No repetir salvo que esa carpeta cambie.
 
 **Release fijado:** `8c90acfeb99395cc9ac225d4c4fef10800d4fce3`, con `contentHash` `c3fe93358d246670398479ed9c504bcfc46e7df391239574aa4fdc3c403412b4`; `test_catalogo` en verde. Checks del orquestador sobre el mismo código: 564/564 tests del plugin, `check`, copia y readme en exit 0, y los 799 tests de Python.
+
+## 2026-12-23 · prueba final · run run_65ac91c463f9 · task_92a181d9f37a
+
+prueba final: aprueba · commit dafa1c3cfe3624333204fdc7034e7f193860206b
+
+HEAD y árbol limpio antes y después → pasa
+nivel → exit 0 (foco: sin firma verificar)
+grafos → exit 0
+orca plugin test supervisar-orca → exit 0 (564/564)
+orca plugin check supervisar-orca → exit 0
+bash tests/readme.sh → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0
+bash tests/espejos.sh → exit 0
+git merge-base --is-ancestor origin/main HEAD → exit 0 (origin/main 75aa093)
+bash tests/plugin.sh < /dev/null → exit 0 (799 tests, OK con 10 expected failures; ninguna en test_estado.py ni test_responder.py)
+python3 -m unittest discover -s ai-native-sdlc/tests → exit 0 (26 tests)
+Vigía: bandeja >45.000 bytes y estado como proceso sin terminales; sin CLI, error "leer bandeja del vigía" sin datos a medias → pasa (vigia-worker.test.ts:803-883)
+Bandeja ilegible no tira los proyectos → pasa (mismos casos, tamaño 0)
+Texto libre sigue en questions con free_text, sin número, y sale en su sección → pasa (test_estado.py:834)
+Worker recién iniciado: no sale en panel, barra ni bot, ni la persigue el vigía → pasa (worker.test.ts:1892; vigia-worker.test.ts:23)
+Opción válida o definitiva: la cierran; respuesta vacía no la oculta → pasa (test_estado.py:879 y :82)
+Texto libre no autoriza firma, freno, cierre ni tanda; --recomendadas no la contesta → pasa (test_estado.py:834 sobre el verificador común; test_responder.py:475)
+Release = subtree split y contentHash → pasa (8c90acfe..., c3fe9335...)
+Entrega, cinco campos y "Antes de la prueba final" → pasa (adversarios, code-review, review-pr y audits constan en avance.md; audits sobre c9d1988, último commit de supervisar-orca e incluye b6b8fef; línea de CLAUDE.md y release comprobados)
+Después del merge y Comprobación → no verificable (no se instaló; no corrí update ni restart)
+
+Revisión de cierre (hecha por mí, sin avance.md como escritura; evidencia = código y tests con host y CLI falsos, no el panel instalado)
+Resultado 1 · "avisar que está suspendido o cerrada, y el clic lleva o reabre" → cumple en el alcance de las entregas 1 y 2 · panel.tsx:774-781 y 1084-1097, reabrir.test.ts verdes. Límite: una pestaña hibernada por Orca sigue contando como viva (scripts/estado:925-927) y no sale en esas listas; es la entrega 3, excluida de esta prueba y diferida por Denis (msg_4c6993b8929c)
+Resultado 2 · "una vez que lo mandé, poder ir a la pestaña" → cumple · panel.tsx:402-427, panel.test.tsx:3200 y 3245
+Resultado 3 · "responder tarda 2 s o menos" → no verificable en este commit · medición previa de la entrega 1 instalada: mediana 754 ms (avance.md)
+Restricción · el clic es el OK para retomar → cumple · reabrir solo se pide al tocar la fila (panel.tsx:683)
+Restricción · dos clics no abren dos pestañas, nunca otra sesión (con la excepción de dormidas) → cumple · reabrir.test.ts:642, reabrir.ts:232
+Restricción · si no se puede reabrir, lo dice y no abre → cumple · panel.tsx:30-34, reabrir.ts:130-131
+Restricción · comprobar abierta antes de enviar, sin doble envío → cumple · worker.test.ts:1019
+Restricción · audits sobre el último commit que se instala → cumple · avance.md, c9d1988
+Cambio · orden de las preguntas → cumple · panel.tsx:963-1005, panel.test.tsx:860
+Cambio · excepción de la pestaña dormida → cumple · reabrir.ts:46-98; caso real no verificable
+Fuera de alcance · sin reapertura sin clic, sin sesiones nuevas, sin pausar ni reanudar → cumple · reabrir.ts:232 usa siempre --resume
+Pregunta · cómo mostrar el punto 2 → cumple · aviso con botón "Ir a la pestaña contestada"
+Pregunta · "Suspendido" → cumple · implementado
+Pregunta · carpeta que ya no existe → cumple · reabrir.test.ts:208
+Flujo · responder, ir a la pestaña, reabrir → cumple con fakes; en Orca instalado no verificable
+Finalización · intent, spec y plan aceptados, plan hecho, nada sin commitear → cumple para las tareas 1-9; el intent sigue abierto por la entrega 3
+deuda · código · impacto 4 · riesgo 3 · esfuerzo 3 · pestañas hibernadas por Orca no salen en el panel (entrega 3)
+deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · Telegram muestra abierta una pregunta contestada con texto libre
+
+## 2026-12-23 · para retomar: integrar e instalar las tareas 8 y 9
+
+Aprobada sobre `dafa1c3` (`r_34610557995c`). Los commits posteriores de la rama son solo de `intent/`. Durante el turno noche no se pidió el permiso ni se integró nada: falta el OK de Denis.
+
+Desde este worktree, con `F=/home/denis/Proyectos/project-supervisor/supervisar/skills/supervisar/scripts/freno`:
+1. `git fetch origin && git merge-base --is-ancestor origin/main HEAD`. Si `main` avanzó, traerla; si cambió código, repetir los checks y la prueba final.
+2. Avisar al supervisor y a `run_173bb565bfbd`.
+3. `python3 $F comprobar --operacion integrar --destino main` y, como va a pedir permiso, `python3 $F pedir --operacion integrar --destino main`. Desde ahí, ningún commit hasta integrar.
+4. Con el `a` de Denis: anotar `<previo>` = `git rev-parse main`; `python3 $F integrar panel-reabrir/orq`; `python3 $F publicar main`.
+5. En `~/Proyectos/project-supervisor`: `orca plugin update local.supervisar-orca` y `orca plugin restart local.supervisar-orca`.
+6. Comprobar: `source.contentHash` de `orca plugin list --json` igual a `c3fe93358d246670398479ed9c504bcfc46e7df391239574aa4fdc3c403412b4`; tres `panel.refresh` seguidos sin `leer bandeja del vigía` en `failures`; y una pregunta con respuesta de texto libre que siga oculta después del `restart`.
