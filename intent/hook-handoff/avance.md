@@ -214,3 +214,21 @@ cada `terminal create`, y el plan lo prohíbe.
 1. Un worker con el arreglo, partiendo de `test_hallazgos.py`. El título de la tarea lleva los ids de `hallazgo revision`, que falta correr para las tres revisiones.
 2. Revisarlo, otra pasada de revisión si es grande y las suites completas.
 3. Pasar a `plan.md` los cambios de comportamiento; pedir a Denis por el panel `claude plugin validate`; revisión de cierre, freno y OK para integrar.
+
+## 2026-12-23 · traspaso · sesión de run_960d823c5c65, 29 % de contexto
+**Hecho**
+- Arreglo de las revisiones (13 puntos) en `186874c`; `main` (`b436913`) integrado en `5572a55`; reglas en `980fdb8` y `10b8c8a`.
+- E8 y E131, 2 de 2 sobre `980fdb8`. Denis aprobó `claude plugin validate` para esta rama (`msg_5ed90b5a4a44`).
+- Segunda `/code-review high 980fdb8...186874c`, registrada: tres importantes y dos menores a aplicar, dos menores como riesgo.
+
+**A arreglar en `traspaso`** (líneas de `186874c`), un worker Sonnet con TDD
+1. `:1398`, `:2321` `avisado` sobrevive a bajar del umbral y al cambio de run: un aviso `sin_medida`/`nacio_sobre` ya anulado deja mudo un traspaso
+   fallido posterior, con los lanzamientos bloqueados. Reiniciarlo al anular un aviso que no era de traspaso y al empezar otro ciclo de run.
+2. `:1828` en `nacio_sobre` sin nombre propio, cualquier `terminal create` cuenta como traspaso y el segundo worker se rechaza. Exigir nombre.
+3. `:1698` una apertura hecha mucho antes, al cruzar el umbral, da `falla` en el acto. Contar el plazo desde el cruce.
+4. `:65` `intent/plan.md` o `spec.md` de la raíz gana sobre la ruta de la feature. `:1516` en `pendiente` tras una falla, la orden debe decir que ya está bloqueado.
+
+**Lo próximo**
+1. Ese arreglo, su revisión (tercera ronda: si no converge, regla 8.6) y la suite (`bash tests/plugin.sh`).
+2. Pasar a `plan.md` los cambios de comportamiento (handle, cuota, apertura bajo el 30 %, respuesta de `create` sin handle).
+3. Revisión de cierre con un agente fresco, `freno comprobar/pedir --operacion integrar --destino main`, OK de Denis, merge y «Después del merge» del plan.
