@@ -840,3 +840,9 @@ Permiso de `freno`: `msg_ca3821818969`, "a) Autorizar". `<previo>` = `75aa09386a
 - `msg_6b8b285f317a`, contestada con texto libre, seguía después del `restart` en «Contestadas con otro texto», fuera de las preguntas abiertas de `estado`. No se miró el panel dibujado.
 
 **Entrega 3:** Denis contestó tres de las cuatro decisiones (`entrega-3.md`); las dos que agrandan el intent están en sus `## Cambios`. Falta la 4: `msg_27a9c5919938`.
+
+**Denis contestó la 4** (`msg_27a9c5919938`, a): enmienda en el intent y borrador completo en `entrega-3.md`, `02389f5`.
+
+**Segundo plano desde las 09:29** (`msg_99e6a1ac7a61`, vía supervisor). El intent se aceptó en foco (`9505d5f`, 2026-12-22 14:36, `msg_35dac60d96d5`), antes del primer cambio de nivel (23:36): Denis sigue firmando el spec, el plan y las enmiendas, y los lanzamientos, ramas y cierre van con `aislado` y `freno`. Solo `claude-personal` o `codex`.
+
+**Frenado:** no se lanza nada hasta que el supervisor avise que se renovó la certificación de ejecutores (`stale_executor`; la renueva `run_173bb565bfbd`). Lo primero es la revisión del borrador, de solo lectura: `~/.claude-personal/plans/panel-reabrir/brief-revision-entrega3.md`, Codex medio. Con sus arreglos, pedirle a Denis el spec y después el plan.
