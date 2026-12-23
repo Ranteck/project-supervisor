@@ -1222,3 +1222,7 @@ Pedido del supervisor (`msg_65f60d9cea24`), decidido por Denis en el panel (`msg
 - **Límite:** depende de que Orca siga necesitando esos hooks; ya está en la deuda de `segundo-plano`.
 
 Las dos pestañas de prueba están cerradas.
+
+**Segundo y tercer despertar desde el panel (19:55):** Denis tocó dos dormidas reales, esta sesión y `segundo-plano`. Las dos dieron `panel.reopen` con `woke` y `notified`, en su misma pestaña. En esta quedó un solo proceso con `--resume ffa3addc…` y llegó un solo pedido de retomar. Falta saber si se vieron en blanco.
+
+**En curso:** `msg_6db26774ee5f` pregunta eso y prepara el reemplazo. Denis escribe sin enviar y avisa «listo» en la pestaña; recién ahí se manda otra con `reemplaza a msg_6db26774ee5f`. `main` (`5135267`) integrado. Denis eligió pasar a segundo plano al cerrar este intent y `hook-handoff` (`msg_5e7953790e0c`).
