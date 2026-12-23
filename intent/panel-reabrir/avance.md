@@ -1019,3 +1019,14 @@ Motivo: 30 % de contexto. Aceptados e integrados: 10 a 15. Sin preguntas ni gate
 **Hallazgo abierto, fuera de esta entrega:** `a` y `g` mandan correo también a un orquestador dormido en segundo plano, y Orca lo retomaría sin `aislado` (inferido, sin probar). Falta proponérselo a Denis aparte.
 
 **Al cierre del intent:** el ítem de las pestañas hibernadas en `intent/deuda.md` y la limpieza anotada en los traspasos anteriores.
+
+## 2026-12-23 · cierre de la entrega 3 · sesión 1c173425-f721-45dc-b1a2-251dc3758d40
+
+**Paso 16 aceptado e integrado** (`236423c`, merge `7738cf3`). Diff leído; `orca plugin test` 641, `check` y copia en verde, corridos por el orquestador. Worktree y rama borrados. Supervisor avisado (`msg_1f5d278deeac`).
+- **Tests actuales:** unos 130 leían trabajos cerrados apenas montado el worker. Ahora montan con `mountStarted` (`test/started.fixture.ts`), que lo da por arrancado hace 31 s. Comprobado con un diff: solo cambian el nombre y el import; ningún assert.
+- **Arreglo pedido en la revisión:** si falla la relectura de los 15 s, se programa otra mientras no pasen los 30 s.
+- **Límites:** si `estado` falla en un solo proyecto durante la relectura, sigue el camino de siempre; una lectura a la vez truncada y provisoria no muestra el texto de lista incompleta hasta la siguiente.
+
+**Revisiones en marcha sobre `83e48af..7738cf3`,** a la vez:
+- Adversario: `task_425af420ee78`, `ctx_c319d306a67f`, Codex `gpt-6.2-sol` en medium, en `panel-reabrir-adve3`. Brief: `~/.claude-personal/plans/panel-reabrir/brief-adversario-e3.md`.
+- `/code-review medium` y `review-pr` (tests, errors, comments, types; subagentes en Sonnet), en esta sesión. Si la sesión se corta, se vuelven a correr.
