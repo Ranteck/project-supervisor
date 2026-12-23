@@ -3819,3 +3819,213 @@ test('a suspended row keeps Abriendo… through a refresh and then shows its fai
     ui.unmount()
   }
 })
+
+const goNew = { type: 'Button', text: 'Ir a la nueva' }
+const oldKey = JSON.stringify(['alpha', first.msg_id])
+const newKey = JSON.stringify(['alpha', 'msg_new'])
+const replacedCallout = { type: 'Callout', text: /La reemplazó otra pregunta/ }
+const replacement = { ...first, msg_id: 'msg_new', question: '¿Importamos todo?', replaces: [first.msg_id] }
+const answerBox = { type: 'Input', label: 'Respuesta' }
+
+async function replacing(persisted?: { plugin: Record<string, unknown> }) {
+  const calls: ReplyInput[] = []
+  const state: { questions: (typeof first)[]; other: (typeof first)[]; answered: boolean } =
+    { questions: [first], other: [], answered: false }
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ incomplete: false, complete: true, projects: [
+      { ...alpha, questions: state.questions, conflicts: [], caidos: [] }, { ...beta, questions: state.other }
+    ] }),
+    responder: (input: ReplyInput) => {
+      calls.push(input)
+      return state.answered ? { ok: false, answered: true, message: 'Ya estaba cerrada.' } : { ok: true }
+    }
+  } }), persisted })
+  const read = async (questions: (typeof first)[], other: (typeof first)[] = []) => {
+    state.questions = questions
+    state.other = other
+    await ui.post('pendientes.changed', { ok: true })
+  }
+  const drafts = () => (ui.persisted.plugin.drafts ?? {}) as Record<string, string>
+  return { ui, calls, state, read, drafts }
+}
+
+for (const draft of ['Mi borrador', '']) {
+  test('a replaced question offers the new one, draft: ' + Boolean(draft), async () => {
+    const { ui, calls, read, drafts } = await replacing()
+    try {
+      await ui.press(firstRow)
+      if (draft) await ui.type(answerBox, draft)
+      await read([replacement])
+      assert.ok(ui.find(replacedCallout))
+      await ui.press(goNew)
+      assert.ok(ui.find({ type: 'Heading', text: replacement.question }))
+      assert.equal(ui.valueOf(answerBox), draft)
+      assert.equal(ui.find(replacedCallout), null)
+      assert.equal(ui.find(goNew), null)
+      assert.equal(drafts()[oldKey], undefined)
+      assert.deepEqual(calls, [])
+    } finally { ui.unmount() }
+  })
+}
+
+test('going to a replacement with its own draft keeps it and leaves the old text in sight', async () => {
+  const { ui, calls, read, drafts } = await replacing({ plugin: { drafts: { [newKey]: 'Lo nuevo' } } })
+  try {
+    await ui.press(firstRow)
+    await ui.type(answerBox, 'Mi borrador')
+    await read([replacement])
+    await ui.press(goNew)
+    assert.equal(ui.valueOf(answerBox), 'Lo nuevo')
+    assert.ok(ui.find({ type: 'Callout', text: /La reemplazó otra pregunta.*Mi borrador/ }))
+    assert.equal(drafts()[newKey], 'Lo nuevo')
+    assert.equal(drafts()[oldKey], 'Mi borrador')
+    assert.deepEqual(calls, [])
+  } finally { ui.unmount() }
+})
+
+test('the replacement button is hidden while its own draft is open and returns when cleared', async () => {
+  const { ui, read } = await replacing({ plugin: { drafts: { [newKey]: 'Lo nuevo' } } })
+  try {
+    await ui.press(firstRow)
+    await ui.type(answerBox, 'Mi borrador')
+    await read([replacement])
+    await ui.press(goNew)
+    assert.equal(ui.find(goNew), null)
+    await ui.type(answerBox, '', { replace: true })
+    assert.ok(ui.find(goNew))
+    await ui.press(goNew)
+    assert.equal(ui.valueOf(answerBox), 'Mi borrador')
+  } finally { ui.unmount() }
+})
+
+test('a rejected send gets the button once the read brings the replacement', async () => {
+  const { ui, calls, state, read } = await replacing()
+  try {
+    await ui.press(firstRow)
+    await ui.type(answerBox, 'Mi borrador')
+    state.answered = true
+    await ui.press({ type: 'Button', text: 'Enviar' })
+    assert.ok(ui.find({ type: 'Callout', text: /Se cerró en otro lado.*Mi borrador/ }))
+    assert.equal(ui.find(goNew), null)
+    await read([replacement])
+    assert.ok(ui.find(replacedCallout))
+    await ui.press(goNew)
+    assert.equal(ui.valueOf(answerBox), 'Mi borrador')
+    assert.equal(calls.length, 1)
+  } finally { ui.unmount() }
+})
+
+test('the button follows a chain of replacements and goes away with the last one', async () => {
+  const { ui, calls, read } = await replacing()
+  const last = { ...first, msg_id: 'msg_last', question: '¿Importamos o no?', replaces: [first.msg_id, 'msg_new'] }
+  try {
+    await ui.press(firstRow)
+    await ui.type(answerBox, 'Mi borrador')
+    await read([replacement])
+    await read([last])
+    await ui.press(goNew)
+    assert.ok(ui.find({ type: 'Heading', text: last.question }))
+    assert.equal(ui.valueOf(answerBox), 'Mi borrador')
+    assert.deepEqual(calls, [])
+  } finally { ui.unmount() }
+})
+
+for (const gone of ['closed', 'other project', 'old estado']) {
+  test('no button to a replacement: ' + gone, async () => {
+    const { ui, calls, read } = await replacing()
+    try {
+      await ui.press(firstRow)
+      await ui.type(answerBox, 'Mi borrador')
+      if (gone === 'closed') {
+        await read([replacement])
+        await read([])
+      } else if (gone === 'other project') await read([], [replacement])
+      else {
+        // An older estado omits the field; the host rejects an explicit undefined.
+        const { replaces: _, ...bare } = replacement
+        await read([bare as typeof first])
+      }
+      assert.ok(ui.find({ type: 'Callout', text: /Se cerró en otro lado.*Mi borrador/ }))
+      assert.equal(ui.find(goNew), null)
+      assert.deepEqual(calls, [])
+    } finally { ui.unmount() }
+  })
+}
+
+test('sleeping jobs have their own folded group outside the count and wake on press', async () => {
+  const requests: unknown[] = []
+  const sleeping = { ...suspendedRow, run: 'run_asleep', intent: 'intent/dormido/intent.md', terminal: 'term_sleep' }
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ incomplete: false, complete: true, projects: [{ ...empty, dormidas: [sleeping] }] }),
+    reabrir: (input: unknown) => { requests.push(input); return { opened: false, focused: true } }
+  } }) })
+  try {
+    const group = { type: 'Collapsible', label: 'Dormida · 1' }
+    assert.equal(ui.find(group)?.props.open, false)
+    assert.ok(ui.find({ type: 'Heading', text: 'Preguntas pendientes' }))
+    await ui.toggle(group)
+    assert.ok(ui.find({ type: 'Text', text: 'Tocá para despertarla: retoma el trabajo sola y gasta cuota.' }))
+    await ui.press({ type: 'ListItem', text: /^dormido/ })
+    assert.deepEqual(requests, [{ project: empty.id, run: 'run_asleep' }])
+    assert.deepEqual(ui.warnings, [])
+  } finally { ui.unmount() }
+})
+
+test('a sleeping row shows Despertando… while waking', async () => {
+  let finish!: (result: { opened: boolean; focused: boolean }) => void
+  const sleeping = { ...suspendedRow, run: 'run_asleep', intent: 'intent/dormido/intent.md', terminal: 'term_sleep' }
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ incomplete: false, complete: true, projects: [{ ...empty, dormidas: [sleeping] }] }),
+    reabrir: () => new Promise(resolve => { finish = resolve })
+  } }) })
+  let pending: Promise<void> | undefined
+  try {
+    await ui.toggle({ type: 'Collapsible', label: 'Dormida · 1' })
+    const row = { type: 'ListItem', text: /^dormido/ }
+    pending = ui.press(row)
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.ok(ui.find({ type: 'Spinner', label: 'Despertando…' })?.path.startsWith(ui.find(row)!.path))
+  } finally {
+    finish?.({ opened: false, focused: true })
+    await pending
+    ui.unmount()
+  }
+})
+
+test('a startup read says it is checking the tabs, without an empty state or a truncated list warning', async () => {
+  let project: typeof empty & { error?: string } = empty
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ projects: [project], incomplete: true, complete: false, checking: true })
+  } }) })
+  try {
+    assert.equal(ui.find({ type: 'EmptyState' }), null)
+    assert.equal(ui.find({ type: 'Callout' })?.props.tone, 'neutral')
+    assert.ok(ui.find({ type: 'Callout', text: /antes de dar una pestaña por cerrada/ }))
+    assert.equal(ui.find({ type: 'Callout', text: /lista incompleta/ }), null)
+    project = { ...empty, error: 'No se pudo consultar Vacío.' }
+    await ui.post('pendientes.changed', { ok: true })
+    assert.ok(ui.find({ type: 'Callout', text: /Vacío · No se pudo consultar Vacío\./ }))
+    assert.equal(ui.find({ type: 'Callout', text: /lista incompleta/ }), null)
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('with a read error in sight, the panel does not also say it is checking the tabs', async () => {
+  let fail = false
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => {
+      if (fail) throw new Error('Orca no respondió.')
+      return { projects: [empty], incomplete: true, complete: false, checking: true }
+    }
+  } }) })
+  try {
+    assert.ok(ui.find({ type: 'Callout', text: /Comprobando las pestañas|antes de dar una pestaña por cerrada/ }))
+    fail = true
+    await ui.press({ type: 'IconButton', label: 'Actualizar' })
+    assert.ok(ui.find({ type: 'Callout', text: /Orca no respondió\./ }))
+    assert.equal(ui.find({ type: 'Callout', text: /antes de dar una pestaña por cerrada/ }), null)
+  } finally {
+    ui.unmount()
+  }
+})

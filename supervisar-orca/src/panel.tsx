@@ -21,6 +21,7 @@ const error = atom('')
 const readAt = atom<number | null>(null)
 const fallenOpen = atom(false)
 const suspendedOpen = atom(false)
+const dormantOpen = atom(false)
 type FallenBlocked = NonNullable<PanelFallen['blocked']>
 type FallenState = { opening?: boolean; error?: string; errorTone?: Tone; info?: string }
 const fallenStates = atom<Record<string, FallenState>>({})
@@ -35,7 +36,8 @@ const fallenBlockedText: Record<FallenBlocked, string> = {
 }
 const FALLEN_REOPEN_HINT = 'Tocá para reabrirla: retoma el trabajo sola y gasta cuota. Sale de la lista a los 7 días.'
 const SUSPENDED_REOPEN_HINT = 'Tocá para reabrirla: retoma el trabajo sola y gasta cuota. Sigue en pausa hasta que se la saques desde el supervisor.'
-const reopenable = (project: ProjectView) => [...project.caidos, ...project.suspendidos]
+const DORMANT_HINT = 'Tocá para despertarla: retoma el trabajo sola y gasta cuota.'
+const reopenable = (project: ProjectView) => [...project.caidos, ...project.suspendidos, ...project.dormidas ?? []]
 const settingsOpen = atom(false)
 const channelsBusy = atom(false)
 const channelsError = atom('')
@@ -59,6 +61,7 @@ const unresumed = atom<Unresumed[]>('unresumed', [], { persist: 'plugin' })
 function dropUnresumed(id: string) {
   update(unresumed, previous => previous.filter(item => item.id !== id))
 }
+// `id` is the gone question's entry id and `drafts[id]` its unsent text.
 type ClosedNotice = { id: string; text: string }
 // Persisted so closed-elsewhere warnings keep their drafts across panel remounts; panel.check.ts seeds it.
 const closedNotices = atom<ClosedNotice[]>('closedNotices', [], { persist: 'plugin' })
@@ -122,8 +125,9 @@ async function refresh(signal: AbortSignal, requested = false) {
           const subject = prevEntry
             ? `La pregunta de ${prevEntry.item.orchestrator}`
             : 'La pregunta que tenías abierta'
-          if (draft.trim()) {
-            const text = `${subject} ya no está en la cola. Tu borrador no se envió: «${draft}»`
+          // A replaced question keeps its notice even without a draft, to offer the new one.
+          if (draft.trim() || replacementOf(selectedId, entries)) {
+            const text = `${subject} ya no está en la cola.` + (draft.trim() ? ` Tu borrador no se envió: «${draft}»` : '')
             update(closedNotices, previous => [...previous.filter(item => item.id !== selectedId), { id: selectedId, text }])
           } else {
             // Clear any stale warning from an earlier disappearance and any whitespace-only draft.
@@ -235,6 +239,23 @@ function dismissClosedNotice(id: string) {
     delete next[id]
     return next
   })
+}
+
+// Looked up on every draw: the replacement can arrive late, close or be replaced itself.
+function replacementOf(id: string, entries: Entry[]) {
+  return entries.find(entry => entry.item.replaces?.some(old => JSON.stringify([entry.project.id, old]) === id))
+}
+
+// Carries the unsent text over without sending it; a draft already on the new question wins and the notice stays.
+function goToReplacement(id: string) {
+  const next = replacementOf(id, openEntries())
+  if (!next) return
+  const text = read(drafts)[id] ?? ''
+  if (!text.trim() || !(read(drafts)[next.id] ?? '').trim()) {
+    if (text.trim()) update(drafts, previous => ({ ...previous, [next.id]: text }))
+    dismissClosedNotice(id)
+  }
+  go(next.id)
 }
 
 function changeForm(id: string, patch: ReplyForm) {
@@ -460,16 +481,21 @@ function UnresumedNotices() {
 }
 
 function ClosedNotices() {
-  return <>{read(closedNotices).map(item =>
-    <Callout key={item.id} tone="warning" title="Se cerró en otro lado">
+  const entries = openEntries()
+  return <>{read(closedNotices).map(item => {
+    const replacement = replacementOf(item.id, entries)
+    const replaced = Boolean(replacement)
+    const alreadyEditing = replacement && replacement.id === currentSelectedId() && (read(drafts)[replacement.id] ?? '').trim()
+    return <Callout key={item.id} tone="warning" title={replaced ? 'La reemplazó otra pregunta' : 'Se cerró en otro lado'}>
       <Stack gap="xs">
         <Text>{item.text}</Text>
-        <Row justify="end">
+        <Row justify="end" gap="xs" wrap>
           <Button size="sm" variant="ghost" onPress={() => dismissClosedNotice(item.id)}>Cerrar</Button>
+          {replaced && !alreadyEditing && <Button size="sm" onPress={() => goToReplacement(item.id)}>Ir a la nueva</Button>}
         </Row>
       </Stack>
     </Callout>
-  )}</>
+  })}</>
 }
 
 const botStates: Record<BotStatus['pending'][number]['state'], { label: string; detail: string }> = {
@@ -738,7 +764,7 @@ function FallenRow({ project, item, hint }: { project: ProjectView; item: PanelF
     <Box gap="xs" grow minWidth={0}>
       <Text weight="medium">{name}</Text>
       {blocked ? <Text>{blocked}</Text>
-        : state?.opening ? <Spinner label="Abriendo…" />
+        : state?.opening ? <Spinner label={hint === DORMANT_HINT ? "Despertando…" : "Abriendo…"} />
           : state?.info ? <Text size="sm" tone="warning">{state.info}</Text>
             : state?.error ? <Stack gap="xs">
               <Text size="sm" tone={state.errorTone ?? 'danger'}>
@@ -1016,6 +1042,7 @@ export default function Panel() {
   const expanded = expandedEntries(entries, folded)
   const fallen = projects.flatMap(project => project.caidos.map((item: PanelFallen) => ({ project, item })))
   const suspended = projects.flatMap(project => project.suspendidos.map((item: PanelFallen) => ({ project, item })))
+  const dormant = projects.flatMap(project => (project.dormidas ?? []).map((item: PanelFallen) => ({ project, item })))
   const selectedId = currentSelectedId()
   const index = expanded.findIndex(entry => entry.id === selectedId)
   if (index !== -1) return <Detail entries={expanded} index={index} />
@@ -1028,7 +1055,9 @@ export default function Panel() {
   const count = expanded.length
   const hidden = entries.length - expanded.length
   const failed = projects.filter(project => project.error)
-  const partial = Boolean(snapshot?.incomplete) || failed.length > 0
+  // A provisional read is incomplete too; if Orca also truncated it, the recheck shows that.
+  const truncated = Boolean(snapshot?.incomplete && !snapshot.checking)
+  const partial = truncated || failed.length > 0
   const at = read(readAt)
   const channels = snapshot?.channels
   const isBotChannel = Boolean(botActivation(channels))
@@ -1064,15 +1093,18 @@ export default function Panel() {
     </Callout>}
     {partial && <Callout tone="warning" title="No pude leer todo">
       <Stack gap="xs">
-        {snapshot?.incomplete && <Text>Orca devolvió una lista incompleta de proyectos o workspaces.</Text>}
+        {truncated && <Text>Orca devolvió una lista incompleta de proyectos o workspaces.</Text>}
         {failed.map(project => <Text key={project.id}>{project.name} · {project.error}</Text>)}
       </Stack>
+    </Callout>}
+    {snapshot?.checking && !read(error) && <Callout tone="neutral" title="Comprobando las pestañas">
+      <Text>El plugin recién arranca. En unos segundos vuelve a mirar, antes de dar una pestaña por cerrada.</Text>
     </Callout>}
     {channels && <ChannelWarning channels={channels} />}
     {isBotChannel && read(botError)?.place === 'top' && <Callout tone="danger" title="No se pudo completar la acción del bot"><Text>{read(botError)!.message}</Text></Callout>}
     {snapshot?.bot && <BotPending pending={snapshot.bot.pending} entries={entries} isBot={isBotChannel} />}
     {/* Folded projects still have pending work, so an all-folded queue is not an empty state. */}
-    {snapshot && entries.length === 0 && !partial && !read(error) &&
+    {snapshot && entries.length === 0 && !partial && !snapshot.checking && !read(error) &&
       <EmptyState icon="check" title="Nadie te necesita" description="No hay preguntas ni conflictos abiertos." />}
     {groups.filter(group => group.entries.length > 0).map(({ project, entries }) => {
       const open = !folded.includes(project.id)
@@ -1095,6 +1127,14 @@ export default function Panel() {
       {read(suspendedOpen) && <List label="Trabajos suspendidos">
         {suspended.map(({ project, item }) =>
           <FallenRow key={fallenKey(project.id, item.run)} project={project} item={item} hint={SUSPENDED_REOPEN_HINT} />
+        )}
+      </List>}
+    </Collapsible>}
+    {dormant.length > 0 && <Collapsible title={'Dormida · ' + dormant.length}
+      open={read(dormantOpen)} onChange={open => { set(notice, null); set(dormantOpen, open) }}>
+      {read(dormantOpen) && <List label="Trabajos con pestaña dormida">
+        {dormant.map(({ project, item }) =>
+          <FallenRow key={fallenKey(project.id, item.run)} project={project} item={item} hint={DORMANT_HINT} />
         )}
       </List>}
     </Collapsible>}
