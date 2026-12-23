@@ -914,3 +914,15 @@ Motivo: plan recién aceptado (`msg_147ed8d917f3`, "a) Aprobar el plan"), con 25
 **Orden cambiado:** el 14 va antes que el 12, que espera el resultado del 10. `task_4879767ffdb6`, `ctx_e8e22cced86a`, Claude Sonnet 5.6 en medium, en `panel-reabrir-p14`, rama `panel-reabrir-p14/vigia-no-lee`.
 
 **Deuda 16 cerrada:** `duration_ms` corre desde que el worker recibe el pedido hasta que termina el envío (`worker.ts`, `answerQuestion`), así que cubre verificar y enviar. Las últimas 20 respuestas dieron entre 628 y 785 ms, según el supervisor.
+
+**Paso 14 revisado, con arreglo pedido** (`273b527`): 586 tests del plugin, `check` y copia en verde, corridos por el orquestador. Dos defectos: en «Solo registrar» una falla ya anotada pide una lectura por minuto mientras dure, y un proyecto sin carpeta o sin supervisor deja su falla pidiendo relecturas para siempre. Arreglo: `task_af1b23ca0e5a`, `ctx_4be7ef3a4065`, en `panel-reabrir-p14`.
+
+**Paso 10, resultado parcial** (`resultado-paso10.md`; falta medir la segunda dormida):
+- Ctrl+U por `orca terminal send`, sin Enter, despierta con el workspace inactivo, sin mover la vista y sin dejar borrador. Un correo a su run también. Sin texto, o con `terminal.focus`, no despierta.
+- `agents.list` muestra la sesión de una dormida: se puede comprobar **antes** de despertar, pero no prueba que haya despertado. Eso lo dice `ptyId`.
+- Vuelve con el mismo modelo y modo de permisos, un proceso y un mensaje. Se pierden las banderas de arranque (`--allowedTools`, y por inferencia `--disallowedTools` y `--settings`). Los orquestadores no se lanzan con esas.
+- Ninguna condición de freno se cumple si el worker usa el CLI de Orca.
+- El `handle` cambia al despertar abriendo el workspace; `tabId` y `leafId`, no.
+- Una pestaña a la que se le mató solo Claude parece dormida a los 30 minutos, y el envío la retoma con su sesión: se acepta, porque es lo que se quiere al tocarla.
+
+**Paso 11, arreglo:** `task` en `panel-reabrir-p11`: reconocer la pestaña también por `sender_pane_key` del alta (`tabId:leafId`). `orq-conexion-simple` queda afuera: se reabrió en otra pestaña sin mandar alta.
