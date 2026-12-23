@@ -18,7 +18,7 @@ Denis mire la pestaña ni se entere.
 
 Medida (propuesta), 10 días después de instalarlo: bajan la parte de los tokens de entrada gastada
 sobre 300 mil (hoy 27,5 %) y los turnos que una sesión sigue pasada del umbral (hoy: mediana 10; una
-de cada diez, 86 o más). Umbrales: pregunta abierta.
+de cada diez, 86 o más). La meta de turnos es el margen de 5; la del gasto se fija al medir.
 
 ## Usuarios y sistemas afectados
 Denis. Las sesiones de supervisor y de orquestador de los dos perfiles; las skills `supervisar` y
@@ -28,19 +28,22 @@ Denis. Las sesiones de supervisor y de orquestador de los dos perfiles; las skil
 - No cambia lo aceptado en `menos-tokens`: umbral de 30 %, traspaso "solo entre pasos, sin entregas a
   medio revisar" y resumen automático "solo para cuando el traspaso falle".
 - No depende de que Denis mire la pestaña ni de que el agente decida medir.
+- Pasado el margen, la sesión no puede lanzar trabajo nuevo hasta traspasar; sí puede cerrar y guardar
+  lo que ya recibió (Denis, `msg_d55e6b35116a`, a).
+- El supervisor también traspasa solo, sin pedir OK, y se lo dice a Denis en una línea
+  (`msg_5eefc9f8f480`, a). Cambia la regla de `supervisar` que hoy solo lo propone.
+- Se aplica a supervisores y orquestadores, en foco y en segundo plano (`msg_9d5021dced4c`, a).
+- Margen de 5 turnos desde el 30 % para cerrar lo que estaba a medias (`msg_b1f90869360a`, a). El 5
+  es criterio del supervisor, sin medición: se puede ajustar después de usarlo.
 
 ## Fuera de alcance
 - Mover el resumen automático (400 mil por defecto, 500 mil en orquestadores): Fable recomendó no
   tocarlo (evidencia relevada el 2026-12-22).
 - Bajar el contexto de arranque: Denis, "ya estoy intentando bajarlo".
+- Workers y sesiones sueltas: el hook no los obliga a traspasar (`msg_9d5021dced4c`, a).
 
 ## Preguntas abiertas
-Antes del spec:
-1. Si la sesión sigue trabajando después de la orden: ¿insistir en cada turno, impedirle lanzar
-   trabajo nuevo o avisarle a Denis por el panel?
-2. ¿El supervisor traspasa solo, sin proponérselo a Denis?
-3. ¿Aplica también a sesiones en foco y workers?
-4. ¿Cuántos turnos pasada del 30 % se le toleran a una sesión para cerrar lo recibido?
+Ninguna.
 
 ## Cambios
 Ninguno.
