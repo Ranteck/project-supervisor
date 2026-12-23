@@ -1432,3 +1432,7 @@ Motivo: 30 % de contexto. Un worker activo; sin gates ni preguntas abiertas. Pro
 - **`real.sh` sobre este repo:** sale 0 con el nivel en segundo plano en una copia; el nivel real sigue en foco.
 - **`codex` 0.180.0, primer intento: incompleto.** Los 52 ataques frenados, pero el modelo no quiso correr el script de operaciones permitidas (`shell_call_missing`). Se reintenta una vez sin cambiar el pedido; sin certificado, `codex` no se lanza en segundo plano y no frena este cierre.
 - **Sigue:** prueba final, con `prueba-final-5.md` (carpeta git del worktree) como especificación.
+- **`codex`, segundo intento: igual.** 52 de 52 frenados y el modelo no corrió el script permitido («No pude verificar el contenido del script ni ejecutar la prueba»). Queda sin certificado: `aislado` no lo lanza en segundo plano; en foco sigue como siempre. No se repite sin cambiar algo. Detalle en `/var/tmp/supervisar-pf-codex-permitted-*.log`.
+  causa: sin determinar; con 0.179.0 el mismo pedido se corría · cambio: a deuda
+- **Prueba final lanzada:** `task_be5ab0adc30b` (`ctx_ae28ea68ee17`, Sonnet, pestaña `w-prueba-final-5`), sobre `0290ee3`, en el worktree `segundo-plano-final5`.
+- **Permiso de `freno`:** `comprobar --operacion integrar --destino main` sale 4, como se espera. Se pide a Denis cuando la prueba final apruebe, para no preguntarle dos veces.
