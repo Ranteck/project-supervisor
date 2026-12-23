@@ -900,3 +900,5 @@ Motivo: plan recién aceptado (`msg_147ed8d917f3`, "a) Aprobar el plan"), con 25
 - **Paso 10** (prueba en vivo): `task_4163f25be9a6`, `ctx_0831f3e15a7f`, Claude Sonnet 5.6 en medium, en este worktree y sin tocar el repo. Informe: `~/.claude-personal/plans/panel-reabrir/resultado-paso10.md`. Crea los workspaces `prueba-despertar-a` y `-b`, y los borra al terminar.
 - **Paso 11** (`estado`): `task_3a5502260032`, `ctx_7c7a38779973`, Codex en medium, en `panel-reabrir-p11`.
 - **Contrato para el panel:** `dormidas` tiene los campos de `caidos` más `terminal`, con `questions` vacío; cada pregunta abierta suma `replaces`, `[]` si no reemplaza a ninguna.
+- **Codex:** al paso 11 le hizo falta un segundo mensaje, porque cerró el primer turno sin empezar. Tiene 89 % de la cuota semanal usada: los pasos 12 a 15 van con Sonnet o Antigravity si se corta.
+- **Deuda 16** (`msg_e81291e8d1e0`, del supervisor): al tocar `worker.ts` (pasos 12 o 14), confirmar que `duration_ms` cubre verificar y enviar. Si es así, cerrar el ítem de `intent/deuda.md`: las últimas 20 respuestas dieron entre 628 y 785 ms.
