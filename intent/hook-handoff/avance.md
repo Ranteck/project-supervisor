@@ -288,3 +288,14 @@ Flujo de punta a punta → cumple · escenarios sobre el script real y avance #1
 deuda · pruebas · impacto 3 · riesgo 3 · esfuerzo 2 · probar el hook de traspaso dentro de aislado con un ejecutor certificado
 deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · la suite deja __pycache__ sin seguimiento en supervisar/scripts aun con PYTHONDONTWRITEBYTECODE=1
 deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · tres riesgos menores de la última revisión de traspaso (nombre tomado de otro .md de intent/, nacio_sobre sin nombre se cierra antes de la toma, pregunta vieja abierta si falla su anulación)
+
+## 2026-12-23 · prueba dentro de `aislado` · run_960d823c5c65 · task_6adc1491f617
+Cierra el #8 del paso 5 y el `no verificable` de segundo plano de la prueba final. Código de `78b0e7b`, `claude-personal` 2.1.357 certificado, Orca real, umbral 10.
+- **Pasa:** corre el hook de la carpeta probada; orden en cada turno y estado visible afuera; `git worktree add` rechazado (turno 9); la sucesora, también en
+  `aislado`, tomó el run y la vieja quedó en `hecho` (`run_cedido`, 19:07:32) y se cerró. Sin eventos `error`; máximo 166 ms.
+- **`SUPERVISAR_TRASPASO_UMBRAL` no llega adentro de `aislado`:** para probar se pasa por `--settings`. En uso real no hace falta.
+- **`--command "$(cat <archivo>)"` entero se rechaza**, porque el hook no puede leer el `-n`; el motivo pide escribirlo literal y así pasó.
+
+**Queda sin verificar** solo la medida a los 10 días de instalado (REQ-11), que ya está en el plan.
+**Permiso:** se pide con `freno pedir --operacion integrar --destino main` sobre el commit que trae esta línea. No commitear en la rama ni mover `main` hasta el merge.
+Con el OK: `freno habilitar`, `freno comprobar`, merge y «Después del merge» del plan. Commit probado, para el `cierre:`: `78b0e7b09070296ef9811c43e35f8204a257b48e`.
