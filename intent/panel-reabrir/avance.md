@@ -577,3 +577,5 @@ causa: las pruebas previas imitaron el reposo cortando procesos con Orca cerrado
 `segundo-plano` entró a `main` (`b3a8726`) y está integrado acá en `d3dd890`, sin conflictos. No cambió `supervisar-orca/`: el release fijado y los audits sobre `d0dd13c` siguen valiendo (`test_catalogo`, en verde).
 
 **Prueba de hibernación real, para la entrega 3:** workspaces `prueba-hiberna-a` (sesión `edbe503d-a287-4f6b-9d07-fd679d35a8dd`) y `prueba-hiberna-b` (`eea7b34d-d3fe-4675-9221-542e3d0b81c7`), con Claude Haiku, quietas desde las 23:03. Al hibernar: ver `terminal list`, mandar un mensaje con `orca terminal send` y contar los procesos por sesión. Después se borran con sus ramas.
+
+**Al terminar la entrega 2 (`msg_533684428979`, del supervisor):** cuando esté mergeada, instalada y comprobada, mandarle un aviso a `run:run_1da32e39e141`. Con eso pasa el proyecto a segundo plano, que según él Denis ya aprobó (`msg_270930066322`). La entrega 3 no queda delegada: el intent se aceptó en foco, y Denis sigue aprobando spec y plan.
