@@ -1362,3 +1362,9 @@ Motivo: 29 % de contexto; el resultado de la próxima revisión llegaría pasado
 1. Tercera revisión adversaria (Opus, contexto nuevo) con `almacen-adversario-3.md`, en la carpeta git del worktree. Si rechaza por algo grave, no mandar otra ronda igual: replantear con Fable, con la evidencia (8.6).
 2. Seguir los pasos 2 a 5 de «Lo próximo» del traspaso anterior (sesión 72ecd4cc). `/code-review` y `review-pr` van en Opus porque es seguridad. Al pasar el diseño a `decisiones/`, sumar los cambios de arriba.
 - **Sin push desde `1ad6a8a`,** por el mismo motivo que antes.
+
+## 2026-12-23 · tercera revisión adversaria: rechazado; vuelve a Fable · run run_173bb565bfbd
+- **Resultado:** 1 crítico, 3 importantes y 2 menores. Los graves de la ronda anterior quedaron cerrados. Informe y reproducciones en `/var/tmp/adv-objetos-4/`.
+- **Verificado por mí:** la salida del crítico (se descarta un objeto válido y el pedido sale 0) y, en el código, la causa de otros tres.
+- **Replanteo (8.6):** es la tercera ronda que falla en qué objetos entran y cuáles se descartan. Consulta en `fable-objetos-consulta-2.md` y respuesta en `fable-objetos-respuesta-2.md`, en la carpeta git de este worktree. Pestaña `fable-objetos-2`.
+- **Sigue:** con la respuesta, registrar los hallazgos con su desenlace, escribir la tarea del arreglo y lanzarla. Nada de esto se pushea todavía.
