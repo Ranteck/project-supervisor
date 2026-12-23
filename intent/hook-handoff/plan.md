@@ -87,9 +87,9 @@ supervisor; para el orquestador, `orq-<slug>` según el `objective` del run (`or
 sesión, que es el único que hay sin run o si el `objective` no nombra el intent. No se lee el prompt: si le falta `run-use`, la nueva no toma el run y eso ya es una falla de la tarea 3. El motivo del rechazo
 trae el nombre esperado y pide escribirlo literal en `--command`.
 
-- [ ] Guardar como fixtures las salidas reales de `run-current` (con run: `result.runId` y `result.objective`; sin run: `runId: null`; terminal
+- [x] Guardar como fixtures las salidas reales de `run-current` (con run: `result.runId` y `result.objective`; sin run: `runId: null`; terminal
   sin panel: error `stable_pane_required`) y de `terminal create --json`.
-- [ ] Tests en rojo, con un `orca` falso en el `PATH` que devuelve esas fixtures:
+- [x] Tests en rojo, con un `orca` falso en el `PATH` que devuelve esas fixtures:
   - `PostToolBatch` en los turnos 1 y 5: `additionalContext` con «Quedan 5 turnos» y «Queda 1 turno»; en el 6, «sin margen».
   - `PreToolUse` de `worker-start`: turno 5 pasa; turno 6, `permissionDecision == "deny"` y el motivo nombra `handoff-clear`.
   - En el turno 6 pasan `git commit`, `git push`, `orca orchestration send`, `task-create`, `worker-stop` y el traspaso propio
@@ -100,7 +100,7 @@ trae el nombre esperado y pide escribirlo literal en `--command`.
   - `Stop` al 30 %: `decision == "block"` una vez por `prompt_id`, y el motivo lista `session_crons` y `background_tasks`.
   - JSON inválido, Orca caído o transcript ausente: salida 0, sin rechazo y con línea de error en el registro.
 - [ ] Implementar hasta que pasen. `bash tests/plugin.sh` en verde.
-- [ ] Commit: `feat(supervisar): order the handoff at 30 % and block new launches`.
+- [x] Commit: `feat(supervisar): order the handoff at 30 % and block new launches`.
 
 ### Tarea 3: toma, fallas y cuota
 **Archivos:** `traspaso` y `test_traspaso.py`.
