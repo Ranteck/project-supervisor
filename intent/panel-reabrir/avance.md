@@ -1038,3 +1038,8 @@ Motivo: 30 % de contexto. Aceptados e integrados: 10 a 15. Sin preguntas ni gate
 **Descartados:** que el pedido del panel venza a los 30 s (pide 90 s y Orca acepta hasta 120 s); que el aviso `h` salga con el orquestador trabajando (REQ-21 pide avisar si no la atendió); el reemplazo que llega en otra lectura sin borrador; y el release sin fijar, que va después de los arreglos.
 
 **Arreglos:** brief en `~/.claude-personal/plans/panel-reabrir/brief-arreglos-e3.md`. Se lanza cuando reporte el adversario, sumando lo suyo.
+
+**Adversario terminado** (`77c2f66`, sin integrar): `r_1aa9c5a538ea`. Un defecto importante, confirmado: `h_0aa389e28572`, en la lectura provisoria el vigía avisa que no pudo despertar a un orquestador cuya pestaña todavía no se enganchó, y después ya no lo despierta. Coincide además en `h_556f27e465cd` y `h_f6993f151e9b`. Cuatro riesgos aceptados y un descarte.
+- **Test intermitente, causa encontrada:** es del test. `advanceAndFlush` no espera la E/S real del refresco del bot; reproducido ocupando los hilos de libuv.
+
+**Arreglos lanzados:** `task_2cdc2225bfa2`, `ctx_bafab05df044`, Claude Sonnet 5.6 en medium, en `panel-reabrir-fixe3`, rama `panel-reabrir-fixe3/arreglos`, que parte de `77c2f66`. Al integrarla entran también los tests del adversario; después se borran los dos worktrees.
