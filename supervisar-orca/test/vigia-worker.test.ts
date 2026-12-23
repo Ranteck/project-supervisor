@@ -1,5 +1,6 @@
 import './isolated-orca.fixture.ts'
-import { execFileSync } from 'node:child_process'
+import childProcess, { execFileSync } from 'node:child_process'
+import { syncBuiltinESMExports } from 'node:module'
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -19,6 +20,7 @@ const cases = [
   { name: 'notifies the supervisor and does not repeat at 30 minutes', state: 'waiting', question: true, target: 'run_alpha' },
   { name: 'schedules the first deadline without an agent event', state: 'waiting', age: 14,
     question: true, conflict: true, deadline: true, target: 'run_alpha' },
+  { name: 'does not count or chase a question already answered with free text', state: 'waiting', question: true, freeText: true },
   { name: 'mails an orchestrator in an unfocused workspace once', state: 'waiting', target: 'run_orq' },
   { name: 'does not wake a working tab after 40 minutes', state: 'working', age: 40 },
   { name: 'routes a blocked tab to the supervisor', state: 'blocked', target: 'run_alpha' },
@@ -99,7 +101,7 @@ for (const fixture of cases) {
           ]
           lines = [...frame(marker + '_0', { questions: question ? [{
             ...alpha.questions[0], msg_id: 'msg_question', orchestrator: 'orq-feature', created_at: new Date(now - age * minute).toISOString(),
-            question: 'private question', run: 'run_orq'
+            question: 'private question', run: 'run_orq', ...'freeText' in fixture && { free_text: 'consultalo mañana' }
           }] : [], conflicts: conflict ? [{
             ...alpha.questions[0], msg_id: 'msg_conflict',
             answers: [{ text: 'sí', origin: 'supervisor', label: null }, { text: 'no', origin: 'tab', label: null }]
@@ -128,8 +130,8 @@ for (const fixture of cases) {
         await worker.request('pendientes')
       }
       assert.deepEqual(host.callsOf('statusBar.update').at(-1), {
-        id: 'preguntas', text: conflict ? '2 preguntas' : question ? '1 pregunta' : '0 preguntas',
-        visible: question || conflict, tone: 'neutral'
+        id: 'preguntas', text: conflict ? '2 preguntas' : question && !('freeText' in fixture) ? '1 pregunta' : '0 preguntas',
+        visible: (question && !('freeText' in fixture)) || conflict, tone: 'neutral'
       })
       const target = 'target' in fixture ? fixture.target : undefined
       assert.equal(worker.logs.some(line => line.includes('host_call_failed')), false, JSON.stringify(worker.logs))
@@ -793,6 +795,97 @@ for (const fault of ['setMailFailed', 'setAgentsFailed'] as const) {
       assert.deepEqual(h.sent.map(msg => msg.to), ['run_orq'])
     } finally {
       await h.cleanup(worker)
+    }
+  })
+}
+
+for (const [size, transport, count] of [[33700, 'process', 2], [50000, 'process', 1], [25000, 'terminal', 1], [0, 'terminal', 2], [0, 'process', 1], [0, 'terminal', 1]] as const) {
+  test(size === 0 && transport === 'terminal' && count === 1
+    ? 'terminal readMail exiting 126 reports operation "leer bandeja del vigía" instead of "leer estado"'
+    : 'snapshot reads vigía mail of ' + size + ' bytes with ' + transport, async () => {
+    const { snapshot } = await import('../src/fuentes.ts')
+    const root = mkdtempSync(join(tmpdir(), 'supervisar-mail-frame-'))
+    const bin = join(root, 'bin')
+    mkdirSync(bin)
+    execFileSync('git', ['init', '-q', root])
+    mkdirSync(join(root, '.git/supervisar'))
+    writeFileSync(join(root, '.git/supervisar/run'), 'run_alpha')
+    const estado = join(root, 'estado')
+    const report = { questions: count === 2 ? [{ ...alpha.questions[0], question: 'q'.repeat(transport === 'process' ? 400000 : 18000) }] : [], conflicts: [], caidos: [] }
+    writeFileSync(estado, 'print(' + JSON.stringify(JSON.stringify(report)) + ')')
+    const mail = { id: 'msg_alta', from_handle: 'run:run_alpha', to_handle: 'run:run_alpha',
+      subject: 'x'.repeat(size), body: '', type: 'status', read: 0, created_at: '2026-12-22T00:00:00Z' }
+    writeFileSync(join(bin, 'orca'), `#!/usr/bin/env python3
+import sys
+if sys.argv[1:3] == ["terminal", "list"]:
+    print('{"ok":true,"result":{"terminals":[]}}')
+elif sys.argv[1:3] == ["orchestration", "inbox"]:
+    ${size === 0 && count === 1 ? 'sys.exit(99)' : 'print(' + JSON.stringify(JSON.stringify({ ok: true, result: { messages: [mail] } })) + ')'}
+else:
+    sys.exit(99)
+`, { mode: 0o755 })
+    let lines: string[] = []
+    const calls: string[] = []
+    const orca = { host: { async call(method: string, params: { command: string }) {
+      calls.push(method)
+      switch (method) {
+        case 'project.list': return { projects: Array.from({ length: count }, (_, index) => ({ id: index ? 'beta' : 'alpha', name: 'project', path: root, kind: 'git', hostId: 'local' })) }
+        case 'settings.get': return { settings: {} }
+        case 'workspace.list': return { workspaces: [{ id: 'ws', projectId: 'alpha', hostId: 'local' }] }
+        case 'terminal.create':
+          lines = execFileSync('sh', ['-c', params.command], {
+            encoding: 'utf8', env: { ...process.env, PATH: bin + ':/usr/bin:/bin' }
+          }).trimEnd().slice(-32768).split('\n')
+          return { terminalId: 'term_tmp' }
+        case 'terminal.read': return { lines, truncated: false }
+        case 'terminal.close': return { closed: true }
+        default: throw new Error('unexpected host call: ' + method)
+      }
+    } } } as unknown as OrcaWorkerApi
+    const failures: { operation: string; code: string }[] = []
+    const timeouts: number[] = []
+    const originalExecFile = childProcess.execFile
+    const execMock = mock.method(childProcess, 'execFile', (...args: Parameters<typeof originalExecFile>) => {
+      const options = args[2] as { timeout: number }
+      timeouts.push(options.timeout)
+      return Reflect.apply(originalExecFile, childProcess, args)
+    })
+    syncBuiltinESMExports()
+    try {
+      const result = await snapshot(orca, failures, [], new Set(), estado, transport === 'process' ? bin : null)
+      if (transport === 'terminal' && count === 2) {
+        assert.ok(result.view.projects[0].error)
+        assert.deepEqual(result.view.projects[0].questions, [])
+        assert.equal(result.view.projects[1].questions[0].question, report.questions[0].question)
+        assert.deepEqual(failures, [{ operation: 'leer estado', code: 'invalid_frame' }])
+        return
+      }
+      assert.equal(result.view.projects[0].error, undefined)
+      if (size === 0 && transport === 'terminal') {
+        assert.deepEqual(result.mail, [])
+        assert.deepEqual(failures, [{ operation: 'leer bandeja del vigía', code: 'invalid_output' }])
+        return
+      }
+      if (transport === 'process') {
+        assert.ok(!calls.includes('terminal.create'))
+        assert.deepEqual(timeouts, [23000 * count, 23000])
+        if (size === 0) {
+          assert.deepEqual(result.mail, [])
+          assert.deepEqual(failures, [{ operation: 'leer bandeja del vigía', code: 'invalid_output' }])
+          return
+        }
+        assert.deepEqual(failures, [])
+        assert.equal(result.mail[0].subject, mail.subject)
+        if (count === 2) {
+          assert.equal(result.view.projects[1].questions[0].question, report.questions[0].question)
+        }
+      } else {
+        assert.deepEqual(failures, [{ operation: 'leer bandeja del vigía', code: 'output_too_large' }])
+      }
+    } finally {
+      execMock.mock.restore()
+      syncBuiltinESMExports()
+      rmSync(root, { recursive: true, force: true })
     }
   })
 }

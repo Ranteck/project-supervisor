@@ -128,6 +128,38 @@ Aprobada para esta entrega (`msg_57282b159553`, a). Las pausas ya están en `mai
 - [ ] La fila dice que reabrirlo no le quita la pausa y que la saca el supervisor. Se borra «Si lo pausaste, no hagas nada…» del panel y del README.
 - [ ] Implementar y commitear.
 
+### Tarea 8: el vigía vuelve a leer su bandeja (fix aparte, antes de la entrega 3)
+Aprobada por Denis el 2026-12-22 (`msg_db1f87806011`, a, sobre `msg_4b07b794e396`).
+**Archivos:** `supervisar-orca/src/fuentes.ts`, `src/worker.ts`, `test/worker.test.ts`, `test/vigia-worker.test.ts`.
+
+La lectura de la bandeja falla con `invalid_frame` porque `terminal.read` entrega solo los últimos 32.768 caracteres y ya ocupa 45.730.
+
+- [ ] Tests que fallan primero:
+  - una terminal que recorta a los últimos 32.768 caracteres, con una bandeja de unos 33.700 bytes de datos: con el CLI de Orca, la bandeja se lee completa y no hay fallas;
+  - una bandeja de más de 45.000 bytes de datos se lee completa como proceso;
+  - por terminal, más de 24.000 bytes de datos da `output_too_large` y no `invalid_frame`;
+  - por terminal, varios proyectos que juntos pasan el recorte: los que se pierden salen con error, nunca con datos a medias;
+  - el tiempo máximo del proceso es de 23 s para la bandeja y 23 s por proyecto para el estado.
+- [ ] `snapshot` recibe `cliDirectory` y lo usa en `readProjects` y `readMail`, con `runProcess`. Sin CLI, sigue la terminal.
+- [ ] El tope de `frame` pasa a ser de 500.000 bytes por proceso y 24.000 por terminal. La salida del proceso admite el lote completo.
+- [ ] Implementar y commitear.
+
+### Tarea 9: una respuesta con texto libre deja de figurar abierta (fix aparte, antes de la entrega 3)
+Aprobada por Denis el 2026-12-22 (`msg_fd1ba35505e6`, a, sobre `msg_58b222b7c43e`). Va después de la 8: comparten `fuentes.ts` y `worker.ts`.
+**Archivos:** `estado` en `supervisar-orca/scripts/` y en `supervisar/skills/supervisar/scripts/` (dos copias iguales), `supervisar-orca/src/fuentes.ts`, `src/worker.ts`, `src/bot-worker.ts`, `src/protocol.ts`, `supervisar/tests/test_estado.py`, `supervisar-orca/test/worker.test.ts`, `test/bot.test.ts`.
+
+Una respuesta que no coincide con ninguna opción no queda en `estado`: la pregunta sigue abierta sin decir que ya se contestó. El panel la oculta con una lista en memoria (`answered`) y, al reiniciarse, la vuelve a mostrar.
+
+- [ ] Tests que fallan primero:
+  - `estado`: una pregunta con opciones y una respuesta de texto libre sigue en `questions` con `free_text`, el último texto recibido;
+  - `estado`, en texto: sale en una sección aparte, «Contestadas con otro texto, a la espera del orquestador», sin número; las abiertas conservan números seguidos;
+  - una opción válida posterior la cierra como hoy, y `definitiva:` también;
+  - panel y bot: con el worker recién iniciado, una pregunta con `free_text` no se muestra ni se vuelve a mandar;
+  - una respuesta de texto libre sigue sin autorizar firma, freno, cierre ni tanda.
+- [ ] La fila sigue en `questions`: no cambian `closed_questions`, `conflicts` ni el estado de las tandas. `free_text` sale solo de una respuesta `Re:` a una pregunta con opciones, no de `decisión:` ni de `definitiva:`.
+- [ ] El panel, el bot y los pendientes del vigía ocultan la fila por `free_text`. `answered` se conserva para el rato entre el envío y la siguiente lectura. Un `estado` anterior, sin el campo, se comporta como hoy.
+- [ ] Implementar y commitear.
+
 ## Construido distinto de lo planeado
 Ningún cambio toca un requisito. Salen de las revisiones y los audits; el detalle está en `avance.md`.
 - **Reabrir, worker (tarea 3):** la sesión viva se busca en todos los workspaces locales, no solo en los del proyecto, y otra vez justo antes de crear. Las aperturas van de a una. La pestaña recordada vale 60 s si Orca no ve un agente adentro, y se olvida si tiene otra sesión. Tras una apertura sin confirmar, no se abre otra durante 60 s.

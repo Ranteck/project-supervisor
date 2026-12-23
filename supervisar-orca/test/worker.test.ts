@@ -782,6 +782,22 @@ test('snapshot carries summary, defaults an absent summary and rejects a non-str
   }
 })
 
+test('rejects a non-string free-text reply at the report boundary', async () => {
+  const env = setupPanelEnv()
+  writeFileSync(join(env.alpha, 'estado.json'), JSON.stringify({
+    ...fixture.alpha, questions: [{ ...fixture.alpha.questions[0], free_text: 42 }]
+  }))
+  const worker = await mountWorker(fixtureWorker(env.root), { host: env.host })
+  try {
+    const view = await worker.request('pendientes')
+    assert.deepEqual(view.projects[0].questions, [])
+    assert.ok(worker.logs.some(line => line.includes('invalid_question')))
+  } finally {
+    await worker.deactivate()
+    env.cleanup()
+  }
+})
+
 test('discards malformed question and conflict rows and reports their codes', async () => {
   const env = setupPanelEnv()
   const hiddenText = 'private invalid row text'
@@ -881,6 +897,14 @@ os.execv("/usr/bin/python3", ["python3", *args])
     })
   })
 }
+
+test('worker refresh uses the fake CLI for project state when available', async () => {
+  await withResponseTransport('process', async (env, worker) => {
+    const result = await worker.request('pendientes')
+    assert.equal(result.projects[0].questions[0].msg_id, 'msg_alpha')
+    assert.ok(!env.host.callsOf('terminal.create').some(call => call.title === 'Supervisar · lectura'))
+  })
+})
 
 function assertProcessTerminal(env: ReturnType<typeof setupPanelEnv>) {
   const created = env.host.callsOf('terminal.create')
@@ -1863,6 +1887,23 @@ test('forwards open questions only when canal is bot, ignores panel/telegram/inv
   }
 })
 
+test('fresh worker hides free-text replies from panel and bot without discarding the preflight row', async () => {
+  const env = setupPanelEnv(undefined, false, true)
+  const free = { ...alphaQuestion, free_text: 'Consultalo mañana' }
+  sourceState(env, { ...fixture.alpha, questions: [free], conflicts: [] })
+  env.botResponses({ 'page:': page(), chats: chatList('home'), 'new-chat': sendOk, send: sendOk })
+  const worker = await mountWorker(fixtureWorker(env.root), { host: env.host })
+  try {
+    const view = await readAfterBotRefresh(worker)
+    assert.deepEqual(view.projects[0].questions, [])
+    assert.equal(commands(env, 'handoff').length, 0)
+    assert.equal((await worker.request('responder', { project: 'alpha', msg_id: free.msg_id, action: 'resuelta' })).ok, true)
+  } finally {
+    await worker.deactivate()
+    env.cleanup()
+  }
+})
+
 test('Home failure is visible, creates no sent mark and recovers at the following read', async () => {
   const env = setupPanelEnv(undefined, false, true)
   env.botResponses({ 'page:': page(), chats: { error: 'not_found' } })
@@ -2245,6 +2286,24 @@ test('a loose comment does not relay, and an invalid free answer is preserved wi
   }
 })
 
+test('bot preflight does not relay a choice after free text arrives during its refresh', async () => {
+  const env = setupPanelEnv(undefined, false, true, { storage: { [key]: markFor(alphaQuestion, { item: 9 }) } })
+  const item = mockItem(alphaQuestion, 'home', 9, 'b) JSON')
+  env.botResponses({ 'item:9': { result: item }, send: sendOk })
+  env.beforeBot(() => sourceState(env, {
+    ...fixture.alpha, questions: [{ ...alphaQuestion, free_text: 'Consultalo mañana' }]
+  }))
+  const worker = await mountWorker(fixtureWorker(env.root), { host: env.host })
+  try {
+    await readAfterBotRefresh(worker)
+    assert.deepEqual(env.readCommands(), [])
+    assert.equal(commands(env, '--item').length, 1)
+  } finally {
+    await worker.deactivate()
+    env.cleanup()
+  }
+})
+
 test('a panel reply in progress defers the owner choice and the next read only notes the PC answer', async () => {
   const env = setupPanelEnv(undefined, false, true, { storage: { [key]: markFor(alphaQuestion, { item: 9 }) } })
   const item = mockItem(alphaQuestion, 'home', 9, 'b) JSON')
@@ -2507,9 +2566,10 @@ test('review 3: two large item histories get separate terminal commands and both
   } })
   const alpha = mockItem(alphaQuestion, 'home', 9, 'a) CSV')
   const beta = mockItem(betaQuestion, 'home', 10, 'El lunes', 'needs_you', 'beta')
+  // Each history fits the terminal frame, but both together exceed its limit.
   for (const item of [alpha, beta]) {
     item.events.unshift(...Array.from({ length: 48 }, (_, i) => ({
-      id: 'extra' + i, kind: 'commented', actor: { kind: 'bot' }, data: { text: 'x'.repeat(500) }
+      id: 'extra' + i, kind: 'commented', actor: { kind: 'bot' }, data: { text: 'x'.repeat(300) }
     })))
   }
   env.botResponses({ 'item:9': { result: alpha }, 'item:10': { result: beta } })
@@ -4736,4 +4796,62 @@ test('passes --pregunta only when verifying a single reply, not on periodic read
     }), { ok: true })
     assert.deepEqual(readArgs(), [['--json'], ['--json', '--pregunta', 'msg_alpha']])
   } finally { await worker.deactivate(); env.cleanup() }
+})
+
+test('reinicio del plugin: texto libre no debe confirmar como respondida una respuesta respondiendo del bot', async () => {
+  const env = setupPanelEnv(undefined, false, true, {
+    storage: {
+      'bot:sent:msg_alpha': markFor(alphaQuestion, { item: 9, answer: 'respondiendo', choiceEventId: 'e3' })
+    }
+  })
+  sourceState(env, {
+    ...fixture.alpha,
+    questions: [{ ...alphaQuestion, free_text: 'no sé todavía' }],
+    conflicts: []
+  })
+  const item = mockItem(alphaQuestion, 'home', 9, 'b) JSON', 'needs_you')
+  env.botResponses({ 'item:9': { result: item }, send: { result: {} } })
+  const worker = await mountWorker(fixtureWorker(env.root), { host: env.host })
+  try {
+    await readAfterBotRefresh(worker)
+    const saved = env.host.data().storage['bot:sent:msg_alpha'] as Record<string, unknown> | undefined
+    assert.equal(
+      saved?.answer,
+      'respuesta_sin_confirmar',
+      'bot-worker marcó como respondida una elección en tránsito del bot solo porque llegó un texto libre'
+    )
+  } finally {
+    await worker.deactivate()
+    env.cleanup()
+  }
+})
+
+test('texto libre largo desde chat/CLI no debe romper el frame PTY de todo el proyecto', async () => {
+  const openOther = { ...alphaQuestion, msg_id: 'msg_other', question: '¿Seguimos con deploy?' }
+  const env = setupPanelEnv()
+  sourceState(env, {
+    ...fixture.alpha,
+    questions: [
+      { ...alphaQuestion, free_text: 'x'.repeat(25_000) },
+      openOther
+    ],
+    conflicts: []
+  })
+  const worker = await mountWorker(fixtureWorker(env.root), { host: env.host })
+  try {
+    const view = await worker.request('pendientes')
+    assert.equal(
+      view.projects[0].error,
+      undefined,
+      `un texto libre largo dejó ilegible todo el proyecto: ${view.projects[0].error}`
+    )
+    assert.deepEqual(
+      view.projects[0].questions.map(q => q.msg_id),
+      ['msg_other'],
+      'la otra pregunta abierta del proyecto debería seguir visible'
+    )
+  } finally {
+    await worker.deactivate()
+    env.cleanup()
+  }
 })

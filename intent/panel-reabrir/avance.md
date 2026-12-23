@@ -648,3 +648,184 @@ Permiso de Denis: `msg_f57535bfc42e`, a. `<previo>` = `b3a8726`; `<nuevo>` = `d3
 - **Panel a 320 px:** dibuja sin errores el detalle de una pregunta y el aviso «Listo», con texto y botón en su lugar.
 - **Falta comprobar:** «Suspendido» dibujado (hoy no hay ningún trabajo pausado) y un solo proceso al tocar un trabajo con la pestaña dormida tras un reinicio. Se hacen con la entrega 3.
 - **Ya estaba antes de instalar:** `panel.refresh` sale `degraded` por `leer bandeja del vigía`, `invalid_frame`, en cada lectura desde al menos las 22:27. No es de esta entrega; sin investigar.
+
+## 2026-12-22 · traspaso · sesión 050c805d-b997-4bcf-ba84-12179ff1b228
+
+Motivo: 31 % de contexto. No hay workers trabajando ni preguntas abiertas de este run. La entrega 2 está en `main` e instalada, y el supervisor ya tiene el aviso (`msg_c0602c1ff6b9`).
+
+**Lo próximo:**
+1. **Arreglo del vigía, antes de la entrega 3.** Denis: "a) Sí: orq-panel-reabrir lo arregla como fix aparte apenas instale la entrega 2, y después sigue con la entrega 3" (`msg_3fa2e432d7f0`, sobre `msg_3fdd1f5f5b06`). El pedido completo del supervisor es `msg_f3a592fd39c1`.
+   - Comprobado acá: `leer bandeja del vigía` da `invalid_frame` en cada `panel.refresh`, desde antes de instalar.
+   - Causa probable según el supervisor, sin reproducir: `readVigiaMail` emite 44347 bytes y `terminal.read` recorta a los últimos 32768 caracteres, así que se pierde `_BEGIN` y falla `decodeFrame` (`supervisar-orca/src/fuentes.ts`); `pythonFrame` deja pasar 45000 bytes. Está probando el recorte en una terminal real y manda el resultado.
+   - Su propuesta: `runProcess` con `cliDirectory` también en `snapshot`/`readProjects` y en `readMail`, con la terminal donde no haya CLI; mirar el límite de 23 s de `runProcess` para el lote. Primero, un test con un `terminal.read` que recorte a 32768 y falle por eso.
+   - Presentarle a Denis un plan corto antes de tocar código. Después, igual que siempre: worker, revisión, los tres audits sobre el último commit, release, prueba final, permiso de `freno` y `update` y `restart`.
+2. **Entrega 3, pestañas hibernadas.** El diagnóstico y la idea de diseño están en «pestañas dormidas con «Sleep»».
+   - La prueba está en marcha: `orq-prueba-hiberna-a` y `-b`, quietas desde las 23:03. A las 23:31 seguían vivas; Orca pide unos 30 minutos fuera de foco. Que nadie las abra. La espera en segundo plano muere con esta sesión: volver a mirar con `orca terminal list --json` (hibernada = `ptyId` nulo y `connected: true`).
+   - Al hibernar: en `a`, `orca terminal send` con un texto y contar los procesos de su sesión (`pgrep -af <sesión>`); en `b`, `orca terminal read` primero, para confirmar que no despierta, y después `send`. Borrar los dos workspaces y sus ramas.
+   - Con el resultado, plan de la entrega 3 para que lo apruebe Denis: el intent se aceptó en foco y no se delega, aunque el proyecto pase a segundo plano.
+   - Quedan para comprobar ahí: «Suspendido» dibujado y un solo proceso al tocar un trabajo con la pestaña dormida tras un reinicio.
+3. **Nivel:** el supervisor va a pasar el proyecto a segundo plano. Consultar `nivel` antes de cada puerta: cambia cómo se lanza (`aislado`) y las ramas (`<slug>/orq`), no quién firma.
+4. **Al cierre:** OK de Denis para sacar de `intent/deuda.md` los ítems de los 3,6 s y de «Suspendido», y para borrar `feat/panel-dormidas`. Limpiar `panel-reabrir-final2`, `-final3` y `-final4`, con sus ramas.
+
+**Aprendido:**
+- El permiso de `freno` incluye todos los archivos que cambian, también `avance.md`: después de pedirlo, ningún commit hasta integrar.
+- `freno integrar` exige la carpeta principal sin cambios en archivos versionados. Si los hay y no son propios, pedírselo a su dueño.
+- `orca plugin shot … --width 320` captura el panel instalado con la ventana a la vista; `--scenario` y `--act`, no.
+
+**Descartado:** invertir `is_live_terminal` (rompe la guardia) y usar `agent.resume` (podría duplicar la sesión).
+
+## 2026-12-22 · prueba en vivo de pestañas hibernadas · sesión e2e3d12d-8d2c-43e2-a87f-85ddba1096b5
+
+Orca hibernó `orq-prueba-hiberna-a` y `-b` antes de las 23:35, tras unos 30 minutos quietas. Las dos quedaron con `ptyId` nulo, `connected: true`, `verdict: exited` y ningún proceso.
+- **Leer no despierta:** `orca terminal read` en `b` devolvió la pantalla guardada y 20 s después seguía hibernada.
+- **Enviar sí:** `orca terminal send --text … --enter` despertó las dos. Mismo handle, misma pestaña, misma sesión (`--resume`), un solo proceso y el mensaje recibido una vez; respondieron en menos de 15 s.
+- **Ojo para el diseño:** Orca las retomó sin el `--model haiku --permission-mode auto` con que se abrieron. En sus procesos solo figura `--effort medium`.
+- **Sin probar:** el `terminal.sendText` del plugin, que solo escribe en el workspace activo (acá se usó el CLI), y qué muestra `agents.list` para una hibernada.
+
+Plan del arreglo del vigía: pedido a Denis en `msg_4b07b794e396`. Medido hoy: la bandeja ocupa 45.730 caracteres (33.714 bytes de datos) y sale completa en 0,4 s como proceso; el estado de los 13 proyectos, en 3,5 s.
+
+**Para el plan de la entrega 3, hallazgo de Denis vía supervisor (`msg_b619b2b63b20`):** escribía un comentario en una pregunta cuando otra la reemplazó. El panel rechazó el envío, y está bien porque las opciones habían cambiado, pero lo dejó en la pregunta vieja y tuvo que buscar la nueva y copiar su texto. Propuesta: avisar apenas se reemplaza, con un botón para ir a la nueva que conserve el texto, sin enviarlo ni elegir opción. No está en el intent: pide una enmienda con su OK, como punto aparte. Fuera de la tarea 8.
+
+## 2026-12-22 · tarea 8 bloqueada por `aislado` · sesión e2e3d12d-8d2c-43e2-a87f-85ddba1096b5
+
+Denis aprobó el plan (`msg_db1f87806011`, a). El proyecto pasó a segundo plano y la rama ahora es `panel-reabrir/orq`. Paso `task_e4f67d8a7fc6`, sin worker: `aislado` se negó a abrir Codex con `versioned_secret`, «15 secreto(s) versionado(s)» (`unit_id` `eac749552db34d698a7cf2fd237adf57`).
+- Causa sin conocer: no se leyó el inventario. Pedido al supervisor que lo diagnostique quien mantiene `aislado`. No se lanza por otra vía.
+- Listo para retomar: worktree `panel-reabrir-p8` (`panel-reabrir-p8/vigia`, desde `72122b4`) y el brief en `~/.claude-personal/plans/panel-reabrir/brief-paso8.md`.
+
+**Destrabado:** era una falsa alarma, verificada por el supervisor: archivos vacíos del inventario coinciden con el blob vacío del repo. Denis volvió el proyecto a foco (`msg_6bbf0aafa0ea`, a) y la tarea 8 va con el lanzamiento habitual. La rama sigue siendo `panel-reabrir/orq`. `orq-segundo-plano` corrige `aislado` a la vez: quien integre segundo trae `main`. Avisar al supervisor antes de integrar.
+
+**Orden pedido por el supervisor (`msg_52c4df8e64df`):** hay otro fix del plugin esperando el OK de Denis (una respuesta de texto libre a una pregunta con opciones vuelve a aparecer abierta al reiniciar el plugin). No implementarlo hasta que avise. La tarea 8 sigue, con su revisión, pero el release, los audits y la prueba final esperan esa respuesta, para hacerlos una sola vez. Worker de la tarea 8: `ctx_a2d5d3fd77de`.
+
+**Aprobado el segundo fix:** Denis, `msg_fd1ba35505e6`, a (sobre `msg_58b222b7c43e`, comprobado en el registro del panel). Es la tarea 9 del plan y va después de la 8. Un solo release, audits y prueba final para las dos. Toca `supervisar/skills/supervisar/scripts/estado`, ruta que ya pidió `freno` en la entrega 2. Avisar al supervisor y a `run_173bb565bfbd` antes de integrar.
+
+**Tarea 8 aceptada:** `47ec76e`, integrada en `0215023`. Checks repetidos por el orquestador: 557/557 tests, `check` y copia en exit 0. El recorte por la vía del plugin se comprueba al instalar.
+**En marcha:** tarea 9 (`ctx_069ce5eb684e`, Codex medio, `panel-reabrir-p9`) y adversario de la 8 (`ctx_d26ad48caf0d`, Antigravity, `panel-reabrir-adv8`), los dos desde `0215023`. Briefs en `~/.claude-personal/plans/panel-reabrir/`.
+**Después:** revisar e integrar la 9, adversario de la 9, `/code-review medium main...panel-reabrir/orq`, los tres audits, fijar el release, prueba final, avisos, `freno`, merge, `update` y `restart`.
+
+**Orden de merge:** `orq-segundo-plano` integra primero su arreglo de `aislado` (prueba final sobre `2f7ef59`, `msg_63304740603f`). No mover `main` hasta su aviso; después, traer `main` y recién ahí la prueba final.
+
+**Adversario de la 8 (`r_ec5f4f1f2305`, `cbb0fe8`):** 22 tests pasan y 6 fallan, por 5 hallazgos. El archivo de tests queda sin integrar en `panel-reabrir-adv8`.
+- **Se arregla** (`h_85ce5c038099`): por terminal, un error de la bandeja se registra como `leer estado`. En `readMail`, sacar `cliDirectory &&` de la condición y tomar de `adversario-vigia.test.ts` el test «terminal readMail exiting 126…». Va junto con lo que encuentren las revisiones.
+- **Riesgo aceptado:** un comando colgado puede quedar vivo tras el corte de 23 s. Son lecturas; en el estado, los topes internos (3 + 18 s por proyecto) cortan antes, y solo puede pasar con la bandeja.
+- **Riesgo aceptado:** al desactivar el plugin se espera la lectura en curso. Ya era así antes; lo normal son unos 4 s.
+- **Riesgo aceptado:** el código `estado_exit` ante un corte de 9 s de Orca al leer la bandeja, que ya existía, y el margen con CRLF en la terminal de respaldo, que igual da error y no datos a medias.
+
+**Tarea 9:** diff de `75ce84f` leído sin objeciones. Falta su `worker_done`, repetir los checks e integrarla. `test_catalogo` va a fallar hasta que se fije el release: es lo esperado.
+
+## 2026-12-23 · traspaso · sesión e2e3d12d-8d2c-43e2-a87f-85ddba1096b5
+
+Motivo: 30 % de contexto. No hay workers trabajando ni preguntas abiertas de este run. Las tareas 8 y 9 están aceptadas e integradas en `panel-reabrir/orq` (`91065b9`), sin pushear ni instalar. Rige foco.
+
+**Tarea 9 aceptada:** `75ce84f`. Checks repetidos por el orquestador: 560/560 tests del plugin, `check` y copia en exit 0; 794 tests de Python con una sola falla, `test_catalogo`, porque el release sin fijar no coincide. Se corrige en el paso 3.
+
+**Lo próximo:**
+1. **Revisiones de las dos tareas juntas,** en paralelo: un adversario nuevo para la 9 (molde: `~/.claude-personal/plans/panel-reabrir/brief-adversario8.md`) y `/code-review medium` sobre `72122b4..HEAD` (tareas 8 y 9). Registrar los desenlaces con `hallazgo`.
+2. **Un worker de arreglos** con `h_85ce5c038099` (detalle en «Adversario de la 8») y lo que pidan esas revisiones.
+3. **Audits** `unslop-anything`, `unslop` e `impeccable` sobre el último commit de `supervisar-orca/`; después, fijar el release en `supervisar/orca-catalog.json`. La sección nueva de `estado`, «Contestadas con otro texto, a la espera del orquestador», entra en el de textos.
+4. **Esperar el aviso de `orq-segundo-plano`** (`run_173bb565bfbd`): integra primero su arreglo de `aislado`, y hasta entonces no se mueve `main`. Después, traer `main`, volver a fijar el release y correr la prueba final sobre ese commit.
+5. **Antes de integrar,** avisar al supervisor y a `run_173bb565bfbd`. `freno comprobar` va a pedir permiso: cambia `supervisar/skills/supervisar/scripts/estado`. Con el permiso pedido, ningún commit hasta integrar. Luego `freno integrar`, push, `update` y `restart`.
+6. **Comprobar lo instalado:** hash igual al del catálogo; tres `panel.refresh` seguidos sin `leer bandeja del vigía` en `failures`; y una pregunta con respuesta de texto libre que siga oculta tras el `restart`.
+7. **Entrega 3, pestañas hibernadas:** la prueba en vivo está hecha («prueba en vivo de pestañas hibernadas»). Plan para que lo firme Denis y, como punto aparte, la enmienda por la pregunta reemplazada mientras escribe (`msg_b619b2b63b20`). También proponerle mostrar en el panel cuando falla la lectura del vigía.
+
+**Al cierre del intent:** además de lo ya anotado en el traspaso anterior, limpiar `panel-reabrir-adv8`. Su rama tiene un commit sin integrar a propósito (`cbb0fe8`, solo tests del adversario).
+
+**Descartado:** integrar `adversario-vigia.test.ts` entero (758 líneas, 6 tests fallan por riesgos ya aceptados).
+
+## 2026-12-23 · revisiones de las tareas 8 y 9, en turno noche · sesión 088977db-4880-4ede-bbfa-ada5fb049863
+
+`main` con el arreglo de `aislado` (`7a2a008`) ya está en la rama (`601daae`): 560/560 tests del plugin, copia en exit 0 y 796 de Python con la única falla esperada, `test_catalogo`.
+
+**Turno noche:** el supervisor avisó (`msg_20dd48e348b6`) que Denis lo arrancó. Sin push, merge, `update`, `restart`, `pregunta:` ni pedido de `freno`. Antes de la prueba final se integra `origin/main` como esté.
+
+`/code-review medium` y el adversario de la 9 (`ctx_d57cf5aac0a2`, tests en `2727c4a`, sin integrar en `panel-reabrir-adv9`):
+- **Se arregla:** las recomendadas de una tanda pisan un texto libre; una respuesta vacía oculta la pregunta; el texto libre da por confirmada una elección del bot tras un reinicio; un texto libre muy largo deja ilegible el proyecto por terminal; y `h_85ce5c038099`. Brief: `brief-arreglos-8-9.md`.
+- **Riesgo aceptado:** si alguien elige en el bot después de un texto libre, el bot contesta «respondida» y no manda la elección. El orquestador repregunta igual, y el bot está en pausa.
+- **Riesgo aceptado:** el sondeo del bot sigue prendido si fallan sus ajustes.
+- **Descartado:** el evento de `estado` cuenta las filas de `questions`, que siguen ahí por diseño.
+
+**Para que decida Denis, sin frenar el release:**
+- Telegram sigue mostrando como abierta una pregunta con texto libre. Ya pasaba antes y la tarea 9 cubre solo el panel y el bot.
+- (Detalle y opciones en `entrega-3.md`, decisión 4.) Si el orquestador no repregunta, la pregunta queda oculta en el panel y solo se ve en `estado`. Propuesta: que el vigía despierte solo al orquestador cuando una respuesta con texto libre lleva un rato sin atender, como ya hace con otros avisos. No depende de que Denis ni el supervisor miren. Es comportamiento nuevo: pide su OK.
+
+**Arreglos aceptados:** `ef99fd4` (Codex bajo, `ctx_800feeed3949`), integrado en `9477769`; `origin/main` (`75aa093`) integrado en `854b986`. Diff leído. Checks repetidos por el orquestador: 563/563 tests del plugin, `check` y copia en exit 0.
+
+**`/pr-review-toolkit:review-pr tests errors comments types`** sobre `d3f3f29..49d3ab6` (`r_8cb774072685`): sin críticos. Aplicado en `80fbcb6`, `a99e52c` y `c9d1988`: el README describía las lecturas por terminal y no explicaba el texto libre; faltaba un test de que el vigía y la barra lo ignoran (falla si se saca la condición); y faltaban unos comentarios con el porqué. Riesgo aceptado, todo en casos raros:
+- una vista del panel de hasta un minuto puede contestar con una opción una pregunta que ya tenía texto libre;
+- la pregunta de un trabajo caído no dice que ya tuvo texto libre;
+- la tanda no informa qué pregunta salteó;
+- falta un test del bot, que está en pausa.
+
+**Audits sobre `c9d1988`** (`unslop-anything`, `unslop` e `impeccable`; `r_8932092345da` y su repetición): aprobados los tres. Es el último commit que cambia `supervisar-orca/` y el que se instala. Quedan cuatro menores como riesgo aceptado, todos de textos en casos raros: el aviso del bot sin título o con dos mensajes que no concuerdan, «Se cerró en otro lado» ante un texto libre que llega por chat y un error de lectura que todavía nombra la terminal. No repetir salvo que esa carpeta cambie.
+
+**Release fijado:** `8c90acfeb99395cc9ac225d4c4fef10800d4fce3`, con `contentHash` `c3fe93358d246670398479ed9c504bcfc46e7df391239574aa4fdc3c403412b4`; `test_catalogo` en verde. Checks del orquestador sobre el mismo código: 564/564 tests del plugin, `check`, copia y readme en exit 0, y los 799 tests de Python.
+
+## 2026-12-23 · prueba final · run run_65ac91c463f9 · task_92a181d9f37a
+
+prueba final: aprueba · commit dafa1c3cfe3624333204fdc7034e7f193860206b
+
+HEAD y árbol limpio antes y después → pasa
+nivel → exit 0 (foco: sin firma verificar)
+grafos → exit 0
+orca plugin test supervisar-orca → exit 0 (564/564)
+orca plugin check supervisar-orca → exit 0
+bash tests/readme.sh → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0
+bash tests/espejos.sh → exit 0
+git merge-base --is-ancestor origin/main HEAD → exit 0 (origin/main 75aa093)
+bash tests/plugin.sh < /dev/null → exit 0 (799 tests, OK con 10 expected failures; ninguna en test_estado.py ni test_responder.py)
+python3 -m unittest discover -s ai-native-sdlc/tests → exit 0 (26 tests)
+Vigía: bandeja >45.000 bytes y estado como proceso sin terminales; sin CLI, error "leer bandeja del vigía" sin datos a medias → pasa (vigia-worker.test.ts:803-883)
+Bandeja ilegible no tira los proyectos → pasa (mismos casos, tamaño 0)
+Texto libre sigue en questions con free_text, sin número, y sale en su sección → pasa (test_estado.py:834)
+Worker recién iniciado: no sale en panel, barra ni bot, ni la persigue el vigía → pasa (worker.test.ts:1892; vigia-worker.test.ts:23)
+Opción válida o definitiva: la cierran; respuesta vacía no la oculta → pasa (test_estado.py:879 y :82)
+Texto libre no autoriza firma, freno, cierre ni tanda; --recomendadas no la contesta → pasa (test_estado.py:834 sobre el verificador común; test_responder.py:475)
+Release = subtree split y contentHash → pasa (8c90acfe..., c3fe9335...)
+Entrega, cinco campos y "Antes de la prueba final" → pasa (adversarios, code-review, review-pr y audits constan en avance.md; audits sobre c9d1988, último commit de supervisar-orca e incluye b6b8fef; línea de CLAUDE.md y release comprobados)
+Después del merge y Comprobación → no verificable (no se instaló; no corrí update ni restart)
+
+Revisión de cierre (hecha por mí, sin avance.md como escritura; evidencia = código y tests con host y CLI falsos, no el panel instalado)
+Resultado 1 · "avisar que está suspendido o cerrada, y el clic lleva o reabre" → cumple en el alcance de las entregas 1 y 2 · panel.tsx:774-781 y 1084-1097, reabrir.test.ts verdes. Límite: una pestaña hibernada por Orca sigue contando como viva (scripts/estado:925-927) y no sale en esas listas; es la entrega 3, excluida de esta prueba y diferida por Denis (msg_4c6993b8929c)
+Resultado 2 · "una vez que lo mandé, poder ir a la pestaña" → cumple · panel.tsx:402-427, panel.test.tsx:3200 y 3245
+Resultado 3 · "responder tarda 2 s o menos" → no verificable en este commit · medición previa de la entrega 1 instalada: mediana 754 ms (avance.md)
+Restricción · el clic es el OK para retomar → cumple · reabrir solo se pide al tocar la fila (panel.tsx:683)
+Restricción · dos clics no abren dos pestañas, nunca otra sesión (con la excepción de dormidas) → cumple · reabrir.test.ts:642, reabrir.ts:232
+Restricción · si no se puede reabrir, lo dice y no abre → cumple · panel.tsx:30-34, reabrir.ts:130-131
+Restricción · comprobar abierta antes de enviar, sin doble envío → cumple · worker.test.ts:1019
+Restricción · audits sobre el último commit que se instala → cumple · avance.md, c9d1988
+Cambio · orden de las preguntas → cumple · panel.tsx:963-1005, panel.test.tsx:860
+Cambio · excepción de la pestaña dormida → cumple · reabrir.ts:46-98; caso real no verificable
+Fuera de alcance · sin reapertura sin clic, sin sesiones nuevas, sin pausar ni reanudar → cumple · reabrir.ts:232 usa siempre --resume
+Pregunta · cómo mostrar el punto 2 → cumple · aviso con botón "Ir a la pestaña contestada"
+Pregunta · "Suspendido" → cumple · implementado
+Pregunta · carpeta que ya no existe → cumple · reabrir.test.ts:208
+Flujo · responder, ir a la pestaña, reabrir → cumple con fakes; en Orca instalado no verificable
+Finalización · intent, spec y plan aceptados, plan hecho, nada sin commitear → cumple para las tareas 1-9; el intent sigue abierto por la entrega 3
+deuda · código · impacto 4 · riesgo 3 · esfuerzo 3 · pestañas hibernadas por Orca no salen en el panel (entrega 3)
+deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · Telegram muestra abierta una pregunta contestada con texto libre
+
+## 2026-12-23 · para retomar: integrar e instalar las tareas 8 y 9
+
+Aprobada sobre `dafa1c3` (`r_34610557995c`). Los commits posteriores de la rama son solo de `intent/`. Durante el turno noche no se pidió el permiso ni se integró nada: falta el OK de Denis.
+
+Desde este worktree, con `F=/home/denis/Proyectos/project-supervisor/supervisar/skills/supervisar/scripts/freno`:
+1. `git fetch origin && git merge-base --is-ancestor origin/main HEAD`. Si `main` avanzó, traerla; si cambió código, repetir los checks y la prueba final.
+2. Avisar al supervisor y a `run_173bb565bfbd`.
+3. `python3 $F comprobar --operacion integrar --destino main` y, como va a pedir permiso, `python3 $F pedir --operacion integrar --destino main`. Desde ahí, ningún commit hasta integrar.
+4. Con el `a` de Denis: anotar `<previo>` = `git rev-parse main`; `python3 $F integrar panel-reabrir/orq`; `python3 $F publicar main`.
+5. En `~/Proyectos/project-supervisor`: `orca plugin update local.supervisar-orca` y `orca plugin restart local.supervisar-orca`.
+6. Comprobar: `source.contentHash` de `orca plugin list --json` igual a `c3fe93358d246670398479ed9c504bcfc46e7df391239574aa4fdc3c403412b4`; tres `panel.refresh` seguidos sin `leer bandeja del vigía` en `failures`; y una pregunta con respuesta de texto libre que siga oculta después del `restart`.
+
+**Entrega 3:** spec y plan en borrador en `entrega-3.md`, con cuatro decisiones para Denis. Sin implementar.
+
+## 2026-12-23 · traspaso · sesión 088977db-4880-4ede-bbfa-ada5fb049863
+
+Motivo: 30 % de contexto. El turno noche terminó y Denis reabrió la pestaña desde el panel a las 09:16. No hay workers trabajando, gates ni preguntas abiertas de este run. `main` sigue en `75aa093`, ya integrado. La rama no está pusheada. Rige foco.
+
+**Lo próximo:**
+1. **Integrar e instalar las tareas 8 y 9,** con los pasos de «para retomar: integrar e instalar las tareas 8 y 9». El permiso de `freno` todavía no se pidió. El «`run_173bb565bfbd`» que hay que avisar es `orq-segundo-plano`, que hoy también retomó.
+2. **Avisar al supervisor cuando esté instalado:** espera eso para pasar el proyecto a segundo plano, si Denis lo ordena.
+3. **Mandar a Denis las cuatro decisiones de `entrega-3.md`,** cada una como `pregunta:` y sin que frenen el paso 1. No commitear nada en la rama entre el pedido de permiso y la integración, tampoco sus respuestas.
+4. **Con sus respuestas,** enmendar el intent en `## Cambios` solo por lo que apruebe, revisar el borrador (nadie más lo leyó), pasarlo a `spec.md` y `plan.md` y pedirle la aprobación. Primera tarea: la 10, la prueba en vivo con el plugin.
+
+**Al cierre del intent:** a la limpieza ya anotada se suman `panel-reabrir-adv9` (`2727c4a`, tests del adversario, sin integrar a propósito) y `panel-reabrir-final5`.

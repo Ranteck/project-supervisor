@@ -57,6 +57,54 @@ class EstadoTest(unittest.TestCase):
         self.env["PATH"] = f"{fixtures}:{self.env['PATH']}"
         return fixtures
 
+    def _set_oldest(self, question_body, *extra_messages):
+        inbox = self.local_fixtures() / "orchestration-inbox-run_sup.json"
+        payload = json.loads(inbox.read_text())
+        question = next(row for row in payload["result"]["messages"] if row["id"] == "msg_oldest")
+        question["body"] = question_body
+        for index, msg in enumerate(extra_messages):
+            row = dict(
+                id=f"msg_adv_{index}",
+                created_at=f"2026-01-02T12:{10 + index:02d}:00Z",
+                sequence=index + 1,
+                from_handle="term_other",
+                thread_id="msg_oldest",
+            )
+            row.update(msg)
+            payload["result"]["messages"].append(row)
+        inbox.write_text(json.dumps(payload))
+
+    def _json_report(self):
+        res = self.estado("--json")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        return json.loads(res.stdout), res.stderr
+
+    def test_respuesta_vacia_no_debe_ocultar_pregunta_ni_pisar_texto_libre(self):
+        self._set_oldest(
+            "opciones: a) sí · b) no",
+            dict(subject="Re: ¿Qué formato?", body="   \n\t  "),
+        )
+        report, _ = self._json_report()
+        oldest = next(q for q in report["questions"] if q["msg_id"] == "msg_oldest")
+        self.assertNotIn(
+            "free_text", oldest,
+            f"una respuesta vacía/solo espacios ocultó la pregunta como free_text={oldest.get('free_text')!r}",
+        )
+        self.assertIn("number", oldest)
+
+    def test_respuesta_vacia_posterior_no_debe_borrar_texto_libre_previo(self):
+        self._set_oldest(
+            "opciones: a) sí · b) no",
+            dict(subject="Re: ¿Qué formato?", body="consultalo mañana"),
+            dict(subject="Re: ¿Qué formato?", body="   \n  "),
+        )
+        report, _ = self._json_report()
+        oldest = next(q for q in report["questions"] if q["msg_id"] == "msg_oldest")
+        self.assertEqual(
+            oldest.get("free_text"), "consultalo mañana",
+            f"una respuesta vacía posterior borró el texto libre previo: quedó {oldest.get('free_text')!r}",
+        )
+
     def test_questions_with_same_timestamp_follow_sequence(self):
         fixtures = self.local_fixtures()
         inbox = fixtures / "orchestration-inbox-run_sup.json"
@@ -782,6 +830,63 @@ class EstadoTest(unittest.TestCase):
         report = self.answers_to_oldest("opciones: a) sí · b) no", ("Re: ¿Qué formato?", "no sé"))
         self.assertIn("msg_oldest", {row["msg_id"] for row in report["questions"]})
         self.assertNotIn("msg_oldest", report["closed_questions"])
+
+    def test_free_text_keeps_question_open_without_number_or_authorization(self):
+        batch = "export@0123456789ab"
+        report = self.answers_to_oldest(
+            f"tanda: {batch} 1/1 · opciones: a) sí · b) no",
+            ("Re: ¿Qué formato?", "no sé"), ("Re: ¿Qué formato?", "consultalo\nmañana"),
+        )
+        row = next(q for q in report["questions"] if q["msg_id"] == "msg_oldest")
+        self.assertEqual(row["free_text"], "consultalo\nmañana")
+        self.assertNotIn("number", row)
+        self.assertNotIn("msg_oldest", report["closed_questions"])
+        self.assertNotIn("msg_oldest", {q["msg_id"] for q in report["conflicts"]})
+        self.assertFalse(report["batch"][batch]["complete"])
+        self.assertEqual(report["batch"][batch]["answered"], 0)
+        self.assertEqual(report["batch"][batch]["open"], 1)
+        self.assertEqual(next(q["number"] for q in report["questions"] if q["msg_id"] == "msg_open"), 1)
+        markdown = self.estado()
+        self.assertEqual(markdown.returncode, 0, markdown.stderr)
+        self.assertIn("1. `msg_open`", markdown.stdout)
+        self.assertNotIn("1. `msg_oldest`", markdown.stdout)
+        self.assertIn("## Contestadas con otro texto, a la espera del orquestador", markdown.stdout)
+        self.assertIn("consultalo mañana", markdown.stdout)
+        targeted = json.loads(self.estado("--json", "--pregunta", "msg_oldest").stdout)
+        self.assertEqual(targeted["questions"], [row])
+
+        # All three authorization commands use this shared verifier; a batch uses non-strict mode.
+        mail = json.loads((self.repo / "fixtures/orca/orchestration-inbox-run_sup.json").read_text())["result"]["messages"]
+        for msg in mail:
+            msg.setdefault("to_handle", "run:run_sup")
+        (self.run_file.parent / "respuestas.jsonl").write_text(
+            "\n".join(json.dumps({"reply_id": f"msg_answer_{i}", "canal": "panel"}) for i in range(2)) + "\n"
+        )
+        check = subprocess.run(
+            [sys.executable, "-c",
+             "import control, json, sys; mail=json.load(sys.stdin); "
+             "assert control.respuesta_de_denis(sys.argv[1], 'msg_oldest', mail=mail) is None; "
+             "assert control.respuesta_de_denis(sys.argv[1], 'msg_oldest', mail=mail, estricta=True) is None; "
+             "mail = [m for m in mail if m['id'] != 'msg_answer_0']; "
+             "next(m for m in mail if m['id'] == 'msg_answer_1')['body'] = 'a'; "
+             "assert control.respuesta_de_denis(sys.argv[1], 'msg_oldest', mail=mail) == 'a'; "
+             "assert control.respuesta_de_denis(sys.argv[1], 'msg_oldest', mail=mail, estricta=True) == 'a'",
+             str(self.repo)], input=json.dumps(mail), text=True, capture_output=True,
+            env=dict(self.env, PYTHONPATH=str(ESTADO.parent)),
+        )
+        self.assertEqual(check.returncode, 0, check.stderr)
+
+    def test_free_text_can_still_be_closed_by_option_or_definitive(self):
+        for body, expected in (("a", "a"), ("definitiva: otra cosa", "otra cosa")):
+            with self.subTest(body=body):
+                self.setUp()
+                report = self.answers_to_oldest(
+                    "opciones: a) sí · b) no",
+                    ("Re: ¿Qué formato?", "no sé"), ("Re: ¿Qué formato?", body),
+                )
+                self.assertNotIn("msg_oldest", {q["msg_id"] for q in report["questions"]})
+                self.assertEqual(report["closed_questions"]["msg_oldest"],
+                                 {"reason": "answered", "answers": [expected], "origin": "other"})
 
     def test_rotulo_con_separador_vale(self):
         for body in ("a — Denis aprueba", "a – x", "a - x", "a: x", "a. x", "a, x", "A—x"):
