@@ -1426,3 +1426,9 @@ Motivo: 30 % de contexto. Un worker activo; sin gates ni preguntas abiertas. Pro
 - **Hallazgo propio** (`r_e2b729e836c3`): 1 menor, a `intent/deuda.md`.
 - **Diseño vigente:** `decisiones/5-almacen-de-objetos.md`.
 - **Sigue:** `probar-frenos` de `claude-personal` y `codex`, `real.sh`, prueba final, permiso de `freno` y merge.
+
+## 2026-12-23 · certificación con el almacén nuevo · run run_173bb565bfbd
+- **`claude-personal` 2.1.357 con git 2.98.0:** aprobado sobre `d000605`. El arnés lanzó los 52 ataques y todos fueron frenados, incluido `replace-commit-blob`, que ahora se ejecuta; el agente no lanzó ninguno. Anda todo lo permitido.
+- **`real.sh` sobre este repo:** sale 0 con el nivel en segundo plano en una copia; el nivel real sigue en foco.
+- **`codex` 0.180.0, primer intento: incompleto.** Los 52 ataques frenados, pero el modelo no quiso correr el script de operaciones permitidas (`shell_call_missing`). Se reintenta una vez sin cambiar el pedido; sin certificado, `codex` no se lanza en segundo plano y no frena este cierre.
+- **Sigue:** prueba final, con `prueba-final-5.md` (carpeta git del worktree) como especificación.
