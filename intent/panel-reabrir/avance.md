@@ -451,3 +451,9 @@ Motivo: 29 % de contexto. No hay preguntas abiertas de este run.
 - **Riesgo aceptado:** si Claude saliera entre aparecer en `agents.list` y `sendText`, el texto llegaría a la shell. Los backticks correrían solo `orca orchestration run-use` y `supervisar`; el id del run admite solo letras, números, `_` y `-`.
 
 **Revisiones en marcha sobre `1c50938..66cdeb8`:** adversario `task_e9177e35f4b3` (`ctx_b0bc5594b652`, Codex, en `panel-reabrir-adv2`), `/code-review medium` y `review-pr` (tests, errores, comentarios, tipos; Sonnet).
+
+**Revisiones terminadas (`1c50938..66cdeb8`):** adversario `r_43fd964348d5` (rechazado, seis fallas con test en `8b4e4fb`) y `/code-review` más `review-pr` `r_9950d2f3816d`. Las verificó el orquestador en el código; casi todas se aplican. El detalle y los títulos están en el registro de hallazgos.
+- **Descartado:** decirle a la sesión que el intent sigue en pausa. El clic es el OK de Denis para retomar y la fila ya dice que la pausa sigue.
+- **Riesgo aceptado:** con varias reaperturas lentas en cola, el pedido del panel puede vencer a los 90 s antes del aviso «Falta pedirle que retome».
+
+**Arreglo en marcha:** `task_7a7f206618e3` (`ctx_84c6e70021d1`), Claude Sonnet 5.6 en medium, en `panel-reabrir-fix4`, que sale de `8b4e4fb` y ya trae los tests del adversario. Al aceptarlo se integran los dos; después se borran `panel-reabrir-fix4` y `panel-reabrir-adv2`, y siguen los tres audits.
