@@ -579,3 +579,64 @@ causa: las pruebas previas imitaron el reposo cortando procesos con Orca cerrado
 **Prueba de hibernación real, para la entrega 3:** workspaces `prueba-hiberna-a` (sesión `edbe503d-a287-4f6b-9d07-fd679d35a8dd`) y `prueba-hiberna-b` (`eea7b34d-d3fe-4675-9221-542e3d0b81c7`), con Claude Haiku, quietas desde las 23:03. Al hibernar: ver `terminal list`, mandar un mensaje con `orca terminal send` y contar los procesos por sesión. Después se borran con sus ramas.
 
 **Al terminar la entrega 2 (`msg_533684428979`, del supervisor):** cuando esté mergeada, instalada y comprobada, mandarle un aviso a `run:run_1da32e39e141`. Con eso pasa el proyecto a segundo plano, que según él Denis ya aprobó (`msg_270930066322`). La entrega 3 no queda delegada: el intent se aceptó en foco, y Denis sigue aprobando spec y plan.
+
+## 2026-12-22 · prueba final · run run_65ac91c463f9 · task_157812007ed0
+
+Entrega 2, sobre `d4f0b3e`, con Codex. Registro: `r_2c51e333bb6b`.
+
+prueba final: aprueba · commit d4f0b3e5ab4aa196117dbf3cbebcefd2c41349ff
+git rev-parse HEAD && git status --porcelain → exit 0 · HEAD exacto y estado vacío al inicio y al final; __pycache__ de las suites eliminado.
+nivel → exit 0 · foco, missing_nivel esperado.
+grafos → exit 0 · graphify y codegraph creados.
+orca plugin test supervisar-orca → exit 0 · 551/551 tests en 17 archivos, ORCA_USER_DATA_PATH temporal.
+orca plugin check supervisar-orca → exit 0 · 16 escenarios, ORCA_USER_DATA_PATH temporal.
+python3 -m unittest discover -s supervisar/tests → exit 0 · dentro de tests/plugin.sh, 792 tests, 10 fallos esperados.
+python3 -m unittest discover -s ai-native-sdlc/tests → exit 0 · 26 tests.
+bash tests/plugin.sh < /dev/null → exit 0 · valida plugins, suites de jam-noctura, orquestar/tests/check.sh, handoff-clear/tests/test_contexto.sh y supervisar/tests.
+bash tests/readme.sh → exit 0.
+bash tests/supervisar-orca-copia.sh → exit 0.
+bash tests/espejos.sh → exit 0 · seis comprobaciones, dentro de los 25 minutos.
+git merge-base --is-ancestor origin/main HEAD → exit 0 · origin/main b3a8726cab8630d6720545894d7df4d2c71a6996.
+git merge-base --is-ancestor b6b8fef HEAD → exit 0.
+git subtree split --quiet --prefix=supervisar-orca HEAD → exit 0.
+orca plugin release-entry supervisar-orca --json → exit 0.
+Tarea 7, prueba previa → pasa · evidencia previa de Orca real en avance.md:417-421 (terminal.read despertó dos pestañas, ids nuevos, mensaje recibido una vez y un proceso por sesión).
+Tarea 7, ninguna candidata → pasa · reabrir.ts:49-55,229-242; reabrir.test.ts:137,541.
+Tarea 7, una candidata → pasa · reabrir.ts:59-76,80-101,217-224; reabrir.test.ts:517 (read, nuevo id, foco, mensaje, log).
+Tarea 7, otra sesión al despertar → pasa · reabrir.ts:73-74,225-242; reabrir.test.ts:584.
+Tarea 7, no vuelve → pasa · reabrir.ts:56-76; reabrir.test.ts:566,575 (30 esperas de un segundo, sin crear).
+Tarea 7, varias candidatas → pasa · reabrir.ts:53-56; reabrir.test.ts:550.
+Tarea 7, vuelve pero falla el mensaje → pasa · reabrir.ts:80-104,246-265; reabrir.test.ts:620,632,675; panel.tsx:685-692 y panel.test.tsx:3712.
+Tarea 7, lista truncada → pasa · reabrir.ts:49-50; reabrir.test.ts:558.
+Tarea 7, dos toques → pasa · reabrir.ts:136-138,267-272,285-292; reabrir.test.ts:642; adversario-dormidas.test.ts:102.
+Tarea 7, timeout y log → pasa · panel.tsx:683, reabrir.ts:263-265,278-280, worker.ts:652; panel.test.tsx:3730 y reabrir.test.ts:517-531.
+Tarea 6, clasificación, duración y preguntas → pasa · supervisar-orca/scripts/estado:1048-1075; supervisar/tests/test_estado.py:1336-1375, test_adversario_suspendidos.py:13.
+Tarea 6, vigía, UI, bloqueos y texto → pasa · vigia.ts:100, vigia.test.ts:43, vigia-worker.test.ts:158; panel.tsx:30-38,731-737,1093-1097, panel.test.tsx:3675,3693,3797; reabrir.ts:30-36,129-131,193-196 y reabrir.test.ts:482,490,497; README.md:5, panel.check.ts:131-132.
+Mensaje de retomar único y dirigido a la sesión correcta → pasa · reabrir.ts:95-101,136-138,246-251,285-292; reabrir.test.ts:632,642,662,675 y adversario-dormidas.test.ts:72,102. Se comprueba sesión antes del envío, se consume el mensaje antes de llamar al host; el riesgo de cambio exactamente entre la consulta y el envío ya consta en avance.md:451.
+Sesión viva en cualquier workspace o varias candidatas → pasa · reabrir.ts:53-56,143-165,189,197-198,225-228; adversario-reabrir.test.ts:99,135 y adversario-dormidas.test.ts:79; reabrir.test.ts:550.
+Trabajo en pausa sin pestaña solo en Suspendido, mismos bloqueos, preguntas comunes → pasa · estado:1048-1075; test_estado.py:1336-1354; panel.tsx:1093-1097 y panel.test.tsx:3675,3693.
+Aviso Sin confirmar que retome sobreviene al remontaje y desaparece al cerrarlo → pasa · panel.tsx:55-60,449-455,685-692; panel.test.tsx:3736-3764, con segundo remontaje tras cerrar.
+Estado anterior sin suspendidos → pasa · fuentes.ts:618,1289; worker.test.ts:519-520 y test/fixtures/estado.json:25-34.
+Entrega y vuelta atrás → pasa · plan.md:158-163 contiene cinco campos.
+Antes de la prueba final → pasa · adversario y revisiones de código y toolkit en avance.md:453-461; CLAUDE.md:21 exige último commit; b6b8fef ancestro; integración main en avance.md:577 y merge-base exit 0; los tres audits sobre d0dd13c en avance.md:565-568, último commit que toca supervisar-orca/ confirmado como d0dd13cedc6bbd7a76dd728d1bd8d28137abfea5; catálogo commit 7e4c91426f406cc67eeacd975ee926c3d17ecbec coincide con split y contentHash d8118c4b71a1f098a8ebfaf28e65cee53b3a4cfad6c16f5ba7579e7dfbd70627 coincide con release-entry.
+Después del merge → no verificable · update y restart no ejecutados.
+Comprobación → no verificable · hash instalado, captura de Suspendido y prueba de sesión única post-update/restart pendientes.
+Revisión de cierre contra intent/panel-reabrir/intent.md, sin escribir avance.md (agente nuevo):
+Resultado esperado · "Avisar de que está suspendido o que la pestaña está cerrada, y si hago clic que me lleve directamente a la pestaña o que me la reabra" → cumple · estado:1048-1075, panel.tsx:731-737,1084-1097, flujo simulado reabrir.test.ts:482,517; pendiente aceptado por Denis: hibernada por Orca con ptyId nulo, connected true, verdict exited queda fuera (estado:917-919, avance.md:489,575), entrega 3.
+Resultado esperado · "Una vez que lo mandé, me gustaría poder ir ... a la pestaña" → cumple · panel.tsx:409-429,779, panel.test.tsx:319,469,3200; mantenido desde entrega 1.
+Resultado esperado · "Responder desde el panel tarda 2 s o menos" → no verificable · avance.md:318 registra mediana de 754 ms en entrega 1; entrega 2 aún no instalada, no se midió en vivo.
+Restricciones · "Reabrir gasta cuota: el clic es el OK de Denis para retomar" → cumple · panel.tsx:36-37,731-737.
+Restricciones · "Dos clics no abren dos pestañas, y nunca se abre una sesión distinta de la de esa fila" → cumple · reabrir.ts:53-76,95-101,136-138,285-292; excepción aprobada en intent.md:46-49.
+Restricciones · "Si no se puede reabrir, la fila lo dice y no abre nada" → cumple · panel.tsx:30-35,731-737, reabrir.ts:50-76,129-131,193-196; tests de bloqueo y candidatas.
+Restricciones · "Antes de enviar se sigue comprobando que la pregunta esté abierta, y nada se envía dos veces" → cumple · worker.ts:377-441,501-509; suite de worker y panel verde.
+Restricciones · "auditoría de impeccable, unslop y unslop anything" → cumple · avance.md:568, último commit de carpeta d0dd13c confirmado; b6b8fef ancestro.
+Fuera de alcance · "Reabrir trabajos o cambiar de pestaña sin un clic" → cumple · panel.tsx:731-737,779 y acciones iniciadas desde onPress.
+Fuera de alcance · "Crear una sesión nueva para un trabajo que no tiene sesión guardada" → cumple · fuentes.ts:535-538, reabrir.ts:129-131.
+Fuera de alcance · "Pausar o reanudar trabajos desde el panel" → cumple · panel.tsx:37,1084-1097, reabrir.ts:209-235, solo reapertura.
+Preguntas abiertas · "Cómo se muestra lo del punto 2" → cumple · panel.tsx:409-429, panel.test.tsx:469,3200.
+Preguntas abiertas · "Suspendido necesita las pausas de segundo-plano" → cumple · estado:1048-1075, test_estado.py:1336; integración avance.md:577.
+Preguntas abiertas · "si una sesión cuya carpeta ya no existe ... se puede retomar desde la carpeta principal" → cumple · reabrir.ts:200-214; reabrir.test.ts:208,533; evidencia previa real avance.md:177.
+Cambios · "orden de las preguntas" → cumple · estado:101, test_estado.py:60,77.
+Cambios · "excepción ... pestaña dormida ... sesión vieja ... el panel no le escribe ni va a ella" → cumple · reabrir.ts:73-74,95-101, reabrir.test.ts:584,662.
+Flujo · "reabrir / retomar / Suspendido" → cumple · tests de estado, worker y panel con host falso (reabrir.test.ts:482,517, panel.test.tsx:3675,3736); pendiente aceptado por Denis para la hibernación real; comprobación instalada y reinicio no verificables.
+Finalización · "intent, spec y plan aceptados, plan hecho y nada sin commitear" → no verificable · los tres Estado: aceptado (línea 2); entrega 2 probada, intent continúa explícitamente abierto para entrega 3 según avance.md:575.
