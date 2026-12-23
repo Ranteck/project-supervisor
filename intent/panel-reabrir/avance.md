@@ -697,3 +697,7 @@ Denis aprobó el plan (`msg_db1f87806011`, a). El proyecto pasó a segundo plano
 **Orden pedido por el supervisor (`msg_52c4df8e64df`):** hay otro fix del plugin esperando el OK de Denis (una respuesta de texto libre a una pregunta con opciones vuelve a aparecer abierta al reiniciar el plugin). No implementarlo hasta que avise. La tarea 8 sigue, con su revisión, pero el release, los audits y la prueba final esperan esa respuesta, para hacerlos una sola vez. Worker de la tarea 8: `ctx_a2d5d3fd77de`.
 
 **Aprobado el segundo fix:** Denis, `msg_fd1ba35505e6`, a (sobre `msg_58b222b7c43e`, comprobado en el registro del panel). Es la tarea 9 del plan y va después de la 8. Un solo release, audits y prueba final para las dos. Toca `supervisar/skills/supervisar/scripts/estado`, ruta que ya pidió `freno` en la entrega 2. Avisar al supervisor y a `run_173bb565bfbd` antes de integrar.
+
+**Tarea 8 aceptada:** `47ec76e`, integrada en `0215023`. Checks repetidos por el orquestador: 557/557 tests, `check` y copia en exit 0. El recorte por la vía del plugin se comprueba al instalar.
+**En marcha:** tarea 9 (`ctx_069ce5eb684e`, Codex medio, `panel-reabrir-p9`) y adversario de la 8 (`ctx_d26ad48caf0d`, Antigravity, `panel-reabrir-adv8`), los dos desde `0215023`. Briefs en `~/.claude-personal/plans/panel-reabrir/`.
+**Después:** revisar e integrar la 9, adversario de la 9, `/code-review medium main...panel-reabrir/orq`, los tres audits, fijar el release, prueba final, avisos, `freno`, merge, `update` y `restart`.
