@@ -171,6 +171,20 @@ dos y `supervisar/tests/escenarios.md` (E6, E7, E43 y uno nuevo).
   y un `claude -p` no ven nada. Confirmar con `traspaso.log` que corrió el código del worktree. Repetir uno dentro de `aislado` si hay ejecutor certificado; si no, anotarlo.
 - [x] Anotar salidas, latencia y lo que no se pudo probar. La cuota y el turno noche quedan con tests simulados: no se provocan en real.
 
+## Cambios al implementar
+Ajustes de las dos revisiones (`avance.md`, 2026-12-23). Donde contradicen la Tarea 3, vale esto.
+- **Handle:** sale de `result.terminal.handle` o de `Created terminal term_…`; recién después, de otro `term_…` que no sea el propio ni esté en el
+  comando. Uno confiable vale aunque la llamada tenga `Exit code`. Con error, o con texto pero sin handle, vuelve a
+  `pendiente`; con la salida vacía queda en `esperando` sin handle.
+- **Cuota:** el `Stop` en que vence el plazo no da `falla`, y el cierre propio se rechaza mientras siga la pestaña que quedó sin cuota.
+- **Apertura bajo el 30 %:** se anota sin llamar a Orca si su `-n` es el título de la sesión. Al cruzar se adopta si sigue viva, y los
+  5 minutos cuentan desde ahí. Una sesión sin título no la recuerda.
+- **`abriendo` y `Stop`:** si el turno termina sin resultado, vuelve a `pendiente`; un resultado tardío de esa llamada se acepta.
+- **`hecho`:** deja de ser final si la sesión vuelve a tener un run; empieza un ciclo nuevo.
+- **`nacio_sobre`:** no bloquea lanzamientos, pero admite una sola apertura propia viva y no se cierra mientras exista.
+- **Reintento fallido tras una falla:** el bloqueo sigue, también en los turnos 1 a 5.
+- **Avisos:** uno de cada ciclo de run, más el de traspaso fallido si el anterior era de otro tipo: esa sesión queda bloqueada y Denis tiene que saberlo.
+
 ## Tests por requisito
 | Comportamiento | REQ | Tarea |
 | --- | --- | --- |
