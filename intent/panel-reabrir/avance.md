@@ -556,3 +556,8 @@ deuda · pruebas · impacto 2 · riesgo 1 · esfuerzo 1 · supervisar/tests/test
 causa: las pruebas previas imitaron el reposo cortando procesos con Orca cerrado y no con la hibernación de Orca; y los retoques que pidieron los audits se dieron por cubiertos sin repetirlos · cambio: probar las dormidas con una hibernación real antes de diseñar, y repetir los tres audits después de cualquier retoque, aunque sea de texto
 
 **Orquestador:** las dos fallas son ciertas. Los audits se repiten sobre `03c88ce`. Las dormidas esperan `msg_dc6a02f1c37e`. La deuda de `test_freno` ya estaba en `intent/deuda.md` y la arregla `segundo-plano`.
+
+**Audits repetidos sobre `03c88ce`** (`unslop-anything`, `unslop` e `impeccable`, `r_5e57ef2aeca1`): aprobados, sin nada que ver con los dos retoques. El panel dibujado sigue sin verse.
+- **Se arregla:** el aviso de sesión sin retomar no se guardaba y podía perderse al remontarse el panel, que es cuando sale. También su título, que contradecía al cuerpo. En marcha, en `panel-reabrir-fix5` (Codex, low).
+- **Descartado:** aclarar desde cuándo corren los 7 días (está en el README) y sumarle descripción a «Suspendido» (las filas ya lo explican).
+- **Al aceptarlo:** repetir los tres audits sobre ese commit y volver a fijar el release, después de traer `main` con `segundo-plano`.
