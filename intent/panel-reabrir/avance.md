@@ -693,3 +693,5 @@ Denis aprobó el plan (`msg_db1f87806011`, a). El proyecto pasó a segundo plano
 - Listo para retomar: worktree `panel-reabrir-p8` (`panel-reabrir-p8/vigia`, desde `72122b4`) y el brief en `~/.claude-personal/plans/panel-reabrir/brief-paso8.md`.
 
 **Destrabado:** era una falsa alarma, verificada por el supervisor: archivos vacíos del inventario coinciden con el blob vacío del repo. Denis volvió el proyecto a foco (`msg_6bbf0aafa0ea`, a) y la tarea 8 va con el lanzamiento habitual. La rama sigue siendo `panel-reabrir/orq`. `orq-segundo-plano` corrige `aislado` a la vez: quien integre segundo trae `main`. Avisar al supervisor antes de integrar.
+
+**Orden pedido por el supervisor (`msg_52c4df8e64df`):** hay otro fix del plugin esperando el OK de Denis (una respuesta de texto libre a una pregunta con opciones vuelve a aparecer abierta al reiniciar el plugin). No implementarlo hasta que avise. La tarea 8 sigue, con su revisión, pero el release, los audits y la prueba final esperan esa respuesta, para hacerlos una sola vez. Worker de la tarea 8: `ctx_a2d5d3fd77de`.
