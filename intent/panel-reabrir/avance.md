@@ -492,3 +492,8 @@ Motivo: 30 % de contexto. Ningún worker sigue trabajando y no hay preguntas abi
 - **Las `sup-*`** no son orquestadores: mostrarlas sería otro alcance.
 
 **Pregunta abierta:** `msg_dc6a02f1c37e` (instalar la entrega 2 y dejar las dormidas para la siguiente, o esperar), con gate en la tarea «merge e instalación de la entrega 2».
+
+**Orden de merge (`msg_6bdfb72b9127`, del supervisor):** `segundo-plano` va primero y espera el OK de Denis a su freno, atado a `main` en `1c50938`. Hasta que entre, no se mergea ni se pushea a `main`.
+- Comprobado: esa rama no toca `supervisar-orca/` ni `estado`, y se integra sin conflictos (`git merge-tree`).
+- Después: traer `main`, volver a fijar el release, repetir los checks y lanzar otra prueba final sobre ese commit. La que está en marcha sirve para encontrar fallas antes, no para mergear.
+- El merge de esta rama cambia rutas protegidas (`supervisar/skills/supervisar/scripts/estado` y `supervisar-orca/scripts/`), así que, según el supervisor, también pide `freno pedir`, con su asunto y cuerpo sin cambios. Confirmarlo con `freno comprobar`.
