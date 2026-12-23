@@ -41,3 +41,4 @@
 | 10 | README.md:58 de la raíz dice Orca >=1.4.260 y el manifiesto de supervisar-orca pide 1.4.306 | documentación | 1 | 1 | 1 | intent/panel-auditoria/ | — |
 | 10 | Antigravity no puede certificarse dentro de aislado (necesita D-Bus y Secret Service): queda fuera como ejecutor en segundo plano | infraestructura | 3 | 2 | 4 | intent/segundo-plano/ | — |
 | 10 | tests/plugin.sh se cuelga en claude plugin validate cuando la salida es una terminal; con la salida a un archivo termina bien | pruebas | 1 | 1 | 1 | intent/segundo-plano/ | — |
+| 10 | correr las suites deja __pycache__ sin ignorar en supervisar/skills/supervisar/scripts aun con PYTHONDONTWRITEBYTECODE=1 | infraestructura | 1 | 1 | 1 | intent/segundo-plano/ | — |

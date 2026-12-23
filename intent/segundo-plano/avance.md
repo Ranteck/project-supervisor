@@ -1436,3 +1436,71 @@ Motivo: 30 % de contexto. Un worker activo; sin gates ni preguntas abiertas. Pro
   causa: sin determinar; con 0.179.0 el mismo pedido se corría · cambio: a deuda
 - **Prueba final lanzada:** `task_be5ab0adc30b` (`ctx_ae28ea68ee17`, Sonnet, pestaña `w-prueba-final-5`), sobre `0290ee3`, en el worktree `segundo-plano-final5`.
 - **Permiso de `freno`:** `comprobar --operacion integrar --destino main` sale 4, como se espera. Se pide a Denis cuando la prueba final apruebe, para no preguntarle dos veces.
+
+## 2026-12-23 · prueba final · run run_173bb565bfbd · task_be5ab0adc30b
+prueba final: aprueba · commit 0290ee32f5964634e74efba15aacc7e255de6eb9
+
+Previo: HEAD igual al SHA y status vacío antes y al final; grafos exit 0; git 2.98.0.
+
+Comandos y suites
+uv run ... pytest supervisar/tests (partida en 36 archivos, en paralelo) → exit 0 en los 36 (test_aislado 109, test_freno 195, test_estado 108, test_probar_frenos 33; test_grafos 21 sin intermitencia)
+uv run ... pytest ai-native-sdlc/tests → exit 0 (26 passed)
+orca plugin test . --json → exit 0 (659 pass, 0 fail, 0 skipped)
+orca plugin check . --json → exit 0
+bash tests/plugin.sh → exit 0 (965 tests, OK, expected failures=10)
+bash tests/espejos.sh → exit 0
+bash tests/readme.sh → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0
+
+Escenarios (en repos descartables, con los dobles de los tests)
+1 → pasa: tras fijar foco, repo y dos worktrees leen foco; firma plan sale 4 not_segundo_plano y el plan queda en borrador
+2 → pasa: sin archivo imprime foco, evento degraded missing_nivel
+3 → pasa: 3 de 5 contestadas, q4 y q5 open (con la pestaña del orquestador viva; si está caída figuran fallen), firma intent sale 4 incomplete_batch, sigue borrador
+4 → pasa: verificar spec y plan válidas; al cambiar una línea del spec ambas salen 4 signature_mismatch
+5 → pasa: regla en assets/segundo-plano.md:101; cierre resumen muestra la decisión y su Cómo revertirla
+6 → pasa: firma spec de otra feature sale 4 critical_regression_open y nombra msg_crit; con la respuesta de Denis firma
+7 → pasa: merge protegido ff, no-ff, sh -c y script hijo salen 128 y main no se mueve; merge y push normales salen 0
+8 → pasa: con el diff cambiado comprobar sale 4 y el merge no entra; el segundo uso sale ok_gastado
+9 → pasa: cierre frena sale 4 blocking_no_verificable ante una restricción de seguridad
+10 → pasa: resumen abre con lo no verificable y la decisión con disenso (con cómo revertir); metricas --piloto da las tres medidas con el motivo de la falta
+11 → pasa: Orca caído, 6 pasadas, 1 solo aviso (dobles); intent pausado 0 avisos; estado conserva su pregunta abierta
+12 → pasa: SKILL.md 38796 bytes
+13 → pasa: adversario-segundo-plano.test.ts afirma el bloqueo en segundo plano, con nivel o pausas ilegibles, y la reapertura en foco; sus casos pasan
+14 → pasa: WAL en CODEX_SQLITE_HOME anda; la base de ~/.codex no se escribe ni cambia; sessions se escribe
+15 → pasa: endpoint.env no se lee, 0 variables ORCA_AGENT_HOOK_*, llega ORCA_TERMINAL_HANDLE
+16 → pasa: resumen y permiso alterados salen 4 con frenos.jsonl igual; sin tocar y con reemplaza a msg_x salen 0
+17 → pasa: el resumen muestra gh pr merge 42 --merge; con --admin sale 4, el aprobado pasa una vez
+18 → pasa: vacío de afuera lanza; mismo contenido que un versionado y ruta versionada vacía salen 4 versioned_secret
+19 → pasa: aislado -- claude-personal --version exit 0, stdout 2.1.357 (Claude Code); codes: missing_secret (degraded), ok en incorporar, comprobar y launch; nivel sin la variable sigue foco; copia borrada
+20 → pasa: add, commit y commit -a andan; commit completo legible afuera con la sesión abierta; fsck 0
+21 → pasa: escribir y borrar objeto o pack del principal falla; el blob falso no se lee afuera; el pedido siguiente falla una vez (Se descartaron archivos...), lo borra y el otro pasa
+22 → pasa: objeto_rechazado con el oid (badFilemode), rama igual, objeto retenido, otra worktree commitea; tras mirar y sacar según assets, vuelve a commitear
+23 → pasa: .gitignore 120000 entra, se lee afuera, fsck 0
+24 → pasa: freno incorporar a mano sale 1 con el objeto retenido y 0 con el almacén vacío
+25 → pasa: certificado con otra versión de git, aislado sale 4 stale_executor y no lanza
+
+Entrega → pasa: plan.md tiene los cinco campos; suites verdes; copias idénticas; release fijado (commit 67ef3f9 = subtree split, contentHash b3913b6a... = release-entry); SKILL.md dentro del tope; respuesta a la tarea 10 en avance.md:612 (msg_575fee48fcb5)
+
+Revisión de cierre (la hice yo, sin subagentes; no escribí avance.md)
+Resultado esperado · "Denis fija el nivel de cada proyecto: en foco (como hoy) o en segundo plano." → cumple · scripts/nivel:159,252 y escenarios 1 y 2
+Resultado esperado · "el orquestador trae el intent con todas sus preguntas abiertas en una sola tanda" → cumple · escenario 3 y regla en segundo-plano.md
+Resultado esperado · "Después sigue solo hasta el merge: aprueba spec y plan con su revisión y [...] elige su recomendada y la anota." → cumple en lo construido · firmas y escenarios 4 y 5; una corrida real con agentes queda para el piloto (plan, Después del merge)
+Resultado esperado · "Vuelve a frenar solo por lo irreversible [...] o si hay que cambiar el intent." → cumple · escenarios 7, 8, 16, 17, 18; freno:283 protege un intent aceptado
+Resultado esperado · "Al cerrar cada feature, un resumen" → cumple · escenario 10
+Resultado esperado · "Se le notifica «lo que necesite decidir o algo que me tenga que enterar»" → no verificable · caídas con dobles en escenario 11; la llegada a PC y teléfono la comprueba el simulacro de Después del merge
+Resultado esperado · "Piloto: flock-validate en foco" → no verificable · se activa en Después del merge con nivel fijar; las medidas a las 2 semanas o 5 cierres salen de metricas --piloto
+Usuarios y sistemas afectados · "las skills supervisar, orquestar y ai-native-sdlc" → cumple · las tres SKILL.md cambian desde 0446133
+Usuarios y sistemas afectados · "AI-NATIVE-SDLC.md y el CLAUDE.md global" → no verificable · fuera del monorepo; texto aprobado (avance.md:612), se aplica en Después del merge
+Restricciones · "Canal: panel de Orca en la PC y Claude Code Remote afuera" → cumple · la guardia avisa con notify-send y PushNotification (scripts/guardia:1039)
+Restricciones · "El dinero real en trading-engine sigue frenado hasta su OK" → no verificable · ese repo pasa al piloto solo cuando aislado y probar-frenos aprueben ahí (Después del merge)
+Restricciones · "Un cambio a las reglas o permisos [...] pide el OK de Denis" → cumple · freno:83-84,283 y escenario 7
+Restricciones · "Arranca cuando cierre menos-tokens" → cumple · intent/archivo/menos-tokens
+Fuera de alcance · "Telegram, el bot y una vista que junte proyectos en remoto." → cumple · sin cambios en scripts/telegram ni canales.py desde 0446133
+Cambios · "spec y plan los aprueba el orquestador" (2026-12-19) → cumple · firma spec y plan, escenario 4
+Cambios · "el orquestador no firma spec ni plan en ese proyecto «hasta tu respuesta, sin vencimiento»" → cumple · firma:1096 y escenario 6
+Preguntas abiertas · "qué corre fuera de las sesiones para avisar una caída" → cumple · timer de systemd con la guardia (assets/supervisar-guardia.timer)
+Finalización · "intent, spec y plan aceptados, sin nada sin commitear" → cumple · cabeceras Estado: aceptado; git status vacío
+Flujo de punta a punta · "en segundo plano, de la tanda al merge" → no verificable · observado por tramos con dobles (escenarios 1 a 11); la cadena con agentes reales la comprueba el piloto
+
+Deuda
+deuda · infraestructura · impacto 1 · riesgo 1 · esfuerzo 1 · correr las suites deja __pycache__ sin ignorar en supervisar/skills/supervisar/scripts aun con PYTHONDONTWRITEBYTECODE=1 (lo borré)
