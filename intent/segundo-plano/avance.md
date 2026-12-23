@@ -1504,3 +1504,15 @@ Flujo de punta a punta · "en segundo plano, de la tanda al merge" → no verifi
 
 Deuda
 deuda · infraestructura · impacto 1 · riesgo 1 · esfuerzo 1 · correr las suites deja __pycache__ sin ignorar en supervisar/skills/supervisar/scripts aun con PYTHONDONTWRITEBYTECODE=1 (lo borré)
+
+### Cierre de esta prueba y pedido de permiso
+- **Deuda:** anotada en `intent/deuda.md`. Revisión registrada: `r_c433bcd23f69`.
+- **Los `no verificable`** no traen nada nuevo que decidir. Los niveles del piloto y las medidas quedan para después del merge, aceptado por Denis (`msg_5a79089cabe1`), igual que la cadena completa con agentes reales y trading-engine, que sigue en foco.
+  Las reglas globales ya se aplicaron (`18d47c1`, `c7a7911`) y los avisos ya llegaron a la PC y al celular (`msg_94b69dce8ac4`).
+- **Permiso:** se pide con `freno pedir --operacion integrar --destino main` sobre el commit que trae esta línea; gate en `task_8422a881a33b`. El permiso incluye este archivo y `deuda.md`: **no commitear nada en la rama ni mover `main` hasta el merge.** Lo que haya que anotar va después, en `main`.
+
+**Con el OK (`a`, sola):**
+1. `freno habilitar --pregunta <msg_id>`, `freno comprobar`, anotar el SHA de `main` y mergear.
+2. En `~/Proyectos/project-supervisor`: comprobar que `aislado` y `freno` instalados son los del merge, `nivel` igual en los dos perfiles y `real.sh` con los scripts de `main`. `supervisar-orca/` no cambió: no hay que actualizar el plugin.
+3. Anotar las comprobaciones, commitear en `main` y pushear. Es el primer push desde `1ad6a8a`: antes, releer que lo nuevo no nombre proyectos con secretos ni rutas.
+4. Avisar al supervisor que se puede volver a segundo plano, con orden de Denis, y seguir los pasos 4 y 5 del traspaso de la sesión 5ac1bc67, con el commit probado `0290ee32f5964634e74efba15aacc7e255de6eb9`.
