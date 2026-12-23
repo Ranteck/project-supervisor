@@ -1418,3 +1418,11 @@ Motivo: 30 % de contexto. Un worker activo; sin gates ni preguntas abiertas. Pro
 4. Traer `main` si avanzó, prueba final nueva, permiso de `freno` (pregunta en el panel), merge y pasos posteriores del plan.
 5. Avisar al supervisor que se puede volver a segundo plano, con orden de Denis, y seguir el cierre del traspaso de la sesión 5ac1bc67 (pasos 3 a 5) con el commit probado nuevo.
 - **Sin push desde `1ad6a8a`:** el repo es público. Pushear recién con todo arreglado y probado.
+
+## 2026-12-23 · sexta tanda aceptada; diseño en decisiones · run run_173bb565bfbd
+- **Hecho** (`task_63eb3b600292`, Sonnet): `365184f..f330694`, puntos A a F. Leí el diff entero. Informe: `almacen-tarea-6-informe.md`, en la carpeta git del worktree.
+- **Suites, corridas por mí sobre `f330694`:** 955 pasan y 10 xfail.
+- **Mutantes, corridos por mí en copias descartables:** 14 válidos, los 14 hacen fallar su test.
+- **Hallazgo propio** (`r_e2b729e836c3`): 1 menor, a `intent/deuda.md`.
+- **Diseño vigente:** `decisiones/5-almacen-de-objetos.md`.
+- **Sigue:** `probar-frenos` de `claude-personal` y `codex`, `real.sh`, prueba final, permiso de `freno` y merge.
