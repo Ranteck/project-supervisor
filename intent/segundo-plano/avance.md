@@ -1294,3 +1294,15 @@ en el teléfono la confirmó Denis en el simulacro (`msg_94b69dce8ac4`).
 - **Comprobación:** el `aislado` de `main`, sobre el repo real y con una copia del control en segundo plano, sale 0. Los dos certificados tienen las huellas de `main`; socket y timer activos; plugin de Orca igual al release.
 - **Limpieza:** borrados los worktrees `segundo-plano-adv-vacios` y `segundo-plano-final4`, con sus ramas.
 - **Falta:** que Denis ordene el nivel de project-supervisor, flock-validate en foco (lo fija su supervisor), comprobar los dos perfiles y un lanzamiento real, archivar y mandar `cierre:`.
+
+## 2026-12-23 · traspaso · sesión 5ac1bc67-56c4-4f5d-9bc7-dc03933aa3d2
+Motivo: 30 % de contexto. Sin workers, gates ni preguntas abiertas. Los tres merges están hechos y comprobados; solo queda el cierre. Todos los proyectos siguen en foco.
+
+**Lo próximo:**
+1. Esperar dos avisos: el de `orq-panel-reabrir` (`run_65ac91c463f9`) de que su entrega quedó instalada (ya está en `main`, `83e48af`; `msg_8b60f3cc67be` pide no mover `main` hasta entonces) y el del supervisor de que los
+   niveles están fijados: project-supervisor en segundo plano, solo con una orden nueva de Denis, y flock-validate en foco, por su propio supervisor. trading-engine sigue en foco; que pase no frena este cierre.
+2. Traer `main` a la rama. Si cambiaron `aislado`, `freno`, `gh` o `git` de `scripts/`, o la versión de un ejecutor, los certificados vencen: comparar con `ejecutores.json` y, si hace falta, `probar-frenos` desde la raíz.
+3. Comprobar que `nivel` da lo mismo en los dos perfiles y que `aislado -- claude-personal --version` sale 0 en este worktree con el nivel real. `real.sh`, en la carpeta git de este worktree, hace esa prueba con una copia del control.
+4. Con el nivel en segundo plano, este intent conserva las firmas de foco (se aceptó antes), pero la rama pasa a `segundo-plano/orq` y el archivo se integra con `freno comprobar` e `integrar` (`assets/segundo-plano.md`, «Intent y firmas» y «Cierre»).
+5. Anotar las comprobaciones, archivar en `intent/archivo/segundo-plano/`, integrar y mandar `cierre:` con el commit probado `2f7ef599f275d02befad4bffc731ee11f147d669`.
+- **Para decirle a Denis al cierre:** quedan las ramas locales `Ranteck/segundo-plano-p11` y `-p11b` (respaldo de un paso descartado) y las cuatro unidades de systemd fuera de los dotfiles.
