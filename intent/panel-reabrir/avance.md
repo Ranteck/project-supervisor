@@ -1195,3 +1195,9 @@ Motivo: 29 % de contexto. Sin workers trabajando, gates ni preguntas abiertas. R
 - **Refrescos:** cuatro `panel.refresh` seguidos con `failures` vacío, de 15:50:51 a 15:55:06. Cumple los tres del plan.
 - **Dormida:** a las 16:30 la pestaña de prueba tiene `ptyId` nulo, ningún proceso de su sesión y figura en `dormidas`. Su transcript tenía 125 líneas antes del toque.
 - **En curso:** `msg_8a5bbb495c7e` le pide a Denis los dos toques; gate `gate_c824d0017cce` sobre `task_42e19de57e60`. Con la respuesta, seguir por el paso 2 del traspaso anterior.
+
+**Dos toques sobre la dormida (16:31):** misma pestaña (`tabId` `58993973…`), un proceso con `--resume 2a768731…`, un solo pedido de retomar en el transcript, fila fuera de `dormidas` y un `panel.reopen` con `woke` y `notified`. La respuesta tardó 919 ms. Denis contestó b y mandó una captura con la pestaña en blanco, cerca de las 16:31:11, con el agente ya trabajando. A las 16:31:34 la pantalla leída por CLI estaba completa. Causa sin determinar.
+
+**La pestaña de prueba ya no está (16:33:13):** la cerró la interfaz de Orca, no el plugin. La traza de Orca muestra `openAgentSessionTab` (16:33:11,97) y `closeTabs` (16:33:12,05), y el daemon `operator_close`; el plugin no registra nada entre las 16:33:00 y las 16:34. En su lugar quedó un «Claude Chat» vacío; el transcript sigue en disco. No cuenta como señal para volver atrás. No se sabe si fue un clic o algo de Orca.
+
+**Reemplazo, sin probar todavía:** `msg_be606d9b914c` se reemplazó por `msg_e706397ddd36` a las 16:36:54, pero Denis no tenía texto escrito. Repetir: que escriba en la nueva sin enviar, avise en la pestaña y recién ahí reemplazarla. Gate abierto: `gate_14b7c20814e4`.
