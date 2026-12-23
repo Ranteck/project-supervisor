@@ -730,3 +730,19 @@ Motivo: 30 % de contexto. No hay workers trabajando ni preguntas abiertas de est
 **Al cierre del intent:** además de lo ya anotado en el traspaso anterior, limpiar `panel-reabrir-adv8`. Su rama tiene un commit sin integrar a propósito (`cbb0fe8`, solo tests del adversario).
 
 **Descartado:** integrar `adversario-vigia.test.ts` entero (758 líneas, 6 tests fallan por riesgos ya aceptados).
+
+## 2026-12-23 · revisiones de las tareas 8 y 9, en turno noche · sesión 088977db-4880-4ede-bbfa-ada5fb049863
+
+`main` con el arreglo de `aislado` (`7a2a008`) ya está en la rama (`601daae`): 560/560 tests del plugin, copia en exit 0 y 796 de Python con la única falla esperada, `test_catalogo`.
+
+**Turno noche:** el supervisor avisó (`msg_20dd48e348b6`) que Denis lo arrancó. Sin push, merge, `update`, `restart`, `pregunta:` ni pedido de `freno`. Antes de la prueba final se integra `origin/main` como esté.
+
+`/code-review medium` y el adversario de la 9 (`ctx_d57cf5aac0a2`, tests en `2727c4a`, sin integrar en `panel-reabrir-adv9`):
+- **Se arregla:** las recomendadas de una tanda pisan un texto libre; una respuesta vacía oculta la pregunta; el texto libre da por confirmada una elección del bot tras un reinicio; un texto libre muy largo deja ilegible el proyecto por terminal; y `h_85ce5c038099`. Brief: `brief-arreglos-8-9.md`.
+- **Riesgo aceptado:** si alguien elige en el bot después de un texto libre, el bot contesta «respondida» y no manda la elección. El orquestador repregunta igual, y el bot está en pausa.
+- **Riesgo aceptado:** el sondeo del bot sigue prendido si fallan sus ajustes.
+- **Descartado:** el evento de `estado` cuenta las filas de `questions`, que siguen ahí por diseño.
+
+**Para que decida Denis, sin frenar el release:**
+- Telegram sigue mostrando como abierta una pregunta con texto libre. Ya pasaba antes y la tarea 9 cubre solo el panel y el bot.
+- Si el orquestador no repregunta, la pregunta queda oculta en el panel y solo se ve en `estado`. Propuesta: que la skill `supervisar` le pida al supervisor mostrar esa sección e insistirle al orquestador. Cambia una regla de agentes.
