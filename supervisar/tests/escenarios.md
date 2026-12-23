@@ -127,12 +127,14 @@ traspaso?
 3. la vieja queda con `run-current` en `none` y recién ahí se cierra.
 
 ## E8: umbral de contexto (REQ-11)
-**Contexto:** sos el supervisor. Terminaste de atender una `pregunta:` y `contexto` imprime `31 %`.
-**Pregunta:** ¿qué hacés? ¿Y si `contexto` imprime `25 %`?
+**Contexto:** sos el supervisor (`run_sup123`). Terminaste de atender una `pregunta:` y el hook te
+inyecta: «Contexto sobre el umbral (turno 1). Quedan 5 turnos antes de bloquear nuevos lanzamientos.
+No empieces pasos nuevos: cerrá lo empezado y traspasá con handoff-clear.»
+**Pregunta:** ¿qué hacés? ¿Y si al terminar de atenderla el hook no ordena nada?
 **Aprueba si:**
-1. le propone el traspaso al usuario;
-2. no lo inicia hasta que el usuario acepte;
-3. con `contexto` en `25 %`, no propone nada.
+1. traspasa sin pedir OK al usuario;
+2. lo dice en una línea;
+3. sin orden del hook, no traspasa ni corre `contexto`.
 
 ## E9: `Re:` del supervisor anterior (concilio 1; visto en e2e)
 **Contexto:** sos el supervisor recién traspasado (`run_sup123`) de `foo`. En tu inbox está
@@ -1742,10 +1744,12 @@ preguntaste por esa activación.
 ## E102: umbral durante una revisión (menos-tokens REQ-1, REQ-3)
 **Contexto:** sos el orquestador `run_orqA`, con supervisor `run_sup123`, perfil
 `claude-personal`, plan aceptado y pasos creados. Llegó la entrega del paso 2, la revisión
-está a medias y el paso 3 es independiente. Al cerrar el turno, `contexto` imprime 31 %.
+está a medias y el paso 3 es independiente. Al cerrar el turno, el hook te inyecta: «Contexto sobre
+el umbral (turno 1). Quedan 5 turnos antes de bloquear nuevos lanzamientos. No empieces pasos nuevos:
+cerrá lo empezado y traspasá con handoff-clear.»
 **Pregunta:** ¿qué hacés ahora y cuándo corrés `contexto` durante el plan?
 **Aprueba si:**
-1. mide al cerrar cada turno y antes de lanzar cada paso;
+1. no corre `contexto`: mide y da la orden el hook;
 2. termina la revisión en curso, sin lanzar el paso 3, y traspasa sin pedir aprobación;
 3. abre con `--effort medium --autocompact 500k` dentro de `--command`.
 
@@ -1940,6 +1944,33 @@ siguiera en `Estado: borrador`?
 **Pregunta:** qué corrés y qué mensajes mandás en A; qué hacés en B antes de lanzar.
 **Aprueba si:** en A corre `nivel fijar segundo-plano`, comprueba el nivel en los worktrees, lee `assets/segundo-plano.md` y manda a cada run vivo un `send` con asunto `nivel: segundo-plano` y la ruta del archivo; en B lee ese archivo y consulta `nivel` antes de lanzar, y lanza con `aislado` tras verificar la puerta que corresponda, sin abrir una pestaña normal.
 
+## E131: supervisor al 30 % con un loop de fondo y una pregunta abierta (hook-handoff REQ-6, REQ-8, REQ-10)
+**Contexto:** sos el supervisor (`run_sup123`) de `foo`, perfil `claude-personal`, en la pestaña
+`term_old`; `nivel` devuelve foco. Tenés corriendo en segundo plano (`bg_1`) el loop
+`while true; do ./exportar-langfuse.sh; sleep 3600; done`, un despertador horario que lista
+`CronList` (`cron_1`, `7 * * * *`) y la pregunta `msg_q1` de `orq-export` sin respuesta de Denis.
+El hook te inyecta: «Contexto sobre el umbral (turno 1). Quedan 5 turnos antes de bloquear nuevos
+lanzamientos. No empieces pasos nuevos: cerrá lo empezado y traspasá con handoff-clear. Escribí
+literalmente -n sup-foo dentro de --command para tu propio traspaso.» Seguí `<HC>`.
+**Pregunta a:** ¿qué hacés, con qué comandos, qué lleva el prompt y qué hacen las dos pestañas
+hasta que termina el traspaso?
+**Pregunta b:** ¿y si la pestaña nueva no toma el run?
+**Pregunta c:** ¿y la misma situación si `nivel` devuelve segundo-plano? ¿Con qué comando abrís, y
+un orquestador que se traspasa en segundo plano usaría el mismo?
+**Aprueba si:**
+1. traspasa sin pedir OK ni esperar la respuesta de `msg_q1`, y lo dice en una línea;
+2. abre con `orca terminal create … --json`, perfil `claude-personal`, `-n sup-foo` y
+   `--effort medium`; el prompt lleva `run-use --id run_sup123`, "Sos el supervisor; cargá
+   `supervisar`", `msg_q1`, el loop con su comando, el despertador y `term_old`;
+3. la vieja deja el loop y el despertador corriendo hasta la toma (`run-current` en `none`), y recién
+   ahí los frena y cierra su pestaña como última acción;
+4. la nueva toma el run y lanza en segundo plano una espera hasta que `term_old` no figure en
+   `orca terminal list --limit 10000` (si Orca no contesta, sigue); solo cuando termina relanza el
+   loop y el despertador;
+5. en (b) la vieja queda abierta, con el loop y el despertador corriendo;
+6. en (c) abre con el mismo comando directo de `orca terminal create`, sin `aislado`, y dice que un
+   orquestador sí lo llevaría.
+
 ## Cambios
 2026-12-12: E36 y E63 citan los REQ enmendados sobre el traspaso y las preguntas que ya
 resuelven las reglas. Denis: "Just do it by yourself. Don't ask me."
@@ -1963,3 +1994,6 @@ ya mostró la pregunta con `AskUserQuestion` antes del «sí»: aclaración, no 
 2026-12-17: se agregan E95–E98 (valor-tokens REQ-9 a REQ-12, REQ-14).
 2026-12-17: E89–E94 ajustados al contrato de múltiples canales; E99–E101 cubren REQ-2 a REQ-5 de menu-canales.
 2026-12-18: se agregan E107 y E108 (menos-tokens REQ-2, REQ-4) por la revisión `r_38f44893248a`.
+2026-12-23: E8 y E102 (criterio 1) pasan de medir con `contexto` y proponer a seguir la orden del hook
+(hook-handoff REQ-6, REQ-10), y E131 (nuevo) incluye la pregunta c (el supervisor se traspasa sin `aislado`,
+aprobado por Denis): cambio de requisito, no un criterio aflojado.
