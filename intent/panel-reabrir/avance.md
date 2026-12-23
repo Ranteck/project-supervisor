@@ -874,3 +874,23 @@ Codex medio, contexto nuevo, dos pasadas (`ctx_c1fff80c9c81`, `ctx_e0bc7197b88a`
 - **Descartado:** contar el despertar de `a` o `g` como el de `h`. Avisan cosas distintas, y Denis pidió despertar al que leyó y no atendió.
 
 **Spec de la entrega 3 aceptado** (`msg_4215eca0a754`, a) y pasado a `spec.md`. Antes Denis había contestado con una pregunta (`msg_2561fdd6ada5`), que no contó como aprobación. El plan sigue en borrador en `entrega-3.md`.
+
+## 2026-12-23 · traspaso · sesión 9afeb284-c9ee-4e81-9651-394b8b1e11b1
+
+Motivo: plan recién aceptado (`msg_147ed8d917f3`, "a) Aprobar el plan"), con 25 % de contexto. Spec y plan de la entrega 3 están en `spec.md` y `plan.md`, «Entrega 3». Nada implementado. No hay workers trabajando ni preguntas abiertas de este run. Rama sin pushear, con commits solo de `intent/` después de `83e48af`. Rige foco.
+
+**Pasos creados:** 10 `task_703dd8f276fb`, 11 `task_1de091b6bb05`, 12 `task_356a69a89576`, 13 `task_9ada243832e4`, 14 `task_462ce137a58b`, 15 `task_dbf725d15571`.
+
+**Lo próximo:**
+1. **Pasos 10 y 11 a la vez,** cada uno con un worker hijo (`--parent <paso>`). El 11, en un worktree propio desde esta rama. Los briefs anteriores de `~/.claude-personal/plans/panel-reabrir/` sirven de molde.
+   - Paso 10: abrir primero la pestaña de prueba, porque Orca tarda unos 30 minutos quieta y fuera de foco en dormirla. Usar solo pestañas y workspaces descartables: hoy hay siete dormidas y varias son de otros proyectos. Denis ya sabe que se instala un plugin descartable, que se borra al terminar, y que Orca puede saltar de pestaña unos segundos.
+   - No mandar un Enter para despertarla: puede aceptar un diálogo.
+2. **Según el paso 10:** frenar la 12 y preguntarle a Denis si vuelve con menos restricciones, si no se puede comprobar la conversación antes de escribirle o si solo despierta al ir a ella. Su resultado sobre el correo define una rama de la 15.
+3. **Después, de a una:** 13, 12, 14 y 15. Si la 12 está frenada, siguen la 14 y la 15.
+4. **Al final:** adversario, `/code-review medium`, `/pr-review-toolkit:review-pr tests errors comments types`, tres audits, release, prueba final y permiso de `freno`. Los commits de `intent/` van en ese pedido. Avisar antes al supervisor y a `run_173bb565bfbd`.
+
+**Hallazgos abiertos:** ninguno. Desenlaces de las dos revisiones en `r_2e6042af42c0` y `r_16f680aa91c2`, y en «revisión del borrador de la entrega 3».
+
+**A tener en cuenta:** `orq-segundo-plano` y `orq-hook-handoff` cambian `supervisar` a la vez; quien integre después trae `main`.
+
+**Al cierre del intent:** sigue la limpieza anotada en los traspasos anteriores.
