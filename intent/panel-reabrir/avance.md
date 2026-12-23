@@ -1201,3 +1201,15 @@ Motivo: 29 % de contexto. Sin workers trabajando, gates ni preguntas abiertas. R
 **La pestaña de prueba ya no está (16:33:13):** la cerró la interfaz de Orca, no el plugin. La traza de Orca muestra `openAgentSessionTab` (16:33:11,97) y `closeTabs` (16:33:12,05), y el daemon `operator_close`; el plugin no registra nada entre las 16:33:00 y las 16:34. En su lugar quedó un «Claude Chat» vacío; el transcript sigue en disco. No cuenta como señal para volver atrás. No se sabe si fue un clic o algo de Orca.
 
 **Reemplazo, sin probar todavía:** `msg_be606d9b914c` se reemplazó por `msg_e706397ddd36` a las 16:36:54, pero Denis no tenía texto escrito. Repetir: que escriba en la nueva sin enviar, avise en la pestaña y recién ahí reemplazarla. Gate abierto: `gate_14b7c20814e4`.
+
+**Pantalla en blanco:** Denis abrió el «Claude Chat» a mano («continuar en el chat») para ver si era un problema de dibujo. O sea que la pestaña seguía en blanco unos dos minutos después de despertar, con el agente ya terminado. Pedido a Denis, sin respuesta todavía: abrir desde la barra de Orca, sin el panel, la dormida «Prueba final panel-reabrir» de `panel-reabrir-final6`. Si también queda en blanco, es de Orca; si no, lo provoca despertarla en segundo plano y va un plan de arreglo.
+
+**Pregunta de prueba cerrada:** Denis marcó `msg_e706397ddd36` como «ya resuelta» (16:44). El reemplazo con texto escrito sigue sin probar.
+
+## 2026-12-23 · encargo: el vigía y las dormidas aisladas · sesión ffa3addc-88cd-448c-9c83-94e9b1f18974
+
+Pedido del supervisor (`msg_65f60d9cea24`), decidido por Denis en el panel (`msg_a0583c6f62ae`: "a) Sí, arreglarlo primero"). En orden: comprobar si Orca retoma sin `aislado` una dormida que recibe correo; ver si pasa con cualquier correo y, si pasa, contarle al supervisor el alcance y las opciones sin arreglarlo; si se confirma, arreglar `a` y `g` con el test que falle antes. Plan a Denis antes de tocar código. Volver a segundo plano espera este resultado.
+
+`main` (`b436913`) integrado en la rama (`b74b52b`).
+
+**En curso:** dos pestañas descartables con `aislado`, en `prueba-dormida-e3`: `prueba-aislado-a` (`run_28509179135d`) recibirá un `send --type handoff`, como el del vigía; `prueba-aislado-b` (`run_fac1a7f7eb71`), una respuesta (`reply` a `msg_f3f2615b67ea`). Terminaron su turno a las 17:16. `/tmp/medir-aislado.py`, en segundo plano en esta sesión, espera a que duerman, manda los dos correos y mira si el proceso retomado cuelga de `bwrap`. No enfocarlas. Al terminar, cerrarlas.
