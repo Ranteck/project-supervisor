@@ -1028,5 +1028,5 @@ Motivo: 30 % de contexto. Aceptados e integrados: 10 a 15. Sin preguntas ni gate
 - **Límites:** si `estado` falla en un solo proyecto durante la relectura, sigue el camino de siempre; una lectura a la vez truncada y provisoria no muestra el texto de lista incompleta hasta la siguiente.
 
 **Revisiones en marcha sobre `83e48af..7738cf3`,** a la vez:
-- Adversario: `task_425af420ee78`, `ctx_c319d306a67f`, Codex `gpt-6.2-sol` en medium, en `panel-reabrir-adve3`. Brief: `~/.claude-personal/plans/panel-reabrir/brief-adversario-e3.md`.
+- Adversario: `task_d46892c31e7b`, `ctx_6f6dda15887a`, Claude Sonnet 5.6 en medium, en `panel-reabrir-adve3`. Codex (`task_425af420ee78`, cancelada) tomó el pedido como explotación de seguridad y no lo hizo, tampoco tras una aclaración. Brief: `~/.claude-personal/plans/panel-reabrir/brief-adversario-e3.md`.
 - `/code-review medium` y `review-pr` (tests, errors, comments, types; subagentes en Sonnet), en esta sesión. Si la sesión se corta, se vuelven a correr.
