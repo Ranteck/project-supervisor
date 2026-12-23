@@ -1287,3 +1287,10 @@ deuda · pruebas · impacto 1 · riesgo 1 · esfuerzo 1 · tests/plugin.sh cuelg
 ### Verificación del orquestador
 La deuda de arriba ya estaba anotada. Los tres `no verificable`: los niveles del piloto quedan para después del merge, aceptado por Denis (`msg_5a79089cabe1`); las reglas globales se aplicaron en `18d47c1` y `c7a7911`; la recepción
 en el teléfono la confirmó Denis en el simulacro (`msg_94b69dce8ac4`).
+
+## 2026-12-23 · tercer merge a `main` · run run_173bb565bfbd
+- **OK de Denis:** «a) Autorizar» (`msg_e46b8be3abb0`, sobre `msg_05bb9b870051`); permiso habilitado y gastado. Gate resuelto.
+- **SHA:** `<previo>` `6738abfa9f40087a9cc317b8a767d7badf122d21`, `<nuevo>` `7a2a0082d10623473d9f3ac7d66f06c1cf4463b3`, pusheado. Commit probado, para el `cierre:`: `2f7ef599f275d02befad4bffc731ee11f147d669`.
+- **Comprobación:** el `aislado` de `main`, sobre el repo real y con una copia del control en segundo plano, sale 0. Los dos certificados tienen las huellas de `main`; socket y timer activos; plugin de Orca igual al release.
+- **Limpieza:** borrados los worktrees `segundo-plano-adv-vacios` y `segundo-plano-final4`, con sus ramas.
+- **Falta:** que Denis ordene el nivel de project-supervisor, flock-validate en foco (lo fija su supervisor), comprobar los dos perfiles y un lanzamiento real, archivar y mandar `cierre:`.
