@@ -308,3 +308,7 @@ Con el OK: `freno habilitar`, `freno comprobar`, merge y «Después del merge» 
   hook instalado sale 0.
 - **Falta observar:** que la sesión nueva del supervisor deje líneas en `traspaso.log` al pasar el 30 %. Las sesiones abiertas toman el hook al reiniciarse o traspasar.
 - **Medición del REQ-11:** en `intent/deuda.md`, desde el 2027-01-03, con el comando para los dos perfiles.
+
+**Límite conocido que faltó informar antes del OK:** si un traspaso falla, el resumen automático baja del 30 % (se retira el aviso y se desbloquea) y en el mismo run
+falla otro traspaso, la sesión se bloquea de nuevo sin aviso. Lo reprodujo la revisión `r_e9ffe0f72b3c`; sigue la regla «un aviso por sesión» (REQ-9) y
+`test_p8_un_solo_aviso_tras_resumen` lo fija. Se le pregunta a Denis si se cambia; el intent no se archiva hasta su respuesta.
