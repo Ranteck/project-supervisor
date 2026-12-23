@@ -846,3 +846,19 @@ Permiso de `freno`: `msg_ca3821818969`, "a) Autorizar". `<previo>` = `75aa09386a
 **Segundo plano desde las 09:29** (`msg_99e6a1ac7a61`, vía supervisor). El intent se aceptó en foco (`9505d5f`, 2026-12-22 14:36, `msg_35dac60d96d5`), antes del primer cambio de nivel (23:36): Denis sigue firmando el spec, el plan y las enmiendas, y los lanzamientos, ramas y cierre van con `aislado` y `freno`. Solo `claude-personal` o `codex`.
 
 **Frenado:** no se lanza nada hasta que el supervisor avise que se renovó la certificación de ejecutores (`stale_executor`; la renueva `run_173bb565bfbd`). Lo primero es la revisión del borrador, de solo lectura: `~/.claude-personal/plans/panel-reabrir/brief-revision-entrega3.md`, Codex medio. Con sus arreglos, pedirle a Denis el spec y después el plan.
+
+## 2026-12-23 · traspaso · sesión e6f40c0e-2c87-4593-8b56-8110369e5235
+
+Motivo: lo pidió Denis, con 29 % de contexto. Las tareas 8 y 9 están integradas, publicadas e instaladas (`83e48af`). La rama tiene además commits solo de `intent/`, sin pushear ni integrar. No hay workers trabajando, gates ni preguntas abiertas de este run.
+
+**Lo próximo:**
+1. **Esperar el aviso del supervisor** de que se renovó la certificación de ejecutores. Hasta entonces no se lanza nada.
+2. **Revisión fresca del borrador `entrega-3.md`:** Codex medio, con `aislado`, en un worktree `panel-reabrir-p<n>/…`. Brief listo: `~/.claude-personal/plans/panel-reabrir/brief-revision-entrega3.md`. Verificar cada hallazgo en el código, aplicar los que correspondan y registrarlos con `hallazgo`.
+3. **Pedirle a Denis el spec y, con su OK, el plan,** cada uno como `pregunta:` al supervisor. Al pedir el spec, decir primero y aparte que un aviso por falla de la bandeja despierta a todos los supervisores disponibles y gasta cuota de cada uno.
+4. **Con los dos aprobados,** pasar los requisitos a `spec.md` y las tareas a `plan.md`, crear los pasos 10 a 15 y empezar por la 10, la prueba en vivo. Frenar si la sesión dormida vuelve con menos restricciones.
+
+**A mirar en la revisión:** el texto libre sin atender depende de que la bandeja traiga la respuesta ya leída; y un intent pausado con la pestaña dormida va a «Dormida», no a «Suspendido» (REQ-12), lo que matiza el REQ-6.
+
+**Al integrar la entrega 3:** estos commits de `intent/` cambian el intent aceptado, así que `freno` va a pedir permiso; van en el mismo pedido.
+
+**Al cierre del intent:** sigue pendiente la limpieza anotada en los traspasos anteriores: workers sin `released` y sus worktrees, incluidos `panel-reabrir-adv8` y `-adv9`, con tests sin integrar a propósito.
