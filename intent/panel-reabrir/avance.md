@@ -561,3 +561,6 @@ causa: las pruebas previas imitaron el reposo cortando procesos con Orca cerrado
 - **Se arregla:** el aviso de sesión sin retomar no se guardaba y podía perderse al remontarse el panel, que es cuando sale. También su título, que contradecía al cuerpo. En marcha, en `panel-reabrir-fix5` (Codex, low).
 - **Descartado:** aclarar desde cuándo corren los 7 días (está en el README) y sumarle descripción a «Suspendido» (las filas ya lo explican).
 - **Al aceptarlo:** repetir los tres audits sobre ese commit y volver a fijar el release, después de traer `main` con `segundo-plano`.
+
+**Arreglo del aviso aceptado:** `d0dd13c` (`task_215e3c568ea1`), integrado en `8647dce`. Diff leído y checks corridos por el orquestador: `orca plugin test` (551), `check`, readme y copia, en exit 0. Es el último commit que cambia `supervisar-orca/`; los tres audits se repiten sobre él.
+**Release fijado** otra vez: commit `7e4c9142`, `contentHash` `d8118c4b…`. `segundo-plano` no toca `supervisar-orca/`, así que tendría que seguir valiendo al traer `main`; comprobarlo ahí con `test_catalogo`.
