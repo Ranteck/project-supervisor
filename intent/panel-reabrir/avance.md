@@ -1226,3 +1226,7 @@ Las dos pestañas de prueba están cerradas.
 **Segundo y tercer despertar desde el panel (19:55):** Denis tocó dos dormidas reales, esta sesión y `segundo-plano`. Las dos dieron `panel.reopen` con `woke` y `notified`, en su misma pestaña. En esta quedó un solo proceso con `--resume ffa3addc…` y llegó un solo pedido de retomar. Falta saber si se vieron en blanco.
 
 **En curso:** `msg_6db26774ee5f` pregunta eso y prepara el reemplazo. Denis escribe sin enviar y avisa «listo» en la pestaña; recién ahí se manda otra con `reemplaza a msg_6db26774ee5f`. `main` (`5135267`) integrado. Denis eligió pasar a segundo plano al cerrar este intent y `hook-handoff` (`msg_5e7953790e0c`).
+
+**Pantalla en blanco, cerrado:** Denis le contestó al supervisor «mostro conversacion» sobre despertar desde el panel (`msg_217a4eca467a`). Pasó una vez y no se repitió; causa sin determinar, anotada en `intent/deuda.md`. Ya no hace falta la prueba con `panel-reabrir-final6`.
+
+**Faltan dos pruebas:** el reemplazo con texto escrito (`msg_6db26774ee5f` sigue abierta; esperar el «listo») y el reinicio de Orca, que puede llegar en cualquier momento. No hay nada corriendo en segundo plano. Tras el reinicio: mirar que el panel no dé trabajos por cerrados en los primeros 45 s, revisar `orca plugin logs local.supervisar-orca` y seguir acá.
