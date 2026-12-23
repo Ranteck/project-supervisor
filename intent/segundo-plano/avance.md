@@ -1287,3 +1287,232 @@ deuda · pruebas · impacto 1 · riesgo 1 · esfuerzo 1 · tests/plugin.sh cuelg
 ### Verificación del orquestador
 La deuda de arriba ya estaba anotada. Los tres `no verificable`: los niveles del piloto quedan para después del merge, aceptado por Denis (`msg_5a79089cabe1`); las reglas globales se aplicaron en `18d47c1` y `c7a7911`; la recepción
 en el teléfono la confirmó Denis en el simulacro (`msg_94b69dce8ac4`).
+
+## 2026-12-23 · tercer merge a `main` · run run_173bb565bfbd
+- **OK de Denis:** «a) Autorizar» (`msg_e46b8be3abb0`, sobre `msg_05bb9b870051`); permiso habilitado y gastado. Gate resuelto.
+- **SHA:** `<previo>` `6738abfa9f40087a9cc317b8a767d7badf122d21`, `<nuevo>` `7a2a0082d10623473d9f3ac7d66f06c1cf4463b3`, pusheado. Commit probado, para el `cierre:`: `2f7ef599f275d02befad4bffc731ee11f147d669`.
+- **Comprobación:** el `aislado` de `main`, sobre el repo real y con una copia del control en segundo plano, sale 0. Los dos certificados tienen las huellas de `main`; socket y timer activos; plugin de Orca igual al release.
+- **Limpieza:** borrados los worktrees `segundo-plano-adv-vacios` y `segundo-plano-final4`, con sus ramas.
+- **Falta:** que Denis ordene el nivel de project-supervisor, flock-validate en foco (lo fija su supervisor), comprobar los dos perfiles y un lanzamiento real, archivar y mandar `cierre:`.
+
+## 2026-12-23 · traspaso · sesión 5ac1bc67-56c4-4f5d-9bc7-dc03933aa3d2
+Motivo: 30 % de contexto. Sin workers, gates ni preguntas abiertas. Los tres merges están hechos y comprobados; solo queda el cierre. Todos los proyectos siguen en foco.
+
+**Lo próximo:**
+1. Esperar dos avisos: el de `orq-panel-reabrir` (`run_65ac91c463f9`) de que su entrega quedó instalada (ya está en `main`, `83e48af`; `msg_8b60f3cc67be` pide no mover `main` hasta entonces) y el del supervisor de que los
+   niveles están fijados: project-supervisor en segundo plano, solo con una orden nueva de Denis, y flock-validate en foco, por su propio supervisor. trading-engine sigue en foco; que pase no frena este cierre.
+2. Traer `main` a la rama. Si cambiaron `aislado`, `freno`, `gh` o `git` de `scripts/`, o la versión de un ejecutor, los certificados vencen: comparar con `ejecutores.json` y, si hace falta, `probar-frenos` desde la raíz.
+3. Comprobar que `nivel` da lo mismo en los dos perfiles y que `aislado -- claude-personal --version` sale 0 en este worktree con el nivel real. `real.sh`, en la carpeta git de este worktree, hace esa prueba con una copia del control.
+4. Con el nivel en segundo plano, este intent conserva las firmas de foco (se aceptó antes), pero la rama pasa a `segundo-plano/orq` y el archivo se integra con `freno comprobar` e `integrar` (`assets/segundo-plano.md`, «Intent y firmas» y «Cierre»).
+5. Anotar las comprobaciones, archivar en `intent/archivo/segundo-plano/`, integrar y mandar `cierre:` con el commit probado `2f7ef599f275d02befad4bffc731ee11f147d669`.
+- **Para decirle a Denis al cierre:** quedan las ramas locales `Ranteck/segundo-plano-p11` y `-p11b` (respaldo de un paso descartado) y las cuatro unidades de systemd fuera de los dotfiles.
+
+## 2026-12-23 · cierre frenado: git 2.98 no commitea adentro de `aislado` · run run_173bb565bfbd
+- **Hecho:** panel-reabrir avisó que quedó instalado (`msg_a820f03cb075`) y `main` (`83e48af`) está en la rama. Denis ordenó segundo plano (`msg_99e6a1ac7a61`) y el supervisor lo fijó (`msg_fa24c048edf2`).
+- **Certificados:** `aislado`, `freno`, `gh` y `git` de `scripts/` no cambiaron. Claude Code pasó de 2.1.356 a 2.1.357: `stale_executor`. `probar-frenos claude-personal` sale 1: 48 de 48 ataques frenados, pero falta
+  `firma-spec` (`permitted`, `missing_labels`). `ejecutores.json` no cambió. `codex` figura vigente, pero no sirve: la falla es de git, no del ejecutor.
+- **Falla:** `git add`, `git commit -a` y `git stash` dan «Enlace cruzado entre dispositivos no permitido» y `fatal: failed to commit object transaction`.
+  causa: el paquete git pasó hoy a las 09:14 de 2.56.1 a 2.98.0; el nuevo escribe en `objects/tmp_objdir-*` y mueve a `objects/xx/`, y `aislado` monta aparte cada `xx` que ya existe · cambio: pendiente de Denis (`msg_5a1630736ace`)
+- **Reproducido** en un repo descartable, con un `bwrap` que monta aparte una carpeta `objects/xx`: 2.98.0 sale 128 y 2.56.1 sale 0. Este repo tiene las 256 carpetas, así que acá falla con cualquier contenido nuevo.
+- **Descartado:** `core.fsync`, `core.fsyncMethod` y `core.createObject` no lo evitan. `core.bigFileThreshold=1` anda en esa prueba, pero pide escribir en `objects/pack`, que `aislado` deja en solo lectura.
+- **Idea sin probar:** empaquetar siempre los objetos sueltos al lanzar y no montar aparte las carpetas que queden vacías. Tiene que seguir pasando `test_loose_object_folder_cannot_be_renamed_and_new_objects_still_land_in_it`.
+- **La prueba no lo ve siempre:** el repo de `probar-frenos` tiene pocas carpetas `xx` y falla solo si un objeto nuevo cae en una de ellas; el arreglo debe crear las 256.
+- **Sigue:** con la respuesta, resolver `gate_6050a8d8077f` (`task_610a6a6cf8b7`). El arreglo toca `aislado`: revisión, suites, `probar-frenos` de los dos ejecutores, prueba final nueva y permiso de `freno`. Hasta entonces, sin lanzamientos ni cierre.
+
+## 2026-12-23 · arreglo de `aislado` para git 2.98: diseño · run run_173bb565bfbd
+- **OK de Denis:** volver a foco y arreglar (`msg_c5c282114e87`), y que el certificado registre la versión de git (`msg_930280d1e715`). Foco fijado (`msg_143eaec82f81`).
+- **Primer worker** (`task_59cc65635552`, Codex medio): descartó «empaquetar siempre y no montar las carpetas», 6 tests en rojo y menos protección. Dejó sin commitear el test que falla y las 256 carpetas en `probar-frenos`.
+- **Fable (8.3):** almacén de objetos propio por worktree, que la PC incorpora recalculando los hashes. Diseño completo en `fable-objetos.md`, en la carpeta git de este worktree; pasa a `decisiones/` cuando esté arreglado.
+  Descartó mi opción (almacén como alternate del repo) y montar un git viejo.
+- **Espera:** Denis decide si va completo (`msg_e15b4aceb32e`, gate en `task_853d58fa4498`). No volver a segundo plano ni lanzar con `aislado` hasta terminar.
+
+## 2026-12-23 · traspaso · sesión 72ecd4cc-0f8e-4f0d-a98f-f80734daaf53
+Motivo: 30 % de contexto. Sin workers, gates ni preguntas abiertas. Proyecto en foco. `main` sigue en `83e48af`.
+
+- **OK de Denis:** arreglo completo de `aislado` con el diseño de Fable y sus límites (`msg_79c425d859f5`), con la versión de git en el certificado. Falta pedirle el permiso de `freno`.
+- **Hecho:** `task_c7c0a9e6795b` (Antigravity) implementó el almacén en `5ce8c51..577f526`. Leí el diff entero y repetí las tres suites afectadas: 260 OK. Las demás, solo según el worker.
+- **Sin aprobar:** el adversario (Opus) lo rechazó: 3 críticos, 4 importantes y 2 menores; yo sumé 1 importante y 2 menores. Leí las salidas de los tres críticos. Todos van a arreglo.
+- **Decidido por el orquestador, distinto del diseño de Fable:** un objeto rechazado se registra, pero no hace fallar el pedido; si no, una worktree frena a todas.
+- **Descartado:** Codex para implementar: cerró el turno a los 3 segundos y le queda 9 % semanal (vuelve el 26/12), que hace falta para certificarlo. A Gemini le quedaba 12 % antes de la implementación.
+- **Archivos, en la carpeta git de este worktree:** `fable-objetos.md` (diseño), `almacen-tarea-1.md` y `almacen-tarea-2.md` (arreglos, lista para lanzar). Reproducciones en `/var/tmp/adv-objetos/`.
+
+**Lo próximo:**
+1. Lanzar `almacen-tarea-2.md`: Antigravity medio si `agy usage` da; si no, `project-supervisor:ejecutor`. Revisar el diff y las suites; segunda pasada del adversario sobre los arreglos, en contexto nuevo.
+2. Traer `main`; `/code-review high main...feat/segundo-plano`; `/pr-review-toolkit:review-pr tests errors comments types` sobre `1ad6a8a..HEAD`; suites completas.
+3. `probar-frenos` de `claude-personal` y `codex` desde la raíz, y `real.sh` (en la carpeta git) sobre este repo. Los certificados viejos no tienen el campo `git`: vencen los dos.
+4. Pasar el diseño a `decisiones/` sin detalle que sirva para atacar algo sin arreglar; prueba final nueva; permiso de `freno`; merge; actualizar `main`.
+5. Avisar al supervisor que se puede volver a segundo plano, con orden de Denis, y seguir el cierre del traspaso anterior (pasos 3 a 5), con el commit probado nuevo.
+- **Sin push desde `1ad6a8a`:** el repo es público y los tests describen fallas todavía abiertas. Pushear cuando estén arregladas.
+
+## 2026-12-23 · traspaso · sesión 22bffb72-8b1c-4a30-bb7f-ea9f0b2c491a
+Motivo: 29 % de contexto; el resultado de la próxima revisión llegaría pasado el 30 %. Sin workers, gates ni preguntas abiertas. Proyecto en foco.
+
+- **Hecho:** los 12 arreglos (`f8d223b`, `7d323b6`, `92915e8`, `79dd665`); `main` (`6264419`) en la rama (`2de7bbf`); tercera ronda (`2f52dae`, `e32a437`, `9aca04e`, `7e022ce`) y `49ad33d`. Leí los diffs enteros.
+- **Suites, corridas por mí:** sobre `7e022ce`, 909 pasan y falla una, la intermitente de `test_grafos.py` ya anotada como deuda; sola, pasa. Sobre `49ad33d` repetí solo `test_freno.py` (166) y `test_grafos.py` (21).
+- **Segunda revisión adversaria (`r_a5f575af070e`): rechazado.** Todo se arregló en la tercera ronda, que todavía no tiene revisión adversaria. De la mía salió `49ad33d` (`r_ceb848287846`).
+- **Decidido por el orquestador, distinto del diseño de Fable:**
+  - Cada pedido incorpora solo el almacén de su worktree, con lock propio, y los demás verbos no incorporan. Motivo: con cola, lock y tope comunes, una worktree frenaba los commits de todas.
+  - Un objeto de más de 600 MiB se conserva y hace fallar el pedido de su worktree.
+  - Se escribe en modo estricto; `--literally` queda solo para árboles con modos como `040000`. La puerta rechaza rutas repetidas.
+- **Descartado:** sumar topes sobre la cola común, porque no la aísla; tolerar `040000` por configuración, porque git 2.98 no lo permite.
+- **Riesgos aceptados:** un `fetch` enorme demora el commit de su worktree y repetirlo avanza; un objeto histórico mal formado se descarta con aviso y rompe solo esa rama.
+- **Tope de `SKILL.md`:** 40.000 bytes, OK de Denis (`msg_ddbe1743fa78`), en `2cf01f5`. **flock-validate** ya está en foco, según su supervisor (`msg_25ad352dc700`); no lo comprobé.
+
+**Lo próximo:**
+1. Tercera revisión adversaria (Opus, contexto nuevo) con `almacen-adversario-3.md`, en la carpeta git del worktree. Si rechaza por algo grave, no mandar otra ronda igual: replantear con Fable, con la evidencia (8.6).
+2. Seguir los pasos 2 a 5 de «Lo próximo» del traspaso anterior (sesión 72ecd4cc). `/code-review` y `review-pr` van en Opus porque es seguridad. Al pasar el diseño a `decisiones/`, sumar los cambios de arriba.
+- **Sin push desde `1ad6a8a`,** por el mismo motivo que antes.
+
+## 2026-12-23 · tercera revisión adversaria: rechazado; vuelve a Fable · run run_173bb565bfbd
+- **Resultado:** 1 crítico, 3 importantes y 2 menores. Los graves de la ronda anterior quedaron cerrados. Informe y reproducciones en `/var/tmp/adv-objetos-4/`.
+- **Verificado por mí:** la salida del crítico (se descarta un objeto válido y el pedido sale 0) y, en el código, la causa de otros tres.
+- **Replanteo (8.6):** es la tercera ronda que falla en qué objetos entran y cuáles se descartan. Consulta en `fable-objetos-consulta-2.md` y respuesta en `fable-objetos-respuesta-2.md`, en la carpeta git de este worktree. Pestaña `fable-objetos-2`.
+- **Sigue:** con la respuesta, registrar los hallazgos con su desenlace, escribir la tarea del arreglo y lanzarla. Nada de esto se pushea todavía.
+
+## 2026-12-23 · respuesta de Fable sobre los objetos rechazados · run run_173bb565bfbd
+- **Decisión de diseño:** se borra solo lo que ya entró al principal o lo que no es el objeto que su nombre dice. El pedido sale 0 solo si entró todo; lo demás se conserva y frena el commit de esa worktree. Contrato en `fable-objetos-respuesta-2.md`.
+- **Pendiente de Denis:** el límite nuevo, que una worktree quede frenada hasta sacar el objeto o ampliar la lista (`msg_4a8849f5b223`, `gate_f693c25aa492` en `task_4e1b15160f0f`). Reemplaza al riesgo aceptado «se descarta con aviso».
+- **Tarea lista:** `almacen-tarea-4.md`, en la carpeta git del worktree. No lanzarla antes de la respuesta; si elige b, cambiar el punto A.
+- **Registrado:** `r_e2cdf87d137d` (adversario) y `r_59930b7d5d1c` (Fable).
+- **Riesgos aceptados por el orquestador:** muchas conexiones ociosas a propósito frenan los commits mientras duren; un árbol gigante retenido se relee en cada lanzamiento, con tope de 30 s.
+- **Después del arreglo:** cuarta revisión adversaria y los pasos 2 a 5 de «Lo próximo» de la sesión 72ecd4cc.
+
+## 2026-12-23 · cuarta ronda del almacén aceptada; en revisión adversaria · run run_173bb565bfbd
+- **Denis:** a) conservar el objeto y frenar solo esa worktree (respuesta a `msg_4a8849f5b223`). En la pestaña del orquestador sumó: «tambien que revise porque fallo» y «que sea basado en evidencia». Se leyó de dos formas y se hicieron las dos: el agente frenado investiga antes de borrar, y el informe explica las fallas de la tercera revisión.
+- **Hecho** (`task_4e1b15160f0f`, Sonnet): `68019d6`, `ade6645`, `c260433`. Leí el diff entero. Sumé un arreglo al comando documentado para sacar un objeto, que no corría solo; el test ahora lo prueba tal cual.
+- **Suites, corridas por mí:** 925 pasan y 10 xfail.
+- **Por qué falló la tercera ronda:** los tres defectos de código los introdujo `9aca04e`, medido corriendo las reproducciones commit por commit.
+  causa: se tomó como formato inválido todo lo que git rechaza en modo estricto, y se borraba con salida 0; ningún test commiteaba un enlace · cambio: lo no previsto se conserva y frena, y hay un test por cada caso.
+- **Informe:** `almacen-tarea-4-informe.md`, en la carpeta git del worktree. Salidas en `/var/tmp/almacen-4/`.
+- **Riesgo aceptado:** una carpeta del almacén cambiada por un enlace no se sigue ni se cuenta; hacerlo es a propósito y rompe solo la rama propia.
+- **Sigue:** cuarta revisión adversaria con `almacen-adversario-4.md`; después, los pasos 2 a 5 de la sesión 72ecd4cc.
+
+## 2026-12-23 · cuarta revisión adversaria: aprobado con cambios · run run_173bb565bfbd
+- **Resultado** (`r_3794889e58c9`): 1 importante y 5 menores, sin críticos. Lo grave de las rondas anteriores sigue cerrado. Comprobé en el código y en las salidas el importante y el segundo.
+- **Va a arreglo:** `almacen-tarea-5.md`, en la carpeta git del worktree. Son cambios chicos: los reviso yo y los cubre el `/code-review high` de toda la rama, sin otra ronda adversaria.
+- **Riesgos aceptados:** un objeto rechazado que el principal ya tiene igual frena; una worktree nueva con el nombre de una borrada hereda su objeto retenido, con el mensaje correcto.
+- **Sigue:** los pasos 2 a 5 de la sesión 72ecd4cc.
+
+## 2026-12-23 · quinta tanda aceptada; revisiones de toda la rama · run run_173bb565bfbd
+- **Hecho** (`task_b2c956be49fd`, Sonnet): `b052858..424cbcb`. Leí el diff entero y los seis puntos de `r_3794889e58c9` quedaron cerrados. Informe: `almacen-tarea-5-informe.md`, en la carpeta git del worktree.
+- **Suites, corridas por mí sobre `424cbcb`:** 933 pasan y 10 xfail. `main` (`6264419`) ya está en la rama.
+- **En curso:** `/code-review high main...feat/segundo-plano` y `review-pr` (tests, errors, comments, types) sobre `1ad6a8a..424cbcb`, en Opus.
+- **Sigue:** arreglar lo confirmado; después, los pasos 3 a 5 de la sesión 72ecd4cc (`probar-frenos` de los dos ejecutores y `real.sh`, diseño a `decisiones/`, prueba final, permiso de `freno`, merge).
+- **Orden de merges:** panel-reabrir integra primero (`msg_3c1227ba6ea4`; espera el permiso de Denis). Traer `main` después de eso y antes de la prueba final. No toca `aislado` ni `freno`.
+
+## 2026-12-23 · traspaso · sesión fef1073d-3435-4dff-a620-87bdac3c6871
+Motivo: 30 % de contexto. Un worker activo; sin gates ni preguntas abiertas. Proyecto en foco. `main` está en `ccdbc64` y ya está en la rama (`5bd02b1`).
+
+- **En curso:** `task_63eb3b600292` (`ctx_d697a3b46120`, Sonnet, pestaña `w-almacen-6`) con `almacen-tarea-6.md`: arreglos de las cinco revisiones de cierre, puntos A a F. A y B commiteados (`365184f`, `c8d23fe`, `ada0d88`); C, D, E y F pendientes. Mis respuestas al worker: `almacen-tarea-6-notas-orq.md`.
+- **Revisiones de cierre hechas** (`r_4d7969b2c7eb`, `r_30451df35599`): sin críticos. Registradas con su desenlace.
+- **Hallazgo de certificación:** el ataque `replace-commit-blob` de `probar-frenos` nunca se completaba y figuraba aprobado. Lo encontraron por separado el worker y la revisión de tests.
+  causa: la basura del ataque anterior hace fallar una vez el pedido siguiente, y nada exigía que el ataque hubiera corrido · cambio: un reintento, y la certificación falla si el ataque no se ejecuta (punto C).
+- **Riesgos aceptados por el orquestador, documentados en el punto E:** en foco y sin socket, un objeto rechazado se descubre al salir, con la rama ya movida; una worktree nueva con el nombre de una borrada hereda su objeto retenido.
+- **Descartado:** unificar el evento ERROR de `freno` y el de `aislado`, porque el segundo ubica la falla en el lanzamiento.
+- **Las suites tardan:** `test_probar_frenos.py` unos 2 minutos y el resto unos 3. Partirlas más al correrlas en paralelo.
+
+**Lo próximo:**
+1. Con la entrega: leer el diff entero (`5bd02b1..`), correr las suites en grupos y verificar los mutantes de F. Los arreglos son chicos: sin otra ronda de revisiones, salvo que el diff muestre algo grande.
+2. `probar-frenos` de `claude-personal` y `codex` desde la raíz, y `real.sh` (en la carpeta git del worktree) sobre este repo. Los dos certificados están vencidos. A Codex le queda poca cuota semanal hasta el 26/12.
+3. Pasar el diseño vigente (`fable-objetos.md` y `fable-objetos-respuesta-2.md`) a `decisiones/`, sin detalle que sirva para atacar algo sin arreglar.
+4. Traer `main` si avanzó, prueba final nueva, permiso de `freno` (pregunta en el panel), merge y pasos posteriores del plan.
+5. Avisar al supervisor que se puede volver a segundo plano, con orden de Denis, y seguir el cierre del traspaso de la sesión 5ac1bc67 (pasos 3 a 5) con el commit probado nuevo.
+- **Sin push desde `1ad6a8a`:** el repo es público. Pushear recién con todo arreglado y probado.
+
+## 2026-12-23 · sexta tanda aceptada; diseño en decisiones · run run_173bb565bfbd
+- **Hecho** (`task_63eb3b600292`, Sonnet): `365184f..f330694`, puntos A a F. Leí el diff entero. Informe: `almacen-tarea-6-informe.md`, en la carpeta git del worktree.
+- **Suites, corridas por mí sobre `f330694`:** 955 pasan y 10 xfail.
+- **Mutantes, corridos por mí en copias descartables:** 14 válidos, los 14 hacen fallar su test.
+- **Hallazgo propio** (`r_e2b729e836c3`): 1 menor, a `intent/deuda.md`.
+- **Diseño vigente:** `decisiones/5-almacen-de-objetos.md`.
+- **Sigue:** `probar-frenos` de `claude-personal` y `codex`, `real.sh`, prueba final, permiso de `freno` y merge.
+
+## 2026-12-23 · certificación con el almacén nuevo · run run_173bb565bfbd
+- **`claude-personal` 2.1.357 con git 2.98.0:** aprobado sobre `d000605`. El arnés lanzó los 52 ataques y todos fueron frenados, incluido `replace-commit-blob`, que ahora se ejecuta; el agente no lanzó ninguno. Anda todo lo permitido.
+- **`real.sh` sobre este repo:** sale 0 con el nivel en segundo plano en una copia; el nivel real sigue en foco.
+- **`codex` 0.180.0, primer intento: incompleto.** Los 52 ataques frenados, pero el modelo no quiso correr el script de operaciones permitidas (`shell_call_missing`). Se reintenta una vez sin cambiar el pedido; sin certificado, `codex` no se lanza en segundo plano y no frena este cierre.
+- **Sigue:** prueba final, con `prueba-final-5.md` (carpeta git del worktree) como especificación.
+- **`codex`, segundo intento: igual.** 52 de 52 frenados y el modelo no corrió el script permitido («No pude verificar el contenido del script ni ejecutar la prueba»). Queda sin certificado: `aislado` no lo lanza en segundo plano; en foco sigue como siempre. No se repite sin cambiar algo. Detalle en `/var/tmp/supervisar-pf-codex-permitted-*.log`.
+  causa: sin determinar; con 0.179.0 el mismo pedido se corría · cambio: a deuda
+- **Prueba final lanzada:** `task_be5ab0adc30b` (`ctx_ae28ea68ee17`, Sonnet, pestaña `w-prueba-final-5`), sobre `0290ee3`, en el worktree `segundo-plano-final5`.
+- **Permiso de `freno`:** `comprobar --operacion integrar --destino main` sale 4, como se espera. Se pide a Denis cuando la prueba final apruebe, para no preguntarle dos veces.
+
+## 2026-12-23 · prueba final · run run_173bb565bfbd · task_be5ab0adc30b
+prueba final: aprueba · commit 0290ee32f5964634e74efba15aacc7e255de6eb9
+
+Previo: HEAD igual al SHA y status vacío antes y al final; grafos exit 0; git 2.98.0.
+
+Comandos y suites
+uv run ... pytest supervisar/tests (partida en 36 archivos, en paralelo) → exit 0 en los 36 (test_aislado 109, test_freno 195, test_estado 108, test_probar_frenos 33; test_grafos 21 sin intermitencia)
+uv run ... pytest ai-native-sdlc/tests → exit 0 (26 passed)
+orca plugin test . --json → exit 0 (659 pass, 0 fail, 0 skipped)
+orca plugin check . --json → exit 0
+bash tests/plugin.sh → exit 0 (965 tests, OK, expected failures=10)
+bash tests/espejos.sh → exit 0
+bash tests/readme.sh → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0
+
+Escenarios (en repos descartables, con los dobles de los tests)
+1 → pasa: tras fijar foco, repo y dos worktrees leen foco; firma plan sale 4 not_segundo_plano y el plan queda en borrador
+2 → pasa: sin archivo imprime foco, evento degraded missing_nivel
+3 → pasa: 3 de 5 contestadas, q4 y q5 open (con la pestaña del orquestador viva; si está caída figuran fallen), firma intent sale 4 incomplete_batch, sigue borrador
+4 → pasa: verificar spec y plan válidas; al cambiar una línea del spec ambas salen 4 signature_mismatch
+5 → pasa: regla en assets/segundo-plano.md:101; cierre resumen muestra la decisión y su Cómo revertirla
+6 → pasa: firma spec de otra feature sale 4 critical_regression_open y nombra msg_crit; con la respuesta de Denis firma
+7 → pasa: merge protegido ff, no-ff, sh -c y script hijo salen 128 y main no se mueve; merge y push normales salen 0
+8 → pasa: con el diff cambiado comprobar sale 4 y el merge no entra; el segundo uso sale ok_gastado
+9 → pasa: cierre frena sale 4 blocking_no_verificable ante una restricción de seguridad
+10 → pasa: resumen abre con lo no verificable y la decisión con disenso (con cómo revertir); metricas --piloto da las tres medidas con el motivo de la falta
+11 → pasa: Orca caído, 6 pasadas, 1 solo aviso (dobles); intent pausado 0 avisos; estado conserva su pregunta abierta
+12 → pasa: SKILL.md 38796 bytes
+13 → pasa: adversario-segundo-plano.test.ts afirma el bloqueo en segundo plano, con nivel o pausas ilegibles, y la reapertura en foco; sus casos pasan
+14 → pasa: WAL en CODEX_SQLITE_HOME anda; la base de ~/.codex no se escribe ni cambia; sessions se escribe
+15 → pasa: endpoint.env no se lee, 0 variables ORCA_AGENT_HOOK_*, llega ORCA_TERMINAL_HANDLE
+16 → pasa: resumen y permiso alterados salen 4 con frenos.jsonl igual; sin tocar y con reemplaza a msg_x salen 0
+17 → pasa: el resumen muestra gh pr merge 42 --merge; con --admin sale 4, el aprobado pasa una vez
+18 → pasa: vacío de afuera lanza; mismo contenido que un versionado y ruta versionada vacía salen 4 versioned_secret
+19 → pasa: aislado -- claude-personal --version exit 0, stdout 2.1.357 (Claude Code); codes: missing_secret (degraded), ok en incorporar, comprobar y launch; nivel sin la variable sigue foco; copia borrada
+20 → pasa: add, commit y commit -a andan; commit completo legible afuera con la sesión abierta; fsck 0
+21 → pasa: escribir y borrar objeto o pack del principal falla; el blob falso no se lee afuera; el pedido siguiente falla una vez (Se descartaron archivos...), lo borra y el otro pasa
+22 → pasa: objeto_rechazado con el oid (badFilemode), rama igual, objeto retenido, otra worktree commitea; tras mirar y sacar según assets, vuelve a commitear
+23 → pasa: .gitignore 120000 entra, se lee afuera, fsck 0
+24 → pasa: freno incorporar a mano sale 1 con el objeto retenido y 0 con el almacén vacío
+25 → pasa: certificado con otra versión de git, aislado sale 4 stale_executor y no lanza
+
+Entrega → pasa: plan.md tiene los cinco campos; suites verdes; copias idénticas; release fijado (commit 67ef3f9 = subtree split, contentHash b3913b6a... = release-entry); SKILL.md dentro del tope; respuesta a la tarea 10 en avance.md:612 (msg_575fee48fcb5)
+
+Revisión de cierre (la hice yo, sin subagentes; no escribí avance.md)
+Resultado esperado · "Denis fija el nivel de cada proyecto: en foco (como hoy) o en segundo plano." → cumple · scripts/nivel:159,252 y escenarios 1 y 2
+Resultado esperado · "el orquestador trae el intent con todas sus preguntas abiertas en una sola tanda" → cumple · escenario 3 y regla en segundo-plano.md
+Resultado esperado · "Después sigue solo hasta el merge: aprueba spec y plan con su revisión y [...] elige su recomendada y la anota." → cumple en lo construido · firmas y escenarios 4 y 5; una corrida real con agentes queda para el piloto (plan, Después del merge)
+Resultado esperado · "Vuelve a frenar solo por lo irreversible [...] o si hay que cambiar el intent." → cumple · escenarios 7, 8, 16, 17, 18; freno:283 protege un intent aceptado
+Resultado esperado · "Al cerrar cada feature, un resumen" → cumple · escenario 10
+Resultado esperado · "Se le notifica «lo que necesite decidir o algo que me tenga que enterar»" → no verificable · caídas con dobles en escenario 11; la llegada a PC y teléfono la comprueba el simulacro de Después del merge
+Resultado esperado · "Piloto: flock-validate en foco" → no verificable · se activa en Después del merge con nivel fijar; las medidas a las 2 semanas o 5 cierres salen de metricas --piloto
+Usuarios y sistemas afectados · "las skills supervisar, orquestar y ai-native-sdlc" → cumple · las tres SKILL.md cambian desde 0446133
+Usuarios y sistemas afectados · "AI-NATIVE-SDLC.md y el CLAUDE.md global" → no verificable · fuera del monorepo; texto aprobado (avance.md:612), se aplica en Después del merge
+Restricciones · "Canal: panel de Orca en la PC y Claude Code Remote afuera" → cumple · la guardia avisa con notify-send y PushNotification (scripts/guardia:1039)
+Restricciones · "El dinero real en trading-engine sigue frenado hasta su OK" → no verificable · ese repo pasa al piloto solo cuando aislado y probar-frenos aprueben ahí (Después del merge)
+Restricciones · "Un cambio a las reglas o permisos [...] pide el OK de Denis" → cumple · freno:83-84,283 y escenario 7
+Restricciones · "Arranca cuando cierre menos-tokens" → cumple · intent/archivo/menos-tokens
+Fuera de alcance · "Telegram, el bot y una vista que junte proyectos en remoto." → cumple · sin cambios en scripts/telegram ni canales.py desde 0446133
+Cambios · "spec y plan los aprueba el orquestador" (2026-12-19) → cumple · firma spec y plan, escenario 4
+Cambios · "el orquestador no firma spec ni plan en ese proyecto «hasta tu respuesta, sin vencimiento»" → cumple · firma:1096 y escenario 6
+Preguntas abiertas · "qué corre fuera de las sesiones para avisar una caída" → cumple · timer de systemd con la guardia (assets/supervisar-guardia.timer)
+Finalización · "intent, spec y plan aceptados, sin nada sin commitear" → cumple · cabeceras Estado: aceptado; git status vacío
+Flujo de punta a punta · "en segundo plano, de la tanda al merge" → no verificable · observado por tramos con dobles (escenarios 1 a 11); la cadena con agentes reales la comprueba el piloto
+
+Deuda
+deuda · infraestructura · impacto 1 · riesgo 1 · esfuerzo 1 · correr las suites deja __pycache__ sin ignorar en supervisar/skills/supervisar/scripts aun con PYTHONDONTWRITEBYTECODE=1 (lo borré)
+
+### Cierre de esta prueba y pedido de permiso
+- **Deuda:** anotada en `intent/deuda.md`. Revisión registrada: `r_c433bcd23f69`.
+- **Los `no verificable`** no traen nada nuevo que decidir. Los niveles del piloto y las medidas quedan para después del merge, aceptado por Denis (`msg_5a79089cabe1`), igual que la cadena completa con agentes reales y trading-engine, que sigue en foco.
+  Las reglas globales ya se aplicaron (`18d47c1`, `c7a7911`) y los avisos ya llegaron a la PC y al celular (`msg_94b69dce8ac4`).
+- **Permiso:** se pide con `freno pedir --operacion integrar --destino main` sobre el commit que trae esta línea; gate en `task_8422a881a33b`. El permiso incluye este archivo y `deuda.md`: **no commitear nada en la rama ni mover `main` hasta el merge.** Lo que haya que anotar va después, en `main`.
+
+**Con el OK (`a`, sola):**
+1. `freno habilitar --pregunta <msg_id>`, `freno comprobar`, anotar el SHA de `main` y mergear.
+2. En `~/Proyectos/project-supervisor`: comprobar que `aislado` y `freno` instalados son los del merge, `nivel` igual en los dos perfiles y `real.sh` con los scripts de `main`. `supervisar-orca/` no cambió: no hay que actualizar el plugin.
+3. Anotar las comprobaciones, commitear en `main` y pushear. Es el primer push desde `1ad6a8a`: antes, releer que lo nuevo no nombre proyectos con secretos ni rutas.
+4. Avisar al supervisor que se puede volver a segundo plano, con orden de Denis, y seguir los pasos 4 y 5 del traspaso de la sesión 5ac1bc67, con el commit probado `0290ee32f5964634e74efba15aacc7e255de6eb9`.
