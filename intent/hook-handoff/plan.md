@@ -26,7 +26,7 @@ rechaza lanzamientos y avisa. Se registra en el `plugin.json` de la raíz, junto
 ## Foco de revisión
 1. Un commit, un heredoc o un mensaje que **nombra** `orca terminal create` no es un lanzamiento: pasa. (Tarea 2)
 2. Un `claude -p` lanzado desde la pestaña de un orquestador hereda su `ORCA_TERMINAL_HANDLE`: queda afuera. (Tarea 2)
-3. El supervisor que abre un orquestador nuevo usa `-n orq-…`, pero no es su traspaso: se rechaza. (Tarea 2)
+3. El supervisor que abre un orquestador usa `-n orq-…`, que no es su nombre: no es su traspaso y se rechaza. (Tarea 2)
 4. La sesión vieja no puede cerrarse mientras su run siga tomado por ella. (Tarea 3)
 5. Una segunda pestaña de traspaso se rechaza mientras exista la primera, también con dos llamadas a la vez. (Tarea 3)
 6. Un proceso de fondo no se pierde ni corre dos veces durante el traspaso. (Tareas 4 y 5)
@@ -50,15 +50,15 @@ def medir(config: str, transcript: str, sesion: str, tool_use_id: str | None = N
 class SinMedida(Exception): ...           # código: sin_transcript | sin_ventana
 ```
 - `turnos`: ids distintos desde el primero sobre el umbral después del último `compact_boundary`; 0 si el
-  último está por debajo. Si `tool_use_id` no figura en el transcript, suma 1, una sola vez por turno. Si el
-  transcript atrasado todavía no cruzó el umbral, el turno cuenta en la llamada siguiente (atraso máximo: uno).
+  último está por debajo. Solo si ya da 1 o más y `tool_use_id` no figura en el transcript, suma 1, una vez por turno.
+  Si el transcript atrasado todavía no cruzó el umbral, da 0 y el turno cuenta en la llamada siguiente (atraso máximo: uno).
 - `nacio_sobre`: el primer turno del transcript ya está sobre el umbral.
 - Se conservan el filtro de `<synthetic>` y el cálculo de ventana de hoy.
 - `lanzada_por_sdk`: `entrypoint` empieza con `sdk`. `titulo`: último `customTitle` o `agentName`.
 
 - [ ] Tests en rojo: 299.999 de 1 millón da `turnos == 0` y 300.000 da 1; dos líneas con el mismo id cuentan 1;
   un `isSidechain` no cuenta; seis ids dan 6; tras `compact_boundary` y un turno al 10 % da 0;
-  `tool_use_id` ausente suma 1; dos herramientas del mismo turno dan el mismo número;
+  `tool_use_id` ausente suma 1 sobre el umbral y da 0 al 10 %; dos herramientas del mismo turno dan el mismo número;
   transcript vacío da `None`; primer turno al 35 % da `nacio_sobre`; ventana desconocida da `SinMedida("sin_ventana")`.
 - [ ] Mover la lógica de `contexto` a `medida.py`. Los casos actuales de `test_contexto.sh` pasan sin editarlos.
 - [ ] Commit: `feat(handoff-clear): count turns past the context threshold`.
@@ -77,12 +77,16 @@ igual al archivo `<git-common-dir>/supervisar/run`, supervisor; con otro run y u
 
 Se rechazan `Agent`, `Task`, `Workflow` y, en Bash, solo en posición de comando: se sacan los heredocs, se separa por
 `;`, `&&`, `||`, `|`, `&` y saltos de línea fuera de comillas, y cada parte se lee con `shlex` sin expandir nada, salteando
-asignaciones y los prefijos `rtk`, `rtk bypass`, `timeout <n>`, `env` y `command`. Cuentan `orca|orca-ide|<ruta>/orca|$ORCA…` con `orchestration worker-start`, `terminal create`, `worktree create`
-o `agent launch`, y `git worktree add`. Pasa el traspaso propio: un `terminal create` cuyo `--command` lleva
-`-n orq-…` o `-n sup-…` y cuyo prompt (en el comando o en el archivo de `$(cat …)`) contiene `run-use --id <run propio>`;
-sin run, que `-n` sea el título propio, como ya pide `supervisar`.
+asignaciones y los prefijos `rtk`, `rtk bypass`, `timeout <n>`, `env` y `command`. Cuentan `orca` u `orca-ide` (solos, con ruta o
+como `$ORCA…`) con `orchestration worker-start`, `terminal create`, `worktree create` o `agent launch`, y `git worktree add`, también
+con opciones globales de git antes (`-C <dir>`, `-c`, `--git-dir`, `--work-tree`).
 
-- [ ] Guardar como fixtures las salidas reales de `run-current` (con run: `runId` y `objective`; sin run: `runId: null`; terminal
+Pasa el traspaso propio: un `terminal create` cuyo `--command` lleva `-n <nombre propio>`. El nombre propio es `sup-<repo>` para el
+supervisor; para el orquestador, `orq-<slug>` según el `objective` del run (`orq-<repo>` en el intent raíz) o el título `orq-…` de la
+sesión, que es el único que hay sin run o si el `objective` no nombra el intent. No se lee el prompt: si le falta `run-use`, la nueva no toma el run y eso ya es una falla de la tarea 3. El motivo del rechazo
+trae el nombre esperado y pide escribirlo literal en `--command`.
+
+- [ ] Guardar como fixtures las salidas reales de `run-current` (con run: `result.runId` y `result.objective`; sin run: `runId: null`; terminal
   sin panel: error `stable_pane_required`) y de `terminal create --json`.
 - [ ] Tests en rojo, con un `orca` falso en el `PATH` que devuelve esas fixtures:
   - `PostToolBatch` en los turnos 1 y 5: `additionalContext` con «Quedan 5 turnos» y «Queda 1 turno»; en el 6, «sin margen».
@@ -90,7 +94,8 @@ sin run, que `-n` sea el título propio, como ya pide `supervisar`.
   - En el turno 6 pasan `git commit`, `git push`, `orca orchestration send`, `task-create`, `worker-stop` y el traspaso propio
     (en foco y envuelto en `aislado`); se rechazan `Agent`, `Workflow`, `orca worktree create` y los puntos 1 y 3 del foco como se indica ahí.
   - Worker, subagente, sesión suelta con un run sin `intent/` y `claude -p` al 40 %: salida vacía.
-  - Corpus de comandos sacados de las dos skills y de `segundo-plano.md`, cada uno con y sin `rtk`: lanzamiento o permitido.
+  - Traspaso propio con `$(cat <archivo>)`, `$(cat "$VAR")` y `$(< <archivo>)`: pasa. Con el `-n` de otro intent: se rechaza.
+  - Corpus de comandos sacados de las dos skills y de `segundo-plano.md`, más `git -C <dir> worktree add` y `<ruta>/orca-ide`, cada uno con y sin `rtk`: lanzamiento o permitido.
   - `Stop` al 30 %: `decision == "block"` una vez por `prompt_id`, y el motivo lista `session_crons` y `background_tasks`.
   - JSON inválido, Orca caído o transcript ausente: salida 0, sin rechazo y con línea de error en el registro.
 - [ ] Implementar hasta que pasen. `bash tests/plugin.sh` en verde.
@@ -104,28 +109,37 @@ El estado se lee y escribe bajo `flock` de la sesión. Transiciones desde el 30 
 | Estado | Qué lo causa | Orden | Fin de turno | Pasa a |
 | --- | --- | --- | --- | --- |
 | `pendiente` | llegó al 30 % | traspasar | frena una vez por `prompt_id` | `abriendo`; `falla` si vuelve a terminar sin abrir |
-| `abriendo` | `PreToolUse` dejó pasar el traspaso propio | ninguna | frena | `esperando` con el handle que trae `PostToolBatch`; `pendiente` si `terminal create` falló |
+| `abriendo` | `PreToolUse` dejó pasar el traspaso propio | ninguna | frena | `esperando` con el handle que trae `PostToolBatch`; `pendiente` si `terminal create` falló o si llega otro turno sin resultado |
 | `esperando` | hay handle | «esperá la toma y cerrá» | frena hasta 5 minutos desde la apertura | `hecho` si el run ya no es suyo; `falla` al vencer |
-| `falla` | lo anterior, `SinMedida` o `nacio_sobre` | ninguna | deja terminar | `hecho`, o inicio si baja del 30 % |
+| `falla` | lo anterior, `SinMedida` o `nacio_sobre` | ninguna | deja terminar | `hecho`; inicio si baja del 30 %; `abriendo` si Denis pidió reintentar y la sesión abre otra |
 | `hecho` | la nueva tomó el run | ninguna | deja terminar | final |
 
 - Sin run no hay toma que consultar: en `esperando`, la orden pide verificar las tres líneas de la nueva
   (`handoff-clear`, paso 3) y el cierre propio queda permitido.
-- Con run, el `terminal close` propio se rechaza en `abriendo`, `esperando` y `falla`.
-- Una segunda apertura se rechaza mientras el handle guardado siga en `orca terminal list`, en cualquier estado.
+- El handle es el primer `term_…` del resultado, con `--json` o sin él. Si no aparece, `esperando` sigue sin handle hasta el plazo.
+- Si `abriendo` vuelve a `pendiente` sin resultado (llamada cancelada), la orden pide mirar antes en `orca terminal list` si la pestaña
+  quedó abierta: la documentación no dice si `PostToolBatch` corre tras una cancelación.
+- Con run, el `terminal close` propio (`"$ORCA_TERMINAL_HANDLE"` o su valor literal) se rechaza en `abriendo`, `esperando` y `falla`.
+- Una segunda apertura se rechaza mientras el handle guardado siga en `orca terminal list --limit 10000`, en cualquier estado. El motivo y
+  la orden dicen qué pestaña cerrar antes; cerrarla siempre se permite.
+- Antes de cada decisión sobre un estado abierto se consulta el run: si ya no es suyo, pasa a `hecho`.
 - El bloqueo de lanzamientos rige en `pendiente`, `abriendo`, `esperando` y en `falla` por traspaso, no en las otras dos.
-- Cuota: `StopFailure` anota sesión, perfil y hora. Si lo anotó esta sesión, u otra del mismo perfil después de la
-  apertura, no pasa a `falla` ni avisa: vuelve a `pendiente` en el próximo turno.
-- Aviso, uno por sesión, mandado por el script: `pregunta: el traspaso de <título> no se completó` al run del archivo
-  `run`, con `opciones: a) Reintentar · b) Dejarla así` y el motivo en llano en `contexto:`. Con turno noche activo
-  (ficha de hoy o de ayer de este proyecto y el informe sin `## Cierre` completo), una línea en `## Para el usuario` de su informe.
-  Sin archivo `run` no hay panel: `systemMessage` en la pestaña.
+- Cuota: `StopFailure` anota sesión, perfil y hora. Al vencer el plazo, si hay una marca de esta sesión o de otra del mismo
+  perfil posterior a la última apertura, no pasa a `falla` ni avisa: vuelve a `pendiente` y conserva el handle, así que la orden es cerrar
+  esa pestaña y abrir otra. Cada apertura es un intento nuevo y las marcas anteriores ya no cuentan: una falla real posterior avisa.
+- Aviso, uno por sesión, mandado por el script: `orca orchestration send --to run:<id del archivo run>` con asunto
+  `pregunta: el traspaso de <nombre propio> no se completó` (sin nombre, el id de sesión), también si la sesión es el supervisor, y `opciones: a) Reintentar · b) Dejarla así` y el motivo en llano en `contexto:`. Con turno noche activo
+  (ficha de hoy o de ayer de este proyecto y el informe sin `## Cierre` completo), una línea en `## Para el usuario` de su informe;
+  si no se puede escribir (dentro de `aislado` esa carpeta es de solo lectura), va al panel.
+  Sin archivo `run` no hay panel: `systemMessage` en la pestaña. Es el único aviso que Denis solo ve si la mira.
 - Respuesta a): el agente cierra la pestaña fallida y abre otra. Respuesta b): sigue bloqueado para lanzar.
-- Si después traspasa o baja del 30 %, manda `decisión: <msg_id>` con `anulada: traspaso resuelto`.
+- Si después traspasa o baja del 30 %, manda `decisión: <msg_id>` con `anulada: traspaso resuelto`. La última ocasión es el
+  `PreToolUse` de su propio `terminal close`.
 
 - [ ] Tests en rojo: cada fila de la tabla y cada punto de arriba; dos `PreToolUse` simultáneos dejan pasar una sola apertura; reloj inyectado por variable de entorno; dos fallas en la misma
   sesión dan un solo `send`; tras una falla, `worker-start` se rechaza y el traspaso propio pasa; `nacio_sobre`
-  avisa una vez y deja lanzar.
+  avisa una vez y deja lanzar; una marca de cuota vieja no tapa una falla real; con cuota y la pestaña nueva viva, cerrarla y abrir otra
+  termina en `hecho`; apertura cancelada sin resultado; informe de turno noche sin permiso de escritura.
 - [ ] Implementar. Commit: `feat(supervisar): confirm the handoff and report the ones that fail`.
 
 ### Tarea 4: reglas
@@ -137,9 +151,11 @@ dos y `supervisar/tests/escenarios.md` (E6, E7, E43 y uno nuevo).
 - El supervisor traspasa sin OK, lo dice en una línea y tiene su comando: `-n sup-<repo>`, `--effort medium`,
   `run-use --id <su run>`, espera de la toma y cierre. Sigue igual el traspaso al aceptar el plan.
 - El registro y el prompt del traspaso llevan preguntas, avisos, workers activos, despertadores (`CronList`), procesos de fondo
-  con su comando, y el handle de la pestaña vieja. La vieja los deja corriendo hasta la toma; después los frena y cierra. La nueva
-  los relanza recién cuando esa pestaña ya no figura en `orca terminal list`. Si la toma falla, siguen en la vieja.
+  con su comando, y el handle de la pestaña vieja. La vieja los deja corriendo hasta la toma; después los frena y cierra. Al tomar el
+  run, la nueva lanza en segundo plano una espera hasta que esa pestaña no figure en `orca terminal list --limit 10000` (si Orca no contesta,
+  sigue esperando). Al terminar, la espera la despierta y recién ahí relanza procesos y despertadores. Si la toma falla, siguen en la vieja.
   Caso: la exportación horaria a Langfuse del supervisor.
+- El comando de traspaso lleva `--json` en las dos skills y en `segundo-plano.md`.
 - Una pregunta abierta a Denis no demora el traspaso. Sin cuota, `despertador-limite` programa la vuelta y después se traspasa.
 - [ ] Escenario nuevo en rojo con las reglas viejas: supervisor al 30 % con un loop de fondo y una pregunta abierta.
 - [ ] Cambiar las reglas; correr los cuatro escenarios con `supervisar/tests/correr-escenario` (2 de 3 muestras).
@@ -152,7 +168,7 @@ dos y `supervisar/tests/escenarios.md` (E6, E7, E43 y uno nuevo).
   repo de prueba. Comprobar orden a mitad de tarea, rechazo, traspaso, toma y cierre; un traspaso que no toma el run
   deja un solo aviso y se recupera; un loop y un cron de prueba no se pierden ni se duplican; un worker de Claude
   y un `claude -p` no ven nada. Confirmar con `traspaso.log` que corrió el código del worktree. Repetir uno dentro de `aislado` si hay ejecutor certificado; si no, anotarlo.
-- [ ] Anotar salidas, latencia y lo que no se pudo probar.
+- [ ] Anotar salidas, latencia y lo que no se pudo probar. La cuota y el turno noche quedan con tests simulados: no se provocan en real.
 
 ## Tests por requisito
 | Comportamiento | REQ | Tarea |
@@ -167,7 +183,7 @@ dos y `supervisar/tests/escenarios.md` (E6, E7, E43 y uno nuevo).
 | No cierra sin la toma; pasa despertadores y procesos | 8 | 3, 4 |
 | Un aviso por sesión; cuota sin aviso | 9 | 3, 5 |
 | Reglas y hook coinciden | 10 | 4 |
-| `medir.py` da la línea de base de `relevamiento.md` | 11 | prueba final |
+| `medir.py <inbox> 2026-12-12 2026-12-23` da la tabla de `relevamiento.md` (comprobado el 2026-12-23) | 11 | prueba final |
 
 ## Riesgos
 - Un falso positivo frena a un orquestador sano: por eso todo error propio deja pasar.
@@ -184,7 +200,8 @@ Comprobación: los dos perfiles listan la versión del commit y la sesión nueva
 Señal para volver atrás: se le rechaza un lanzamiento a una sesión que no debía, se abren dos pestañas para un mismo traspaso o se pierde trabajo al cerrar.
 Cómo deshacer: `git diff --binary <previo> <nuevo> | git apply -R --index`, `git commit -m "revert: hook-handoff"`, push y
   `claude plugin update` en los dos perfiles. Las sesiones que ya tomaron el hook lo dejan con un traspaso, no con `--resume`, que
-  mata sus despertadores y procesos.
+  mata sus despertadores y procesos. Los archivos de `traspaso/` quedan sin efecto; las preguntas «el traspaso de…» abiertas se retiran con
+  `decisión:` `anulada: hook revertido`.
 
 ## Prueba
 `bash tests/plugin.sh` (incluye las dos suites nuevas), los cuatro escenarios de la tarea 4 y el registro de la tarea 5.
@@ -193,3 +210,7 @@ Cómo deshacer: `git diff --binary <previo> <nuevo> | git apply -R --index`, `gi
 Codex (`ctx_53e63651b599`) sobre 69a08f8: aprobado con cambios, aplicados. Descartes:
 - **Que `sdk` no identifique a `claude -p`:** el transcript real de la prueba trae `entrypoint: sdk-cli` y los interactivos, `cli`.
 - **Que perder el run sin haber traspasado deje libre a la sesión:** es lo correcto; el run ya lo coordina otra.
+
+Antigravity (`ctx_971699986d74`) sobre 7a00a2b: aprobado con cambios, aplicados. Descartes:
+- **Que `run-current --json` no traiga `objective`:** lo probó sin run. Con un run activo devuelve `result.runId` y `result.objective`.
+- **Sumar `PostToolUseFailure`:** no corre cuando se cancela una herramienta, que es el caso que faltaba; lo cubre el cambio de turno.
