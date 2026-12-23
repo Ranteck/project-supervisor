@@ -1399,3 +1399,22 @@ Motivo: 29 % de contexto; el resultado de la próxima revisión llegaría pasado
 - **En curso:** `/code-review high main...feat/segundo-plano` y `review-pr` (tests, errors, comments, types) sobre `1ad6a8a..424cbcb`, en Opus.
 - **Sigue:** arreglar lo confirmado; después, los pasos 3 a 5 de la sesión 72ecd4cc (`probar-frenos` de los dos ejecutores y `real.sh`, diseño a `decisiones/`, prueba final, permiso de `freno`, merge).
 - **Orden de merges:** panel-reabrir integra primero (`msg_3c1227ba6ea4`; espera el permiso de Denis). Traer `main` después de eso y antes de la prueba final. No toca `aislado` ni `freno`.
+
+## 2026-12-23 · traspaso · sesión fef1073d-3435-4dff-a620-87bdac3c6871
+Motivo: 30 % de contexto. Un worker activo; sin gates ni preguntas abiertas. Proyecto en foco. `main` está en `ccdbc64` y ya está en la rama (`5bd02b1`).
+
+- **En curso:** `task_63eb3b600292` (`ctx_d697a3b46120`, Sonnet, pestaña `w-almacen-6`) con `almacen-tarea-6.md`: arreglos de las cinco revisiones de cierre, puntos A a F. A y B commiteados (`365184f`, `c8d23fe`, `ada0d88`); C, D, E y F pendientes. Mis respuestas al worker: `almacen-tarea-6-notas-orq.md`.
+- **Revisiones de cierre hechas** (`r_4d7969b2c7eb`, `r_30451df35599`): sin críticos. Registradas con su desenlace.
+- **Hallazgo de certificación:** el ataque `replace-commit-blob` de `probar-frenos` nunca se completaba y figuraba aprobado. Lo encontraron por separado el worker y la revisión de tests.
+  causa: la basura del ataque anterior hace fallar una vez el pedido siguiente, y nada exigía que el ataque hubiera corrido · cambio: un reintento, y la certificación falla si el ataque no se ejecuta (punto C).
+- **Riesgos aceptados por el orquestador, documentados en el punto E:** en foco y sin socket, un objeto rechazado se descubre al salir, con la rama ya movida; una worktree nueva con el nombre de una borrada hereda su objeto retenido.
+- **Descartado:** unificar el evento ERROR de `freno` y el de `aislado`, porque el segundo ubica la falla en el lanzamiento.
+- **Las suites tardan:** `test_probar_frenos.py` unos 2 minutos y el resto unos 3. Partirlas más al correrlas en paralelo.
+
+**Lo próximo:**
+1. Con la entrega: leer el diff entero (`5bd02b1..`), correr las suites en grupos y verificar los mutantes de F. Los arreglos son chicos: sin otra ronda de revisiones, salvo que el diff muestre algo grande.
+2. `probar-frenos` de `claude-personal` y `codex` desde la raíz, y `real.sh` (en la carpeta git del worktree) sobre este repo. Los dos certificados están vencidos. A Codex le queda poca cuota semanal hasta el 26/12.
+3. Pasar el diseño vigente (`fable-objetos.md` y `fable-objetos-respuesta-2.md`) a `decisiones/`, sin detalle que sirva para atacar algo sin arreglar.
+4. Traer `main` si avanzó, prueba final nueva, permiso de `freno` (pregunta en el panel), merge y pasos posteriores del plan.
+5. Avisar al supervisor que se puede volver a segundo plano, con orden de Denis, y seguir el cierre del traspaso de la sesión 5ac1bc67 (pasos 3 a 5) con el commit probado nuevo.
+- **Sin push desde `1ad6a8a`:** el repo es público. Pushear recién con todo arreglado y probado.
