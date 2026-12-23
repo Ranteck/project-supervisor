@@ -959,3 +959,11 @@ Motivo: 29 % de contexto, antes de lanzar el paso 12. Aceptados: 11, 13 y 14. Si
 **Cuota:** Codex, 89 % de la semanal usada a las 09:52. Los pasos 13 y 14 los hizo Claude Sonnet en medium, sin problemas: pestaña propia con `--permission-mode auto` y `worker-start --terminal`.
 
 **Al cierre del intent:** cerrar en `intent/deuda.md` el ítem de las pestañas hibernadas y hacer la limpieza anotada en los traspasos anteriores.
+
+## 2026-12-23 · ejecución de la entrega 3 · sesión 4c82e6ee-8247-469c-94be-22515f124180
+
+**Paso 12 lanzado:** `task_2b04afdd1312`, `ctx_796924ec36fa`, Claude Sonnet 5.6 en medium, en `panel-reabrir-p12`, rama `panel-reabrir-p12/dormidas`. Brief: `~/.claude-personal/plans/panel-reabrir/brief-paso12.md`, con el diseño del traspaso anterior y dos precisiones:
+- `liveTerminal()` daría por viva a una dormida, porque `agents.list` la sigue mostrando: que está despierta lo dice solo `ptyId`.
+- Si un toque anterior la despertó y venció antes de verla volver, el mensaje de retomar se manda una vez en el toque siguiente.
+
+El paso 10 sigue trabajando. El 15 espera al 12, porque comparten archivos.
