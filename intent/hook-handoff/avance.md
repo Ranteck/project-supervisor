@@ -232,3 +232,4 @@ cada `terminal create`, y el plan lo prohíbe.
 1. Ese arreglo, su revisión (tercera ronda: si no converge, regla 8.6) y la suite (`bash tests/plugin.sh`).
 2. Pasar a `plan.md` los cambios de comportamiento (handle, cuota, apertura bajo el 30 %, respuesta de `create` sin handle).
 3. Revisión de cierre con un agente fresco, `freno comprobar/pedir --operacion integrar --destino main`, OK de Denis, merge y «Después del merge» del plan.
+- Suite completa (`bash tests/plugin.sh`) sobre `10b8c8a`: rc=0, 1047 tests de `supervisar` OK (10 fallos esperados), validación del plugin incluida.
