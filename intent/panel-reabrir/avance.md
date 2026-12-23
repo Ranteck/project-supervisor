@@ -1157,3 +1157,35 @@ deuda · documentación · impacto 3 · riesgo 2 · esfuerzo 1 · supervisar/SKI
 deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 2 · dos tests de test_aislado fallan con git 2.98.0 (arreglo en segundo-plano)
 
 Logs de las corridas: /tmp/prueba-final-kMHI1B/
+
+## 2026-12-23 · entrega 3 integrada e instalada · sesión 6d7e1ec8-ec06-4a7a-8161-5d6f2f87a285
+
+Permiso de `freno`: `msg_d9a0d932de6a`, "a) Autorizar". `<previo>` = `626441986496e3e34241419dbee04bc2b3414496`, `<nuevo>` = `ccdbc64e68a2889bbb150db9aba575fffb5ac369`, publicado. `update` y `restart` hechos. Supervisor y `run_173bb565bfbd` avisados.
+
+**Comprobado:**
+- el `contentHash` instalado es el del catálogo, `b3913b6a…`, y el plugin está en `running`;
+- los `panel.refresh` de las 15:50:51 y 15:52:24 salen con `failures` vacío (el plan pide tres seguidos: falta uno);
+- el panel se dibuja bien a su ancho real, 371 px. A 320 px no se puede ver: `shot --width` recorta la imagen;
+- la última respuesta por el panel tardó 782 ms, medida justo antes del `update`; con la versión nueva todavía no hay ninguna.
+
+**Falta comprobar:** despertar una dormida, el reemplazo de una pregunta con texto escrito, una respuesta con la versión nueva y el panel tras reiniciar Orca.
+
+## 2026-12-23 · traspaso · sesión 6d7e1ec8-ec06-4a7a-8161-5d6f2f87a285
+
+Motivo: 29 % de contexto. Sin workers trabajando, gates ni preguntas abiertas. Rige foco. La rama solo adelanta a `main` con este registro.
+
+**En curso:** una pestaña de prueba descartable, `orq-prueba-dormida` (`term_10db1a7e-cc21-47b0-9ee1-22027de4d9a4`, run `run_51d1a973c58f`, sesión `2a768731-dab1-41a7-81e0-ee24f73659ea`, Haiku en auto), en el worktree `prueba-dormida-e3`, con alta como `intent/prueba-dormida/intent.md`. Terminó su turno cerca de las 15:55; Orca la duerme unos 31 minutos después, si nadie la enfoca. El supervisor sabe que no la tiene que tocar.
+
+**Lo próximo:**
+1. **Pasadas las 16:28,** comprobar sin escribirle ni enfocarla que duerme: `ptyId` nulo en `orca terminal list --json`, y que `estado --json` la da en `dormidas`.
+2. **Entonces, una `pregunta:` a Denis** para que abra «Dormida» en el panel y la toque dos veces. `--act` no sirve con la ventana a la vista. Después comprobar: misma pestaña (`tabId` `58993973-9e7b-44a3-a05c-f80baa05ab43`), un solo proceso con `--resume 2a768731…`, un solo pedido de retomar en su transcript y la fila fuera de la lista.
+3. **Reemplazo:** con su respuesta a la anterior, mandar una pregunta de prueba que le pida escribir un texto sin enviarlo y, unos 90 s después, otra con `reemplaza a <msg_id>`. Tiene que ver «Ir a la nueva» y su texto en el campo.
+4. **Reinicio de Orca,** en la última pregunta: que lo haga cuando le quede bien y mire el panel los primeros 45 s. En las pruebas anteriores reiniciar la app no cortó las sesiones, porque `orca-terminal-host` siguió vivo; decirlo así, sin prometerlo.
+5. **Medir** `duration_ms` de esas respuestas en `orca plugin logs local.supervisar-orca`: 2000 o menos.
+6. **Si aparece la señal para volver atrás** del plan, deshacer con `<previo>..<nuevo>`.
+
+**Sin prueba en vivo prevista:** los avisos del vigía por texto libre sin atender y por lectura fallida. El despertar por correo se probó en la tarea 10; desde el vigía, solo con un Orca simulado. Decírselo a Denis al cierre.
+
+**Al cerrar la prueba:** desde el run de la prueba, o con su terminal, `cierre: intent/prueba-dormida/intent.md` con `resultado: abandonado · prueba descartable`; cerrar su pestaña y borrar el worktree y la rama `Ranteck/prueba-dormida-e3`.
+
+**Al cierre del intent** (paso 6 de `supervisar`): cerrar `task_42e19de57e60`; el ítem de las pestañas hibernadas en `intent/deuda.md`; los worktrees `adv8`, `adv9` y `final2` a `final6`, con sus ramas; proponerle a Denis los dos puntos del traspaso anterior, que ya están en la deuda; archivar y mandar `cierre:`.
