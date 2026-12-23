@@ -817,3 +817,15 @@ Desde este worktree, con `F=/home/denis/Proyectos/project-supervisor/supervisar/
 6. Comprobar: `source.contentHash` de `orca plugin list --json` igual a `c3fe93358d246670398479ed9c504bcfc46e7df391239574aa4fdc3c403412b4`; tres `panel.refresh` seguidos sin `leer bandeja del vigía` en `failures`; y una pregunta con respuesta de texto libre que siga oculta después del `restart`.
 
 **Entrega 3:** spec y plan en borrador en `entrega-3.md`, con cuatro decisiones para Denis. Sin implementar.
+
+## 2026-12-23 · traspaso · sesión 088977db-4880-4ede-bbfa-ada5fb049863
+
+Motivo: 30 % de contexto. El turno noche terminó y Denis reabrió la pestaña desde el panel a las 09:16. No hay workers trabajando, gates ni preguntas abiertas de este run. `main` sigue en `75aa093`, ya integrado. La rama no está pusheada. Rige foco.
+
+**Lo próximo:**
+1. **Integrar e instalar las tareas 8 y 9,** con los pasos de «para retomar: integrar e instalar las tareas 8 y 9». El permiso de `freno` todavía no se pidió. El «`run_173bb565bfbd`» que hay que avisar es `orq-segundo-plano`, que hoy también retomó.
+2. **Avisar al supervisor cuando esté instalado:** espera eso para pasar el proyecto a segundo plano, si Denis lo ordena.
+3. **Mandar a Denis las cuatro decisiones de `entrega-3.md`,** cada una como `pregunta:` y sin que frenen el paso 1. No commitear nada en la rama entre el pedido de permiso y la integración, tampoco sus respuestas.
+4. **Con sus respuestas,** enmendar el intent en `## Cambios` solo por lo que apruebe, revisar el borrador (nadie más lo leyó), pasarlo a `spec.md` y `plan.md` y pedirle la aprobación. Primera tarea: la 10, la prueba en vivo con el plugin.
+
+**Al cierre del intent:** a la limpieza ya anotada se suman `panel-reabrir-adv9` (`2727c4a`, tests del adversario, sin integrar a propósito) y `panel-reabrir-final5`.
