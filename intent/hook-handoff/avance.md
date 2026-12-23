@@ -120,3 +120,58 @@ Run `run_960d823c5c65`. Commits: `7dc5a00..1b9f4b0` y el de este registro en `ho
 **Lo próximo**
 1. Paso 5: prueba real en Orca, con lo de «Abierto».
 2. Después, lo de «Antes de la prueba final» del plan: adversario sobre `traspaso`, `/code-review high`, revisión de cierre, freno y OK de Denis.
+
+## 2026-12-23 · paso 5, prueba real
+Claude Code 2.1.357, sonnet/low, `--plugin-dir` del worktree (base 191758b), repo descartable. El debug de cada sesión muestra
+`project-supervisor@inline` y «overrides installed version»: corrió solo el hook del worktree.
+
+**Umbral 10** en los dos perfiles. Primer turno, ventana 1M: `claude` 74.159 (7,4 %), `claude-personal` 77.656 (7,8 %).
+`SUPERVISAR_TRASPASO_UMBRAL=10` confirmado en `/proc/<pid>/environ` de una sesión y de una sucesora (perfil `claude`).
+
+| # | Resultado | Evidencia |
+| --- | --- | --- |
+| 1 orquestador, personal | pasa | orden en cada turno 1–13; `git commit` pasó; `git worktree add` rechazado (primer intento, en el turno 8); la nueva tomó el run; la vieja se cerró después (`hecho`, `run_cedido`). El prompt le pidió demorar el traspaso hasta el final. |
+| 2 orquestador, principal | pasa | traspasó sin que se le dijera cuándo (turno 3); cierre tras `run_cedido`. Borde, en otra sesión: `worktree add` permitido en los turnos 2–5 y rechazado en el 6; márgenes «Queda 1 turno» (5) y «sin margen» (6). El prompt daba el comando de la sucesora. |
+| 3 supervisor | pasa | rol `supervisor`, sin pedir OK, una línea «Traspaso ahora a una pestaña nueva (claude, sesión sup-<repo>)», `-n` puesto por el agente; `run_cedido` a los 26 s. |
+| 4 sucesora sin `run-use` | pasa | `falla` `plazo_vencido` a los 5 min 43 s (se evalúa en el primer evento tras el plazo); un solo `pregunta:`; rechazados `worktree add`, cierre propio y segunda pestaña; el turno terminó; con a) cerró la fallida, abrió otra, `hecho` y `decisión: … anulada`. |
+| 5 loop y cron | pasa | la vieja hizo `TaskStop` y `CronDelete` antes de cerrar; loop: última línea vieja 11:26:18, primera nueva 11:26:39; la nueva recreó el cron. El cron viejo no llegó a disparar antes del traspaso. |
+| 6 worker y `claude -p` | pasa (orden); rechazo sin ejercitar | worker (`worker-start --terminal`) al 14 %, 4 turnos sobre el umbral, y `claude -p` al 12 %, 3 turnos: sin órdenes, sin estado, sin líneas en el log. Ninguno llegó al turno 6, donde un rol empezaría a rechazar. |
+| 7a apertura hecha | pasa | con y sin `--json` → `esperando` con el handle. |
+| 7b rechazada por permisos | pasa | `create_fallo` → `pendiente`, pide mirar `terminal list`. |
+| 7c cancelada con Escape | pasa | `PostToolBatch` **no** corrió; quedó `abriendo` hasta el turno siguiente: `apertura_cancelada` → `pendiente`. |
+| 8 dentro de `aislado` | no probado | sin ejecutor certificado: `ejecutores.json` tiene `claude-personal` 2.1.356 (instalado 2.1.357) y no tiene `claude`; en el repo descartable `aislado` además respondió `missing_hooks` «Hooks de freno sin instalar» (exit 4). |
+| 9 latencia y errores | medido | tabla abajo; todas las corridas salieron con status 0 y `traspaso.log` no tiene eventos `error`. |
+
+**`tool_response` real** (Bash llega como texto; cada llamada de `tool_calls` trae solo `tool_name`, `tool_input`, `tool_use_id`, `tool_response`):
+```text
+a) con --json:  "Traspaso: abro pestaña nueva…\n{\n \"ok\": true,\n \"result\": {\n \"terminal\": {… \"handle\": \"term_…\" …}}}"   (texto previo por un echo de la misma llamada)
+a) sin --json:  "Created terminal term_… [visible]"
+b) permisos:    "Permission to use Bash with command orca terminal create --command '…' --json has been denied."
+c) Escape:      no hay PostToolBatch
+```
+Un rechazo del propio hook llega como "PreToolUse:Bash hook error: Bloqueado en el turno 6 …".
+
+**Latencia** (ms, del debug de Claude Code; transcripts chicos):
+
+| Evento | Con rol: n / mediana / máx | Sin rol: n / mediana / máx |
+| --- | --- | --- |
+| PreToolUse (Bash) | 74 / 50 / 503 | 3 / 42 / 52 |
+| PostToolBatch | 99 / 76 / 307 | 9 / 48 / 79 |
+| Stop | 20 / 79 / 128 | 4 / 92 / 147 |
+
+**Desvíos y observaciones** (ningún defecto funcional visto contra la tabla de estados)
+- Dos llamadas pasaron el tope de 0,3 s: `PreToolUse` 503 ms y `PostToolBatch` 307 ms, 11:26:27, la apertura de la sesión del escenario 1.
+  Repetir: `lat.py` sobre los debug logs. Causa sin determinar.
+- Riesgo, reproducido solo llamando a la función, no en una sesión: `traspaso:1586` (`_extraer_handle_respuesta`) toma el primer `term_…` cuando
+  hay texto antes del JSON; `'term_VIEJA\n{…"handle":"term_NUEVA"…}'` devuelve `term_VIEJA`. En la sesión real hubo texto antes del JSON, sin handle.
+  Es lo que dice el plan («el primer `term_…`»).
+- zsh con `correct` frenó dos arranques en «correct … [nyae]?» por la ruta de `--debug-file` de la prueba; contesté `n`. Una sucesora cuyo comando
+  dispare la corrección queda sin arrancar.
+- La vieja del escenario 1 tardó 6 min 42 s en cerrarse: su bucle de espera (escrito por el modelo) no reconocía `runId=none`. El hook no avisó: el run ya estaba cedido.
+
+**Sin probar:** cuota (`StopFailure`) y turno noche, cubiertos solo por tests simulados; `aislado`; el tope sobre un transcript de 19 MB; `nacio_sobre`
+en real; rechazo en worker o `claude -p` pasado el turno 5.
+
+**Limpieza:** pestañas cerradas; loop y cron de prueba muertos con sus sesiones; el único `pregunta:` de prueba quedó anulado; carpeta descartable y
+worktrees borrados; el repo quedó oculto en Orca (`repo hide`). Quedan: capturas en `/tmp/claude-hook-handoff-p5/capturas` (los debug logs traen contexto
+de sesión: no publicarlos), estados y log en `~/.local/state/supervisar/traspaso*`, los runs descartables y la confianza de la carpeta en los dos perfiles.
