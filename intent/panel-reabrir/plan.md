@@ -128,6 +128,22 @@ Aprobada para esta entrega (`msg_57282b159553`, a). Las pausas ya están en `mai
 - [ ] La fila dice que reabrirlo no le quita la pausa y que la saca el supervisor. Se borra «Si lo pausaste, no hagas nada…» del panel y del README.
 - [ ] Implementar y commitear.
 
+### Tarea 8: el vigía vuelve a leer su bandeja (fix aparte, antes de la entrega 3)
+Aprobada por Denis el 2026-12-22 (`msg_db1f87806011`, a, sobre `msg_4b07b794e396`).
+**Archivos:** `supervisar-orca/src/fuentes.ts`, `src/worker.ts`, `test/worker.test.ts`, `test/vigia-worker.test.ts`.
+
+La lectura de la bandeja falla con `invalid_frame` porque `terminal.read` entrega solo los últimos 32.768 caracteres y ya ocupa 45.730.
+
+- [ ] Tests que fallan primero:
+  - una terminal que recorta a los últimos 32.768 caracteres, con una bandeja de unos 33.700 bytes de datos: con el CLI de Orca, la bandeja se lee completa y no hay fallas;
+  - una bandeja de más de 45.000 bytes de datos se lee completa como proceso;
+  - por terminal, más de 24.000 bytes de datos da `output_too_large` y no `invalid_frame`;
+  - por terminal, varios proyectos que juntos pasan el recorte: los que se pierden salen con error, nunca con datos a medias;
+  - el tiempo máximo del proceso es de 23 s para la bandeja y 23 s por proyecto para el estado.
+- [ ] `snapshot` recibe `cliDirectory` y lo usa en `readProjects` y `readMail`, con `runProcess`. Sin CLI, sigue la terminal.
+- [ ] El tope de `frame` pasa a ser de 500.000 bytes por proceso y 24.000 por terminal. La salida del proceso admite el lote completo.
+- [ ] Implementar y commitear.
+
 ## Construido distinto de lo planeado
 Ningún cambio toca un requisito. Salen de las revisiones y los audits; el detalle está en `avance.md`.
 - **Reabrir, worker (tarea 3):** la sesión viva se busca en todos los workspaces locales, no solo en los del proyecto, y otra vez justo antes de crear. Las aperturas van de a una. La pestaña recordada vale 60 s si Orca no ve un agente adentro, y se olvida si tiene otra sesión. Tras una apertura sin confirmar, no se abre otra durante 60 s.
