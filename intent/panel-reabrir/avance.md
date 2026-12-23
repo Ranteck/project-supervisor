@@ -1030,3 +1030,11 @@ Motivo: 30 % de contexto. Aceptados e integrados: 10 a 15. Sin preguntas ni gate
 **Revisiones en marcha sobre `83e48af..7738cf3`,** a la vez:
 - Adversario: `task_d46892c31e7b`, `ctx_6f6dda15887a`, Claude Sonnet 5.6 en medium, en `panel-reabrir-adve3`. Codex (`task_425af420ee78`, cancelada) tomó el pedido como explotación de seguridad y no lo hizo; se la detuvo sin que leyera la aclaración que se le mandó. Brief: `~/.claude-personal/plans/panel-reabrir/brief-adversario-e3.md`.
 - `/code-review medium` y `review-pr` (tests, errors, comments, types; subagentes en Sonnet), en esta sesión. Si la sesión se corta, se vuelven a correr.
+
+**Revisiones terminadas:** `review-pr` `r_f0d190cbebad` (20 hallazgos: 17 a arreglar, 3 riesgos) y `/code-review medium` `r_859b43023334` (4 descartados; otros dos coinciden con los de `review-pr`). Ninguno crítico. Los importantes de código:
+- `h_556f27e465cd`: un orquestador que despertó con otro handle y no mandó alta recibe un «no se pudo despertar» falso ante el supervisor. Se arregla con un campo opcional `terminal` en la salida de `estado`.
+- `h_f6993f151e9b`: tocar una dormida durante la lectura provisoria da un error que no explica la espera. **Decisión:** se sigue sin despertar nada en esa ventana, porque no se sabe qué informa Orca antes de enganchar las pestañas y Ctrl+U podría borrar un borrador; cambia solo el mensaje.
+
+**Descartados:** que el pedido del panel venza a los 30 s (pide 90 s y Orca acepta hasta 120 s); que el aviso `h` salga con el orquestador trabajando (REQ-21 pide avisar si no la atendió); el reemplazo que llega en otra lectura sin borrador; y el release sin fijar, que va después de los arreglos.
+
+**Arreglos:** brief en `~/.claude-personal/plans/panel-reabrir/brief-arreglos-e3.md`. Se lanza cuando reporte el adversario, sumando lo suyo.
