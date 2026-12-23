@@ -1230,3 +1230,9 @@ Las dos pestañas de prueba están cerradas.
 **Pantalla en blanco, cerrado:** Denis le contestó al supervisor «mostro conversacion» sobre despertar desde el panel (`msg_217a4eca467a`). Pasó una vez y no se repitió; causa sin determinar, anotada en `intent/deuda.md`. Ya no hace falta la prueba con `panel-reabrir-final6`.
 
 **Faltan dos pruebas:** el reemplazo con texto escrito (`msg_6db26774ee5f` sigue abierta; esperar el «listo») y el reinicio de Orca, que puede llegar en cualquier momento. No hay nada corriendo en segundo plano. Tras el reinicio: mirar que el panel no dé trabajos por cerrados en los primeros 45 s, revisar `orca plugin logs local.supervisar-orca` y seguir acá.
+
+**Reemplazo con texto escrito: pasa** (REQ-17, REQ-18). Denis escribió «se vieron bien» en `msg_6db26774ee5f`, sin enviar; al reemplazarla (19:57:17), el panel avisó «La reemplazó otra pregunta» con su borrador. Con «Ir a la nueva», el texto quedó en el campo de `msg_e93f7a4dd866`, sin enviarse, y lo mandó él (capturas suyas). Si se entra tocando la fila, el campo está vacío y el aviso sigue ofreciendo el texto: es lo diseñado. Las dos pestañas reales se vieron bien al despertar.
+
+**Respuestas con la versión instalada: pasa.** Ocho desde las 16:31, entre 682 y 922 ms (límite, 2000).
+
+**Falta solo el reinicio de Orca** (proceso `2460577` antes de reiniciar). Después: cierre del intent.
