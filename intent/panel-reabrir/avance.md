@@ -703,3 +703,11 @@ Denis aprobó el plan (`msg_db1f87806011`, a). El proyecto pasó a segundo plano
 **Después:** revisar e integrar la 9, adversario de la 9, `/code-review medium main...panel-reabrir/orq`, los tres audits, fijar el release, prueba final, avisos, `freno`, merge, `update` y `restart`.
 
 **Orden de merge:** `orq-segundo-plano` integra primero su arreglo de `aislado` (prueba final sobre `2f7ef59`, `msg_63304740603f`). No mover `main` hasta su aviso; después, traer `main` y recién ahí la prueba final.
+
+**Adversario de la 8 (`r_ec5f4f1f2305`, `cbb0fe8`):** 22 tests pasan y 6 fallan, por 5 hallazgos. El archivo de tests queda sin integrar en `panel-reabrir-adv8`.
+- **Se arregla** (`h_85ce5c038099`): por terminal, un error de la bandeja se registra como `leer estado`. En `readMail`, sacar `cliDirectory &&` de la condición y tomar de `adversario-vigia.test.ts` el test «terminal readMail exiting 126…». Va junto con lo que encuentren las revisiones.
+- **Riesgo aceptado:** un comando colgado puede quedar vivo tras el corte de 23 s. Son lecturas; en el estado, los topes internos (3 + 18 s por proyecto) cortan antes, y solo puede pasar con la bandeja.
+- **Riesgo aceptado:** al desactivar el plugin se espera la lectura en curso. Ya era así antes; lo normal son unos 4 s.
+- **Riesgo aceptado:** el código `estado_exit` ante un corte de 9 s de Orca al leer la bandeja, que ya existía, y el margen con CRLF en la terminal de respaldo, que igual da error y no datos a medias.
+
+**Tarea 9:** diff de `75ce84f` leído sin objeciones. Falta su `worker_done`, repetir los checks e integrarla. `test_catalogo` va a fallar hasta que se fije el release: es lo esperado.
