@@ -989,3 +989,5 @@ El paso 10 sigue trabajando. El 15 espera al 12, porque comparten archivos.
 - **Aceptado:** dos respuestas distintas sin atender del mismo run pueden dar dos despertares en la misma lectura (REQ-20 es uno por respuesta). El episodio de una respuesta superada queda guardado hasta que se cierra la pregunta.
 - **Para el adversario:** el test «a project whose estado answers skip leaves no failure and no rereading» le falló una vez al worker (5 relecturas en vez de 4). No se repitió en ocho corridas simultáneas del archivo; causa sin conocer.
 - **Para la prueba final:** el despertar por correo de una dormida se probó solo con un Orca simulado.
+
+**Paso 16 lanzado:** `task_d49dbcd20580`, `ctx_6438b418d332`, Claude Sonnet 5.6 en medium, en `panel-reabrir-p16`, rama `panel-reabrir-p16/tras-reinicio`, brief `brief-paso16.md`. Precisión que el plan no trae: una fila de «Suspendido» en los primeros 30 s también vuelve provisoria la lectura, porque una pausada viva sin enganchar corre el mismo riesgo.
