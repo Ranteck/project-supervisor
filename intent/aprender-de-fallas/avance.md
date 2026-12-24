@@ -152,3 +152,18 @@
   los cortó a las 17:40; se retomaron a las 18:00.
 - Sin correr de `pr-review-toolkit`: `errors` y `types`; el diff no agrega manejo de errores ni tipos.
 - `main` avanzó (`dca04b3`, toca `aislado`): se trae antes de la prueba final.
+
+## 2026-12-24 · verificación · run run_680ec345818f · task_4f3ba37b3b0d (adversario) y revisores
+- **Escenarios** (E84, E85, E133 a E137; tres muestras de Sonnet cada uno, sobre `c28245f`): pasan todos menos el criterio 5 de E133. Ese
+  criterio estaba mal (pedía `test`) y, corregido a `control`, falla en las tres.
+- **`/code-review medium`, tests y comentarios:** `r_91852ae1f72f`. **Adversario:** con cambios, `r_370e65059713`; su test (`fcd3fa9`) queda
+  integrado y muestra que las causas con capa no cambian el veredicto de `cierre`.
+- **Falla:** los agentes anotan como capa el lugar del arreglo, no lo que debió atrapar la falla (seis de seis, E133 d y E135 a).
+causa: el texto de «Capa» define la capa y enseguida dice «El cambio va ahí», sin aclarar cuál se anota si difieren · capa: test · cambio: E133 (d) y E135 (a) piden la capa que debió atraparla; fallan 6 de 6 con el texto de `1de18a9` y pasan 6 de 6 con el de `62b077d`; E136, que ya pasaba, sigue pasando 3 de 3
+- **Corrección propuesta:** sección 5 de `textos.md`, pregunta `msg_c8f74e83a2ef`, abierta; frena `task_85b4c9ec3040`. La 9.1 no cambia.
+- **Riesgos aceptados:** el cierre marca también las líneas viejas sin capa (no frena, y deja de pasar al cerrar los intents ya abiertos); no
+  se define qué cuenta como falla anotada; el texto no recuerda que un hook pide el OK de Denis (ya lo dice supervisar); una causa con
+  viñeta o partida frena `cierre` (el texto ya pide un renglón).
+- **Descartado:** pedir en el paso 8 que se completen las `causa: falta`: ya lo dice `ai-native-sdlc`, y los tres sujetos de E134 lo hicieron.
+- `main` traída hasta `dca04b3`.
+- **Lo próximo:** con a), aplicar la sección 5, correr las suites y lanzar la prueba final.
