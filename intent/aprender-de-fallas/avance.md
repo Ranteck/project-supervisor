@@ -47,3 +47,6 @@
   a Denis): solo lo pedido, sin nombres de proyecto ni herramienta; sin repetir otras reglas (6.3); en inglés, cuerpo corto
   con `Why:` si hace falta; el concilio lo revisa contra esos criterios antes de que Denis lo vea. El envío lleva texto
   exacto, número, veredicto del concilio y cita del OK.
+- **Orden al tocar `metricas`** (`msg_e0aeee9e0d19`, que cita `intent/orden-2026-12-22.md`, sección 4, punto 3, aceptado por
+  Denis en `msg_3362cd3df89d`): primero `revision-por-riesgo`. El paso de `metricas` de este plan arranca con ese conteo ya en
+  `main`; los demás pasos no esperan.
