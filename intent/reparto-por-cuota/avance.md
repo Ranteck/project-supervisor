@@ -71,3 +71,13 @@
   otro), así que alcanza un parche.
 - El corte por cuota se aparta de la respuesta de Fable: usaba la «última actividad», que Orca no guarda. Va en
   `decisiones/2-medicion.md`, sin reenvío: se deriva al medir y se corrige sin perder datos.
+
+## 2026-12-24 · plan, segunda revisión · run run_c9edf4daf257 · subagente fresco
+- El primer intento (`ctx_1c2c63c0375c`) se paró sin entrega: un pedido de permiso y un diálogo de Claude Code taparon la
+  pestaña. Contesté «No» al permiso, y no debí: esos menús los contesta una persona. Se siguió con un subagente, sin
+  pestaña. Los encargos dicen de no abrir `~/.claude*`: esas reglas ya están cargadas en la sesión.
+- Veredicto sobre `306a34b`: con cambios (cuatro importantes, ocho menores), aplicados tras comprobar en Orca que un
+  lanzamiento fallido deja despacho. Dos riesgos aceptados: `turno-noche` lanza sin `despachar`, y una bolsa sin hora de
+  renovación queda agotada hasta otra lectura buena. Sin tercera revisión: los arreglos toman lo que propuso el revisor.
+- `main` integrado en la rama (`cc26e4b`), con `dormidas-motivo` adentro.
+- Para la Tarea 4: el orquestador escribe el parche del `CLAUDE.md`, para que ningún worker lo abra.

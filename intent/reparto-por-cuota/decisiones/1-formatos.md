@@ -15,6 +15,19 @@ guarde desde el primer día no se recupera. La respuesta de arquitectura (`../co
 La primera, porque la pide REQ-4.
 
 **Bolsas:** `codex`, `gemini`, `agy-claude-gpt`, `claude-personal`, `claude-principal`.
+**Niveles:** `bajo`, `medio`, `alto` y `tope`.
+**Tipos** (los del spec):
+
+| Nivel | Implementan | Verifican o consultan |
+| --- | --- | --- |
+| bajo | `arreglo`, `mecanico`, `docs` | `concilio-chico` |
+| medio, baja | `implementar` | `analisis`, `concilio`, `revision` |
+| medio, no baja | `arreglo-sin-causa`, `seguridad` | `adversario`, `prueba-final` |
+| alto | `corto` (medio que quedó corto) | - |
+| tope, modelo fijado | - | `arquitectura` |
+
+Cuentan como arreglo `arreglo` y `arreglo-sin-causa`. Un modelo tope pedido con otro tipo usa el nivel `tope`.
+
 **Ventanas:** `5h` y `semana`; la que el proveedor no informa se omite. `libre` es el porcentaje **restante**, de 0 a 100.
 **Horas:** ISO 8601 en UTC.
 
@@ -38,7 +51,8 @@ desde que se leyó, da `desconocida`.
 - `{"evento": "reserva", "hora", "id", "bolsa", "nivel"}`: se escribe al elegir, antes de abrir la terminal, con la
   lectura, la elección y la escritura bajo un mismo `flock` (`despachos.lock`). Así dos `despachar` a la vez no cuentan
   la misma cuota.
-- `{"evento": "anulada", "hora", "id"}`: el lanzamiento falló.
+- `{"evento": "anulada", "hora", "id"}`: el lanzamiento falló y Orca no creó ningún despacho. Si `worker-start` falla pero
+  devuelve un despacho, va su línea `despacho` y la reserva queda; si no se sabe (`outcome_unknown`), también queda.
 - `{"evento": "despacho", "hora", "reserva", "proyecto", "run", "despacho", "tarea", "terminal", "tipo", "nivel",
   "sonnet_alcanza", "bolsa", "ejecutor", "modelo", "esfuerzo", "motivo", "fijado_por", "libre", "leida"}`.
   `fijado_por` es `null` si eligió la tabla; `libre` son las ventanas de esa bolsa y `leida`, la hora de esa lectura.

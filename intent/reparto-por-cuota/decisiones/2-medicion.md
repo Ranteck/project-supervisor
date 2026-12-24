@@ -16,13 +16,14 @@ La primera. Por despacho, la primera regla que valga:
 1. **En curso:** sin `worker_done` y con la terminal viva.
 2. **Cortado por cuota:** sin `worker_done`, y su bolsa tuvo una ventana con 1 % libre o menos en alguna lectura entre el
    despacho y su fin.
-3. **Fallido:** sin `worker_done` por otra causa, o entregado con un `outcome` distinto de `succeeded`.
-4. **Con arreglo:** entregado, y después hay un despacho de tipo arreglo con la misma tarea padre. Un arreglo sin padre no
-   se atribuye.
-5. **Aceptado:** el resto. Una revisión que pide cambios es una revisión aceptada.
+3. **Fallido:** sin `worker_done` por otra causa, o uno que implementa con un `outcome` distinto de `succeeded`.
+4. **Con arreglo:** uno que implementa, entregado, con un despacho posterior de tipo arreglo y la misma tarea padre. Un
+   arreglo sin padre no se atribuye.
+5. **Aceptado:** el resto. En los tipos que verifican o consultan, toda entrega cuenta: una prueba final que encuentra
+   fallas hizo su trabajo.
 
-**Fin:** el `worker_done`; si no hay, el fin de la tarea, el cierre de la terminal o el despacho siguiente en esa terminal,
-lo primero que exista. **Duración:** del despacho al fin, solo entregados.
+**Fin:** el `worker_done`; si no hay, el más temprano entre el fin de la tarea (solo si es su último despacho), el cierre de
+la terminal y el despacho siguiente en ella. Sin ninguno, no se infiere un corte: es fallido. **Duración:** del despacho al fin, solo entregados.
 
 **Cobertura:** despachos con línea sobre despachos que muestra Orca. Por slug, los de sus runs. Por rango, los de todos
 los runs de Orca (`run-list`), con o sin `alta:` y de cualquier proyecto, porque las bolsas son de todos; cuenta desde la
@@ -38,4 +39,4 @@ Un worker que falla por otra causa mientras su bolsa está en cero cuenta como c
 Cambiar las reglas en `despachos.py`: los datos crudos siguen en Orca, el registro y el historial.
 
 ## Quién decidió
-El orquestador, con el dato de Orca que encontró la revisión del plan (`ctx_a70dd7e42756`).
+El orquestador, con los datos de Orca que encontraron las dos revisiones del plan.
