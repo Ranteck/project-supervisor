@@ -20,7 +20,8 @@ spec, y nada que dependa de que Denis mire o de que un agente se acuerde.
 - `aislado` conoce ejecutor, modelo, esfuerzo y `ORCA_TERMINAL_HANDLE`; no conoce el despacho ni el tipo. Orca une
   terminal y despacho en `worker-list` (`agentTerminalHandle`), y un handle puede recibir más de un despacho.
 - Las cinco worktrees aisladas que miré no dejaron ninguna línea en `otel/2026-12-24.jsonl`; `hook-handoff`, el 23, dejó
-  9192. La lista `ENV` de `aislado` no incluye las variables `OTEL_*`; que esa sea la causa está sin probar.
+  9192. Las `OTEL_*` salen de `~/.zshenv`, y `aislado` limpia el entorno y no las incluye en su lista `ENV`: el ejecutor
+  arranca sin telemetría (deducido del código, sin probar con el arreglo puesto).
 - `metricas` ya deriva de Orca duración, vueltas y tareas de arreglo, y une Antigravity leyendo sus bases.
 - `CLAUDE.md` global lo leen todos los proyectos, con o sin supervisor; las copias de Codex y Gemini se generan de él.
 - `dormidas-motivo` (por integrar) toca `medidas.py`, `estado` y `SKILL.md`; `revision-por-riesgo` (plan aceptado) toca
