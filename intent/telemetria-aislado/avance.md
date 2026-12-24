@@ -23,3 +23,5 @@ importantes y apliqué todos. La versión corregida no tuvo otra revisión. Va a
 
 **Pregunta abierta:** `msg_f265b0bfe0a7`, aprobación del spec (huella `9e1b24d75313`), con gate sobre `task_98ae62b2901c`. Con a): cabecera a `Estado: aceptado`, commit, resolver el gate y
 avisarle al supervisor el commit.
+
+**Respuesta de Denis** (`msg_def0330261db`): a), spec aceptado. El plan y la implementación los lleva el orquestador que abre el supervisor.

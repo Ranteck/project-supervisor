@@ -1,5 +1,5 @@
 # Spec: consumo de los trabajos en segundo plano (desde intent.md 2026-12-24)
-Estado: borrador
+Estado: aceptado · Firmó: Denis (2026-12-24)
 
 «Ejecutor certificado»: el que pasó `probar-frenos` y tiene la prueba vigente. Hoy, `claude-personal`; `codex` la pasó, pero venció y hay que
 repetirla.
