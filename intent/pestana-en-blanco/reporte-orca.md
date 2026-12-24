@@ -25,7 +25,7 @@ The second tab rendered correctly. The first tab, woken in the same way, was bla
 ## Frequency
 
 - 1 blank tab in 5 wakes across two test runs.
-- The failure was in the first run (the steps above). The second run repeated the steps with three tabs, woken between 1 and 8 seconds after hibernating, and did not fail.
+- The failure was in the first run (the steps above). The second run used three tabs, one per workspace, and did not fail, but it was not an exact repeat: tabs 1, 2 and 3 hibernated in the order 1, 2, 3, were woken in the order 3, 2, 1, between 1 and 8 seconds after hibernating, and were shown in the order 1, 3, 2. In the failing run, the blank tab was the first to hibernate and to be woken and the last to be shown, and it was woken about 13 seconds after hibernating. It is not known whether any of these differences matters.
 - It was also seen twice outside these tests: once on a tab woken with `orca terminal send` from a plugin, and once in normal use, on a tab woken by an orchestration message, not by the plugin. In both, `terminal.focus`, requested by a plugin, returned `ok`.
 
 ## Log evidence
