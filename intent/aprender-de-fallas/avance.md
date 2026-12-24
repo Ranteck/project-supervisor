@@ -133,3 +133,11 @@
 - El texto de la 9.1 se le pasó a `review-md` como propuesta sin OK. La sesión de house-rules lo recibe con el OK de Denis.
 - **Lo próximo:** con a), aceptar el paso 1, traer `main` y lanzar el paso 2 (`task_930acfd467dc`). Con otra respuesta, corregir y repreguntar.
 - **Al integrar:** `revision-por-riesgo` también toca `SKILL.md` de supervisar, en otras líneas (`reglas-para-ok.md` de su rama).
+
+## 2026-12-24 · textos aceptados y paso 2 en marcha · run run_680ec345818f
+- Denis aceptó todos los textos (`msg_bb9fcb1f75b6`, a, sobre `msg_702972d7ce8b`, versión `1de18a9`). Paso 1 cerrado.
+- Paso 2 en paralelo, con Sonnet medium: `aprender-de-fallas-p5/textos-skills` (`ai-native-sdlc`, `supervisar` y todos los
+  escenarios) y `aprender-de-fallas-p6/textos-noche` (`turno-noche` y su test).
+- La sesión de house-rules ya tiene el texto de la 9.1, con la indicación de esperar el aviso del merge.
+- `freno limpiar` también negó borrar `aprender-de-fallas-p3/concilio-opus` y `-p4/concilio-sonnet` (worktrees ya borrados); se
+  reintenta al cerrar.

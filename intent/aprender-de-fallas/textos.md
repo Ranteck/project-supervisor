@@ -1,5 +1,5 @@
 # Textos propuestos: aprender de las fallas (tarea 1 del plan)
-Estado: borrador, sin OK de Denis. Requisitos en `spec.md`; falla y apoyo de cada uno en `evidencia.md`.
+Estado: aceptado por Denis (`msg_bb9fcb1f75b6`, a, sobre `1de18a9`). Requisitos en `spec.md`; falla y apoyo de cada uno en `evidencia.md`.
 
 ## 1. `HOUSE-RULES.md`, regla 9.1 (REQ-2, REQ-3)
 Se agrega el segundo párrafo y se completa el `Why:`; el primero queda igual.
