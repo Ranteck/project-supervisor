@@ -10,3 +10,6 @@
   cargada; `pull_request` y nunca `pull_request_target`; el token de copia fuera del alcance de los pasos.
 - Codex no tiene prueba vigente de `aislado` (repetir `probar-frenos` está anotado para el 26/12): hasta
   entonces los workers son de Claude.
+- `main` en `ee80478`: `test_cierre` en verde (`msg_02075d24075f`); nada fijo en rojo frena el pipeline.
+- El registro de la prueba final sigue la plantilla (`<comando> → exit <n>`, uno por línea):
+  `test_parser_avance_real_en_intent_archivo` lee los `avance.md` archivados y, si no, deja `main` en rojo.
