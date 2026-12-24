@@ -28,7 +28,7 @@ intent: el de su última alta.
      "fase_actual": "<fase>|null",
      "fases": [{"fase": "intent|spec|plan|implementación", "estado": "aceptada|en curso|pendiente|no aplica", "fecha": "<ISO UTC>|null", "duracion_s": "0|null"}],
      "tiempos": {"trabajando_s": 0, "respuesta_s": 0, "quieto_s": 0, "sin_causa_s": 0, "aproximado": true},
-     "consumo": <consumo>, "marcas": {"sin_entregar": 0, "repetido": 0}, "consultas_sin_datos": 0,
+     "consumo": <consumo>, "marcas": {"sin_entregar": 0, "repetido": 0},
      "agentes": [{"id": "…", "rol": "orquestador|worker|concilio|consulta|prueba final",
                   "titulo": "<título de la tarea>|null",
                   "estado": "trabajando|terminado|sin_entregar|en curso|traspasada|terminada|null",
@@ -37,6 +37,8 @@ intent: el de su última alta.
 
 `<consumo>`: `{"entrada": 0, "cache": 0, "salida": 0, "costo_usd": 0.0, "parcial": false}`. Cada número puede ser `null`, que es «sin
 datos». `entrada` no incluye la caché. `parcial` es cierto si a algún agente que trabajó le falta telemetría o tarifa.
+El consumo del trabajo es la suma de sus agentes, y `null` si ninguno tiene dato: hoy `traza` no calcula ese total, y se agrega también al
+Markdown. El de Codex se estima por el modelo de cada pedido; hoy se cobra todo al último modelo de la sesión (`traza:495-510`).
 
 Reglas:
 - En un trabajo abierto, la duración y las esperas corren hasta `calculado`, no hasta el último evento: hoy `traza` las corta en
@@ -52,22 +54,27 @@ Reglas:
   `trabajando` si su dispatch sigue activo; si no, `sin_entregar` (parado, fallido, cancelado o bloqueado con el worker caído).
 - Un agente es una tarea con dispatch, tenga hijas o no. Una tarea sin dispatch (paso contenedor, `espera:`, gate) no lo es.
 - Un agente dura desde su primer dispatch hasta el fin del último, no desde que se creó la tarea hasta que se la aceptó.
-- `repetido`: su tarea figura en las vueltas de `medidas.clasificar_tareas_y_vueltas` o tuvo más de un intento, o es la segunda revisión o
-  posterior del mismo artefacto (dos revisores en paralelo sobre la misma versión no cuentan). `metricas` no cuenta esas revisiones
-  como vueltas y sigue igual.
+- `repetido` lleva: lo que `medidas.clasificar_tareas_y_vueltas` da en sus tres listas (vueltas, frutos y arreglos sin padre); toda tarea cuyo
+  título empieza con «arreglo»; la que tuvo más de un intento; y una tarea `revisión intent/…` si otra con el mismo título terminó antes de
+  que empezara. Lo cancelado que nadie rehízo lleva solo `sin_entregar`. Una tarea que nunca se lanzó no lleva marca.
 - `titulo` solo sale de una tarea. Sesiones y consultas van con `null` y el panel las nombra por su rol.
-- Las consultas sin telemetría ni duración no van en la lista: se cuentan en `consultas_sin_datos`.
 - Una sesión del orquestador es `en curso` (la última alta de un trabajo abierto), `traspasada` o `terminada`. Si está viva, caída o
   dormida ya lo dicen los grupos del panel. Su `duracion_s` es el tramo entre altas y el panel la rotula así, no como trabajo. La que está
   `en curso` se rotula «última sesión»: puede no haber nadie. Altas seguidas de la misma pestaña son una sola sesión.
 - Otro orquestador que solo escribió al trabajo no es agente suyo.
-- Un handle conocido solo por el correo no es agente del trabajo ni suma consumo: suele ser el supervisor. Cuenta como consulta solo
-  quien corrió en un worktree dedicado del trabajo (`traza:1051-1082`). Vale también para el Markdown y lo que se exporta.
+- Las filas sin tarea son consultas solo si su telemetría corrió en un worktree dedicado del trabajo y suma 1.000 tokens o más (las consolas que
+  apenas abrieron Claude suman 9 o menos; la consulta real más chica, 21.731). Un handle conocido solo por el correo no es agente ni suma:
+  casi siempre es el supervisor. Una terminal viva sin telemetría tampoco, porque al cerrarla cambiaría el número. Vale también para el
+  Markdown y lo que se exporta, y no toca a una tarea cuyo título la haga ver como consulta.
 - `inicio` del trabajo es su primera alta. Las fases aceptadas antes conservan su fecha.
 - El JSON no lleva asuntos, cuerpos, handles, rutas de disco ni el texto del cierre.
 - Error: código de salida 1, stdout vacío y el evento de siempre en stderr.
 
-Sin verificar: si alguna consulta lanzada a mano en la carpeta principal queda afuera por la regla del supervisor.
+Límites conocidos, para los Concerns del spec:
+- Una consulta lanzada a mano fuera de los worktrees del trabajo no cuenta. En la foto del 2026-12-24 parecen ser cuatro terminales; una sola,
+  19,21 USD de los 39,15 de `pestana-en-blanco`.
+- `metricas` puede dar otro total: usa otras ventanas y sí lee a Antigravity, que acá queda «sin datos».
+- Una revisión repetida con otro título (p. ej. «concilio plan, ronda 2») no se detecta.
 
 ## Consecuencias
 El plugin suma copias de `traza`, `genai.py`, `medidas.py` y `agy_uso.py`, que `tests/supervisar-orca-copia.sh` compara. Un campo nuevo

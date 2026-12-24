@@ -118,3 +118,7 @@ corrige más y se reescribe cuando haya trabajos aislados con tokens y costo en 
 **Inventario, parte 1 de 3** (estructura, `a0f5a7e`) integrado: 29 filas, 9 nuevas. Repetí los conteos sobre la foto y coinciden. Sus decisiones ya
 están en `notas/contrato-preparado.md`. Queda para cuando llegue la parte de consumo: si una consulta cuenta solo con telemetría en un
 worktree dedicado, porque las terminales vivas desaparecen al cerrarse y cambian el número.
+
+**Inventario, parte 3 de 3** (consumo y marcas, `386c46b`) integrado: 23 filas, 10 nuevas. Comprobé en la foto las consultas repetidas entre
+trabajos, los 107 agentes de 262 sin telemetría y el código del costo de Codex. Decidido en `notas/contrato-preparado.md`: solo es consulta
+la que corrió en un worktree dedicado y suma 1.000 tokens o más. Falta la parte 2, tiempos.
