@@ -1,5 +1,5 @@
 # 1. Formatos compartidos: cuotas y despachos
-Estado: propuesta · Fecha: 2026-12-24 · Firmó: orquestador
+Estado: aceptada · 2026-12-24 · msg_56069272deb9 · Fecha: 2026-12-24 · Firmó: orquestador
 
 ## Contexto
 El lector corre afuera de `aislado` y los demás scripts adentro; tres workers los escriben en paralelo. Lo que no se

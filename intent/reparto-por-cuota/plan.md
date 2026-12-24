@@ -1,5 +1,5 @@
 # Plan: reparto de workers según la cuota (desde spec.md 2026-12-24 e intent.md 2026-12-22)
-Estado: borrador
+Estado: aceptado
 
 Motivos: `consultas/1-plan-respuesta.md` (Fable 5.2). Formatos y medición: `decisiones/`.
 

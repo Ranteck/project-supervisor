@@ -1,5 +1,5 @@
 # 2. Cómo se mide el resultado, el corte y la cobertura
-Estado: propuesta · Fecha: 2026-12-24 · Firmó: orquestador
+Estado: aceptada · 2026-12-24 · msg_56069272deb9 · Fecha: 2026-12-24 · Firmó: orquestador
 
 ## Contexto
 REQ-9 pide cuatro resultados y REQ-10, cobertura, cortes, esperas y duración. La respuesta de arquitectura definía el corte

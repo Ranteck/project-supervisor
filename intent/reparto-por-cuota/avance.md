@@ -81,3 +81,18 @@
   renovación queda agotada hasta otra lectura buena. Sin tercera revisión: los arreglos toman lo que propuso el revisor.
 - `main` integrado en la rama (`cc26e4b`), con `dormidas-motivo` adentro.
 - Para la Tarea 4: el orquestador escribe el parche del `CLAUDE.md`, para que ningún worker lo abra.
+
+## 2026-12-24 · plan aceptado y traspaso · sesión 00ce6e40-38f7-4b5e-959e-738db6eeabb6
+- **Hecho:** Denis aceptó el plan por el panel (`msg_56069272deb9`, a, sobre `msg_3849411936ed`), con la salvedad de que
+  lanzar a mano no se bloquea a la vista. Pasos creados: `task_e5294264d96a` (1), `task_98f8417089ab` (2),
+  `task_a31dc473376d` (3), `task_4e8c05cf692d` (4) y `task_b59de32a3516` (5). Ningún worker lanzado.
+- **Decisiones:** formatos, tipos y reglas de medición en `decisiones/`; los workers de los pasos 1 a 3 leen los dos.
+  El esquema de Codex se saca adentro con `codex app-server generate-json-schema --out <carpeta>`.
+- **Descartes:** bloquear el lanzamiento a mano (toca `aislado` y vence los certificados); un parche por perfil (el
+  `CLAUDE.md` es un solo archivo); reenvío a Fable por la regla de corte (se deriva al medir).
+- **Hallazgos abiertos:** las pestañas nuevas de Claude abren a veces con un diálogo («Try the new fullscreen renderer?»,
+  «Teach auto mode…»), y `tui-idle` da bien igual: mirar la pantalla antes de `worker-start`, porque su Enter lo aceptaría.
+  Esos menús los contesta una persona. Ramas sin borrar de revisores: `reparto-por-cuota-p1` a `-p4`; se reintenta
+  `freno limpiar` al cerrar.
+- **Lo próximo:** pasos 1, 2 y 3 en paralelo, cada uno en su worktree `reparto-por-cuota-p5/…` a `-p7/…`, con `main` al
+  día antes del 3; después el 4 y el 5. Cuando el paso 1 esté revisado, `pregunta:` a Denis con el comando `--muestra`.
