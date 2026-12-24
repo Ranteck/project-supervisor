@@ -61,3 +61,9 @@ Pestaña `term_e47a77f0-a013-42f4-86f8-d45626794693`. Traspaso por contexto, sin
   cartel de auto mode.
 - **Lo próximo:** con el plan aprobado, marcar `Estado: aceptado` en `plan.md` y en la decisión 2, crear los pasos en el run, traspasar en
   esfuerzo medio y lanzar T1, T2, T3 y T5 a la vez.
+
+## 2026-12-24 · sesión b8666d35-d393-4fcc-ace0-6e57a383102b
+Retomó el run `run_8c36e1fb7718` con `claude-personal`; alta `msg_45ea0574d0bd`. El plan sigue en aprobación (`msg_1b6b243dead6`).
+- **Riesgo al integrar** (`msg_225c72f259ce`, del orquestador de `observabilidad-panel`): su plan en borrador también cambia las dos
+  copias de `estado`, `protocol.ts`, `fuentes.ts`, `panel.tsx` y sus tests. Quien integre después trae `main`, resuelve y vuelve a
+  fijar el release. No se agrega a `plan.md` mientras Denis lo tiene en aprobación.
