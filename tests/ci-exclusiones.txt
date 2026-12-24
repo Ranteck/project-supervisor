@@ -1,0 +1,8 @@
+# ruta | id | motivo
+# id: Clase.metodo en Python; * para un script entero; en una suite que tests/ci.py no
+# descubre, la ruta es su carpeta y el id su nombre.
+# Lista provisoria hasta la primera corrida en GitHub.
+supervisar-orca/test | orca plugin test | Necesita la app Orca, que el runner no tiene (sin probar en GitHub).
+tests/plugin.sh | * | Vuelve a correr las suites que ya corre este corredor, sin respetar sus exclusiones; quedan sin correr su claude plugin validate y su chequeo de rutas .claude/skills/.
+supervisar/tests/test_grafos.py | GrafosTest.test_encuentra_codigo_solo_de_la_rama | Usa el CodeGraph real, que el pipeline no instala: sin él falla con FileNotFoundError (medido en la PC).
+supervisar/tests/test_grafos.py | GrafosTest.test_documento_nuevo_cambiado_y_borrado | Usa el Graphify real, que el pipeline no instala: sin él falla con FileNotFoundError (medido en la PC).
