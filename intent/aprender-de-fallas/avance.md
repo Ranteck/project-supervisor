@@ -30,3 +30,7 @@
   Fable (I2 L864-884) coinciden. `.consulta/` ya no existe.
 - **Respuesta 1 de 3:** `msg_499420e7abdb` → a) como intent, con spec y plan cortos (`msg_6554badf3b1d`). Siguen
   abiertas la 2 y la 3.
+- **Reparto con `review-md`** (`msg_ecbf51928192`): su orquestador agrupa los hallazgos de `hallazgos.jsonl` y los `fix`
+  de trading-engine en `intent/review-md/fallas-repetidas.md`. Acá quedan los `fix` y los escapes de project-supervisor,
+  en `intent/aprender-de-fallas/fallas-repetidas.md`, después del plan. Los dos usan el criterio de caso distinto de la
+  respuesta de Fable, sección 2.
