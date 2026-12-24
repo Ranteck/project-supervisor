@@ -2,7 +2,7 @@
 Estado: borrador
 
 «Trabajo» es un intent abierto con su orquestador. «Quieto»: la pestaña del orquestador existe, dormida o no, y él no
-está trabajando, aunque otro agente trabaje en su carpeta.
+está trabajando, aunque otro agente de su carpeta sí.
 
 ## Requisitos
 - REQ-1 MUST: el panel muestra cada trabajo quieto con lo que espera: «espera hasta que termine X».
@@ -54,11 +54,12 @@ está trabajando, aunque otro agente trabaje en su carpeta.
 ### Fuera (REQ-8)
 - GIVEN tres trabajos sin pestaña: pausado, cerrado y en el backlog
 - WHEN Denis abre el panel
-- THEN los ve igual que antes de este cambio
+- THEN los ve como hoy
 
 ## Concerns
-- Una pestaña frenada en un permiso o un diálogo no se muestra.
+- Límite: una aislada que espera con un comando de fondo figura trabajando y no se muestra hasta que termina. Tampoco
+  una frenada en un permiso o un diálogo.
 - Margen y pendientes: `decisiones/1-canal-del-motivo.md`.
 - Avisar depende de cumplir una regla; cambiarla pide el OK de Denis. REQ-4 deja el olvido a la vista.
-- El motivo es texto libre: no lleva secretos ni datos personales.
-- Los orquestadores ya abiertos dirán «No avisó qué espera» hasta recargar la regla.
+- El motivo no lleva secretos ni datos personales.
+- Los ya abiertos dirán «No avisó qué espera» hasta recargar la regla.

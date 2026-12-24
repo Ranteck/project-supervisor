@@ -56,3 +56,15 @@ Los requisitos no cambian; hay que tocar tres cosas:
 - **Definición de «Quieto»**: decir que es el estado del agente del orquestador, no el de la carpeta de trabajo.
 - **Concerns**: sumar el formato de fecha y las dos comprobaciones pendientes de `stateStartedAt`.
 REQ-2 y REQ-5 ya coinciden con la decisión de 2 (solo la pregunta abierta se deduce).
+
+## Reenvío (2026-12-24): esperar con algo corriendo de fondo
+- **Opción a.** b muestra un motivo viejo mientras el agente trabaja, contra «cuando retoma, el motivo viejo deja de
+  verse»; c vuelve a depender de que el orquestador se acuerde. El caso que a no cubre no le pide nada a Denis.
+- **Corrijo mi respuesta:** quieto es `mainAgent.state` distinto de `working` (sin `mainAgent`, el `state` de arriba).
+- **La hora sale del mismo lado**: medí hoy que las dos difieren. `sup-trading-engine_v3`, `done` en las dos: arriba
+  `1797997733457`, `mainAgent` `1798080273343` (23 h después). Con la de arriba, un motivo de esas 23 h valdría sin
+  serlo. Comparar contra la más reciente de las dos (en otra fila la de arriba es 60 s posterior).
+- **Spec:** «Quieto» pasa a esa definición. Agregar el límite: en una pestaña aislada, quien espera con un comando o
+  monitor de fondo figura trabajando y su motivo no se ve hasta que termina. Recorta «dormido o no» del intent:
+  que Denis lo vea al presentarle el spec. Concerns: si lo de fondo no termina nunca, la fila queda trabajando.
+- **Sin verificar:** no repetí tu medición del `sleep`, ni sé por qué la hora de arriba quedó vieja en esa fila.

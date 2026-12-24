@@ -14,7 +14,9 @@ corren hooks, y un mensaje al supervisor le gasta un turno. El orquestador puede
 
 ## Elegida y por qué
 **C**, con un solo comando como último paso del turno. Vale la última tarea `espera:` sin completar cuya fecha no sea
-anterior a `stateStartedAt` menos un margen de 5 minutos, y solo mientras el agente no trabaja. Así, un motivo viejo se
+anterior al comienzo de la quietud menos un margen de 5 minutos, y solo mientras el agente no trabaja. Quieto es
+`mainAgent.state` distinto de `working` (sin `mainAgent`, el `state` de arriba); la hora es la más reciente entre
+`mainAgent.stateStartedAt` y la de arriba, que pueden diferir por horas. Así, un motivo viejo se
 descarta solo. El estado sale del agente del orquestador, no de la carpeta, que mezcla todas sus pestañas.
 Lo único que se deduce es la pregunta abierta, y gana sobre el motivo avisado. No se deduce «espera que termine
 <tarea>»: una tarea despachada no prueba que el orquestador espere eso.
@@ -28,10 +30,12 @@ tareas `espera:` pendientes en un run.
   de una palabra.
 - Las tareas `espera:` no pueden cambiar avance, cierre ni métricas: `medidas.py:1054` cuenta como tarea toda la que no
   sea un paso. Va con test en el plan.
-- **Abierto:** esperar con algo de fondo figura como `working` en las aisladas (`consultas/fable-canal-reenvio.md`).
+- Recorta el intent («dormido o no»): una aislada que espera con un comando o monitor de fondo figura `working` y su
+  motivo no se ve hasta que termina. Se acepta porque al terminar retoma sola, y esperar workers de Orca no usa nada de
+  fondo. Si lo de fondo no termina nunca, queda como trabajando. Mostrárselo a Denis en el cierre.
 
 ## Cómo revertirla
 Revertir el cambio neto del intent. Las tareas `espera:` que queden en los runs no molestan: `estado` las ignora.
 
 ## Quién decidió
-Fable 5.2, como arquitecto (`consultas/fable-canal-respuesta.md`), sobre la propuesta del orquestador.
+Fable 5.2, como arquitecto (`consultas/fable-canal-respuesta.md`, con su reenvío), sobre la propuesta del orquestador.
