@@ -1534,3 +1534,20 @@ Motivo: 30 % de contexto. Sin workers. Proyecto en foco. El código está mergea
 1. Con la respuesta, resolver el gate. Si dice que sí, el nivel lo fija el supervisor (`nivel fijar segundo-plano`); esperar su aviso y comprobar que los dos perfiles lo leen y que `aislado -- claude-personal --version` sale 0 acá. Si dice que no, el cierre sigue en foco.
 2. Seguir los pasos 4 y 5 del traspaso de la sesión 5ac1bc67: archivar en `intent/archivo/segundo-plano/`, integrar, publicar y mandar `cierre:` con el commit probado de arriba. En segundo plano, la rama pasa antes a `segundo-plano/orq`.
 - **Para decirle a Denis al cierre:** quedan las ramas locales `Ranteck/segundo-plano-p11` y `-p11b` (respaldo de un paso descartado), las cuatro unidades de systemd fuera de los dotfiles y `codex` sin certificado, así que solo Claude corre en segundo plano.
+
+## 2026-12-23 · traspaso · sesión 10659134-0ba3-4d33-b7f7-469cfde1fec9
+Motivo: el proyecto pasó a segundo plano y esta pestaña era común; el cierre sigue en una con `aislado`. Sin workers activos ni preguntas abiertas.
+
+- **Decisión de Denis:** «a) Sí, volver a segundo plano» (`msg_c828021d7614`), al cerrar `panel-reabrir` y `hook-handoff` (`msg_5e7953790e0c`); los dos están archivados en `main` (`de72eb4`). Gate `gate_67a157773224` resuelto.
+- **El vigía no pedía arreglo:** las pestañas con `aislado` no se duermen; está en el `avance.md` archivado de `panel-reabrir`.
+- **Nivel real:** el supervisor lo fijó (`msg_5433105c0ff8`). Los dos perfiles leen `segundo-plano` y `aislado -- claude-personal --version` sale 0 en este worktree, con el certificado vigente (Claude Code 2.1.357, git 2.98.0).
+- **Régimen de firmas:** el de foco. El intent se aceptó el 2026-12-18 y el primer cambio de nivel es del 2026-12-23: no corren `firma verificar` ni `cierre frena`.
+- **Rama:** `feat/segundo-plano` pasó a `segundo-plano/orq`, con `main` (`de72eb4`) contenido. Queda `origin/feat/segundo-plano`, ya integrada.
+- **Workers:** 33 figuran `retained`, pero ya terminaron: `worker-stop` sale 0 sin nada que parar. No quedan worktrees de este intent aparte del propio.
+- **Prueba final:** no se repite. El código ya está integrado (`5f1f7d6`) y lo que falta solo toca `intent/`.
+
+**Lo próximo:**
+1. Mover `intent/segundo-plano/` a `intent/archivo/segundo-plano/`, corregir las referencias vivas a la ruta vieja y commitear `docs: archive the segundo-plano intent`.
+2. Traer `main` si avanzó; `freno comprobar --operacion integrar --destino main`, `freno integrar segundo-plano/orq` y `freno publicar main`. Antes de publicar, releer que lo nuevo no nombre proyectos con secretos ni rutas.
+3. Mandar `cierre:` con el commit probado `0290ee32f5964634e74efba15aacc7e255de6eb9` y cerrar la pestaña. La rama y el worktree propios los limpia el supervisor.
+- **Para decirle a Denis al cierre:** quedan las ramas locales `Ranteck/segundo-plano-p11` y `-p11b` (respaldo de un paso descartado), la rama remota `feat/segundo-plano`, las cuatro unidades de systemd fuera de los dotfiles y `codex` sin certificado, así que solo Claude corre en segundo plano.
