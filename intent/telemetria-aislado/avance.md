@@ -109,3 +109,19 @@ B (`ea23198`) y A (`b060430`, `ecf56e0`) aceptados: diffs leídos enteros. Con t
 **Publicar** (supervisor, `msg_b6d561df87d3`): antes de cada push, y después de traer `main`, `git merge-base --is-ancestor 4b364e7 HEAD` tiene que salir con 1; con 0 no se pushea y se le avisa. No traer
 `review-md/orq`, `aprender-de-fallas/orq` ni `ajuste-scripts/base`.
 **Lo próximo:** `revision-por-riesgo` entra en `main` y avisa el SHA; traerlo, repetir las suites, prueba final y `freno pedir`.
+
+## 2026-12-24 · traspaso · sesión 4089f4b3-bc5b-4469-b866-633b0cd357a0
+Traspaso por contexto; sigue en `claude-personal`, effort medium. Pestaña vieja: `term_7d6e68ad-a380-45f1-a57c-20b5bf2afa90`. Sin workers activos ni despertadores.
+
+`revision-por-riesgo` entró en `main` local (`58318a8`, todavía sin publicar: espera el permiso de Denis, `msg_643d9fd80641`) y está unida acá (`da507ab`); control del supervisor: 1. El plan ya dice lo que
+cambió al construir (`719159a`). Nada de esta rama está en `origin`.
+
+**Sin terminar:** la corrida sobre `da507ab` se cortó con el traspaso. Falta `python3 tests/ci.py` (todas las suites del repo; tarda varios minutos) y `probar-telemetria` con los tres ejecutores. Antes de unir
+`main`, todo estaba en verde.
+
+**Lo próximo:** esa corrida; prueba final (Opus 5.6, por ser seguridad) según el paso 8 de `supervisar`, con `tests/ci.py` y `probar-telemetria`; que mire en especial los arreglos A y B, que no tuvieron otra
+revisión independiente; después `freno pedir` para integrar, con el diff final. En el resumen para Denis, decir en llano la copia del `config.toml` de Codex (`decisiones/2-codex-anidado.md`).
+
+**Pregunta abierta:** `msg_1a7a4e211ad9` (modelo de `probar-frenos` con `claude`), gate `gate_d386236a0cad` sobre `task_8862413918f1`. Mirar si contestó antes de la prueba final: con a) el cambio entra antes, y así
+no hace falta otra. Si no contestó, no frena.
+**Para el cierre:** turno real de Codex desde el 26/12; la deuda de `medidas.py` anotada en las revisiones.
