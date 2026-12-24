@@ -207,3 +207,6 @@ comprobar, aplicar, dejarlo en 750 palabras, registrar con `hallazgo` y mandárs
 
 **Pregunta abierta:** `msg_a1b7b1e8ceb3`, a) aprobar el plan, b) cambiar algo. Gate sobre `task_197d411de277`. Con a): marcar el plan aceptado, resolver el gate, crear los
 tres pasos y traspasar a una sesión en effort medium antes de lanzar workers.
+
+**Push frenado** (supervisor, `msg_337de7cac9c7`, 19:13): no pushear ninguna rama ni traer `main` o `aprender-de-fallas/orq` hasta que avise. Esta rama
+nunca se pusheó. El trabajo local sigue.
