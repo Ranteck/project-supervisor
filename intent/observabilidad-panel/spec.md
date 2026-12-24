@@ -11,8 +11,7 @@ worker, concilio, consulta o prueba final.
   cambiarle el destino ni sumarle contenido. Origen: Restricciones, "No muestra prompts ni secretos".
 - REQ-3 MUST: una sección del panel tiene un renglón por trabajo en curso o cerrado en los últimos 7 días, también
   archivado: nombre, fase, duración, tiempo bloqueado, tokens y costo. Origen: Resultado, "por cada intent".
-- REQ-4 MUST: al tocarlo se ven sus fases con fecha y sus agentes con rol, estado, duración, tokens y costo, y se puede
-  volver. Origen: Resultado, "sus fases".
+- REQ-4 MUST: al tocarlo se ven sus fases con fecha y sus agentes con rol, estado, duración, tokens y costo. Origen: Resultado, "sus fases".
 - REQ-5 MUST: el tiempo bloqueado separa esperando respuesta de agente quieto. Origen: Resultado, "tiempo bloqueado".
 - REQ-6 MUST: lo que falta dice «sin datos», nunca 0; un total incompleto, «parcial»; una duración sin telemetría,
   «aproximada». Origen: Resultado, "cuando hay".
@@ -22,7 +21,7 @@ worker, concilio, consulta o prueba final.
   "mismos cálculos".
 - REQ-9 MUST: con la sección abierta, lo que está en curso se actualiza solo, con 5 minutos de atraso como máximo mientras
   haya actividad de agentes, y se ve la hora del cálculo. Origen: Resultado, "se actualiza sola".
-- REQ-10 MUST: aunque el cálculo tarde o falle, no demora, oculta ni cambia preguntas, contador, grupos, respuestas ni
+- REQ-10 MUST: si el cálculo tarda o falla, no demora, oculta ni cambia preguntas, contador, grupos, respuestas ni
   vigía. La falla se dice en su renglón y los demás se ven igual. Origen: Restricciones, "No rompe".
 - REQ-11 MUST: muestra nombres de trabajos y títulos de tareas, no textos de preguntas, respuestas, mensajes ni cierres.
   Los registros del plugin no llevan títulos. Origen: Restricciones, "No muestra prompts".
@@ -31,7 +30,7 @@ worker, concilio, consulta o prueba final.
 
 ## Escenarios
 ### Consumo en segundo plano (REQ-1, REQ-2)
-- GIVEN un worker aislado, con un destino de telemetría ajeno en el entorno
+- GIVEN un worker aislado, con otro destino en el entorno
 - WHEN termina un turno
 - THEN `traza` muestra sus tokens y costo, y nada llegó al destino ajeno
 
@@ -58,5 +57,5 @@ worker, concilio, consulta o prueba final.
 ## Concerns
 - Instalar REQ-1 vence los certificados: nada se lanza en segundo plano hasta repetir la prueba afuera.
 - Lo que corrió aislado antes queda «sin datos».
-- El costo es a precio de API, no del plan.
+- El costo es a precio de API.
 - «Quieto» incluye la noche.
