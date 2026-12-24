@@ -200,3 +200,5 @@ causa: el texto de «Capa» define la capa y enseguida dice «El cambio va ahí�
 - **Entrega de `review-md`** (`msg_fb365bdb912e`): qué clases de fallas repetidas atraparía un test (T8 entera; P1, P2, P4, P6, P7, P9 a P11, T1, T5 y T6
   en parte), sin probar. No entra acá: la enmienda dejó afuera la corrida de fallas repetidas. Queda como insumo para un intent nuevo, si
   Denis lo pide; el registro es `intent/review-md/fallas-repetidas.md`.
+- **Cuenta de los workers:** hasta las 23:00 los nuevos van con `claude-personal`; después, otra vez con `claude` (Denis, `msg_bc916a7338e8`, a,
+  sobre `msg_42fbd63acdb9`). La prueba final sigue como está.
