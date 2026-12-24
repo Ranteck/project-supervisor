@@ -84,3 +84,16 @@ Adversario, `/code-review high` y `review-pr` quedan para las 23:03: la cuenta p
 La sesión `3f02383b-c927-4805-9d26-4e5476099465` (cuenta principal) se quedó sin cuota hasta las 23:00; sigue esta, en `claude-personal`. Alta `msg_d47623cba436`. Pestaña vieja:
 `term_33656796-a76d-46f6-b0fe-1b5fa01e6e67`, la cierra el supervisor. Reemplaza lo de las 23:03: las tres revisiones salen ahora con la cuenta personal (`msg_bc916a7338e8`, a), en Opus
 por ser un cambio de seguridad. Encargos en `/tmp/telemetria-specs.6T1R/`; son hijas del paso 4 (`task_27122938a7ba`). Sin preguntas abiertas ni código sin commitear.
+
+## 2026-12-24 · revisiones del paso 4
+Las tres sobre `7e58b8e..`, Opus 5.6: adversario (`r_e00d87322fe5`), `/code-review high` y `review-pr` (`r_e686369f0114`). Las tres, **aprobado con cambios**, sin críticos. Con los programas
+reales no salió nada a otro destino desde el proceso que lanza `aislado`; sí desde un Codex anidado. Importantes, comprobados en el código:
+- Un `codex` lanzado desde adentro relee `~/.codex/config.toml` (REQ-3): `decisiones/2-codex-anidado.md`.
+- `traza`: turno tardío cargado a la última tarea de la terminal; registro y métricas juntos, o un turno interrumpido, dan un total incompleto sin aviso.
+
+Se integraron los 11 tests del adversario; uno está en rojo hasta el arreglo A. Dos arreglos a la vez, en Sonnet 5.6 medium: A (`aislado`, `telemetria-aislado/arreglo-a`) y B (`traza`, `colector`,
+`genai`, `telemetria-aislado/arreglo-b`).
+
+**Riesgos aceptados:** el texto de un error de la API de Claude llega al colector local (no es prompt, respuesta ni contenido de herramienta, y no hay opción para apagarlo); `codex exec` que falla a mitad no
+informa nada; `HOME` en `~/.codex/.env`; puntos repetidos o `token_type` nuevo de Codex; con otro `SUPERVISAR_OTEL_PORT`, `aislado` queda «sin datos».
+**Fuera de alcance, para la deuda del cierre:** `metricas` puede mostrar `codex-auto-review` como modelo y `medidas.py` elige una sola señal, igual que `traza`; el plan prohíbe tocarlo.
