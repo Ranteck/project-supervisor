@@ -64,3 +64,8 @@ La rama ya contiene `origin/main` (`dca04b3`). No hay código, preguntas abierta
 **Lo próximo:** lanzar los pasos 1 y 2 a la vez, cada uno como hijo de su paso (`--parent`), en worktree propio que parta de esta rama. Después, el 3 sobre los dos unidos.
 
 **Sigue sin decidir (Denis):** `probar-frenos claude`, porque Haiku se niega a su script. No frena la implementación; sí el cierre del intent.
+
+## 2026-12-24 · implementación
+Pasos 1 (`2a69fe4`) y 2 (`6b075ee`) aceptados e integrados: diff leído entero y suites corridas por el orquestador (152 tests de `test_aislado` y
+`test_adversario_arreglos`; 187 de colector, `genai`, `traza`, `medidas`, `metricas` y `cierre`), todo verde. Workers en Sonnet 5.6, effort medium.
+Para el paso 3, dudas del paso 2: que las métricas de Codex lleguen con temporalidad delta, porque `traza` suma los envíos.

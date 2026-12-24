@@ -1,7 +1,7 @@
 # Consumo de los trabajos en segundo plano: plan de implementación (desde spec.md e intent.md, 2026-12-24)
 Estado: aceptado · Firmó: Denis (2026-12-24)
 
-> **Para los workers:** una tarea por worker, con TDD. Marcá cada paso con `- [ ]` → `- [x]`.
+> **Para los workers:** una tarea por worker, con TDD. Marcá cada paso con `- [x]` → `- [x]`.
 
 **Objetivo:** que cada trabajo aislado informe tokens y costo a `traza`, sin que salga contenido ni nada llegue a otro destino.
 
@@ -57,7 +57,7 @@ def _codex_telemetry(home, user_args) -> list[str]       # los -c fijos, o Denie
 - Codex rechaza si `~/.codex/.env` no se puede leer o su texto contiene `otel_` o `_proxy`, sin distinguir mayúsculas. Codex carga ese archivo al arrancar y le
   gana al entorno que fija `aislado`. El `.env` del proyecto no lo carga.
 
-- [ ] Tests en rojo, con ejecutores falsos que imprimen argumentos y entorno:
+- [x] Tests en rojo, con ejecutores falsos que imprimen argumentos y entorno:
   `test_claude_executors_send_fixed_telemetry` (los dos perfiles, `env` exacto y `otelHeadersHelper == ''`);
   `test_codex_sends_only_metrics_to_the_collector` (argumentos exactos y antes de los de quien lanza; las dos variables);
   `test_caller_telemetry_variables_do_not_cross` (otro destino, cabeceras y textos en el entorno: adentro no aparece ninguno, con los tres ejecutores);
@@ -66,10 +66,10 @@ def _codex_telemetry(home, user_args) -> list[str]       # los -c fijos, o Denie
   `resource_attributes`, TOML roto; el valor no aparece en la salida); `test_codex_config_with_replaceable_exporters_launches`;
   `test_codex_env_file_that_changes_telemetry_is_refused` (cabeceras, recurso, `HTTP_PROXY`, `http_proxy`, ilegible; con otras claves, lanza);
   `test_unsafe_worktree_id_is_left_out` (coma, espacio, `=`: queda la terminal y sale el aviso).
-- [ ] Implementar hasta verde. Los tests que hoy comparan el `--settings` o los argumentos exactos se actualizan al valor nuevo, sin aflojarlos: el
+- [x] Implementar hasta verde. Los tests que hoy comparan el `--settings` o los argumentos exactos se actualizan al valor nuevo, sin aflojarlos: el
   cambio pedido los deja viejos. Ningún otro test se edita.
-- [ ] `python3 -m unittest test_aislado` en `supervisar/tests`, repartido en procesos por grupos de tests: todo verde.
-- [ ] Commit: `feat(aislado): send token usage to the local collector`.
+- [x] `python3 -m unittest test_aislado` en `supervisar/tests`, repartido en procesos por grupos de tests: todo verde.
+- [x] Commit: `feat(aislado): send token usage to the local collector`.
 
 ### Tarea 2: métricas de Codex y costo por modelo (REQ-1, REQ-4)
 **Archivos:** cambiar `colector`, `genai.py` y `traza` en `supervisar/skills/supervisar/scripts/`, y `test_colector.py`, `test_genai.py` y `test_traza.py` en
@@ -84,14 +84,14 @@ def _codex_telemetry(home, user_args) -> list[str]       # los -c fijos, o Denie
   entrada entre los que tienen tarifa; si ninguno tiene, el de más tokens. «Parcial» va en un campo propio, `costo_parcial`: con reintentos se conserva si algún
   intento lo es, también cuando el tipo es `mixto`.
 
-- [ ] Tests en rojo. Colector: un pedido con las dos versiones y dos orígenes (`exec`, `subagent_guardian`) deja dos líneas de tokens, y ninguna de
+- [x] Tests en rojo. Colector: un pedido con las dos versiones y dos orígenes (`exec`, `subagent_guardian`) deja dos líneas de tokens, y ninguna de
   `codex.sqlite.init.count` ni de `codex.turn.v2.token_usage`; las métricas de Claude quedan igual. `genai.uso` de esa línea: 200 de entrada, 20 de caché, 40 de
   salida, `gpt-6.2-sol` y la terminal. `traza`: `gpt-6.2-sol` con 200/20/40 más `codex-auto-review` con 400/40/80, este último al final, da 600 y 120 tokens,
   `$0.0008 (estimado, parcial)` y modelo `gpt-6.2-sol`; dos modelos con tarifa se cobran cada uno a la suya; un reintento parcial más otro completo sigue «parcial»; dos terminales no se mezclan; sin eventos, «sin
   datos» en tokens y costo, nunca 0.
-- [ ] Implementar hasta verde, sin editar tests existentes.
-- [ ] `python3 -m unittest` de `test_colector`, `test_genai`, `test_traza`, `test_medidas`, `test_metricas` y `test_cierre`, en paralelo: todo verde.
-- [ ] Commit: `feat(traza): count and price Codex usage reported as metrics`.
+- [x] Implementar hasta verde, sin editar tests existentes.
+- [x] `python3 -m unittest` de `test_colector`, `test_genai`, `test_traza`, `test_medidas`, `test_metricas` y `test_cierre`, en paralelo: todo verde.
+- [x] Commit: `feat(traza): count and price Codex usage reported as metrics`.
 
 ### Tarea 3: prueba con los programas reales (REQ-1 a REQ-4)
 **Archivos:** crear `supervisar/tests/probar-telemetria` (ejecutable); sumarlo al párrafo de certificación de `supervisar/README.md`; borrar
