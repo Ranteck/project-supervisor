@@ -15,7 +15,7 @@ escenarios.md}` y `skills/supervisar/{SKILL.md,assets/segundo-plano.md,scripts/m
 
 **Compartidos:** `dormidas-motivo` cambia `SKILL.md` y `escenarios.md`; `revision-por-riesgo`, además, `metricas`,
 `test_metricas.py`, `segundo-plano.md` y `README.md`. Se trae `main` antes de las tareas 3 y 4 y antes de integrar.
-No se tocan `medidas.py`, `aislado` ni `freno`.
+No cambian `medidas.py`, `aislado` ni `freno`.
 
 ## Tests a escribir
 | Test (comportamiento observable) | REQ |
@@ -31,7 +31,7 @@ No se tocan `medidas.py`, `aislado` ni `freno`.
 | Astra con 20 %: no lanza y devuelve la pregunta para Denis; con cuota desconocida, lanza | 7 |
 | Concilio: Codex y Antigravity; falta uno, entra Claude; queda uno, avisa | 8 |
 | `despachar` registra en los dos niveles; si no puede, falla y nombra el despacho | 9 |
-| Reusar una terminal conserva modelo y esfuerzo | 1, 9 |
+| Reusar terminal conserva modelo y esfuerzo | 1, 9 |
 | `metricas`: cobertura, «sin registro», cortes, esperas repetidas como una, duración por tipo y modelo; ignora lo inventado | 9, 10 |
 | Con el parche, cada regla aparece una vez y nada nombra la tabla vieja | 11 |
 | E47 y un escenario nuevo: el agente usa `repartir despachar` | 1, 11 |
@@ -42,14 +42,14 @@ No se tocan `medidas.py`, `aislado` ni `freno`.
 ### Tarea 1: lector (REQ-2, 3, 4)
 - `leer-cuotas` consulta en paralelo, con corte propio, `codex app-server`, `agy usage` y `uso-claude.sh` por perfil. No
   renueva tokens.
-- Timer cada 5 minutos, documentado como la guardia.
+- Timer cada 5 minutos, como la guardia.
 - Denis lo corre una vez afuera; su salida, `lectura-real.json`, confirma los formatos.
 
 ### Tarea 2: elegir y lanzar (REQ-1, 2, 4 a 9)
 - `repartir tabla|cuotas|elegir|despachar` lee tipos, umbrales, gastos y modelos de `reparto.json`.
 - `despachar` elige, abre la terminal (`aislado` en segundo plano; Claude en foco, `--permission-mode auto`), espera,
   corre `worker-start` y registra.
-- Sin certificado y sin cuota son respuestas distintas; solo la segunda registra una espera.
+- Sin certificado y sin cuota son respuestas distintas; solo la segunda registra espera.
 
 ### Tarea 3: medir (REQ-9, 10)
 - `despachos.py` une registro, Orca e historial; `metricas` solo lo llama.
