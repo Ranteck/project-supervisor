@@ -305,3 +305,14 @@ deuda · documentación · impacto 1 · riesgo 2 · esfuerzo 1 · intent/aprende
 - **Comprobado por el orquestador:** los 48 chequeos de las suites en `exit 0` (los 35 módulos de `supervisar/tests` incluidos), los textos de las secciones 2 a 5 literales en las
   skills, y las 21 muestras leídas entre las dos sesiones. Después de `032719b` solo cambió este archivo. `main` no avanzó desde `dca04b3`.
 - Las dos `causa: falta` se completaron en su lugar (secciones «verificación» y «traspaso»).
+
+## 2026-12-24 · `main` con `revision-por-riesgo` y segunda prueba final · run run_680ec345818f
+- **Permiso:** `msg_eb35c369dc18` (`gate_077f11cbdd3c`, `task_95ac4c041d43`) se retira sin respuesta: `main` pasó a `58318a8` y ya no corresponde a esta versión. Se vuelve a pedir después de
+  la prueba final.
+- **`review-md`:** entró un rato en `main` (`658fdf5`) y esta rama lo trajo en `507b8ef`; esos commits no se pueden publicar. La rama volvió a `2538934`, sin pushear nada. Antes de cada
+  push y después de traer `main`: `git merge-base --is-ancestor 4b364e7 HEAD` tiene que salir con 1. Las referencias a `intent/review-md/fallas-repetidas.md` quedan sin destino hasta que Denis
+  decida qué se publica (`msg_6befac587aab`).
+- **Conflicto:** `escenarios.md`; las dos ramas usaban E133. El de `revision-por-riesgo` lo conserva y el de este intent pasa a **E138**, sin otro cambio. En las secciones anteriores de este archivo y en
+  `textos.md`, E133 es el E138 de hoy.
+- **Segunda prueba final:** `main` cambió código y reglas fuera de `intent/`. Va completa en suites y revisión; los escenarios, con una muestra de cada uno y dos más si alguno falla: los textos de este intent
+  no cambiaron y ya pasaron con tres (criterio del orquestador, para no gastar la cuota personal).
