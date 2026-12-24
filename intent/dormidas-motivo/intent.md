@@ -1,5 +1,5 @@
 # Intención: dormidas-motivo
-Autor: Denis · Estado: borrador · Fecha: 2026-12-23
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-23 · Firmó: Denis
 
 ## Problema
 El panel lista los trabajos con la pestaña dormida, pero no dice qué espera cada uno. Denis despertó una
@@ -12,7 +12,7 @@ el 2026-12-23), así que un trabajo que espera algo ni siquiera aparece en «Dor
   sus palabras: "espera hasta que finalice X cosa".
 - Con eso se sabe, sin abrir la pestaña, si hace falta despertarla o hacer algo.
 - Cuando el trabajo retoma, el motivo viejo deja de verse.
-- Si un trabajo dormido no informó su motivo, la fila lo dice; no se inventa uno.
+- Si un trabajo quieto, dormido o no, no informó su motivo, la fila lo dice; no se inventa uno.
 
 ## Usuarios y sistemas afectados
 Denis, en el panel de Orca. Las reglas de `supervisar` (el orquestador avisa al quedarse esperando), el script
@@ -27,6 +27,8 @@ Denis, en el panel de Orca. Las reglas de `supervisar` (el orquestador avisa al 
 ## Fuera de alcance
 - La pestaña que queda en blanco al despertar: va en `intent/pestana-en-blanco/`.
 - Cambiar cuándo se duerme o se despierta una pestaña.
+- Los trabajos sin pestaña (cerrados, pausados o dejados en el backlog): siguen como hoy. Lo que eligió Denis
+  hablaba de «los trabajos quietos que siguen abiertos» (`msg_4cd6833b6b3f`).
 
 ## Preguntas abiertas
 Ninguna.
