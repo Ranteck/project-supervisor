@@ -212,5 +212,7 @@ causa: el texto de «Capa» define la capa y enseguida dice «El cambio va ahí�
 - **Suites de la prueba final** (18:38, sobre `032719b`): todas las que terminaron dan `exit 0`, incluida `tests/espejos.sh`; sigue corriendo `tests/plugin.sh`, la última.
 - **Suites terminadas** (18:43): todas con `exit 0`, también `tests/plugin.sh`, `readme.sh` y `supervisar-orca-copia.sh`. Al worker lo frenó la cuota antes de
   entregar; su pantalla dice que sigue solo a las 23:00.
-- **Decisión:** se espera su entrega. Le falta solo la revisión de cierre escrita y el `worker_done`; otra prueba final repetiría todo con la cuenta personal. Si
-  a las 23:15 no entregó, mirar su pantalla.
+- **Prueba final relevada** (18:50), por pedido de Denis que pasó el supervisor (`msg_a2f30c6c25bd`), en vez de esperar a las 23:00: `ctx_4f7d9f1f3e33` parado y su
+  pestaña cerrada, sin comandos en marcha; `task_0a3041f22f48` queda cancelada, sin entrega.
+- **Worker activo:** `task_506e195ab41a` (`ctx_0c5301170220`, `term_2d2abd87-9854-469c-af91-a52ff856b532`), `claude-personal`, Sonnet medium, en el mismo worktree. Toma las
+  corridas anteriores si comprueba que son de `032719b` y están completas; juzga las muestras y hace la revisión de cierre él. Brief: `/tmp/adf/pf-relevo.md`.
