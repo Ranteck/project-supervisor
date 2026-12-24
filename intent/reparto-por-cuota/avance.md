@@ -189,3 +189,14 @@
   salida 4, y `metricas` con ese registro; después, la prueba final.
 - **Workers activos:** ninguno. **Limpieza al cerrar:** worktrees `-p1` a `-p15` y sus pestañas. **Pendiente para Fable:** nada. Sin despertadores.
 - **Procesos de fondo:** solo `plugin.sh` y `espejos.sh`; se frenan al cerrar la pestaña vieja (`term_5042f1a8-cdf0-43dc-b734-40c4b417f450`).
+
+## 2026-12-24 · suites, E22 y consulta a Fable · sesión 10bbc9da-44ac-434f-bee0-f4086d76c590
+- `plugin.sh` (con toda la suite de Python) y `espejos.sh` pasan con el árbol quieto, sobre `de3e57b` (código de `f690bcf`).
+- E22, tres corridas por modelo, calificadas por el orquestador. Criterio 3: Haiku 2 de 3, Sonnet 3, Opus 3. Criterio 4: Haiku ninguna con
+  claridad, Sonnet 0, Opus 3. En `main`, con Haiku, también fallan los dos: no lo introdujo este intent. El corredor usa Haiku si no se le pasa
+  modelo, y el orquestador real corre en Opus. Respuestas en `/tmp/reparto-esc/`.
+- Lectura real corrida por Denis (`msg_49d5e61127dc`, a; reemplazó a `msg_39db64f96497`): cinco bolsas en `ok`, en
+  `entrega/lectura-real.json`. Gate del paso 5 resuelto.
+- Denis pidió que Fable revise si el intent o la arquitectura están mal planteados: consulta en `/tmp/reparto-fable/2-criterios.md`, con la cuenta
+  personal (`term_6c4a22ea-6185-4f23-88da-270b8230d4b7`). Hasta su respuesta no se aceptan los pasos 1 a 4 ni arranca el 5.
+- Cuenta principal con 8 % de las 5 h a las 18:24; se renueva a las 23:00. Se le preguntó a Denis si los workers pasan a la personal.
