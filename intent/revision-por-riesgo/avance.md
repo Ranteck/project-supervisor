@@ -197,3 +197,8 @@
 - El log completo se lee con `gh api --allow-escape-sequences repos/Ranteck/project-supervisor/actions/jobs/<job>/logs`.
 - **Arreglo del corredor aceptado** (`task_52c272a7bf65`: `3d7bb91`→`045c627`, `91ca20d`→`da3779b`): diff revisado, test_ci,
   test_ci_adversario y `ci.py` sobre tres carpetas en verde.
+- **Arreglo de la cuenta aceptado** (`task_ecb6221ae9cb`: `f279159`→`17eb687`, `52e7e44`→`bd2db84`, `27d8533`→`faf23b7`): diff revisado;
+  medidas, metricas, adversario_regresiones, cierre, traza, control, responder, nivel y skill en verde. Historial real sin cambios: 7 y 1.
+- **Riesgo aceptado:** de un `Fixes:`, un segundo SHA de 4 a 6 caracteres separado solo por espacio o paréntesis no se ve: no se distingue
+  de un año o una palabra.
+- Pregunta a Denis, abierta: `msg_42a94b6b7178` (¿le llegó el aviso del rojo?); frena el paso 3.
