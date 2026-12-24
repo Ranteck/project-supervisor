@@ -96,7 +96,7 @@
   aprobada, antes de pedir el freno de integrar, para integrar seguido y repetir `probar-frenos` una sola vez.
 
 ## 2026-12-24 · pasos 2 y 3 integrados en la rama, sin aceptar · run run_963369fe54ed · task_77255001fbb4 y task_e3c649993539
-- **Paso 2** (`dfc1c90`, más las definiciones de gravedad en `SKILL.md`): E127 y E132 corridos con Sonnet en sesión
+- **Paso 2** (`dfc1c90`, más las definiciones de gravedad en `SKILL.md`): E127 y E133 (entonces E132) corridos con Sonnet en sesión
   aislada cumplen sus criterios. Se acepta con el OK de Denis sobre `reglas-para-ok.md`.
 - **Paso 3** (`8b8a605`): diff revisado; `tests/test_ci.py` en verde. En `aislado` la corrida completa da rojo por el git
   reemplazado (`freno`, `aislado`, `firma` y otras). Se acepta con la corrida de GitHub: verde, exclusiones cerradas y un
