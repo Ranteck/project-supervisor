@@ -130,3 +130,5 @@ no hace falta otra. Si no contestó, no frena.
 Denis, por el panel (`msg_44268616ec66`, a `msg_1a7a4e211ad9`): «a) Sí, cambiar el modelo de la prueba a Sonnet». Es una excepción puntual a «no se toca `probar-frenos`» del plan, solo para `claude`;
 `claude-personal` sigue con Haiku. Gate resuelto. Falta comprobar que Sonnet acepte el script: se ve al correr `probar-frenos claude` después del merge.
 `probar-telemetria` sobre `ee77cf0`: 9/9 con Codex y 5/5 con cada Claude.
+Sobre `080e2e4`: `python3 tests/ci.py` en verde (1349 pruebas, 0 fallas, 13 excluidas) y `test_probar_frenos` entero en verde. Después se unió `main` (`6010260`, solo un registro en `intent/`).
+Prueba final programada para las 23:08, cuando renueva la cuota de Claude; el despertador vive en la sesión `c9d46d17-492a-4bd7-8230-a53fe8d521a4` y se pierde si se cierra.
