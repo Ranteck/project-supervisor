@@ -121,3 +121,13 @@
   un worktree nuevo, `-p8` (`term_c8600fbf…`); la pestaña vieja (`term_97a0639a…`) se cerró al terminar la suite.
 - El paso 4 se adelantó, en `-p9` (`term_d82ae18c…`, encargo `encargos/paso-4.md`): solo depende de los comandos ya fijados en
   el encargo 2. Los escenarios reales y el parche del `CLAUDE.md` los hace el orquestador, con los pasos 1 a 3 integrados.
+
+## 2026-12-24 · pasos 1 a 4 integrados y revisiones · sesión ae741ad6-dc38-4862-8cfe-83db7dff397f
+- Leídos enteros e integrados (`e4de484`): paso 1 `e6b7814`, paso 2 `a202bff`, paso 3 `8ef30ba`, paso 4 `63def61`. Los pasos se
+  aceptan cuando pase la suite completa sobre la integración.
+- Revisiones en paralelo sobre `main...e4de484`: adversario `ctx_f4fb6a90ce3e` (`-p10`, Opus), `/code-review medium`
+  `ctx_299948340106` (`-p11`, Opus) y `pr-review-toolkit` `ctx_1b66c8436518` (`-p12`, Sonnet).
+- `msg_7ff2b0886257`: Denis corre `leer-cuotas --muestra`; frena el paso 5 (gate).
+- Para el arreglo: si `terminal wait` falla, `despachar` deja la pestaña abierta y no la nombra; E7, E19, E20, E22, E37 y E113 todavía piden
+  `worker-start`; `turno-noche` conserva su regla de cuota propia (fuera del plan, para decirle a Denis).
+- Falta: escenarios reales E47, E119 y E133, un despacho real de cada ejecutor y `metricas` con un registro real.
