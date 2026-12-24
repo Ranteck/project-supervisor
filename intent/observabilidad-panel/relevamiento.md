@@ -14,8 +14,9 @@ Base: `main` en `a1f4c89` y `dormidas-motivo/orq` en `29b2800`. Lo marcado «ded
 - **En segundo plano no hay tokens ni costo.** `aislado` arranca con `--clearenv` y su lista `ENV`
   (`supervisar/skills/supervisar/scripts/aislado:36`) no incluye `CLAUDE_CODE_ENABLE_TELEMETRY` ni `OTEL_*`. Medido:
   el proceso de Claude de esta sesión aislada tiene 0 de esas variables; `dormidas-motivo`, `revision-por-riesgo` y
-  `aprender-de-fallas` tienen 0 eventos el 23 y el 24/12, y `hook-handoff`, 9.192. El colector responde
-  desde adentro, así que alcanzaría con pasar las variables (deducido). Lo que ya corrió no se recupera del colector.
+  `aprender-de-fallas` tienen 0 eventos el 23 y el 24/12, y `hook-handoff`, 9.192. Probado el 24/12
+  con Claude Code 2.1.358 desde adentro: con esas variables puestas, el colector recibe `api_request` con tokens y costo, y
+  del prompt y la respuesta solo el largo. Con Codex no se probó. Lo que ya corrió no se recupera del colector.
 - **Costo del arreglo:** `aislado` es ruta protegida (freno de Denis al integrar) y su huella es parte del certificado
   (`aislado:328`): al cambiarlo no se lanza nada en segundo plano hasta repetir `probar-frenos` por ejecutor, afuera.
 - **Sin telemetría, la duración es una cota** y `traza` lo marca.
@@ -33,4 +34,7 @@ Base: `main` en `a1f4c89` y `dormidas-motivo/orq` en `29b2800`. Lo marcado «ded
 - `traza` incluye títulos de tareas, asuntos de preguntas y el cuerpo del cierre: el filtro de lo que va al panel se define por
   campos permitidos.
 - Un intent mediano (`dormidas-motivo`) tiene 32 participantes y 82 hitos: en unos 390 px no entra entero.
+- Orca corta a los 30 s un pedido del panel: un cálculo de 16 s, o varios seguidos, no puede ir dentro del pedido.
+- Otra rama, `cuenta-principal/orq`, cambia el montaje de `~/.claude.json` en `aislado` (`msg_1b4626a06a8c`): el supervisor pide
+  integrar los dos cambios con un solo permiso y avisarle el SHA revisado antes de pedir el freno.
 - Vecino: `dormidas-motivo` cambia `panel.tsx`, `fuentes.ts`, `protocol.ts` y `estado`. No se toca código hasta que esté en `main`.
