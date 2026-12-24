@@ -38,3 +38,14 @@ Base: `main` en `a1f4c89` y `dormidas-motivo/orq` en `29b2800`. Lo marcado «ded
 - Otra rama, `cuenta-principal/orq`, cambia el montaje de `~/.claude.json` en `aislado` (`msg_1b4626a06a8c`): el supervisor pide
   integrar los dos cambios con un solo permiso y avisarle el SHA revisado antes de pedir el freno.
 - Vecino: `dormidas-motivo` cambia `panel.tsx`, `fuentes.ts`, `protocol.ts` y `estado`. No se toca código hasta que esté en `main`.
+
+## Lo que sumó la primera revisión del spec (verificado el 2026-12-24)
+- **`traza` cobra al supervisor dentro de cada trabajo.** `identificar_sesiones_supervisor` (`medidas.py:565`) solo reconoce su
+  pestaña actual y las que respondieron preguntas; las anteriores a un traspaso salen como «consulta», con su consumo completo.
+  La terminal `term_572e30fb` suma USD 8,90 en `dormidas-motivo` y otra vez en `revision-por-riesgo`. Corren en la carpeta principal,
+  no en el worktree del trabajo.
+- **«Sin causa»** es el cuarto bloque de tiempo de `traza` y suele ser el mayor: 50 h 46 min de 53 h en `revision-por-riesgo`.
+- **Relanzados:** `traza` pliega el intento parado dentro del que entregó (`intentos_anteriores`), sin contarlo como vuelta.
+- **La entrada incluye la caché leída**, que es casi todo el número.
+- Consulta de `reparto-por-cuota` a Fable (`msg_6398eac51223`): no pasar variables por el prefijo `OTEL_`, porque
+  `OTEL_EXPORTER_OTLP_HEADERS` puede llevar credenciales.
