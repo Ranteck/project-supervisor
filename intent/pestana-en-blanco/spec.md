@@ -1,5 +1,5 @@
 # Spec: que una pestaña despertada no quede en blanco (desde intent.md 2026-12-23)
-Estado: borrador
+Estado: aceptado · Firmó: orquestador · Revisión: ctx_80f684f97ed6
 
 ## Requisitos
 - REQ-1 MUST: queda escrito que la falla es de Orca, con la reproducción, cuántas veces se dio y qué no se sabe. Origen: Resultado
