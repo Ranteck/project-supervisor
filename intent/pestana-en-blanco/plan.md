@@ -43,7 +43,7 @@ Son documentos: en lugar de tests automáticos, cada fila es una comprobación d
 Antes de la prueba final: `/code-review medium main...pestana-en-blanco/orq`. `pr-review-toolkit` no aplica: el diff no tiene código,
 tests, tipos ni manejo de errores.
 Después del merge: con el OK de Denis, publicar un issue nuevo en stablyai/orca. `gh` no funciona dentro de `aislado`, así que Denis corre
-afuera el `freno pedir` y el `gh issue create`: van listos para copiar en una `pregunta:`. Después, anotar el enlace en `avance.md` y en
+afuera el `gh issue create`: va listo para copiar en una `pregunta:`. `freno` no pide permiso para crear un issue; el OK es el del paso 2. Después, anotar el enlace en `avance.md` y en
 la fila de deuda, y archivar. Sin el OK, anotar que no se reportó.
 Comprobación: el issue abierto tiene el título y el cuerpo del archivo aprobado.
 Señal para volver atrás: el issue publicado trae un dato privado o no coincide con el texto aprobado.

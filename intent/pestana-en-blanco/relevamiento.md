@@ -71,7 +71,9 @@ salir una de la cuenta, otra pasa a ser la oculta más reciente y se monta.
 
 ## Datos para el reporte
 
-Solo estos pueden ir en el texto público.
+Solo estos pueden ir en el texto público. Las horas son del 2026-12-24 en UTC-3; `daemon.log` las guarda en UTC.
+- **Qué pasa:** el agente despierta, retoma su conversación y sigue trabajando, pero la pestaña queda vacía, a lo sumo con el cursor.
+  `terminal.focus`, que pide un plugin, devolvió `ok` en los dos casos fuera de las pruebas.
 - **Entorno:** Orca 1.4.321 (AppImage), Linux x86_64 con Wayland, Claude Code 2.1.357 instalado, hibernación de agentes activada con
   el umbral por defecto de 30 minutos.
 - **Reproducción (intento 2):** dos workspaces, cada uno con una pestaña de Claude con su turno terminado y otra de consola. Se mostró la
@@ -89,3 +91,5 @@ Solo estos pueden ir en el texto público.
 - **Frecuencia:** 1 de 5 en las pruebas de los intentos 2 y 3. El 3 repitió los pasos con tres pestañas, despertadas entre 1 y 8 s después de
   hibernar, y no falló. Fuera de esas pruebas se vio dos veces más: una pestaña despertada con `orca terminal send` desde un plugin, y
   una de uso normal, despertada por un mensaje de orchestration, sin que el plugin la despertara.
+- **Parecido:** #73557, cerrado y corregido en la 1.4.315: una pestaña de Codex hibernada en Linux que parecía congelada al despertar. Ahí
+  Orca mataba la sesión retomada; acá sigue viva. No se encontró un issue igual.
