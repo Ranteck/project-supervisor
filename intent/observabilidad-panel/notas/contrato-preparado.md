@@ -44,7 +44,9 @@ Reglas:
   `calculado`; `implementación` va del plan aceptado al cierre.
 - Los tiempos bloqueados del renglón son `respuesta_s` y `quieto_s`; `sin_causa_s` va aparte.
 - `sin_entregar`: la tarea o su último intento terminó parado, fallido o cancelado. Un paso contenedor no es un agente.
-- `repetido`: su tarea figura en las vueltas de `medidas.clasificar_tareas_y_vueltas` o tuvo más de un intento.
+- `repetido`: su tarea figura en las vueltas de `medidas.clasificar_tareas_y_vueltas` o tuvo más de un intento, o es la segunda revisión o
+  posterior del mismo artefacto (dos revisores en paralelo sobre la misma versión no cuentan). `metricas` no cuenta esas revisiones
+  como vueltas y sigue igual.
 - `titulo` solo sale de una tarea. Sesiones y consultas van con `null` y el panel las nombra por su rol.
 - Las consultas sin telemetría ni duración no van en la lista: se cuentan en `consultas_sin_datos`.
 - Una consulta que se descubrió solo por el correo, cuya telemetría corre fuera de los worktrees del trabajo, no es un agente

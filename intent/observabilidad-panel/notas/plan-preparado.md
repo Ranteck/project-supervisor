@@ -25,7 +25,8 @@ Nuevos: `supervisar-orca/src/linea.ts` (lectura, validación y caché), `src/lin
 | Una sesión del supervisor que habló con dos trabajos no suma; una consulta en el worktree, sí | REQ-8 |
 | Abierto, con una pregunta de hace dos horas: dos horas esperando respuesta | REQ-5 |
 | Sin telemetría: `null`, `parcial` y `aproximada`, nunca 0 | REQ-6 |
-| Parado, arreglo con id de hallazgo, relanzado que entregó, prueba final fallida, trabajando | REQ-7 |
+| Parado, arreglo con id de hallazgo, relanzado que entregó, segunda revisión, prueba final fallida, trabajando | REQ-7 |
+| Plan aceptado y workers activos: la fase es implementación | REQ-3, REQ-4 |
 | Textos señuelo en preguntas, respuestas, mensajes y cierre no salen en el JSON ni en los registros | REQ-11 |
 | Cerrada: no corre `traza`; abierta: renglón y detalle a 320 px | REQ-3, REQ-4, REQ-5 |
 | Con reloj falso y un agente activo, recalcula antes de 5 min y cambia la hora; sin actividad o cerrada, no | REQ-9 |

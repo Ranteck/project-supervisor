@@ -70,3 +70,6 @@ Denis eligió a) (`msg_5b2e3953fe0f`); gate `gate_3c66ceabe329` resuelto. Reviso
 (`term_d10e3d89-b1c3-4af5-a7ef-75b96d128949`), sobre `90fa7d1`. `main` traída (`490ba72`) con `dormidas-motivo` integrado: ya se
 puede tocar código cuando estén las firmas. Notas del plan recortadas; al pasarlas a `plan.md`, sumar a la deuda que `metricas`
 quizá cuente al supervisor como consulta.
+
+**Veredicto:** `con-cambios` (`r_e414c962d09e`), comprobado en el código y aplicado: qué es una fase, con «implementación» después del
+plan; «Repetido» incluye las revisiones repetidas; «sin causa» incluye la espera previa. Se frena y se le lleva a Denis.
