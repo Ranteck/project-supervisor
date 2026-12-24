@@ -85,3 +85,8 @@
 - **Workers:** ninguno activo.
 - **Lo próximo:** con la respuesta a `msg_0aa2d198be7c`: si es a), marcar el plan aceptado, crear un paso por tarea y traspasar a effort
   medium antes de lanzar 1, 3 y 4. Si no, atender lo que pida y repreguntar.
+
+## 2026-12-24 · coordinación con `review-md` por house rules
+- `review-md` propone una 6.8 (`msg_28550016f475`; redacción vigente, según `msg_543da39e222f`): «When you review a change, also
+  follow the REVIEW.md at the repo root, if there is one.» No choca con el cambio de la 9.1, así que no se le contesta.
+- **Pendiente de la tarea 3:** cuando esté el texto de la 9.1, pasárselo a `run:run_fa9847213c8f`.
