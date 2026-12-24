@@ -105,3 +105,15 @@
   pide la CLI de Claude, y su chequeo de rutas `.claude/skills/`, que se podría separar.
 - REQ-10: GitHub fija el nombre de la corrida al arrancar; qué falló lo dicen el resumen y una anotación por falla.
 - Preguntas a Denis, abiertas: `msg_7330b7c8a238` (reglas, frena el paso 2) y `msg_07c39eaa2d73` (publicar la rama, frena el paso 3).
+
+## 2026-12-24 · paso 2 aceptado · run run_963369fe54ed · task_77255001fbb4
+- Denis aprobó las reglas (`msg_243db792449a`, a, sobre `msg_7330b7c8a238`), con el texto de `reglas-para-ok.md` en
+  `c59c9a4`. Si cambia ese texto, hace falta otro OK. No incluye el freno al integrar.
+
+## 2026-12-24 · code-review high · run run_963369fe54ed · r_b993891c0e8a
+- Cuatro importantes en la cuenta, comprobados y por arreglar junto con lo de los adversarios (`task_721eab092369`,
+  `task_125f79c9bfe9`): cuenta arreglos que ya no están en la principal; pierde un `Fixes:` fuera del último párrafo;
+  una línea ilegible de `firmas.jsonl` pasa sin aviso en el rango; de un `Fixes:` con dos SHA cuenta uno.
+- Decisión del orquestador: `Fixes:` y `Severity:` se leen de todo el mensaje y no solo del último bloque, distinto de lo
+  que propuso Fable. Dato que faltaba: cuatro commits de `main` los separan con una línea en blanco (`1e22521`,
+  `2d0d662`, `68019d6`, `ade6645`), y uno esconde una regresión real (`7d0776a`). Las 7 contadas a mano son al menos 8.
