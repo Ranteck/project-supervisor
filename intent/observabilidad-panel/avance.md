@@ -274,3 +274,7 @@ Denis por el cartel de Antigravity; no frena nada. Si contesta que sí, Gemini r
 **Concilio de la regla cerrado: `aprobado`.** Gemini (`ctx_0ae7cc2790b7`) dio `con-cambios` con dos menores, descartados: el paso 9 ya limita el gate a lo que frena algo, y el criterio 4 de E134 calificó bien 3 de 3. Riesgo aceptado: «resolvé el impedimento» no habilita lo irreversible, que otra regla prohíbe. Faltan los pasos 1 y 2.
 
 **Paso 2 aceptado** (`4864e12`): `check` bien y `orca plugin test` 668/668, corridos también por el orquestador. Falta, con el paso 1: probarlo con la salida real de `estado` y las capturas a 320 px (escenario `te-toca`).
+
+**Paso 1 aceptado** (`c658e57`): `test_estado`, guardia, traza y skill en verde; copias iguales; `plugin check` bien. Con el buzón real, «En espera» sale bien y marca «Te toca» en una pregunta abierta. Hoy no hay cerrados, suspendidos ni dormidos reales: esas filas solo tienen fixtures. `main` (`6010260`) integrado, control 1.
+
+**En curso, sobre el commit de este registro:** adversario (Sonnet, worktree `observabilidad-panel-e1-adv`, encargo en `/tmp/obs-panel-e1/adv.md`), `/code-review medium` y las cuatro de `pr-review-toolkit` (tests, errors, comments, types; Sonnet). Con todo, un solo arreglo; después, audits, release y prueba final.
