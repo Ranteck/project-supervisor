@@ -1,5 +1,5 @@
 # Spec: reparto de workers según la cuota del momento (desde intent.md 2026-12-22)
-Estado: borrador
+Estado: aceptado
 
 **Despacho:** worker, revisor o consulta lanzado por Orca. **Bolsas:** Codex, Gemini, Claude/GPT de Antigravity, Claude
 personal y Claude principal.

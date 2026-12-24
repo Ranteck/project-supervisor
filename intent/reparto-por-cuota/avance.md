@@ -27,3 +27,7 @@
 - Reglas vigentes que el spec cambia, para mostrarle a Denis: Sonnet pasa al primer lugar; seguridad, adversario, prueba
   final y arreglos sin causa ya no bajan de nivel por cuota.
 - Para el plan: `~/.codex/AGENTS.md` y `~/.gemini/GEMINI.md` copian la tabla vieja y se regeneran fuera de `aislado`.
+
+## 2026-12-24 · spec aceptado
+- Denis lo aceptó por el panel (`msg_c1367c61a8b4`, a, sobre `msg_d1c61fb88974`), con los riesgos y las dos reglas que
+  cambian a la vista.
