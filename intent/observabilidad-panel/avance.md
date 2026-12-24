@@ -235,3 +235,6 @@ pestaña abierta: Orca se la entrega sola.
 Workers: `claude-personal`, Sonnet, hasta las 23:00 del 24/12; después `claude`, solo por ese día. Pasado ese día, solo la personal.
 
 **Pendientes.** Sin preguntas abiertas, gates, workers, despertadores ni procesos de fondo.
+
+**Recordatorio de Denis** (en la pestaña, al traspasar): «no te olvides de pasar los audit de impecable, unslop y unslop-anything». Ya están en el
+intent y en el plan; van sobre el último commit que se instala.
