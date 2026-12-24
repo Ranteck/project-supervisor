@@ -125,3 +125,8 @@ revisión independiente; después `freno pedir` para integrar, con el diff final
 **Pregunta abierta:** `msg_1a7a4e211ad9` (modelo de `probar-frenos` con `claude`), gate `gate_d386236a0cad` sobre `task_8862413918f1`. Mirar si contestó antes de la prueba final: con a) el cambio entra antes, y así
 no hace falta otra. Si no contestó, no frena.
 **Para el cierre:** turno real de Codex desde el 26/12; la deuda de `medidas.py` anotada en las revisiones.
+
+## 2026-12-24 · modelo de `probar-frenos` con `claude`
+Denis, por el panel (`msg_44268616ec66`, a `msg_1a7a4e211ad9`): «a) Sí, cambiar el modelo de la prueba a Sonnet». Es una excepción puntual a «no se toca `probar-frenos`» del plan, solo para `claude`;
+`claude-personal` sigue con Haiku. Gate resuelto. Falta comprobar que Sonnet acepte el script: se ve al correr `probar-frenos claude` después del merge.
+`probar-telemetria` sobre `ee77cf0`: 9/9 con Codex y 5/5 con cada Claude.

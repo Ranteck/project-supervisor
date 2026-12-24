@@ -124,6 +124,7 @@ Donde difiere de las tareas de arriba, vale esto:
 - «Parcial» también marca un turno de Codex interrumpido y una terminal con tokens en más de una señal.
 - El consumo que llega después del fin de una tarea va a la última tarea iniciada antes en esa terminal, no a la última de la lista.
 - `probar-telemetria` suma el caso «codex anidado».
+- `probar-frenos claude` usa Sonnet en vez de Haiku, que se negaba a correr su script (Denis, `msg_44268616ec66`, a). `claude-personal` sigue con Haiku.
 
 ## Tests por requisito
 | Test | REQ |
@@ -139,7 +140,7 @@ Donde difiere de las tareas de arriba, vale esto:
 | Ahora | Espera |
 | --- | --- |
 | Todo el código, con Claude y Codex reales y API simulada | Un turno real de Codex aislado, con revisión automática: desde el 2026-12-26 19:06 |
-| Dos turnos reales de `claude` aislados en foco, después del merge | `probar-frenos claude`: Haiku se niega al script de operaciones permitidas; decide Denis |
+| Dos turnos reales de `claude` aislados en foco, después del merge | `probar-frenos claude` con Sonnet: con cuota en la cuenta principal; sin comprobar que Sonnet acepte el script |
 | El rechazo en segundo plano de un ejecutor sin repetir la prueba | `probar-frenos claude-personal` y `codex`: con cuota en cada cuenta; Codex además arrastra una falla propia (`intent/deuda.md`) |
 
 Integrar no espera la segunda columna. El intent no se cierra ni se archiva hasta que esté.
