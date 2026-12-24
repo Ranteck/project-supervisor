@@ -79,3 +79,15 @@
   `revision-por-riesgo-p4/contar`) y paso 3 `task_e3c649993539` (`ctx_8fdbd30d1ccb`, `revision-por-riesgo-p5/pipeline`).
 - El encargo del paso 4 está en `encargo-trading-engine.md`. El paso se acepta con la evidencia que devuelva su
   orquestador, no al mandarlo.
+
+## 2026-12-24 · paso 1 aceptado · run run_963369fe54ed · task_13b7ede31e76 y arreglo task_532b471e55fb
+- Revisado el diff completo (`6485b3b`). Dos arreglos pedidos en la revisión: una rama sin alta queda sin resolver, no
+  «no delegada»; un error al contar deja «Sin datos» y no tira `metricas`.
+- Corrido por el orquestador en `aislado`: medidas, metricas, cierre, nivel, traza, control y responder en verde; estado
+  107 de 108, con `git branch -d` negado por `aislado` también en la base.
+- **Falta antes de integrar a `main`:** `test_freno` y `test_firma` sin parches. Adentro de `aislado` no pueden correr; se
+  miran en la corrida de GitHub.
+- Historial real: 6 contadas y 1 sin resolver (`7d649e4`, entró por `reset`); ninguna delegada.
+- Quedan sin resolver, además de lo que nombra el plan: `revert` y el merge de una rama remota. Un commit directo cuenta
+  para el proyecto, sin feature.
+- REQ-12: la 6.7 está en las reglas de Claude, Codex y Gemini.
