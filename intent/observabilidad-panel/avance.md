@@ -214,3 +214,24 @@ nunca se pusheó. El trabajo local sigue.
 **Push habilitado con un control** (supervisor, `msg_150a9a2dd89c`, reemplaza el freno). Antes de cada push y después de traer `main`:
 `git merge-base --is-ancestor 4b364e7 HEAD` tiene que salir con 1. Con 0, no pushear y avisarle al supervisor. No traer `review-md/orq`,
 `aprender-de-fallas/orq` ni `ajuste-scripts/base`.
+
+## 2026-12-24 · traspaso · sesión 329f2116-d5f3-47f4-abf2-3aa7aebdc4be
+
+**Hecho.** Spec (`msg_5026eb528802`, a) y plan (`msg_a1b7b1e8ceb3`, a) aceptados por Denis. Gates resueltos. Pasos creados: `task_345828e892fa`
+(1, `estado`), `task_72c8feb1cd5e` (2, panel), `task_418cb299a4cf` (3, regla). Sin código. Rama sin pushear.
+
+**Lo próximo.** Lanzar los tres a la vez, uno por worktree, con base en el commit de este registro y `worker-start --spec … --parent <paso>`. A cada
+worker: el paso textual, el contrato del plan, `spec.md`, correr `grafos` en su carpeta, no abrir secretos, commitear en su rama y no pushear.
+
+**Decisiones del orquestador.**
+- Sin decisión aparte en `decisiones/`: el contrato son campos opcionales, como hizo `dormidas-motivo`, y está en el plan. Fable no lo revisó
+  (solo si Denis lo pide).
+- `intents-sin-arrancar/orq` y `feat/preguntas-al-panel` tocan los mismos archivos, sin choque de lógica.
+
+**Descartado.** Guardar 7 días más lo que le toca a Denis: eligió dejarlo como está. Que `estado` marque «Te toca» por una respuesta sin leer con la
+pestaña abierta: Orca se la entrega sola.
+
+**Límites vigentes.** Foco, sin `firma` ni `aislado`; frenos para integrar y publicar; control `4b364e7` antes de cada push (sección anterior).
+Workers: `claude-personal`, Sonnet, hasta las 23:00 del 24/12; después `claude`, solo por ese día. Pasado ese día, solo la personal.
+
+**Pendientes.** Sin preguntas abiertas, gates, workers, despertadores ni procesos de fondo.

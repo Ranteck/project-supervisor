@@ -1,5 +1,5 @@
 # Plan: por qué está cerrada cada pestaña y si te toca algo (desde spec.md 2026-12-24 e intent.md 2026-12-24)
-Estado: borrador
+Estado: aceptado · Firmó: Denis (`msg_a1b7b1e8ceb3`, a)
 
 **Contrato.** Campos nuevos y opcionales en el JSON de `estado`; sin ellos, el panel queda como hoy; uno inválido se descarta. Con
 `--pregunta` no van.
