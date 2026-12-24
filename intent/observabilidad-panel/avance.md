@@ -287,3 +287,30 @@ Denis por el cartel de Antigravity; no frena nada. Si contesta que sí, Gemini r
 - Menor, tests: con un `decisión:` del orquestador, la respuesta sin leer del panel sigue marcando (`estado:418`). Más: `waiting_at` distinto en el test del panel; dormida quieta con `espera:` vieja.
 - Menores de comentarios: `estado` 417, 698 y 1301, `resumen.md:47`, `README.md:5`, `fuentes.ts:580`, `test_estado.py:2664`, `worker.test.ts:4913`, `SKILL.md:433`.
 - Descartado: avisar con `onDiscard` un campo inválido (el contrato lo descarta y la fila queda como hoy).
+
+## 2026-12-24 · traspaso · sesión 76fe81bb-3580-4101-9fc8-da2f6bf838fc
+
+**Hecho.** Los tres pasos, aceptados e integrados. `main` integrado hasta `26d203a` (control `4b364e7`: 1). Concilio de la regla cerrado. Revisiones del código terminadas y registradas
+(`/code-review medium`, las cuatro de `pr-review-toolkit`, adversario). Tests del adversario integrados: fallan por cuatro defectos sin arreglar. El escenario E134 ahora es **E139**.
+
+causa: la regla de cierre no decía qué hacer con una pausa pedida por Denis, y el agente mandó una `pregunta:` · capa: test · cambio: la regla lo dice (`0c68370`) y E139 (a) lo exige; falla 2 de 2 antes, pasa 3 de 3 después
+
+**Lo próximo.**
+1. Lanzar el arreglo único: `notas/arreglo-primera-entrega.md`, un worker Sonnet medium en worktree nuevo desde el commit de este registro, título
+   `arreglo primera entrega (h_b17fb287a6e0, h_dfc131ba9104, h_c92859ba247a, h_60ee74808697)`, `--parent task_345828e892fa`.
+2. Revisarlo e integrarlo. Correr E139 (`correr-escenario E139 --hc-dir handoff-clear/skills/handoff-clear --profile-dir <copia de CLAUDE.md y AI-NATIVE-SDLC.md> --login-dir
+   ~/.claude-personal`), porque cambia el texto de la regla.
+3. `main` integrado; audits `impeccable`, `unslop` y `unslop-anything` sobre el último commit que toca `supervisar-orca/`; release en `supervisar/orca-catalog.json`; prueba final.
+4. Al integrar en `main`: `freno`, con OK de Denis por el panel.
+
+**Decisiones del orquestador.**
+- Una respuesta libre ya leída sigue ganando sobre el motivo: regla 2 del plan aceptado.
+- Un campo inválido se descarta sin `onDiscard`: lo fija el contrato.
+
+**Sin verificar.** El panel a 320 px (`orca plugin shot --scenario te-toca` pide la ventana de Orca oculta, y Denis no puede minimizarla): va con el panel instalado. Filas cerradas, suspendidas y
+dormidas con datos reales: hoy no hay ninguna. Riesgo sin comprobar: tras un traspaso, una respuesta dirigida al handle viejo podría quedar con `read` 0 y dejar «Te toca» fijo; de 706
+respuestas, las 3 con `read` 0 nunca se entregaron.
+
+**Cuota.** Codex, sin cuota hasta el 26/12 19:05. Gemini, cerca de 4 % semanal hasta el 27/12. Desde las 23:00 del 24/12 los workers van en la cuenta `claude`, solo por ese día.
+
+**Pendientes.** Sin preguntas abiertas, gates, workers, despertadores ni procesos de fondo.
