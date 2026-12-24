@@ -200,3 +200,8 @@
 - Denis pidió que Fable revise si el intent o la arquitectura están mal planteados: consulta en `/tmp/reparto-fable/2-criterios.md`, con la cuenta
   personal (`term_6c4a22ea-6185-4f23-88da-270b8230d4b7`). Hasta su respuesta no se aceptan los pasos 1 a 4 ni arranca el 5.
 - Cuenta principal con 8 % de las 5 h a las 18:24; se renueva a las 23:00. Se le preguntó a Denis si los workers pasan a la personal.
+- Respuesta de Fable en `consultas/2-criterios-respuesta.md`: seguir, con ajustes. El intent está bien planteado y la arquitectura es adecuada, aunque
+  no la más chica (sobra envoltura en `despachar`). E22 falla por la consigna de (c) y por correr en Haiku; se propone como arreglo aparte.
+- Pasos 1 a 4 aceptados. Antes del merge falta un despacho real por ejecutor disponible, `metricas` con ese registro y la prueba final.
+- A Denis, con gate en el paso 5: margen mayor en la cuenta del orquestador (`msg_01c073bd2327`) y salida de emergencia (`msg_12adc41e9ce2`). Sin gate: con qué
+  cuenta van los workers (`msg_1dcc1061cbe9`). El `hallazgo` de la consulta se registra con sus respuestas.
