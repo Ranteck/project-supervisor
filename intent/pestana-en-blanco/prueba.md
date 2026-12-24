@@ -23,3 +23,11 @@ Orca deja montada la última vista ocultada y desmonta las otras a los 5 minutos
 | `montada` conectada y `control` no | hipótesis falsa: rehacer la causa |
 
 Al terminar, cerrar solo esas dos pestañas y borrar esos dos workspaces. Si se confirma, conviene repetirla una vez.
+
+**No se puede acortar:** Orca cuenta los 30 minutos desde la última vez que la pestaña se vio, no solo desde que terminó su turno
+(`agent-hibernation-host-evidence-*.js`, `effectiveIdleStart`). El umbral es un ajuste global: bajarlo dormiría también las pestañas de
+Denis. Conviene correrla cuando Denis deje la PC, prendida y sin suspender.
+
+## Intentos
+- **1, 2026-12-23 23:31, no válido:** a las 23:44 alguien cambió de workspace, antes de que las pestañas se durmieran
+  (`msg_ff3922366faa`). No dice nada sobre la hipótesis.
