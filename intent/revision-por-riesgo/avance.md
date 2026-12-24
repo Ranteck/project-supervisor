@@ -28,3 +28,18 @@
 ## 2026-12-24 · plan en borrador · run run_963369fe54ed
 - Consulta 8.3 a Fable 5.2 (`consultas/1-plan-respuesta.md`), aplicada entera; no contradice nada aprobado.
 - Falta: recortar `plan.md` a 750 palabras, revisarlo con contexto fresco y mandar la `pregunta:` a Denis.
+
+## 2026-12-24 · traspaso · sesión 389f02ca-a6b0-4033-b810-50a024b085e9
+- **Hecho:** spec aceptado por Denis; consulta 8.3 aplicada; plan en borrador (`eb2cce5`), 775 palabras.
+- **Decisiones:** las del plan y `consultas/1-plan-respuesta.md`. Sin revisión cruzada 8.4: no hay contrato
+  público ni datos que migrar; alcanzó con la 8.3 (criterio del orquestador).
+- **Descartes:** registro nuevo en el hook de `freno` y SHA de `avance.md` como fuente (motivos en la respuesta);
+  gravedad en house rules 6.5, que es pública y no sabe de `metricas`; avisar a Denis los PR de terceros, que
+  pediría una credencial.
+- **Hallazgos abiertos:** ninguno. Verificado acá: el `gc.auto 0` es del entorno de `aislado`, y el reflog de
+  `main` tiene un `pull` y un `amend`. Sin verificar: `permissions: {}` con artefactos.
+- **Workers:** los dos revisores terminaron y sus worktrees se borraron. `freno limpiar` negó borrar las ramas
+  `revision-por-riesgo-p1/revision-spec` y `-p2/revision-spec`; motivo sin averiguar, se reintenta al cerrar.
+  La tarea `task_669361790594` («plan …») se completa cuando Denis acepte el plan.
+- **Lo próximo:** recortar el plan a 750 palabras, revisión fresca en `revision-por-riesgo-p3/revision-plan`
+  (Claude en `aislado`; Codex sin prueba vigente) y `pregunta:` a Denis.
