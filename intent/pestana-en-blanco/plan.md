@@ -15,8 +15,8 @@ Son documentos: en lugar de tests automáticos, cada fila es una comprobación d
 | --- | --- |
 | El relevamiento dice que es de Orca, 1 de 5 en los intentos 2 y 3, causa sin determinar e hipótesis descartadas | REQ-1 |
 | Un lector sin contexto encuentra en el reporte, en inglés, todo lo que pide el escenario «Reportarla» | REQ-2 |
-| Cada dato del reporte sale de `relevamiento.md` o `prueba.md`, y toda explicación dice que no está confirmada | REQ-3 |
-| Búsqueda en todo el diff de la rama: sin correos, `/home/`, ids de sesión en el reporte, otros proyectos ni imágenes | REQ-4 |
+| Cada dato del reporte sale de «Datos para el reporte» del relevamiento, y toda explicación dice que no está confirmada | REQ-3 |
+| Búsqueda en todo el diff de la rama: sin correos, carpetas personales, otros proyectos ni imágenes; en el reporte, tampoco ids de sesión | REQ-4 |
 | La respuesta de Denis consta, y la huella del texto es la que aprobó | REQ-5 |
 | La fila de deuda dice que es de Orca, que se repitió, que la causa no se determinó, y nombra el relevamiento y el reporte | REQ-6 |
 | `git diff --stat main...HEAD -- supervisar-orca` sale vacío | REQ-7 |
@@ -26,14 +26,11 @@ Son documentos: en lugar de tests automáticos, cada fila es una comprobación d
    - `reporte-orca.md`: la primera línea es el título, sin `#`; la segunda va vacía; desde la tercera, el cuerpo tal como se publica, sin
      notas internas. Secciones: What happens, Steps to reproduce, Expected, Actual, Frequency, Log evidence, What does and does not
      recover it, Environment, Possibly related.
-   - Los pasos son los del intento 2 de `prueba.md`, dichos sin nombres propios: dos workspaces con una pestaña de Claude cada uno,
-     ocultos hasta que hibernan, despertados con `orca terminal send` y Ctrl+U sin Enter, y mostrados después.
-   - La frecuencia es 1 de 5 en pruebas, más dos casos en uso normal: uno despertado por CLI y otro por un mensaje de orchestration.
-     Aclara que en el intento 3 los mismos pasos con tres pestañas no fallaron.
-   - La evidencia compara `session-created`, foco correcto y `session-attached`, ausente en la que falla. No cita nombres internos del
-     código de Orca ni las hipótesis: una no se confirmó y la otra es falsa.
+   - Los datos salen solo de «Datos para el reporte» de `relevamiento.md`, sin nombres propios. No cita nombres internos del código de
+     Orca ni las hipótesis: una no se confirmó y la otra es falsa.
+   - La frecuencia dice también que el intento 3 no falló y que uno de los otros dos casos lo despertó un plugin.
    - #73557 va como parecido, no como la misma falla.
-   - `deuda.md`: se reescribe el texto de la fila a mano y se vincula al intent con `deuda vincular`. No se tocan otras filas.
+   - `deuda.md`: nombra las rutas ya archivadas (`intent/archivo/pestana-en-blanco/…`). Se reescribe el texto de la fila a mano y se vincula al intent con `deuda vincular`. No se tocan otras filas.
 2. **Pedir el OK de Denis sobre el texto** (REQ-5): `pregunta:` aparte con la ruta y la huella del archivo, después de `/code-review` y antes
    de la prueba final. Si el texto cambia, se pregunta de nuevo.
 
@@ -45,8 +42,9 @@ Son documentos: en lugar de tests automáticos, cada fila es una comprobación d
 ## Entrega y vuelta atrás
 Antes de la prueba final: `/code-review medium main...pestana-en-blanco/orq`. `pr-review-toolkit` no aplica: el diff no tiene código,
 tests, tipos ni manejo de errores.
-Después del merge: con el OK de Denis, publicar un issue nuevo en stablyai/orca. `gh` no funciona dentro de `aislado`: se corre afuera, por
-`freno`, según `segundo-plano.md`. Después, archivar y anotar el enlace en `avance.md` y en la fila de deuda. Sin el OK, anotar que no se reportó.
+Después del merge: con el OK de Denis, publicar un issue nuevo en stablyai/orca. `gh` no funciona dentro de `aislado`, así que Denis corre
+afuera el `freno pedir` y el `gh issue create`: van listos para copiar en una `pregunta:`. Después, anotar el enlace en `avance.md` y en
+la fila de deuda, y archivar. Sin el OK, anotar que no se reportó.
 Comprobación: el issue abierto tiene el título y el cuerpo del archivo aprobado.
 Señal para volver atrás: el issue publicado trae un dato privado o no coincide con el texto aprobado.
 Cómo deshacer: corregir o cerrar el issue con el OK de Denis; puede quedar visible en su historial. Los documentos se revierten con el

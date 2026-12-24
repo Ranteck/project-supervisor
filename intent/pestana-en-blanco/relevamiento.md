@@ -68,3 +68,24 @@ salir una de la cuenta, otra pasa a ser la oculta más reciente y se monta.
 
 **GitHub** (búsqueda del supervisor, `msg_66d7c3b80181`; por texto, sin Discussions): ningún issue igual y ninguna versión posterior a la
 1.4.321. El más parecido es stablyai/orca#73557, cerrado en la 1.4.315: ahí Orca mataba la sesión; acá sigue viva y sin vista.
+
+## Datos para el reporte
+
+Solo estos pueden ir en el texto público.
+- **Entorno:** Orca 1.4.321 (AppImage), Linux x86_64 con Wayland, Claude Code 2.1.357 instalado, hibernación de agentes activada con
+  el umbral por defecto de 30 minutos.
+- **Reproducción (intento 2):** dos workspaces, cada uno con una pestaña de Claude con su turno terminado y otra de consola. Se mostró la
+  primera, 6 s después la segunda y 6 s después un tercer workspace. A los 32 minutos hibernaron las dos.
+
+  | Pestaña | `session-exited` | `session-created` | Mostrada | `session-attached` |
+  | --- | --- | --- | --- | --- |
+  | primera | 00:28:09.1 | 00:28:22.0 | 00:28:41 | nunca: en blanco |
+  | segunda | 00:28:10.5 | 00:28:23.9 | 00:28:30 | 00:28:30.9: se ve bien |
+
+- **Cómo se despertaron y mostraron:** `orca terminal send` con Ctrl+U y sin Enter; `orca terminal switch`. Los `session-*` son de
+  `daemon.log`.
+- **Lo que no la arregla:** ir a otro workspace y volver. La vista previa de `orca terminal list` seguía mostrando la interfaz de Claude
+  completa. **Lo que la recuperó** en el caso de las 21:47: reabrir Orca.
+- **Frecuencia:** 1 de 5 en las pruebas de los intentos 2 y 3. El 3 repitió los pasos con tres pestañas, despertadas entre 1 y 8 s después de
+  hibernar, y no falló. Fuera de esas pruebas se vio dos veces más: una pestaña despertada con `orca terminal send` desde un plugin, y
+  una de uso normal, despertada por un mensaje de orchestration, sin que el plugin la despertara.
