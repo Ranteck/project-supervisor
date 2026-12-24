@@ -210,3 +210,7 @@ tres pasos y traspasar a una sesión en effort medium antes de lanzar workers.
 
 **Push frenado** (supervisor, `msg_337de7cac9c7`, 19:13): no pushear ninguna rama ni traer `main` o `aprender-de-fallas/orq` hasta que avise. Esta rama
 nunca se pusheó. El trabajo local sigue.
+
+**Push habilitado con un control** (supervisor, `msg_150a9a2dd89c`, reemplaza el freno). Antes de cada push y después de traer `main`:
+`git merge-base --is-ancestor 4b364e7 HEAD` tiene que salir con 1. Con 0, no pushear y avisarle al supervisor. No traer `review-md/orq`,
+`aprender-de-fallas/orq` ni `ajuste-scripts/base`.
