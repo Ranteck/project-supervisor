@@ -78,3 +78,9 @@ Pestaña `term_3ade5bfa-42d5-4ef2-8921-ef23457085a2`. Traspaso por plan aceptado
 - **Para los workers:** el paso trae solo su tarea. El spec de cada worker suma Global Constraints, Review Focus y las decisiones 1 y 2.
 - **Decisiones y descartes:** sin nuevos; valen los del traspaso anterior.
 - **Lo próximo:** lanzar T1, T2, T3 y T5 a la vez; T4 cuando T1 esté integrada; T6 al final.
+
+## 2026-12-24 · sesión b687cfbd-3c29-448c-98f4-9033842c88af
+Retomó el run con `claude-personal`; alta `msg_e0a25a0ace15`. Trajo `main` local (`58318a8`, `revision-por-riesgo`) sin conflictos; el
+control de `4b364e7` salió con 1. Workers en marcha, Sonnet 5.6, cada uno en su rama `preguntas-al-panel/<nombre>`:
+- T1 `control` (high) `ctx_be8a88e09e81` · T2 `estado` (high) `ctx_5f70afe711a3` · T3 `panel` (medium) `ctx_66a037a14c37` · T5 `reglas` (low)
+  `ctx_4c0b3c0801db`.
