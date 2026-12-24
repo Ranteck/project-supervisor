@@ -20,3 +20,6 @@ costo sale vacío o mal. Falta mirar si el `env` de un `settings.json` puede cam
 ## 2026-12-24 · revisión del spec
 Una revisión nueva (`ctx_114201e2be96`, Opus 5.6, effort medium) sobre `1e61395`: `con-cambios`, 3 importantes y 7 menores. Comprobé en el código los tres
 importantes y apliqué todos. La versión corregida no tuvo otra revisión. Va a Denis para su OK.
+
+**Pregunta abierta:** `msg_f265b0bfe0a7`, aprobación del spec (huella `9e1b24d75313`), con gate sobre `task_98ae62b2901c`. Con a): cabecera a `Estado: aceptado`, commit, resolver el gate y
+avisarle al supervisor el commit.
