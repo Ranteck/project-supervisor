@@ -25,3 +25,6 @@
 - **Archivos compartidos:** `medidas.py`, `metricas` y `SKILL.md` de supervisar con `revision-por-riesgo` y
   `dormidas-motivo`. `hallazgo`, `ai-native-sdlc` y `jam-noctura/skills/turno-noche/assets/informe.md` no los toca
   ninguna de las dos (según sus planes y ramas de hoy).
+- **Los dos informes:** `~/Documentos/revision-por-riesgo/informe-como-anthropic-larga-mas-codigo.pdf` (I1) e
+  `informe-como-aprendio-anthropic.pdf` (I2). Las líneas citadas salen de `pdftotext -layout`; las que comprobé de
+  Fable (I2 L864-884) coinciden. `.consulta/` ya no existe.
