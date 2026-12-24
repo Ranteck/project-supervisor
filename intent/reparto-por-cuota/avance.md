@@ -230,3 +230,6 @@
 - Margen despachado por `repartir`: `ctx_f5603b656ccd` (`-p16`, rama `reparto-por-cuota-p16/margen`, `term_5b7cdeb2…`, Sonnet medium en la personal).
   Es el segundo despacho real; la lectura de cuotas ya era vieja y lo lanzó como «desconocida», según REQ-4.
 - **Lo próximo:** revisar e integrar el margen, `/code-review medium` desde `0ff6025` y la prueba final.
+- Margen (`a6c4019`) leído entero e integrado; `main` no traía nada nuevo. Suite de Python sobre `adca030`: 1215 tests, sin fallas.
+- `/code-review medium` de `e4de484...adca030` despachado (`encargos/revision-2.md`, `-p17`). El toolkit no se repite: ya corrió sobre la
+  implementación y lo nuevo es chico.
