@@ -168,3 +168,6 @@
   causa: integré el arreglo 1 mientras corría la suite, que mezcló tests viejos con código nuevo · cambio: la suite se corre con el
   árbol quieto, en un worktree propio.
 - **Lo próximo:** revisar e integrar los arreglos 2 y 3, correr la suite completa y `plugin.sh`, y aceptar los pasos 1 a 4.
+- Arreglos 3 (`4024e7f`) y 2 (`6a6a014`) leídos e integrados, y `main` traído (`f690bcf`). Un miembro de concilio cortado se relanza con
+  `--tipo revision` (`09603a2`): un concilio no admite `--task`.
+- `msg_39db64f96497`: Denis corre `leer-cuotas` sin `--muestra`; frena el paso 5 (gate). De ahí sale `entrega/lectura-real.json`.
