@@ -18,10 +18,14 @@ estaba ahí (`mapa.md`) y quedan dos huecos.
   «volver el proyecto a foco» como recomendada.
 - trading-engine tiene un pipeline de chequeo «como haría alguien de devops»: en cada push y PR, desde
   una copia limpia, corre los chequeos y tests que ya existen, y si algo falla le avisa a Denis.
+- project-supervisor tiene un pipeline de chequeo: en cada push y PR, desde una copia limpia, corre
+  las pruebas que ya existen y pasan ahí, y si algo falla le avisa a Denis. Las que no pueden correr
+  en GitHub quedan nombradas en el pipeline, con el motivo, y se siguen corriendo en la PC.
 - House rules pide ese pipeline en los proyectos de código con tests («ya debería serlo»).
 
 ## Usuarios y sistemas afectados
-Denis; `metricas` y la revisión del piloto; trading-engine; `HOUSE-RULES.md`.
+Denis; `metricas` y la revisión del piloto; trading-engine; project-supervisor;
+`HOUSE-RULES.md`.
 
 ## Restricciones
 - No cambia quién aprueba qué ni agrega otras preguntas o firmas para Denis.
@@ -31,7 +35,7 @@ Denis; `metricas` y la revisión del piloto; trading-engine; `HOUSE-RULES.md`.
 
 ## Fuera de alcance
 - Lo que `mapa.md` marca «ya está» o «no entra».
-- Un pipeline en project-supervisor: «es un conjunto de skills». Tampoco se despliega nada.
+- Desplegar algo desde un pipeline.
 - Cómo aprende el harness de sus fallas: es `intent/aprender-de-fallas`.
 - Quitar pasos de revisión de las máquinas: se decide con datos del piloto.
 
@@ -42,3 +46,6 @@ privado.
 ## Cambios
 - 2026-12-22: Denis lo aceptó en la pestaña del supervisor («si, tal cual»), después de que se le
   explicara qué implica (decisiones del mensaje `msg_0607da370d36`).
+- 2026-12-24: Denis reabrió la decisión de dejar afuera las pruebas de project-supervisor en GitHub
+  (`msg_f532f7f74303`, a): el proyecto ya tiene más de mil pruebas y dependen de que un agente las
+  corra. Entra su pipeline, con las que pasan en una copia limpia.

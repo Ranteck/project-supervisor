@@ -1,0 +1,66 @@
+# Un rojo avisa (lo manda GitHub) y no bloquea el merge: no hay protección de rama.
+# Dos trabajos para que lo que se instala o corre no alcance el permiso de lectura.
+name: chequeos
+
+on:
+  push:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  # Tiene el permiso de lectura: no ejecuta nada del repo.
+  copiar:
+    name: copiar el repo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # El tar conserva los archivos ocultos y los permisos de ejecución.
+      - run: tar -C "$GITHUB_WORKSPACE" -cf "$RUNNER_TEMP/repo.tar" .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: repo
+          path: ${{ runner.temp }}/repo.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  probar:
+    name: correr las pruebas
+    needs: copiar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: repo
+          path: ${{ runner.temp }}/copia
+      - name: Abrir la copia
+        run: tar -C "$GITHUB_WORKSPACE" -xf "$RUNNER_TEMP/copia/repo.tar"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Instalar lo que usan las pruebas
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes bubblewrap ripgrep systemd zsh
+          # Ubuntu restringe los user namespaces con AppArmor.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Comprobar bwrap y systemd-socket-activate
+        run: |
+          if ! /usr/bin/bwrap --ro-bind / / --dev /dev --proc /proc --unshare-pid true; then
+            echo "::error title=chequeos::bwrap no puede crear namespaces en este runner; las pruebas de aislado no se pueden correr"
+            exit 1
+          fi
+          if ! command -v systemd-socket-activate; then
+            echo "::error title=chequeos::falta systemd-socket-activate"
+            exit 1
+          fi
+      - name: Pruebas
+        run: python3 tests/ci.py
