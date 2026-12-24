@@ -52,8 +52,8 @@ En paralelo, con test primero.
 
 ## Riesgos
 - Cerrar un diálogo o despertar una dormida puede renovar la hora: pasa a «No avisó qué espera».
-- Aislada con algo de fondo: figura trabajando.
-- Muchas tareas `espera:`: la prueba final crea 30.
+- Aislada con algo de fondo figura trabajando.
+- Muchas `espera:`: la prueba final crea 30.
 
 ## Entrega y vuelta atrás
 Antes de la prueba final: `main` integrado; adversario; `/code-review medium`;
@@ -62,7 +62,7 @@ catálogo.
 Al integrar: `freno`, con OK de Denis.
 Después del merge: en la principal, `orca plugin update` y `restart` de `local.supervisar-orca`; `claude plugin update` en los
 dos perfiles; recargar las sesiones abiertas.
-Comprobación: `contentHash` igual al catálogo; un orquestador avisa, su fila lo dice y sale al retomar.
+Comprobación: `contentHash` igual al catálogo; un orquestador avisa, su fila lo dice y, retomando, sale.
 Señal para volver atrás: `estado` falla, una dormida no despierta o una pregunta deja de verse.
 Cómo deshacer: `git diff --binary <previo> <nuevo> | git apply -R --index`, `git commit -m "revert: dormidas-motivo"`, push,
 los pasos de arriba y hash previo.
