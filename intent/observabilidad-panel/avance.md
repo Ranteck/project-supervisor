@@ -144,3 +144,9 @@ números sobre datos nuevos, reescribir `spec.md` con el contrato como anexo y r
 4. Plan desde `notas/plan-preparado.md`, sin su paso 1, que ya es de `telemetria-aislado`.
 
 **Pendientes.** Sin preguntas abiertas, gates, workers ni despertadores. Los worktrees `p1` a `p7` están borrados. Nada para Fable.
+
+## 2026-12-24 · traspaso · sesión 0941d469-f333-4b54-a674-59f6698212f1
+
+El supervisor había confirmado que no había nada para este run (`msg_16c0d996cbac`) y la pestaña se cerró; Denis la reabrió desde el panel a las
+18:21. La sesión pasó su tope de contexto y se traspasa a una limpia, en el perfil `claude`. Nada nuevo: valen «Cuándo retomar» y «Lo próximo» de la
+sección anterior. `telemetria-aislado` va por el paso 2 de 4 y no está en `main`. Sin preguntas, workers, gates, despertadores ni procesos.
