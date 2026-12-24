@@ -278,3 +278,12 @@ Denis por el cartel de Antigravity; no frena nada. Si contesta que sí, Gemini r
 **Paso 1 aceptado** (`c658e57`): `test_estado`, guardia, traza y skill en verde; copias iguales; `plugin check` bien. Con el buzón real, «En espera» sale bien y marca «Te toca» en una pregunta abierta. Hoy no hay cerrados, suspendidos ni dormidos reales: esas filas solo tienen fixtures. `main` (`6010260`) integrado, control 1.
 
 **En curso, sobre el commit de este registro:** adversario (Sonnet, worktree `observabilidad-panel-e1-adv`, encargo en `/tmp/obs-panel-e1/adv.md`), `/code-review medium` y las cuatro de `pr-review-toolkit` (tests, errors, comments, types; Sonnet). Con todo, un solo arreglo; después, audits, release y prueba final.
+
+**Revisiones sobre `840d3b5`, comprobadas en el código** (tipos: sin hallazgos). Para el arreglo único:
+- Importante, errores: la fila de un caído corta la pregunta nombrada a 200 caracteres y oculta la completa (`panel.tsx:794`); un comando largo no se puede leer.
+- Importante, errores: despertó sin alta nueva, preguntó y se cerró: la pregunta queda como `missing_tab` y la fila dice «No avisó qué espera» (`estado:429`).
+- Importante, tests: falta «Te toca» en «En espera» con la pestaña abierta y una pregunta sin contestar, y con conflicto.
+- Importante, textos: `SKILL.md:232` se lee como si las opciones fueran en el asunto.
+- Menor, tests: con un `decisión:` del orquestador, la respuesta sin leer del panel sigue marcando (`estado:418`). Más: `waiting_at` distinto en el test del panel; dormida quieta con `espera:` vieja.
+- Menores de comentarios: `estado` 417, 698 y 1301, `resumen.md:47`, `README.md:5`, `fuentes.ts:580`, `test_estado.py:2664`, `worker.test.ts:4913`, `SKILL.md:433`.
+- Descartado: avisar con `onDiscard` un campo inválido (el contrato lo descarta y la fila queda como hoy).
