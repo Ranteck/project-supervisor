@@ -204,3 +204,11 @@ causa: el texto de «Capa» define la capa y enseguida dice «El cambio va ahí�
   sobre `msg_42fbd63acdb9`). La prueba final sigue como está.
 - **Muestras de la prueba final:** leí yo E133 (las tres), E134 (las tres), E135-1, E136-1, E136-2 y E137 (las tres): cumplen sus criterios. Faltan E84, E85,
   E135-2, E135-3 y E136-3, y el resultado de las suites, que siguen corriendo.
+
+## 2026-12-24 · relevo a la cuenta personal · sesión 157d3f55-9e26-4790-ae78-2d57d91cfbe3
+- **Motivo:** la cuenta principal quedó sin cuota hasta las 23:00. Mismo run; alta `msg_c06f641d8986`, perfil `claude-personal`. Bandeja sin mensajes nuevos.
+- **Muestras de la prueba final:** leí las que faltaban (E84 y E85, las tres de cada uno; E135-2, E135-3 y E136-3): cumplen sus criterios. Con las
+  que leyó la sesión anterior, quedan leídas las 21.
+- **Suites de la prueba final** (18:38, sobre `032719b`): todas las que terminaron dan `exit 0`, incluida `tests/espejos.sh`; sigue corriendo `tests/plugin.sh`, la última.
+- **Lo próximo:** esperar la entrega de `ctx_4f7d9f1f3e33`. Si no puede entregar por cuota, retoma a las 23:00; una prueba final nueva solo si
+  `tests/plugin.sh` falla o si el worker se perdió.
