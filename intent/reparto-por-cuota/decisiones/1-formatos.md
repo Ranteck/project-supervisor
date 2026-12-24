@@ -54,12 +54,14 @@ desde que se leyó, da `desconocida`.
 - `{"evento": "anulada", "hora", "id"}`: el lanzamiento falló y Orca no creó ningún despacho. Si `worker-start` falla pero
   devuelve un despacho, va su línea `despacho` y la reserva queda; si no se sabe (`outcome_unknown`), también queda.
 - `{"evento": "despacho", "hora", "reserva", "proyecto", "run", "despacho", "tarea", "terminal", "tipo", "nivel",
-  "sonnet_alcanza", "bolsa", "ejecutor", "modelo", "esfuerzo", "motivo", "fijado_por", "libre", "leida"}`.
-  `fijado_por` es `null` si eligió la tabla; `libre` son las ventanas de esa bolsa y `leida`, la hora de esa lectura.
+  "sonnet_alcanza", "aislado", "bolsa", "ejecutor", "modelo", "esfuerzo", "motivo", "fijado_por", "libre", "leida"}`.
+  `aislado` dice si la terminal se abrió con `aislado` (sin el campo, `false`); `fijado_por` es `null` si eligió la
+  tabla; `libre` son las ventanas de esa bolsa y `leida`, la hora de esa lectura.
 - `{"evento": "espera", "hora", "proyecto", "run", "tipo", "nivel", "bolsa", "renueva"}`: la que se renueva primero.
 
 **Descuento:** a lo libre de la última lectura buena se le resta el gasto medido del nivel por cada reserva de esa bolsa
-posterior a esa lectura y no anulada. `elegir` no reserva: solo muestra.
+posterior a esa lectura y no anulada. Solo con una lectura fresca: sobre una vieja, una estimación no puede
+bloquear la bolsa (REQ-4). `elegir` no reserva: solo muestra.
 
 Quien lee ignora líneas y campos que no conoce, y cuenta las líneas inválidas.
 El protocolo de Codex sale de `codex app-server generate-json-schema`, que anda adentro y sin credenciales
@@ -67,7 +69,7 @@ El protocolo de Codex sale de `codex app-server generate-json-schema`, que anda 
 
 `leer-cuotas --muestra` imprime la respuesta de cada proveedor con su estructura, sus números y sus fechas, y tacha todo
 texto que no sea un nombre de ventana o de modelo esperado. Con eso se corrige un formato mal supuesto; no se commitea.
-Sin verificar: el formato real de `agy usage`.
+El formato de `agy usage` salió de la muestra que corrió Denis (`msg_7ff2b0886257`).
 
 ## Consecuencias
 Una lectura tomada con workers en marcha todavía no ve lo que van a gastar: el descuento baja los cortes, no los
