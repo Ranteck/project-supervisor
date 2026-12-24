@@ -261,3 +261,7 @@ aislada con algo de fondo no se ve en la lista. Sin workers activos, preguntas a
 `test_catalogo` pasa (2 tests, 395 s) y los audits quedaron en `hallazgo` (`r_425233b0ca2e`). `main` sigue en `ee80478`, ya integrado, y
 `firma verificar --hasta plan` da `válida`. El SHA de este registro va al supervisor para `plugin.sh` y `espejos.sh`; con su resultado sale la
 prueba final. No van juntas: la máquina cargada pone en rojo `test_grafos` al azar (`msg_8549aea75dd8`).
+
+Suites de afuera sobre `62e0fb7`, corridas por el supervisor (`msg_359c8d787ea8`; salidas leídas): `plugin.sh` y `espejos.sh`, exit 0, y los 35
+archivos de `supervisar/tests`, bien. **En curso:** prueba final, `ctx_0547356b4b9e` (`task_6c90e2c35c94`, worktree `dormidas-motivo-p14`, pestaña
+`term_412906b9-5389-4c83-820a-2753cb412ace`). Con su entrega: registrarla acá, `hallazgo`, `cierre frena` y `freno pedir`.
