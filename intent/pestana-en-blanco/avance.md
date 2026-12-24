@@ -112,3 +112,52 @@ Flujo · "Hay un reporte para Orca listo para publicar" → cumple · título y 
 Limpieza: borré .codegraph/, graphify-out/ y .pytest_cache/ generados por mis corridas y mis temporales de /tmp; git status --porcelain vacío. No cambié ni publiqué nada.
 
 causa: el encargo pedía las suites completas dentro de `aislado`, donde las de `aislado` y `freno` no pueden pasar, y `main` ya traía tres casos en rojo de `test_cierre.py`, que lee reportes archivados · cambio: las suites se corren afuera, en un clon limpio, antes de la próxima prueba final, y esa espera al arreglo de `test_cierre.py` (rama `cierre-chequeos/orq`; `0d3fc2f` solo no alcanza, faltan esos casos y uno más que suma, `msg_cd1428d0a79e`).
+
+## 2026-12-24 · prueba final · run run_f8461aecbbe9 · task_c6a0762ecf75
+
+prueba final: aprueba · commit 298ef8dca6538a8cfbceb05e9f61a81a1603814f
+git rev-parse HEAD y git status --porcelain antes de empezar → pasa (SHA pedido, estado vacío)
+nivel → exit 0
+firma verificar pestana-en-blanco --hasta plan → exit 0
+grafos → exit 0
+git diff --check main...HEAD → exit 0
+git diff --stat main...HEAD -- supervisar-orca → exit 0
+REQ-1 → pasa
+REQ-2 → pasa
+REQ-3 → pasa
+REQ-4 → pasa
+REQ-5 → pasa
+REQ-6 → pasa
+REQ-7 → pasa
+Entrega y vuelta atrás → pasa
+bash tests/plugin.sh → exit 0, afuera, msg_918c8ee5876e
+bash tests/espejos.sh → exit 0, afuera, msg_918c8ee5876e
+supervisar/tests (los 34 archivos, cada uno en su proceso) → exit 0, afuera, msg_918c8ee5876e
+uv run --with pytest pytest ai-native-sdlc/tests → exit 0
+orca plugin test . --json → exit 0
+orca plugin check . --json → exit 0
+bash tests/readme.sh → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0
+nota: python3 -m pytest no está disponible (falta el módulo), por eso se corrió la variante con uv que da el encargo; los dos comandos de orca se corrieron desde supervisar-orca/.
+nota: el informe de las suites de afuera (msg_918c8ee5876e) nombra este mismo SHA, los tres comandos y exit 0.
+nota: lectura en frío del reporte, antes de los demás documentos; huecos que no lo hacen fallar: el paso 2 usa un tercer workspace que el paso 1 no crea; no dice qué pestaña queda seleccionada en cada workspace al mostrarlo; el paso 4 no da el comando literal para mandar Ctrl+U; no explica para qué sirve la pestaña de consola.
+nota: REQ-3, los datos del reporte coinciden uno por uno con «Datos para el reporte»; que la pestaña en blanco fue la primera en hibernar y despertar y la última en mostrarse sale de la tabla de eventos. No afirma ninguna causa.
+nota: REQ-5, la huella actual es 9c6f40776d6e, igual a la de la pregunta msg_6383ed25ed60, y la respuesta estricta de Denis es a (msg_29019eb18d58).
+nota: limpieza: borré .codegraph/ y graphify-out/ (ignorados, sin archivos versionados, creados durante esta sesión) y mis temporales; git status --porcelain queda vacío. No cambié ni publiqué nada.
+nota: la revisión de cierre la hice yo, sin lanzar otro agente y habiendo leído spec y plan. La sección Cambios del intent está vacía, sin enmiendas que revisar.
+Resultado esperado · "Queda dicho si la falla es de Orca, con una reproducción o con la constancia de que no se logró." → cumple · intent/pestana-en-blanco/relevamiento.md, sección Causa; prueba.md, intento 2
+Resultado esperado · "Hay un reporte para Orca listo para publicar" → cumple · intent/pestana-en-blanco/reporte-orca.md: título, línea vacía y cuerpo desde la tercera
+Resultado esperado · "se publica si Denis lo aprueba." → no verificable · el texto está aprobado (msg_29019eb18d58) y el plan publica después del merge
+Resultado esperado · "`intent/deuda.md` deja de decir que «no se repitió» y apunta a la causa y al reporte." → cumple · única fila cambiada de intent/deuda.md, con las rutas que tendrá al archivarse
+Restricciones · "Publicar en GitHub pide el OK de Denis sobre el texto exacto." → cumple · huella del archivo igual a la versión aceptada en msg_29019eb18d58; avance.md no anota publicación
+Restricciones · "El repo y el reporte son públicos: sin datos personales, rutas ni nombres de otros proyectos." → cumple · búsqueda y lectura de lo agregado en main...HEAD: sin correos, carpetas de usuario, otros proyectos ni imágenes; reporte sin ids
+Restricciones · "No reiniciar Orca ni cerrar o despertar pestañas ajenas." → no verificable · msg_5fbfef27b57c y msg_8ee8b404587b cuentan lo hecho con las pestañas de prueba, pero no prueban que no se haya tocado otra
+Restricciones · "No dar un caso por resuelto sin contrastarlo con `session-attached`." → cumple · relevamiento.md y prueba.md contrastan cada caso con session-attached
+Restricciones · "La prueba usa pestañas comunes, fuera de `aislado`, que abre el supervisor: excepción de Denis solo para esta prueba" → no verificable · la autorización consta (msg_40ac4dfc7a78, respuesta msg_80f9bb112eb4), pero los mensajes no muestran cómo se abrieron las pestañas
+Fuera de alcance · "Modificar Orca o su instalación." → cumple · el diff main...HEAD trae solo documentos de intent/
+Fuera de alcance · "Un rodeo en el panel" → cumple · git diff --stat main...HEAD -- supervisar-orca vacío
+Fuera de alcance · "El intent `dormidas-motivo`." → cumple · ningún archivo suyo en el diff
+Fuera de alcance · "Cambiar cuándo se duermen las pestañas." → cumple · sin cambios de código ni de configuración en el diff
+Preguntas abiertas · "Ninguna." → cumple · el intent no deja preguntas
+Finalización · "Estado: aceptado" → cumple · intent, spec y plan aceptados, pasos 1 y 2 hechos y árbol limpio
+Flujo · "Hay un reporte para Orca listo para publicar" → cumple · título y cuerpo salen del archivo aprobado como dice el plan; no volví a provocar la falla ni publiqué
