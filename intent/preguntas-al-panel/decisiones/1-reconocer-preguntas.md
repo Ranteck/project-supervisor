@@ -21,6 +21,10 @@ B. Es la única con el mismo resultado cada vez y un costo bajo. Lo que se le es
 la lista de pedidos se amplía con eso.
 Pedidos que cuentan sin «?», sin distinguir mayúsculas: `decime`, `avisame`, `confirmame`, `contestame`, `respondeme`,
 `necesito tu`, `necesito que`, `falta tu`, `espero tu` y `esperando tu`.
+También cuentan, solo como orden al empezar una frase, un ítem de lista o lo que sigue a una coma, dos puntos o «y», y con su tilde:
+`corré`, `corrélo`, `corrélos`, `ejecutá`, `abrí`, `entrá a`, `entrá en`, `tocá`, `pegá` y `hacé clic` (Denis, 2026-12-24,
+`msg_b8c48455a408`, respuesta `msg_ccda57a2c97b`, a). Frenan unos 18 turnos más de 1.677; «abrí» también puede ser algo que el agente
+cuenta que hizo, y en ese caso frena de más.
 Sin verificar: la revisión de Fable (8.3), que desde esta cuenta no se puede consultar; y el 8 %, que es una
 estimación por palabras en común.
 

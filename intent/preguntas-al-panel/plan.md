@@ -36,7 +36,8 @@ hook dentro del grupo `Stop` que ya existe, `timeout` 15 (así `test_traspaso.py
 - El archivo por pestaña de la decisión 2.
 
 - [ ] Tests de `reconocer`: los puntos 1 a 3 de Review Focus; «¿Lo borro?» y «Lo borro?» cuentan; una retórica cuenta; cada
-  pedido de la lista cuenta sin «?»; «avisame» dentro de otra palabra no.
+  pedido de la lista cuenta sin «?»; «avisame» dentro de otra palabra no; «1. Corré esto» cuenta, «el test corre solo» y
+  «ayer abrí la pestaña» no.
 - [ ] Tests de `sin-mandar`, con un `orca` falso como en `test_traspaso.py`:
 
 | Caso | Sale |

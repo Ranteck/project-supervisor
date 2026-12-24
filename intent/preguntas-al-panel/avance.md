@@ -38,4 +38,5 @@ No había workers en marcha. Denis aprobó el spec (`msg_c5415d5f8b7d`).
 `orq-observabilidad-panel` pasó una frase de Denis: «muchas veces me pasó que no sabía que tenía que correr un link, por
 ejemplo, o un script» (`msg_078fa5756125`). La lista aprobada no reconoce esas órdenes. Medido en 1.677 turnos desde el
 2026-12-17: sumar `corré`, `ejecutá`, `abrí`, `entrá a`, `tocá`, `pegá` y `hacé clic` al empezar la frase frenaría 18 turnos
-más. Cambia una decisión aprobada, así que se le preguntó (`msg_b8c48455a408`); sin respuesta, rige la lista aprobada.
+más. Cambia una decisión aprobada, así que se le preguntó (`msg_b8c48455a408`): a, sumarlas (`msg_ccda57a2c97b`). Quedó en
+`decisiones/1-reconocer-preguntas.md`.
