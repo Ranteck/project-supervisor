@@ -1,0 +1,63 @@
+diff --git a/claude/.claude/CLAUDE.md b/claude/.claude/CLAUDE.md
+index d44a639..b2ed3b5 100644
+--- a/claude/.claude/CLAUDE.md
++++ b/claude/.claude/CLAUDE.md
+@@ -83,49 +83,30 @@ contradice una regla mía o algo que aprobé, mostrame la diferencia y no la apl
+ 
+ ## Reparto con Codex y Antigravity
+ 
+-Los trabajadores de la regla 8 de house rules son Codex y Antigravity (`agy`), intercambiables,
+-con la skill `orchestration` de Orca. Pasá a cada uno el nivel de la tarea; ante la duda, el más bajo, y subilo si
+-se queda corto.
+-
+-| Nivel | Tareas | Codex | Antigravity (`--agent antigravity`) |
+-| --- | --- | --- | --- |
+-| Bajo | concilio de cambios de pocas líneas, arreglo con causa identificada (o `project-supervisor:ejecutor`) | `--model gpt-6.2-sol --effort low` | `--model gemini-helium-medium` |
+-| Medio | implementar, arreglar sin causa clara, bug sin causa, seguridad, otros concilios | `--model gpt-6.2-sol --effort medium` | `--model gemini-helium-high`, luego `--model gemini-4-carbon-medium` |
+-| Alto | solo si el medio se quedó corto en esa tarea, o si lo pido | `--model gpt-6.2-sol --effort high`, luego `--effort xhigh` | `--model gemini-helium-xhigh` |
+-
+-- Todo lanzamiento de Codex lleva el `--model` y el `--effort` de su nivel, aunque la guía de Orca diga agregar `--model` solo si lo nombré: esta tabla lo nombra. Sin `--model`, Codex usa el `model` de `~/.codex/config.toml` y, si falta, GPT-6.3 Astra.
+-- Los modelos tope (GPT-6.3 Astra, `gemini-4-neon-*`, `gemini-4-carbon-high`) se usan solo si lo pido, salvo Astra como segundo de Fable en la 8.4: gastan la cuota más rápido. Lo mismo `max` y `ultra` en Codex.
++Los trabajadores de la regla 8 de house rules son Codex, Antigravity (`agy`) y Claude en Sonnet. Qué
++proveedor, modelo y esfuerzo va en cada tarea, qué hacer sin cuota y la prueba de subagentes en Sonnet están en la
++skill `project-supervisor:repartir`. Workers, revisores, concilios y consultas se lanzan solo con su
++`repartir despachar`. Los modelos tope se usan solo si lo pido, salvo los casos de la 8.4.
++
+ - Supervisor y orquestadores corren en Opus 5.6: el supervisor en effort medium; el orquestador en high para intent, spec y plan, y en medium para ejecutar un plan aprobado. Fable 5.2 es el arquitecto de la regla 8.3 de house rules y el principal de la 8.4; GPT-6.3 Astra en Codex es el segundo de la 8.4. Ninguno orquesta. Fable es el modelo más caro del equipo: el orquestador lo consulta solo en estos casos, una vez por caso (más el reenvío de 8.3; en la 8.4, su diseño y su respuesta); si al consultarlo tiene otro de estos casos pendiente, va en la misma consulta:
+   - La revisión cruzada de la 8.4, con effort max en los dos: Fable con `--effort max` y Astra con `--model gpt-6.3-astra --effort max`.
+   - Una decisión de 8.3 que aparece fuera de esa revisión, también durante la ejecución.
+   - Como analista, cuando un problema sigue sin solución después del nivel Alto o el concilio no logra explicar un fallo de algo que aprobó.
+   - Una idea o decisión que yo pida discutir con Fable y Astra: revisión cruzada de la 8.4, con un brief de una página (qué decidir, casos concretos, restricciones y descartes) en lugar del intent y el relevamiento.
+ 
+-  Va en una pestaña nueva con el perfil personal (en el principal gasta créditos): `orca terminal create --command "claude-personal --model claude-fable-5-2 --permission-mode auto 'Leé <archivo de consulta>'"`. El archivo trae la pregunta, las opciones o la evidencia, lo ya descartado, las rutas de intent, spec y plan si existen, que es de solo lectura, dónde dejar la respuesta y a qué run avisar. Su respuesta va citada en lo que me presentes y no reemplaza mi aprobación ni al concilio. Sin cuota de Fable, decidí vos el diseño y marcalo como sin revisar, salvo la revisión cruzada, que queda pendiente (8.4); un problema sin solución traémelo con la evidencia.
+-- Prueba hasta el 2027-01-05: los subagentes sin modelo propio van en Sonnet (`CLAUDE_CODE_SUBAGENT_MODEL`).
+-  Los de `pr-review-toolkit` y `/code-review` traen `inherit` u `opus`: lanzalos con `model: sonnet`, salvo
+-  en cambios críticos (dinero, seguridad o pérdida de datos), que van en Opus. Al terminar se comparan los
+-  hallazgos por revisión (`intent/revision-por-riesgo/reparto-workers.md` de project-supervisor).
++  Va con `repartir despachar --tipo arquitectura`, con el modelo fijado y el perfil personal (en el principal gasta créditos). El archivo trae la pregunta, las opciones o la evidencia, lo ya descartado, las rutas de intent, spec y plan si existen, que es de solo lectura, dónde dejar la respuesta y a qué run avisar. Su respuesta va citada en lo que me presentes y no reemplaza mi aprobación ni al concilio. Sin cuota de Fable, decidí vos el diseño y marcalo como sin revisar, salvo la revisión cruzada, que queda pendiente (8.4); un problema sin solución traémelo con la evidencia.
+ - Buscar, leer, resumir, cambios mecánicos y correr checks van a los subagentes de `orquestar`
+   (`project-supervisor:explorador`, `project-supervisor:mecanico`, `project-supervisor:verificador`).
+-  Si Codex y Antigravity están sin cuota, decidí por la dificultad de la tarea, no por lo delicada que sea: si
+-  Sonnet puede con ella, `project-supervisor:ejecutor` la implementa sin esperar (lo protege la revisión); si es
+-  demasiado para Sonnet (decisiones de diseño abiertas o un problema sin causa clara), se espera la cuota y se
+-  avisa con ese motivo. Al repartir, una tarea que Sonnet resuelve no se reserva para un modelo más caro.
+ - Te autorizo a usar `Workflow` sin pedirlo cada vez, solo para lanzar juntos lotes de lectura o
+   verificación de esos subagentes (escenarios, checks). Nunca para pasos del plan: esos van como
+   tareas y workers de Orca, para que el supervisor vea el avance.
+ - Ultracode lo activo yo: sugerímelo, con un tope de agentes, solo para auditorías amplias antes de
+   publicar un repo o de tocar dinero real, y para la 6.4 de un cambio crítico (dinero, seguridad o
+   pérdida de datos).
+-- Fuera de la revisión cruzada de la 8.4, si un worker se corta por cuota, seguí con otro modelo en el mismo nivel o más bajo: Codex tiene
+-  una sola cuota; en Antigravity, los Gemini comparten una y Opus y Sonnet otra (`agy usage`).
+-  Opus solo sin cuota de Gemini: `--model claude-opus-5-5-medium` en bajo y medio, `claude-opus-5-5-high` en alto.
+ - Pueden hablar entre ellos por Orca; decíselo en la tarea.
+-- En segundo plano lanzá todo agente mediante aislado, terminal create y worker-start --terminal,
+-  según supervisar/segundo-plano.md; sin ejecutor certificado, frená. En foco conservá los
+-  lanzamientos sin cambios. Lanzalos en el workspace del proyecto: `--worktree current` si estás en él; si no, `--worktree`
+-  con el selector del proyecto, o avisame. Al crear uno nuevo, pasá `--base-branch`: sin él, Orca parte de `main`.
++- En segundo plano, sin ejecutor certificado, frená. Lanzá en el workspace del proyecto: `--worktree current` si estás
++  en él; si no, `--worktree` con el selector del proyecto, o avisame. Al crear uno nuevo, pasá `--base-branch`: sin
++  él, Orca parte de `main`.
+ - Si Codex frena con "Hooks need review", avisame para que lo apruebe yo (Orca no deja que lo conteste
+   un agente) o relanzá la tarea con Antigravity; no uses `--dangerously-bypass-hook-trust`.
+ - Un worker de Claude en una pestaña propia va con `--permission-mode auto`, no con
