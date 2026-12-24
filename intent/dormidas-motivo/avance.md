@@ -105,3 +105,5 @@ ahora su caso.
 
 **En curso:** pregunta `msg_db0e241d9196` a Denis: otra revisión, o dejarlo. Con a): lanzar `task_e3293a16c350`, que ya tiene el brief y el gate, en un worktree
 `dormidas-motivo-p9` desde `91bba2a`, con `worker-start --task`.
+
+Denis contestó (`msg_a6eca7b91a1b`): «a) Sí, una revisión más y, si aprueba, construir». Lanzada: `ctx_bdf4c19ef5be`, worktree `dormidas-motivo-p9`.
