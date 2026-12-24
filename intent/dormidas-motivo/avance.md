@@ -54,5 +54,35 @@ toca «Dormida» ni sus botones.
 con comillas simples; la lista usa los filtros de `dormidas` (un cerrado con pestaña viva no es quieto); una dormida con `blocked` sigue
 sin despertarse. La regla se probó en solo lectura con los trabajos abiertos el 2026-12-24 y clasificó bien los cuatro; ninguno dormido.
 
-**Pregunta abierta:** `msg_d8f8794bd1d0` (a: lista de solo lectura; b: completo; c: dejarlo), con gate sobre `task_7d7fe6a8d7e5`, provisoria: al contestar se
-cancela y se rehace con su brief.
+**Denis contestó** (`msg_f508216065cf`, sobre `msg_d8f8794bd1d0`): «a) Más chico: una lista que solo se lee». Ver
+`decisiones/2-lista-de-solo-lectura.md`.
+
+## 2026-12-24 · traspaso · sesión cdeb3439-082e-4177-9298-cc8304c0588d
+
+**Hecho:** spec reescrito como lista de solo lectura (`1dcd59f`, 649 palabras). La firma del spec anterior venció al cambiarlo. `plan.md`
+está VENCIDO: es de la versión completa.
+
+**En curso:** revisión del spec nuevo, `ctx_0d87a4d930ee` (tarea `task_09459259caa3`, worktree `dormidas-motivo-p7`, pestaña
+`term_2f976312-dc06-4193-817e-3066b85cb808`).
+
+**Lo próximo:**
+1. Con `aprobado`: `firma spec dormidas-motivo --revisor ctx_0d87a4d930ee` y commit de la cabecera. Los `menor` se resuelven en el plan:
+   tocar el spec aprobado anula la revisión. Con cambios: a Denis se le prometió una sola revisión de cada uno; preguntale antes
+   de pedir otra.
+2. Rehacer `plan.md` (750 palabras) sobre el spec nuevo. Un solo campo nuevo entre `estado` y el panel, con todos los quietos, dormidos o
+   no: trabajo y texto ya armado. No se tocan `dormidas`, `FallenRow` ni `reabrir.ts`. Sirven del plan vencido el orden de `waiting`, los
+   bordes de los 5 minutos, `medidas.py`, la entrega y la vuelta atrás. Más lo de «Vale para cualquier versión», arriba.
+3. Revisor nuevo, `firma plan`, crear los pasos y traspasar en effort medium.
+
+**Dónde están las piezas:** `_snapshot` y `markdown` en `estado` (dos copias iguales; `tests/supervisar-orca-copia.sh`); en `fuentes.ts`, el Python
+embebido que recorta campos y `parseReport`; `panel.tsx`, `Panel`; `medidas.py`, `candidatas_ids`. Agente del orquestador: `agents[]` de
+`worktree ps`, por `paneKey` = `sender_pane_key` del alta.
+
+**Para lanzar un revisor:** como dice el primer traspaso. El brief anterior está entero en el `spec` de cada tarea «revisión …»
+(`orca orchestration task-list --run run_1f7ed11f4ff3 --full --json`): se copia y se le cambia el SHA.
+
+**Otros:**
+- Contestado al supervisor (`msg_6752cd4824cd`): detectar una pestaña frenada por un diálogo queda fuera de este intent.
+- En la pestaña del revisor p2 quedó corrido `/auto-mode-setup`, que intentó escribir la configuración del perfil y falló por el aislamiento.
+- Ramas locales sin borrar, integradas y sin worktree: `dormidas-motivo-p1/…` a `p6/…`. `freno limpiar` negó p1 y p2; reintentar en el cierre.
+- Decirle a Denis en el cierre: una aislada con algo de fondo no se ve, ni una pestaña abierta sin agente.
