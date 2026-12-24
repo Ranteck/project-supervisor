@@ -73,3 +73,9 @@
 - **Workers:** ninguno activo. Codex sin prueba vigente de `aislado` hasta el 26/12: van de Claude.
 - **Lo próximo:** lanzar los pasos 1 y 3 en paralelo y preparar el 4, que no escribe los mismos archivos; el 2,
   después del 1. Publicar la rama del pipeline espera el OK de Denis.
+
+## 2026-12-24 · pasos 1, 3 y 4 en marcha · run run_963369fe54ed
+- Lanzados en paralelo, Claude Sonnet 5.6 en `aislado`: paso 1 `task_13b7ede31e76` (`ctx_bfc4047f30ae`, rama
+  `revision-por-riesgo-p4/contar`) y paso 3 `task_e3c649993539` (`ctx_8fdbd30d1ccb`, `revision-por-riesgo-p5/pipeline`).
+- El encargo del paso 4 está en `encargo-trading-engine.md`. El paso se acepta con la evidencia que devuelva su
+  orquestador, no al mandarlo.
