@@ -222,4 +222,5 @@
   vencidos por fecha, sin los que la corrida verde no es posible.
 - Verificación de cierre de lo de este repo en marcha sobre `3963813` (Sonnet, `revision-por-riesgo-p13/verificacion`). No reemplaza la
   prueba final, que va con todos los pasos aceptados.
-- Pregunta a Denis, abierta: `msg_8adf38e3bb50` (integrar esta parte sin esperar a trading-engine); frena `task_b46539cea5ac`.
+- Denis eligió integrar esta parte cuando apruebe su verificación y dejar el intent abierto hasta trading-engine (`msg_a20f31069a96`, a,
+  sobre `msg_8adf38e3bb50`). El permiso del freno va aparte.
