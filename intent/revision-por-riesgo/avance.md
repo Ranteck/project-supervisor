@@ -13,3 +13,10 @@
 - `main` en `ee80478`: `test_cierre` en verde (`msg_02075d24075f`); nada fijo en rojo frena el pipeline.
 - El registro de la prueba final sigue la plantilla (`<comando> → exit <n>`, uno por línea):
   `test_parser_avance_real_en_intent_archivo` lee los `avance.md` archivados y, si no, deja `main` en rojo.
+
+## 2026-12-24 · spec, segunda revisión · run run_963369fe54ed · task_d8fa0504d7f2
+- Veredicto sobre `e9ac28e`: con cambios (uno importante, dos menores), aplicados. Sin tercera pasada: el
+  importante tomó la redacción que propuso el revisor.
+- Para el plan: el permiso de GitHub vale por trabajo, no por paso. En trading-engine, un trabajo copia el
+  repo sin claves ni historial y otro, sin permiso de lectura, instala y corre.
+- Para el plan: pedir la gravedad junto al `Fixes:` cambia una regla de agentes y necesita el OK de Denis.

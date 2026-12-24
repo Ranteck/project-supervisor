@@ -1,9 +1,9 @@
-# Spec: saber si lo delegado llega bien a `main` (desde intent.md 2026-12-20, enmendado 2026-12-24)
+# Spec: saber si lo delegado llega bien a `main` (desde intent.md 2026-12-24)
 Estado: borrador
 
-**Regresión:** defecto que ya estaba en la rama principal antes de la integración que lo arregla. Se cuenta
-una por causa e integración, con todos sus arreglos. **Crítica:** pierde datos, toca dinero o seguridad, o
-deja la principal inutilizable. **Importante:** rompe el uso normal. **Menor:** el resto.
+**Regresión:** defecto que ya estaba en la rama principal antes de la integración que lo arregla. Cuenta
+una por causa e integración. **Crítica:** pierde datos, toca dinero o seguridad, o deja la principal
+inutilizable. **Importante:** rompe el uso normal. **Menor:** lo demás.
 
 ## Requisitos
 - REQ-1 MUST: `metricas` cuenta las regresiones por proyecto y por feature delegada, y nombra su causa.
@@ -44,18 +44,20 @@ deja la principal inutilizable. **Importante:** rompe el uso normal. **Menor:** 
 ### Pipelines (REQ-6 a REQ-12)
 - GIVEN un push con un test roto · WHEN corre · THEN Denis recibe el aviso, la corrida nombra el test y se
   puede mergear.
-- GIVEN trading-engine · WHEN un paso busca por ruta las claves y el permiso · THEN no los encuentra.
+- GIVEN trading-engine · WHEN corre lo que se instala · THEN las claves no están en su copia ni en su
+  historial, y su trabajo no tiene permiso para leer el repo.
 - GIVEN project-supervisor · WHEN termina en verde · THEN lista lo que no corrió y por qué.
 - GIVEN un agente · WHEN lee sus reglas · THEN está la 6.7.
 
 ## Quién aplica
-- **project-supervisor:** este orquestador, después del arreglo de `test_cierre`.
-- **trading-engine:** un orquestador que abre su supervisor. Este intent no cierra sin comprobarlo.
-- **Denis:** OK para publicar cada pipeline y activar los avisos de su cuenta de GitHub.
+- **project-supervisor:** este orquestador.
+- **trading-engine:** un orquestador de su supervisor. Este intent no cierra sin comprobarlo.
+- **Denis:** OK para publicar cada pipeline y activar sus avisos de GitHub.
 
 ## Concerns
 - **Bloqueo:** rechazaría los push directos a la principal y, en un repo privado, pide un plan pago.
-- **Cuenta incompleta:** depende de que se ponga el `Fixes:`; cero no prueba nada.
+- **Cuenta incompleta:** cero no prueba nada.
 - **trading-engine:** gasta minutos del plan; su auditoría de dependencias puede dar rojo sola.
+  Mutación queda afuera: evalúa los tests, no el código.
 - **Sin medir:** trading-engine, el plugin de Orca, `plugin.sh` y `espejos.sh`.
 - **Rojos al azar:** una prueba de `test_grafos`.
