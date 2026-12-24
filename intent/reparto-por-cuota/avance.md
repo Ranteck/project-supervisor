@@ -118,6 +118,6 @@
 - El paso 1 (`ctx_e0985fbaf31c`, `-p5`) no estaba cortado: a las 16:55 seguía corriendo la suite. Se releva cuando termine.
 - **Pendiente para Fable:** nada por ahora.
 - 16:54: el worker viejo del paso 1 cerró como `failed` sin escribir nada; su suite seguía corriendo en `-p5`. El relevo va en
-  un worktree nuevo, `-p8` (`term_c8600fbf…`), y la pestaña vieja (`term_97a0639a…`) se cierra al terminar la suite, antes de las 18:00.
+  un worktree nuevo, `-p8` (`term_c8600fbf…`); la pestaña vieja (`term_97a0639a…`) se cerró al terminar la suite.
 - El paso 4 se adelantó, en `-p9` (`term_d82ae18c…`, encargo `encargos/paso-4.md`): solo depende de los comandos ya fijados en
   el encargo 2. Los escenarios reales y el parche del `CLAUDE.md` los hace el orquestador, con los pasos 1 a 3 integrados.
