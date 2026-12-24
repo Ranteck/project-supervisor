@@ -9,11 +9,12 @@ Se agrega el segundo párrafo y se completa el `Why:`; el primero queda igual.
     scope: the feature's spec or intent, the project's instructions file, the user's
     global instructions file (for how they work) or, otherwise, your memory.
     Ask before editing an instructions file or an approved spec or intent.
-    Put the fix for a failure in the strongest layer that can catch it: a control that
-    blocks or warns on its own, then a test, then a written rule. Propose a new rule only
-    when no control or test can catch the failure and its confirmed cause appeared in two
-    separate tasks, or in one if it was critical (say so); it covers only those cases.
-    Clarifying an ambiguous rule doesn't make it a new one.
+    To keep a failure from recurring, act in the strongest layer that can catch it: a
+    control that blocks or warns on its own, then a test, then a written rule. On your own
+    initiative, propose a new rule only when no control or test can catch the confirmed
+    cause and that cause appeared in two separate tasks, or in one if the failure was
+    critical (say so); it covers only those cases. Clarifying an ambiguous rule doesn't
+    make it a new one.
     Why: compaction drops constraints that exist only in the conversation, and each added
     rule takes up context in every session without guaranteeing that it is followed.
 ```
@@ -22,8 +23,8 @@ Se agrega el segundo párrafo y se completa el `Why:`; el primero queda igual.
 Reemplaza la viñeta «Causa»:
 
 ```text
-- **Causa:** debajo de cada falla anotada en `avance.md` va
-  `causa: <qué la produjo> · capa: <control|test|regla|ninguna> · cambio: <qué cambiamos para que no se repita>`;
+- **Causa:** debajo de cada falla anotada en `avance.md` va, en un solo renglón que empieza con `causa:`, sin viñeta,
+  `causa: <qué la produjo> · capa: <control|test|regla|ninguna|pendiente> · cambio: <qué cambiamos para que no se repita>`;
   si la causa pide trabajo, también va a la deuda.
   - **Capa:** lo más fuerte que podía atrapar la falla: `control` (bloquea o avisa solo), `test`,
     `regla` (obligación escrita que un agente lee) o `ninguna`, con su motivo. El cambio va ahí; si
@@ -33,9 +34,9 @@ Reemplaza la viñeta «Causa»:
     `causa: sin confirmar, <hipótesis> · capa: pendiente · cambio: <cómo confirmarla>`.
   - **Control o test:** entra con la primera falla. El cambio nombra la corrida que falla antes y
     pasa después, y los casos sanos que no marca.
-  - **Regla nueva:** solo si ningún control ni test puede atrapar la falla y la misma causa confirmada
+  - **Regla nueva:** solo si ningún control ni test puede atrapar la causa y esa misma causa, confirmada,
     aparece en dos tareas distintas, sin commit culpable ni PR en común (un síntoma parecido no
-    alcanza), o en una sola si es crítica (pierde datos, toca dinero o seguridad, o deja la principal
+    alcanza), o en una sola si es crítica (pierde datos, toca dinero o seguridad, o deja `main`
     inutilizable), y lo aclara. Dice cuándo aplica y cubre solo esos casos; el cambio los cita y
     agrega «sin contrastar». Corregir un texto ambiguo no es una regla nueva.
 ```
@@ -43,16 +44,16 @@ Reemplaza la viñeta «Causa»:
 Al final de «Qué revisa»:
 
 ```text
-  Por cada falla de `avance.md` sin su línea de causa con capa, agregá `causa: falta en «<falla>»`:
-  no frena el cierre, y quien guarda `avance.md` la completa.
+  Por cada falla de `avance.md` cuya línea de causa falte o no cumpla «Causa», agregá
+  `causa: falta en «<falla>»: <qué falta>`: no frena el cierre, y quien guarda `avance.md` la completa.
 ```
 
 ## 3. `supervisar/SKILL.md`, paso 8 (REQ-1, REQ-3)
 Reemplaza la línea «Si falló, debajo va …»:
 
 ```text
-   Si falló, debajo va, como explica «Causa» en `ai-native-sdlc`,
-   `causa: <qué la produjo> · capa: <control|test|regla|ninguna> · cambio: <qué cambiamos para que no se repita>`.
+   Si falló, debajo va, en un solo renglón y como explica «Causa» en `ai-native-sdlc`,
+   `causa: <qué la produjo> · capa: <control|test|regla|ninguna|pendiente> · cambio: <qué cambiamos para que no se repita>`.
 ```
 
 ## 4. `turno-noche` (REQ-8)
