@@ -29,8 +29,9 @@ Denis, en Orca. El plugin `supervisar-orca` (panel) y los scripts `traza` y `est
 - El panel toma los datos de `traza`: mismo `trace_id` y mismos cálculos, sin una segunda versión
   de la lógica.
 - No muestra prompts ni secretos (el mismo filtro de privacidad de la v1).
-- No rompe el panel de preguntas ni el vigía.
+- No rompe las preguntas ni el vigía.
 - Langfuse sigue siendo opcional.
+- Antes del merge, audits de Impeccable, Unslop y Unslop Anything (Denis, 2026-12-24).
 
 ## Fuera de alcance
 - Reemplazar a Langfuse para el análisis en profundidad.
