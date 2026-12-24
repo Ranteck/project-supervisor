@@ -20,7 +20,6 @@
 | 16 | prueba intermitente en supervisar/tests/test_grafos.py (test_el_hook_no_demora_con_un_comando_colgado) | pruebas | 2 | 2 | 2 | intent/segundo-plano/ | — |
 | 16 | el parser de prueba final de scripts/cierre solo lee el primer veredicto de cada línea | código | 2 | 2 | 2 | intent/segundo-plano/ | — |
 | 16 | sin escenario propio: aviso a runs vivos al liberarse la última regresión crítica y el ajuste de assets/segundo-plano.md posterior a ac22287 | pruebas | 2 | 2 | 2 | intent/segundo-plano/ | — |
-| 16 | «Suspendido» en el panel (REQ-6 de panel-reabrir): mostrar aparte los trabajos pausados sin pestaña y poder reabrirlos; necesita las pausas de segundo-plano en main | código | 3 | 1 | 2 | intent/panel-reabrir/ | — |
 | 16 | id de sesión en panel-reabrir puede empezar con '-' y leerse como opción de claude (riesgo señalado en intent/segundo-plano/avance.md) | código | 2 | 2 | 2 | intent/segundo-plano/ | — |
 | 16 | retomar una sesión de Codex aislada desde afuera no se probó y probar-frenos no exige que no exista -shm/-wal previo (intent/segundo-plano/avance.md:969,987) | pruebas | 2 | 2 | 2 | intent/segundo-plano/ | — |
 | 16 | evitar que Orca registre providerSession de sesiones aisladas depende de que el hook siga requiriendo ~/.config/orca/agent-hooks/endpoint.env y ORCA_AGENT_HOOK_* (intent/segundo-plano/avance.md:965-966,990-991) | arquitectura | 2 | 2 | 2 | intent/segundo-plano/ | — |

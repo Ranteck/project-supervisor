@@ -1248,3 +1248,7 @@ Las dos pestañas de prueba están cerradas.
 **Limpieza:** borrados `final2` a `final6` y `prueba-dormida-e3` con sus ramas; run de prueba cerrado como abandonado; workers terminados; tareas pendientes cerradas; fuera de la deuda el ítem de las pestañas hibernadas. `adv8` (`cbb0fe8`) y `adv9` (`2727c4a`) no están integradas: `msg_8d0b1c35aec0` le pregunta a Denis si se borran.
 
 **Al llegar la respuesta:** aplicarla, archivar en `intent/archivo/panel-reabrir/`, integrar en `main` (`freno comprobar` dio «No requiere permiso»), push y `cierre:` con el commit probado `9d41d29`.
+
+**Ramas de tests borradas:** Denis, `msg_52031e6a44f4`: "a) Borrarlas". Se borraron `Ranteck/panel-reabrir-adv8` (`cbb0fe8`) y `-adv9` (`2727c4a`) con sus worktrees. También sale de la deuda «Suspendido» en el panel: ya está hecho y con tests, según la prueba final.
+
+**Intent terminado.** Commit probado: `9d41d29`. Se archiva en `intent/archivo/panel-reabrir/`.
