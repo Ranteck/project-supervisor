@@ -105,3 +105,14 @@
 
 ## 2026-12-24 · spec y plan recortados, aceptados
 - Denis aceptó los dos (`msg_2ff05d168b9a`, a, sobre `msg_3357fd13a293`, versión `1378739`). No aprueba ningún texto de reglas.
+
+## 2026-12-24 · traspaso · sesión eb3bdf4b-5660-4e26-af1e-81cd37f2b62d
+- **Motivo:** plan aceptado; sigue en effort medium.
+- **Hecho:** intent achicado a los textos, spec y plan recortados aceptados, pasos creados: 1 `task_936f3746f78e`, 2
+  `task_930acfd467dc`, 3 `task_90e32cd190f5` (cada uno depende del anterior). `main` traída hasta `e55337a`.
+- **Descartes:** los de la enmienda (capa y severidad en `hallazgo escape`, cuenta en `metricas`, corrida de fallas repetidas).
+- **Hallazgos abiertos:** `freno limpiar` niega borrar `aprender-de-fallas-p1/revision-spec`; se reintenta al cerrar, junto con
+  `aprender-de-fallas-p2/revision-plan`.
+- **Workers, preguntas abiertas, despertadores y procesos de fondo:** ninguno.
+- **Lo próximo:** lanzar el paso 1. Los insumos son `evidencia.md`, `respuesta-fable-sobreajuste.md` y los criterios de la sesión
+  de house-rules (`msg_cf2607cde904`). Releer la 9.1 vigente antes de redactar: `HOUSE-RULES.md` cambió hoy.
