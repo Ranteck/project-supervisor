@@ -478,3 +478,20 @@ Flujo visual · "Captura del grupo a 320 px" → no verificable · aceptado en m
 deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 1 · captura del grupo «En espera» a 320 px después de instalar
 deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · la lista no muestra una aislada con algo de fondo ni una pestaña despierta sin agente
 deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · siete módulos de supervisar/tests no pasan dentro de aislado
+
+## 2026-12-24 · entrega · run run_1f7ed11f4ff3
+
+Denis autorizó integrar (`msg_c48ee64a2a86`, respuesta `msg_e7f945e3514c`). `<previo>` = `a1f4c891db800106b8fb367741a1627a1b4c3099`, `<nuevo>` =
+`e55337ab56c71983029cd650cadf7aa17857ca80`, publicado en `origin/main`. Antes se le pidió al supervisor aclararle que el límite de la lista son dos casos
+(`msg_67227ec4219e`); no consta acá si Denis lo vio antes de autorizar.
+
+- **Plugin de Orca:** `update` y `restart` hechos; corre con `contentHash` `8534207f…`, el del catálogo. El anterior, para volver atrás, era
+  `b3913b6a2c8a708a106a2a86cc413f238616c2de5bf43c783862f79c7dafe7c2`.
+- **Comprobación:** un orquestador avisó, se vio en `estado` contra Orca real y al retomar salió. En el panel instalado, a 320 px, se ve «En espera · 4»
+  plegado y el contador no lo suma.
+- **Falta:** ver el grupo abierto a 320 px (`msg_debe4d4f9470`, a Denis), y afuera `claude plugin update` en los dos perfiles y `freno instalar` (`msg_a8445fd8ed58`,
+  al supervisor).
+- **Limpieza:** worktrees `p14` y `p15` y todas las ramas `dormidas-motivo-p*`, borrados.
+
+**Lo próximo:** con las dos respuestas, sacar de `intent/deuda.md` la captura si está vista, archivar en `intent/archivo/dormidas-motivo/`, integrar y publicar
+eso, y mandar `cierre:`.
