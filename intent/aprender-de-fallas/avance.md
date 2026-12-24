@@ -99,3 +99,6 @@
   ya agrupó las fallas repetidas de los hallazgos.
 - **Respuesta:** `msg_ee9c83436828`, a) achicarlo a los textos. Enmienda propuesta en `enmienda-propuesta.md` (`92c391b`), sin aplicar;
   pregunta `msg_409e03c5fc6e`, abierta. Con su OK: aplicarla, recortar spec y plan, y mandárselos juntos.
+- **Enmienda aceptada:** `msg_ac406d240b78`, a, sobre `msg_409e03c5fc6e`; aplicada en `1378739` junto con el spec y el plan recortados,
+  en borrador. Pregunta por los dos: `msg_3357fd13a293`, abierta. Sin revisión fresca de la versión recortada (criterio del orquestador).
+- Con la enmienda ya no rigen el orden con `metricas` (`msg_e0aeee9e0d19`) ni el reparto de la corrida con `review-md`.
