@@ -53,3 +53,14 @@ de `worker-start`. `revision-por-riesgo` avisa su SHA en `main` y se trae antes 
 
 **Falta decidir (Denis):** qué hacer con `probar-frenos claude`, porque Haiku se niega al script de operaciones permitidas. No frena la implementación.
 **Fuera de alcance, ya dicho en la pestaña:** Codex sin aislar manda argumentos y salidas de herramientas al colector local, que los descarta.
+
+## 2026-12-24 · traspaso · sesión ef7cbb66-88c7-4d5b-940d-44fb533376b6
+**Plan aprobado** por Denis en el panel (`msg_672150dff802`, a). Gate `gate_65400131cbd6` resuelto y pasos creados: 1 `task_486e0a200d93`, 2 `task_db034add9fc4`,
+3 `task_ba7892010a73`, 4 `task_27122938a7ba`. Traspaso a effort medium por plan recién aceptado. Pestaña vieja: `term_168c29ad-be8c-4573-9133-e2b344d3e761`.
+
+La rama ya contiene `origin/main` (`dca04b3`). No hay código, preguntas abiertas, workers activos, despertadores ni procesos de fondo. El revisor del plan
+(`ctx_6e376159b269`) ya entregó, pero su pestaña sigue retenida: se para antes de la limpieza.
+
+**Lo próximo:** lanzar los pasos 1 y 2 a la vez, cada uno como hijo de su paso (`--parent`), en worktree propio que parta de esta rama. Después, el 3 sobre los dos unidos.
+
+**Sigue sin decidir (Denis):** `probar-frenos claude`, porque Haiku se niega a su script. No frena la implementación; sí el cierre del intent.

@@ -1,5 +1,5 @@
 # Consumo de los trabajos en segundo plano: plan de implementación (desde spec.md e intent.md, 2026-12-24)
-Estado: borrador
+Estado: aceptado · Firmó: Denis (2026-12-24)
 
 > **Para los workers:** una tarea por worker, con TDD. Marcá cada paso con `- [ ]` → `- [x]`.
 
