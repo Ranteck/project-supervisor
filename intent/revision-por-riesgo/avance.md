@@ -308,6 +308,6 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
   (`51679001830`); `metricas --piloto` cuenta las 7 conocidas y 1 sin resolver.
 - Avisados los runs vivos, con el SHA para `telemetria-aislado` y `aprender-de-fallas`.
 - Antes de cada push, control pedido por el supervisor (`msg_c467db4a6910`): `git merge-base --is-ancestor 4b364e7 HEAD` tiene que salir con 1.
-- **Falta de esta parte:** `freno instalar`, que corre Denis; hasta entonces el reflog de `main` vence con el plazo por defecto de git.
+- `freno instalar`: lo corrió Denis (`msg_7bb5ac87526f`, a); comprobado, el reflog de `main` quedó en `never`. No falta nada de esta parte.
 - **Falta del intent:** paso 4 (trading-engine), prueba final y archivo.
 - **Worktrees:** p13 borrado. Quedan p7 a p12: sus commits entraron por `cherry-pick` y git no los ve integrados; se resuelven en el cierre.
