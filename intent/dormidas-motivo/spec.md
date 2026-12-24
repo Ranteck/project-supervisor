@@ -20,8 +20,8 @@ está trabajando, aunque otro agente trabaje en su carpeta.
   Origen: Usuarios y sistemas, "el orquestador avisa al quedarse esperando".
 - REQ-6 MUST: `estado` informa lo mismo que el panel, en su texto y en su JSON.
   Origen: Usuarios y sistemas, "el script `estado`".
-- REQ-7 MUST: un trabajo dormido sigue en «Dormida» y se despierta como hoy; solo suma motivo. Uno quieto y despierto
-  no sale en «Dormida» y su fila lleva a la pestaña.
+- REQ-7 MUST: un trabajo dormido sigue en «Dormida» y se despierta como hoy; solo suma motivo. Uno despierto
+  no sale ahí y su fila lleva a la pestaña.
   Origen: Fuera de alcance, "Cambiar cuándo se duerme o se despierta una pestaña".
 - REQ-8 MUST: un trabajo sin pestaña, pausado o cerrado se ve igual que hoy, sin motivo.
   Origen: Fuera de alcance, "Los trabajos sin pestaña […] siguen como hoy".
@@ -34,7 +34,7 @@ está trabajando, aunque otro agente trabaje en su carpeta.
 ### Espera otro trabajo (REQ-1, REQ-5, REQ-6, REQ-9)
 - GIVEN un orquestador aislado que terminó su turno y avisó que espera a que cierre otro trabajo
 - WHEN Denis abre el panel o corre `estado`
-- THEN lee ese motivo junto al nombre del trabajo, y el contador no sube
+- THEN lee ese motivo junto al trabajo, y el contador no sube
 
 ### Espera a Denis (REQ-2)
 - GIVEN un trabajo quieto con una pregunta abierta
@@ -52,12 +52,12 @@ está trabajando, aunque otro agente trabaje en su carpeta.
 - THEN lee el motivo en «Dormida», y al tocarlo se despierta como hoy
 
 ### Fuera (REQ-8)
-- GIVEN un trabajo pausado, uno cerrado y uno sin pestaña
+- GIVEN uno pausado, uno cerrado y uno sin pestaña
 - WHEN Denis abre el panel
 - THEN los ve igual que antes de este cambio
 
 ## Concerns
-- El margen de 5 minutos y lo que falta comprobar están en `decisiones/1-canal-del-motivo.md`.
+- Margen y pendientes: `decisiones/1-canal-del-motivo.md`.
 - Avisar depende de cumplir una regla (cambiarla pide el OK de Denis), y en segundo plano no hay hooks que obliguen. REQ-4 deja
   el olvido a la vista.
 - El motivo es texto libre: no lleva secretos ni datos personales.
