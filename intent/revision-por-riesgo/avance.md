@@ -94,3 +94,13 @@
 - **Coordinación (`msg_6f1413cba60f`, orquestador de cuenta-principal):** este cambio de `freno` y los de `aislado` de
   `cuenta-principal/orq` y `observabilidad-panel` vencen el certificado de los ejecutores. Avisarle con la prueba final
   aprobada, antes de pedir el freno de integrar, para integrar seguido y repetir `probar-frenos` una sola vez.
+
+## 2026-12-24 · pasos 2 y 3 integrados en la rama, sin aceptar · run run_963369fe54ed · task_77255001fbb4 y task_e3c649993539
+- **Paso 2** (`2b416a7`, más las definiciones de gravedad en `SKILL.md`): E127 y E132 corridos con Sonnet en sesión
+  aislada cumplen sus criterios. Se acepta con el OK de Denis sobre `reglas-para-ok.md`.
+- **Paso 3** (`78b96a5`): diff revisado; `tests/test_ci.py` en verde. En `aislado` la corrida completa da rojo por el git
+  reemplazado (`freno`, `aislado`, `firma` y otras). Se acepta con la corrida de GitHub: verde, exclusiones cerradas y un
+  rojo provocado que le llegue a Denis.
+- Excluida entera: `tests/plugin.sh`, que repite las suites. En GitHub quedan sin correr su `claude plugin validate`, que
+  pide la CLI de Claude, y su chequeo de rutas `.claude/skills/`, que se podría separar.
+- REQ-10: GitHub fija el nombre de la corrida al arrancar; qué falló lo dicen el resumen y una anotación por falla.
