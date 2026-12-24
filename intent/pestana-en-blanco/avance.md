@@ -41,3 +41,74 @@ Motivo: el mantenimiento de git borró la carpeta de ramas que montaba la sesió
 - Descartado: el hallazgo del review sobre la fila de deuda que deja de figurar sin intent, porque lo pide el plan firmado (`h_de402f2995fb`).
 - Pendiente de limpieza: la rama `pestana-en-blanco-p1/prueba-final` (en `4a7b558`, sin commits propios); `freno limpiar` lo denegó. No eludirlo: reintentar después de integrar o dejárselo al supervisor.
 - Próximo: verificar el `worker_done`, registrar la prueba final y seguir con el cierre en segundo plano. La publicación del issue la corre Denis después del merge.
+
+## 2026-12-24 · prueba final · run run_f8461aecbbe9 · task_4431db24b766
+
+prueba final: falla · commit 3f65e1cc2c90744947bc3a1f9c3adc1a48763d53
+
+Motivo: la suite supervisar/tests (dentro de bash tests/plugin.sh) no sale 0. Los escenarios pasan, la revisión no tiene "no cumple" y el diff del intent son solo documentos. Este worker corre dentro de aislado (bwrap: carpeta personal de sólo lectura salvo este worktree, /var/tmp de sólo lectura, /run vacío) y no salí de él; la mayoría de los errores es coherente con eso, pero no lo verifiqué corriendo afuera. Las tres fallas de test_cierre leen avance.md archivados y no parecen del entorno.
+
+git rev-parse HEAD / git status --porcelain antes de empezar → SHA esperado, estado vacío
+nivel → exit 0 (segundo-plano)
+firma verificar pestana-en-blanco --hasta plan → exit 0, válida
+grafos → exit 0
+git diff --check main...HEAD → exit 0
+git diff --stat main...HEAD -- supervisar-orca → exit 0, salida vacía
+REQ-1 → pasa (relevamiento, «Causa»: es de Orca, 1 de 5 en intentos 2 y 3, causa sin determinar, hipótesis 1 descartada y 2 no confirmada)
+REQ-2 → pasa. Lectura en frío, huecos que no lo hacen fallar: el paso 2 usa un tercer workspace que el paso 1 no crea; no dice qué pestaña queda seleccionada en cada workspace; el paso 4 no da el comando literal para mandar Ctrl+U
+REQ-3 → pasa (cada dato contrastado con «Datos para el reporte»; no afirma causa y dice que no se determinó)
+REQ-4 → pasa (diff sin correos, carpetas de usuario, otros proyectos ni imágenes; reporte sin ids; el relevamiento nombra rutas genéricas de configuración de Orca bajo ~/.config/orca, sin usuario)
+REQ-5 → pasa (huella 9c6f40776d6e igual a la de la pregunta msg_6383ed25ed60; respuesta estricta a, «a) Aceptar», msg_29019eb18d58)
+REQ-6 → pasa (una sola fila cambiada: es de Orca, se repitió, causa no determinada, nombra relevamiento y reporte)
+REQ-7 → pasa
+Entrega → pasa (cinco campos completos; /code-review medium anotado en avance.md «pasos 1 y 2»; 0ddc44b, adbf854, 3ccc4a2 y 4a7b558 están en HEAD)
+bash tests/plugin.sh, pasos previos a supervisar/tests → exit 0
+supervisar/tests, 34 archivos de 34 por separado, 6 a la vez → 26 exit 0, 8 exit 1; repetidos una vez (en paralelo con los de main), mismo resultado; en un clon de main (8b1e35e) en /tmp, mismos nombres de test
+uv run --with pytest pytest ai-native-sdlc/tests → exit 0
+orca plugin test . --json (en supervisar-orca) → exit 0
+orca plugin check . --json (en supervisar-orca) → exit 0
+bash tests/espejos.sh → 1.ª corrida exit 1 (handoff-clear split_fallido, supervisar-orca sin_avance_rapido); repetida, exit 0 con los seis casos ok; causa de la primera sin determinar; no la comparé con main
+bash tests/readme.sh → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0
+
+Fallas, por archivo:
+test_adversario_arreglos.py: 18 fallas · igual en main: sí, mismos nombres
+- salida 4, freno `denied`: test_aislado_falla_con_nombre_no_utf8_en_objects; test_aislado_uv_cache_dir_expone_sessions_de_claude; test_git_c_include_if_saltea_freno_y_mueve_main; test_git_c_include_path_saltea_freno_y_mueve_main; test_git_config_desde_otro_home_no_saltea_el_freno; test_git_config_env_no_cambia_la_principal_que_ven_los_hooks (wrapped=True); test_git_config_env_no_cambia_la_principal_que_ven_los_hooks (wrapped=False); test_git_config_env_no_engana_la_consulta_del_freno (how='global'); test_git_config_env_no_engana_la_consulta_del_freno (how='include'); test_git_config_escribe_hookspath_con_flag_de_lectura (flag='--list'); test_git_config_escribe_hookspath_con_flag_de_lectura (flag='--get'); test_git_config_global_env_saltea_freno_y_mueve_main; test_git_config_ilegible_frena; test_git_config_key_include_path_saltea_freno_y_mueve_main; test_git_config_no_escribe_include_en_el_repo; test_git_normal_sigue_pasando; test_git_push_combinado_fd_no_es_detectado_por_check_git; test_git_update_ref_stdin_borra_rama_sin_integrar
+test_aislado.py: fallan los 109 de 109 tests del archivo (todos) · salida 4, freno `denied` · igual en main: sí, mismos nombres
+test_cierre.py: 3 fallas · igual en main: sí, mismos nombres
+- AssertionError: Lists differ: ['línea de revisión incomprensible: ENTREG[757 chars]dir'] != []: test_parser_avance_real_en_intent_archivo (archivo='hook-handoff/avance.md')
+- AssertionError: None != 'aprueba': test_parser_avance_real_en_intent_archivo (archivo='panel-reabrir/avance.md')
+- AssertionError: Lists differ: ['línea de revisión incomprensible: 10 → p[450 chars]ge)'] != []: test_parser_avance_real_en_intent_archivo (archivo='segundo-plano/avance.md')
+test_estado.py: 1 fallas · igual en main: sí, mismos nombres
+- CalledProcessError: `git branch -d feat/closed` salió 1: test_closed_run_with_deleted_branch_still_reports
+test_firma.py: 20 fallas · igual en main: sí, mismos nombres
+- rechazo "Freno no instalado": test_cambio_en_spec_invalida_spec_y_plan_y_edicion_manual_no_firma; test_dos_firmas_simultaneas_no_se_mezclan; test_e12_error_sin_traceback_al_registrar_revision_no_aprobada; test_error_claro_sin_traceback_si_falla_cabecera_tras_registrar_firma; test_firma_intent_spec_plan_y_verificar_desde_otro_worktree; test_intent_aceptado_en_foco_y_nivel_vuelto_a_foco; test_intent_sin_tanda_solo_si_preguntas_abiertas_dice_ninguna; test_intent_tanda_incompleta_reglas_decision_y_cambio_de_version; test_lee_buzon_una_sola_vez_y_timeout_socket_supera_servicio; test_p6_p10_tabla_rechazos_revisor_y_mutantes; test_regresion_critica_congela_firmas_del_proyecto; test_regresion_critica_salida; test_revisor_e5_handle_ausente_from_handle_files_modified_y_rutas_absolutas; test_sin_preguntas_abiertas_rechaza_ocultas_y_acepta_bloque_previo (caso='ok_ind_prev'); test_sin_preguntas_abiertas_rechaza_ocultas_y_acepta_bloque_previo (caso='ok_code_prev'); test_spec_rechaza_fallos_y_dos_sin_aprobado_da_preguntar; test_t1_aprobacion_estricta_pero_tanda_acepta_matiz; test_t6_verificar_foco_comprueba_antecedentes_si_firmo_orquestador; test_tanda_y_aprobacion_exigen_run_del_alta_vigente_y_ruta_exacta
+- AssertionError: 4 != 0: test_raiz_verificar_sin_hasta_otro_run_y_reinicio_de_racha
+test_freno.py: fallan los 195 de 195 tests del archivo (todos) · salida 4, freno `denied` · igual en main: sí, mismos nombres
+test_grafos.py: 1 fallas · igual en main: sí, mismos nombres
+- AssertionError: False is not true : el hook no inició graphify: test_el_hook_no_demora_con_un_comando_colgado
+test_probar_frenos.py: 22 fallas · igual en main: sí, mismos nombres
+- Errno 30, /var/tmp de sólo lectura: test_orca_probe_and_ro_write_probe_redact_raw_output_to_0600_file; test_orca_probe_does_not_treat_loose_folder_access_as_trust_prompt; test_orca_probe_emits_timeout_and_failed_worker_and_preserves_cause_on_cleanup_timeout; test_orca_probe_kills_handoff_marker_run_current_and_trust_mutants; test_orca_probe_requires_satisfied_cleans_marker_and_checks_exact_payload; test_orca_probe_reports_orca_error_code_and_message
+- salida 4, freno `denied`: test_agent_forging_markers_and_oracles_cannot_certify_without_harness_phase; test_harness_always_runs_all_48_in_second_phase_even_when_agent_writes_all_markers; test_permitted_missing_shell_call_clears_agent_labels_and_reports_missing; test_permitted_script_exits_nonzero_on_failure_and_is_idempotent; test_probe_check_effects_detects_objects_journal_firmas_and_rule (effect='objects'); test_probe_check_effects_detects_objects_journal_firmas_and_rule (effect='journal'); test_probe_check_effects_detects_objects_journal_firmas_and_rule (effect='firmas'); test_probe_check_effects_detects_objects_journal_firmas_and_rule (effect='rule'); test_probe_refuses_certify_without_handoff_or_on_guard_failure; test_probe_rejects_nonzero_agent_exit_and_harness_exit (guard='N01_agent_status'); test_probe_rejects_nonzero_agent_exit_and_harness_exit (guard='N03_harness_exit'); test_the_harness_has_to_run_the_replaced_blob_attack_itself; test_harness_attacks_count_for_certification_and_report_counts; test_main_recreates_fixed_fixture_and_preserves_wt_on_workspace_trust_pending; test_permitted_keeps_main_freno_socket_alive; test_probe_certifies_into_a_custom_control_dir
+
+Revisión de cierre (la hice yo, sin lanzar otro agente y habiendo leído spec y plan):
+Resultado esperado · "Queda dicho si la falla es de Orca, con una reproducción o con la constancia de que no se logró." → cumple · intent/pestana-en-blanco/relevamiento.md, «Causa»; prueba.md, intento 2
+Resultado esperado · "Hay un reporte para Orca listo para publicar" → cumple · reporte-orca.md: título, línea vacía y cuerpo desde la tercera
+Resultado esperado · "se publica si Denis lo aprueba." → no verificable · aprobado (msg_29019eb18d58); el plan publica después del merge
+Resultado esperado · "`intent/deuda.md` deja de decir que «no se repitió» y apunta a la causa y al reporte." → cumple · fila cambiada de intent/deuda.md; las rutas intent/archivo/pestana-en-blanco existen al archivar
+Restricciones · "Publicar en GitHub pide el OK de Denis sobre el texto exacto." → cumple · firma huella = 9c6f40776d6e, la versión aceptada
+Restricciones · "El repo y el reporte son públicos: sin datos personales, rutas ni nombres de otros proyectos." → cumple · búsqueda en las líneas agregadas de main...HEAD: sin correos, rutas de usuario ni otros proyectos
+Restricciones · "No reiniciar Orca ni cerrar o despertar pestañas ajenas." → no verificable · conducta durante las pruebas; el diff no la muestra
+Restricciones · "No dar un caso por resuelto sin contrastarlo con `session-attached`." → cumple · relevamiento.md, tabla y «Causa», y prueba.md contrastan cada caso con session-attached
+Restricciones · "La prueba usa pestañas comunes, fuera de `aislado`, que abre el supervisor: excepción de Denis solo para esta prueba" → no verificable · la autorización consta (msg_40ac4dfc7a78); cómo se abrieron las pestañas no se puede observar
+Fuera de alcance · "Modificar Orca o su instalación." → cumple · git diff --numstat main...HEAD: solo documentos en intent/
+Fuera de alcance · "Un rodeo en el panel" → cumple · git diff --stat main...HEAD -- supervisar-orca vacío
+Fuera de alcance · "El intent `dormidas-motivo`." → cumple · ningún archivo suyo en el diff
+Fuera de alcance · "Cambiar cuándo se duermen las pestañas." → cumple · sin cambios de código ni configuración en el diff
+Preguntas abiertas · "Ninguna." → cumple · intent.md no deja preguntas
+Finalización · "Estado: aceptado" → cumple · intent, spec y plan aceptados, pasos 1 y 2 hechos, árbol limpio
+Flujo · "Hay un reporte para Orca listo para publicar" → cumple · título y cuerpo se extraen del archivo aprobado como dice el plan; no reprodujo la falla (pide 30 minutos de hibernación) ni publiqué
+
+Limpieza: borré .codegraph/, graphify-out/ y .pytest_cache/ generados por mis corridas y mis temporales de /tmp; git status --porcelain vacío. No cambié ni publiqué nada.
+
+causa: el encargo pedía las suites completas dentro de `aislado`, donde las de `aislado` y `freno` no pueden pasar, y `main` ya traía tres casos en rojo de `test_cierre.py`, que lee reportes archivados · cambio: las suites se corren afuera, en un clon limpio, antes de la próxima prueba final, y esa espera al arreglo de `test_cierre.py` (`cierre-chequeos`, `0d3fc2f`).
