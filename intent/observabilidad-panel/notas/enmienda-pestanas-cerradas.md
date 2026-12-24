@@ -1,6 +1,6 @@
 # Enmienda propuesta: por qué está cerrada cada pestaña
 
-Propuesta del 2026-12-24, sin aplicar: `intent.md` no cambia hasta el OK de Denis. Origen: sus palabras en `msg_071d987e8fe9` y su elección
+Aplicada el 2026-12-24 con el OK de Denis (`msg_0fa12f22a62f`, a: solo mostrar el motivo). Origen: sus palabras en `msg_071d987e8fe9` y su elección
 de sumarlo acá, como primera entrega (`msg_fdcc0747a5b4`, a).
 
 ## Texto para «Resultado esperado», al final

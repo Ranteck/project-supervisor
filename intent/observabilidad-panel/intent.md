@@ -23,6 +23,10 @@ ve sin correr comandos:
 La vista se actualiza sola. Primero se arregla que los trabajos en segundo plano informen tokens y
 costo.
 
+Primera entrega, aparte de la línea de tiempo y sin esperar la telemetría. Denis (2026-12-24): "que me empiecen a aparecer por qué están
+las pestañas cerradas". En el panel, cada trabajo con la pestaña cerrada, pausado o no, muestra el último motivo que avisó o la pregunta
+que espera respuesta. Si no avisó ninguno, la fila lo dice; no se inventa uno.
+
 ## Usuarios y sistemas afectados
 Denis, en Orca. El plugin `supervisar-orca` (panel) y los scripts `traza`, `estado` y `aislado` de `supervisar`.
 
@@ -51,3 +55,5 @@ Ninguna.
   (`msg_626ad2d27879`, a).
 - 2026-12-24: la telemetría de `aislado` pasa a `intent/telemetria-aislado/` y va primero. Este intent queda con la vista; su spec se
   escribe cuando haya trabajos aislados con tokens y costo en `traza`. Reemplaza el «acá» de `msg_351cd74493cb`.
+- 2026-12-24: se suma, como primera entrega, por qué está cerrada cada pestaña (`msg_fdcc0747a5b4`, a). Deja corto el «qué espera cada
+  trabajo lo muestra `dormidas-motivo`»: ese trabajo dejó afuera las pestañas cerradas.
