@@ -1,5 +1,5 @@
 # Intención: línea de tiempo en el panel (observabilidad v2)
-Autor: Denis · Estado: borrador · Fecha: 2026-12-14
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-14 · Firmó: Denis
 
 ## Problema
 Denis (2026-12-13): "estaría bueno empezar a meter en el harness la idea de algo más visual en el
