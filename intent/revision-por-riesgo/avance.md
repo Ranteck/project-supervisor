@@ -161,3 +161,7 @@
   avisar a `run` de cuenta-principal (`msg_6f1413cba60f`) antes de pedir el freno de integrar.
 - **Workers:** ninguno activo. Worktrees p7 y p8 sin borrar: sus commits entraron por `cherry-pick`.
 - **Preguntas a Denis:** ninguna abierta.
+
+## 2026-12-24 · arreglos A y B en marcha · run run_963369fe54ed
+- Lanzados en paralelo desde `6d767f7`, Claude Sonnet 5.6 en `aislado`: A `task_0c1a371c39f4` (`ctx_24ca951e3145`, rama
+  `revision-por-riesgo-p9/arreglo-conteo`) y B `task_d75008025d20` (`ctx_4be83a19428a`, `revision-por-riesgo-p10/arreglo-ci`).
