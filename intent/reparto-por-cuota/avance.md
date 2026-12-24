@@ -225,3 +225,8 @@
   medium` de lo nuevo, la prueba final y el freno para integrar.
 - `msg_18d4d5d6b23a`, a: margen solo en la cuenta personal. Gate resuelto; spec (REQ-5) y plan (Tarea 2) enmendados con esa respuesta. Encargo
   `encargos/margen.md`.
+- Denis, 2026-12-24, en la pestaña: usar las dos cuentas es solo por hoy (promoción x2 y no está trabajando); lo normal es solo la personal, la de más
+  cuota. No cambia el diseño: la principal nunca se elige sola.
+- Margen despachado por `repartir`: `ctx_f5603b656ccd` (`-p16`, rama `reparto-por-cuota-p16/margen`, `term_5b7cdeb2…`, Sonnet medium en la personal).
+  Es el segundo despacho real; la lectura de cuotas ya era vieja y lo lanzó como «desconocida», según REQ-4.
+- **Lo próximo:** revisar e integrar el margen, `/code-review medium` desde `0ff6025` y la prueba final.
