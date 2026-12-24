@@ -204,3 +204,23 @@ cumplen los cinco criterios. `plugin.sh` y `espejos.sh` quedan para correr afuer
 
 **Lo próximo:** «Antes de la prueba final» del plan, con `main` (`6ad0cc1`) ya integrado: adversario, `/code-review medium` y `review-pr` (tests,
 errors, comments, types) sobre `main...HEAD`; después de los arreglos, los tres audits, el release en el catálogo y las suites afuera.
+
+## 2026-12-24 · revisiones antes de la prueba final · run run_1f7ed11f4ff3
+
+Sobre `main...13b1e53`. `main` (`ee80478`) integrado después.
+
+- **review-pr**, sin `Critical`. Tests, dos `Important` confirmados con mutaciones: falta un caso con dos trabajos quietos a la vez y uno con un
+  conflicto más viejo que una pregunta. Se suman las dos sugerencias de tests (run excluido después de anotarlo; dos contestadas con otro texto).
+  Comentarios, cuatro ajustes de redacción: comentario de `en_espera` en `fuentes.ts`, salvedad de la despierta sin agente en el README, comentario de
+  `agent_activity` y la frase «tus workers» de la regla 11.
+- **code-review medium**: el release del catálogo (ya en el plan). Descartado: usar solo la hora de `mainAgent` (`decisiones/1`, con mediciones; en las
+  11 pestañas quietas de hoy la diferencia no cambia el resultado). Riesgo aceptado: una `espera:` cancelada vale como motivo (la regla 11 prohíbe
+  cancelarlas).
+- **Riesgos aceptados de review-pr:** una pregunta desde una pestaña despertada sin alta nueva no gana sobre el motivo, aunque sigue en «Te necesitan»;
+  al contestar en el panel, la fila puede nombrar esa pregunta hasta la próxima lectura; un formato de fecha nuevo de Orca se vería como «No avisó».
+
+**Prueba final:** `cierre frena` ahora pide un chequeo por línea, `<comando> → exit <n>`; una repetición, en otra línea con el comando idéntico; una
+prueba negativa, `→ exit <n> (esperado)` (`msg_8549aea75dd8`).
+
+**En curso:** adversario, `ctx_7fa63e1e36a8` (`dormidas-motivo-p13`). Con su entrega, un solo arreglo con todo lo de arriba; después, audits, captura a
+320 px, release y SHA al supervisor.
