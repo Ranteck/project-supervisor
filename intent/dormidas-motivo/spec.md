@@ -1,5 +1,5 @@
 # Spec: qué espera cada trabajo (desde intent.md 2026-12-23)
-Estado: borrador
+Estado: aceptado · Firmó: orquestador · Revisión: ctx_0d87a4d930ee
 
 «Trabajo» es un intent abierto con su orquestador. «Quieto»: la pestaña del orquestador existe, dormida o no, y él no
 está trabajando, aunque otro agente de su carpeta sí.
