@@ -43,3 +43,15 @@
   La tarea `task_669361790594` («plan …») se completa cuando Denis acepte el plan.
 - **Lo próximo:** recortar el plan a 750 palabras, revisión fresca en `revision-por-riesgo-p3/revision-plan`
   (Claude en `aislado`; Codex sin prueba vigente) y `pregunta:` a Denis.
+
+## 2026-12-24 · plan, revisión fresca · run run_963369fe54ed · task_418bff78d51e
+- Veredicto sobre `9625a06`: con cambios (seis importantes, siete menores), todos aplicados tras comprobarlos en el
+  código. Sin segunda pasada: los arreglos toman la redacción que propuso el revisor.
+- Sin comprobar: que el runner de GitHub deje usar `bwrap` al habilitar los namespaces; lo dirá la primera corrida.
+- Las claves de trading-engine las busca Denis con un script que imprime solo rutas: ningún agente puede leerlas.
+- `cherry-pick` cuenta como integración, aparte de lo que dijo Fable: suma un commit, igual que `commit`, y `develop`
+  de trading-engine tiene 26.
+- Para el encargo: `prepare` de order-executor y screening corre `lefthook install`, que falla sin repositorio git;
+  `quality` ya corre las pruebas con cobertura.
+- Para la tarea 3: `test_skill.py` está en dos carpetas y no importa en un mismo proceso; las de
+  `intent/archivo/menos-tokens` entran por nombre y `test_configurar` no terminó en 60 s.
