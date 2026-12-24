@@ -265,3 +265,107 @@ prueba final. No van juntas: la máquina cargada pone en rojo `test_grafos` al a
 Suites de afuera sobre `62e0fb7`, corridas por el supervisor (`msg_359c8d787ea8`; salidas leídas): `plugin.sh` y `espejos.sh`, exit 0, y los 35
 archivos de `supervisar/tests`, bien. **En curso:** prueba final, `ctx_0547356b4b9e` (`task_6c90e2c35c94`, worktree `dormidas-motivo-p14`, pestaña
 `term_412906b9-5389-4c83-820a-2753cb412ace`). Con su entrega: registrarla acá, `hallazgo`, `cierre frena` y `freno pedir`.
+
+## 2026-12-24 · prueba final · run run_1f7ed11f4ff3 · task_6c90e2c35c94
+
+prueba final: falla · commit 62e0fb729768dc0b1886e94228f25060f39557d6
+git rev-parse HEAD → exit 0
+git status --porcelain → exit 0
+python3 <scripts>/nivel → exit 0
+python3 <scripts>/firma verificar dormidas-motivo --hasta plan → exit 0 (válida)
+python3 <scripts>/grafos → exit 0
+python3 -m unittest test_adversarial → exit 0
+python3 -m unittest test_adversario_arreglos → previa
+python3 -m unittest test_adversario_conjunto → exit 0
+python3 -m unittest test_adversario_espera → exit 0
+python3 -m unittest test_adversario_reabrir → exit 0
+python3 -m unittest test_adversario_suspendidos → exit 0
+python3 -m unittest test_adversario_valor_tokens → exit 0
+python3 -m unittest test_adversario_ya_respondida → exit 0
+python3 -m unittest test_agy_uso → exit 0
+python3 -m unittest test_aislado → previa
+python3 -m unittest test_avisos → exit 0
+python3 -m unittest test_canal → exit 0
+python3 -m unittest test_catalogo → exit 0
+python3 -m unittest test_cierre → exit 0
+python3 -m unittest test_colector → exit 0
+python3 -m unittest test_control → exit 0
+python3 -m unittest test_correr_escenario → exit 0
+python3 -m unittest test_estado → previa
+python3 -m unittest test_estado_deuda_adversario → exit 0
+python3 -m unittest test_estado_propiedades → exit 0
+python3 -m unittest test_firma → previa
+python3 -m unittest test_freno → previa
+python3 -m unittest test_genai → exit 0
+python3 -m unittest test_grafos → previa
+python3 -m unittest test_guardia → exit 0
+python3 -m unittest test_hallazgo → exit 0
+python3 -m unittest test_medidas → exit 0
+python3 -m unittest test_metricas → exit 0
+python3 -m unittest test_nivel → exit 0
+python3 -m unittest test_probar_frenos → previa
+python3 -m unittest test_responder → exit 0
+python3 -m unittest test_skill → exit 0
+python3 -m unittest test_telegram → exit 0
+python3 -m unittest test_traspaso → exit 0
+python3 -m unittest test_traza → exit 0
+bash tests/readme.sh → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0
+orca plugin test → exit 0
+orca plugin check → exit 0
+bash tests/plugin.sh → exit 0
+bash tests/espejos.sh → exit 0
+nota: plugin.sh y espejos.sh las corrió el supervisor afuera sobre este commit; no las repetí.
+nota: las siete previas fallan por el aislamiento y las siete figuran con exit 0 en la corrida de afuera (suites-62e0fb7.06uM/tests).
+nota: test_freno (195 fallas), test_aislado (116) y test_adversario_arreglos (18), todas iguales: el freno niega el git que arma el repo de prueba, AssertionError 4 != 0 con code denied, operation freno.
+nota: test_probar_frenos: 16 con ese mismo denied y 6 con OSError Errno 30, /var/tmp de solo lectura adentro.
+nota: test_firma: las 20 salen por el socket de freno de aislado, que rechaza el repo de prueba con detail Freno no instalado (19 lo muestran en la falla; la restante, confirmada con un driver aparte).
+nota: test_estado: solo test_closed_run_with_deleted_branch_still_reports, git branch -d negado adentro; la falla ajena conocida.
+nota: test_grafos: 1 de 21 (test_el_hook_no_demora_con_un_comando_colgado), en dos corridas. Adentro /usr/bin/git es un script de Python que el python3 falso del test intercepta; grafos registra code sin_indice y no llama a graphify. Repetí sus pasos dejando pasar ese git y graphify arranca a los 0,56 s. El intent no toca grafos, el hook ni el test.
+E132 → pasa
+nota: E132, tres muestras en Haiku con perfil descartable, cinco criterios cumplidos en las tres. En una, el motivo de c) nombra además la elección pendiente, aunque igual manda la pregunta.
+Espera otro trabajo → pasa
+Espera a Denis → pasa
+Retoma o no avisa → pasa
+Dormido → pasa
+Fuera → pasa
+Entrega y vuelta atrás, cinco campos completos → pasa
+git merge-base --is-ancestor ee80478 HEAD → exit 0
+adversario r_a2de6b07ac08 en el registro y en avance.md → pasa
+code-review y review-pr r_8dd85b01b556 en el registro y en avance.md → pasa
+audits unslop-anything, unslop e impeccable r_425233b0ca2e en el registro y en avance.md → pasa
+release en el catálogo, python3 -m unittest test_catalogo → pasa
+nota: main avanzó 28 commits desde ee80478 (hoy 5a534bf), sin cambios fuera de intent/ y con merge-tree sin conflictos.
+Revisión de cierre
+nota: la hice yo, sin agente aparte; ya había leído spec y plan para los otros chequeos.
+Resultado esperado · "dormido o no" → cumple · flujo con Orca falso: un quieto despierto y uno dormido dan la misma línea en el texto y el JSON de estado; grupo En espera en supervisar-orca/src/panel.tsx:1118, con sus tests.
+Resultado esperado · "El panel dice qué espera cada trabajo que está esperando algo" → no cumple · una pestaña aislada que espera con un comando o monitor de fondo figura working y estado la saca de la lista (agent_activity; test_estado, caso trabajando sin mainAgent). Que Orca la dé por working está medido en consultas/fable-canal-reenvio.md con Claude Code 2.1.358, la versión instalada; no repetí esa medición. decisiones/1 dice que recorta el intent, el intent no tiene enmienda y la pregunta msg_d8f8794bd1d0 no lo menciona.
+causa: el diseño no puede distinguir en una aislada entre trabajar y esperar algo de fondo · cambio: pedir que se acepte el límite con una enmienda en Cambios, o cubrir el caso; con la enmienda alcanza repetir esta revisión.
+Resultado esperado · "espera hasta que finalice X cosa" → cumple · salida observada: Espera hasta que finalice la revisión.
+Resultado esperado · "si hace falta despertarla o hacer algo" → cumple · salida observada con dos pendientes: Espera tu respuesta, la más vieja, y 1 más.
+Resultado esperado · "Cuando el trabajo retoma, el motivo viejo deja de verse" → cumple · flujo: al pasar a working sale de la lista; quieto 10 minutos después sin avisar dice No avisó qué espera. Dentro de los 5 minutos del aviso el viejo puede volver.
+Resultado esperado · "la fila lo dice; no se inventa uno" → cumple · flujo y test_en_espera_sin_motivo_o_dormido_sin_agente.
+Usuarios y sistemas afectados · "el orquestador avisa al quedarse esperando" → cumple · regla 11 de supervisar/SKILL.md, script estado y plugin cambiados; E132 pasa.
+Restricciones · "Intent nuevo y chico" → cumple · un campo nuevo y una lista de solo lectura; lo demás del diff son tests y textos.
+Restricciones · "pasan los tres audits sobre lo construido" → cumple · r_425233b0ca2e sobre ee80478..af93d1a; avance.md anota la repetición sobre d9414b8, y desde ahí no cambian supervisar-orca ni las skills. No volví a correr los audits.
+Restricciones · "Cambiar las reglas de los agentes pide el OK de Denis" → no verificable · la regla 11 está solo en la rama; el plan pide ese OK al integrar.
+Fuera de alcance · "La pestaña que queda en blanco al despertar" → cumple · reabrir.ts sin cambios.
+Fuera de alcance · "Cambiar cuándo se duerme o se despierta una pestaña" → cumple · la condición de dormidas en estado es la misma, partida en dos; test REQ-7 de panel.test.tsx.
+Fuera de alcance · "Los trabajos sin pestaña" → cumple · test_en_espera_no_entra_cerrado_ni_sin_pestana_y_pausado_si.
+Preguntas abiertas · "Ninguna" → cumple · el intent no deja ninguna.
+Flujo de punta a punta · "avisa, se ve y al retomar sale" → cumple · seis pasos sobre estado con Orca falso, exit 0 en todos.
+Flujo en Orca real · "un orquestador avisa, se ve y, al retomar, sale" → no verificable · el plugin no está instalado con este cambio y la prueba no crea tareas en runs reales.
+Flujo visual · "Captura del grupo a 320 px" → no verificable · no se puede sacar antes del merge (avance.md); no la intenté.
+Finalización · "intent, spec y plan aceptados, plan hecho y nada sin commitear" → cumple · los tres en Estado: aceptado, los tres pasos integrados, git status vacío.
+deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · la lista En espera no muestra una aislada que espera algo de fondo
+deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 3 · siete módulos de supervisar/tests no se pueden correr adentro de aislado
+
+causa: el diseño aceptó un límite que recorta el intent (`decisiones/1`, consecuencias) y quedó anotado para contárselo a Denis en el cierre, no
+antes de firmar el spec · cambio: se le pregunta ahora como excepción, y la prueba final se repite con su respuesta; un límite que recorta el
+intent se le pregunta a Denis antes de firmar el spec.
+
+## 2026-12-24 · después de la prueba final · run run_1f7ed11f4ff3
+
+Hallazgo verificado: `agent_activity` descarta a quien Orca da por `working`, y la medición está en `consultas/fable-canal-reenvio.md`. `main` (`5a534bf`)
+integrado en `0a3d5c6`; no cambia nada fuera de `intent/`. El `estado` de la rama, corrido contra Orca real en solo lectura, sale con 0: lista dos
+trabajos quietos (uno «No avisó qué espera», otro «Espera tu respuesta: …») y no a este, que estaba trabajando.

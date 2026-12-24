@@ -42,6 +42,8 @@
 | 12 | las cuatro unidades de systemd instaladas son copias en ~/.config/systemd/user fuera de los dotfiles (intent/segundo-plano/avance.md:983) | infraestructura | 2 | 1 | 2 | intent/segundo-plano/ | — |
 | 12 | traspaso: si el resumen automático deja sobre el 30 % a una sesión con un traspaso fallido, pasa a nacio_sobre y se desbloquea | código | 2 | 1 | 2 | intent/hook-handoff/ | — |
 | 12 | una pestaña despertada desde el panel quedó en blanco y se repitió, también sin el panel: es una falla de Orca (no del panel) y la causa no se determinó; relevamiento en intent/archivo/pestana-en-blanco/relevamiento.md y reporte para Orca en intent/archivo/pestana-en-blanco/reporte-orca.md | código | 2 | 2 | 3 | intent/panel-reabrir/ | intent/archivo/pestana-en-blanco/intent.md |
+| 12 | la lista En espera no muestra una aislada que espera algo de fondo | código | 2 | 2 | 3 | intent/dormidas-motivo/ | — |
+| 12 | siete módulos de supervisar/tests no se pueden correr adentro de aislado | pruebas | 2 | 2 | 3 | intent/dormidas-motivo/ | — |
 | 10 | La plantilla de prueba final no dice desde dónde se corre orca plugin check (va en supervisar-orca, no en la raíz) | documentación | 1 | 1 | 1 | intent/ | — |
 | 10 | README.md:58 de la raíz dice Orca >=1.4.260 y el manifiesto de supervisar-orca pide 1.4.306 | documentación | 1 | 1 | 1 | intent/panel-auditoria/ | — |
 | 10 | Antigravity no puede certificarse dentro de aislado (necesita D-Bus y Secret Service): queda fuera como ejecutor en segundo plano | infraestructura | 3 | 2 | 4 | intent/segundo-plano/ | — |
