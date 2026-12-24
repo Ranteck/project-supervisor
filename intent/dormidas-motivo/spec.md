@@ -49,7 +49,7 @@ está trabajando, aunque otro agente de su carpeta sí.
 ### Dormido (REQ-7)
 - GIVEN un trabajo dormido con motivo
 - WHEN Denis lo toca
-- THEN lee el motivo en «Dormida», y al tocarlo se despierta como hoy
+- THEN ya leía su motivo ahí, y se despierta como hoy
 
 ### Fuera (REQ-8)
 - GIVEN tres trabajos sin pestaña: pausado, cerrado y en el backlog
@@ -58,8 +58,8 @@ está trabajando, aunque otro agente de su carpeta sí.
 
 ## Concerns
 - Límite: una aislada que espera con un comando de fondo figura trabajando y no se muestra hasta que termina. Tampoco
-  una frenada en un permiso o un diálogo.
+  una frenada en un diálogo.
 - Margen y pendientes: `decisiones/1-canal-del-motivo.md`.
-- Avisar depende de cumplir una regla; cambiarla pide el OK de Denis. REQ-4 deja el olvido a la vista.
+- Avisar depende de cumplir una regla; cambiarla pide el OK de Denis.
 - El motivo no lleva secretos ni datos personales.
 - Los ya abiertos dirán «No avisó qué espera» hasta recargar la regla.
