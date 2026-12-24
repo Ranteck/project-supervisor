@@ -256,3 +256,9 @@ cambia `SKILL.md` y `escenarios.md`; el control `4b364e7` da 1. Ahora existe `te
 real contra el panel, y lo de «Antes de la prueba final» del plan.
 
 **Paso 3 aceptado** (`a1e6afc`): reglas en `SKILL.md` (pasos 2 y 11) y E134. Falta correr E134 con `correr-escenario`.
+
+**Escenarios sobre `a1e6afc`** (sonnet, salidas en `/tmp/obs-panel-e1/esc/`): E34, E42, E57 y E132 aprueban. E134 falla 2 de 2 en (a): con la pausa que pidió Denis, el
+agente manda una `pregunta:` en vez de `espera:`, y eso le marcaría «Te toca» por algo que ya pidió. (b) y (c) aprueban. Se arregla junto con el concilio.
+
+**Concilio de la regla**, sobre `a1e6afc`: Sonnet en contexto limpio, en curso. Codex sin cuota hasta el 26/12 19:05. Gemini (4 % semanal) frenado en el cartel de confianza de la
+carpeta, en la pestaña `concilio-regla`; avisado al supervisor (`msg_81b46504727e`), sin contestarlo. Encargo en `/tmp/obs-panel-e1/concilio.md`.
