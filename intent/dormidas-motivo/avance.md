@@ -39,3 +39,17 @@ intent/dormidas-motivo/spec.md" --spec-file <brief>`. El worker_done necesita `-
 **Pendiente:** la rama local `dormidas-motivo-p1/revision-spec` (integrada, worktree ya borrado): `freno limpiar` la denegó, sin
 decir por qué. Reintentar en la limpieza del cierre. En el cierre, mostrarle a Denis el límite de las aisladas con un comando de
 fondo: recorta el intent.
+
+## 2026-12-24 · revisión del plan · run run_1f7ed11f4ff3
+
+Spec firmado (`ctx_d271b038b578`). El plan lleva cuatro rondas con cambios (`ctx_7aee39304fe7`, `ctx_4b570c5a2f09`,
+`ctx_b70d5c7287ae`, `ctx_1b449893866c`); Denis autorizó la tercera (`msg_592811a4c03c`) y la cuarta (`msg_0c57920d1322`), con el
+compromiso de no pedir otra igual y proponerle achicar.
+
+causa: cuatro de los seis hallazgos importantes salen de mezclar el motivo con las filas que se tocan: el recorte de campos en `fuentes.ts`,
+los bloqueos de segundo plano y despertar una dormida. · cambio: se le propone a Denis una lista de solo lectura, aparte, que no
+toca «Dormida» ni sus botones.
+
+**Vale para cualquier versión:** el motivo va en el `spec` de la tarea `espera:`, porque Orca corta el título a 80 (medido); el comando,
+con comillas simples; la lista usa los filtros de `dormidas` (un cerrado con pestaña viva no es quieto); una dormida con `blocked` sigue
+sin despertarse. La regla se probó en solo lectura con los trabajos abiertos el 2026-12-24 y clasificó bien los cuatro; ninguno dormido.
