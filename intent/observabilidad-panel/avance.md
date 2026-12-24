@@ -238,3 +238,19 @@ Workers: `claude-personal`, Sonnet, hasta las 23:00 del 24/12; después `claude`
 
 **Recordatorio de Denis** (en la pestaña, al traspasar): «no te olvides de pasar los audit de impecable, unslop y unslop-anything». Ya están en el
 intent y en el plan; van sobre el último commit que se instala.
+
+## 2026-12-24 · implementación de la primera entrega · sesión 76fe81bb-3580-4101-9fc8-da2f6bf838fc
+
+Mismo run; alta `msg_8620f4fb4af6`, perfil `claude-personal`. Se trajo `main` local (`58318a8`, `revision-por-riesgo`) en `f5a2495` antes de lanzar, porque
+cambia `SKILL.md` y `escenarios.md`; el control `4b364e7` da 1. Ahora existe `tests/ci.py`, que corre todas las suites.
+
+**Workers en curso**, base `f5a2495`, Sonnet 5.6 medium, `claude-personal`, sin push. Encargos en `/tmp/obs-panel-e1/p<n>.md` y en el spec de cada tarea.
+
+| Paso | Tarea hija | Dispatch | Rama y worktree |
+| --- | --- | --- | --- |
+| 1 `task_345828e892fa` | `task_e4f0f167f9ff` | `ctx_361e385dc46e` | `observabilidad-panel/e1-p1` |
+| 2 `task_72c8feb1cd5e` | `task_aca67f01544a` | `ctx_a1ef4a167412` | `observabilidad-panel/e1-p2` |
+| 3 `task_418cb299a4cf` | `task_e8c7ed0c72a2` | `ctx_ae17d6d7347a` | `observabilidad-panel/e1-p3` |
+
+**Al llegar cada uno:** leer el diff entero, correr sus checks, integrar en esta rama y borrar su worktree. Con los tres: `grafos`, probar `estado`
+real contra el panel, y lo de «Antes de la prueba final» del plan.
