@@ -62,3 +62,4 @@
 - **Lista de `review-md`** (`msg_6dc60e48292c`): `intent/review-md/fallas-repetidas.md` en `8951fa0` de `review-md/orq`; 13
   clases de project-supervisor (hallazgos hasta el 2026-12-24 18:23 UTC) y 8 de trading-engine. Ninguna causa reproducida,
   y las cantidades son por título: insumo de la corrida, no casos confirmados.
+- **Pregunta por el spec:** `msg_e023bb9bc50a`, sobre `60ef2d6`; frena `task_5ef8a4343032`.
