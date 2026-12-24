@@ -100,3 +100,13 @@ intent aparte»). Va como pregunta; el texto exacto está en `notas/enmienda-pro
 días). Sirve con cualquier respuesta. Los workers `p1` a `p4` están parados y sus pestañas, cerradas.
 
 **Pendiente para Fable:** nada por ahora.
+
+**Pregunta abierta:** `msg_e168ea45d6a3` (reemplaza a `msg_e4d387c4282c`), gate `gate_7669cae1f22c` sobre `task_02c0745bc75e`. Esa tarea es la
+cuarta revisión, atada a un spec que se reescribe: con cualquier respuesta se cancela.
+- Con a): aplicar los dos textos de `notas/enmienda-propuesta.md` tal cual, pasar `notas/telemetria-spec-preparado.md` a
+  `intent/telemetria-aislado/spec.md` y llevárselo a Denis después de una revisión.
+- Con b): un solo spec, con el inventario y el contrato como anexos de la revisión.
+
+**Workers activos** (Sonnet 5.6, medium, base `d9a145f`), uno por parte, cada uno escribe `notas/inventario-<parte>.md` en su rama:
+`p5` estructura `ctx_1cb08381dc31`, `p6` tiempos `ctx_e8611b4a32fc`, `p7` consumo `ctx_c7cc8d06f89c`. Foto de datos y briefs en
+`/tmp/inventario-traza/`. Al llegar los tres: comprobar números y citas, integrar, y pasar al contrato las decisiones que falten.
