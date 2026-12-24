@@ -1551,3 +1551,7 @@ Motivo: el proyecto pasó a segundo plano y esta pestaña era común; el cierre 
 2. Traer `main` si avanzó; `freno comprobar --operacion integrar --destino main`, `freno integrar segundo-plano/orq` y `freno publicar main`. Antes de publicar, releer que lo nuevo no nombre proyectos con secretos ni rutas.
 3. Mandar `cierre:` con el commit probado `0290ee32f5964634e74efba15aacc7e255de6eb9` y cerrar la pestaña. La rama y el worktree propios los limpia el supervisor.
 - **Para decirle a Denis al cierre:** quedan las ramas locales `Ranteck/segundo-plano-p11` y `-p11b` (respaldo de un paso descartado), la rama remota `feat/segundo-plano`, las cuatro unidades de systemd fuera de los dotfiles y `codex` sin certificado, así que solo Claude corre en segundo plano.
+
+## 2026-12-23 · archivo · run run_173bb565bfbd
+- **Carpeta:** `intent/segundo-plano/` pasó a `intent/archivo/segundo-plano/`, sin borrar nada. Se corrigió el enlace relativo de `enmienda-reglas.md`.
+- **Referencias:** `deuda.md`, `verde.md` y la investigación conservan la ruta vieja, como en los archivos anteriores: son registros de su momento.

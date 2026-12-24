@@ -123,7 +123,7 @@ No hay diff de configuración global de agentes: se eligió el lanzamiento por p
 `aislado` y `worker-start --terminal`, sin cambiar los comandos ni argumentos predeterminados.
 Los ejecutores deben tener certificación vigente antes de trabajar en segundo plano. El modelo
 y esfuerzo se pasan al ejecutor en el comando de la pestaña, tal como describe
-[assets/segundo-plano.md](../../supervisar/skills/supervisar/assets/segundo-plano.md).
+[assets/segundo-plano.md](../../../supervisar/skills/supervisar/assets/segundo-plano.md).
 
 ## Unidades de systemd de usuario
 
