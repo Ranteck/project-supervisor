@@ -13,13 +13,21 @@ del supervisor se dedujo del primer mensaje de cada sesión.
 | Sin `pregunta:`, `espera:` ni `cierre:` | 523 | 532 |
 | De esos, con «?» en el texto final | 119 | 38 |
 
-- Los 157 con «?» son un techo: muchos repiten una pregunta ya abierta en el panel, y no se separó
-  cuántos. Otros son preguntas propias que no se mandaron, sobre todo del supervisor («¿Cierro con
-  Escape el diálogo de modo automático…?», «¿Borro las tres…?»).
-- Hay pedidos sin «?» («avisame cuando termines el paso 4»). Buscar por palabras da 180 turnos, casi
-  todos falsos en la muestra leída: no sirve como detector.
+- Los 157 con «?» son un techo. Mirando solo frases «¿…?» fuera de código y citas, con el texto comparado contra
+  las `pregunta:` ya mandadas (estimación por palabras en común):
+
+  | Turnos con «¿…?» en el texto final | Supervisor | Orquestadores |
+  | --- | --- | --- |
+  | Todas parecidas a una ya mandada | 4 | 10 |
+  | Alguna distinta, y el texto cita un `msg_…` | 45 | 63 |
+  | Alguna distinta, y mandó otra en el turno | 3 | 8 |
+  | Alguna distinta, sin mandar ni citar nada | 42 | 19 |
+
+- Hay pedidos sin «?» («avisame cuando termines el paso 4»): 40 turnos más con una lista corta de frases
+  (`decime`, `avisame`, `falta tu respuesta`…). En la muestra leída, varios son pedidos sin mandar y
+  otros recuerdan una pregunta abierta, muchas veces con su `msg_…`.
 - Exigir una declaración en cada fin de turno habría frenado 1055 de 1283 turnos (82 %). Mirar solo los
-  que preguntan algo, 157 como mucho (12 %).
+  que preguntan o piden algo sin citar, unos 100 (8 %).
 
 ## Probado en sesiones reales (Claude Code 2.1.358, Haiku)
 - Dos hooks `Stop` que bloquean a la vez: Claude recibe los dos motivos y sigue un solo turno. Al volver

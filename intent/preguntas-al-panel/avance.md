@@ -9,8 +9,12 @@
   Denis agregó en la pestaña: «Igual me tiene que saltar en el panel con un signo de interrogación, pero por
   las dudas». Lectura para el spec, a confirmar cuando lo apruebe: el aviso aparece junto a las preguntas, con
   un «?», y suma al contador de lo que lo necesita.
+- 3, a (`msg_56ad082cd7d4`): entra que el supervisor no repita en su chat lo ya contestado.
+- 4, a (`msg_c26cd9a2ea65`): ante la duda, que llegue de más al panel.
+- 5, a (`msg_240be69c422f`): vale la medida de los siete días.
 
 ## Pendiente de Fable
 Desde esta cuenta no se usa Fable (límite de Denis, 2026-12-24):
 - Cómo se reconoce una pregunta sin mandar: declarar cada fin de turno o mirar solo los que preguntan
-  algo. Es una decisión 8.3; los números están en `relevamiento.md`.
+  algo. Es una decisión 8.3; los números están en `relevamiento.md`. Mientras tanto la decidió el
+  orquestador, sin revisar: `decisiones/1-reconocer-preguntas.md`.
