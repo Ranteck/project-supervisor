@@ -141,3 +141,14 @@
 - La sesión de house-rules ya tiene el texto de la 9.1, con la indicación de esperar el aviso del merge.
 - `freno limpiar` también negó borrar `aprender-de-fallas-p3/concilio-opus` y `-p4/concilio-sonnet` (worktrees ya borrados); se
   reintenta al cerrar.
+
+## 2026-12-24 · paso 2 aceptado y verificación en marcha · run run_680ec345818f
+- Paso 2 integrado: `b796c3c` (`turno-noche`) y `b7c374e` (`ai-native-sdlc`, `supervisar`, E84, E85 y E133 a E137). Comprobé que los cinco
+  textos de las skills coinciden palabra por palabra con `textos.md`.
+- `c28245f`: el corredor de escenarios lee `turno-noche` en E137 y corre los nuevos en Sonnet.
+- Suites sobre `e38cd49` y `c28245f`: `supervisar` OK (10 fallas esperadas), `ai-native-sdlc` OK, `jam-noctura` OK.
+- En curso: escenarios con agentes nuevos (tres muestras de siete), `/code-review medium`, revisores de tests y de comentarios de
+  `pr-review-toolkit`, y un adversario (`task_4f3ba37b3b0d`, `aprender-de-fallas-p7/adversario`). La cuota de la cuenta principal
+  los cortó a las 17:40; se retomaron a las 18:00.
+- Sin correr de `pr-review-toolkit`: `errors` y `types`; el diff no agrega manejo de errores ni tipos.
+- `main` avanzó (`dca04b3`, toca `aislado`): se trae antes de la prueba final.
