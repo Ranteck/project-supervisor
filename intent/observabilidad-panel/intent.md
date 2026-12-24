@@ -38,10 +38,14 @@ Denis, en Orca. El plugin `supervisar-orca` (panel) y los scripts `traza` y `est
 - Telemetría de Antigravity, que sigue como "sin datos".
 
 ## Preguntas abiertas
-- Para "exploraciones que no valen la pena": ¿el panel tiene que marcar, por ejemplo, un worker que
-  consume mucho sin entregar, o alcanza con mostrar el consumo?
-- ¿Solo el intent en curso, o todos los del proyecto?
+Previas al spec (evidencia en `relevamiento.md`):
+1. En segundo plano no llegan tokens ni costo, porque `aislado` no pasa la telemetría. ¿Se arregla en
+   este intent?
+2. Para "exploraciones que no valen la pena": ¿el panel marca algo o solo muestra el consumo?
+3. ¿Qué intents se ven: los que están en curso, también los recién cerrados, o todos?
 
 ## Cambios
 - 2026-12-15: Denis eligió "Panel en Orca" frente a un link a Langfuse por intent: la línea de
   tiempo va dentro del panel. Va después de `panel-claridad` (`msg_e5c55d64d2c8`, a).
+- 2026-12-24: relevamiento. Nada del intent sobra; qué espera cada trabajo ya lo muestra
+  `dormidas-motivo` y acá no se repite.
