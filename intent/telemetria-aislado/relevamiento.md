@@ -23,6 +23,8 @@ pedidos crudos. Perfiles vacíos, sin cuota ni credenciales, y fuera de `aislado
 - Las métricas salen cada 60 s; `OTEL_METRIC_EXPORT_INTERVAL` lo acorta. `OTEL_RESOURCE_ATTRIBUTES` se respeta, pero Codex no decodifica `%3A`.
 - `-c` se mezcla con `~/.codex/config.toml`, no lo reemplaza: `headers` de `metrics_exporter` y `resource_attributes` del archivo se cuelan, y no se
   pueden vaciar desde afuera. `exporter="none"` sí reemplaza la tabla. Entre dos `-c` iguales gana el último. El `[otel]` de un proyecto se ignora.
+- `~/.codex/.env` le gana al entorno con que se lanza: puede sumar cabeceras, cambiar la atribución o poner un proxy (lo encontró la revisión del plan). El
+  `.env` del proyecto no se carga. La clave de `-c` admite espacios alrededor.
 - El `[otel]` de Denis solo tiene `exporter` y `log_user_prompt`: no choca.
 - Con el colector apagado el turno sale igual.
 

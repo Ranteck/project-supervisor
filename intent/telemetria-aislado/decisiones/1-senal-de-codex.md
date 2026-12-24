@@ -11,4 +11,4 @@ Con esos nombres, `genai.py`, `medidas.py` y `traza` leen los tokens sin cambios
 **Descartado:** registro con recorte (los argumentos no se pueden sacar); trazas (más datos afuera y sin modelo por pedido); un filtro
 propio entre Codex y el colector (otro proceso que mantener).
 
-**Consecuencia:** de Codex aislado no hay latencia por pedido ni reintentos; `traza` ya muestra «sin datos» ahí.
+**Consecuencia:** de Codex aislado no hay reintentos, y la latencia es la del turno entero (`codex.turn.e2e_duration_ms`), no la de cada pedido.
