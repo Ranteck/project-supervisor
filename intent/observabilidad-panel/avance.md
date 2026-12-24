@@ -114,3 +114,7 @@ cuarta revisión, atada a un spec que se reescribe: con cualquier respuesta se c
 **Respuesta de Denis** (`msg_3c5a0c4a9f25`): a), partir. Enmienda aplicada e intent nuevo en `intent/telemetria-aislado/`; gate
 `gate_7669cae1f22c` resuelto y `task_02c0745bc75e` cancelada. Acá queda la vista: el inventario y el contrato siguen; el `spec.md` viejo no se
 corrige más y se reescribe cuando haya trabajos aislados con tokens y costo en `traza`.
+
+**Inventario, parte 1 de 3** (estructura, `a0f5a7e`) integrado: 29 filas, 9 nuevas. Repetí los conteos sobre la foto y coinciden. Sus decisiones ya
+están en `notas/contrato-preparado.md`. Queda para cuando llegue la parte de consumo: si una consulta cuenta solo con telemetría en un
+worktree dedicado, porque las terminales vivas desaparecen al cerrarse y cambian el número.
