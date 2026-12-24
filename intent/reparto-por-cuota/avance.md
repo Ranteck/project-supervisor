@@ -107,3 +107,13 @@
   el diálogo «Teach auto mode…», que salió después de `worker-start`: no lo toqué. Un Escape también podría cancelar
   la continuación de las 18:00 (deducido, sin probar), y un mensaje de Orca podría aceptarlo con su Enter.
 - **Lo próximo:** después de las 18:00, mirar las tres pantallas antes de mandar nada; no relanzar si siguieron solos.
+
+## 2026-12-24 · relevo a la cuenta principal · sesión ae741ad6-dc38-4862-8cfe-83db7dff397f
+- Denis puso el proyecto en foco (17:00) y pidió seguir con la cuenta principal y paralelizar todo lo posible: sin
+  `aislado` ni `firma`; spec y plan los aprueba él; siguen los frenos de integrar y publicar. `msg_b525c656203c` retirada.
+- `worker-stop` da `stop_unknown` con una pestaña abierta a mano y no la cierra: hubo que cerrar las de los pasos 2 y 3
+  (inactivas, sin cambios) para que no retomaran a las 18:00 en el mismo worktree.
+- Relevos en Sonnet medium: paso 2 `ctx_39da91309c1e` (`-p6`, `term_16b0be78…`) y paso 3 `ctx_a8206b5018f3` (`-p7`,
+  `term_e0ef07d4…`). Mismo encargo, más el aviso de lo que quedó sin commitear y de no abrir secretos.
+- El paso 1 (`ctx_e0985fbaf31c`, `-p5`) no estaba cortado: a las 16:55 seguía corriendo la suite. Se releva cuando termine.
+- **Pendiente para Fable:** nada por ahora.
