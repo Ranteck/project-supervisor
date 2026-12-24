@@ -254,3 +254,5 @@ cambia `SKILL.md` y `escenarios.md`; el control `4b364e7` da 1. Ahora existe `te
 
 **Al llegar cada uno:** leer el diff entero, correr sus checks, integrar en esta rama y borrar su worktree. Con los tres: `grafos`, probar `estado`
 real contra el panel, y lo de «Antes de la prueba final» del plan.
+
+**Paso 3 aceptado** (`a1e6afc`): reglas en `SKILL.md` (pasos 2 y 11) y E134. Falta correr E134 con `correr-escenario`.
