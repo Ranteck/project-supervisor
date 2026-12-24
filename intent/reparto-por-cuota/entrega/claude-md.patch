@@ -1,5 +1,5 @@
 diff --git a/claude/.claude/CLAUDE.md b/claude/.claude/CLAUDE.md
-index d44a639..bae9d39 100644
+index d44a639..5c33f13 100644
 --- a/claude/.claude/CLAUDE.md
 +++ b/claude/.claude/CLAUDE.md
 @@ -83,51 +83,33 @@ contradice una regla mía o algo que aprobé, mostrame la diferencia y no la apl
@@ -21,7 +21,7 @@ index d44a639..bae9d39 100644
 +Los trabajadores de la regla 8 de house rules son Codex, Antigravity (`agy`) y Claude en Sonnet. Qué
 +proveedor, modelo y esfuerzo va en cada tarea, qué hacer sin cuota y la prueba de subagentes en Sonnet están en la
 +skill `project-supervisor:repartir`. Workers, revisores, concilios y consultas que van por Orca se lanzan solo con su
-+`repartir despachar`; los revisores que son subagentes, según esa skill. Los modelos tope se usan solo si lo pido,
++`repartir despachar` (o su salida de emergencia, si se rompe); los revisores que son subagentes, según esa skill. Los modelos tope se usan solo si lo pido,
 +salvo Fable en los casos de abajo y Astra como su segundo en la 8.4.
 +
  - Supervisor y orquestadores corren en Opus 5.6: el supervisor en effort medium; el orquestador en high para intent, spec y plan, y en medium para ejecutar un plan aprobado. Fable 5.2 es el arquitecto de la regla 8.3 de house rules y el principal de la 8.4; GPT-6.3 Astra en Codex es el segundo de la 8.4. Ninguno orquesta. Fable es el modelo más caro del equipo: el orquestador lo consulta solo en estos casos, una vez por caso (más el reenvío de 8.3; en la 8.4, su diseño y su respuesta); si al consultarlo tiene otro de estos casos pendiente, va en la misma consulta:

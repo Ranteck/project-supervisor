@@ -233,3 +233,8 @@
 - Margen (`a6c4019`) leído entero e integrado; `main` no traía nada nuevo. Suite de Python sobre `adca030`: 1215 tests, sin fallas.
 - `/code-review medium` de `e4de484...adca030` despachado (`encargos/revision-2.md`, `-p17`). El toolkit no se repite: ya corrió sobre la
   implementación y lo nuevo es chico.
+- `/code-review` de lo nuevo (`r_690c5c15e852`): aprobado con cambios. Dos importantes y tres menores aplicados, todos en el texto de la salida de emergencia y sus
+  referencias. Riesgos aceptados: sin cuota por el margen, la tarea pasa al subagente `ejecutor`, que gasta la misma cuenta (regla de Denis, avisado en su
+  pestaña); y relanzar un miembro Gemini de un concilio puede dar el proveedor del otro. La consulta a Fable quedó registrada en `r_73357f420793`.
+- Con el texto final, E134 (con el caso nuevo del modelo fijado) aprueba 2 de 2 y E119, 1 de 1. Para el supervisor, aparte: el arreglo de E22.
+- `metricas` con el registro real: 3 despachos, los tres en la cuenta personal.
