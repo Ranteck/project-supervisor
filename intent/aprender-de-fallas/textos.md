@@ -71,7 +71,7 @@ Reemplaza la línea «Si falló, debajo va …»:
 Problemas del entorno (qué falló, qué frenó y si sigue, o «No hubo.»),
 ```
 
-## 5. Corrección de la sección 2, tras la verificación (propuesta, sin OK de Denis)
+## 5. Corrección de la sección 2, tras la verificación (aceptada por Denis, `msg_ba9f33e8a932`, a, sobre `62b077d`)
 Motivo: seis de seis agentes nuevos anotaron como capa el lugar del arreglo y no lo que debió atrapar la falla (E133 d, E135 a), y el
 adversario mostró que el texto no dice qué anotar en el primer caso ni manda buscar casos anteriores (`r_91852ae1f72f`,
 `r_370e65059713`). Con este texto, nueve de nueve agentes lo hicieron bien. El resto de los textos queda igual.

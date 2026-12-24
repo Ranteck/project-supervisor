@@ -167,3 +167,4 @@ causa: el texto de «Capa» define la capa y enseguida dice «El cambio va ahí�
 - **Descartado:** pedir en el paso 8 que se completen las `causa: falta`: ya lo dice `ai-native-sdlc`, y los tres sujetos de E134 lo hicieron.
 - `main` traída hasta `dca04b3`.
 - **Lo próximo:** con a), aplicar la sección 5, correr las suites y lanzar la prueba final.
+- **Corrección aceptada:** `msg_ba9f33e8a932`, a, sobre `msg_c8f74e83a2ef`; aplicada en la skill tal cual. Va la prueba final.
