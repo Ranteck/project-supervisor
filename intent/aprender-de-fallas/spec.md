@@ -10,11 +10,13 @@ crítica, importante o menor, como en `revision-por-riesgo`. La falla y el apoyo
 - REQ-1 MUST: cada falla anotada en `avance.md` dice causa, capa y cambio, en la línea que ya existe. Si el arreglo va a una
   capa más débil, dice por qué. Sin causa confirmada, lo dice y no propone control ni regla. Origen: Resultado, «dice qué
   capa»; Restricciones, «Sin causa confirmada».
-- REQ-2 MUST: house rules dice que el arreglo va a la capa más fuerte: control o test, con la primera falla; regla, solo si
-  la misma causa confirmada aparece en dos casos distintos y ningún control ni test puede atraparla, o con uno grave que no
-  admite control, y lo aclara. La regla dice cuándo aplica y no cubre más que sus casos. Lo que pide Denis no se filtra. Origen: Resultado, «la más fuerte»; Restricciones, «Contra el sobreajuste».
-- REQ-3 MUST: el criterio extiende una regla que ya existe (propuesta: 9.1) y no repite otras, como la 6.3. Origen:
-  Problema, «termina en otra regla»; Denis, 2026-12-24.
+- REQ-2 MUST: el arreglo va a la capa más fuerte. Control o test entran con la primera falla. Una regla, solo si la misma
+  causa confirmada aparece en dos casos distintos y ningún control ni test puede atraparla, o con uno grave que no admite
+  control, y lo aclara; dice cuándo aplica y no cubre más que sus casos. Lo que pide Denis no se filtra. Origen: Resultado,
+  «la más fuerte»; Restricciones, «Contra el sobreajuste».
+- REQ-3 MUST: house rules lleva solo cuándo una falla merece regla, extendiendo una que ya existe (propuesta: 9.1) y sin
+  repetir otras; cómo se elige la capa va en las skills donde se anota la falla. Origen: Problema, «termina en otra regla»;
+  pregunta 2.
 - REQ-4 MUST: cada propuesta dice contra qué casos se contrastó (atrapa los registrados y no marca los sanos) o «sin
   contrastar». Origen: Restricciones, «Cada propuesta».
 - REQ-5 MUST: `hallazgo escape` pide capa y gravedad, que pone quien lo anota; si falta una, exige el motivo. Origen:

@@ -7,10 +7,29 @@ I1 e I2: los dos informes, por línea de `pdftotext -layout` (rutas en `avance.m
 | --- | --- | --- |
 | 1 | `intent/archivo/panel-reabrir/avance.md:239` y `:556`: las pestañas dormidas fallaron dos veces por no probarlas contra Orca real; el primer `cambio:` fue una frase. Ninguna de las 14 líneas `causa:` dice la capa | M13; I2 L418 |
 | 1, 2 (causa confirmada) | `intent/archivo/pestana-en-blanco/prueba.md:35`: «la hipótesis 1 es falsa» | Fable, sección 4; criterio propio |
-| 2 | `HOUSE-RULES.md` pasó de 156 líneas (`e7713e8`, 2026-11-12) a 236 (`3d10da7`, 2026-12-22) | H8, H12; I1 L429; I2 L864 y L921 |
-| 3 | ídem | Denis, 2026-12-24: «podés ponerlo en algún lado ya establecido» |
+| 2 | `HOUSE-RULES.md` pasó de 156 líneas (`e7713e8`, 2026-11-12) a 236 (`3d10da7`, 2026-12-22) | H8, H12; I1 L429; I2 L864 y L921; F1, F2, F5 |
+| 3 | ídem | Denis, 2026-12-24: «podés ponerlo en algún lado ya establecido»; F1 a F4 |
 | 4 | la hipótesis falsa de arriba | I2 L1009 para el test; el resto, Fable, sección 2, criterio propio |
 | 5, 7 | los 11 escapes de `hallazgos.jsonl` (2026-12-19 a 2026-12-23) no guardan capa ni gravedad | S8 |
 | 6 | ídem | criterio propio: sin esto, la medida del intent no se cumple con los viejos |
 | 8 | `~/Documentos/turno-noche/2026-12-13-project-supervisor.md:14` (llavero bloqueado) y `2026-11-26-trading-engine_v3.md:14` (el MCP de Bybit pide confirmación a mano): quedaron en el texto general | S12; I2 L890 |
 | 9 | 312 `fix` en 180 días que nadie miró en conjunto | M27; I1 L429 |
+
+## Cómo lo hace Anthropic (abierto y comprobado el 2026-12-24)
+
+- **F1**, https://claude.dev/blog/rethinking-claude-code-best-practices/: «if it really can't be broken, it should be a deny
+  rule, a hook or a CI check»; «propose a test or a lint rule, or one line for REVIEW.md if those can't catch it».
+- **F2**, https://claude.com/resources/articles/the-ai-native-sdlc-playbook: «When Claude makes a mistake twice, the
+  correction goes into CLAUDE.md»; «Keep it under a page».
+- **F3**, https://code.claude.com/docs/en/memory: «If an entry is a multi-step procedure […] move it to a skill».
+- **F4**, https://claude.com/blog/steering-claude-code-skills-hooks-rules-subagents-and-more: «CLAUDE.md is for facts Claude
+  should hold all the time».
+- **F5**, https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/: «must occur in at least two PRs and be
+  identifiable from a diff»; con un incidente que el revisor no ve en un diff chico, alcanza uno para una regla en `REVIEW.md`.
+- **F6**, https://claude.dev/blog/solving-code-review-at-anthropic/: «incident reviews ask which layer should have caught the
+  issue».
+
+No se encontró ningún archivo publicado que traiga el criterio completo; no se pudo buscar en todos los repos de Anthropic.
+Diferencia: la documentación de memoria también admite sumar una línea la primera vez, si una revisión encuentra algo que
+Claude debía saber. El intent es más estricto (dos casos) y manda.
+Inferencia propia: el umbral va en las instrucciones, que lee quien está por escribir una regla, y el procedimiento, en la skill.
