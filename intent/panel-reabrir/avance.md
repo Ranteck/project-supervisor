@@ -1236,3 +1236,15 @@ Las dos pestañas de prueba están cerradas.
 **Respuestas con la versión instalada: pasa.** Ocho desde las 16:31, entre 682 y 922 ms (límite, 2000).
 
 **Falta solo el reinicio de Orca** (proceso `2460577` antes de reiniciar). Después: cierre del intent.
+
+## 2026-12-23 · cierre · sesión ffa3addc-88cd-448c-9c83-94e9b1f18974
+
+**Reinicio de Orca: pasa.** Denis lo reinició (21:06:27) y mandó una captura al supervisor: «creo que sigue todo normal» (`msg_b8ff2acce670`). La primera lectura del panel, a las 21:06:33, dio `caidos: 0` y sin fallas, igual que la siguiente; las sesiones siguieron vivas. Es una captura, no los 45 s completos.
+
+**Comprobación del plan, completa.** No apareció ninguna señal para volver atrás.
+
+**Sin prueba en vivo:** los avisos del vigía por texto libre sin atender y por lectura fallida, y su correo a una dormida; están cubiertos por tests. A 320 px exactos no se pudo ver: el panel mide 371.
+
+**Limpieza:** borrados `final2` a `final6` y `prueba-dormida-e3` con sus ramas; run de prueba cerrado como abandonado; workers terminados; tareas pendientes cerradas; fuera de la deuda el ítem de las pestañas hibernadas. `adv8` (`cbb0fe8`) y `adv9` (`2727c4a`) no están integradas: `msg_8d0b1c35aec0` le pregunta a Denis si se borran.
+
+**Al llegar la respuesta:** aplicarla, archivar en `intent/archivo/panel-reabrir/`, integrar en `main` (`freno comprobar` dio «No requiere permiso»), push y `cierre:` con el commit probado `9d41d29`.
