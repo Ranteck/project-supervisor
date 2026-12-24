@@ -203,3 +203,9 @@
   de un año o una palabra.
 - REQ-10, aviso comprobado: a Denis le llegó el correo de GitHub por el rojo de `51653735786` (`msg_98c69c0c5138`, a, sobre
   `msg_42a94b6b7178`, y captura en la pestaña). No hace falta provocar otro rojo. El paso 3 espera solo la corrida verde.
+
+## 2026-12-24 · main con cuenta-principal · run run_963369fe54ed
+- `main` (`dca04b3`) traída sin conflictos; medidas, metricas, adversario_regresiones, cierre, traza, control, responder, nivel, skill,
+  catalogo, test_ci, test_ci_adversario y readme.sh en verde.
+- **Coordinación:** `telemetria-aislado` (run_63f35b3c4c6b, en el plan) también va a cambiar `aislado`. Le propuse entrar después de esta
+  rama; avisarle cuando esté en `main`.
