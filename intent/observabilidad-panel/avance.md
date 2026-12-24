@@ -314,3 +314,13 @@ respuestas, las 3 con `read` 0 nunca se entregaron.
 **Cuota.** Codex, sin cuota hasta el 26/12 19:05. Gemini, cerca de 4 % semanal hasta el 27/12. Desde las 23:00 del 24/12 los workers van en la cuenta `claude`, solo por ese día.
 
 **Pendientes.** Sin preguntas abiertas, gates, workers, despertadores ni procesos de fondo.
+
+## 2026-12-24 · arreglo de la primera entrega · sesión 007afd93-51ac-4787-b060-5c95b6dce4d3
+
+Mismo run; alta `msg_7d51af7c4a0b`, perfil `claude-personal`. Bandeja vacía y `main` sin nada nuevo.
+
+**Arreglo único en curso:** `task_e1f796327e0f`, `ctx_34d82c4f3817`, Sonnet 5.6 medium, rama y worktree `observabilidad-panel/e1-fix`, base `7c7fc6b`, pestaña
+`term_a2a1e02f-f90c-4231-ba7a-f01124ec5372`.
+
+**Cuota (20:33, API de uso):** personal 96 % y principal 100 % de la ventana de 5 horas; las dos se renuevan a las 23:00. Si el worker se corta, lo hecho queda en su
+worktree: después de las 23:00, retomarlo en su misma pestaña, sin relanzar otro.
