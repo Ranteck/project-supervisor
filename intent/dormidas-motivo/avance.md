@@ -255,3 +255,9 @@ nombra el proyecto; en el README, «la que diste» puede leerse como la elegida 
 
 **Pendiente:** ramas locales `dormidas-motivo-p1/…` a `p13/…`, integradas y sin worktree: `freno limpiar` en el cierre. En el cierre, decirle a Denis que una
 aislada con algo de fondo no se ve en la lista. Sin workers activos, preguntas abiertas ni despertadores.
+
+## 2026-12-24 · retomada antes de la prueba final · run run_1f7ed11f4ff3
+
+`test_catalogo` pasa (2 tests, 395 s) y los audits quedaron en `hallazgo` (`r_425233b0ca2e`). `main` sigue en `ee80478`, ya integrado, y
+`firma verificar --hasta plan` da `válida`. El SHA de este registro va al supervisor para `plugin.sh` y `espejos.sh`; con su resultado sale la
+prueba final. No van juntas: la máquina cargada pone en rojo `test_grafos` al azar (`msg_8549aea75dd8`).
