@@ -24,3 +24,7 @@
 ## 2026-12-24 · spec aceptado
 - Denis lo aceptó por el panel (`msg_6e35201f1979`, a, sobre `msg_4540068e00c1`), con las dos salvedades a la
   vista: la medida del piloto y el aviso en PR de terceros.
+
+## 2026-12-24 · plan en borrador · run run_963369fe54ed
+- Consulta 8.3 a Fable 5.2 (`consultas/1-plan-respuesta.md`), aplicada entera; no contradice nada aprobado.
+- Falta: recortar `plan.md` a 750 palabras, revisarlo con contexto fresco y mandar la `pregunta:` a Denis.
