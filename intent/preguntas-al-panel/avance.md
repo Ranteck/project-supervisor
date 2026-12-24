@@ -92,3 +92,8 @@ control de `4b364e7` salió con 1. Workers en marcha, Sonnet 5.6, cada uno en su
 - **T1 aceptada** (`a62f841`): 143 tests (reconocer, sin-mandar y traspaso) OK. Sin `prompt_id` frena una vez hasta un turno bien; suma «entrá al»; si falla
   la lectura de respuestas, frena igual sin la respuesta. En Orca real, `run-current` de la pestaña de un worker no da run: queda afuera del control.
   Riesgo aceptado: una pregunta partida en dos líneas se compara solo por la segunda.
+
+## 2026-12-24 · línea de base de `medir.py` (desde 2026-12-18, antes de instalar el control)
+- Turnos: 606 del supervisor y 837 de los orquestadores. `frenado`, `aviso` y `sin_comprobar` todavía no aplican: no hay `sin-mandar.log`.
+- Candidatos a leer: 369 turnos de 103 sesiones; 318 con frases del control y 103 con pedidos fuera de su lista (52 con ambos).
+- Son candidatos, no escapes: nadie los leyó ni se cruzaron con el panel. La corrida tardó 22 s.
