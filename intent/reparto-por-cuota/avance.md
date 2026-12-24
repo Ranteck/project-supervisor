@@ -305,3 +305,10 @@ deuda · pruebas · impacto 1 · riesgo 1 · esfuerzo 1 · correr las suites dej
   registro, limpieza, archivo y `cierre:`.
 - **Limpieza al cerrar:** pestañas `term_b9868d8a-202b-4c51-b628-fb0f43fdebe0` (comparación) y `term_6c4a22ea-6185-4f23-88da-270b8230d4b7` (Fable), ya
   terminadas. **Pendiente para Fable:** nada. Sin despertadores ni procesos de fondo.
+
+## 2026-12-24 · retomada · sesión f42c4585-e521-4629-a61d-c255712638ed
+- Denis, por el panel (`msg_4afd070d491b`, a): integrar ya y probar Codex y Antigravity cuando tengan cuota; acepta lo `no verificable`. En la pestaña pidió
+  dejarlo como recordatorio e irlos probando: quedó en `intent/deuda.md`.
+- Traído `main` (`58318a8`, `revision-por-riesgo`). Único conflicto, `escenarios.md`: las dos ramas tenían un E133. El de `main` se queda; los de acá pasan
+  de E133 y E134 a E139 y E140, y E134 a E138 quedan para `aprender-de-fallas`. Lo escrito antes de esta entrada usa los números viejos.
+- Antes de cada push: `git merge-base --is-ancestor 4b364e7 HEAD` tiene que salir con 1 (pedido del supervisor).
