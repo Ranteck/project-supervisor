@@ -193,6 +193,56 @@ class CorredorTest(unittest.TestCase):
         self.write("uno/tests/test_vacio.py", "def test_suelta():\n    assert False\n")
         self.assert_red(self.run_ci(), "test_vacio.py", "no descubrió ninguna prueba")
 
+    def test_funcion_test_suelta_junto_a_un_testcase_da_rojo(self):
+        self.write("uno/tests/ayuda.py", "def test_importada():\n    pass\n")
+        self.write("uno/tests/test_suelta.py",
+                   PASA + "\nfrom ayuda import test_importada\n")
+        self.assert_green(self.run_ci())
+        suelta = PASA + "\ndef test_suelta():\n    assert False\n"
+        self.write("uno/tests/test_suelta.py", suelta)
+        self.assert_red(self.run_ci(), "test_suelta.py test_suelta")
+        self.write("uno/tests/test_suelta.py", suelta
+                   + "\ndef load_tests(loader, tests, pattern):\n    return tests\n")
+        self.assert_green(self.run_ci())
+
+    def test_async_fuera_de_isolated_asyncio_da_rojo(self):
+        self.write("uno/tests/test_corrutina.py", """
+            import asyncio, functools, unittest
+
+            def corre(funcion):
+                @functools.wraps(funcion)
+                def envuelta(self):
+                    asyncio.run(funcion(self))
+                return envuelta
+
+            class Caso(unittest.TestCase):
+                @corre
+                async def test_envuelta(self):
+                    pass
+
+            class Propia(unittest.IsolatedAsyncioTestCase):
+                async def test_nativa(self):
+                    pass
+
+            @unittest.skip("sin entorno")
+            class Salteada(unittest.TestCase):
+                async def test_salteada(self):
+                    pass
+        """)
+        self.assert_green(self.run_ci())
+        self.write("uno/tests/test_corrutina.py", """
+            import unittest
+
+            class Caso(unittest.TestCase):
+                async def test_muda(self):
+                    self.fail("no corre")
+
+                async def test_generador(self):
+                    yield
+        """)
+        self.assert_red(self.run_ci(), "test_corrutina.py Caso.test_muda",
+                        "test_corrutina.py Caso.test_generador")
+
     def test_salida_temprana_del_proceso_da_rojo(self):
         self.write("uno/tests/test_salida.py", """
             import os, unittest

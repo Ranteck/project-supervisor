@@ -6,6 +6,7 @@ Uso: python3 tests/ci.py [carpeta o archivo ...]
 import argparse
 import ast
 import importlib
+import inspect
 import json
 import os
 from pathlib import Path
@@ -113,6 +114,25 @@ def casos(suite):
             yield test
 
 
+def sueltas(modulo):
+    """Funciones test_* propias del módulo: unittest no las corre ni las cuenta."""
+    if hasattr(modulo, "load_tests"):
+        return []
+    return [name for name, value in vars(modulo).items()
+            if name.startswith("test_") and inspect.isfunction(value)
+            and value.__module__ == modulo.__name__]
+
+
+def no_se_espera(test):
+    """Si el método es async y nadie lo espera: pasa sin ejecutar su cuerpo."""
+    if (isinstance(test, unittest.IsolatedAsyncioTestCase)
+            or getattr(test, "__unittest_skip__", False)):
+        return False
+    # El método cargado y no el fuente: un decorador puede envolverlo y sí correrlo.
+    metodo = getattr(test, test._testMethodName)
+    return inspect.iscoroutinefunction(metodo) or inspect.isasyncgenfunction(metodo)
+
+
 def correr_carpeta(pedido):
     """Proceso hijo: corre los test_*.py de una carpeta y escribe el resultado."""
     pedido = json.loads(Path(pedido).read_text())
@@ -137,6 +157,8 @@ def correr_carpeta(pedido):
             continue
         if not tests:
             salida["errores"].append([archivo, "", SIN_PRUEBAS])
+        salida["errores"] += [[archivo, name, "función suelta: unittest no la corre"]
+                              for name in sueltas(modulo)]
         salida["ids"][archivo] = []
         for test in tests:
             corto = test.id().removeprefix(nombre + ".")
@@ -144,6 +166,9 @@ def correr_carpeta(pedido):
             origen[test.id()] = [archivo, corto]
             if corto not in excluidas:
                 suite.addTest(test)
+                if no_se_espera(test):
+                    salida["errores"].append(
+                        [archivo, corto, "async fuera de IsolatedAsyncioTestCase"])
     resultado = unittest.TextTestRunner(verbosity=2).run(suite)
     salida["corridas"] = resultado.testsRun
 
