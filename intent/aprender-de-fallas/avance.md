@@ -97,3 +97,5 @@
 - El plan sigue en borrador, sin pasos creados ni workers, hasta que conteste `msg_a09431f568e2`: a) achicarlo a los textos (tarea 3; pide
   enmendar el intent, con su OK), b) plan completo, c) límite aceptado. Recomendada, a: hay 11 escapes en total, y `review-md`
   ya agrupó las fallas repetidas de los hallazgos.
+- **Respuesta:** `msg_ee9c83436828`, a) achicarlo a los textos. Enmienda propuesta en `enmienda-propuesta.md` (`92c391b`), sin aplicar;
+  pregunta `msg_409e03c5fc6e`, abierta. Con su OK: aplicarla, recortar spec y plan, y mandárselos juntos.
