@@ -48,3 +48,16 @@ resolvieron distinto de lo propuesto: el supervisor despertado se ubica por el `
 comprobó en la bandeja, sin sumar campos al archivo; y el cartel de auto mode se reconoce por su título, que está en el binario
 de Claude Code y en la pantalla capturada (`pantalla-auto-mode.txt`).
 Riesgos aceptados: un turno cortado con Esc puede dejar un aviso viejo hasta cinco minutos.
+
+## 2026-12-24 · traspaso · sesión 14bf44fa-eceb-45c5-8f8c-f3572ba1c4b5
+Pestaña `term_e47a77f0-a013-42f4-86f8-d45626794693`. Traspaso por contexto, sin workers ni procesos en marcha.
+- **Hecho:** plan escrito, revisado y corregido (`d2f4317`..`5588639`), con el contrato entre las partes en `decisiones/2-aviso-de-pestana.md`.
+  Hallazgos registrados en `r_91243a9804ad`.
+- **Pregunta abierta:** `msg_1b6b243dead6`, la aprobación del plan. Solo vale `a` o `a)` con el texto de esa opción.
+- **Decisiones propias, sin revisar por Fable:** el aviso va por un archivo local y no por la bandeja, para no tocar `metricas`; el
+  control compara contra `estado --json` entero, que tardó 1,4 s; el panel relee cada 4 minutos porque hoy solo relee con eventos.
+- **Descartado:** detectar el diálogo `AskUserQuestion`, porque el spec mira solo el texto final; mandar el aviso como mensaje.
+- **Sin verificar:** si `prompt_id` cambia cuando al turno lo despierta una tarea de fondo o un mensaje (T6); qué informa Orca con el
+  cartel de auto mode.
+- **Lo próximo:** con el plan aprobado, marcar `Estado: aceptado` en `plan.md` y en la decisión 2, crear los pasos en el run, traspasar en
+  esfuerzo medio y lanzar T1, T2, T3 y T5 a la vez.
