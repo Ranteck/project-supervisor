@@ -89,7 +89,7 @@ control de `4b364e7` salió con 1. Workers en marcha, Sonnet 5.6, cada uno en su
 - **T3 aceptada** (`479166a`): 672 tests del panel, 670 pasan; `check` OK. `REQ-14` de `adversario-panel` vence sus 5 s con la máquina cargada, también en
   la base, y al cortarse arrastra a `REQ-5` del mismo archivo; el archivo solo pasó 19 de 19, tres veces en cada rama. Cuatro tests que esperaban
   cero relecturas en 5 minutos ahora esperan una, la de los 4 minutos del plan. La barra sigue diciendo «N preguntas» con los avisos sumados.
-- **T1 aceptada** (`a62f841`): 143 tests (reconocer, sin-mandar y traspaso) OK. Sin `prompt_id` frena una vez hasta un turno bien; suma «entrá al»; si falla
+- **T1 aceptada** (`a62f841` y `3c41c82`, que cita la respuesta ya dada como dato): 143 tests (reconocer, sin-mandar y traspaso) OK. Sin `prompt_id` frena una vez hasta un turno bien; suma «entrá al»; si falla
   la lectura de respuestas, frena igual sin la respuesta. En Orca real, `run-current` de la pestaña de un worker no da run: queda afuera del control.
   Riesgo aceptado: una pregunta partida en dos líneas se compara solo por la segunda.
 - **T2 aceptada** (`ecc8cb3`): 136 tests de `estado` OK y las dos copias iguales. En Orca real detectó un permiso de verdad en la pestaña de otro
