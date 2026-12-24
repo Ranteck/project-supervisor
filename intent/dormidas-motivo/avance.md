@@ -189,3 +189,8 @@ anotada. `orca plugin check` pasó sobre `242b884`. Después se trajo `main` (`6
 
 **Paso 3:** se le pidió al worker (`msg_3713fe4167e3`) entregar sin esperar `plugin.sh` ni `espejos.sh`. El supervisor las corre afuera cuando se le
 pase el SHA (`msg_63877ef77da3`).
+
+**Paso 3 trabado:** `msg_3713fe4167e3` se entregó con el diálogo «Teach auto mode» abierto y lo hizo avanzar a la pantalla de configuración (sin
+confirmar). Consultado al supervisor: parar ese worker, con `185ac62` ya hecho, o que lo cierre con Escape.
+causa: Orca entrega el aviso con Enter aunque haya un diálogo abierto. · cambio: con un diálogo a la vista no se manda nada a esa pestaña; se
+avisa al supervisor.
