@@ -86,3 +86,6 @@ control de `4b364e7` salió con 1. Workers en marcha, Sonnet 5.6, cada uno en su
   `ctx_4c0b3c0801db`.
 - **Para T6** (`msg_6554a1cf0d02`): `traspaso` podría pasar de `decision: block` a `additionalContext`; lo decide Denis en otro intent. T1 decide
   solo por `prompt_id`, sin leer `stop_hook_active`. Si cambia, repetir en una sesión real el caso de los dos hooks en el mismo turno.
+- **T3 aceptada** (`479166a`): 672 tests del panel, 670 pasan; `check` OK. `REQ-14` de `adversario-panel` vence sus 5 s con la máquina cargada, también en
+  la base, y al cortarse arrastra a `REQ-5` del mismo archivo; el archivo solo pasó 19 de 19, tres veces en cada rama. Cuatro tests que esperaban
+  cero relecturas en 5 minutos ahora esperan una, la de los 4 minutos del plan. La barra sigue diciendo «N preguntas» con los avisos sumados.
