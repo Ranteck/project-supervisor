@@ -224,3 +224,34 @@ prueba negativa, `→ exit <n> (esperado)` (`msg_8549aea75dd8`).
 
 **En curso:** adversario, `ctx_7fa63e1e36a8` (`dormidas-motivo-p13`). Con su entrega, un solo arreglo con todo lo de arriba; después, audits, captura a
 320 px, release y SHA al supervisor.
+
+## 2026-12-24 · traspaso · sesión cb4e751c-e9a4-4210-b13d-6c4e28c32ea1
+
+**Hecho:** los tres pasos aceptados e integrados; `main` (`ee80478`) integrado. Adversario (`ctx_7fa63e1e36a8`, `r_a2de6b07ac08`), `/code-review medium` y
+`review-pr` (`r_8dd85b01b556`) cerrados. Arreglos en `8183e17` y `af93d1a`: una pregunta desde una pestaña despertada sin alta nueva se ata por el pane
+(solo en la lista nueva) y no se ve «reemplaza a msg_…». Audits `unslop-anything`, `unslop` e `impeccable` sobre `af93d1a`: aprobados, con cambios de texto
+aplicados en `d9414b8`; repetidos sobre `d9414b8`, el último commit que toca `supervisar-orca/`: aprobados. Release fijado en `07b317c` (`contentHash`
+`8534207f…`). E132, con la regla final: tres corridas en Haiku y una en Sonnet, bien.
+
+**Checks:** sobre `af93d1a`, `test_adversario_espera`, `test_medidas`, `test_skill`, `test_estado_propiedades`, `test_cierre` y `supervisar-orca-copia.sh`, exit 0;
+`test_estado`, solo la falla ajena conocida. `orca plugin test` 664/664 y `check`, corridos por el agente del arreglo. Sobre `d9414b8`, `test_skill` y `readme.sh`.
+
+**Riesgos aceptados nuevos:** tras contestar en el panel, la fila nombra esa pregunta hasta la próxima lectura (su test se sacó en `a3906b8`); el renglón no
+nombra el proyecto; en el README, «la que diste» puede leerse como la elegida en un conflicto.
+
+**Lo próximo:**
+1. Confirmar que `test_catalogo` pasa y que quedó en `hallazgo` la revisión «audits unslop-anything, unslop e impeccable» (`ee80478..af93d1a`); si no,
+   registrarla: cuatro `aplicado` de `unslop` (README:5, dos; `SKILL.md`:412 y 413) y un `riesgo` de `impeccable` (`panel.tsx`:1124).
+2. Pasarle al supervisor el SHA final: corre afuera `plugin.sh` y `espejos.sh` (`msg_63877ef77da3`, `msg_8549aea75dd8`).
+3. `firma verificar --hasta plan` y prueba final en un worktree `dormidas-motivo-p14/…`, con `aislado`, desde el SHA probado. En el informe, un chequeo por
+   línea; `cierre` admite `→ previa` para una falla ajena conocida (`test_estado` adentro de `aislado`). El brief tiene que pedirlo así y dar el
+   resultado de las suites de afuera como corrido por el supervisor.
+4. `cierre frena`, `freno comprobar` y, por la regla de `SKILL.md`, `freno pedir` con OK de Denis; integrar y «Después del merge» del plan.
+5. **Captura del grupo abierto a 320 px, después del merge:** `shot --scenario` pide la ventana de Orca oculta, y en Umbriel no se minimiza. Nadie vio
+   todavía el panel dibujado: va como no verificable en la prueba final.
+
+**Antes de despachar a una pestaña:** mirar su pantalla. Con el diálogo «Teach auto mode» abierto no se le manda nada: Orca escribe Enter y lo hace avanzar.
+`worker-stop` no cierra pestañas abiertas con `terminal create`: después va `terminal close`.
+
+**Pendiente:** ramas locales `dormidas-motivo-p1/…` a `p13/…`, integradas y sin worktree: `freno limpiar` en el cierre. En el cierre, decirle a Denis que una
+aislada con algo de fondo no se ve en la lista. Sin workers activos, preguntas abiertas ni despertadores.
