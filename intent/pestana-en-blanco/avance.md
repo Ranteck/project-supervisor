@@ -178,3 +178,9 @@ Denis aceptó por el panel los dos puntos no verificables de la prueba final, so
 ## 2026-12-24 · integrado en main
 
 Previo `ee80478`, nuevo `5a534bf`, publicado en `origin/main`. El comando para crear el issue en stablyai/orca lo tiene Denis (`msg_3d662674a0f5`); comprueba la huella `9c6f40776d6e` antes de publicar. Con el enlace: compararlo con el texto aprobado, anotarlo acá y en la fila de deuda, limpiar y archivar.
+
+## 2026-12-24 · issue publicado
+
+Denis creó https://github.com/stablyai/orca/issues/81038 (respuesta a `msg_3d662674a0f5`). Comprobación del plan: abierto, con título y cuerpo iguales al archivo aprobado (`9c6f40776d6e`), comparados con la API pública de GitHub. No se da la señal para volver atrás.
+
+Limpieza: los ocho workers terminados, los dos worktrees de prueba final y las tres ramas de prueba final borrados.
