@@ -91,3 +91,6 @@
 - Quedan sin resolver, además de lo que nombra el plan: `revert` y el merge de una rama remota. Un commit directo cuenta
   para el proyecto, sin feature.
 - REQ-12: la 6.7 está en las reglas de Claude, Codex y Gemini.
+- **Coordinación (`msg_6f1413cba60f`, orquestador de cuenta-principal):** este cambio de `freno` y los de `aislado` de
+  `cuenta-principal/orq` y `observabilidad-panel` vencen el certificado de los ejecutores. Avisarle con la prueba final
+  aprobada, antes de pedir el freno de integrar, para integrar seguido y repetir `probar-frenos` una sola vez.
