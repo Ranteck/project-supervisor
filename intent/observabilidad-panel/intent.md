@@ -27,6 +27,9 @@ Primera entrega, aparte de la línea de tiempo y sin esperar la telemetría. Den
 las pestañas cerradas". En el panel, cada trabajo con la pestaña cerrada, pausado o no, muestra el último motivo que avisó o la pregunta
 que espera respuesta. Si no avisó ninguno, la fila lo dice; no se inventa uno.
 
+Es para que Denis sepa si le toca hacer algo: "muchas veces me pasó que no sabía que tenía que correr un link, por ejemplo, o un script".
+Vale para las cerradas y las dormidas. Cuando le toca, la fila lo marca y dice qué.
+
 ## Usuarios y sistemas afectados
 Denis, en Orca. El plugin `supervisar-orca` (panel) y los scripts `traza`, `estado` y `aislado` de `supervisar`.
 
@@ -57,3 +60,5 @@ Ninguna.
   escribe cuando haya trabajos aislados con tokens y costo en `traza`. Reemplaza el «acá» de `msg_351cd74493cb`.
 - 2026-12-24: se suma, como primera entrega, por qué está cerrada cada pestaña (`msg_fdcc0747a5b4`, a). Deja corto el «qué espera cada
   trabajo lo muestra `dormidas-motivo`»: ese trabajo dejó afuera las pestañas cerradas.
+- 2026-12-24: la primera entrega marca lo que le toca a Denis, suma las pestañas dormidas y cambia la regla de los orquestadores para que
+  avisen esos pedidos y el motivo antes de cerrar (`msg_5026eb528802`, a).

@@ -1,6 +1,6 @@
 # Enmienda propuesta: que se vea si a Denis le toca hacer algo
 
-Propuesta del 2026-12-24, sin aplicar: va al OK de Denis junto con el spec de la primera entrega. Sus palabras, en la pestaña del
+Aplicada el 2026-12-24 con el OK de Denis (`msg_5026eb528802`, a), junto con el spec de la primera entrega. Sus palabras, en la pestaña del
 orquestador: «Más que nada para saber si por ahí tengo que hacer algo yo. Por ahí quedó dormida o cerrada porque yo no sabía que tenía que
 hacer algo. muchas veces me pasó que no sabía que tenía que correr un link, por ejemplo, o un script.»
 

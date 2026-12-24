@@ -194,3 +194,5 @@ toca (cambia REQ-9 y el primer Concern); c) cambiar algo. Gate sobre `task_582cd
 **Comparado con `intents-sin-arrancar/orq`** (`0ce7bd5`, sin integrar): suma la sección «Sin arrancar» en `estado` y su copia del plugin, y no toca
 `waiting_text`, `wait_motive`, las preguntas ni el panel. Choques esperables, solo de texto: lo que sigue a `en_espera` en `_snapshot` y en
 `markdown`, `SKILL.md`, `test_estado.py` y `orca-catalog.json`, cuyo release se vuelve a fijar al integrar el segundo.
+
+**Respuesta de Denis** (`msg_4bdfef617e37`): a). Enmienda aplicada, spec aceptado y gate `gate_3e2583696365` resuelto. Sigue `plan.md`.

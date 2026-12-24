@@ -1,5 +1,5 @@
 # Spec: por qué está cerrada cada pestaña y si te toca algo (desde intent.md 2026-12-24)
-Estado: borrador
+Estado: aceptado · Firmó: Denis (`msg_5026eb528802`, a)
 
 Primera entrega; la línea de tiempo va aparte. Los orígenes sin sección son de Resultado, primera entrega.
 
