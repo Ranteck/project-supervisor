@@ -63,3 +63,7 @@
   clases de project-supervisor (hallazgos hasta el 2026-12-24 18:23 UTC) y 8 de trading-engine. Ninguna causa reproducida,
   y las cantidades son por título: insumo de la corrida, no casos confirmados.
 - **Pregunta por el spec:** `msg_e023bb9bc50a`, sobre `60ef2d6`; frena `task_5ef8a4343032`.
+
+## 2026-12-24 · spec aceptado
+- Denis lo aceptó (`msg_1c3a03cfda52`, a, sobre `msg_e023bb9bc50a`), con los tres puntos que precisan el intent a la vista. No
+  aprueba ningún texto de reglas: van aparte.
