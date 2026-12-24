@@ -69,3 +69,8 @@ La rama ya contiene `origin/main` (`dca04b3`). No hay código, preguntas abierta
 Pasos 1 (`2a69fe4`) y 2 (`6b075ee`) aceptados e integrados: diff leído entero y suites corridas por el orquestador (152 tests de `test_aislado` y
 `test_adversario_arreglos`; 187 de colector, `genai`, `traza`, `medidas`, `metricas` y `cierre`), todo verde. Workers en Sonnet 5.6, effort medium.
 Para el paso 3, dudas del paso 2: que las métricas de Codex lleguen con temporalidad delta, porque `traza` suma los envíos.
+
+Paso 3 (`ee0a8ba`) aceptado e integrado: `probar-telemetria` leída entera y corrida por el orquestador, claude 5/5, claude-personal 5/5, codex 8/8 (8, 8 y 27 s).
+Sin las defensas fallan todos los casos hostiles (salida del worker). La duda del paso 2 queda cerrada: Codex manda con temporalidad delta (1) y once segundos vivo
+después del turno no cuentan de más. Codex con un HOME sin usar no arranca dentro de `aislado` (escribe en `~/.codex`, de solo lectura): no se midió si ya pasaba en
+`main`. La revisión automática simulada usa el modelo principal, así que el costo por modelo queda cubierto solo por `test_traza` hasta el turno real del 26/12.

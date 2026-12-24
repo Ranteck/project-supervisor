@@ -103,12 +103,12 @@ receptor que guarda pedidos y cabeceras. No usa cuota ni credenciales: la direcc
 su `settings.json` y a Codex por `model_providers` de su `config.toml`. Imprime `caso → pasa|falla · evidencia`; sale 0 solo si pasan todos y 1 si falta el
 programa.
 
-- [ ] Casos: **normal** (dos a la vez, en terminales distintas; cada una con sus tokens tras pasar por el `colector` real); **entorno**, **configuración** y
+- [x] Casos: **normal** (dos a la vez, en terminales distintas; cada una con sus tokens tras pasar por el `colector` real); **entorno**, **configuración** y
   **argumentos** hostiles (otro destino, secreto en cabeceras y todo texto activado; señuelos en prompt, respuesta, argumento y salida de herramienta): 0 pedidos
   al otro destino y 0 señuelos o secretos en los pedidos crudos, o rechazo `otel_reservado`/`settings_reservado`; **colector apagado**: el turno sale 0.
   Con Codex, además, un turno con revisión automática y la configuración hostil también por `~/.codex/.env`.
-- [ ] Comprobar que detecta: sin las defensas de la tarea 1, los casos hostiles tienen que fallar. Se anota la salida.
-- [ ] Corre en menos de un minuto por ejecutor. Commit: `test(aislado): check real executors leak nothing through telemetry`.
+- [x] Comprobar que detecta: sin las defensas de la tarea 1, los casos hostiles tienen que fallar. Se anota la salida.
+- [x] Corre en menos de un minuto por ejecutor. Commit: `test(aislado): check real executors leak nothing through telemetry`.
 
 ### Tarea 4: integrar y verificar (orquestador)
 - [ ] Unir las tres ramas, traer `main` con `revision-por-riesgo` ya integrada, y correr las suites y `probar-telemetria` con los tres ejecutores.
