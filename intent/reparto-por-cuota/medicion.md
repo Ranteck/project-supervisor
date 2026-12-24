@@ -27,7 +27,13 @@ Son 236 sesiones del 17 al 24 de diciembre. La tabla cuenta las de 2 minutos o m
 | `gpt-6.2-sol` low | 8 | 8,5 / 11 / 11 | 1 / 2 / 2 |
 | `gpt-6.3-astra` max | 2 | 24 / 28 / 28 | 4 / 5 / 5 |
 
-Límites: el porcentaje es entero; lo gastado antes de la primera lectura no se ve; no separa tipos de tarea.
+Límites (revisión del spec, 2026-12-24): sirve como orden de magnitud.
+- El porcentaje es entero; lo gastado antes de la primera lectura no se ve; no separa tipos de tarea.
+- Con 8 sesiones o menos, el p90 es el máximo.
+- Dos sesiones a la vez gastan de la misma bolsa. Contando todas las de medium (80), el p90 de 5 h es 22, pero incluye
+  gasto ajeno.
+- Una sesión no es un despacho: 44 de las 236 tienen más de una tarea o turno. Dos de las 41 terminan con una
+  ventana en 99 % o más, así que su gasto puede estar cortado.
 
 ## Cuánto tarda un despacho
 
