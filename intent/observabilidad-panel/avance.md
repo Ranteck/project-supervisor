@@ -189,4 +189,8 @@ distingue en un caído (`answers`); lo que se pierde es la contestación con otr
 
 **Pregunta abierta:** `msg_5026eb528802`, sobre `e23e0f2`. a) aprueba enmienda y spec; b) lo mismo, y que no desaparezca a los 7 días lo que le
 toca (cambia REQ-9 y el primer Concern); c) cambiar algo. Gate sobre `task_582cd5b52c02`. Con a): aplicar los dos textos de
-`notas/enmienda-te-toca.md`, marcar el spec aceptado y escribir `plan.md`; antes, comparar con `intents-sin-arrancar/orq`, que cambia `estado`.
+`notas/enmienda-te-toca.md`, marcar el spec aceptado y escribir `plan.md`.
+
+**Comparado con `intents-sin-arrancar/orq`** (`0ce7bd5`, sin integrar): suma la sección «Sin arrancar» en `estado` y su copia del plugin, y no toca
+`waiting_text`, `wait_motive`, las preguntas ni el panel. Choques esperables, solo de texto: lo que sigue a `en_espera` en `_snapshot` y en
+`markdown`, `SKILL.md`, `test_estado.py` y `orca-catalog.json`, cuyo release se vuelve a fijar al integrar el segundo.
