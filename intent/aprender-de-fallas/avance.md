@@ -28,3 +28,5 @@
 - **Los dos informes:** `~/Documentos/revision-por-riesgo/informe-como-anthropic-larga-mas-codigo.pdf` (I1) e
   `informe-como-aprendio-anthropic.pdf` (I2). Las líneas citadas salen de `pdftotext -layout`; las que comprobé de
   Fable (I2 L864-884) coinciden. `.consulta/` ya no existe.
+- **Respuesta 1 de 3:** `msg_499420e7abdb` → a) como intent, con spec y plan cortos (`msg_6554badf3b1d`). Siguen
+  abiertas la 2 y la 3.
