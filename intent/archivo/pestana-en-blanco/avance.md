@@ -174,3 +174,13 @@ La buscó el supervisor en las transcripciones de las dos sesiones que hicieron 
 ## 2026-12-24 · excepciones de cierre aceptadas
 
 Denis aceptó por el panel los dos puntos no verificables de la prueba final, sobre `298ef8d`: cómo se abrieron las pestañas (`msg_dfbeed3b86d6`, respuesta `msg_3760dd42299c`) y que no se haya tocado otra pestaña ni reiniciado Orca (`msg_ef822b2fb32f`, respuesta `msg_225d890b1db8`; reemplazó a `msg_05f0a0d2f8ed`, a la que contestó «es necesario?»).
+
+## 2026-12-24 · integrado en main
+
+Previo `ee80478`, nuevo `5a534bf`, publicado en `origin/main`. El comando para crear el issue en stablyai/orca lo tiene Denis (`msg_3d662674a0f5`); comprueba la huella `9c6f40776d6e` antes de publicar. Con el enlace: compararlo con el texto aprobado, anotarlo acá y en la fila de deuda, limpiar y archivar.
+
+## 2026-12-24 · issue publicado
+
+Denis creó https://github.com/stablyai/orca/issues/81038 (respuesta a `msg_3d662674a0f5`). Comprobación del plan: abierto, con título y cuerpo iguales al archivo aprobado (`9c6f40776d6e`), comparados con la API pública de GitHub. No se da la señal para volver atrás.
+
+Limpieza: los ocho workers terminados, los dos worktrees de prueba final y las tres ramas de prueba final borrados.

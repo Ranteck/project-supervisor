@@ -382,3 +382,7 @@ algo propio de fondo no se ve), `msg_eb4b788b6276` (autoriza la regla 11) y `msg
 
 Denis contestó `a` a las tres (`msg_321cf4514fc0`, `msg_81a05fc27f59`, `msg_3fd917850b79`). Sale la segunda prueba final, `task_7dea92504ed0`, en
 `dormidas-motivo-p15`.
+
+**En curso:** segunda prueba final, `ctx_04f3a6844c2d` (pestaña `term_a837fe67-7601-4b43-a19d-d0e00ed1f031`). El `estado` de la rama contra Orca real, corrido por
+este orquestador al retomar, ya no lo lista, aunque su `espera:` (`task_addb3c6108a1`) sigue sin completar. `main` (`a1f4c89`) integrado; nada fuera de
+`intent/`. Denis pidió ir a fondo con la cuota (`msg_b000953a001f`): en paralelo todo lo independiente, sin cambiar firmas ni frenos.
