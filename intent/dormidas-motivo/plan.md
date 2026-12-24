@@ -1,5 +1,5 @@
 # Plan: qué espera cada trabajo (desde spec.md 2026-12-24 e intent.md 2026-12-23)
-Estado: borrador
+Estado: aceptado · Firmó: orquestador · Revisión: ctx_bdf4c19ef5be
 
 **Contrato** (diseño en `decisiones/`). Un campo nuevo y opcional en el JSON de `estado`: `en_espera`, lista de
 `{run, intent, waiting}`, con el texto ya armado. No cambian `dormidas`, `FallenRow` ni `reabrir.ts`.

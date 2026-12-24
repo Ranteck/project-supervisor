@@ -107,3 +107,28 @@ ahora su caso.
 `dormidas-motivo-p9` desde `91bba2a`, con `worker-start --task`.
 
 Denis contestó (`msg_a6eca7b91a1b`): «a) Sí, una revisión más y, si aprueba, construir». Lanzada: `ctx_bdf4c19ef5be`, worktree `dormidas-motivo-p9`.
+
+## 2026-12-24 · traspaso · sesión 21cf19ec-7694-4e67-8b32-b15840fdfff3
+
+**Hecho:** plan aprobado (`ctx_bdf4c19ef5be`, hallazgos registrados) y firmado (huella `5e1f00036f23`). Los tres pasos están creados:
+`task_2fe42f4f7e84` (estado), `task_7d2cb50e34d7` (panel), `task_2c375d2645bd` (regla). Sin código.
+
+**Primero, al arrancar:** commitear `plan.md` (la firma) y este registro. La sesión anterior no pudo: a las 12:50 algo de afuera
+empaquetó las referencias y borró `refs/heads/dormidas-motivo/`, que estaba montada en su aislamiento. `aislado` la crea de nuevo al
+abrir. Después, `firma verificar dormidas-motivo --hasta plan` tiene que dar `válida`.
+causa: sin confirmar quién empaquetó (`gc.packRefs` está en `false`). · cambio: avisado al supervisor; el arreglo de `aislado` es otro trabajo.
+
+**Lo próximo:** los tres workers en paralelo, cada uno con `--parent <paso>`, en su worktree `dormidas-motivo-p10` a `p12`, desde el commit
+de la firma, lanzados como los revisores (primer traspaso), con Sonnet: `codex` no está certificado. Brief: el texto del paso, el plan
+entero, los archivos que le tocan y los tests de sus REQ, primero en rojo.
+- Paso 1, sumar dos tests que pidió el revisor: una pestaña despertada (handle nuevo, mismo pane) entra; dos runs del mismo intent, un
+  solo renglón. En `_snapshot`, el filtro está en el `if` que llena `dormidas`; `en_espera` se arma después de `questions(...)`. En
+  `medidas.py`, `candidatas_ids` cuenta como tarea toda la que no es un paso. Las dos copias de `estado` las toca solo este paso.
+- Paso 2: en `fuentes.ts`, el Python embebido (`fallen_fields`) y `parseReport`; en `panel.tsx`, `Panel` y `fallenName`. Prueba con un
+  `estado` falso: no depende del paso 1.
+- Paso 3: el cambio de `SKILL.md` es una regla de los agentes: `freno` y OK de Denis al integrar.
+
+**Riesgo aceptado nuevo:** un pausado despertado sin alta nueva se ve en «Suspendido» y en «En espera».
+
+**Pendiente:** ramas locales `dormidas-motivo-p1/…` a `p9/…`, integradas y sin worktree: `freno limpiar` en el cierre. Sin preguntas
+abiertas, despertadores ni procesos de fondo.
