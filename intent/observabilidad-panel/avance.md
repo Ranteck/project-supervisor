@@ -200,3 +200,10 @@ toca (cambia REQ-9 y el primer Concern); c) cambiar algo. Gate sobre `task_582cd
 **Plan en borrador** (`8a77120`). Comparado también con el plan de `feat/preguntas-al-panel`: controla que las preguntas se manden; acá se
 muestra qué falta. Comparten archivos, no lógica. Revisión fresca en curso: Sonnet 5.6 medium, `ctx_07cef7b66a0f`, solo lectura en este worktree. Al llegar:
 comprobar, aplicar, dejarlo en 750 palabras, registrar con `hallazgo` y mandárselo a Denis en una `pregunta:` con gate.
+
+**Revisión del plan: `con-cambios`**, cinco hallazgos comprobados en el código y aplicados en `5a63733` (750 palabras). El segundo cambia a propósito
+`test_en_espera_sin_motivo_o_dormido_sin_agente`: `dormidas-motivo` ya había anotado como falla que una dormida sin agente a la vista dice
+«No avisó» aunque avisó.
+
+**Pregunta abierta:** `msg_a1b7b1e8ceb3`, a) aprobar el plan, b) cambiar algo. Gate sobre `task_197d411de277`. Con a): marcar el plan aceptado, resolver el gate, crear los
+tres pasos y traspasar a una sesión en effort medium antes de lanzar workers.
