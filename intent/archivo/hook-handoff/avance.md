@@ -376,3 +376,11 @@ Sin líneas de deuda nuevas.
 **Suite del orquestador** sobre `cecf90d`: `tests/plugin.sh` rc=0, 1062 tests y 10 fallos esperados.
 **Permiso:** se pide con `freno pedir --operacion integrar --destino main` sobre el commit que trae esta línea; no commitear ni mover `main` hasta el merge.
 Con el OK: `freno habilitar`, `freno comprobar`, merge y «Después del merge» del plan. Commit probado, para el `cierre:`: `3c1db61464203a795332b88ee9a13fd8567d0540`.
+
+## 2026-12-23 · segundo merge a `main` y cierre · run_960d823c5c65
+- **OK de Denis:** «a) Autorizar» por el panel (`msg_2576c5b12d6e`, sobre `msg_9debbc08ad73`); permiso habilitado y gate resuelto.
+- **SHA:** `<previo>` `5135267115ff7468f6f5ad0e70b092ab1fbcacdc`, `<nuevo>` `04631f3a78f9d67bad0951abb48a6752f290cf55`. Commit probado: `3c1db61464203a795332b88ee9a13fd8567d0540`. Pusheado, sin claves en el diff.
+- **Instalado el 2026-12-23:** `04631f3a78f9` en los alcances user y project. Los dos perfiles comparten la carpeta (`~/.claude-personal/plugins` es un symlink a
+  `~/.claude/plugins`). Los archivos instalados son iguales a los de `main` y el hook sale 0.
+- **Falta observar:** líneas en `traspaso.log` de una sesión real al pasar el 30 % con esta versión; las abiertas la toman al reiniciarse o traspasar.
+- **REQ-11:** la medición sigue en `intent/deuda.md`, desde el 2027-01-03. Es lo único `no verificable`.
