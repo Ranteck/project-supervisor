@@ -197,3 +197,6 @@ causa: el texto de «Capa» define la capa y enseguida dice «El cambio va ahí�
 - **Pendiente:** la revisión de Codex, sin cuota hasta el 2026-12-26T22:06Z, según esa sesión.
 - **Para la comprobación de cierre:** según esa sesión, `sync-agents --apply` sale con 1 porque `codex plugin list --json` no responde, aunque
   las reglas llegan. Las tres copias se comprueban por contenido, no por esa salida.
+- **Entrega de `review-md`** (`msg_fb365bdb912e`): qué clases de fallas repetidas atraparía un test (T8 entera; P1, P2, P4, P6, P7, P9 a P11, T1, T5 y T6
+  en parte), sin probar. No entra acá: la enmienda dejó afuera la corrida de fallas repetidas. Queda como insumo para un intent nuevo, si
+  Denis lo pide; el registro es `intent/review-md/fallas-repetidas.md`.
