@@ -301,3 +301,13 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
 - A `intent/deuda.md` van las pruebas excluidas sin comando para la PC. No van el pipeline de trading-engine (es el paso 4, abierto) ni los
   riesgos ya aceptados.
 - **Falta:** permiso de Denis para integrar esta parte en `main` y los pasos posteriores al merge.
+
+## 2026-12-24 · entrega de la parte de project-supervisor · run run_963369fe54ed
+- Integrada en `main` con OK de Denis (`msg_7e80d535f4f6`, a) y publicada (`msg_643d9fd80641`, a). Previo `dca04b3`, nuevo `58318a8`.
+- **Comprobación:** `chequeos` verde en `main` (`51679001801`: 1308 pruebas, 0 fallas, 13 excluidas, 4 salteadas); `Sincronizar espejos` verde
+  (`51679001830`); `metricas --piloto` cuenta las 7 conocidas y 1 sin resolver.
+- Avisados los runs vivos, con el SHA para `telemetria-aislado` y `aprender-de-fallas`.
+- Antes de cada push, control pedido por el supervisor (`msg_c467db4a6910`): `git merge-base --is-ancestor 4b364e7 HEAD` tiene que salir con 1.
+- **Falta de esta parte:** `freno instalar`, que corre Denis; hasta entonces el reflog de `main` vence con el plazo por defecto de git.
+- **Falta del intent:** paso 4 (trading-engine), prueba final y archivo.
+- **Worktrees:** p13 borrado. Quedan p7 a p12: sus commits entraron por `cherry-pick` y git no los ve integrados; se resuelven en el cierre.

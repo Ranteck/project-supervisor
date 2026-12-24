@@ -312,3 +312,7 @@ deuda · pruebas · impacto 1 · riesgo 1 · esfuerzo 1 · correr las suites dej
 - Traído `main` (`58318a8`, `revision-por-riesgo`). Único conflicto, `escenarios.md`: las dos ramas tenían un E133. El de `main` se queda; los de acá pasan
   de E133 y E134 a E139 y E140, y E134 a E138 quedan para `aprender-de-fallas`. Lo escrito antes de esta entrada usa los números viejos.
 - Antes de cada push: `git merge-base --is-ancestor 4b364e7 HEAD` tiene que salir con 1 (pedido del supervisor).
+- Traído también `26d203a` (`aprender-de-fallas`, publicada): conflictos solo en `escenarios.md` y `correr-escenario`, quedan los dos lados. El «Autorizar» de
+  `msg_520789d77a9c` era para la versión anterior de `main` y no se usó.
+- Sobre ese árbol: `python3 tests/ci.py` verde (1400 pruebas, 0 fallas, 13 excluidas); aparte, `test_grafos` y `test_probar_frenos` enteros en la PC y
+  `claude plugin validate .`, sin fallas. Los escenarios E139 y E140 no se volvieron a correr: solo cambió su número.
