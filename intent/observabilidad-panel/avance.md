@@ -324,3 +324,9 @@ Mismo run; alta `msg_7d51af7c4a0b`, perfil `claude-personal`. Bandeja vacía y `
 
 **Cuota (20:33, API de uso):** personal 96 % y principal 100 % de la ventana de 5 horas; las dos se renuevan a las 23:00. Si el worker se corta, lo hecho queda en su
 worktree: después de las 23:00, retomarlo en su misma pestaña, sin relanzar otro.
+
+**Arreglo único aceptado e integrado** (`3cf2693`): los diez puntos, con el diff leído entero. Corridos por el orquestador: seis suites de Python (224), copias iguales, `plugin check` y
+`plugin test` 672/672.
+
+**Lo próximo, después de las 23:00** (sin cuota antes): a la vez, E139 con `correr-escenario` y los audits `impeccable`, `unslop` y `unslop-anything` sobre `3cf2693`, el último commit
+que toca `supervisar-orca/`. Después, traer `main` si avanzó, release en `supervisar/orca-catalog.json`, suite completa y prueba final.
