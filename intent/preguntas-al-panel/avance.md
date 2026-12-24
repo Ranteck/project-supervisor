@@ -4,6 +4,11 @@
 - Las cinco preguntas previas están en el panel: `msg_0b516872f43c`, `msg_3f5904a912f5`,
   `msg_e0375073fa62`, `msg_b09a43fb278d` y `msg_9a37a8dc011a`, en el orden del intent.
 - Relevamiento en `relevamiento.md`.
+- 1, a (`msg_1cde5ae41e30`): del supervisor y de los orquestadores.
+- 2, a (`msg_7b63570d28da`): sí, como aviso de qué pestaña está frenada; el cartel se contesta en la pestaña.
+  Denis agregó en la pestaña: «Igual me tiene que saltar en el panel con un signo de interrogación, pero por
+  las dudas». Lectura para el spec, a confirmar cuando lo apruebe: el aviso aparece junto a las preguntas, con
+  un «?», y suma al contador de lo que lo necesita.
 
 ## Pendiente de Fable
 Desde esta cuenta no se usa Fable (límite de Denis, 2026-12-24):
