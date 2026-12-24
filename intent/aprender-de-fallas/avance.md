@@ -102,3 +102,6 @@
 - **Enmienda aceptada:** `msg_ac406d240b78`, a, sobre `msg_409e03c5fc6e`; aplicada en `1378739` junto con el spec y el plan recortados,
   en borrador. Pregunta por los dos: `msg_3357fd13a293`, abierta. Sin revisión fresca de la versión recortada (criterio del orquestador).
 - Con la enmienda ya no rigen el orden con `metricas` (`msg_e0aeee9e0d19`) ni el reparto de la corrida con `review-md`.
+
+## 2026-12-24 · spec y plan recortados, aceptados
+- Denis aceptó los dos (`msg_2ff05d168b9a`, a, sobre `msg_3357fd13a293`, versión `1378739`). No aprueba ningún texto de reglas.

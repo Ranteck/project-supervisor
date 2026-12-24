@@ -1,5 +1,5 @@
 # Spec: aprender de las fallas (desde intent.md 2026-12-24, enmendado)
-Estado: borrador
+Estado: aceptado
 
 **Capa:** lo más fuerte que podía atrapar la falla: *control* (bloquea o avisa solo), *test*, *regla* (obligación escrita que
 un agente lee) o *ninguna*, con su motivo.

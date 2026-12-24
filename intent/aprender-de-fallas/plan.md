@@ -1,5 +1,5 @@
 # Plan: aprender de las fallas (desde spec.md e intent.md, 2026-12-24, enmendado)
-Estado: borrador
+Estado: aceptado
 
 ## Archivos que cambian
 Existentes:
