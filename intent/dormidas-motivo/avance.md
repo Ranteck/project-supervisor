@@ -502,3 +502,5 @@ recarguen `supervisar`. Queda solo la respuesta de Denis a `msg_debe4d4f9470`.
 
 **Captura a 320 px, vista:** en el panel instalado, con el grupo abierto por Denis, «En espera · 3» muestra nombre y texto completos, sin cortes, y «Te necesitan 5»
 cuenta solo las preguntas. Se saca de la deuda.
+
+Denis contestó `a) Se ve bien` (`msg_e99ce6f943c0`, sobre `msg_debe4d4f9470`). Entrega completa; se archiva.
