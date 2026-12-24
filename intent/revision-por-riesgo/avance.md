@@ -165,3 +165,16 @@
 ## 2026-12-24 · arreglos A y B en marcha · run run_963369fe54ed
 - Lanzados en paralelo desde `6d767f7`, Claude Sonnet 5.6 en `aislado`: A `task_0c1a371c39f4` (`ctx_24ca951e3145`, rama
   `revision-por-riesgo-p9/arreglo-conteo`) y B `task_d75008025d20` (`ctx_4be83a19428a`, `revision-por-riesgo-p10/arreglo-ci`).
+
+## 2026-12-24 · relevo en la cuenta principal · sesión 3dcc9143-a942-4417-b5c3-e9dd7999534d · run run_963369fe54ed
+- Denis pasó el proyecto a foco para este relevo: workers sin `aislado`, Claude con la cuenta principal. Fable no se usa desde
+  esta cuenta («déjalo para después con una nota»). Pendiente para Fable: nada por ahora.
+- **Arreglos A y B aceptados** (`23a7c9e`→`8aae6dd`, `f8f542d`→`2bf8a52`): diff revisado; por el orquestador, medidas, metricas,
+  adversario_regresiones, cierre, nivel, traza, control, responder, test_ci y test_ci_adversario en verde. En B, el punto 4 no
+  pidió cambios: la guarda ya rechazaba las siete variantes probadas.
+- Historial real: 7 contadas, con `7d0776a`, y 1 sin resolver (`7d649e4`). Sin comprobar por qué no aparecen `365184f`,
+  `b052858` y `3176a12`; el spec los nombra como integrados junto con su causa.
+- `main` (`bb36815`) traída; rama publicada en `ee86fd9`. Corridas `51653735786` (`2b78730`) y `51656654556` (`ee86fd9`) en curso.
+- En curso: `pr-review-toolkit` (tests, errors, comments, types; Sonnet) sobre `main...ee86fd9`.
+- **Falta:** cerrar exclusiones con la corrida; rojo a propósito y que Denis confirme el aviso; evidencia del paso 4; traer
+  `cuenta-principal` cuando esté en `main`; prueba final; freno de integrar.
