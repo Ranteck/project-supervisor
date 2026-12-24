@@ -34,6 +34,8 @@ Denis. Conviene correrla cuando Denis deje la PC, prendida y sin suspender.
 - **2, 2026-12-23 23:56 a 2026-12-24 00:28, válido** (`msg_5fbfef27b57c`): `montada` se conectó 49 ms después de mostrarla y se vio bien;
   `control` quedó en blanco, sin `session-attached`. La falla se reproduce sin el panel y la hipótesis 1 es falsa. `control` fue la primera
   en mostrarse, en dormirse y en despertar, y la última en volver a mostrarse: esos órdenes quedaron mezclados.
+  Ir a otro workspace y volver a `control` no la arregló: siguió en blanco y sin `session-attached`, con la sesión viva
+  (`msg_bdec9e868562`).
 
 ## Intento 3
 **Hipótesis 2:** falla la que tenía la vista desmontada al dormirse, sin importar el orden en que se despierta o se muestra.
