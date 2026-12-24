@@ -179,3 +179,14 @@ La sesión anterior (`ea0d8197`) se quedó sin cuota en la cuenta principal hast
 **Revisión del spec:** Codex (`ctx_0a0fd49ca496`) se quedó sin cuota sin empezar; parado y su tarea cancelada. La hace Sonnet 5.6 medium,
 `ctx_4b3f63e550d8` (`task_50c8564f5828`, `term_67634347-e9e0-4bbd-b78f-67c2cab2c873`), mismo encargo sobre `fce2087`, solo lectura en este
 worktree. Al llegar, lo mismo que decía la sección anterior. El gate de la `pregunta:` va sobre `task_582cd5b52c02`.
+
+**Revisión del spec: `con-cambios`** (`r_59ac16d4c0cc`), siete hallazgos comprobados en el código y aplicados en `e23e0f2` (649 palabras). El mayor:
+una opción válida cierra la pregunta en `estado` aunque el orquestador cerrado no la haya leído. Del cuarto, el conflicto sí se
+distingue en un caído (`answers`); lo que se pierde es la contestación con otro texto.
+
+**Para el plan.** «Sin leer» sale del campo `read` del mensaje de respuesta: de 706 respuestas a preguntas, las 3 con `read` 0 nunca se entregaron.
+«Creó otras tareas» sale de `created_by_terminal_handle`, así las de los workers no cuentan.
+
+**Pregunta abierta:** `msg_5026eb528802`, sobre `e23e0f2`. a) aprueba enmienda y spec; b) lo mismo, y que no desaparezca a los 7 días lo que le
+toca (cambia REQ-9 y el primer Concern); c) cambiar algo. Gate sobre `task_582cd5b52c02`. Con a): aplicar los dos textos de
+`notas/enmienda-te-toca.md`, marcar el spec aceptado y escribir `plan.md`; antes, comparar con `intents-sin-arrancar/orq`, que cambia `estado`.
