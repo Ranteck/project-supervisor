@@ -223,3 +223,5 @@
   Claude/GPT de Antigravity en 0 % semanal (hasta el 26/12) y Gemini en 4 % (hasta el 27/12). El despacho real de esos dos no se puede hacer antes.
 - **Lo próximo:** con la respuesta de Denis, el margen (spec REQ-5, plan, `elegir` y sus tests, por un worker) o seguir sin él; después, `/code-review
   medium` de lo nuevo, la prueba final y el freno para integrar.
+- `msg_18d4d5d6b23a`, a: margen solo en la cuenta personal. Gate resuelto; spec (REQ-5) y plan (Tarea 2) enmendados con esa respuesta. Encargo
+  `encargos/margen.md`.

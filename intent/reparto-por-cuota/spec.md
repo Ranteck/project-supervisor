@@ -13,8 +13,9 @@ personal y Claude principal.
 - REQ-4 MUST: una lectura fallida o de más de 15 minutos es «desconocida»: se lanza, después de las que alcanzan.
   Una bajo el umbral sigue así hasta renovarse. Origen: «Si una lectura falla».
 - REQ-5 MUST: entre las que se pueden lanzar (en segundo plano, solo certificados), orden: Claude
-  personal si Sonnet alcanza, Codex, Gemini y Claude/GPT. La principal no se elige sola. Origen: «puede ser más
-  rápido».
+  personal si Sonnet alcanza, Codex, Gemini y Claude/GPT. La principal no se elige sola. Si quien lanza corre en Claude
+  personal, esa bolsa pide 35 % de 5 h y 10 % de semana en todo nivel. Origen: «puede ser más rápido»; margen: Denis,
+  2026-12-24 (`msg_18d4d5d6b23a`, a).
 - REQ-6 MUST: bajo el umbral, prueba otra bolsa; después, nivel bajo si el tipo lo admite; si no, dice cuál se
   renueva primero. Origen: «cantidad de esfuerzo».
 - REQ-7 MUST: un modelo fijado por Denis o una regla no se sustituye; si no alcanza, rige lo que prevé su regla o, si
@@ -52,6 +53,8 @@ de Denis.
 ## Escenarios
 - Elegir (REQ-1, 2, 5): GIVEN Claude personal con 10 % y Codex con 60 % · WHEN se pide implementar y Sonnet alcanza ·
   THEN da Codex; con 60 % ambas, Sonnet; nunca la principal.
+- Margen propio (REQ-5): GIVEN Claude personal con 30 % y Codex con 60 % · WHEN lanza un orquestador que corre en la
+  personal · THEN da Codex; si corre en la principal, Sonnet.
 - Bajar (REQ-6): GIVEN 17 % en la única lanzable · WHEN se pide implementar · THEN da bajo; prueba final, cuándo se
   renueva.
 - Leer (REQ-3, 4): GIVEN `aislado`, Gemini ilegible y Codex agotado con lectura vieja · WHEN consulta · THEN no ve
@@ -66,6 +69,6 @@ de Denis.
 Denis: recorta el `CLAUDE.md` global, regenera las copias de Codex y Gemini e instala el lector.
 
 ## Concerns
-- **Claude primero:** si se llena, se cortan los orquestadores.
+- **Claude primero:** si se llena, se cortan los orquestadores; el margen de REQ-5 lo demora, no lo impide.
 - **«99%»:** leído como «queda poca».
 - **Subagentes internos:** sin registro.

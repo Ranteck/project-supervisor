@@ -22,6 +22,7 @@ y de integrar. No cambian `medidas.py`, `aislado` ni `freno`.
 | --- | --- |
 | Cada tipo da su nivel y baja o no; Sonnet no cubre alto | 1, 6 |
 | Sonnet alcanza y Claude personal con 60 %: Sonnet; con 10 %: Codex, Gemini y Claude/GPT, en ese orden; la principal, nunca | 1, 5 |
+| Con 30 % en Claude personal: si quien lanza corre ahí, Codex; si corre en la principal, Sonnet | 5 |
 | `cuotas` da libre, renovación y hora por bolsa | 2 |
 | Cada perfil, con su `CLAUDE_CONFIG_DIR`; un correo o token no llega a archivos, logs ni `--muestra` | 3 |
 | Un proveedor colgado o cambiado no demora a otros ni pierde su lectura buena | 3, 4 |
@@ -50,6 +51,8 @@ y de integrar. No cambian `medidas.py`, `aislado` ni `freno`.
   auto`), espera, corre `worker-start` y registra. En foco, los demás van con `--agent`. A Codex le suma la frase de su
   certificado. `traspaso` lo reconoce.
 - Solo la falta de cuota registra espera; la de certificado, no.
+- Margen propio: el mínimo sale de `reparto.json` y la cuenta de `CLAUDE_CONFIG_DIR` (agregado el 2026-12-24,
+  `msg_18d4d5d6b23a`, a).
 
 ### Tarea 3: medir (REQ-9, 10)
 `despachos.py` une registro, Orca e historial; `metricas` lo llama.
