@@ -132,3 +132,11 @@ entero, los archivos que le tocan y los tests de sus REQ, primero en rojo.
 
 **Pendiente:** ramas locales `dormidas-motivo-p1/…` a `p9/…`, integradas y sin worktree: `freno limpiar` en el cierre. Sin preguntas
 abiertas, despertadores ni procesos de fondo.
+
+## 2026-12-24 · los tres pasos en marcha · run run_1f7ed11f4ff3
+
+`plan.md` y el traspaso quedaron commiteados (`bd81f78`) y `firma verificar --hasta plan` dio `válida`. Lanzados desde ese commit, con
+`aislado` y Sonnet: `ctx_1fdac413d29b` (paso 1, `dormidas-motivo-p10/estado`), `ctx_c6430374c7a3` (paso 2, `dormidas-motivo-p11/panel`) y
+`ctx_8ba00d17057b` (paso 3, `dormidas-motivo-p12/regla`).
+
+**Lo próximo:** con cada `worker_done`, leer el diff entero, correr los checks, integrar en `dormidas-motivo/orq` y aceptar el paso.
