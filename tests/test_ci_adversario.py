@@ -1,6 +1,6 @@
 """Ataques al corredor de chequeos y a su workflow.
 
-`DefectosTest` reproduce fallas; `HuecosTest` cubre lo que una mutación de una línea
+`DefectosTest` cubre fallas ya arregladas; `HuecosTest` cubre lo que una mutación de una línea
 rompía sin que test_ci.py lo notara.
 """
 import unittest
@@ -17,19 +17,19 @@ class DefectosTest(unittest.TestCase):
     assert_red = base.CorredorTest.assert_red
 
     def test_opciones_del_shebang_no_se_pierden(self):
-        # Corrido a mano (./x.sh) falla; el corredor lo da por verde.
+        # Corrido a mano (./x.sh) falla: el corredor tiene que respetar las opciones.
         for shebang in ("#!/bin/sh -e", "#!/bin/bash -eu", "#!/usr/bin/env -S bash -e"):
             with self.subTest(shebang):
                 self.write("uno/tests/x.sh", f"{shebang}\nfalse\necho fin\n")
                 self.assert_red(self.run_ci(), "uno/tests/x.sh")
 
     def test_archivo_de_prueba_de_otro_lenguaje_sale_nombrado(self):
-        # Al lado de un test_*.py ni corre ni se nombra.
+        # Al lado de un test_*.py también tiene que salir nombrado.
         self.write("uno/tests/panel.test.ts", "throw new Error()\n")
         self.assertIn("panel.test.ts", self.run_ci().stdout)
 
     def test_exclusion_con_ruta_no_normalizada_no_miente(self):
-        # Sale como excluida y corre igual.
+        # Lo que sale como excluida no puede correr igual.
         self.write("uno/tests/malo.sh", "exit 1\n")
         self.exclude("./uno/tests/malo.sh | * | necesita red")
         result = self.run_ci()
