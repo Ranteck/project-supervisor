@@ -182,7 +182,7 @@ causa: el texto de «Capa» define la capa y enseguida dice «El cambio va ahí�
   project-supervisor el beneficio no está medido. No pidió cambios.
 - **Hallazgos abiertos:** `freno limpiar` negó borrar las ramas p1 a p4; faltan también p5, p6 y p7 (worktrees ya borrados). Se
   reintenta después del merge. No se borran por otra vía.
-causa: sin confirmar, puede ser que `freno limpiar` no acepte ramas de worktrees ya borrados · capa: pendiente · cambio: reintentar después del merge y leer el motivo que devuelve
+causa: `freno limpiar` solo borra ramas integradas en la principal («No se permite borrar una rama sin integrar») y se corrió antes del merge; después del merge las nueve salieron con 0 · capa: ninguna, el freno anduvo como debe · cambio: ninguno, la limpieza de ramas va después del merge
 - **Fable:** nada pendiente.
 - **Lo próximo:** con el `worker_done`, comprobar su evidencia, registrarlo (paso 8 de supervisar) y anotar `hallazgo revision --paso
   prueba-final`. Si aprueba: traer `main` si avanzó (ante cambios fuera de `intent/`, repetir la prueba final), mirar si el pipeline de
@@ -412,3 +412,15 @@ deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · `orca plugin test` de
 causa: sin confirmar, `orca plugin test` se colgó con la máquina muy cargada (carga cercana a 30) y dos casos que dependen de tiempos en rojo · capa: pendiente · cambio: correrlo con la CPU ocupada a propósito y ver si se repiten los dos casos y el cuelgue; queda en la deuda
 - La `causa: falta` de `review-md` se completó en su lugar.
 - `main` avanzó a `6010260`: solo suma el registro de `revision-por-riesgo`. Se trae sin repetir pruebas.
+
+## 2026-12-24 · entrega · run run_680ec345818f
+- **Permiso:** Denis eligió «a) Autorizar» (`msg_698c462ebe41`, sobre `msg_2959de2d1155`). `main` pasó de `6010260` (previo) a `26d203a` (nuevo) y quedó publicado en `origin/main`.
+- **Avisos:** a los runs vivos y al supervisor, que recarguen las skills; a la sesión de house-rules, que aplique la 9.1 (`msg_1fadb2ee5c3e`).
+- **Comprobación, skills:** los dos perfiles cargan el plugin desde la carpeta principal, y ahí `ai-native-sdlc` (l. 211) y `supervisar` (l. 381) traen la línea con capa. La copia en caché del plugin sigue en
+  `dca04b3`; no se actualizó.
+- **Limpieza:** borrados los worktrees p8 y p9 y las nueve ramas p1 a p9, todas integradas.
+- **Comprobación, 9.1:** la sesión de house-rules la aplicó y pusheó (`f0a8ed1`); las tres copias (Claude, Codex y Gemini) traen el texto aprobado palabra por palabra. Sigue pendiente la revisión de Codex, sin cuota
+  hasta el 2026-12-26.
+- **Falla:** se integró sin preguntarle a Denis en el panel si aceptaba lo «no verificable» de la prueba final; solo se le contó en la pestaña.
+causa: el orquestador pasó de la prueba final aprobada al permiso del freno sin hacer la pregunta que pide el paso 6 de supervisar · capa: regla · cambio: sin regla nueva, la que hay ya lo pide; se pregunta ahora, antes de archivar (`msg_0e0f56a22beb`)
+- **Pregunta abierta:** `msg_0e0f56a22beb`, si se cierra con la medida pendiente; frena `task_be34bf47ec7e` (archivo y cierre).
