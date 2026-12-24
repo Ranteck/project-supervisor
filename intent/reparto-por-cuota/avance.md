@@ -131,3 +131,24 @@
 - Para el arreglo: si `terminal wait` falla, `despachar` deja la pestaña abierta y no la nombra; E7, E19, E20, E22, E37 y E113 todavía piden
   `worker-start`; `turno-noche` conserva su regla de cuota propia (fuera del plan, para decirle a Denis).
 - Falta: escenarios reales E47, E119 y E133, un despacho real de cada ejecutor y `metricas` con un registro real.
+
+## 2026-12-24 · traspaso · sesión ae741ad6-dc38-4862-8cfe-83db7dff397f
+- **Hecho:** pasos 1 a 4 integrados en `e4de484`; ninguno aceptado todavía. Suite de Python sobre la integración, por archivo y en
+  paralelo (`xargs -P 6`, menos de 5 minutos): todo pasa salvo un test de `test_repartir.py` (arreglo 1, punto 2). Faltaba el resultado de
+  `tests/*.sh` al traspasar; `readme.sh` solo, pasa.
+- **Muestra:** Denis la corrió (`msg_7ff2b0886257`, a). Codex y los dos perfiles de Claude se leen bien; `agy usage` da `formato`, y
+  sus cuatro líneas reales están en `encargos/arreglo-1.md`. Gate resuelto.
+- **Arreglo 1, sin despachar:** encargo `encargos/arreglo-1.md`; la pestaña `term_4f94967e-c919-4ad8-975f-a53ed34f33fd` (Sonnet medium) ya está
+  abierta y limpia en `-p13`, rama `reparto-por-cuota-p13/arreglo-1`. Va con `--parent task_98f8417089ab`.
+- **En marcha:** adversario `ctx_f4fb6a90ce3e`, `/code-review` `ctx_299948340106` y toolkit `ctx_1b66c8436518`; reportan en `/tmp`. El
+  worker del paso 1 (`ctx_18ba6f71718c`) corre la suite entera antes de su `worker_done`; su commit `e6b7814` ya está integrado.
+- **Cuota:** la cuenta principal iba por 87 % de las 5 h y se renueva a las 18:00: alguno puede cortarse y seguir solo a esa hora.
+- **Decisiones:** Opus para el adversario y el `/code-review` porque el lector toca credenciales; el paso 4 se adelantó por el pedido
+  de paralelizar. `entrega/claude-md.patch` es un borrador: compararlo con `repartir/SKILL.md` final.
+- **Descartes:** arreglar `turno-noche` (fuera del plan; decírselo a Denis al cerrar); cambiar el reemplazo del concilio cuando Sonnet no
+  alcanza (queda con un miembro y avisa, según la regla 1 del encargo 2).
+- **Lo próximo:** despachar el arreglo 1; juntar los hallazgos de las tres revisiones en un segundo arreglo; registrar con `hallazgo
+  revision`; aceptar los pasos. Después: Denis corre el lector sin `--muestra` para `entrega/lectura-real.json`; escenarios E47, E119 y
+  E133 y los seis que cambian; un despacho real por ejecutor (Codex, desde el 26/12); `metricas` con un registro real; y la prueba final.
+- **Limpieza al cerrar:** worktrees `-p1` a `-p13` y pestañas de los workers ya entregados.
+- **Pendiente para Fable:** nada. Sin despertadores.
