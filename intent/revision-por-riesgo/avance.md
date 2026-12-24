@@ -201,4 +201,5 @@
   medidas, metricas, adversario_regresiones, cierre, traza, control, responder, nivel y skill en verde. Historial real sin cambios: 7 y 1.
 - **Riesgo aceptado:** de un `Fixes:`, un segundo SHA de 4 a 6 caracteres separado solo por espacio o paréntesis no se ve: no se distingue
   de un año o una palabra.
-- Pregunta a Denis, abierta: `msg_42a94b6b7178` (¿le llegó el aviso del rojo?); frena el paso 3.
+- REQ-10, aviso comprobado: a Denis le llegó el correo de GitHub por el rojo de `51653735786` (`msg_98c69c0c5138`, a, sobre
+  `msg_42a94b6b7178`, y captura en la pestaña). No hace falta provocar otro rojo. El paso 3 espera solo la corrida verde.
