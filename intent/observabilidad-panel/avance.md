@@ -161,3 +161,12 @@ Encargo del supervisor (`msg_7a84a719df1e`) con la elección de Denis (`msg_fdcc
 que cambia `estado` y su copia en el plugin; `feat/preguntas-al-panel` todavía no toca código.
 
 **Cuota:** hasta las 23:00, solo lo necesario en la cuenta principal; nada de Fable.
+
+**Enmienda aprobada** (`msg_0fa12f22a62f`, a) y aplicada. Después Denis aclaró para qué lo quiere (saber si le toca hacer algo, también en
+las dormidas): segunda enmienda en `notas/enmienda-te-toca.md`, sin aplicar, que va a su OK junto con `spec.md`. El spec viejo de la línea de
+tiempo está en `notas/spec-linea-anterior.md`.
+
+**Revisión del spec:** Codex, `ctx_0a0fd49ca496`, sobre `fce2087`, solo lectura en este worktree. Al llegar: comprobar, aplicar, bajar a 650
+palabras, registrar con `hallazgo` y mandarle a Denis enmienda y spec en una `pregunta:` con gate.
+
+**Cuenta para workers** (`msg_caf34335099a`): hasta las 23:00, `claude-personal`, Sonnet donde alcance; después, `claude`.
