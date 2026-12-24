@@ -84,3 +84,5 @@ Retomó el run con `claude-personal`; alta `msg_e0a25a0ace15`. Trajo `main` loca
 control de `4b364e7` salió con 1. Workers en marcha, Sonnet 5.6, cada uno en su rama `preguntas-al-panel/<nombre>`:
 - T1 `control` (high) `ctx_be8a88e09e81` · T2 `estado` (high) `ctx_5f70afe711a3` · T3 `panel` (medium) `ctx_66a037a14c37` · T5 `reglas` (low)
   `ctx_4c0b3c0801db`.
+- **Para T6** (`msg_6554a1cf0d02`): `traspaso` podría pasar de `decision: block` a `additionalContext`; lo decide Denis en otro intent. T1 decide
+  solo por `prompt_id`, sin leer `stop_hook_active`. Si cambia, repetir en una sesión real el caso de los dos hooks en el mismo turno.
