@@ -111,10 +111,19 @@ programa.
 - [x] Corre en menos de un minuto por ejecutor. Commit: `test(aislado): check real executors leak nothing through telemetry`.
 
 ### Tarea 4: integrar y verificar (orquestador)
-- [ ] Unir las tres ramas, traer `main` con `revision-por-riesgo` ya integrada, y correr las suites y `probar-telemetria` con los tres ejecutores.
+- [x] Unir las tres ramas, traer `main` con `revision-por-riesgo` ya integrada, y correr las suites y `probar-telemetria` con los tres ejecutores.
 - [x] A la vez, sobre el mismo commit: adversario en contexto nuevo (Opus 5.6), `/code-review high` y `/pr-review-toolkit:review-pr tests errors comments types`,
   en Opus por ser un cambio de seguridad. Arreglar lo confirmado.
 - [ ] Prueba final en carpeta limpia, con revisión contra el intent.
+
+### Lo que cambió al construir (revisiones de la tarea 4)
+Donde difiere de las tareas de arriba, vale esto:
+- Codex ve adentro una copia de su `config.toml` con el `[otel]` fijo, porque un Codex lanzado por el agente no recibe los `-c` (`decisiones/2-codex-anidado.md`).
+  Si el archivo falta, está oculto a Codex o no se puede comprobar la copia, `aislado` no lanza (`otel_reservado`). Reemplaza «si el archivo no existe, sigue».
+- `codex.turn.cost_microusd` ya no se guarda ni se lee: podía cubrir una parte y reemplazar toda la estimación.
+- «Parcial» también marca un turno de Codex interrumpido y una terminal con tokens en más de una señal.
+- El consumo que llega después del fin de una tarea va a la última tarea iniciada antes en esa terminal, no a la última de la lista.
+- `probar-telemetria` suma el caso «codex anidado».
 
 ## Tests por requisito
 | Test | REQ |
