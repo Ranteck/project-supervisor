@@ -210,5 +210,7 @@ causa: el texto de «Capa» define la capa y enseguida dice «El cambio va ahí�
 - **Muestras de la prueba final:** leí las que faltaban (E84 y E85, las tres de cada uno; E135-2, E135-3 y E136-3): cumplen sus criterios. Con las
   que leyó la sesión anterior, quedan leídas las 21.
 - **Suites de la prueba final** (18:38, sobre `032719b`): todas las que terminaron dan `exit 0`, incluida `tests/espejos.sh`; sigue corriendo `tests/plugin.sh`, la última.
-- **Lo próximo:** esperar la entrega de `ctx_4f7d9f1f3e33`. Si no puede entregar por cuota, retoma a las 23:00; una prueba final nueva solo si
-  `tests/plugin.sh` falla o si el worker se perdió.
+- **Suites terminadas** (18:43): todas con `exit 0`, también `tests/plugin.sh`, `readme.sh` y `supervisar-orca-copia.sh`. Al worker lo frenó la cuota antes de
+  entregar; su pantalla dice que sigue solo a las 23:00.
+- **Decisión:** se espera su entrega. Le falta solo la revisión de cierre escrita y el `worker_done`; otra prueba final repetiría todo con la cuenta personal. Si
+  a las 23:15 no entregó, mirar su pantalla.
