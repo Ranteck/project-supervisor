@@ -216,3 +216,10 @@
 - El rojo de `ee86fd9` (`51656654556`) repitió las mismas 10 pruebas de la primera corrida; ninguna nueva.
 - `telemetria-aislado` aceptó entrar después (`msg_d274cf91821e`); pide el SHA cuando esta rama esté en `main`.
 - **Falta:** evidencia del paso 4 (consulta `msg_6b760fb1bb0f` a trading-engine, sin respuesta), prueba final y freno de integrar.
+
+## 2026-12-24 · verificación de la parte de project-supervisor · run run_963369fe54ed
+- trading-engine sin arrancar (`msg_c5e7b52944ec`): su supervisor espera el OK de Denis para abrir el orquestador y para arreglar 5 tests
+  vencidos por fecha, sin los que la corrida verde no es posible.
+- Verificación de cierre de lo de este repo en marcha sobre `3963813` (Sonnet, `revision-por-riesgo-p13/verificacion`). No reemplaza la
+  prueba final, que va con todos los pasos aceptados.
+- Pregunta a Denis, abierta: `msg_8adf38e3bb50` (integrar esta parte sin esperar a trading-engine); frena `task_b46539cea5ac`.
