@@ -64,3 +64,10 @@
 - Los nombres de los formatos compartidos están en `decisiones/1-formatos.md`, para que las tareas 1 a 3 vayan en
   paralelo. Una skill cambiada no pide permiso de activación en su worktree (comprobado con `freno comprobar`); integrar,
   sí.
+
+## 2026-12-24 · plan, primera revisión · run run_c9edf4daf257 · task_3492a78b87a3
+- Veredicto sobre `9cdeb9c`: con cambios (un crítico, ocho importantes, tres menores). Aplicados tras comprobarlos en el
+  código, salvo uno: los dos `CLAUDE.md` globales no son archivos distintos (el de `claude-personal` es un enlace al
+  otro), así que alcanza un parche.
+- El corte por cuota se aparta de la respuesta de Fable: usaba la «última actividad», que Orca no guarda. Va en
+  `decisiones/2-medicion.md`, sin reenvío: se deriva al medir y se corrige sin perder datos.

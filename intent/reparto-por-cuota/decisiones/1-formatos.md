@@ -35,16 +35,29 @@ renovar da `no_alcanza`, por vieja que sea. Si no, una lectura de más de 15 min
 desde que se leyó, da `desconocida`.
 
 `~/.local/state/supervisar/despachos.jsonl`, con `control.agregar`; una línea por evento:
-- `{"evento": "despacho", "hora", "proyecto", "run", "despacho", "tarea", "terminal", "tipo", "nivel",
+- `{"evento": "reserva", "hora", "id", "bolsa", "nivel"}`: se escribe al elegir, antes de abrir la terminal, con la
+  lectura, la elección y la escritura bajo un mismo `flock` (`despachos.lock`). Así dos `despachar` a la vez no cuentan
+  la misma cuota.
+- `{"evento": "anulada", "hora", "id"}`: el lanzamiento falló.
+- `{"evento": "despacho", "hora", "reserva", "proyecto", "run", "despacho", "tarea", "terminal", "tipo", "nivel",
   "sonnet_alcanza", "bolsa", "ejecutor", "modelo", "esfuerzo", "motivo", "fijado_por", "libre", "leida"}`.
   `fijado_por` es `null` si eligió la tabla; `libre` son las ventanas de esa bolsa y `leida`, la hora de esa lectura.
 - `{"evento": "espera", "hora", "proyecto", "run", "tipo", "nivel", "bolsa", "renueva"}`: la que se renueva primero.
 
+**Descuento:** a lo libre de la última lectura buena se le resta el gasto medido del nivel por cada reserva de esa bolsa
+posterior a esa lectura y no anulada. `elegir` no reserva: solo muestra.
+
 Quien lee ignora líneas y campos que no conoce, y cuenta las líneas inválidas.
-Sin verificar: el formato real de `codex app-server` y `agy usage`; se confirma con la corrida de Denis (Tarea 1).
+El protocolo de Codex sale de `codex app-server generate-json-schema`, que anda adentro y sin credenciales
+(`usedPercent`, `windowDurationMins`, `resetsAt`).
+
+`leer-cuotas --muestra` imprime la respuesta de cada proveedor con su estructura, sus números y sus fechas, y tacha todo
+texto que no sea un nombre de ventana o de modelo esperado. Con eso se corrige un formato mal supuesto; no se commitea.
+Sin verificar: el formato real de `agy usage`.
 
 ## Consecuencias
-Orca sigue siendo la fuente de que un despacho existió, cuánto duró y cómo terminó: una línea sin su despacho en Orca se
+Una lectura tomada con workers en marcha todavía no ve lo que van a gastar: el descuento baja los cortes, no los
+elimina. Orca sigue siendo la fuente de que un despacho existió, cuánto duró y cómo terminó: una línea sin su despacho en Orca se
 ignora. Si algún freno o firma pasa a leer `despachos.jsonl`, hay que mudarlo a `supervisar-control`.
 
 ## Cómo revertirla
