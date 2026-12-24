@@ -31,6 +31,10 @@ git checkout <rama del turno>
 - **Desvíos o código en desuso detectados:** <caminos en desuso encontrados que NO se tocaron>
 - **Revisiones del concilio pendientes:** <si faltó algún revisor por falta de tokens o cuota>
 
+## Problemas del entorno
+<!-- Credenciales, permisos, red o herramientas que fallaron. Los límites de tokens van en «Esperas por límites». Si no hubo, dejá solo «No hubo.» -->
+- **<qué falló>:** frenó <qué trabajo>. Sigue: <sí | no, cómo se resolvió>
+
 ## Gasto
 - **Tope autorizado:** <sin gasto | USD XX.XX>
 - **Total gastado:** USD 0.00
