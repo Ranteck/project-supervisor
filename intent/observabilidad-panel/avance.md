@@ -63,3 +63,10 @@ brief completo, atado al commit `90fa7d16ec8d66887b2c06e9bd09cf1359c0442d`.
 **Descartado.** Una sola corrida de `traza` para todos los trabajos (un fallo los tira a todos); leer desde Langfuse (deja de ser opcional).
 
 **Pendientes.** Sin workers activos, despertadores ni procesos de fondo.
+
+## 2026-12-24 · tercera revisión del spec
+
+Denis eligió a) (`msg_5b2e3953fe0f`); gate `gate_3c66ceabe329` resuelto. Revisor en `observabilidad-panel-p3`, `ctx_bb8fe2b37eee`
+(`term_d10e3d89-b1c3-4af5-a7ef-75b96d128949`), sobre `90fa7d1`. `main` traída (`490ba72`) con `dormidas-motivo` integrado: ya se
+puede tocar código cuando estén las firmas. Notas del plan recortadas; al pasarlas a `plan.md`, sumar a la deuda que `metricas`
+quizá cuente al supervisor como consulta.
