@@ -194,3 +194,13 @@ pase el SHA (`msg_63877ef77da3`).
 confirmar). Consultado al supervisor: parar ese worker, con `185ac62` ya hecho, o que lo cierre con Escape.
 causa: Orca entrega el aviso con Enter aunque haya un diálogo abierto. · cambio: con un diálogo a la vista no se manda nada a esa pestaña; se
 avisa al supervisor.
+
+## 2026-12-24 · paso 3 aceptado · run run_1f7ed11f4ff3
+
+`task_2c375d2645bd`, commit `185ac62`, integrado en `197eace`; worktree `p12` borrado. El supervisor aprobó parar al worker (`msg_09dd9403b3cf`):
+no llegó a mandar `worker_done`, y `worker-stop` no cierra una pestaña abierta aparte, así que se cerró con `terminal close`. Diff leído entero;
+`test_skill`, `test_correr_escenario` y `readme.sh` bien. E132 corrido por el orquestador con `correr-escenario`, en Haiku y en Sonnet: los dos
+cumplen los cinco criterios. `plugin.sh` y `espejos.sh` quedan para correr afuera.
+
+**Lo próximo:** «Antes de la prueba final» del plan, con `main` (`6ad0cc1`) ya integrado: adversario, `/code-review medium` y `review-pr` (tests,
+errors, comments, types) sobre `main...HEAD`; después de los arreglos, los tres audits, el release en el catálogo y las suites afuera.
