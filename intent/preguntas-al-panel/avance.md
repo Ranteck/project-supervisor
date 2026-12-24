@@ -40,3 +40,11 @@ ejemplo, o un script» (`msg_078fa5756125`). La lista aprobada no reconoce esas 
 2026-12-17: sumar `corré`, `ejecutá`, `abrí`, `entrá a`, `tocá`, `pegá` y `hacé clic` al empezar la frase frenaría 18 turnos
 más. Cambia una decisión aprobada, así que se le preguntó (`msg_b8c48455a408`): a, sumarlas (`msg_ccda57a2c97b`). Quedó en
 `decisiones/1-reconocer-preguntas.md`.
+
+## 2026-12-24 · revisión del plan
+Un subagente nuevo (Sonnet, solo lectura) lo aprobó con cambios: 2 críticos, 8 importantes y 8 menores. Aplicados todos. Los
+críticos: un turno que termina bien tiene que apagar el aviso, y borrar el archivo perdía la cuenta del freno. Dos se
+resolvieron distinto de lo propuesto: el supervisor despertado se ubica por el `sender_pane_key` de sus mensajes, que se
+comprobó en la bandeja, sin sumar campos al archivo; y el cartel de auto mode se reconoce por su título, que está en el binario
+de Claude Code y en la pantalla capturada (`pantalla-auto-mode.txt`).
+Riesgos aceptados: un turno cortado con Esc puede dejar un aviso viejo hasta cinco minutos.

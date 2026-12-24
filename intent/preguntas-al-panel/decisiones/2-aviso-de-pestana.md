@@ -16,16 +16,23 @@ A. REQ-8 pide no tocar `metricas`, y un mensaje no se va cuando la pestaña sigu
 
 **Archivo**, uno por pestaña: `~/.local/state/supervisar/avisos-pestana/<ORCA_TERMINAL_HANDLE>.json`, modo 0600:
 `{"version": 1, "sesion": str, "prompt_id": str | null, "at": <epoch en segundos>, "aviso": bool}`.
-`aviso: false` recuerda que ese turno ya tuvo su freno; `true` es el aviso. Un turno que termina bien borra el archivo.
+`aviso: false` recuerda que ese `prompt_id` ya tuvo su freno; `true` es el aviso. Todo turno que termina bien, con o sin
+preguntas, apaga el aviso: con el mismo `prompt_id` deja `aviso: false`, para no frenarlo de nuevo si `traspaso` lo hace
+seguir; con otro, borra el archivo.
 
 **`estado --json`**, clave `avisos_pestana`, que falta si no hay ninguno, con una fila por pestaña como mucho:
 `{"terminal": "term_…", "name": "sup-<repo>" | "orq-<slug>", "kind": "permiso" | "auto_mode" | "sin_mandar", "since": <ISO UTC>}`.
 Si una pestaña tiene más de uno, gana el cartel (`permiso`, `auto_mode`, `sin_mandar`, en ese orden).
 
 - `permiso`: el agente está en `waiting` o `blocked` y su `programStatus` dice `blocked` con `kind: permission`.
-- `auto_mode`: el agente no trabaja, la última línea con texto de la pantalla contiene `esc to cancel` y entre las 12
-  anteriores está `customizes auto mode`. Pedir las dos cosas abajo de todo evita confundirlo con una charla que lo cita.
-- `sin_mandar`: el archivo dice `aviso: true`, el agente no trabaja y no quedó quieto más de 300 s después de `at`.
+- `auto_mode`: las últimas 15 líneas con texto de la pantalla, unidas con espacios, terminan en `esc to cancel` y contienen
+  `Teach auto mode about your environment?`. No mira el estado del agente, porque no se sabe qué informa Orca con ese
+  cartel. Que esté abajo de todo lo distingue de una charla que lo cita. Captura real: `../pantalla-auto-mode.txt`.
+- `sin_mandar`: el archivo dice `aviso: true`, el agente no trabaja y su última quietud (`mainAgent.stateStartedAt` si existe)
+  empezó como mucho 300 s después de `at`. Sin esa hora, como en una pestaña dormida, el aviso se muestra.
+
+**Qué pestañas:** la actual de cada orquestador abierto, la que `estado` ya ubica por su pane, y la del supervisor. Si el handle
+de `supervisar/terminal` ya no vive, se busca por el `sender_pane_key` de los mensajes que mandó, como a un orquestador.
 
 El panel valida cada fila y descarta la que no cumple, sin perder el resto.
 

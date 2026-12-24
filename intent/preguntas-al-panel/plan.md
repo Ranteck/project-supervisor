@@ -36,8 +36,8 @@ hook dentro del grupo `Stop` que ya existe, `timeout` 15 (así `test_traspaso.py
 - El archivo por pestaña de la decisión 2.
 
 - [ ] Tests de `reconocer`: los puntos 1 a 3 de Review Focus; «¿Lo borro?» y «Lo borro?» cuentan; una retórica cuenta; cada
-  pedido de la lista cuenta sin «?»; «avisame» dentro de otra palabra no; «1. Corré esto» cuenta, «el test corre solo» y
-  «ayer abrí la pestaña» no.
+  pedido de la lista cuenta sin «?»; «avisame» dentro de otra palabra no. Órdenes: «1. Corré esto», «Si te sirve, abrí el
+  enlace» y «entrá a la pestaña y tocá Enviar» cuentan; «el test corre solo», «ayer abrí la pestaña» y «Abri» sin tilde, no.
 - [ ] Tests de `sin-mandar`, con un `orca` falso como en `test_traspaso.py`:
 
 | Caso | Sale |
@@ -46,33 +46,42 @@ hook dentro del grupo `Stop` que ya existe, `timeout` 15 (así `test_traspaso.py
 | Mismo `prompt_id`, insiste | sin bloqueo; archivo con `aviso: true`; ni el archivo ni el registro traen la frase |
 | Otro `prompt_id` | bloquea otra vez |
 | `stop_hook_active` por `traspaso`, sin freno propio en ese `prompt_id` | bloquea |
-| Misma `clave` que una abierta, o el `msg_…` de una abierta en su línea | nada, y borra el archivo |
+| Freno, turno bien, `traspaso` lo hace seguir y pregunta con el mismo `prompt_id` | no bloquea; aviso |
+| Misma clave que una abierta, o el `msg_…` de una abierta en su línea | nada, y apaga el aviso |
+| Abierta con dos frases («El árbol está limpio. ¿Lo borro?») o con ` · reemplaza a msg_…`, repetida igual | nada |
 | `msg_…` de una cerrada | bloquea |
 | Supervisor repite una contestada | bloquea; el motivo trae además el `msg_…` y la respuesta |
 | Orquestador repite una contestada | bloquea sin la respuesta |
-| Sin supervisor, sin run, run de otro objetivo, orquestador con `cierre:`, `agent_id`, SDK, informe de `turno-noche` abierto | nada |
-| `estado` falla o pasa 8 s, u Orca no responde | sin bloqueo; `systemMessage` «No pude comprobar si esta pregunta está en el panel.» |
+| Sin `ORCA_TERMINAL_HANDLE` (una terminal común), sin supervisor, sin run, run de otro objetivo, orquestador cerrado, `agent_id`, SDK, informe de `turno-noche` abierto | nada, ni `systemMessage` |
+| `estado` falla o pasa 7 s, u Orca no responde | sin bloqueo; `systemMessage` «No pude comprobar si esta pregunta está en el panel.» |
 | No se puede escribir el archivo | igual que el anterior |
-| Turno sin frases | no llama a Orca |
+| Turno sin frases | no llama a Orca, y apaga el aviso que hubiera |
 
-- [ ] Implementar. Orden: descartes sin Orca, `frases`, rol, `turno-noche`, `estado --json` como proceso (8 s). Solo el
-  supervisor con algo sin mandar lee además `orca orchestration inbox` (3 s) para el texto de las contestadas. El rol, el
-  repo y el informe de `turno-noche` salen de las funciones de `traspaso`, cargado como `firma` carga sus módulos.
+- [ ] Implementar, en este orden:
+  1. Descartes sin Orca y `frases`; sin frases, apaga el aviso y termina.
+  2. `_info_repo`, `_llamar_run_current` y `_buscar_informe_turno_noche` de `traspaso`, cargado como `firma` carga sus módulos. Sin
+     run de supervisor en el repo no se llama a Orca. No usar `_resolver_rol`: escribe el estado de `traspaso` y manda mensajes.
+  3. `estado --json` como proceso, en el `cwd` del payload, 7 s. Abiertas: `questions`, `conflicts` y las de cada fila de `caidos` y
+     `suspendidos`. Rol: supervisor si su run es el del repo; orquestador si su objetivo nombra `intent/`, salvo que su fila de
+     `orchestrators` diga `open: false`. Sin fila cuenta como abierto.
+  4. Una frase está en el panel si su clave es la del asunto entero, sin la marca de reemplazo, o la de una de `frases(asunto)`.
+  5. Solo el supervisor con algo sin mandar lee `orca orchestration inbox --limit 30000 --full --json` (3 s) para el texto de las
+     contestadas; la respuesta sale de `closed_questions[<msg>].answers`, con `reason: answered`.
 - [ ] Registro en `~/.local/state/supervisar/sin-mandar.log`, una línea por turno con frases: `ts`, `event`, `session_id`, `rol`,
-  `run`, `outcome` (`en_panel`, `frenado`, `aviso`, `sin_comprobar`), `frases` (cantidad), `codigo` y `duration_ms`.
+  `prompt_id`, `run`, `outcome` (`en_panel`, `frenado`, `aviso`, `sin_comprobar`), `frases` (cantidad), `codigo` y `duration_ms`.
 - [ ] `python3 -m unittest supervisar.tests.test_reconocer supervisar.tests.test_sin_mandar supervisar.tests.test_traspaso`: OK. Commit.
 
 ### Task 2: `estado` informa los avisos (REQ-2, 4, 8)
 **Files:** Modify las dos copias de `estado`. Test: `supervisar/tests/test_estado.py`.
 **Interfaces.** Consumes: el archivo por pestaña. Produces: `avisos_pestana` (decisión 2).
 
-- [ ] Tests: un permiso da `permiso` sin el `message`; la pantalla real del cartel de auto mode (guardarla en
-  `supervisar/tests/fixtures/pantalla-auto-mode.json`, sin datos de la sesión) da `auto_mode`; el punto 5 de Review Focus no da nada; el archivo
-  con `aviso: true` da `sin_mandar`, y con `false`, vencido, ilegible o con el agente trabajando, nada; la pestaña del
-  supervisor entra; un worker, un run cerrado o uno archivado, no; dos motivos dan una fila; sin avisos falta la clave y el
+- [ ] Tests: un permiso da `permiso` sin el `message`; la captura de `pantalla-auto-mode.txt`, copiada a
+  `supervisar/tests/fixtures/`, da `auto_mode` aunque el agente figure trabajando; el punto 5 de Review Focus no da nada; el
+  archivo con `aviso: true` da `sin_mandar`, también en una pestaña dormida, y con `false`, vencido, ilegible o con el agente
+  trabajando, nada; la pestaña del supervisor entra, también con otro handle tras despertar; un worker, un run cerrado o uno archivado, no; dos motivos dan una fila; sin avisos falta la clave y el
   resto del JSON es idéntico al de hoy.
-- [ ] Implementar con una sola lectura de pantalla por pestaña: la que ya hace `read_notice`. La del supervisor se lee solo
-  si no está trabajando. El resumen en texto suma «Pestañas que te esperan» solo si hay.
+- [ ] Implementar sobre las pestañas de la lista `quiet` de `_snapshot` más la del supervisor. Cada pantalla se lee una vez y su
+  salida cruda la comparten este control y `read_notice`. Con `--pregunta` no se calcula. El resumen en texto suma «Pestañas que te esperan» solo si hay.
 - [ ] `python3 -m unittest supervisar.tests.test_estado` y `tests/supervisar-orca-copia.sh`: OK. Commit.
 
 ### Task 3: el panel los muestra (REQ-2, 4, 8)
@@ -86,16 +95,19 @@ Tests en `supervisar-orca/test/{worker,panel,vigia-worker}.test.*`.
   `ir-a-pestana`, y si falla se avisa; suma en «Te necesitan N», en el título del proyecto, en las plegadas y en la barra
   de estado; con solo avisos no aparece «Nadie te necesita»; una fila inválida se descarta y las demás quedan; sin la clave
   todo se ve igual; el bot y Telegram no la reciben.
-- [ ] Test del plazo: con proyectos y sin eventos, `worker.ts` vuelve a leer a los 4 minutos; sin proyectos, no.
-- [ ] Implementar. `orca plugin test . --json` y `orca plugin check . --json` en `supervisar-orca/`: OK. Commit.
+- [ ] Test del plazo: si la última lectura buena tuvo proyectos, `worker.ts` vuelve a leer a los 4 minutos sin eventos, también
+  después de una lectura fallida; sin proyectos, no.
+- [ ] Implementar. La clave también va en la lista de campos que copia `read_project`, en `fuentes.ts`: si falta ahí, se pierde
+  sin error. `orca plugin test . --json` y `orca plugin check . --json` en `supervisar-orca/`: OK. Commit.
 
 ### Task 4: la medida de los siete días (REQ-9)
 **Files:** Create `intent/preguntas-al-panel/medir.py` y `intent/preguntas-al-panel/test_medir.py`.
 **Interfaces.** Consumes: `reconocer.frases` y `sin-mandar.log`.
 
 - [ ] Test con transcripts de ejemplo: cuenta turnos del supervisor y de los orquestadores desde `--desde`, cuántos salieron
-  `frenado`, `aviso` y `sin_comprobar`, y lista por sesión y hora, sin texto, los que hay que leer: con frases y sin registro,
-  o con un imperativo a Denis fuera de la lista.
+  `frenado`, `aviso` y `sin_comprobar` (cruzados por `session_id` y `prompt_id`), y lista por sesión y hora, sin texto, los que hay
+  que leer: con frases y sin registro, o con `fijate`, `probá`, `mirá`, `revisá`, `elegí`, `contame`, `mandame`, `pasame`,
+  `escribí` o `copiá`. El rol sale del título de la sesión y de las altas, como en `intent/archivo/hook-handoff/medir.py`.
 - [ ] Implementar, correrlo sobre los últimos siete días como línea de base y anotarla en `avance.md`. Commit.
 
 ### Task 5: reglas y documentación (REQ-1, 5)
@@ -107,7 +119,8 @@ Tests en `supervisar-orca/test/{worker,panel,vigia-worker}.test.*`.
 
 ### Task 6: integrar y probar de verdad (todos)
 - [ ] Sesiones reales de Haiku con `--plugin-dir` sobre un repo y un run descartables, con `--keep-open`: se olvida y la manda;
-  insiste; ya está en el panel; ya contestada; un permiso; un repo sin supervisor. Anotar cada salida en `avance.md`.
+  insiste; ya está en el panel; ya contestada; un permiso; un repo sin supervisor; y si `prompt_id` cambia cuando al turno lo
+  despierta una tarea de fondo o un mensaje de Orca (si no cambia, ese turno da aviso en vez de freno). Anotar cada salida en `avance.md`.
 - [ ] El cartel de auto mode no se puede provocar: se prueba con la pantalla capturada y se dice así.
 
 ## Tests a escribir
