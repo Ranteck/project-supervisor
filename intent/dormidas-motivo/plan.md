@@ -1,5 +1,5 @@
 # Plan: qué espera cada trabajo (desde spec.md 2026-12-23 e intent.md 2026-12-23)
-Estado: borrador
+Estado: borrador · VENCIDO: es de la versión completa; se rehace sobre el spec nuevo y `decisiones/2-lista-de-solo-lectura.md`
 
 Diseño: `decisiones/1-canal-del-motivo.md`.
 

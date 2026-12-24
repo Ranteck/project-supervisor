@@ -1,64 +1,64 @@
 # Spec: qué espera cada trabajo (desde intent.md 2026-12-23)
-Estado: aceptado · Firmó: orquestador · Revisión: ctx_d271b038b578
+Estado: borrador
 
 «Trabajo» es un intent abierto con su orquestador. «Quieto»: la pestaña del orquestador existe, dormida o no, y él no
 está trabajando, aunque otro agente de su carpeta sí.
 
 ## Requisitos
-- REQ-1 MUST: el panel muestra cada trabajo quieto con lo que espera: «espera hasta que termine X».
-  Origen: Resultado, "qué espera cada trabajo que está esperando algo".
-- REQ-2 MUST: con una pregunta o un conflicto abierto, la fila dice qué espera de Denis y cuál es, y eso gana sobre
-  otro motivo; con varias, la más vieja y cuántas hay. Si ya contestó con otro texto, dice que espera que el
-  orquestador lea su respuesta.
+- REQ-1 MUST: el panel suma una lista que solo se lee, con un renglón por trabajo quieto, dormido o no: su nombre y qué
+  espera, «Espera <motivo>» (p. ej. «Espera hasta que finalice la revisión»).
+  Origen: Resultado, "qué espera cada trabajo", "dormido o no".
+- REQ-2 MUST: lo que espera de Denis gana sobre el motivo. Con preguntas sin contestar o en conflicto, el renglón
+  nombra la más vieja y cuántas más hay. Si solo quedan contestadas con otro texto, dice que espera que el orquestador
+  lea la respuesta.
   Origen: Resultado, "si hace falta despertarla o hacer algo".
-- REQ-3 MUST: cuando el trabajo retoma, su motivo deja de verse en la siguiente lectura del panel. Si después vuelve a
-  quedar quieto sin avisar otro, el viejo no reaparece, salvo dentro de los 5 minutos de avisado.
+- REQ-3 MUST: al retomar, el motivo deja de verse en la siguiente lectura del panel. Si vuelve a quedar quieto sin
+  avisar otro, el viejo no reaparece, salvo dentro de los 5 minutos de avisado.
   Origen: Resultado, "Cuando el trabajo retoma, el motivo viejo deja de verse".
-- REQ-4 MUST: si un trabajo quieto no tiene motivo vigente, su fila dice «No avisó qué espera».
-  Origen: Resultado, "no informó su motivo, la fila lo dice; no se inventa uno".
-- REQ-5 MUST: el orquestador avisa qué espera cada vez que termina un turno esperando algo, también a sus workers. Lo
-  que depende de Denis va como pregunta. Vale con cualquier nivel.
-  Origen: Usuarios y sistemas, "el orquestador avisa al quedarse esperando".
+- REQ-4 MUST: sin motivo vigente, el renglón dice «No avisó qué espera».
+  Origen: Resultado, "no se inventa uno".
+- REQ-5 MUST: el orquestador avisa qué espera cada vez que termina un turno esperando algo, incluidos sus
+  workers. Lo que depende de Denis va como pregunta. Con cualquier nivel.
+  Origen: Usuarios, "el orquestador avisa al quedarse esperando".
 - REQ-6 MUST: `estado` informa lo mismo que el panel, en su texto y en su JSON.
-  Origen: Usuarios y sistemas, "el script `estado`".
-- REQ-7 MUST: un trabajo dormido sigue en «Dormida» y se despierta como hoy; solo suma motivo. Los
-  despiertos van en una lista propia, aparte de las preguntas, y su fila lleva a la pestaña.
+  Origen: Usuarios, "el script `estado`".
+- REQ-7 MUST: los grupos y botones de hoy, incluido «Dormida», no cambian; tampoco qué se puede despertar.
   Origen: Fuera de alcance, "Cambiar cuándo se duerme o se despierta una pestaña".
-- REQ-8 MUST: un trabajo sin pestaña (cerrado, pausado o en el backlog) se ve igual que hoy. Uno pausado con pestaña
-  se trata como cualquier quieto.
+- REQ-8 MUST: un trabajo sin pestaña, o cerrado aunque la conserve, no entra en la lista. Uno pausado con pestaña, sí.
   Origen: Fuera de alcance, "Los trabajos sin pestaña […] siguen como hoy".
-- REQ-9 MUST: los trabajos quietos no suman al contador de lo que necesita a Denis.
-  Decisión del spec: lo que depende de Denis ya cuenta como pregunta (REQ-5).
+- REQ-9 MUST: la lista no suma al contador de lo que necesita a Denis.
+  Decisión del spec: eso ya cuenta como pregunta (REQ-5).
 
 ## Escenarios
 ### Espera otro trabajo (REQ-1, REQ-5, REQ-6, REQ-9)
-- GIVEN un orquestador aislado que lanzó workers, o que espera a que cierre otro trabajo, y terminó su turno
+- GIVEN un orquestador que lanzó workers y terminó su turno
 - WHEN Denis abre el panel o corre `estado`
-- THEN lee ese motivo junto al trabajo, y el contador no sube
+- THEN lee el mismo motivo en los dos, y el contador no sube
 
 ### Espera a Denis (REQ-2)
-- GIVEN un trabajo quieto con una pregunta abierta y un motivo avisado
-- WHEN Denis mira su fila
-- THEN lee solo que espera su respuesta, y a cuál
+- GIVEN un trabajo quieto con un motivo avisado, una pregunta contestada con otro texto y dos sin contestar
+- WHEN Denis mira su renglón
+- THEN lee que espera su respuesta, la más vieja, y que hay una más
 
 ### Retoma o no avisa (REQ-3, REQ-4)
 - GIVEN un trabajo quieto con motivo
-- WHEN retoma, y más de 5 minutos después de avisar vuelve a quedar quieto sin avisar otro
-- THEN mientras trabaja no se ve ningún motivo, y después lee «No avisó qué espera»
+- WHEN retoma, y más de 5 minutos después de avisar queda quieto sin avisar otro
+- THEN mientras trabaja no está en la lista, y después lee «No avisó qué espera»
 
-### Dormido (REQ-7)
-- GIVEN un trabajo dormido con motivo
-- WHEN Denis lo toca
-- THEN ya leía su motivo ahí, y se despierta como hoy
+### Dormido (REQ-1, REQ-7)
+- GIVEN un trabajo dormido con motivo, en segundo plano o no
+- WHEN Denis abre el panel
+- THEN lee su motivo en la lista, y «Dormida» lo muestra y lo despierta, o no, igual que hoy
 
 ### Fuera (REQ-8)
-- GIVEN trabajos sin pestaña: pausado, cerrado y en el backlog
+- GIVEN un trabajo cerrado con la pestaña abierta, y otros sin ella: pausado, cerrado y en el backlog
 - WHEN Denis abre el panel
-- THEN los ve como hoy
+- THEN ninguno está en la lista; se ven como hoy
 
 ## Concerns
-- Límite: una aislada que espera con un comando de fondo figura trabajando y no se muestra hasta que termina.
-- Una frenada en un diálogo puede decir «No avisó qué espera». Los ya abiertos también, hasta recargar la regla.
-- Margen y pendientes: `decisiones/1-canal-del-motivo.md`.
-- Avisar depende de cumplir una regla; cambiarla pide el OK de Denis.
-- El motivo no lleva secretos ni datos personales.
+Ver `decisiones/`.
+- La lista no lleva a la pestaña: lo eligió Denis (`msg_f508216065cf`).
+- No se ve una aislada que espera con algo de fondo, hasta que termina, ni una pestaña abierta sin agente.
+- Frenada en un diálogo, puede decir «No avisó qué espera»; los abiertos también, hasta recargar la regla.
+- Avisar depende de una regla; cambiarla pide el OK de Denis.
+- El motivo va sin secretos ni datos personales.
