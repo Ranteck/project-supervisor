@@ -67,3 +67,21 @@
 ## 2026-12-24 · spec aceptado
 - Denis lo aceptó (`msg_1c3a03cfda52`, a, sobre `msg_e023bb9bc50a`), con los tres puntos que precisan el intent a la vista. No
   aprueba ningún texto de reglas: van aparte.
+
+## 2026-12-24 · plan, revisión fresca · run run_680ec345818f · task_c6156e118e12
+- Veredicto sobre `1c5385a`: con cambios (ocho importantes, tres menores), todos aplicados. Comprobé en el código cómo se leen
+  los `cambio` y las líneas inválidas; el resto toma la redacción del revisor. Sin segunda revisión (criterio del orquestador).
+- Sin comprobar, según el revisor: cuántos `fix` se pueden confirmar (de 8 probados con su archivo de tests entero, 7 pasaron
+  los 25 s) y qué copia de la skill corre cada orquestador (`installed_plugins.json` apunta a una caché).
+- **Pregunta a Denis por el plan:** `msg_0aa2d198be7c`, sobre `dfb6568`, abierta; frena `task_82e232005af6`.
+
+## 2026-12-24 · traspaso · sesión f21bb0d9-b362-487a-8440-7d0b0310b3b1
+- **Hecho:** intent con sus tres preguntas contestadas; spec aceptado (`msg_1c3a03cfda52`); plan en borrador, revisado y corregido.
+- **Decisiones:** las del spec, el plan y `evidencia.md`. Sin consulta 8.3: la forma del evento sigue el `cambio` que ya existe.
+- **Descartes:** una regla nueva en house rules (se extiende la 9.1); un test automático de la 9.1 (vive en otro repo); «sesión»
+  como criterio de caso distinto.
+- **Hallazgos abiertos:** `freno limpiar` niega borrar `aprender-de-fallas-p1/revision-spec`; motivo sin averiguar (también le
+  pasa a `revision-por-riesgo`). Se reintenta al cerrar, junto con `aprender-de-fallas-p2/revision-plan`.
+- **Workers:** ninguno activo.
+- **Lo próximo:** con la respuesta a `msg_0aa2d198be7c`: si es a), marcar el plan aceptado, crear un paso por tarea y traspasar a effort
+  medium antes de lanzar 1, 3 y 4. Si no, atender lo que pida y repreguntar.
