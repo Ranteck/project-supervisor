@@ -36,3 +36,20 @@ salida de las herramientas, así que aislado informa por métricas (`decisiones/
 
 **Para avisar, fuera de este alcance:** Codex sin aislar manda hoy esos mismos argumentos y salidas al colector local, que los descarta.
 **Pendiente para Fable:** nada.
+
+**Revisión del plan** (`ctx_6e376159b269`, Opus 5.6, effort medium, sobre `45e1ac8`; `r_6018b7ea465b`): aprobado con cambios, 1 crítico, 3 importantes y 3 menores.
+Reproduje el crítico (`~/.codex/.env` le gana al entorno: cabecera y atribución ajenas) y el `-c` con espacio; el desvío por proxy de ese archivo no lo reproduje
+completo (sin pedidos en ningún receptor), pero se rechaza igual. Los otros los comprobé leyendo. Todo aplicado en `08bb0a2`, sin otra revisión.
+Riesgo aceptado: `codex --remote`, que ya existe hoy.
+
+## 2026-12-24 · traspaso · sesión ef136783-ccea-4cf1-ab36-28cfabe4161c
+Traspaso por contexto. Pestaña vieja: `term_a3635588-b6b6-44ae-afb0-089204b8ba4a`. No hay código escrito, workers activos, despertadores ni procesos de fondo.
+
+**Pregunta abierta:** `msg_190f11406755`, aprobación del plan (`08bb0a2`, huella `6424dded48d3`), gate `gate_65400131cbd6` sobre `task_69bc881bdde7`. Con a): cabecera del plan a
+`Estado: aceptado`, commit, resolver el gate, crear los cuatro pasos y traspasar en effort medium antes de lanzar workers. La tarea de la puerta no es un paso.
+
+**Lo próximo tras el a):** tareas 1 y 2 a la vez (Sonnet 5.6, medium, `claude --permission-mode auto`, pestaña y worktree propios); después la 3. Mirar la pantalla antes
+de `worker-start`. `revision-por-riesgo` avisa su SHA en `main` y se trae antes de integrar.
+
+**Falta decidir (Denis):** qué hacer con `probar-frenos claude`, porque Haiku se niega al script de operaciones permitidas. No frena la implementación.
+**Fuera de alcance, ya dicho en la pestaña:** Codex sin aislar manda argumentos y salidas de herramientas al colector local, que los descarta.
