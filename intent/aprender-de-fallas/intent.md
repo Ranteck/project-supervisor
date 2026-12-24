@@ -11,14 +11,12 @@ se repite. Mucho termina en otra regla: `HOUSE-RULES.md` pasó de 156 a 216 lín
 ## Resultado esperado
 - Cada falla anotada dice qué capa debió atraparla, y el arreglo va a la más fuerte que pueda:
   control, test y, recién al final, regla (H8, H12 y M13 del mapa).
-- `hallazgo escape` guarda esa capa y la severidad (S8).
 - El informe de `turno-noche` tiene dónde reportar problemas del entorno (S12).
-- Una corrida de prueba sobre los `fix` y los escapes de un repo lista lo que apareció dos veces (M27).
-- Medida: en la revisión del piloto de `segundo-plano`, cada escape tiene capa y severidad, o dice
+- Medida: en la revisión del piloto de `segundo-plano`, cada falla anotada en un `avance.md` después del merge dice su capa, o
   por qué falta.
 
 ## Usuarios y sistemas afectados
-Denis; las skills `ai-native-sdlc` y `turno-noche`; `hallazgo` y `metricas`; `HOUSE-RULES.md`.
+Denis; las skills `ai-native-sdlc`, `supervisar` y `turno-noche`; `HOUSE-RULES.md`.
 
 ## Restricciones
 - Sin registro, base de datos, repo ni rutina nuevos: sale de lo que ya se escribe.
@@ -38,15 +36,11 @@ Denis; las skills `ai-native-sdlc` y `turno-noche`; `hallazgo` y `metricas`; `HO
   optimización automática.
 - `REVIEW.md` por repo (M5), `/eval-builder` (M26) y el corte del piloto (M12): se deciden aparte.
 - Contar regresiones y CI: es `intent/revision-por-riesgo/`.
+- Capa y severidad en `hallazgo escape`, su cuenta en `metricas` (S8) y la corrida sobre los `fix` y los escapes (M27). Hay 11
+  escapes, que se leen a mano, y `review-md` ya agrupó los hallazgos repetidos. Si dejan de poder leerse a mano, va un intent nuevo.
 
 ## Preguntas abiertas
-Previas al spec:
-1. ¿Se hace como intent o como cambios sueltos? Son pocas líneas de reglas y skills, más un cambio
-   chico en `hallazgo`. El resultado de arriba sale del mapa; Denis todavía no lo confirmó.
-2. ¿El orden de destino va como regla de house rules o en las skills?
-3. ¿Quién pone la severidad de un escape: quien lo anota o el revisor?
-
-Para el spec: en qué repo se hace la corrida de prueba.
+Ninguna.
 
 ## Cambios
 - 2026-12-22: Denis lo aceptó en la pestaña del supervisor («si, tal cual»), después de que se le
@@ -54,3 +48,7 @@ Para el spec: en qué repo se hace la corrida de prueba.
 - 2026-12-24: se suman las dos últimas restricciones. Denis avisó «ojo con caer en un overfitting», pidió «los
   cambios con evidencia y siguiendo los 2 documentos» (`msg_35bcbbe25244`) y consultar antes a Fable
   (`respuesta-fable-sobreajuste.md`).
+- 2026-12-24: se achica a los textos. Denis aceptó el plan completo y preguntó «si valía la pena hacer todo este lío o se seguía y
+  se aceptaba como límite»; eligió «Achicarlo a los textos» (`msg_ee9c83436828`). Las tres preguntas previas al spec ya tenían
+  respuesta (`msg_499420e7abdb`, `msg_000c8ed31a8c`, `msg_f8a96a59c9b2`); la tercera, sobre la severidad, deja de aplicar.
+  Aceptó esta enmienda en `msg_ac406d240b78`.
