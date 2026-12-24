@@ -23,3 +23,8 @@ Desde esta cuenta no se usa Fable (límite de Denis, 2026-12-24):
 Un subagente nuevo (Sonnet, solo lectura) lo aprobó con cambios. Aplicados: qué es una pregunta y cuándo ya está en el
 panel, un aviso de pestaña que no es una `pregunta:` y no toca `metricas`, un solo freno por turno, la repregunta
 legítima, los carteles obligatorios con su plazo y REQ-5 solo para el supervisor. Descartado: ninguno.
+
+## 2026-12-24 · cuenta de los workers
+Hasta las 23:00, workers y revisores nuevos van con `claude-personal`; después, otra vez con `claude`. Lo eligió Denis
+en el panel (`msg_42fbd63acdb9`, respuesta `msg_bc916a7338e8`) y lo avisó el supervisor (`msg_3ce2e50cf10b`). El
+orquestador sigue en la cuenta principal, con 8 % libre a las 18:24. Fable sigue sin usarse.
