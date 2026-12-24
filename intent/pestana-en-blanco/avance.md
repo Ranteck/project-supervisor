@@ -170,3 +170,7 @@ La buscó el supervisor en las transcripciones de las dos sesiones que hicieron 
 - **Otras pestañas y reinicio: sin indicios, no demostrado.** Los `terminal switch`, `send` y `close` de esas sesiones van solo a las pestañas de prueba y a la del propio supervisor, y ningún comando reinicia Orca. El proceso que escribe `daemon.log` fue el mismo durante toda la prueba.
 - **Sin explicar:** en esa ventana se cerraron seis sesiones de otros proyectos con causa `operator_close`. Ningún comando de la prueba las nombra. Orca anota esa misma causa cuando duerme una pestaña, así que no indica por sí sola que alguien las cerrara.
 - **Límite:** la búsqueda filtra por comandos; no cubre lo que un script haya hecho por dentro ni lo hecho a mano.
+
+## 2026-12-24 · excepciones de cierre aceptadas
+
+Denis aceptó por el panel los dos puntos no verificables de la prueba final, sobre `298ef8d`: cómo se abrieron las pestañas (`msg_dfbeed3b86d6`, respuesta `msg_3760dd42299c`) y que no se haya tocado otra pestaña ni reiniciado Orca (`msg_ef822b2fb32f`, respuesta `msg_225d890b1db8`; reemplazó a `msg_05f0a0d2f8ed`, a la que contestó «es necesario?»).
