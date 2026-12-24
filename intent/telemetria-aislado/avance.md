@@ -25,3 +25,14 @@ importantes y apliqué todos. La versión corregida no tuvo otra revisión. Va a
 avisarle al supervisor el commit.
 
 **Respuesta de Denis** (`msg_def0330261db`): a), spec aceptado. El plan y la implementación los lleva el orquestador que abre el supervisor.
+
+## 2026-12-24 · plan · run `run_63f35b3c4c6b`
+Alta mandada (`msg_d6a57503dbc4`). Orden acordado con `run_963369fe54ed` (`msg_cc4ff48be749`): `revision-por-riesgo` entra primero en `main` y avisa el
+SHA; después, este trabajo.
+
+Medido con Claude y Codex reales contra una API simulada, sin cuota: `relevamiento.md`. Lo que cambió el plan: el registro de Codex manda los argumentos y la
+salida de las herramientas, así que aislado informa por métricas (`decisiones/1-senal-de-codex.md`). Contesta también lo que faltaba mirar: el `env` de un
+`settings.json` sí puede cambiar la telemetría, y el de `--settings` le gana.
+
+**Para avisar, fuera de este alcance:** Codex sin aislar manda hoy esos mismos argumentos y salidas al colector local, que los descarta.
+**Pendiente para Fable:** nada.
