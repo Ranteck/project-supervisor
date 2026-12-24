@@ -22,8 +22,8 @@ EXCLUSIONES = "tests/ci-exclusiones.txt"
 # Holgado a propósito: test_configurar solo tarda unos 4 minutos y supervisar/tests
 # llegó a 20 en una máquina lenta.
 TOPE = 2700
-# Cuántas líneas de la salida de un proceso fallido se muestran.
-COLA = 200
+# Con varias fallas juntas, menos líneas cortan el detalle de las primeras.
+COLA = 2000
 SIN_PRUEBAS = "no descubrió ninguna prueba"
 # Nombre de prueba: test_x, x_test, x-test, x.test o x.spec con extensión de código.
 # `-spec` y `_spec` quedan afuera porque acá "spec" es también un artefacto de intent.

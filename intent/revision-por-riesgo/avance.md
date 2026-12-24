@@ -187,3 +187,13 @@
 - Del orquestador: quitar «lista provisoria» de `tests/ci-exclusiones.txt` al cerrar la lista con la corrida de GitHub.
 - **Riesgo aceptado:** `firma` y `metricas` difieren si una importante reemplaza a una crítica; las reglas solo prevén lo contrario.
 - **Descartado:** partir la exclusión de `supervisar-orca/test` (así la fija el plan aceptado) y el comentario de `COLA`.
+
+## 2026-12-24 · primera corrida en GitHub · 51653735786 · run run_963369fe54ed
+- Roja sobre `2b78730`, en 25 minutos: 1233 pruebas, 10 distintas fallan. `test_freno` y `test_firma`, en verde: queda cubierto lo que
+  faltaba del paso 1. `permissions: {}` con artefactos y los namespaces andan.
+- Nueve de `test_probar_frenos` usan Graphify y CodeGraph reales: excluidas por nombre, con el motivo.
+- Una de `test_aislado`: su `printf` usa `\x`, que `dash` (el `sh` de Ubuntu) no entiende. Deducido, porque el log no mostraba el detalle; la
+  prueba arma ahora los mismos bytes sin eso, y lo confirma la próxima corrida. El corredor muestra 2000 líneas en vez de 200.
+- El log completo se lee con `gh api --allow-escape-sequences repos/Ranteck/project-supervisor/actions/jobs/<job>/logs`.
+- **Arreglo del corredor aceptado** (`task_52c272a7bf65`: `3d7bb91`→`045c627`, `91ca20d`→`da3779b`): diff revisado, test_ci,
+  test_ci_adversario y `ci.py` sobre tres carpetas en verde.

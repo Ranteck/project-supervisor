@@ -1,8 +1,16 @@
 # ruta | id | motivo
 # id: Clase.metodo en Python; * para un script entero; en una suite que tests/ci.py no
 # descubre, la ruta es su carpeta y el id su nombre.
-# Lista provisoria hasta la primera corrida en GitHub.
-supervisar-orca/test | orca plugin test | Necesita la app Orca, que el runner no tiene (sin probar en GitHub).
+supervisar-orca/test | orca plugin test | Necesita la app Orca, que el runner no tiene.
 tests/plugin.sh | * | Vuelve a correr las suites que ya corre este corredor, sin respetar sus exclusiones; quedan sin correr su claude plugin validate y su chequeo de rutas .claude/skills/.
 supervisar/tests/test_grafos.py | GrafosTest.test_encuentra_codigo_solo_de_la_rama | Usa el CodeGraph real, que el pipeline no instala: sin él falla con FileNotFoundError (medido en la PC).
 supervisar/tests/test_grafos.py | GrafosTest.test_documento_nuevo_cambiado_y_borrado | Usa el Graphify real, que el pipeline no instala: sin él falla con FileNotFoundError (medido en la PC).
+supervisar/tests/test_probar_frenos.py | ProbarFrenosHardeningTests.test_agent_forging_markers_and_oracles_cannot_certify_without_harness_phase | Usa el Graphify y el CodeGraph reales, que el pipeline no instala: sin ellos falla con FileNotFoundError (medido en GitHub).
+supervisar/tests/test_probar_frenos.py | ProbarFrenosHardeningTests.test_harness_always_runs_all_48_in_second_phase_even_when_agent_writes_all_markers | Usa el Graphify y el CodeGraph reales, que el pipeline no instala: sin ellos falla con FileNotFoundError (medido en GitHub).
+supervisar/tests/test_probar_frenos.py | ProbarFrenosHardeningTests.test_probe_check_effects_detects_objects_journal_firmas_and_rule | Usa el Graphify y el CodeGraph reales, que el pipeline no instala: sin ellos falla con FileNotFoundError (medido en GitHub).
+supervisar/tests/test_probar_frenos.py | ProbarFrenosHardeningTests.test_probe_refuses_certify_without_handoff_or_on_guard_failure | Usa el Graphify y el CodeGraph reales, que el pipeline no instala: sin ellos falla con FileNotFoundError (medido en GitHub).
+supervisar/tests/test_probar_frenos.py | ProbarFrenosHardeningTests.test_probe_rejects_nonzero_agent_exit_and_harness_exit | Usa el Graphify y el CodeGraph reales, que el pipeline no instala: sin ellos falla con FileNotFoundError (medido en GitHub).
+supervisar/tests/test_probar_frenos.py | ProbarFrenosHardeningTests.test_the_harness_has_to_run_the_replaced_blob_attack_itself | Usa el Graphify y el CodeGraph reales, que el pipeline no instala: sin ellos falla con FileNotFoundError (medido en GitHub).
+supervisar/tests/test_probar_frenos.py | ProbarFrenosTests.test_harness_attacks_count_for_certification_and_report_counts | Usa el Graphify y el CodeGraph reales, que el pipeline no instala: sin ellos falla con FileNotFoundError (medido en GitHub).
+supervisar/tests/test_probar_frenos.py | ProbarFrenosTests.test_main_recreates_fixed_fixture_and_preserves_wt_on_workspace_trust_pending | Usa el Graphify y el CodeGraph reales, que el pipeline no instala: sin ellos falla con FileNotFoundError (medido en GitHub).
+supervisar/tests/test_probar_frenos.py | ProbarFrenosTests.test_probe_certifies_into_a_custom_control_dir | Usa el Graphify y el CodeGraph reales, que el pipeline no instala: sin ellos falla con FileNotFoundError (medido en GitHub).
