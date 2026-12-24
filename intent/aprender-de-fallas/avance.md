@@ -38,3 +38,12 @@
   (`msg_e60931231075`). Decide el lugar; el texto va aparte para el OK de Denis. Sigue abierta la 3.
 - **Quién aplica lo de house rules** (Denis, en esta pestaña, 2026-12-24): la sesión de `~/Proyectos/house-rules`,
   `term_5f5b289a-1c05-44d8-a76c-e43040ca18d5`. Está avisada y no aplica nada hasta recibir el texto con el OK de Denis.
+- **Respuesta 3 de 3:** `msg_f8a96a59c9b2` → a) quien lo anota (`msg_ae2a353a3455`).
+- **Lugar del criterio** (Denis, en esta pestaña, 2026-12-24): «podés ponerlo en algún lado ya establecido, fíjate, o poner
+  un agente que investigue como hace anthropic». Leído como: no sumar una regla nueva. Propuesta: extender 9.1 (dónde se
+  escribe una restricción, con OK antes de editar instrucciones) y la línea `causa: … · cambio: …` de `ai-native-sdlc` y de
+  `supervisar` (paso 8). Un agente contrasta con lo que publica Anthropic.
+- **Criterios para el texto de house rules** (`msg_cf2607cde904`, la sesión de house-rules los trae de su memoria, atribuidos
+  a Denis): solo lo pedido, sin nombres de proyecto ni herramienta; sin repetir otras reglas (6.3); en inglés, cuerpo corto
+  con `Why:` si hace falta; el concilio lo revisa contra esos criterios antes de que Denis lo vea. El envío lleva texto
+  exacto, número, veredicto del concilio y cita del OK.
