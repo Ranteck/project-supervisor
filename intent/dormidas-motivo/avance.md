@@ -95,3 +95,13 @@ preguntas solo contestadas con otro texto van como tests. Plan reescrito en `94e
 
 **En curso:** revisión del plan, `ctx_f2e260b67fe5` (worktree `dormidas-motivo-p8`). Con `aprobado`: `firma plan`, crear los tres pasos y
 traspasar en effort medium. Con cambios: preguntarle a Denis antes de pedir otra.
+
+## 2026-12-24 · revisión del plan corto · run run_1f7ed11f4ff3
+
+`ctx_f2e260b67fe5`: con-cambios. Sin fallas de diseño; faltaban dos casos de test de REQ-3 (dos `stateStartedAt` distintas y dos
+`espera:` sin completar). Verificados y aplicados en `91bba2a`.
+causa: el plan escribía las dos reglas en el contrato, pero la tabla de tests no las cubría. · cambio: cada regla de `waiting` tiene
+ahora su caso.
+
+**En curso:** pregunta `msg_db0e241d9196` a Denis: otra revisión, o dejarlo. Con a): lanzar `task_e3293a16c350`, que ya tiene el brief y el gate, en un worktree
+`dormidas-motivo-p9` desde `91bba2a`, con `worker-start --task`.
