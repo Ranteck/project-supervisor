@@ -92,3 +92,6 @@ control de `4b364e7` salió con 1. Workers en marcha, Sonnet 5.6, cada uno en su
 - **T1 aceptada** (`a62f841`): 143 tests (reconocer, sin-mandar y traspaso) OK. Sin `prompt_id` frena una vez hasta un turno bien; suma «entrá al»; si falla
   la lectura de respuestas, frena igual sin la respuesta. En Orca real, `run-current` de la pestaña de un worker no da run: queda afuera del control.
   Riesgo aceptado: una pregunta partida en dos líneas se compara solo por la segunda.
+- **T2 aceptada** (`ecc8cb3`): 136 tests de `estado` OK y las dos copias iguales. En Orca real detectó un permiso de verdad en la pestaña de otro
+  orquestador, que `worktree ps` confirma; tarda lo mismo que antes (2,6 s contra 2,8 s; el control corta a los 7). Riesgo aceptado: si una pestaña
+  despierta con otro handle, su aviso `sin_mandar` deja de verse hasta que termine otro turno (el archivo lleva el handle viejo).
