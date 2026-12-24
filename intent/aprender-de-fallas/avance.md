@@ -424,3 +424,12 @@ causa: sin confirmar, `orca plugin test` se colgó con la máquina muy cargada (
 - **Falla:** se integró sin preguntarle a Denis en el panel si aceptaba lo «no verificable» de la prueba final; solo se le contó en la pestaña.
 causa: el orquestador pasó de la prueba final aprobada al permiso del freno sin hacer la pregunta que pide el paso 6 de supervisar · capa: regla · cambio: sin regla nueva, la que hay ya lo pide; se pregunta ahora, antes de archivar (`msg_0e0f56a22beb`)
 - **Pregunta abierta:** `msg_0e0f56a22beb`, si se cierra con la medida pendiente; frena `task_be34bf47ec7e` (archivo y cierre).
+
+## 2026-12-24 · traspaso · sesión 157d3f55-9e26-4790-ae78-2d57d91cfbe3
+- **Motivo:** contexto. Sigue en foco, effort medium, perfil `claude-personal`.
+- **Hecho:** integrado y publicado en `26d203a`; 9.1 aplicada en `f0a8ed1` y comprobada en las tres copias; worktrees y ramas de workers borrados. Los commits de registro posteriores a `26d203a` están solo en esta rama, sin pushear.
+- **Decisión:** el plugin no se actualizó en la caché de los perfiles; las skills se cargan desde la carpeta principal.
+- **Hallazgos abiertos:** los chequeos de GitHub sobre `26d203a` seguían corriendo a las 20:17. La revisión de la 9.1 por Codex espera cuota (2026-12-26).
+- **Workers, despertadores y procesos de fondo:** ninguno.
+- **Lo próximo:** con la respuesta a `msg_0e0f56a22beb` (gate `gate_be076b6e4ace` sobre `task_be34bf47ec7e`). Con a): anotar la medida en `intent/deuda.md`, mirar los chequeos de GitHub, traer `main`, archivar la carpeta, `freno comprobar --operacion integrar --destino main` (si pide
+  permiso, pedirlo), integrar, publicar y mandar `cierre: intent/aprender-de-fallas/intent.md` con el commit probado `5d80197`. Con b): dejarlo abierto e integrar solo el registro.
