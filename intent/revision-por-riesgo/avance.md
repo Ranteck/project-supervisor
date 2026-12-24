@@ -235,3 +235,69 @@
   evidencia y hace la revisión de cierre.
 - `main` sigue en `dca04b3`, ya traída. `intents-sin-arrancar/orq` también toca `SKILL.md` de `supervisar`: el que entre segundo trae
   `main` y vuelve a pedir el permiso del freno.
+
+## 2026-12-24 · verificación de cierre de la parte de project-supervisor · run run_963369fe54ed · task_ed5edf5ae34d
+verificación: aprueba · commit 3963813efea1feb7047d6064cc3f43617339b8ae
+
+Alcance: parte de project-supervisor. Pendiente y fuera del veredicto: trading-engine. No corrido: `claude plugin validate` (ver abajo). «WA» = corrida del worker anterior (transcripción 4516b19a, comprobada).
+
+### Chequeos
+git rev-parse HEAD / git status --porcelain → coincide y vacío, al empezar y al terminar
+grafos → exit 0 (al_dia)
+python3 tests/ci.py → exit 0 · WA, /tmp/rpr-relevo/ci.log: VERDE, 1308 corridas, 0 fallas, 13 excluidas, 0 salteadas
+bash tests/readme.sh → exit 0 (WA)
+bash tests/espejos.sh → exit 0 (WA)
+metricas --piloto → exit 0: 7 regresiones (7d0776a, 029a230, 258b183, d0f90c9, 06d52f1, f9f97a8, 69165c5), 1 sin resolver (7d649e4), 0 delegadas
+GitHub 51660163839 sobre 2e6478e → success; VERDE, 1308, 0 fallas, 13 excluidas y 4 salteadas, cada una con motivo; 2e6478e..3963813 solo cambia intent/revision-por-riesgo/avance.md
+orca-ide plugin test supervisar-orca → 664 pasan, 0 fallan (excluida en GitHub)
+11 pruebas de supervisar/tests excluidas → OK en la PC (WA)
+chequeo de rutas .claude/skills/ de tests/plugin.sh → pasa (grep sin coincidencias)
+claude plugin validate → no corrido · pendiente de permiso de Denis
+
+### Escenarios
+1 Cuenta (WA) → pasa: una regresión delegada con 2 arreglos, causa inexistente sin resolver, la integrada con su causa omitida, «sin clasificar», medidas del piloto iguales
+2 freno instalar/desinstalar (WA) → pasa: queda en never y vuelve a sin valor o a 30.days/7.days, también sobre la instalación anterior
+3 test roto y exclusión inexistente (WA) → pasa: ROJO y lo nombra; id o archivo inexistente dan ROJO
+4 E133 → pasa por lectura: SKILL.md y segundo-plano.md llevan a ese resultado; su diff contra merge-base es idéntico al de reglas-para-ok.md
+5 regla 6.7 → pasa: ~/.claude/HOUSE-RULES.md:139, ~/.codex/AGENTS.md:149, ~/.gemini/GEMINI.md:149
+
+### Entrega
+plan · "Antes de la prueba final: pipeline verde en la rama" → cumple · 51660163839
+plan · "rojo provocado con aviso" → cumple · avance.md, msg_98c69c0c5138 (rojo de 51653735786; leí el registro, no el mensaje)
+plan · "reglas con su OK" → cumple · avance.md, msg_243db792449a; el diff vigente es el aprobado
+
+### Revisión de cierre (la hice yo, con contexto nuevo respecto del intent)
+Resultado · "metricas cuenta las regresiones por proyecto y por feature delegada" → cumple · salida de --piloto y escenario 1; en el historial real no hay delegadas
+Resultado · "En la revisión del piloto es un dato aparte" → cumple · sección «Regresiones (dato aparte: no cuenta en las medidas)»
+Resultado · "Una sola regresión importante o crítica… le trae a Denis una pregunta" → cumple · segundo-plano.md, «Regresión crítica o importante»; es una regla de agentes, comprobada por lectura: ningún agente la ejercitó acá
+Resultado · "trading-engine tiene un pipeline de chequeo" → no verificable · pendiente
+Resultado · "project-supervisor tiene un pipeline de chequeo" → cumple · .github/workflows/chequeos.yml y corrida 51660163839
+Resultado · "quedan nombradas en el pipeline, con el motivo" → cumple · tests/ci-exclusiones.txt y el resumen de la corrida
+Resultado · "y se siguen corriendo en la PC" → cumple a mano, con deuda · hoy corrieron las 11, orca plugin test y el chequeo de rutas; pero tests/ci.py las excluye también en la PC y el README no dice cómo correrlas; claude plugin validate sin correr
+Resultado · "House rules pide ese pipeline" → cumple · regla 6.7
+Restricciones · "No cambia quién aprueba qué ni agrega otras preguntas o firmas" → cumple · la única pregunta nueva es la de la regresión importante, pedida en Resultado
+Restricciones · "Lo de metricas arranca cuando segundo-plano esté en main" → cumple · segundo-plano entró 2026-12-23T02:03Z; el conteo es del 2026-12-24
+Restricciones · "El pipeline no usa agentes ni credenciales" → cumple en project-supervisor · permissions {}, persist-credentials false; trading-engine no verificable · pendiente
+Fuera de alcance · nada entró → cumple · diff sin despliegues, sin quitar pasos de revisión y sin nada de aprender-de-fallas
+Preguntas abiertas · "si un chequeo en rojo bloquea el merge y si el plan de GitHub lo permite" → cumple · spec REQ-11 y Concerns
+Cambios · 2026-12-22, aceptación → cumple · intent.md «Estado: aceptado»
+Cambios · 2026-12-24, "Entra su pipeline, con las que pasan en una copia limpia" → cumple · corrida 51660163839
+Flujo de punta a punta → cumple · ci.py local y en GitHub, metricas sobre el historial real, escenarios 1 a 3
+Finalización · intent, spec y plan aceptados → cumple · los tres dicen «Estado: aceptado»
+Finalización · plan hecho → no verificable · pendiente: tarea 4 (trading-engine) y prueba final de la tarea 5
+Finalización · nada sin commitear → cumple · git status vacío
+
+### Deuda
+deuda · pruebas · impacto 3 · riesgo 3 · esfuerzo 2 · las pruebas excluidas del pipeline tampoco corren con tests/ci.py en la PC y no hay comando documentado para correrlas
+deuda · infraestructura · impacto 4 · riesgo 4 · esfuerzo 3 · pipeline de trading-engine y su evidencia (REQ-6, REQ-8 a REQ-11)
+deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · claude plugin validate no corre en GitHub ni se corrió en esta verificación
+deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · firma y metricas difieren si una importante reemplaza a una crítica (riesgo aceptado)
+deuda · código · impacto 1 · riesgo 1 · esfuerzo 2 · de un Fixes:, un segundo SHA de 4 a 6 caracteres separado solo por espacio o paréntesis no se ve (riesgo aceptado)
+deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de los adversarios: instalar cortado antes del manifiesto, reflogExpire con comodín a mano, squash o rama con dos altas, token de runtime de Actions, «::» crudo en la salida
+
+- **Comprobado por el orquestador:** corrida `51660163839` en verde sobre `2e6478e`; de ahí a la punta solo cambia `intent/`;
+  `metricas --piloto` da 7 y 1; la regla 6.7 está en los tres agentes; 664 de 664 del plugin de Orca, en la transcripción del worker.
+- **Sin correr:** `claude plugin validate`. Pide el permiso de Denis por una regla suya; el orquestador rechazó el pedido.
+- A `intent/deuda.md` van las pruebas excluidas sin comando para la PC. No van el pipeline de trading-engine (es el paso 4, abierto) ni los
+  riesgos ya aceptados.
+- **Falta:** permiso de Denis para integrar esta parte en `main` y los pasos posteriores al merge.
