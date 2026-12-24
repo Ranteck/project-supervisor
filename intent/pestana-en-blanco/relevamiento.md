@@ -38,7 +38,7 @@ respuesta (`msg_52031e6a44f4`) iba al run de la pestaña dormida y Orca la despe
 segundo antes es la terminal temporal con la que el plugin manda la respuesta. A las 21:47:40 el panel solo la enfocó: por eso no hay
 `sendText` ni un `terminal.send` lento, que sí aparece en los otros despertares por CLI.
 
-**Medido, los despertares sin conexión con foco posterior:**
+**Medido, los despertares sin conexión al mostrar la pestaña:**
 
 | Despertar | Quién la despertó | Minutos dormida | ¿Pasó por `reabrir.ts`? | ¿La vio Denis? |
 | --- | --- | --- | --- | --- |
@@ -46,9 +46,11 @@ segundo antes es la terminal temporal con la que el plugin manda la respuesta. A
 | 10:33:42 | plugin de prueba `sonda-despertar` | 10 | no | no se sabe |
 | 16:31:00 | CLI, desde el panel | 5 | sí | en blanco |
 | 21:47:28 | correo de Orca | 6 | no | en blanco |
+| 00:28:22, intento 2 | CLI, pestaña de prueba | 0,2 | no | en blanco, en la captura |
 
 En las dos de la mañana se supone que el foco fue a la pestaña recién despertada: el registro no une los dos ids.
-Los cuatro despertares que sí se conectaron llevaban entre 42 y 81 minutos dormidos.
+Sí se conectaron los otros cuatro de la primera tabla, dormidos entre 42 y 81 minutos, y otros cuatro de prueba, dormidos entre 1 y 13
+segundos (`prueba.md`, intentos 2 y 3). El tiempo dormida, solo, no explica la falla.
 
 **Hipótesis 1, descartada:** que fallaran las pestañas que se duermen con la vista montada. En el intento 2 esa se conectó y falló la otra.
 
@@ -62,8 +64,7 @@ Los cuatro despertares que sí se conectaron llevaban entre 42 y 81 minutos dorm
 **A favor:** en el intento 2, 26 ms después de dormirse `montada`, Orca conectó sola otra pestaña oculta. Es lo que hace el punto 2: al
 salir una de la cuenta, otra pasa a ser la oculta más reciente y se monta.
 
-**Sin explicar:** por qué anduvieron las cuatro que llevaban más de 40 minutos dormidas. Puede ser otro límite de 15 minutos para vistas
-ocultas (`retentionTtlMs`), que las desmonte de nuevo.
+**El intent quedó atrás en un punto:** su «Problema» nombra la hipótesis 1, que se descartó después de aceptarlo. Vale lo de acá.
 
 **GitHub** (búsqueda del supervisor, `msg_66d7c3b80181`; por texto, sin Discussions): ningún issue igual y ninguna versión posterior a la
 1.4.321. El más parecido es stablyai/orca#73557, cerrado en la 1.4.315: ahí Orca mataba la sesión; acá sigue viva y sin vista.
