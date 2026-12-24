@@ -79,3 +79,8 @@ después del turno no cuentan de más. Codex con un HOME sin usar no arranca den
 usar la constante de `genai`. Cada worker había corrido solo sus suites. Arreglado; `test_genai`, `test_aislado` y `probar-telemetria` (claude y codex), en verde.
 `revision-por-riesgo/orq` se une sin conflictos con esta rama (`git merge-tree`), así que las revisiones no esperan a que entre en `main`; las suites se repiten después.
 Adversario, `/code-review high` y `review-pr` quedan para las 23:03: la cuenta principal estaba al 94 % a las 18:30 y se renueva a las 23:00.
+
+## 2026-12-24 · relevo de cuenta · sesión 4089f4b3-bc5b-4469-b866-633b0cd357a0
+La sesión `3f02383b-c927-4805-9d26-4e5476099465` (cuenta principal) se quedó sin cuota hasta las 23:00; sigue esta, en `claude-personal`. Alta `msg_d47623cba436`. Pestaña vieja:
+`term_33656796-a76d-46f6-b0fe-1b5fa01e6e67`, la cierra el supervisor. Reemplaza lo de las 23:03: las tres revisiones salen ahora con la cuenta personal (`msg_bc916a7338e8`, a), en Opus
+por ser un cambio de seguridad. Encargos en `/tmp/telemetria-specs.6T1R/`; son hijas del paso 4 (`task_27122938a7ba`). Sin preguntas abiertas ni código sin commitear.
