@@ -1,5 +1,5 @@
 # 2. Cómo llega un aviso de pestaña al panel
-Estado: propuesta · Fecha: 2026-12-24 · Se aprueba con el plan
+Estado: aceptada · Fecha: 2026-12-24 · Firmó: Denis (con el plan, `msg_c81b3ba28a4d`)
 
 ## Contexto
 El control corre en la pestaña del agente y el panel solo lee lo que da `estado`. Hace falta un contrato entre los tres

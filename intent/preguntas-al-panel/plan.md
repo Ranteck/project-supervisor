@@ -1,5 +1,5 @@
 # Preguntas al panel: plan de implementación (desde spec.md 2026-12-24 e intent.md 2026-12-24)
-Estado: borrador
+Estado: aceptado · Firmó: Denis · `msg_c81b3ba28a4d`
 
 > Ejecución: Native, con un worker de Orca por tarea en su propio worktree y revisión del orquestador en cada una.
 

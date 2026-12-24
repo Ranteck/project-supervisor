@@ -70,3 +70,11 @@ Retomó el run `run_8c36e1fb7718` con `claude-personal`; alta `msg_45ea0574d0bd`
 - **Control antes de cada push y después de traer `main`** (`msg_38d5b7629b2f`, del supervisor; reemplaza el alto de `msg_f4fb2872ecee`):
   `git merge-base --is-ancestor 4b364e7 HEAD` tiene que salir con 1. Con 0, la rama trae commits con detalles de un proyecto privado:
   no pushear y avisarle. No traer `review-md/orq`, `aprender-de-fallas/orq` ni `ajuste-scripts/base`.
+
+## 2026-12-24 · traspaso · sesión b8666d35-d393-4fcc-ace0-6e57a383102b
+Pestaña `term_3ade5bfa-42d5-4ef2-8921-ef23457085a2`. Traspaso por plan aceptado, sin workers, procesos ni preguntas abiertas.
+- **Hecho:** Denis aprobó el plan por el panel (`msg_c81b3ba28a4d`, a). Pasos creados en `run_8c36e1fb7718`: T1 `task_f0da50589ed4`,
+  T2 `task_18fa55da351b`, T3 `task_4debb6e30b9d`, T4 `task_c5608547a182`, T5 `task_16dbaf758d4d`, T6 `task_988c9c5cfaa1`.
+- **Para los workers:** el paso trae solo su tarea. El spec de cada worker suma Global Constraints, Review Focus y las decisiones 1 y 2.
+- **Decisiones y descartes:** sin nuevos; valen los del traspaso anterior.
+- **Lo próximo:** lanzar T1, T2, T3 y T5 a la vez; T4 cuando T1 esté integrada; T6 al final.
