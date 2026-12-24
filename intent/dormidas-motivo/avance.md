@@ -379,3 +379,6 @@ algo propio de fondo no se ve), `msg_eb4b788b6276` (autoriza la regla 11) y `msg
    turno es el aviso `espera:` de la regla 11: esa prueba lo busca en Orca real. Con un `b`, no se despacha.
 2. Con «aprueba»: registrarla y commitear, `cierre frena`, y recién entonces `freno pedir --operacion integrar --destino main`. Su permiso incluye el
    contenido de `intent/`: cualquier commit posterior lo vence.
+
+Denis contestó `a` a las tres (`msg_321cf4514fc0`, `msg_81a05fc27f59`, `msg_3fd917850b79`). Sale la segunda prueba final, `task_7dea92504ed0`, en
+`dormidas-motivo-p15`.
