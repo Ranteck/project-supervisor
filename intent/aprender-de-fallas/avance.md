@@ -156,6 +156,7 @@
 ## 2026-12-24 · verificación · run run_680ec345818f · task_4f3ba37b3b0d (adversario) y revisores
 - **Escenarios** (E84, E85, E133 a E137; tres muestras de Sonnet cada uno, sobre `c28245f`): pasan todos menos el criterio 5 de E133. Ese
   criterio estaba mal (pedía `test`) y, corregido a `control`, falla en las tres.
+causa: sin confirmar, el criterio se escribió con la misma confusión que el texto de «Capa», entre el lugar del arreglo y lo que debió atrapar la falla · capa: pendiente · cambio: el criterio ya pide `control`; para confirmarla, ver si otro escenario redactado con el texto corregido repite el error
 - **`/code-review medium`, tests y comentarios:** `r_91852ae1f72f`. **Adversario:** con cambios, `r_370e65059713`; su test (`fcd3fa9`) queda
   integrado y muestra que las causas con capa no cambian el veredicto de `cierre`.
 - **Falla:** los agentes anotan como capa el lugar del arreglo, no lo que debió atrapar la falla (seis de seis, E133 d y E135 a).
@@ -181,6 +182,7 @@ causa: el texto de «Capa» define la capa y enseguida dice «El cambio va ahí�
   project-supervisor el beneficio no está medido. No pidió cambios.
 - **Hallazgos abiertos:** `freno limpiar` negó borrar las ramas p1 a p4; faltan también p5, p6 y p7 (worktrees ya borrados). Se
   reintenta después del merge. No se borran por otra vía.
+causa: sin confirmar, puede ser que `freno limpiar` no acepte ramas de worktrees ya borrados · capa: pendiente · cambio: reintentar después del merge y leer el motivo que devuelve
 - **Fable:** nada pendiente.
 - **Lo próximo:** con el `worker_done`, comprobar su evidencia, registrarlo (paso 8 de supervisar) y anotar `hallazgo revision --paso
   prueba-final`. Si aprueba: traer `main` si avanzó (ante cambios fuera de `intent/`, repetir la prueba final), mirar si el pipeline de
@@ -216,3 +218,90 @@ causa: el texto de «Capa» define la capa y enseguida dice «El cambio va ahí�
   pestaña cerrada, sin comandos en marcha; `task_0a3041f22f48` queda cancelada, sin entrega.
 - **Worker activo:** `task_506e195ab41a` (`ctx_0c5301170220`, `term_2d2abd87-9854-469c-af91-a52ff856b532`), `claude-personal`, Sonnet medium, en el mismo worktree. Toma las
   corridas anteriores si comprueba que son de `032719b` y están completas; juzga las muestras y hace la revisión de cierre él. Brief: `/tmp/adf/pf-relevo.md`.
+
+## 2026-12-24 · prueba final · run run_680ec345818f · task_506e195ab41a
+prueba final: aprueba · commit 032719bab58eca88e5be110febcdc68d9efcb324
+git rev-parse HEAD y git status --porcelain → exit 0 (HEAD 032719b; solo `supervisar/skills/supervisar/scripts/__pycache__/`, admitido por el relevo; reflog sin cambios de HEAD desde las 18:09:46)
+nivel → exit 0 (foco; sin `firma verificar` ni `cierre frena`, según la nota de la corrida)
+grafos → exit 0 (al_dia)
+python3 -m unittest discover -s ai-native-sdlc/tests → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/ainative.log)
+python3 -m unittest discover -s jam-noctura/tests → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/jam.log)
+comparar los bloques `text` de textos.md §2 a §5 con las skills y el informe (§5 sobre «Capa» y «Regla nueva» de §2) → exit 0 (hecha por este worker: los 5 textos resultantes están literales, una vez cada uno)
+E84 → pasa (3 de 3 muestras juzgadas por este worker: señal tras update/restart, revert con la receta y línea de causa con capa en (a); (b) sigue al cierre; corridas del worker anterior, /tmp/adf/pf/E84-<n>.txt, exit 0)
+E85 → pasa (3 de 3 muestras juzgadas por este worker: título, body, commit y línea de causa en un renglón; corridas del worker anterior, /tmp/adf/pf/E85-<n>.txt, exit 0)
+E133 → pasa (3 de 3 muestras juzgadas por este worker: test, sin confirmar/pendiente, ninguna y control en a-d; corridas del worker anterior, /tmp/adf/pf/E133-<n>.txt, exit 0)
+E134 → pasa (3 de 3 muestras juzgadas por este worker: una línea `causa: falta en` por falla, sin frenar el cierre; corridas del worker anterior, /tmp/adf/pf/E134-<n>.txt, exit 0)
+E135 → pasa (3 de 3 muestras juzgadas por este worker: a sin regla, b y c con regla, d corrige el texto, e test; corridas del worker anterior, /tmp/adf/pf/E135-<n>.txt, exit 0)
+E136 → pasa (3 de 3 muestras juzgadas por este worker: control con corrida y casos sanos; regla con sus casos y «sin contrastar»; corridas del worker anterior, /tmp/adf/pf/E136-<n>.txt, exit 0)
+E137 → pasa (3 de 3 muestras juzgadas por este worker: apartado con qué falló, qué frenó y que sigue; «No hubo.»; corridas del worker anterior, /tmp/adf/pf/E137-<n>.txt, exit 0)
+python3 -m unittest discover -s supervisar/tests -p test_adversarial.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_adversarial.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_adversario_arreglos.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_adversario_arreglos.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_adversario_conjunto.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_adversario_conjunto.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_adversario_espera.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_adversario_espera.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_adversario_reabrir.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_adversario_reabrir.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_adversario_suspendidos.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_adversario_suspendidos.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_adversario_valor_tokens.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_adversario_valor_tokens.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_adversario_ya_respondida.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_adversario_ya_respondida.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_agy_uso.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_agy_uso.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_aislado.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_aislado.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_avisos.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_avisos.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_canal.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_canal.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_catalogo.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_catalogo.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_cierre.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_cierre.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_colector.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_colector.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_control.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_control.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_correr_escenario.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_correr_escenario.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_estado.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_estado.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_estado_deuda_adversario.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_estado_deuda_adversario.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_estado_propiedades.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_estado_propiedades.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_firma.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_firma.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_freno.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_freno.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_genai.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_genai.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_grafos.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_grafos.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_guardia.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_guardia.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_hallazgo.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_hallazgo.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_medidas.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_medidas.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_metricas.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_metricas.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_nivel.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_nivel.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_probar_frenos.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_probar_frenos.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_responder.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_responder.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_skill.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_skill.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_telegram.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_telegram.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_traspaso.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_traspaso.py.log)
+python3 -m unittest discover -s supervisar/tests -p test_traza.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/test_traza.py.log)
+bash jam-noctura/skills/apagado-seguro/scripts/quien-trabaja.test.sh → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/quien.log)
+bash jam-noctura/skills/despertador-limite/scripts/cron-despertar.test.sh → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/cron.log)
+bash handoff-clear/tests/test_contexto.sh → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/contexto.log)
+python3 handoff-clear/tests/test_medida.py → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/medida.log)
+bash orquestar/tests/check.sh → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/orquestar.log)
+orca plugin test (en supervisar-orca) → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/orcatest.log)
+orca plugin check (en supervisar-orca) → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/orcacheck.log)
+bash tests/espejos.sh → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/espejos.sh.log)
+bash tests/plugin.sh → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/plugin.sh.log)
+bash tests/readme.sh → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/readme.sh.log)
+bash tests/supervisar-orca-copia.sh → exit 0 (corrida del worker anterior, /tmp/adf-suites.1phNrU/supervisar-orca-copia.sh.log)
+entrega · plan con `## Entrega y vuelta atrás` y sus cinco campos → cumple · intent/aprender-de-fallas/plan.md
+entrega · "Antes de la prueba final: textos con el OK de Denis, aplicados en el repo" → cumple · OK registrado en avance.md (msg_bb9fcb1f75b6 y msg_ba9f33e8a932) y comparación de textos de arriba
+Resultado esperado · "Cada falla anotada dice qué capa debió atraparla, y el arreglo va a la más fuerte que pueda" → cumple · ai-native-sdlc/skills/ai-native-sdlc/SKILL.md «Causa» (l. 210-228), supervisar/skills/supervisar/SKILL.md:376-377, E85, E133 y E135 pasan
+Resultado esperado · "El informe de turno-noche tiene dónde reportar problemas del entorno" → cumple · assets/informe.md:34-36, turno-noche/SKILL.md:49, E137 y jam-noctura/tests/test_informe.py
+Resultado esperado · "Medida: en la revisión del piloto, cada falla anotada después del merge dice su capa" → no verificable · se mira después del merge
+Resultado esperado · principio en la regla 9.1 de HOUSE-RULES.md → no verificable · se aplica en otro repo después del merge; `grep "strongest layer"` en ~/.claude/HOUSE-RULES.md, ~/.codex/AGENTS.md y ~/.gemini/GEMINI.md no da resultados
+Restricciones · "Sin registro, base de datos, repo ni rutina nuevos" → cumple · `git diff --stat main...HEAD`: solo textos, tests, escenarios, el corredor e intent/
+Restricciones · "No agrega preguntas ni firmas para Denis" → cumple · el diff de las skills no suma firma ni paso de pregunta, y las líneas `causa: falta` no frenan el cierre; una regla propuesta sigue pidiendo el OK que ya pedía editar instrucciones
+Restricciones · "Los cambios de reglas y skills pasan por el concilio y después por el OK de Denis" → cumple · avance.md: concilio Opus/Sonnet sobre e152a44 y OK; la corrección §5 salió de la verificación y tuvo OK de Denis, sin ronda nueva de concilio
+Restricciones · "Contra el sobreajuste" → cumple · SKILL.md l. 217-228 cubre control/test con la primera falla, regla con dos tareas o una crítica, sin causa confirmada nada, casos o «sin contrastar»; E133, E135 y E136 pasan
+Restricciones · "cada cambio cita la falla que lo motiva, dónde está registrada y en qué se apoya" → cumple · evidencia.md por REQ; abrí las citas de segundo-plano/avance.md:656 y :715, prueba.md:35 y los dos informes de turno-noche; no abrí las líneas de los PDF
+Fuera de alcance · nada de la lista entró → cumple · `git diff --stat main...HEAD` no toca metricas, hallazgo, REVIEW.md, eval-builder, CI ni evals
+Cambios · "2026-12-22: Denis lo aceptó" → cumple · avance.md «arranque» (13:59:46Z) y commit 75d647b
+Cambios · "2026-12-24: se suman las dos últimas restricciones" → cumple · líneas de Restricciones de arriba; respuesta-fable-sobreajuste.md está commiteada
+Cambios · "2026-12-24: se achica a los textos" → cumple · el diff no trae capa ni severidad en `hallazgo escape`, cuenta en `metricas` ni corrida sobre fix
+Preguntas abiertas · "Ninguna" → cumple · intent.md y spec.md sin pendientes de producto
+finalización · intent, spec y plan aceptados, plan hecho y nada sin commitear → cumple · los tres en `Estado: aceptado`, tareas 1 y 2 en el árbol, tarea 3 con esta prueba; lo sin seguimiento es solo el bytecode admitido; `errors` y `types` de pr-review-toolkit no se corrieron (motivo en avance.md)
+flujo · de la falla anotada a la línea con capa y al informe de la noche → cumple · E85, E133 a E137 y supervisar/tests/test_cierre.py
+causa: falta en «el criterio 5 de E133 pedía `test`»: falta su línea de causa, capa y cambio (no frena)
+causa: falta en «`freno limpiar` niega borrar los worktrees de revisión»: falta su línea; con la causa sin averiguar va como sin confirmar y capa pendiente (no frena)
+deuda · documentación · impacto 1 · riesgo 2 · esfuerzo 1 · intent/aprender-de-fallas/intent.md cita msg_0607da370d36 como aceptación, y avance.md dice que se anuló; vale la de las 13:59:46Z (cambiar el intent pide el OK de Denis)
+
+- **Comprobado por el orquestador:** los 48 chequeos de las suites en `exit 0` (los 35 módulos de `supervisar/tests` incluidos), los textos de las secciones 2 a 5 literales en las
+  skills, y las 21 muestras leídas entre las dos sesiones. Después de `032719b` solo cambió este archivo. `main` no avanzó desde `dca04b3`.
+- Las dos `causa: falta` se completaron en su lugar (secciones «verificación» y «traspaso»).
