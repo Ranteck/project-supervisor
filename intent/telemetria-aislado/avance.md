@@ -97,3 +97,15 @@ Se integraron los 11 tests del adversario; uno está en rojo hasta el arreglo A.
 **Riesgos aceptados:** el texto de un error de la API de Claude llega al colector local (no es prompt, respuesta ni contenido de herramienta, y no hay opción para apagarlo); `codex exec` que falla a mitad no
 informa nada; `HOME` en `~/.codex/.env`; puntos repetidos o `token_type` nuevo de Codex; con otro `SUPERVISAR_OTEL_PORT`, `aislado` queda «sin datos».
 **Fuera de alcance, para la deuda del cierre:** `metricas` puede mostrar `codex-auto-review` como modelo y `medidas.py` elige una sola señal, igual que `traza`; el plan prohíbe tocarlo.
+
+## 2026-12-24 · arreglos integrados
+B (`ea23198`) y A (`b060430`, `ecf56e0`) aceptados: diffs leídos enteros. Con todo unido (`221b2ca`), 36 suites en verde (1170 tests) y `probar-telemetria` 9/9 con Codex y 5/5 con cada Claude.
+- `ecf56e0` sale de un aviso del worker A: sin `~/.codex/config.toml`, o si el inventario se lo oculta a Codex, no había copia que montar. Ahora `aislado` rechaza y dice cómo resolverlo.
+- «Parcial» no marca de más: en los últimos cinco días guardados, 0 de 423 terminales tienen tokens en dos señales.
+- Límite aceptado: un Codex lanzado desde un **Claude** aislado no recibe la copia. Su credencial está oculta ahí adentro, así que no completa turnos.
+- Los arreglos no tuvieron otra revisión independiente; los mira la prueba final.
+
+**Pregunta abierta:** `msg_1a7a4e211ad9`, modelo de `probar-frenos` con `claude`, con gate sobre `task_8862413918f1`. No frena la integración.
+**Publicar** (supervisor, `msg_b6d561df87d3`): antes de cada push, y después de traer `main`, `git merge-base --is-ancestor 4b364e7 HEAD` tiene que salir con 1; con 0 no se pushea y se le avisa. No traer
+`review-md/orq`, `aprender-de-fallas/orq` ni `ajuste-scripts/base`.
+**Lo próximo:** `revision-por-riesgo` entra en `main` y avisa el SHA; traerlo, repetir las suites, prueba final y `freno pedir`.

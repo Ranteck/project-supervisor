@@ -112,7 +112,7 @@ programa.
 
 ### Tarea 4: integrar y verificar (orquestador)
 - [ ] Unir las tres ramas, traer `main` con `revision-por-riesgo` ya integrada, y correr las suites y `probar-telemetria` con los tres ejecutores.
-- [ ] A la vez, sobre el mismo commit: adversario en contexto nuevo (Opus 5.6), `/code-review high` y `/pr-review-toolkit:review-pr tests errors comments types`,
+- [x] A la vez, sobre el mismo commit: adversario en contexto nuevo (Opus 5.6), `/code-review high` y `/pr-review-toolkit:review-pr tests errors comments types`,
   en Opus por ser un cambio de seguridad. Arreglar lo confirmado.
 - [ ] Prueba final en carpeta limpia, con revisión contra el intent.
 
