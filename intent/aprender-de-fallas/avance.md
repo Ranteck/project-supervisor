@@ -36,3 +36,5 @@
   respuesta de Fable, sección 2.
 - **Respuesta 2 de 3:** `msg_000c8ed31a8c` → a) el principio en house rules y el detalle en la skill
   (`msg_e60931231075`). Decide el lugar; el texto va aparte para el OK de Denis. Sigue abierta la 3.
+- **Quién aplica lo de house rules** (Denis, en esta pestaña, 2026-12-24): la sesión de `~/Proyectos/house-rules`,
+  `term_5f5b289a-1c05-44d8-a76c-e43040ca18d5`. Está avisada y no aplica nada hasta recibir el texto con el OK de Denis.
