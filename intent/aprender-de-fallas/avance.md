@@ -1,0 +1,27 @@
+# Avance: aprender-de-fallas
+
+## 2026-12-24 · arranque · run run_680ec345818f
+- **Régimen de firmas (excepción de «Intent y firmas»), comprobado:** Denis aceptó el intent con «si, tal cual» el
+  2026-12-22T13:59:46Z en la pestaña del supervisor (sesión `86371959-82b2-473f-889c-e16701a43144`); lo registra
+  `75d647b` (14:00:09Z, la fecha que da `traza`). El primer paso a `segundo-plano` de `niveles.jsonl` es del
+  2026-12-23T02:36:28Z. Spec y plan los firma Denis.
+- **Ojo con la cita del intent:** `msg_0607da370d36` se anuló a los dos minutos (`msg_e3e6cb0e4b95`, «no se como esta
+  esto»). La aceptación que vale es la de las 13:59:46Z, posterior a la explicación del supervisor.
+- **Enmienda del 2026-12-24** (sobreajuste): `msg_35bcbbe25244`, a; su integración, `msg_96eeffa23623`, a.
+- **Preguntas previas al spec, abiertas en el panel:** `msg_499420e7abdb` (intent o cambios sueltos),
+  `msg_000c8ed31a8c` (dónde va el orden de destino) y `msg_f8a96a59c9b2` (quién pone la gravedad). Frenan
+  `task_5ef8a4343032` («spec aprender-de-fallas»).
+- **Ritmo (Denis, `msg_7f5e6aa021e7`):** en paralelo todo lo independiente; no cambia firmas, frenos ni revisiones.
+
+## Relevamiento para el spec
+- **Corrida de prueba:** project-supervisor (criterio del orquestador). Es el único repo con escapes anotados (11) y con
+  `Fixes:` (12 de 312 `fix` en 180 días); el que sigue, trading-engine, tiene 88 `fix` y ninguna de las dos cosas.
+- **Escapes:** 11, del 2026-12-19 al 2026-12-23: 7 `manual`, 3 `paso`, 1 `otro-intent`. Ninguno guarda capa ni gravedad.
+- **`causa:` en `avance.md`:** 14 líneas en 6 intents; ninguna nombra la capa que debió atrapar la falla.
+- **`HOUSE-RULES.md`:** 156 líneas el 2026-11-12, 236 el 2026-12-22 (`git log` de house-rules). Los títulos de esos
+  commits hablan de proceso, no de fallas: el filtro de H12 alcanza solo a las reglas que nacen de una falla.
+- **Gravedad:** `revision-por-riesgo` (spec aceptado) ya define crítica, importante y menor, y usa los valores de
+  `hallazgo` (`critico|importante|menor`). Se reusan.
+- **Archivos compartidos:** `medidas.py`, `metricas` y `SKILL.md` de supervisar con `revision-por-riesgo` y
+  `dormidas-motivo`. `hallazgo`, `ai-native-sdlc` y `jam-noctura/skills/turno-noche/assets/informe.md` no los toca
+  ninguna de las dos (según sus planes y ramas de hoy).
