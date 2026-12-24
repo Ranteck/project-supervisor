@@ -88,8 +88,9 @@ Solo estos pueden ir en el texto público. Las horas son del 2026-12-24 en UTC-3
   `daemon.log`.
 - **Lo que no la arregla:** ir a otro workspace y volver. La vista previa de `orca terminal list` seguía mostrando la interfaz de Claude
   completa. **Lo que la recuperó** en el caso de las 21:47: reabrir Orca.
-- **Frecuencia:** 1 de 5 en las pruebas de los intentos 2 y 3. El 3 repitió los pasos con tres pestañas, despertadas entre 1 y 8 s después de
-  hibernar, y no falló. Fuera de esas pruebas se vio dos veces más: una pestaña despertada con `orca terminal send` desde un plugin, y
+- **Frecuencia:** 1 de 5 en las pruebas de los intentos 2 y 3. El 3 usó tres pestañas, una por workspace, y no falló, pero no fue una
+  repetición exacta: hibernaron en el orden 1, 2, 3, se despertaron en el orden 3, 2, 1, entre 1 y 8 s después de hibernar (en el 2, unos
+  13 s), y se mostraron en el orden 1, 3, 2. Fuera de esas pruebas se vio dos veces más: una pestaña despertada con `orca terminal send` desde un plugin, y
   una de uso normal, despertada por un mensaje de orchestration, sin que el plugin la despertara.
 - **Parecido:** #73557, cerrado y corregido en la 1.4.315: una pestaña de Codex hibernada en Linux que parecía congelada al despertar. Ahí
   Orca mataba la sesión retomada; acá sigue viva. No se encontró un issue igual.
