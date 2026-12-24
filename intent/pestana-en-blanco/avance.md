@@ -161,3 +161,12 @@ Fuera de alcance · "Cambiar cuándo se duermen las pestañas." → cumple · si
 Preguntas abiertas · "Ninguna." → cumple · el intent no deja preguntas
 Finalización · "Estado: aceptado" → cumple · intent, spec y plan aceptados, pasos 1 y 2 hechos y árbol limpio
 Flujo · "Hay un reporte para Orca listo para publicar" → cumple · título y cuerpo salen del archivo aprobado como dice el plan; no volví a provocar la falla ni publiqué
+
+## 2026-12-24 · evidencia para las dos restricciones no verificables
+
+La buscó el supervisor en las transcripciones de las dos sesiones que hicieron la prueba (`msg_64ec7cab6a97`), y el orquestador la contrastó con esas transcripciones y con `daemon.log`. No cambia el veredicto de la prueba final: las dos siguen esperando a Denis (`msg_05f0a0d2f8ed` y `msg_dfbeed3b86d6`).
+
+- **Cómo se abrieron las pestañas: demostrado.** Las cinco con `orca terminal create` y `claude-personal` directo, sin `aislado`, en worktrees `prueba-blanco-*` creados para la prueba y borrados después.
+- **Otras pestañas y reinicio: sin indicios, no demostrado.** Los `terminal switch`, `send` y `close` de esas sesiones van solo a las pestañas de prueba y a la del propio supervisor, y ningún comando reinicia Orca. El proceso que escribe `daemon.log` fue el mismo durante toda la prueba.
+- **Sin explicar:** en esa ventana se cerraron seis sesiones de otros proyectos con causa `operator_close`. Ningún comando de la prueba las nombra. Orca anota esa misma causa cuando duerme una pestaña, así que no indica por sí sola que alguien las cerrara.
+- **Límite:** la búsqueda filtra por comandos; no cubre lo que un script haya hecho por dentro ni lo hecho a mano.
