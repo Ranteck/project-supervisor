@@ -11,8 +11,9 @@ muestra.
 Falla y apoyo de cada requisito: `evidencia.md`.
 
 ## Requisitos
-- REQ-1 MUST: cada falla anotada en `avance.md` dice causa, capa y cambio, y por qué si el arreglo va a una más débil. Sin causa confirmada, lo dice y propone solo cómo confirmarla. La revisión de cierre nombra las que no cumplen.
-  Origen: Resultado, «dice qué capa»; Restricciones, «Sin causa confirmada».
+- REQ-1 MUST: cada falla anotada en `avance.md` dice causa, capa y cambio, y por qué si el arreglo va a una más débil.
+  Sin causa confirmada, propone solo cómo confirmarla. La revisión de cierre nombra las que no cumplen. Origen: Resultado, «qué
+  capa»; Restricciones, «Sin causa confirmada».
 - REQ-2 MUST: el arreglo va a la capa más fuerte. Control o test entran con la primera falla. Una regla que propone un
   agente, solo si la misma causa confirmada aparece en dos casos distintos y ningún control ni test puede atraparla, o con
   uno crítico que no los admite, y lo aclara; dice cuándo aplica y no cubre más que sus casos. Corregir un texto ambiguo no
@@ -51,4 +52,4 @@ Falla y apoyo de cada requisito: `evidencia.md`.
 ## Concerns
 - House rules crece unas líneas; las aplica la sesión de ese repo y se comprueba antes de cerrar.
 - El texto de reglas y skills pide aparte el OK de Denis, tras el concilio.
-- Quien anota puede bajar la gravedad de su propio defecto.
+- Quien anota puede bajar la gravedad de su defecto.
