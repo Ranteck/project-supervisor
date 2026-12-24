@@ -49,3 +49,5 @@ Ninguna.
 - 2026-12-24: Denis eligió arreglar acá la telemetría de `aislado`, y primero (`msg_351cd74493cb`, a);
   marcar hechos, sin tope de gasto (`msg_038261c854b8`, a); y en curso más 7 días
   (`msg_626ad2d27879`, a).
+- 2026-12-24: la telemetría de `aislado` pasa a `intent/telemetria-aislado/` y va primero. Este intent queda con la vista; su spec se
+  escribe cuando haya trabajos aislados con tokens y costo en `traza`. Reemplaza el «acá» de `msg_351cd74493cb`.

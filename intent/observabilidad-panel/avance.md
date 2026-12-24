@@ -110,3 +110,7 @@ cuarta revisión, atada a un spec que se reescribe: con cualquier respuesta se c
 **Workers activos** (Sonnet 5.6, medium, base `d9a145f`), uno por parte, cada uno escribe `notas/inventario-<parte>.md` en su rama:
 `p5` estructura `ctx_1cb08381dc31`, `p6` tiempos `ctx_e8611b4a32fc`, `p7` consumo `ctx_c7cc8d06f89c`. Foto de datos y briefs en
 `/tmp/inventario-traza/`. Al llegar los tres: comprobar números y citas, integrar, y pasar al contrato las decisiones que falten.
+
+**Respuesta de Denis** (`msg_3c5a0c4a9f25`): a), partir. Enmienda aplicada e intent nuevo en `intent/telemetria-aislado/`; gate
+`gate_7669cae1f22c` resuelto y `task_02c0745bc75e` cancelada. Acá queda la vista: el inventario y el contrato siguen; el `spec.md` viejo no se
+corrige más y se reescribe cuando haya trabajos aislados con tokens y costo en `traza`.

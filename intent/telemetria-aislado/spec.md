@@ -1,4 +1,3 @@
-<!-- Preparado antes de la respuesta a msg_e168ea45d6a3. Con a), pasa a intent/telemetria-aislado/spec.md; con b), es la parte de REQ-1 y REQ-2. -->
 # Spec: consumo de los trabajos en segundo plano (desde intent.md 2026-12-24)
 Estado: borrador
 
