@@ -73,3 +73,7 @@ quizá cuente al supervisor como consulta.
 
 **Veredicto:** `con-cambios` (`r_e414c962d09e`), comprobado en el código y aplicado: qué es una fase, con «implementación» después del
 plan; «Repetido» incluye las revisiones repetidas; «sin causa» incluye la espera previa. Se frena y se le lleva a Denis.
+
+**Pregunta abierta.** `msg_e4d387c4282c`: a) cuarta y última revisión, centrada en lo cambiado; b) explicar los requisitos; c) achicar (pide enmienda).
+Gate sobre `task_02c0745bc75e`, con el brief completo atado a `ebcef9092676046943b690544386d4b58619b665`. Con a): worktree `observabilidad-panel-p4`, rama
+`observabilidad-panel-p4/revision-spec`, base ese commit, y lo demás como en la tercera. Si no aprueba, proponer c).
