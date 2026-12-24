@@ -49,7 +49,15 @@ Reglas:
   como repetido.
 - Una fase aceptada antes del inicio conserva su fecha, con duración `null`; la siguiente arranca en el inicio.
 - Un trabajo cerrado tiene `fase_actual` en `null`, y la fase que nunca se aceptó va «no aplica».
-- Los tiempos bloqueados del renglón son `respuesta_s` y `quieto_s`; `sin_causa_s` va aparte.
+- Los tiempos bloqueados del renglón son `respuesta_s` y `quieto_s`; `sin_causa_s` va aparte. Los cuatro suman `duracion_s`.
+- Cuando dos se pisan gana, en este orden: trabajo medido, pregunta abierta, quieto, trabajo estimado por falta de telemetría. Hoy lo estimado
+  tapa 20 h 26 min de preguntas abiertas.
+- `respuesta_s` une los tramos de todas las preguntas, sin sumar dos veces los que se pisan. Cuenta las anuladas y las reemplazadas. Termina en la
+  primera respuesta válida según `supervisar`: una contestada con otro texto sigue contando hasta que se cierra.
+- `quieto_s` es solo lo medido: un mensaje sin entregar, hasta que se entrega o el trabajo da otra señal (mensaje propio, alta, tarea nueva o
+  telemetría), y uno entregado, hasta que su destinatario reacciona según su telemetría. Si nada pasó después, corre hasta `calculado`. Si el
+  destinatario no tiene telemetría, su demora en reaccionar va a `sin_causa_s`. Un alta posterior corta siempre la espera de la sesión
+  anterior. Hoy 154 de 177 horas «quieto» son mensajes sin marca de entrega en trabajos que siguieron andando.
 - Estado de un agente: `terminado` si su tarea quedó `completed`, porque alguien aceptó la entrega aunque después se haya parado al worker;
   `trabajando` si su dispatch sigue activo; si no, `sin_entregar` (parado, fallido, cancelado o bloqueado con el worker caído).
 - Un agente es una tarea con dispatch, tenga hijas o no. Una tarea sin dispatch (paso contenedor, `espera:`, gate) no lo es.
@@ -74,6 +82,7 @@ Límites conocidos, para los Concerns del spec:
 - Una consulta lanzada a mano fuera de los worktrees del trabajo no cuenta. En la foto del 2026-12-24 parecen ser cuatro terminales; una sola,
   19,21 USD de los 39,15 de `pestana-en-blanco`.
 - `metricas` puede dar otro total: usa otras ventanas y sí lee a Antigravity, que acá queda «sin datos».
+- Mientras falte telemetría, mucho tiempo cae en «sin causa»: puede ser trabajo, noche o una sesión parada.
 - Una revisión repetida con otro título (p. ej. «concilio plan, ronda 2») no se detecta.
 
 ## Consecuencias

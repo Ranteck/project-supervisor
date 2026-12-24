@@ -49,3 +49,8 @@ Base: `main` en `a1f4c89` y `dormidas-motivo/orq` en `29b2800`. Lo marcado «ded
 - **La entrada incluye la caché leída**, que es casi todo el número.
 - Consulta de `reparto-por-cuota` a Fable (`msg_6398eac51223`): no pasar variables por el prefijo `OTEL_`, porque
   `OTEL_EXPORTER_OTLP_HEADERS` puede llevar credenciales.
+
+## Inventario de `traza` (2026-12-24, 16 trabajos)
+Qué calcula `traza` frente a cada palabra del intent, en `notas/inventario-estructura.md`, `notas/inventario-tiempos.md` y
+`notas/inventario-consumo.md`: 75 filas, 30 nuevas. Las decisiones están en `notas/contrato-preparado.md`, que el revisor del spec recibe
+junto con el spec.

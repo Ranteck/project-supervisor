@@ -122,3 +122,10 @@ worktree dedicado, porque las terminales vivas desaparecen al cerrarse y cambian
 **Inventario, parte 3 de 3** (consumo y marcas, `386c46b`) integrado: 23 filas, 10 nuevas. Comprobé en la foto las consultas repetidas entre
 trabajos, los 107 agentes de 262 sin telemetría y el código del costo de Codex. Decidido en `notas/contrato-preparado.md`: solo es consulta
 la que corrió en un worktree dedicado y suma 1.000 tokens o más. Falta la parte 2, tiempos.
+
+**Inventario, parte 2 de 3** (tiempos, `2548052`) integrado: 23 filas, 11 nuevas. Comprobé el caso mayor: en `menu-canales`, 97 h 31 min «quieto»
+salen de un solo mensaje sin marca de entrega (`msg_f4f496f25ac2`), que `traza:1283` estira hasta el fin. Decidido en el contrato: «quieto» es
+solo lo medido y termina con la siguiente señal del trabajo. **El inventario está completo.**
+
+**Lo próximo de la vista:** espera a que haya trabajos aislados con tokens y costo en `traza` (enmienda del 2026-12-24). Entonces: repetir los
+números sobre datos nuevos, reescribir `spec.md` con el contrato como anexo y revisarlo con el criterio de cierre de Fable (punto 3.4).
