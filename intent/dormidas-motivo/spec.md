@@ -41,15 +41,10 @@ está trabajando.
 - WHEN Denis mira su fila
 - THEN lee que espera su respuesta y a cuál pregunta
 
-### Retoma (REQ-3)
+### Retoma o no avisa (REQ-3, REQ-4)
 - GIVEN un trabajo quieto con motivo
 - WHEN retoma, y después vuelve a quedar quieto sin avisar
-- THEN mientras trabaja no se ve ningún motivo, y al quedar quieto se lee «No avisó qué espera»
-
-### Sin motivo (REQ-4)
-- GIVEN un trabajo quieto, dormido o despierto, que nunca avisó
-- WHEN Denis mira su fila
-- THEN lee «No avisó qué espera»
+- THEN mientras trabaja no se ve ningún motivo, y después lee «No avisó qué espera», igual que si nunca avisó
 
 ### Dormido (REQ-7)
 - GIVEN un trabajo dormido con motivo
@@ -63,7 +58,7 @@ está trabajando.
 
 ## Concerns
 - Que el orquestador avise depende de que cumpla una regla, y en segundo plano no hay hooks que lo obliguen. REQ-4 deja
-  el olvido a la vista en vez de ocultarlo.
+  el olvido a la vista.
 - Cambiar esa regla pide el OK de Denis antes de integrarla.
-- El motivo es texto libre que pasa por Orca y se ve en el panel: no lleva secretos ni datos personales.
+- El motivo es texto libre: no lleva secretos ni datos personales.
 - Los orquestadores abiertos antes del cambio no conocen la regla: van a decir «No avisó qué espera» hasta recargarla.
