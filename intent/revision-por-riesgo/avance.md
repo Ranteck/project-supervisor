@@ -104,3 +104,4 @@
 - Excluida entera: `tests/plugin.sh`, que repite las suites. En GitHub quedan sin correr su `claude plugin validate`, que
   pide la CLI de Claude, y su chequeo de rutas `.claude/skills/`, que se podría separar.
 - REQ-10: GitHub fija el nombre de la corrida al arrancar; qué falló lo dicen el resumen y una anotación por falla.
+- Preguntas a Denis, abiertas: `msg_7330b7c8a238` (reglas, frena el paso 2) y `msg_07c39eaa2d73` (publicar la rama, frena el paso 3).
