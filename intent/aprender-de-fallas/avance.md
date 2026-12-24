@@ -116,3 +116,20 @@
 - **Workers, preguntas abiertas, despertadores y procesos de fondo:** ninguno.
 - **Lo próximo:** lanzar el paso 1. Los insumos son `evidencia.md`, `respuesta-fable-sobreajuste.md` y los criterios de la sesión
   de house-rules (`msg_cf2607cde904`). Releer la 9.1 vigente antes de redactar: `HOUSE-RULES.md` cambió hoy.
+
+## 2026-12-24 · relevo a la cuenta principal · sesión 4dd19247-6b79-4dc3-922a-e7a65589785b
+- **Motivo:** la cuenta personal se quedó sin cuota (vuelve a las 18:00). Mismo run; alta `msg_80cd0d82c4da`, perfil `claude`.
+- **Nivel:** Denis puso el proyecto en foco a las 17:00 para este relevo. Sin `firma` ni `aislado`; los frenos de integrar y publicar siguen.
+- **Cuentas:** workers y revisores, Claude con la cuenta principal, sin abrir secretos. Fable no se usa desde acá: lo que lo pida
+  queda pendiente en este archivo (hoy, nada).
+- **Pedido de Denis:** «paralelizar todo lo máximo posible, aunque sean 15 pestañas nuevas que se abran».
+
+## 2026-12-24 · concilio de los textos · run run_680ec345818f · task_9c71067a7906 y task_385c51cc9ecd
+- Opus y Sonnet sobre `e152a44`: los dos con cambios. Siete hallazgos (dos importantes, cinco menores), confirmados y aplicados en
+  `1de18a9`; registro `r_1c7091a9894d`. Sin segunda ronda: las correcciones siguen lo que propusieron (criterio del orquestador).
+- El que más cambia: la causa va en un solo renglón y sin viñeta. Lo reproduje: partida o con viñeta, `cierre` toma su «→ exit 1»
+  como un chequeo fallido en una prueba final que aprueba.
+- **Pregunta a Denis por todos los textos:** `msg_702972d7ce8b`, sobre `1de18a9`, abierta; frena el paso 1 (`task_936f3746f78e`).
+- El texto de la 9.1 se le pasó a `review-md` como propuesta sin OK. La sesión de house-rules lo recibe con el OK de Denis.
+- **Lo próximo:** con a), aceptar el paso 1, traer `main` y lanzar el paso 2 (`task_930acfd467dc`). Con otra respuesta, corregir y repreguntar.
+- **Al integrar:** `revision-por-riesgo` también toca `SKILL.md` de supervisar, en otras líneas (`reglas-para-ok.md` de su rama).
