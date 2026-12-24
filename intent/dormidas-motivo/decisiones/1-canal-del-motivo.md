@@ -26,6 +26,9 @@ tareas `espera:` pendientes en un run.
 - `created_at` de la tarea viene sin zona y es UTC; `stateStartedAt` es epoch en milisegundos.
 - Depende de que Orca renueve `stateStartedAt` en cada turno. Medido el 2026-12-24 en una pestaña aislada, con un turno
   de una palabra.
+- Las tareas `espera:` no pueden cambiar avance, cierre ni métricas: `medidas.py:1054` cuenta como tarea toda la que no
+  sea un paso. Va con test en el plan.
+- **Abierto:** esperar con algo de fondo figura como `working` en las aisladas (`consultas/fable-canal-reenvio.md`).
 
 ## Cómo revertirla
 Revertir el cambio neto del intent. Las tareas `espera:` que queden en los runs no molestan: `estado` las ignora.
