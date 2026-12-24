@@ -152,3 +152,19 @@
   E133 y los seis que cambian; un despacho real por ejecutor (Codex, desde el 26/12); `metricas` con un registro real; y la prueba final.
 - **Limpieza al cerrar:** worktrees `-p1` a `-p13` y pestañas de los workers ya entregados.
 - **Pendiente para Fable:** nada. Sin despertadores.
+
+## 2026-12-24 · revisiones y arreglos · sesión 6ed0bcae-aa02-49e8-9f1b-8ea91f122163
+- Arreglo 1 (`cf0b349`, `ctx_8b2a4137ab89`) leído e integrado en `45b6819`: 85 tests de sus archivos y `probar-frenos` pasan.
+- Las tres revisiones dan con cambios: adversario `r_fa828d56ce2f`; `/code-review` y toolkit `r_989bed81fc21`. Los importantes están confirmados
+  leyendo el código, salvo el rechazo de Orca a `--retry-of` sin `--task`, que sale del reporte. Se arreglan en paralelo, en archivos
+  separados: `encargos/arreglo-2.md` (`ctx_b8c162548631`, `-p14`: `repartir` y su skill) y `encargos/arreglo-3.md`
+  (`ctx_29a12485d3fa`, `-p15`: medición, lector y `traspaso`).
+- `decisiones/1-formatos.md` cambia: la línea `despacho` suma `aislado`, y el descuento por reservas vale solo con una lectura fresca.
+- Riesgos aceptados: prefijos raros que `traspaso` no reconoce; reusar una pestaña de Antigravity da salida 4 (verlo en el despacho real); un
+  diálogo de Codex sin opción numerada; un hijo de `codex` con `setsid`; números cortos en `--muestra`. Descartado: Claude no
+  reemplaza en un concilio si Sonnet no alcanza (regla del encargo 2; se documenta).
+- El paso 1 entregó: 1127 tests bien y 10 fallas esperadas, y `plugin.sh`, sobre su rama.
+- `tests/*.sh` sobre la integración: pasan todos menos `plugin.sh`.
+  causa: integré el arreglo 1 mientras corría la suite, que mezcló tests viejos con código nuevo · cambio: la suite se corre con el
+  árbol quieto, en un worktree propio.
+- **Lo próximo:** revisar e integrar los arreglos 2 y 3, correr la suite completa y `plugin.sh`, y aceptar los pasos 1 a 4.
