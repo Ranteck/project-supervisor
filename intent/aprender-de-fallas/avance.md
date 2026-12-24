@@ -433,3 +433,7 @@ causa: el orquestador pasó de la prueba final aprobada al permiso del freno sin
 - **Workers, despertadores y procesos de fondo:** ninguno.
 - **Lo próximo:** con la respuesta a `msg_0e0f56a22beb` (gate `gate_be076b6e4ace` sobre `task_be34bf47ec7e`). Con a): anotar la medida en `intent/deuda.md`, mirar los chequeos de GitHub, traer `main`, archivar la carpeta, `freno comprobar --operacion integrar --destino main` (si pide
   permiso, pedirlo), integrar, publicar y mandar `cierre: intent/aprender-de-fallas/intent.md` con el commit probado `5d80197`. Con b): dejarlo abierto e integrar solo el registro.
+
+## 2026-12-24 · cierre · run run_680ec345818f
+- **Respuesta:** Denis eligió «a) Cerrarlo y archivarlo» (`msg_62bde1930b96`, sobre `msg_0e0f56a22beb`): acepta la medida pendiente, que queda en `intent/deuda.md` para la revisión del piloto de `segundo-plano`.
+- **Comprobación:** los chequeos de GitHub y la sincronización de espejos sobre `26d203a` pasaron. La revisión de la 9.1 por Codex sigue esperando cuota (2026-12-26) y la lleva la sesión de house-rules.
