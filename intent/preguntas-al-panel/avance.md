@@ -28,3 +28,14 @@ legítima, los carteles obligatorios con su plazo y REQ-5 solo para el superviso
 Hasta las 23:00, workers y revisores nuevos van con `claude-personal`; después, otra vez con `claude`. Lo eligió Denis
 en el panel (`msg_42fbd63acdb9`, respuesta `msg_bc916a7338e8`) y lo avisó el supervisor (`msg_3ce2e50cf10b`). El
 orquestador sigue en la cuenta principal, con 8 % libre a las 18:24. Fable sigue sin usarse.
+
+## 2026-12-24 · relevo a la cuenta personal
+La sesión anterior (`2564b689-5d20-4bb4-ade0-f517f3e7879b`, `term_927d0fe4-bdba-4c4a-b621-c16c0cee4fb7`) se quedó sin cuota. Sigue
+la sesión `14bf44fa-eceb-45c5-8f8c-f3572ba1c4b5`, con `claude-personal`, sobre el mismo run (`run_8c36e1fb7718`); alta `msg_ef61f40c1988`.
+No había workers en marcha. Denis aprobó el spec (`msg_c5415d5f8b7d`).
+
+## 2026-12-24 · lista de pedidos
+`orq-observabilidad-panel` pasó una frase de Denis: «muchas veces me pasó que no sabía que tenía que correr un link, por
+ejemplo, o un script» (`msg_078fa5756125`). La lista aprobada no reconoce esas órdenes. Medido en 1.677 turnos desde el
+2026-12-17: sumar `corré`, `ejecutá`, `abrí`, `entrá a`, `tocá`, `pegá` y `hacé clic` al empezar la frase frenaría 18 turnos
+más. Cambia una decisión aprobada, así que se le preguntó (`msg_b8c48455a408`); sin respuesta, rige la lista aprobada.
