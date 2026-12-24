@@ -17,7 +17,8 @@
 - **Corrida de prueba:** project-supervisor (criterio del orquestador). Es el único repo con escapes anotados (11) y con
   `Fixes:` (12 de 312 `fix` en 180 días); el que sigue, trading-engine, tiene 88 `fix` y ninguna de las dos cosas.
 - **Escapes:** 11, del 2026-12-19 al 2026-12-23: 7 `manual`, 3 `paso`, 1 `otro-intent`. Ninguno guarda capa ni gravedad.
-- **`causa:` en `avance.md`:** 14 líneas en 6 intents; ninguna nombra la capa que debió atrapar la falla.
+- **`causa:` en `avance.md`:** 40 líneas en 7 intents (23 en `segundo-plano`), contando las sangradas; ninguna nombra la
+  capa que debió atrapar la falla.
 - **`HOUSE-RULES.md`:** 156 líneas el 2026-11-12, 236 el 2026-12-22 (`git log` de house-rules). Los títulos de esos
   commits hablan de proceso, no de fallas: el filtro de H12 alcanza solo a las reglas que nacen de una falla.
 - **Gravedad:** `revision-por-riesgo` (spec aceptado) ya define crítica, importante y menor, y usa los valores de
@@ -50,3 +51,11 @@
 - **Orden al tocar `metricas`** (`msg_e0aeee9e0d19`, que cita `intent/orden-2026-12-22.md`, sección 4, punto 3, aceptado por
   Denis en `msg_3362cd3df89d`): primero `revision-por-riesgo`. El paso de `metricas` de este plan arranca con ese conteo ya en
   `main`; los demás pasos no esperan.
+
+## 2026-12-24 · spec, revisión fresca · run run_680ec345818f · task_7f6ff0812803
+- Veredicto sobre `11d87ad`: con cambios (ocho importantes, cuatro menores), todos aplicados tras comprobarlos. Los que más
+  cambian: el principio vuelve entero a house rules (es lo que eligió Denis en la pregunta 2); corregir un texto ambiguo no
+  es una regla nueva; hay capa «ninguna»; la excepción vale solo para lo crítico; `metricas` cuenta todos los escapes.
+- Descartado del revisor: nada. Riesgo aceptado: que la gravedad de un escape difiera del `Severity:` del commit.
+- **Orquestador:** la capa «ninguna», la excepción solo para lo crítico y «tareas distintas» sin mirar la sesión precisan el
+  intent; van a la vista en la pregunta a Denis.
