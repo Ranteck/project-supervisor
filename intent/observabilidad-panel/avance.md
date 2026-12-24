@@ -33,3 +33,33 @@ repetidos tras cada retoque (Denis lo recordó el 2026-12-24); adversario; `/cod
 
 **Pendientes.** Sin preguntas abiertas, workers, gates, despertadores ni procesos de fondo. En `traza`, una respuesta dada en el
 panel sale «sin atribuir» y `metricas` la cuenta como de Denis: anotado en el relevamiento, fuera de este alcance.
+
+## 2026-12-24 · traspaso · sesión 8cd90ef1-374a-459d-8474-9a7e2b6f323b
+
+**Hecho.** Dos revisiones frescas del spec, las dos `con-cambios`, verificadas y aplicadas (`r_ca5a981e74d2`, `r_8bbd0c779124`). El spec corregido
+está en `90fa7d1` (645 palabras). `firma spec` dio `preguntar`. Telemetría desde adentro de `aislado` medida con Claude (`relevamiento.md`).
+Sin código. Los revisores `p1` y `p2` terminaron; sus worktrees quedan para la limpieza del cierre.
+
+**Pregunta abierta.** `msg_e1bd132c37ea`: ¿tercera revisión del spec? Gate `gate_3c66ceabe329` sobre `task_fc6e10d7d649`, que ya tiene el
+brief completo, atado al commit `90fa7d16ec8d66887b2c06e9bd09cf1359c0442d`.
+
+**Lo próximo.**
+1. Con a): resolver el gate; worktree `observabilidad-panel-p3`, rama `observabilidad-panel-p3/revision-spec`, base `90fa7d1`; Claude Opus 5.6 en
+   effort medium dentro de `aislado`; `worker-start --task task_fc6e10d7d649 --terminal <handle>`. Aprobado, `firma spec`; si no, frenar y
+   llevárselo a Denis (se le prometió). Con b): explicarle los requisitos.
+2. Con el spec firmado: pasar `notas/plan-preparado.md` a `plan.md` (sobran unas 90 palabras; tope 750) y `notas/contrato-preparado.md` a
+   `decisiones/1-contrato-de-la-linea.md`; revisión fresca y `firma plan`.
+3. Código solo con `dormidas-motivo/orq` en `main`: su prueba final ya aprobó (`e55337a`).
+
+**Decisiones del orquestador.**
+- `aislado` pone valores fijos y no copia variables `OTEL_*`: una puede llevar credenciales (Fable, `msg_6398eac51223`).
+- Codex aislado ya llega al colector por su `config.toml`, pero sin handle ni worktree: 269 eventos así el 23/12 y 576 el 22/12 (que sean
+  todos aislados es deducido).
+- Dos entregas: el arreglo de `aislado` se integra junto con `cuenta-principal/orq` en un solo `freno`; avisarle al supervisor el SHA revisado
+  antes de pedirlo (`msg_1b4626a06a8c`). Después, la vista.
+- La regla que saca al supervisor va en `traza`; que `metricas` quizá lo cuente como consulta va a la deuda.
+- `traza` tarda por resolver la misma ruta unas 300.000 veces: resolver cada una una sola vez.
+
+**Descartado.** Una sola corrida de `traza` para todos los trabajos (un fallo los tira a todos); leer desde Langfuse (deja de ser opcional).
+
+**Pendientes.** Sin workers activos, despertadores ni procesos de fondo.
