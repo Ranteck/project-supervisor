@@ -19,3 +19,11 @@
 - Quedan sin aplicar: «Quién aplica» sigue en el spec porque lo pidió el supervisor.
 - Para el plan: referencias a la tabla vieja en `SKILL.md:227`, `segundo-plano.md:157` y `:226`, y
   `tests/escenarios.md:775`; el certificado de Codex no guarda la versión de `git`.
+
+## 2026-12-24 · spec, segunda revisión · run run_c9edf4daf257 · task_50c0a4d0541f
+- Veredicto sobre `83bb9f5`: con cambios (siete importantes, seis menores), todos aplicados. Sin tercera pasada: los
+  arreglos toman la redacción que propuso el revisor, salvo dos elecciones propias.
+- Lectura desconocida: se siguió el intent («se lanza como hoy») también para los modelos tope.
+- Reglas vigentes que el spec cambia, para mostrarle a Denis: Sonnet pasa al primer lugar; seguridad, adversario, prueba
+  final y arreglos sin causa ya no bajan de nivel por cuota.
+- Para el plan: `~/.codex/AGENTS.md` y `~/.gemini/GEMINI.md` copian la tabla vieja y se regeneran fuera de `aislado`.
