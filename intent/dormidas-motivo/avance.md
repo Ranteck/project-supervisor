@@ -369,3 +369,13 @@ intent se le pregunta a Denis antes de firmar el spec.
 Hallazgo verificado: `agent_activity` descarta a quien Orca da por `working`, y la medición está en `consultas/fable-canal-reenvio.md`. `main` (`5a534bf`)
 integrado en `0a3d5c6`; no cambia nada fuera de `intent/`. El `estado` de la rama, corrido contra Orca real en solo lectura, sale con 0: lista dos
 trabajos quietos (uno «No avisó qué espera», otro «Espera tu respuesta: …») y no a este, que estaba trabajando.
+
+`test_cierre` pasa con `main` integrado (49 tests). **Preguntas a Denis, abiertas, sobre `62e0fb7`:** `msg_99e6a422e1de` (acepta el límite: una aislada con
+algo propio de fondo no se ve), `msg_eb4b788b6276` (autoriza la regla 11) y `msg_fc4b47456e9b` (integrar antes de la captura a 320 px).
+
+**Lo próximo:**
+1. Con las tres en `a`, resolver los tres gates de `task_7dea92504ed0` (segunda prueba final, brief completo en su `spec`) y despacharla con
+   `worker-start --task` en un worktree `dormidas-motivo-p15/…` desde `62e0fb7`, como la anterior. Después de despachar, el último comando del
+   turno es el aviso `espera:` de la regla 11: esa prueba lo busca en Orca real. Con un `b`, no se despacha.
+2. Con «aprueba»: registrarla y commitear, `cierre frena`, y recién entonces `freno pedir --operacion integrar --destino main`. Su permiso incluye el
+   contenido de `intent/`: cualquier commit posterior lo vence.
