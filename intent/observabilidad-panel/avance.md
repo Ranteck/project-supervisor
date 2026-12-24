@@ -150,3 +150,14 @@ números sobre datos nuevos, reescribir `spec.md` con el contrato como anexo y r
 El supervisor había confirmado que no había nada para este run (`msg_16c0d996cbac`) y la pestaña se cerró; Denis la reabrió desde el panel a las
 18:21. La sesión pasó su tope de contexto y se traspasa a una limpia, en el perfil `claude`. Nada nuevo: valen «Cuándo retomar» y «Lo próximo» de la
 sección anterior. `telemetria-aislado` va por el paso 2 de 4 y no está en `main`. Sin preguntas, workers, gates, despertadores ni procesos.
+
+## 2026-12-24 · primera entrega: por qué está cerrada cada pestaña · sesión ea0d8197-a55b-4d1e-95c0-1671243d8c06
+
+Encargo del supervisor (`msg_7a84a719df1e`) con la elección de Denis (`msg_fdcc0747a5b4`, a). La línea de tiempo sigue en pausa por
+`telemetria-aislado`. Enmienda propuesta en `notas/enmienda-pestanas-cerradas.md`; no se aplica ni se escribe el spec sin el OK de Denis.
+
+**Relevado.** `estado` arma «En espera» solo con pestañas abiertas o dormidas; los caídos y los suspendidos no llevan motivo. Las tareas
+`espera:` se leen igual para todos los trabajos registrados, así que el dato ya está. Antes del plan, comparar con `intents-sin-arrancar/orq`,
+que cambia `estado` y su copia en el plugin; `feat/preguntas-al-panel` todavía no toca código.
+
+**Cuota:** hasta las 23:00, solo lo necesario en la cuenta principal; nada de Fable.
