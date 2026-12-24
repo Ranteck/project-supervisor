@@ -96,3 +96,14 @@
   `freno limpiar` al cerrar.
 - **Lo próximo:** pasos 1, 2 y 3 en paralelo, cada uno en su worktree `reparto-por-cuota-p5/…` a `-p7/…`, con `main` al
   día antes del 3; después el 4 y el 5. Cuando el paso 1 esté revisado, `pregunta:` a Denis con el comando `--muestra`.
+
+## 2026-12-24 · pasos 1 a 3 lanzados y corte por cuota · sesión df0d0d0c-691f-4e11-8097-d83a9560cd0c
+- `main` integrado (`3fbcdb3`). Encargos en `encargos/`; fijan la forma mínima de `reparto.json` para los pasos 2 y 3, y
+  piden que `despachar` mire la pantalla antes de `worker-start`, por los diálogos.
+- Workers Sonnet medium en `aislado`: paso 1 `ctx_e0985fbaf31c` (`reparto-por-cuota-p5`, `term_97a0639a…`), paso 2
+  `ctx_73b78e748e3a` (`-p6`, `term_eac8757d…`), paso 3 `ctx_56401ecdac53` (`-p7`, `term_4c727a2d…`).
+- 16:43: la cuenta personal llegó al límite; se renueva a las 18:00. Los pasos 2 y 3 se cortaron antes de empezar, sin
+  cambios, y dicen que siguen solos a esa hora. El paso 1 seguía andando. Las pestañas de los pasos 2 y 3 muestran además
+  el diálogo «Teach auto mode…», que salió después de `worker-start`: no lo toqué. Un Escape también podría cancelar
+  la continuación de las 18:00 (deducido, sin probar), y un mensaje de Orca podría aceptarlo con su Enter.
+- **Lo próximo:** después de las 18:00, mirar las tres pantallas antes de mandar nada; no relanzar si siguieron solos.
