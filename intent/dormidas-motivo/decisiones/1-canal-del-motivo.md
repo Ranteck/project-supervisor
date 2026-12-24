@@ -21,7 +21,8 @@ descarta solo. El estado sale del agente del orquestador, no de la carpeta, que 
 Lo único que se deduce es la pregunta abierta, y gana sobre el motivo avisado. No se deduce «espera que termine
 <tarea>»: una tarea despachada no prueba que el orquestador espere eso.
 Sin verificar: si despertar una pestaña dormida cambia `stateStartedAt` sin que haya un turno; qué hace Orca con muchas
-tareas `espera:` pendientes en un run.
+tareas `espera:` pendientes en un run; qué `state` da una pestaña frenada en un diálogo (si no es `working`, cuenta como
+quieta y dice «No avisó qué espera»).
 
 ## Consecuencias
 - Un motivo viejo puede reaparecer si el trabajo retoma y vuelve a quedar quieto dentro de los 5 minutos.

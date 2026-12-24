@@ -52,14 +52,13 @@ está trabajando, aunque otro agente de su carpeta sí.
 - THEN ya leía su motivo ahí, y se despierta como hoy
 
 ### Fuera (REQ-8)
-- GIVEN tres trabajos sin pestaña: pausado, cerrado y en el backlog
+- GIVEN trabajos sin pestaña: pausado, cerrado y en el backlog
 - WHEN Denis abre el panel
 - THEN los ve como hoy
 
 ## Concerns
-- Límite: una aislada que espera con un comando de fondo figura trabajando y no se muestra hasta que termina. Tampoco
-  una frenada en un diálogo.
+- Límite: una aislada que espera con un comando de fondo figura trabajando y no se muestra hasta que termina.
+- Una frenada en un diálogo puede decir «No avisó qué espera». Los ya abiertos también, hasta recargar la regla.
 - Margen y pendientes: `decisiones/1-canal-del-motivo.md`.
 - Avisar depende de cumplir una regla; cambiarla pide el OK de Denis.
 - El motivo no lleva secretos ni datos personales.
-- Los ya abiertos dirán «No avisó qué espera» hasta recargar la regla.
