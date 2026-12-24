@@ -19,6 +19,8 @@ le pide algo a Denis que no está en el panel. Denis eligió que, ante la duda, 
 ## Elegida y por qué
 B. Es la única con el mismo resultado cada vez y un costo bajo. Lo que se le escape sale en la revisión de los siete días, y
 la lista de pedidos se amplía con eso.
+Pedidos que cuentan sin «?», sin distinguir mayúsculas: `decime`, `avisame`, `confirmame`, `contestame`, `respondeme`,
+`necesito tu`, `necesito que`, `falta tu`, `espero tu` y `esperando tu`.
 Sin verificar: la revisión de Fable (8.3), que desde esta cuenta no se puede consultar; y el 8 %, que es una
 estimación por palabras en común.
 

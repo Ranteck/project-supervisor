@@ -18,3 +18,8 @@ Desde esta cuenta no se usa Fable (límite de Denis, 2026-12-24):
 - Cómo se reconoce una pregunta sin mandar: declarar cada fin de turno o mirar solo los que preguntan
   algo. Es una decisión 8.3; los números están en `relevamiento.md`. Mientras tanto la decidió el
   orquestador, sin revisar: `decisiones/1-reconocer-preguntas.md`.
+
+## 2026-12-24 · revisión del spec
+Un subagente nuevo (Sonnet, solo lectura) lo aprobó con cambios. Aplicados: qué es una pregunta y cuándo ya está en el
+panel, un aviso de pestaña que no es una `pregunta:` y no toca `metricas`, un solo freno por turno, la repregunta
+legítima, los carteles obligatorios con su plazo y REQ-5 solo para el supervisor. Descartado: ninguno.
