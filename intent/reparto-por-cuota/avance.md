@@ -210,3 +210,16 @@
 - `msg_12adc41e9ce2`, a: se suma la salida de emergencia (plan, Tarea 4). Falta escribirla en `repartir/SKILL.md`, cuando termine ese worker.
 - `msg_01c073bd2327`: Denis quiere el margen solo para la cuenta personal y usa la laboral solo por hoy. No era una opción exacta: se confirma en
   `msg_c461af953b29`, con gate en el paso 5.
+
+## 2026-12-24 · relevo a la cuenta personal · sesión 74d90244-99cd-4236-8cbf-a8f027985064
+- La sesión anterior (cuenta principal) quedó sin cuota hasta las 23:00. Run tomado, alta nueva con `claude-personal`; ningún worker quedó cortado.
+- `msg_c461af953b29` seguía sin respuesta: reenviada como `msg_18d4d5d6b23a`, con gate en el paso 5 (`gate_52e1e0fa99d7`).
+- Comparación del parche con `repartir` (`r_55596c7a66a6`): 2 importantes y 4 menores, todos confirmados en el código y aplicados. Las consultas a
+  Fable fuera de la 8.4 no tenían esfuerzo escrito; el parche fija `xhigh`, el que muestra hoy esa pestaña: decírselo a Denis con el freno.
+- Salida de emergencia escrita en `repartir/SKILL.md`, con el escenario E134. Con Sonnet y el perfil descartable: E134 aprueba 2 de 2, y E133 y
+  E47, 1 de 1. Respuestas en `/tmp/reparto-esc/relevo/`. Pasan `readme.sh` y los tests de `repartir`, `despachos`, `leer_cuotas`, `skill` y
+  `correr_escenario`; la suite entera se repite en la prueba final.
+- El lector ya corrió (`msg_49d5e61127dc`, a): no frena más el merge. Según esa lectura, hoy solo alcanza la cuenta personal: Codex y
+  Claude/GPT de Antigravity en 0 % semanal (hasta el 26/12) y Gemini en 4 % (hasta el 27/12). El despacho real de esos dos no se puede hacer antes.
+- **Lo próximo:** con la respuesta de Denis, el margen (spec REQ-5, plan, `elegir` y sus tests, por un worker) o seguir sin él; después, `/code-review
+  medium` de lo nuevo, la prueba final y el freno para integrar.
