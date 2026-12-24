@@ -82,3 +82,21 @@ Gate sobre `task_02c0745bc75e`, con el brief completo atado a `ebcef909267604694
 encaminado. Consulta a Fable en `consultas/fable-spec.md`, worktree `observabilidad-panel-p4`, terminal
 `term_4c5382ee-8198-47f7-b0a9-56131ec8bf9c`. El gate de `task_02c0745bc75e` sigue abierto. Con la respuesta: comprobarla en el código,
 guardarla en `consultas/` y mandarle a Denis una `pregunta:` nueva que reemplace a `msg_e4d387c4282c`.
+
+## 2026-12-24 · relevo a la cuenta principal · sesión 0941d469-f333-4b54-a674-59f6698212f1
+
+La sesión anterior quedó sin cuota. Denis puso el proyecto en foco a las 17:00: spec y plan los aprueba él, sin `firma` ni `aislado`; los
+frenos para integrar y publicar siguen. Pidió además paralelizar todo lo posible. Workers con la cuenta principal, sin Fable.
+
+**Respuesta de Fable** (`consultas/fable-spec-respuesta.md`, `r_78cad767823d`), comprobada en el código y con `traza` en tres trabajos: el
+spec define la vista por lo que calcula `traza`, y nadie había listado qué calcula. Se sostienen las sesiones sin estado (`traza:927`), su
+duración entre altas (`traza:922`), los 27 participantes sin telemetría de `dormidas-motivo` y las 50 h 46 min «sin causa» de
+`revision-por-riesgo`. Los cambios al contrato ya están en `notas/contrato-preparado.md`.
+
+**Lo que propone toca una elección de Denis:** partir el trabajo es la opción c) que no eligió en `msg_351cd74493cb` («Sí, pero en un
+intent aparte»). Va como pregunta; el texto exacto está en `notas/enmienda-propuesta.md` y no se aplica sin su a).
+
+**En paralelo:** inventario de `traza` contra las palabras del intent, en tres partes, sobre 16 trabajos (7 abiertos y 9 cerrados en 7
+días). Sirve con cualquier respuesta. Los workers `p1` a `p4` están parados y sus pestañas, cerradas.
+
+**Pendiente para Fable:** nada por ahora.

@@ -30,7 +30,8 @@ intent: el de su última alta.
      "tiempos": {"trabajando_s": 0, "respuesta_s": 0, "quieto_s": 0, "sin_causa_s": 0, "aproximado": true},
      "consumo": <consumo>, "marcas": {"sin_entregar": 0, "repetido": 0}, "consultas_sin_datos": 0,
      "agentes": [{"id": "…", "rol": "orquestador|worker|concilio|consulta|prueba final|otro orquestador",
-                  "titulo": "<título de la tarea>|null", "estado": "trabajando|terminado|sin_entregar|null",
+                  "titulo": "<título de la tarea>|null",
+                  "estado": "trabajando|terminado|sin_entregar|en curso|traspasada|terminada|null",
                   "inicio": "<ISO UTC>|null", "duracion_s": 0, "aproximada": true, "consumo": <consumo>,
                   "marcas": ["sin_entregar", "repetido"]}]}
 
@@ -49,8 +50,11 @@ Reglas:
   como vueltas y sigue igual.
 - `titulo` solo sale de una tarea. Sesiones y consultas van con `null` y el panel las nombra por su rol.
 - Las consultas sin telemetría ni duración no van en la lista: se cuentan en `consultas_sin_datos`.
-- Una consulta que se descubrió solo por el correo, cuya telemetría corre fuera de los worktrees del trabajo, no es un agente
-  suyo: es el supervisor. Tampoco suma en el Markdown ni en lo que se exporta.
+- Una sesión del orquestador es `en curso` (la última alta de un trabajo abierto), `traspasada` o `terminada`. Si está viva, caída o
+  dormida ya lo dicen los grupos del panel. Su `duracion_s` es el tramo entre altas y el panel la rotula así, no como trabajo.
+- Un handle conocido solo por el correo no es agente del trabajo ni suma consumo: suele ser el supervisor. Cuenta como consulta solo
+  quien corrió en un worktree dedicado del trabajo (`traza:1051-1082`). Vale también para el Markdown y lo que se exporta.
+- `inicio` del trabajo es su primera alta. Las fases aceptadas antes conservan su fecha.
 - El JSON no lleva asuntos, cuerpos, handles, rutas de disco ni el texto del cierre.
 - Error: código de salida 1, stdout vacío y el evento de siempre en stderr.
 
