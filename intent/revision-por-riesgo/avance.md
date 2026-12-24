@@ -172,8 +172,8 @@
 - **Arreglos A y B aceptados** (`23a7c9e`→`8aae6dd`, `f8f542d`→`2bf8a52`): diff revisado; por el orquestador, medidas, metricas,
   adversario_regresiones, cierre, nivel, traza, control, responder, test_ci y test_ci_adversario en verde. En B, el punto 4 no
   pidió cambios: la guarda ya rechazaba las siete variantes probadas.
-- Historial real: 7 contadas, con `7d0776a`, y 1 sin resolver (`7d649e4`). Sin comprobar por qué no aparecen `365184f`,
-  `b052858` y `3176a12`; el spec los nombra como integrados junto con su causa.
+- Historial real: 7 contadas, con `7d0776a`, y 1 sin resolver (`7d649e4`). `365184f`, `b052858` y `3176a12` no cuentan: cada
+  uno entró en la misma integración que su causa (`5f1f7d6` y `b3a8726`, comprobado con el reflog).
 - `main` (`bb36815`) traída; rama publicada en `ee86fd9`. Corridas `51653735786` (`2b78730`) y `51656654556` (`ee86fd9`) en curso.
 - En curso: `pr-review-toolkit` (tests, errors, comments, types; Sonnet) sobre `main...ee86fd9`.
 - **Falta:** cerrar exclusiones con la corrida; rojo a propósito y que Denis confirme el aviso; evidencia del paso 4; traer
