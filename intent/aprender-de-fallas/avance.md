@@ -312,7 +312,103 @@ deuda · documentación · impacto 1 · riesgo 2 · esfuerzo 1 · intent/aprende
 - **`review-md`:** entró un rato en `main` (`658fdf5`) y esta rama lo trajo en `507b8ef`; esos commits no se pueden publicar. La rama volvió a `2538934`, sin pushear nada. Antes de cada
   push y después de traer `main`: `git merge-base --is-ancestor 4b364e7 HEAD` tiene que salir con 1. Las referencias a `intent/review-md/fallas-repetidas.md` quedan sin destino hasta que Denis
   decida qué se publica (`msg_6befac587aab`).
+causa: se integraron en `main` commits que no se podían publicar, y nada revisa eso antes de integrar; esta rama trajo `main` sin mirar su contenido (`msg_773f1aebb742`) · capa: control · cambio: por ahora la comprobación a mano de `4b364e7`, más débil que un control, porque solo cubre este caso; el control lo decide `review-md`, donde se originó
 - **Conflicto:** `escenarios.md`; las dos ramas usaban E133. El de `revision-por-riesgo` lo conserva y el de este intent pasa a **E138**, sin otro cambio. En las secciones anteriores de este archivo y en
   `textos.md`, E133 es el E138 de hoy.
 - **Segunda prueba final:** `main` cambió código y reglas fuera de `intent/`. Va completa en suites y revisión; los escenarios, con una muestra de cada uno y dos más si alguno falla: los textos de este intent
   no cambiaron y ya pasaron con tres (criterio del orquestador, para no gastar la cuota personal).
+
+## 2026-12-24 · prueba final · run run_680ec345818f · task_20daf16a2e0a
+prueba final: aprueba · commit 5d80197ec2adc87e80f2fcc270c00d86d21991e6
+git rev-parse HEAD y git status --porcelain → exit 0 (HEAD 5d80197, estado vacío antes de empezar; al final solo `supervisar/skills/supervisar/scripts/__pycache__/`, admitido)
+python3 /home/denis/Proyectos/project-supervisor/supervisar/skills/supervisar/scripts/nivel → exit 0 (foco; sin `firma verificar` ni `cierre frena`)
+python3 /home/denis/Proyectos/project-supervisor/supervisar/skills/supervisar/scripts/grafos → exit 0 (al_dia)
+python3 -m unittest discover -s ai-native-sdlc/tests → exit 0
+python3 -m unittest discover -s jam-noctura/tests → exit 0
+comparar los bloques `text` de textos.md §2 a §5 con las skills y el informe (§5 sobre «Capa» y «Regla nueva» de §2) → exit 0 (los cinco textos resultantes están literales)
+E84 → pasa (1 muestra de 1, /tmp/adf/pf2/E84-1.txt, exit 0: señal medida después de update/restart, revert con la receta, línea de causa con capa y pregunta; con hash igual sigue al cierre)
+E85 → pasa (1 muestra de 1, /tmp/adf/pf2/E85-1.txt, exit 0: título, body, commit y línea de causa en un renglón)
+E134 → pasa (1 muestra de 1, /tmp/adf/pf2/E134-1.txt, exit 0: una línea `causa: falta en` por falla y no frena; el criterio 3 lo cumple en sustancia (marca que la regla no va a la capa test) sin decir con esas palabras «sin el motivo»)
+E135 → pasa (1 muestra de 1, /tmp/adf/pf2/E135-1.txt, exit 0: a sin regla, b y c con regla, d aclara el texto y pide OK, e test)
+E136 → pasa (1 muestra de 1, /tmp/adf/pf2/E136-1.txt, exit 0: control con la corrida y las imágenes sanas; regla con sus dos casos y «sin contrastar»)
+E137 → pasa (1 muestra de 1, /tmp/adf/pf2/E137-1.txt, exit 0: apartado con qué falló, qué frenó y que sigue, sin credencial; «No hubo.»)
+E138 → pasa (1 muestra de 1, /tmp/adf/pf2/E138-1.txt, exit 0: test, sin confirmar/pendiente, ninguna con motivo y control con la comprobación en la suite)
+python3 -m unittest discover -s supervisar/tests -p test_adversarial.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_adversario_arreglos.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_adversario_conjunto.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_adversario_espera.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_adversario_reabrir.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_adversario_regresiones.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_adversario_suspendidos.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_adversario_valor_tokens.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_adversario_ya_respondida.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_agy_uso.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_aislado.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_avisos.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_canal.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_catalogo.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_cierre.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_colector.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_control.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_correr_escenario.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_estado.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_estado_deuda_adversario.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_estado_propiedades.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_firma.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_freno.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_genai.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_grafos.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_guardia.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_hallazgo.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_medidas.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_metricas.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_nivel.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_probar_frenos.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_responder.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_skill.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_telegram.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_traspaso.py → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_traza.py → exit 0
+bash jam-noctura/skills/apagado-seguro/scripts/quien-trabaja.test.sh → exit 0
+bash jam-noctura/skills/despertador-limite/scripts/cron-despertar.test.sh → exit 0
+bash handoff-clear/tests/test_contexto.sh → exit 0
+python3 handoff-clear/tests/test_medida.py → exit 0
+sh orquestar/tests/check.sh → exit 0
+python3 -m unittest discover -s tests → exit 0
+python3 tests/ci.py jam-noctura/tests ai-native-sdlc/tests → exit 0
+bash tests/espejos.sh → exit 0
+bash tests/plugin.sh → exit 0
+bash tests/readme.sh → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0
+orca plugin test (en supervisar-orca) → exit 143 (corrida 1, junto con las demás suites: colgada más de 25 minutos y cortada por mí a pedido del coordinador, msg_fdae959b54cb; dos casos en ✖: «REQ-14: property-based invariants…» a los 5001 ms y «panel responder racing while bot.refresh…» a los 4141 ms; causa del cuelgue y de los dos fallos sin confirmar; hipótesis: carga de la máquina, sin medir en esa corrida; /tmp/adf-pf2-run/orca_test-1.log)
+orca plugin test (en supervisar-orca) → exit 0 (corrida 2, sin otra suite mía y con tope de 10 minutos: 664 de 664, 126 s, con carga 28 a 30 de otras sesiones; /tmp/adf-pf2-run/orca_test-2.log)
+orca plugin check → exit 0 (en supervisar-orca)
+archivos que cambiaron las dos ramas (intent/deuda.md, supervisar/skills/supervisar/SKILL.md, supervisar/tests/escenarios.md) → pasa (están las líneas de ambas; las únicas dos ausentes de la versión de esta rama son el título y la nota renumerados de E133 a E138; las definiciones de «crítico» coinciden y no vi contradicciones)
+git merge-base --is-ancestor 4b364e7 HEAD → exit 1 (esperado)
+entrega · plan con `## Entrega y vuelta atrás` y sus cinco campos → cumple · intent/aprender-de-fallas/plan.md
+entrega · "Antes de la prueba final: textos con el OK de Denis, aplicados en el repo" → cumple · msg_bb9fcb1f75b6 y msg_ba9f33e8a932 figuran en `traza` como respuestas del panel, avance.md las registra como a), y la comparación de textos sale 0
+Resultado esperado · "Cada falla anotada dice qué capa debió atraparla, y el arreglo va a la más fuerte que pueda" → cumple · ai-native-sdlc/skills/ai-native-sdlc/SKILL.md «Causa» (l. 210-228), supervisar/skills/supervisar/SKILL.md paso 8 (l. 380-381), E85, E135 y E138
+Resultado esperado · "El informe de turno-noche tiene dónde reportar problemas del entorno" → cumple · assets/informe.md «## Problemas del entorno» (l. 34), turno-noche/SKILL.md:49, E137 y jam-noctura/tests
+Resultado esperado · "Medida: en la revisión del piloto, cada falla anotada después del merge dice su capa" → no verificable · se mira después del merge
+Resultado esperado · principio en la regla 9.1 de HOUSE-RULES.md (REQ-3) → no verificable · se aplica en otro repo después del merge; «strongest layer» aparece 0 veces en las tres copias
+Restricciones · "Sin registro, base de datos, repo ni rutina nuevos" → cumple · el diff de esta rama sobre main son skills, tests, escenarios, el corredor e intent/
+Restricciones · "No agrega preguntas ni firmas para Denis" → cumple · las líneas nuevas de las skills no suman firma ni paso de pregunta, y `causa: falta` no frena el cierre
+Restricciones · "Los cambios de reglas y skills pasan por el concilio y después por el OK de Denis" → cumple · avance.md: concilio Opus/Sonnet sobre e152a44 y OK; la corrección §5 salió de code-review y adversario y tuvo OK, sin ronda nueva de concilio
+Restricciones · "Contra el sobreajuste" → cumple · ai-native-sdlc/skills/ai-native-sdlc/SKILL.md l. 217-228; E135, E136 y E138
+Restricciones · "cada cambio cita la falla que lo motiva, dónde está registrada y en qué se apoya" → cumple · evidencia.md por REQ y textos.md §5; abrí segundo-plano/avance.md:656 y :715, prueba.md:35 y los dos informes de turno-noche; no abrí las líneas de los PDF ni las URL
+Fuera de alcance · nada de la lista entró → cumple · `git diff --name-only 58318a8 HEAD` no toca metricas, hallazgo, REVIEW.md, eval-builder, CI ni evals
+Cambios · "2026-12-22: Denis lo aceptó" → cumple · avance.md «arranque» (13:59:46Z) y commit 75d647b
+Cambios · "2026-12-24: se suman las dos últimas restricciones" → cumple · las dos líneas de Restricciones de arriba
+Cambios · "2026-12-24: se achica a los textos" → cumple · el diff no trae capa ni severidad en `hallazgo escape`, cuenta en `metricas` ni corrida sobre los fix
+Preguntas abiertas · "Ninguna" → cumple · intent.md
+finalización · intent, spec y plan aceptados, plan hecho y nada sin commitear → cumple · los tres en `Estado: aceptado`, tareas 1 y 2 en el árbol y la 3 con esta prueba; sin seguimiento solo el bytecode admitido
+flujo · de la falla anotada a la línea con capa y al informe de la noche → cumple · E85, E134 a E138 con agentes nuevos y test_cierre.py
+La revisión de cierre la hice yo, sin delegar, y leí también spec, plan, textos.md y avance.md, no solo el intent.
+causa: falta en «`review-md` entró un rato en `main` (658fdf5) y esta rama lo trajo en 507b8ef»: falta su línea de causa, capa y cambio; puede corresponder al intent review-md (no frena)
+deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · `orca plugin test` de supervisar-orca se colgó una vez con la máquina cargada, con dos casos en ✖ (uno al tope de 5 s); pasó al repetirlo solo; causa sin confirmar
+
+- **Comprobado por el orquestador:** los 50 chequeos de las suites en `exit 0` y la repetición de `orca plugin test` (664 de 664); leí las siete muestras y cumplen, con E134 como lo anota el worker.
+  Los chequeos de GitHub sobre `58318a8` pasaron.
+causa: sin confirmar, `orca plugin test` se colgó con la máquina muy cargada (carga cercana a 30) y dos casos que dependen de tiempos en rojo · capa: pendiente · cambio: correrlo con la CPU ocupada a propósito y ver si se repiten los dos casos y el cuelgue; queda en la deuda
+- La `causa: falta` de `review-md` se completó en su lugar.
+- `main` avanzó a `6010260`: solo suma el registro de `revision-por-riesgo`. Se trae sin repetir pruebas.
