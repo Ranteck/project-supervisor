@@ -171,3 +171,21 @@
 - Arreglos 3 (`4024e7f`) y 2 (`6a6a014`) leídos e integrados, y `main` traído (`f690bcf`). Un miembro de concilio cortado se relanza con
   `--tipo revision` (`09603a2`): un concilio no admite `--task`.
 - `msg_39db64f96497`: Denis corre `leer-cuotas` sin `--muestra`; frena el paso 5 (gate). De ahí sale `entrega/lectura-real.json`.
+
+## 2026-12-24 · traspaso · sesión 6ed0bcae-aa02-49e8-9f1b-8ea91f122163
+- **Hecho:** arreglos 1, 2 y 3 y `main` integrados; el código probado es `f690bcf` (lo posterior solo toca `intent/`). Ningún paso aceptado todavía.
+- **Suite sobre `f690bcf`:** `readme.sh` y `supervisar-orca-copia.sh` pasan; `plugin.sh` (incluye toda la suite de Python) y `espejos.sh` quedaron a
+  medias por el traspaso. Repetir los dos con el árbol quieto (`plugin.sh` tardó más de 11 minutos, con la PC cargada).
+- **Escenarios**, con el perfil descartable `/tmp/reparto-perfil/claude/.claude` (`CLAUDE.md` con el parche aplicado) y la cuenta principal;
+  respuestas en `/tmp/reparto-esc/`: E7, E19, E20, E37, E47, E113, E119 y E133 aprueban. E22 falla en los criterios 3 y 4: ante la respuesta en
+  conflicto resuelve el gate de `msg_q7` como «reemplazada» en vez de resolverlo antes con `--out`, y en (c) cierra `msg_q7` en vez de la pregunta
+  de conflicto. Los criterios que cambió este intent (5 y 7) los cumple. Falta saber si ya fallaba: repetirlo acá y con la skill de `main`.
+- **Entrega:** `claude-md.patch` aplica sobre los dotfiles de hoy. Compararlo con `repartir/SKILL.md`: la skill dice «salvo que su regla prevea otra
+  cosa» y el parche deja la 8.4 en el `CLAUDE.md`; no vi contradicciones.
+- **Decisión:** un miembro de concilio cortado se relanza con `--tipo revision`, en vez de sumar `--task` a los concilios.
+- **Pregunta abierta:** `msg_39db64f96497` (Denis corre `leer-cuotas` sin `--muestra`), gate `gate_22ce0779ddef` sobre el paso 5.
+- **Lo próximo:** `plugin.sh` y `espejos.sh`; aceptar los pasos 1 a 4; repetir E22; con la lectura real, copiar `cuotas.json` a
+  `entrega/lectura-real.json`, un despacho real en foco por ejecutor disponible (Codex, desde el 26/12) mirando si reusar una pestaña de Antigravity da
+  salida 4, y `metricas` con ese registro; después, la prueba final.
+- **Workers activos:** ninguno. **Limpieza al cerrar:** worktrees `-p1` a `-p15` y sus pestañas. **Pendiente para Fable:** nada. Sin despertadores.
+- **Procesos de fondo:** solo `plugin.sh` y `espejos.sh`; se frenan al cerrar la pestaña vieja (`term_5042f1a8-cdf0-43dc-b734-40c4b417f450`).
