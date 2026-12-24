@@ -32,5 +32,5 @@ Base: `main` en `a1f4c89` y `dormidas-motivo/orq` en `29b2800`. Lo marcado «ded
 - El panel no tiene temporizador propio: relee al abrir, a pedido y por eventos de agentes, una vez por minuto como máximo.
 - `traza` incluye títulos de tareas, asuntos de preguntas y el cuerpo del cierre: el filtro de lo que va al panel se define por
   campos permitidos.
-- Un intent mediano (`dormidas-motivo`) tiene 32 participantes y más de 100 hitos: en unos 390 px no entra entero.
+- Un intent mediano (`dormidas-motivo`) tiene 32 participantes y 82 hitos: en unos 390 px no entra entero.
 - Vecino: `dormidas-motivo` cambia `panel.tsx`, `fuentes.ts`, `protocol.ts` y `estado`. No se toca código hasta que esté en `main`.
