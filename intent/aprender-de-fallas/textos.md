@@ -70,3 +70,29 @@ Reemplaza la línea «Si falló, debajo va …»:
 ```text
 Problemas del entorno (qué falló, qué frenó y si sigue, o «No hubo.»),
 ```
+
+## 5. Corrección de la sección 2, tras la verificación (propuesta, sin OK de Denis)
+Motivo: seis de seis agentes nuevos anotaron como capa el lugar del arreglo y no lo que debió atrapar la falla (E133 d, E135 a), y el
+adversario mostró que el texto no dice qué anotar en el primer caso ni manda buscar casos anteriores (`r_91852ae1f72f`,
+`r_370e65059713`). Con este texto, nueve de nueve agentes lo hicieron bien. El resto de los textos queda igual.
+
+Reemplaza la viñeta «Capa»:
+
+```text
+  - **Capa:** lo más fuerte que podía atrapar la falla: `control` (bloquea o avisa solo), `test`,
+    `regla` (obligación escrita que un agente lee) o `ninguna`, con su motivo. Es la que debió
+    atraparla, no la del arreglo: el cambio va ahí y, si va a una más débil o no hay, la capa queda igual
+    y decís por qué.
+```
+
+Reemplaza la viñeta «Regla nueva»:
+
+```text
+  - **Regla nueva por iniciativa propia:** solo si ningún control ni test puede atrapar la causa y esa
+    misma causa, confirmada, aparece en dos tareas distintas, sin commit culpable ni PR en común (un
+    síntoma parecido no alcanza), o en una sola si es crítica (pierde datos, toca dinero o seguridad, o
+    deja `main` inutilizable), y lo aclara. Buscala antes en los otros `avance.md`, también en
+    `intent/archivo/`; si es el primer caso y no es crítica, va `capa: regla · cambio: sin regla, primer caso`.
+    La regla dice cuándo aplica y cubre solo esos casos; el cambio los cita y agrega «sin contrastar».
+    Corregir un texto ambiguo no es una regla nueva.
+```
