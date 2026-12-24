@@ -96,3 +96,6 @@ control de `4b364e7` salió con 1. Workers en marcha, Sonnet 5.6, cada uno en su
   orquestador, que `worktree ps` confirma; tarda lo mismo que antes (2,6 s contra 2,8 s; el control corta a los 7). Riesgo aceptado: si una pestaña
   despierta con otro handle, su aviso `sin_mandar` deja de verse hasta que termine otro turno (el archivo lleva el handle viejo).
 - **T5 aceptada** (`7375b28`): 84 caracteres más en `SKILL.md`; `test_skill` y `tests/readme.sh` OK. README contrastado con el código; se le sumó «entrá al».
+- Trajo `main` con `aprender-de-fallas` (`26d203a`, ya publicada y limpia); el control de `4b364e7` dio 1 antes y después.
+- **T4 en marcha:** `ctx_3ee9a12130bb`, rama `preguntas-al-panel/medida`. **T6 y las revisiones** esperan a las 23:04, con `claude`: la cuenta personal
+  estaba al 89 % a las 20:16 y la comparten siete orquestadores.
