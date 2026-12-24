@@ -27,7 +27,8 @@ Sos el arquitecto (house rules 8.3). Solo lectura: no toques código, spec ni re
   nadie, `worktree ps` ya lo trae. Es uno por worktree y no por run, no trae fecha y Denis puede usarlo para otra cosa.
 - **C. Tarea `espera: <motivo>` en el run propio**, que se completa al retomar. Es por run, trae `created_at`, no
   despierta a nadie, sobrevive a un traspaso y `estado` ya lee las tareas (`task_status`, `:557`, solo cuenta
-  `paso <n>:` y `prueba final`). Son dos comandos por espera. Sin probar: crear y completar la tarea desde `aislado`.
+  `paso <n>:` y `prueba final`). Son dos comandos por espera. Probado desde
+  `aislado`: se crea, `estado` la lee sin contarla como paso y se completa.
 - **D. Archivo propio vía el socket de `freno`.** Agrega una operación a la parte más delicada. La descarto.
 
 ## Mi elección
