@@ -167,3 +167,12 @@ El `aislado` con el aviso de traspaso y la carpeta de ramas protegida está en `
 
 **Pendiente:** ramas locales `dormidas-motivo-p1/…` a `p10/…`, integradas y sin worktree: `freno limpiar` en el cierre. Sin preguntas
 abiertas, despertadores ni procesos de fondo.
+
+## 2026-12-24 · retomada · run run_1f7ed11f4ff3
+
+Corrige el traspaso anterior: el diálogo no frena a los workers de los pasos 2 y 3 (`msg_754a9bef8b05`, y `worktree ps` a las 13:24
+muestra una corrida en segundo plano activa en cada uno). El paso 2 espera `tests/plugin.sh`; el paso 3, `plugin.sh`, `espejos.sh` y la
+simulación de E132. Adentro de `aislado`, `espejos.sh` puede tardar más de 35 minutos y `plugin.sh` falla en `supervisar/tests` por el
+freno de git: esas dos valen corridas afuera. Si terminan y alguno no reporta, se avisa al supervisor; las pestañas no se tocan.
+
+Los dos diffs ya se leyeron enteros (el del paso 2, sin commitear) y siguen el plan; faltan los checks y el `worker_done`.
