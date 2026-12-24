@@ -34,3 +34,5 @@
   de trading-engine en `intent/review-md/fallas-repetidas.md`. Acá quedan los `fix` y los escapes de project-supervisor,
   en `intent/aprender-de-fallas/fallas-repetidas.md`, después del plan. Los dos usan el criterio de caso distinto de la
   respuesta de Fable, sección 2.
+- **Respuesta 2 de 3:** `msg_000c8ed31a8c` → a) el principio en house rules y el detalle en la skill
+  (`msg_e60931231075`). Decide el lugar; el texto va aparte para el OK de Denis. Sigue abierta la 3.
