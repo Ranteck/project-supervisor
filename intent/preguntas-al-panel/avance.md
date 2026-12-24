@@ -67,3 +67,6 @@ Retomó el run `run_8c36e1fb7718` con `claude-personal`; alta `msg_45ea0574d0bd`
 - **Riesgo al integrar** (`msg_225c72f259ce`, del orquestador de `observabilidad-panel`): su plan en borrador también cambia las dos
   copias de `estado`, `protocol.ts`, `fuentes.ts`, `panel.tsx` y sus tests. Quien integre después trae `main`, resuelve y vuelve a
   fijar el release. No se agrega a `plan.md` mientras Denis lo tiene en aprobación.
+- **Sin push hasta nuevo aviso** (`msg_f4fb2872ecee`, del supervisor, 19:13): no pushear ninguna rama a origin ni a los espejos, ni traer
+  `main` o `aprender-de-fallas/orq`, hasta que avise. El trabajo local sigue. Esta rama está limpia: sale de `dca04b3`, no trajo nada
+  después y no está en origin.
