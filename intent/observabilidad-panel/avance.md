@@ -170,3 +170,12 @@ tiempo está en `notas/spec-linea-anterior.md`.
 palabras, registrar con `hallazgo` y mandarle a Denis enmienda y spec en una `pregunta:` con gate.
 
 **Cuenta para workers** (`msg_caf34335099a`): hasta las 23:00, `claude-personal`, Sonnet donde alcance; después, `claude`.
+
+## 2026-12-24 · relevo a la cuenta personal · sesión 329f2116-d5f3-47f4-abf2-3aa7aebdc4be
+
+La sesión anterior (`ea0d8197`) se quedó sin cuota en la cuenta principal hasta las 23:00. Mismo run; alta `msg_f004c2954084`, perfil
+`claude-personal`. En la bandeja no había respuestas de Denis.
+
+**Revisión del spec:** Codex (`ctx_0a0fd49ca496`) se quedó sin cuota sin empezar; parado y su tarea cancelada. La hace Sonnet 5.6 medium,
+`ctx_4b3f63e550d8` (`task_50c8564f5828`, `term_67634347-e9e0-4bbd-b78f-67c2cab2c873`), mismo encargo sobre `fce2087`, solo lectura en este
+worktree. Al llegar, lo mismo que decía la sección anterior. El gate de la `pregunta:` va sobre `task_582cd5b52c02`.
