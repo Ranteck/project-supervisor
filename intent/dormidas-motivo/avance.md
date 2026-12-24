@@ -53,3 +53,6 @@ toca «Dormida» ni sus botones.
 **Vale para cualquier versión:** el motivo va en el `spec` de la tarea `espera:`, porque Orca corta el título a 80 (medido); el comando,
 con comillas simples; la lista usa los filtros de `dormidas` (un cerrado con pestaña viva no es quieto); una dormida con `blocked` sigue
 sin despertarse. La regla se probó en solo lectura con los trabajos abiertos el 2026-12-24 y clasificó bien los cuatro; ninguno dormido.
+
+**Pregunta abierta:** `msg_d8f8794bd1d0` (a: lista de solo lectura; b: completo; c: dejarlo), con gate sobre `task_7d7fe6a8d7e5`, provisoria: al contestar se
+cancela y se rehace con su brief.
