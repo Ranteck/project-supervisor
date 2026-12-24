@@ -1,5 +1,5 @@
 # Intención: dormidas-motivo
-Autor: Denis · Estado: borrador · Fecha: 2026-12-23
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-23 · Firmó: Denis
 
 ## Problema
 El panel lista los trabajos con la pestaña dormida, pero no dice qué espera cada uno. Denis despertó una
