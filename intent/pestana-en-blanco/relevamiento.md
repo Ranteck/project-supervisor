@@ -29,8 +29,9 @@ Eligió «a) Arreglo aparte, ya, empezando por encontrar la causa» (`msg_e6d993
 
 ## Causa (orquestador, 2026-12-23)
 
-**Conclusión:** la falla está en Orca 1.4.321, no en `supervisar-orca/src/reabrir.ts`. Se reprodujo el 2026-12-24 con pestañas
-de prueba y el CLI, sin código del panel (`prueba.md`, intento 2; una corrida). El mecanismo exacto sigue sin confirmar.
+**Conclusión:** la falla está en Orca 1.4.321, no en `supervisar-orca/src/reabrir.ts`, y es intermitente. Se reprodujo el 2026-12-24 con
+pestañas de prueba y el CLI, sin código del panel: 1 de 5 despertares (`prueba.md`, intentos 2 y 3). La causa dentro de Orca queda sin
+determinar: se descartó una hipótesis y la otra no se confirmó.
 
 **Corrección a la tabla:** a las 21:47 la pestaña no la despertó el panel. A las 21:47:28 Denis contestó una pregunta en el panel; esa
 respuesta (`msg_52031e6a44f4`) iba al run de la pestaña dormida y Orca la despertó para entregarla. La sesión que se creó y cerró medio
@@ -51,7 +52,7 @@ Los cuatro despertares que sí se conectaron llevaban entre 42 y 81 minutos dorm
 
 **Hipótesis 1, descartada:** que fallaran las pestañas que se duermen con la vista montada. En el intento 2 esa se conectó y falló la otra.
 
-**Hipótesis 2, sin confirmar:** falla la que ya tenía la vista desmontada al dormirse. En el código de la ventana
+**Hipótesis 2, no confirmada** (en el intento 3 predecía dos en blanco y no hubo ninguna)**:** falla la que ya tenía la vista desmontada al dormirse. En el código de la ventana
 (`out/renderer/assets`):
 1. Al ocultarse, una vista se desmonta a los 5 minutos, salvo la oculta más reciente (`App-*.js`, `hotRetainMs`).
 2. Una pestaña sin proceso no cumple la condición para seguir desmontada (`B2`, `V2`): al dormirse, Orca la vuelve a montar, oculta y sin

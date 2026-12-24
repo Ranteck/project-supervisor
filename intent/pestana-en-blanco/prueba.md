@@ -53,3 +53,7 @@ Igual que antes, con tres workspaces nuevos (`prueba-blanco-a`, `-b` y `-c`) y e
 | otro | sin explicación: se reporta la reproducción sin causa |
 
 No hay intento 4 para buscar el mecanismo: Orca tiene su código fuente y el reporte alcanza con la reproducción.
+
+**Resultado, 2026-12-24 00:32 a 01:04, válido** (`msg_8ee8b404587b`): las tres se conectaron al mostrarlas y se vieron bien. Es la fila
+«otro»: la hipótesis 2 no se confirma. No la refuta del todo, porque acá se despertaron entre 1 y 8 segundos después de dormirse, y en
+el intento 2, a los 13. Se reporta la reproducción sin causa.
