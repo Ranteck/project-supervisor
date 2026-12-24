@@ -30,7 +30,7 @@
 - Falta: recortar `plan.md` a 750 palabras, revisarlo con contexto fresco y mandar la `pregunta:` a Denis.
 
 ## 2026-12-24 · traspaso · sesión 389f02ca-a6b0-4033-b810-50a024b085e9
-- **Hecho:** spec aceptado por Denis; consulta 8.3 aplicada; plan en borrador (`eb2cce5`), 775 palabras.
+- **Hecho:** spec aceptado por Denis; consulta 8.3 aplicada; plan en borrador (`1bd4503`), 775 palabras.
 - **Decisiones:** las del plan y `consultas/1-plan-respuesta.md`. Sin revisión cruzada 8.4: no hay contrato
   público ni datos que migrar; alcanzó con la 8.3 (criterio del orquestador).
 - **Descartes:** registro nuevo en el hook de `freno` y SHA de `avance.md` como fuente (motivos en la respuesta);
@@ -45,7 +45,7 @@
   (Claude en `aislado`; Codex sin prueba vigente) y `pregunta:` a Denis.
 
 ## 2026-12-24 · plan, revisión fresca · run run_963369fe54ed · task_418bff78d51e
-- Veredicto sobre `9625a06`: con cambios (seis importantes, siete menores), todos aplicados tras comprobarlos en el
+- Veredicto sobre `ad64c34`: con cambios (seis importantes, siete menores), todos aplicados tras comprobarlos en el
   código. Sin segunda pasada: los arreglos toman la redacción que propuso el revisor.
 - Sin comprobar: que el runner de GitHub deje usar `bwrap` al habilitar los namespaces; lo dirá la primera corrida.
 - Las claves de trading-engine las busca Denis con un script que imprime solo rutas: ningún agente puede leerlas.
@@ -81,7 +81,7 @@
   orquestador, no al mandarlo.
 
 ## 2026-12-24 · paso 1 aceptado · run run_963369fe54ed · task_13b7ede31e76 y arreglo task_532b471e55fb
-- Revisado el diff completo (`6485b3b`). Dos arreglos pedidos en la revisión: una rama sin alta queda sin resolver, no
+- Revisado el diff completo (`7063d1b`). Dos arreglos pedidos en la revisión: una rama sin alta queda sin resolver, no
   «no delegada»; un error al contar deja «Sin datos» y no tira `metricas`.
 - Corrido por el orquestador en `aislado`: medidas, metricas, cierre, nivel, traza, control y responder en verde; estado
   107 de 108, con `git branch -d` negado por `aislado` también en la base.
@@ -96,9 +96,9 @@
   aprobada, antes de pedir el freno de integrar, para integrar seguido y repetir `probar-frenos` una sola vez.
 
 ## 2026-12-24 · pasos 2 y 3 integrados en la rama, sin aceptar · run run_963369fe54ed · task_77255001fbb4 y task_e3c649993539
-- **Paso 2** (`2b416a7`, más las definiciones de gravedad en `SKILL.md`): E127 y E132 corridos con Sonnet en sesión
+- **Paso 2** (`dfc1c90`, más las definiciones de gravedad en `SKILL.md`): E127 y E132 corridos con Sonnet en sesión
   aislada cumplen sus criterios. Se acepta con el OK de Denis sobre `reglas-para-ok.md`.
-- **Paso 3** (`78b96a5`): diff revisado; `tests/test_ci.py` en verde. En `aislado` la corrida completa da rojo por el git
+- **Paso 3** (`8b8a605`): diff revisado; `tests/test_ci.py` en verde. En `aislado` la corrida completa da rojo por el git
   reemplazado (`freno`, `aislado`, `firma` y otras). Se acepta con la corrida de GitHub: verde, exclusiones cerradas y un
   rojo provocado que le llegue a Denis.
 - Excluida entera: `tests/plugin.sh`, que repite las suites. En GitHub quedan sin correr su `claude plugin validate`, que
@@ -108,7 +108,7 @@
 
 ## 2026-12-24 · paso 2 aceptado · run run_963369fe54ed · task_77255001fbb4
 - Denis aprobó las reglas (`msg_243db792449a`, a, sobre `msg_7330b7c8a238`), con el texto de `reglas-para-ok.md` en
-  `c59c9a4`. Si cambia ese texto, hace falta otro OK. No incluye el freno al integrar.
+  `6f4a8dc`. Si cambia ese texto, hace falta otro OK. No incluye el freno al integrar.
 
 ## 2026-12-24 · code-review high · run run_963369fe54ed · r_b993891c0e8a
 - Cuatro importantes en la cuenta, comprobados y por arreglar junto con lo de los adversarios (`task_721eab092369`,
@@ -117,3 +117,12 @@
 - Decisión del orquestador: `Fixes:` y `Severity:` se leen de todo el mensaje y no solo del último bloque, distinto de lo
   que propuso Fable. Dato que faltaba: cuatro commits de `main` los separan con una línea en blanco (`1e22521`,
   `2d0d662`, `68019d6`, `ade6645`), y uno esconde una regresión real (`7d0776a`). Las 7 contadas a mano son al menos 8.
+
+## 2026-12-24 · publicar la rama · run run_963369fe54ed
+- Denis eligió publicarla sin los nombres de los archivos con claves de trading-engine (`msg_c7e7a55d9299`, b, sobre
+  `msg_07c39eaa2d73`). Se reescribieron los 26 commits sin publicar que los tenían o los heredaban; el resto del
+  contenido es idéntico. Los SHA de este archivo son los nuevos; los de tareas y mensajes de Orca, los viejos:
+  `6485b3b`→`7063d1b`, `2b416a7`→`dfc1c90`, `9f7c0e6`→`e288e0a`, `78b96a5`→`8b8a605`, `c59c9a4`→`6f4a8dc`.
+- Las ramas locales `revision-por-riesgo-p<n>/…` tienen los commits viejos: **no se publican ni se mergean**; lo que
+  salga de ellas entra con `cherry-pick`.
+- El OK cubre los arreglos que pida la primera corrida y un rojo a propósito; no integrar a `main`.
