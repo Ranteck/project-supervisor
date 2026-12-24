@@ -90,3 +90,10 @@
 - `review-md` propone una 6.8 (`msg_28550016f475`; redacción vigente, según `msg_543da39e222f`): «When you review a change, also
   follow the REVIEW.md at the repo root, if there is one.» No choca con el cambio de la 9.1, así que no se le contesta.
 - **Pendiente de la tarea 3:** cuando esté el texto de la 9.1, pasárselo a `run:run_fa9847213c8f`.
+
+## 2026-12-24 · plan aceptado y en duda
+- Denis aceptó el plan en el panel (`msg_05e920e01427`, a, sobre `msg_0aa2d198be7c`). Enseguida, en esta pestaña: «Esto me da la
+  pregunta si valía la pena hacer todo este lío o se seguía y se aceptaba como límite, como problema y listo».
+- El plan sigue en borrador, sin pasos creados ni workers, hasta que conteste `msg_a09431f568e2`: a) achicarlo a los textos (tarea 3; pide
+  enmendar el intent, con su OK), b) plan completo, c) límite aceptado. Recomendada, a: hay 11 escapes en total, y `review-md`
+  ya agrupó las fallas repetidas de los hallazgos.
