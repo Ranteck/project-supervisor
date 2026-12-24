@@ -94,6 +94,17 @@ Each folder (`supervisar/`, `orquestar/`, `handoff-clear/`, `ai-native-sdlc/`, `
 - All changes and pull requests are made here in `Ranteck/project-supervisor`.
 - Direct commits to the mirror repositories are not accepted: publishing splits each folder and fast-forwards the mirror's `main`, so direct commits on a mirror break synchronization.
 
+## Checks
+
+[`.github/workflows/chequeos.yml`](.github/workflows/chequeos.yml) runs the repository's tests from a clean copy on every push and pull request. A failed run is reported by GitHub and does not block merging. One job copies the repository with read access; the job that runs the code has no permissions.
+
+[`tests/ci.py`](tests/ci.py) finds `test_*.py`, `*test.sh` and `tests/*.sh` anywhere in the repository, so new tests run without registering them. Tests that do not run are listed with a reason in [`tests/ci-exclusiones.txt`](tests/ci-exclusiones.txt), and every run prints what it excluded or skipped.
+
+```sh
+python3 tests/ci.py                    # everything
+python3 tests/ci.py supervisar/tests   # one folder or file
+```
+
 ## License
 
 MIT
