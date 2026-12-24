@@ -29,8 +29,8 @@ Eligió «a) Arreglo aparte, ya, empezando por encontrar la causa» (`msg_e6d993
 
 ## Causa (orquestador, 2026-12-23)
 
-**Conclusión:** la falla está en Orca 1.4.321, no en `supervisar-orca/src/reabrir.ts`. El mecanismo de abajo sale de leer su código y
-encaja con los registros, pero todavía no se reprodujo a propósito.
+**Conclusión:** la falla está en Orca 1.4.321, no en `supervisar-orca/src/reabrir.ts`. Se reprodujo el 2026-12-24 con pestañas
+de prueba y el CLI, sin código del panel (`prueba.md`, intento 2; una corrida). El mecanismo exacto sigue sin confirmar.
 
 **Corrección a la tabla:** a las 21:47 la pestaña no la despertó el panel. A las 21:47:28 Denis contestó una pregunta en el panel; esa
 respuesta (`msg_52031e6a44f4`) iba al run de la pestaña dormida y Orca la despertó para entregarla. La sesión que se creó y cerró medio
@@ -49,20 +49,20 @@ segundo antes es la terminal temporal con la que el plugin manda la respuesta. A
 En las dos de la mañana se supone que el foco fue a la pestaña recién despertada: el registro no une los dos ids.
 Los cuatro despertares que sí se conectaron llevaban entre 42 y 81 minutos dormidos.
 
-**En el código de Orca** (ventana, `out/renderer/assets`):
-1. Al ocultarse, una vista se desmonta a los 5 minutos, salvo la oculta más reciente, que queda montada sin vencimiento
-   (`App-*.js`, `hotRetainMs`).
-2. Si la pestaña hiberna con la vista montada, la vista guarda un pedido de despertar (`hibernatedWakeTarget`, `TerminalPane-*.js`).
-3. Al mostrarla, `consumeHibernatedAgentWake` reconecta solo si la ventana ya tiene el id de la terminal en `ptyIdsByTabId`. Si no lo
-   tiene y el registro de dormida ya se borró, descarta el pedido y no vuelve a intentar.
-4. Una vista desmontada se monta de cero al enfocarla y se conecta. Reabrir Orca hace lo mismo.
+**Hipótesis 1, descartada:** que fallaran las pestañas que se duermen con la vista montada. En el intento 2 esa se conectó y falló la otra.
 
-**Deducido:** en las dos en blanco la vista seguía montada, porque nadie cambió de workspace entre que se durmió y que despertó, y era la
-última visitada. En las que anduvieron se habían visitado otros después, o se reinició Orca. Eso explica también que el 21:47 no se
-arreglara al ir y volver cinco veces entre workspaces.
+**Hipótesis 2, sin confirmar:** falla la que ya tenía la vista desmontada al dormirse. En el código de la ventana
+(`out/renderer/assets`):
+1. Al ocultarse, una vista se desmonta a los 5 minutos, salvo la oculta más reciente (`App-*.js`, `hotRetainMs`).
+2. Una pestaña sin proceso no cumple la condición para seguir desmontada (`B2`, `V2`): al dormirse, Orca la vuelve a montar, oculta y sin
+   terminal, con el pedido de despertar en espera.
+3. Si el despertar viene por detrás, al mostrarla `consumeHibernatedAgentWake` puede descartar ese pedido sin conectar, y nada lo reintenta.
 
-**Sin comprobar:** que `ptyIdsByTabId` quede sin el id cuando despierta el proceso principal de Orca. Es el paso que falta para dar el
-mecanismo por probado, y pide una reproducción.
+**A favor:** en el intento 2, 26 ms después de dormirse `montada`, Orca conectó sola otra pestaña oculta. Es lo que hace el punto 2: al
+salir una de la cuenta, otra pasa a ser la oculta más reciente y se monta.
+
+**Sin explicar:** por qué anduvieron las cuatro que llevaban más de 40 minutos dormidas. Puede ser otro límite de 15 minutos para vistas
+ocultas (`retentionTtlMs`), que las desmonte de nuevo.
 
 **GitHub** (búsqueda del supervisor, `msg_66d7c3b80181`; por texto, sin Discussions): ningún issue igual y ninguna versión posterior a la
 1.4.321. El más parecido es stablyai/orca#73557, cerrado en la 1.4.315: ahí Orca mataba la sesión; acá sigue viva y sin vista.

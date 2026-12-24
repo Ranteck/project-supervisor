@@ -31,3 +31,23 @@ Denis. Conviene correrla cuando Denis deje la PC, prendida y sin suspender.
 ## Intentos
 - **1, 2026-12-23 23:31, no válido:** a las 23:44 alguien cambió de workspace, antes de que las pestañas se durmieran
   (`msg_ff3922366faa`). No dice nada sobre la hipótesis.
+- **2, 2026-12-23 23:56 a 2026-12-24 00:28, válido** (`msg_5fbfef27b57c`): `montada` se conectó 49 ms después de mostrarla y se vio bien;
+  `control` quedó en blanco, sin `session-attached`. La falla se reproduce sin el panel y la hipótesis 1 es falsa. `control` fue la primera
+  en mostrarse, en dormirse y en despertar, y la última en volver a mostrarse: esos órdenes quedaron mezclados.
+
+## Intento 3
+**Hipótesis 2:** falla la que tenía la vista desmontada al dormirse, sin importar el orden en que se despierta o se muestra.
+
+Igual que antes, con tres workspaces nuevos (`prueba-blanco-a`, `-b` y `-c`) y estos órdenes:
+1. Mostrar `a`, `b`, `c` y después el workspace del supervisor. `c` queda como la oculta más reciente.
+2. Con las tres dormidas, despertarlas al revés, `c`, `b`, `a`, dentro de los dos minutos.
+3. Mostrar `a`, `c`, `b`, 10 segundos cada una, con captura.
+
+| Resultado | Qué dice |
+| --- | --- |
+| `a` y `b` en blanco, `c` bien | hipótesis 2 confirmada |
+| solo `c` en blanco | falla la primera en despertar, no depende de la vista |
+| solo `b` en blanco | falla la última en mostrarse |
+| otro | sin explicación: se reporta la reproducción sin causa |
+
+No hay intento 4 para buscar el mecanismo: Orca tiene su código fuente y el reporte alcanza con la reproducción.

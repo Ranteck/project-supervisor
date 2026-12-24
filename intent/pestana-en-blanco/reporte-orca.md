@@ -1,6 +1,7 @@
 # Borrador del reporte para stablyai/orca
 
-Sin publicar: pide el OK de Denis sobre este texto. Destino a decidir: comentario en #73557 o issue nuevo.
+**Desactualizado:** el intento 2 descartó la causa que describe. Se reescribe con el intento 3.
+Sin publicar: pide el OK de Denis sobre el texto final. Destino a decidir: comentario en #73557 o issue nuevo.
 
 ---
 
