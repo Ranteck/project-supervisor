@@ -55,3 +55,4 @@
   `quality` ya corre las pruebas con cobertura.
 - Para la tarea 3: `test_skill.py` está en dos carpetas y no importa en un mismo proceso; las de
   `intent/archivo/menos-tokens` entran por nombre y `test_configurar` no terminó en 60 s.
+- Pregunta a Denis por el plan: `msg_04f661104ee5`, abierta; frena `task_669361790594`.
