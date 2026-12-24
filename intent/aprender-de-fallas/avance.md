@@ -202,3 +202,5 @@ causa: el texto de «Capa» define la capa y enseguida dice «El cambio va ahí�
   Denis lo pide; el registro es `intent/review-md/fallas-repetidas.md`.
 - **Cuenta de los workers:** hasta las 23:00 los nuevos van con `claude-personal`; después, otra vez con `claude` (Denis, `msg_bc916a7338e8`, a,
   sobre `msg_42fbd63acdb9`). La prueba final sigue como está.
+- **Muestras de la prueba final:** leí yo E133 (las tres), E134 (las tres), E135-1, E136-1, E136-2 y E137 (las tres): cumplen sus criterios. Faltan E84, E85,
+  E135-2, E135-3 y E136-3, y el resultado de las suites, que siguen corriendo.
