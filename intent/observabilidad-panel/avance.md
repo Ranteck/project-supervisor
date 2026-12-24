@@ -129,3 +129,18 @@ solo lo medido y termina con la siguiente señal del trabajo. **El inventario es
 
 **Lo próximo de la vista:** espera a que haya trabajos aislados con tokens y costo en `traza` (enmienda del 2026-12-24). Entonces: repetir los
 números sobre datos nuevos, reescribir `spec.md` con el contrato como anexo y revisarlo con el criterio de cierre de Fable (punto 3.4).
+
+## 2026-12-24 · en pausa a la espera de datos · sesión 0941d469-f333-4b54-a674-59f6698212f1
+
+**Hecho.** Trabajo partido en dos con el OK de Denis, inventario de `traza` completo y contrato corregido (`notas/contrato-preparado.md`). El spec de
+`telemetria-aislado` está aceptado y lo lleva su orquestador (`run_63f35b3c4c6b`, `feat/telemetria-aislado`).
+
+**Cuándo retomar:** con `telemetria-aislado` en `main`, instalado, y al menos un trabajo aislado con tokens y costo en `traza`.
+
+**Lo próximo, en orden.**
+1. Traer `main` y repetir los números de `notas/inventario-*.md` con trabajos nuevos. La foto usada estaba en `/tmp/inventario-traza/` y puede no estar.
+2. Reescribir `spec.md` para la vista sola (sin REQ-1 ni REQ-2), con el contrato en `decisiones/1-contrato-de-la-linea.md` y sus límites conocidos en Concerns.
+3. Una revisión con el criterio de cierre de Fable (`consultas/fable-spec-respuesta.md`, punto 3.4) y después el OK de Denis.
+4. Plan desde `notas/plan-preparado.md`, sin su paso 1, que ya es de `telemetria-aislado`.
+
+**Pendientes.** Sin preguntas abiertas, gates, workers ni despertadores. Los worktrees `p1` a `p7` están borrados. Nada para Fable.
