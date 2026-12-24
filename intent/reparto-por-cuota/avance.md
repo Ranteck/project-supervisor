@@ -56,3 +56,11 @@
   `reparto-por-cuota-p1/revision-spec` (motivo sin averiguar) y no se probó con `-p2`; se reintenta al cerrar.
 - **Preguntas abiertas:** `msg_4c60b8623f6f` (telemetría, no frena nada). Sin workers, despertadores ni procesos.
 - **Lo próximo:** completar el plan, revisión fresca en `reparto-por-cuota-p3/revision-plan` y `pregunta:` a Denis.
+
+## 2026-12-24 · plan, borrador · sesión 00ce6e40-38f7-4b5e-959e-738db6eeabb6
+- `msg_4c60b8623f6f` (telemetría en segundo plano) quedó retirada: Denis decidió que la arregla `observabilidad-panel`
+  (`run_164aee6c97c5`; `msg_351cd74493cb`). Ese arreglo y `cuenta-principal` tocan `aislado`: vencen los certificados de
+  los ejecutores cuando entren.
+- Los nombres de los formatos compartidos están en `decisiones/1-formatos.md`, para que las tareas 1 a 3 vayan en
+  paralelo. Una skill cambiada no pide permiso de activación en su worktree (comprobado con `freno comprobar`); integrar,
+  sí.
