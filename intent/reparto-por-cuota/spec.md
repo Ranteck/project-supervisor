@@ -8,17 +8,17 @@ personal y Claude principal.
 - REQ-1 MUST: el orquestador declara el tipo y si Sonnet alcanza; recibe proveedor, modelo, esfuerzo y motivo,
   fijos al lanzar. Origen: «Reparto según la cuota».
 - REQ-2 MUST: ve cuánto queda por bolsa, renovación y hora de lectura. Origen: «cada bolsa por separado».
-- REQ-3 MUST: las cuotas se leen fuera de `aislado`, con perfil explícito y nunca de la status line; adentro llegan
+- REQ-3 MUST: las cuotas se leen fuera de `aislado`, con perfil explícito, nunca de la status line; adentro llegan
   sin credenciales ni cuentas. Origen: «perfil explícito».
 - REQ-4 MUST: una lectura fallida o de más de 15 minutos es «desconocida»: se lanza, después de las que alcanzan.
   Una bajo el umbral sigue así hasta renovarse. Origen: «Si una lectura falla».
 - REQ-5 MUST: entre las que se pueden lanzar (en segundo plano, solo certificados), orden: Claude
   personal si Sonnet alcanza, Codex, Gemini y Claude/GPT. La principal no se elige sola. Origen: «puede ser más
   rápido».
-- REQ-6 MUST: bajo el umbral, prueba otra bolsa; después, el nivel bajo si el tipo lo admite; si no, dice cuál se
+- REQ-6 MUST: bajo el umbral, prueba otra bolsa; después, nivel bajo si el tipo lo admite; si no, dice cuál se
   renueva primero. Origen: «cantidad de esfuerzo».
-- REQ-7 MUST: un modelo fijado por Denis o una regla no se sustituye; si no alcanza, rige lo que prevé su regla. Un
-  tope no se lanza y Denis recibe una pregunta con lo que queda y lo que gastaría. Origen: «revisar si vale la pena».
+- REQ-7 MUST: un modelo fijado por Denis o una regla no se sustituye; si no alcanza, rige lo que prevé su regla o, si
+  es tope, no se lanza y Denis recibe una pregunta con lo que queda y lo que gastaría. Origen: «revisar si vale la pena».
 - REQ-8 MUST: un concilio recibe Codex y Antigravity; Claude personal reemplaza al que falte; con uno solo, avisa.
   Origen: REQ-1.
 - REQ-9 MUST: todo despacho registra tipo, modelo, esfuerzo, duración y resultado (aceptado, con arreglo, fallido,
@@ -26,7 +26,7 @@ personal y Claude principal.
 - REQ-10 MUST: `metricas` muestra cobertura, cortes y esperas por cuota, y duración por tipo y modelo; el primer
   mes es la base. Origen: Métrica.
 - REQ-11 MUST: tabla, cuota, esfuerzo, Sonnet sin cuota y prueba de subagentes se mudan del `CLAUDE.md` global a un
-  solo script o skill, que este nombra, con lo que cambian REQ-4 a 8. Origen: «script aparte».
+  solo script o skill, que este nombra, con los cambios de REQ-4 a 8. Origen: «script aparte».
 
 ## Tipos y umbrales
 
@@ -46,7 +46,8 @@ Claude personal: Sonnet low en bajo, medium en medio; no cubre alto.
 | medio | 20 % | 5 % | 17 y 3 (9 de cada 10, n 41) |
 | alto, tope | 35 % | 10 % | 28 y 5 (Astra, n 2) |
 
-Medido solo en Codex (`medicion.md`). Si falta una ventana, decide la otra. Se revisan con 30 despachos por nivel.
+Medido solo en Codex (`medicion.md`). Si falta una ventana, decide la otra. Se revisan con 30 despachos por nivel y OK
+de Denis.
 
 ## Escenarios
 - Elegir (REQ-1, 2, 5): GIVEN Claude personal con 10 % y Codex con 60 % · WHEN se pide implementar y Sonnet alcanza ·
