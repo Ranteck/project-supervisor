@@ -24,6 +24,14 @@ Denis; las skills `ai-native-sdlc` y `turno-noche`; `hallazgo` y `metricas`; `HO
 - Sin registro, base de datos, repo ni rutina nuevos: sale de lo que ya se escribe.
 - No agrega preguntas ni firmas para Denis.
 - Los cambios de reglas y skills pasan por el concilio y después por el OK de Denis.
+- Contra el sobreajuste: el control o el test entra con la primera falla y se prueba como pide 6.3. Una regla
+  entra cuando la misma causa, confirmada, aparece en dos tareas distintas y ningún control ni test puede
+  atraparla (H8, H12); dice cuándo aplica y no cubre más que esos casos. Una falla grave que no admite control
+  puede proponer una regla con un solo caso, y lo dice. Sin causa confirmada no sale regla ni control. Cada
+  propuesta dice contra qué casos se contrastó, o «sin contrastar».
+- «Los cambios con evidencia y siguiendo los 2 documentos» (Denis, 2026-12-24): cada cambio cita la falla que lo
+  motiva, dónde está registrada y en qué se apoya (fila del mapa, o informe y línea). Lo que no sale de los
+  informes se marca como criterio propio.
 
 ## Fuera de alcance
 - Lo que el mapa marca «no entra»: evals propias a gran escala, retiro de reglas por plazo,
@@ -43,3 +51,6 @@ Para el spec: en qué repo se hace la corrida de prueba.
 ## Cambios
 - 2026-12-22: Denis lo aceptó en la pestaña del supervisor («si, tal cual»), después de que se le
   explicara qué implica (decisiones del mensaje `msg_0607da370d36`).
+- 2026-12-24: se suman las dos últimas restricciones. Denis avisó «ojo con caer en un overfitting», pidió «los
+  cambios con evidencia y siguiendo los 2 documentos» (`msg_35bcbbe25244`) y consultar antes a Fable
+  (`respuesta-fable-sobreajuste.md`).
