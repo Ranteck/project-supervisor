@@ -1,5 +1,5 @@
 # Intención: que una pestaña despertada no quede en blanco
-Autor: Denis · Estado: borrador · Fecha: 2026-12-23
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-23 · Firmó: Denis
 
 ## Problema
 Una pestaña dormida a veces vuelve en blanco: el agente retoma y trabaja, pero no se ve nada hasta reabrir Orca. Denis: «La desperté y
