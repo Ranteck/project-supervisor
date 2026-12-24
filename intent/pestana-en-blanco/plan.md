@@ -1,5 +1,5 @@
 # Plan: que una pestaña despertada no quede en blanco (desde spec.md 2026-12-24 e intent.md 2026-12-23)
-Estado: borrador
+Estado: aceptado · Firmó: orquestador · Revisión: ctx_fcc22aa77930
 
 ## Archivos que cambian
 - `intent/pestana-en-blanco/reporte-orca.md` (existe, desactualizado): se reescribe entero.
