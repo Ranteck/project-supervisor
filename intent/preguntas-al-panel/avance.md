@@ -99,3 +99,12 @@ control de `4b364e7` salió con 1. Workers en marcha, Sonnet 5.6, cada uno en su
 - Trajo `main` con `aprender-de-fallas` (`26d203a`, ya publicada y limpia); el control de `4b364e7` dio 1 antes y después.
 - **T4 en marcha:** `ctx_3ee9a12130bb`, rama `preguntas-al-panel/medida`. **T6 y las revisiones** esperan a las 23:04, con `claude`: la cuenta personal
   estaba al 89 % a las 20:16 y la comparten siete orquestadores.
+
+## 2026-12-24 · línea de base de `medir.py` (desde 2026-12-18, antes de instalar el control)
+- Turnos: 606 del supervisor y 837 de los orquestadores. `frenado`, `aviso` y `sin_comprobar` todavía no aplican: no hay `sin-mandar.log`.
+- Candidatos a leer: 369 turnos de 103 sesiones; 318 con frases del control y 103 con pedidos fuera de su lista (52 con ambos).
+- Son candidatos, no escapes: nadie los leyó ni se cruzaron con el panel. La corrida tardó 22 s.
+- **T4 aceptada** (`6b5e158`): 6 tests OK y la corrida repetida da lo mismo.
+- **Frenaría más de lo estimado:** cruzando esos turnos con todas las preguntas mandadas, al menos 250 de 1.446 (17 %) tenían una frase sin mandar; la
+  decisión 1 decía cerca del 8 %. En una muestra al azar de 32, leída por el orquestador, la mayoría eran preguntas reales a Denis fuera del panel; el
+  ruido era sobre todo «abrí» en pasado, que la decisión ya acepta. El concilio tiene que mirar si «abrí» conviene.
