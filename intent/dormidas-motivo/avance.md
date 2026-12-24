@@ -495,3 +495,7 @@ Denis autorizó integrar (`msg_c48ee64a2a86`, respuesta `msg_e7f945e3514c`). `<p
 
 **Lo próximo:** con las dos respuestas, sacar de `intent/deuda.md` la captura si está vista, archivar en `intent/archivo/dormidas-motivo/`, integrar y publicar
 eso, y mandar `cierre:`.
+
+El supervisor hizo los pasos de afuera (`msg_2f0974f7ed4b`): el plugin de Claude en `e55337ab56c7` en los dos perfiles y `freno instalar`, exit 0. El registro
+de alcance «project» sigue en `04631f3a78f9`, sin efecto según el supervisor: los dos perfiles leen de la carpeta principal. Él avisa a los orquestadores que
+recarguen `supervisar`. Queda solo la respuesta de Denis a `msg_debe4d4f9470`.
