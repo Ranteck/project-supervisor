@@ -168,3 +168,24 @@ causa: el texto de «Capa» define la capa y enseguida dice «El cambio va ahí�
 - `main` traída hasta `dca04b3`.
 - **Lo próximo:** con a), aplicar la sección 5, correr las suites y lanzar la prueba final.
 - **Corrección aceptada:** `msg_ba9f33e8a932`, a, sobre `msg_c8f74e83a2ef`; aplicada en la skill tal cual. Va la prueba final.
+
+## 2026-12-24 · traspaso · sesión 4dd19247-6b79-4dc3-922a-e7a65589785b
+- **Motivo:** contexto. Sigue en foco, effort medium, perfil `claude`.
+- **Hecho:** pasos 1, 2 y 3 aceptados; corrección de «Capa» y «Regla nueva» aplicada en `032719b`. `main` traída hasta `dca04b3`.
+- **Worker activo:** prueba final, `task_0a3041f22f48` (`ctx_4f7d9f1f3e33`, `term_5d6b63e4-78c5-4849-8696-6be1aeea2c88`), en
+  `aprender-de-fallas-p8/prueba-final`, sobre `032719b`. Brief: `/tmp/adf/pf.md`; muestras: `/tmp/adf/pf/`; perfil: `/tmp/adf/perfil`.
+- **Suites del orquestador** sobre `main` traída: sin fallas en los módulos que terminaron; `test_probar_frenos` seguía corriendo y se
+  corta con esta pestaña. La prueba final corre todo de nuevo.
+- **Decisiones:** respuestas de Denis en este archivo; todas las preguntas contestadas. Denis preguntó en la pestaña si corregir
+  `ai-native-sdlc` valía la pena o era solo para este proyecto; se le contestó que la skill es global y que fuera de
+  project-supervisor el beneficio no está medido. No pidió cambios.
+- **Hallazgos abiertos:** `freno limpiar` negó borrar las ramas p1 a p4; faltan también p5, p6 y p7 (worktrees ya borrados). Se
+  reintenta después del merge. No se borran por otra vía.
+- **Fable:** nada pendiente.
+- **Lo próximo:** con el `worker_done`, comprobar su evidencia, registrarlo (paso 8 de supervisar) y anotar `hallazgo revision --paso
+  prueba-final`. Si aprueba: traer `main` si avanzó (ante cambios fuera de `intent/`, repetir la prueba final), mirar si el pipeline de
+  `revision-por-riesgo` corre `jam-noctura/tests`, y `freno comprobar --operacion integrar --destino main` (si pide OK, `freno pedir` y
+  pregunta con gate). Anotar el SHA previo, `freno integrar` y `freno publicar main`.
+- **Después del merge:** avisar a la sesión de house-rules (`term_5f5b289a-1c05-44d8-a76c-e43040ca18d5`; ya tiene el texto y el OK en
+  `msg_5363a1252745`) que aplique la 9.1, comprobar las tres copias, avisar a los runs vivos que recarguen las skills, limpiar,
+  archivar y mandar `cierre:`.
