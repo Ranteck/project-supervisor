@@ -272,3 +272,5 @@ Denis por el cartel de Antigravity; no frena nada. Si contesta que sí, Gemini r
 **Arreglo del paso 3 aceptado** (`0c68370`): E134 aprueba 3 de 3 (sonnet). Va a la segunda revisión, con Gemini, en `concilio-regla`.
 
 **Concilio de la regla cerrado: `aprobado`.** Gemini (`ctx_0ae7cc2790b7`) dio `con-cambios` con dos menores, descartados: el paso 9 ya limita el gate a lo que frena algo, y el criterio 4 de E134 calificó bien 3 de 3. Riesgo aceptado: «resolvé el impedimento» no habilita lo irreversible, que otra regla prohíbe. Faltan los pasos 1 y 2.
+
+**Paso 2 aceptado** (`4864e12`): `check` bien y `orca plugin test` 668/668, corridos también por el orquestador. Falta, con el paso 1: probarlo con la salida real de `estado` y las capturas a 320 px (escenario `te-toca`).
