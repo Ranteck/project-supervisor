@@ -209,3 +209,10 @@
   catalogo, test_ci, test_ci_adversario y readme.sh en verde.
 - **Coordinación:** `telemetria-aislado` (run_63f35b3c4c6b, en el plan) también va a cambiar `aislado`. Le propuse entrar después de esta
   rama; avisarle cuando esté en `main`.
+
+## 2026-12-24 · paso 3 aceptado · corrida 51660163839 · run run_963369fe54ed
+- Verde sobre `2e6478e`, con `main` (`dca04b3`): 1308 pruebas, 0 fallas, 13 excluidas y 4 salteadas, todas nombradas con su motivo. También
+  verdes `51658117764` y `51658259270`: la causa de la falla de `test_aislado` (`dash`) queda confirmada.
+- El rojo de `ee86fd9` (`51656654556`) repitió las mismas 10 pruebas de la primera corrida; ninguna nueva.
+- `telemetria-aislado` aceptó entrar después (`msg_d274cf91821e`); pide el SHA cuando esta rama esté en `main`.
+- **Falta:** evidencia del paso 4 (consulta `msg_6b760fb1bb0f` a trading-engine, sin respuesta), prueba final y freno de integrar.
