@@ -178,3 +178,12 @@
 - En curso: `pr-review-toolkit` (tests, errors, comments, types; Sonnet) sobre `main...ee86fd9`.
 - **Falta:** cerrar exclusiones con la corrida; rojo a propósito y que Denis confirme el aviso; evidencia del paso 4; traer
   `cuenta-principal` cuando esté en `main`; prueba final; freno de integrar.
+
+## 2026-12-24 · pr-review-toolkit · run run_963369fe54ed · r_2e06de1590a7
+- Los cuatro (tests, errors, comments, types; Sonnet) sobre `main...ee86fd9`: aprobado con cambios, sin críticos.
+- Arreglos en paralelo desde la punta de la rama, Sonnet: cuenta y README (`revision-por-riesgo-p11/arreglo-cuenta`: SHA perdidos de un
+  `Fixes:`, «sin datos» que parece cero, `crítica` en femenino, pruebas de `supervisar.principal` y `--reflog`) y corredor
+  (`revision-por-riesgo-p12/arreglo-corredor`: funciones `test_` sueltas y `async` que no corren).
+- Del orquestador: quitar «lista provisoria» de `tests/ci-exclusiones.txt` al cerrar la lista con la corrida de GitHub.
+- **Riesgo aceptado:** `firma` y `metricas` difieren si una importante reemplaza a una crítica; las reglas solo prevén lo contrario.
+- **Descartado:** partir la exclusión de `supervisar-orca/test` (así la fija el plan aceptado) y el comentario de `COLA`.
