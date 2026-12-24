@@ -1,5 +1,5 @@
 # 1. Cómo se reconoce una pregunta que no se mandó
-Estado: propuesta · Fecha: 2026-12-24 · Firmó: —
+Estado: aceptada · Fecha: 2026-12-24 · Firmó: Denis (con el spec, `msg_c5415d5f8b7d`)
 
 ## Contexto
 El control corre al terminar cada turno del supervisor o de un orquestador y tiene que saber si el texto final
@@ -32,4 +32,4 @@ encuentra muchas escapadas, se reconsidera C solo para los turnos sin «?».
 Sacar el control del plugin; `pregunta:`, el panel y `estado` siguen igual.
 
 ## Quién decidió
-El orquestador, `run_8c36e1fb7718`. Denis la aprueba con el spec.
+El orquestador, `run_8c36e1fb7718`; Denis la aprobó con el spec (`msg_c5415d5f8b7d`).

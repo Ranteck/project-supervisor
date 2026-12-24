@@ -1,5 +1,5 @@
 # Spec: preguntas al panel (desde intent.md 2026-12-24)
-Estado: borrador
+Estado: aceptado · Firmó: Denis · `msg_c5415d5f8b7d`
 
 - **Pestaña del flujo:** en un repo con supervisor, la suya o la de un orquestador que no mandó su cierre
   (`msg_1cde5ae41e30`).
