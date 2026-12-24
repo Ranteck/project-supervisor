@@ -1,5 +1,5 @@
 # Intención: preguntas al panel sin depender de la memoria del agente
-Autor: Denis · Estado: borrador · Fecha: 2026-12-24
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-24
 
 ## Problema
 Denis (2026-12-24, pestaña del supervisor): «todas estas preguntas no me están llegando el plugin a
@@ -46,3 +46,4 @@ Previas al spec:
 Para el spec: cómo se reconoce una pregunta (`hooks-comprobados.md`).
 
 ## Cambios
+- 2026-12-24: Denis lo aceptó como está por el panel (`msg_3e464eb8ac36`, a).
