@@ -189,3 +189,11 @@ causa: el texto de «Capa» define la capa y enseguida dice «El cambio va ahí�
 - **Después del merge:** avisar a la sesión de house-rules (`term_5f5b289a-1c05-44d8-a76c-e43040ca18d5`; ya tiene el texto y el OK en
   `msg_5363a1252745`) que aplique la 9.1, comprobar las tres copias, avisar a los runs vivos que recarguen las skills, limpiar,
   archivar y mandar `cierre:`.
+
+## 2026-12-24 · relevo y revisión de la 9.1 desde house-rules · sesión 4711178a-bca8-46ed-9fd1-c696ac4a70f1
+- Run retomado; alta `msg_07e8818ace1b`, perfil `claude`. La prueba final (`task_0a3041f22f48`) sigue corriendo.
+- La sesión de house-rules sumó a Antigravity al concilio de la 9.1 (`msg_7bf5cade3a37`, `ctx_a956a533570f`): aprobado, sin cambios al
+  texto; tres menores como riesgo aceptado.
+- **Pendiente:** la revisión de Codex, sin cuota hasta el 2026-12-26T22:06Z, según esa sesión.
+- **Para la comprobación de cierre:** según esa sesión, `sync-agents --apply` sale con 1 porque `codex plugin list --json` no responde, aunque
+  las reglas llegan. Las tres copias se comprueban por contenido, no por esa salida.
