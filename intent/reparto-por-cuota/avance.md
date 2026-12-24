@@ -31,3 +31,28 @@
 ## 2026-12-24 · spec aceptado
 - Denis lo aceptó por el panel (`msg_c1367c61a8b4`, a, sobre `msg_d1c61fb88974`), con los riesgos y las dos reglas que
   cambian a la vista.
+
+## 2026-12-24 · consulta 8.3 a Fable · run run_c9edf4daf257 · r_abece12670bf
+- Respuesta en `consultas/1-plan-respuesta.md`: adoptada entera; no contradice nada aprobado. Comprobado en el código que
+  `fingerprints()` de `aislado` cubre `aislado`, `freno`, `gh` y `git`, y que `control.agregar` existe.
+- Sin revisión cruzada 8.4 (criterio del orquestador): no cambia un contrato público ni hay datos que migrar.
+
+## 2026-12-24 · traspaso · sesión e1d9e4fd-a888-4010-bfb6-e2282dc4076d
+- **Hecho:** intent con sus agregados anotados, spec aceptado por Denis y consulta de arquitectura. Falta el plan.
+- **Decisiones para el plan:** no tocar `aislado` ni `freno` (vence los certificados). Lector propio con timer cada 5
+  minutos, afuera, que escribe `cuotas.json` (última lectura buena y último intento) y el historial por día en
+  `supervisar-control`. Skill nueva `supervisar/skills/repartir/` con tabla y umbrales en un archivo de datos y el
+  comando `despachar`, que elige, lanza y registra en `~/.local/state/supervisar/despachos.jsonl` con
+  `control.agregar`. Al elegir, descontar lo ya lanzado desde la última lectura. Cortes y esperas se derivan al medir.
+  Lo de `metricas` va en un módulo nuevo, con una importación y una llamada.
+- **Para mostrarle a Denis con el plan:** `metricas` nombra lo lanzado a mano como «sin registro», pero nada lo impide;
+  impedirlo pide cambiar `aislado` y certificar de nuevo.
+- **Descartes:** reserva de cuota de Claude (no sale del intent); sumar el lector a la guardia (tope de 90 s) o a
+  `freno servir` (dejaría disparar lecturas con credenciales desde adentro); registro en `aislado` (recertificar).
+- **Para el plan, visto en el repo:** el timer se documenta en `supervisar/README.md`, como la guardia; `E47` de
+  `tests/escenarios.md` prueba la regla de cuota que cambia; los `CLAUDE.md` de los dos perfiles son el mismo archivo de
+  `umbriel-dotfiles-desktop`, y `agent-sync` genera las copias de Codex y Gemini.
+- **Hallazgos abiertos:** las sesiones en `aislado` no dejan telemetría; va aparte. `freno limpiar` negó borrar
+  `reparto-por-cuota-p1/revision-spec` (motivo sin averiguar) y no se probó con `-p2`; se reintenta al cerrar.
+- **Preguntas abiertas:** `msg_4c60b8623f6f` (telemetría, no frena nada). Sin workers, despertadores ni procesos.
+- **Lo próximo:** completar el plan, revisión fresca en `reparto-por-cuota-p3/revision-plan` y `pregunta:` a Denis.
