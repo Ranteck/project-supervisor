@@ -1,0 +1,68 @@
+# Relevamiento: pestaña en blanco al despertarla desde el panel
+
+Medido por el supervisor el 2026-12-23 (Orca 1.4.321). Horas en -03. Fuentes: `~/.config/orca/logs/daemon.log`
+(`session-created`, `session-attached`) y `~/.config/orca/plugins-data/audit.log` (`terminal.focus`, `terminal.sendText`).
+
+| Despertar | Sesión del daemon | `session-created` | `session-attached` | `terminal.focus` | `sendText` | Visto por Denis |
+| --- | --- | --- | --- | --- | --- | --- |
+| prueba-dormida | `@@61b708a5` | 16:31:00.3 | nunca | 16:31:02.5 | 16:31:03.3 | en blanco |
+| segundo-plano | `@@2e89a9ac` | 18:28:27.5 | 18:28:29.9 | 18:28:29.8 | 18:28:30.8 | sin queja |
+| panel-reabrir | `@@71e28475` | 19:55:16.5 | 19:55:18.8 | 19:55:18.8 | 19:55:19.7 | «mostro conversacion» (no dijo de cuál) |
+| segundo-plano | `@@2e89a9ac` | 19:55:24.7 | 19:55:26.6 | 19:55:26.6 | 19:55:27.3 | ídem |
+| panel-reabrir | `@@71e28475` | 21:47:28.8 | 21:48:08.2, al reabrir Orca | 21:47:40.5 | no figura | en blanco |
+| segundo-plano | `@@2e89a9ac` | 21:48:41.4 | 21:48:43.5 | 21:48:43.4 | 21:48:44.2 | sin queja |
+
+**Medido:** en los dos casos en blanco la sesión se creó y no hubo `session-attached`; en los otros cuatro llegó a los 2 o 3 s,
+junto al `terminal.focus`. En los seis, `terminal.focus` devolvió `ok`. El agente trabajó igual.
+
+**Diferencias del caso de las 21:47:** el foco llegó casi 12 s después de crear la sesión (en los demás, 2 o 3 s) y no hay
+`sendText`. Medio segundo antes el daemon creó y cerró una sesión de otro proyecto.
+
+**Deducido, sin comprobar:** la ventana de Orca no se conecta a la sesión despertada. No se sabe si lo causa Orca o la forma de
+despertar del panel (`supervisar-orca/src/reabrir.ts`: Ctrl+U por CLI, espera y `terminal.focus`).
+
+**Dicho por Denis:** «La desperté y quedó totalmente en blanco. Cerré Orca, volví a abrir y apareció que ya estaba corriendo.»
+Eligió «a) Arreglo aparte, ya, empezando por encontrar la causa» (`msg_e6d993ccefb9` a `msg_4f80e970a3e5`).
+
+**Antecedentes:** `intent/archivo/panel-reabrir/avance.md`, «Pantalla en blanco», que lo cerró como no repetido. `intent/deuda.md` tiene un
+ítem que dice «no se repitió en los despertares siguientes»: quedó desactualizado.
+
+## Causa (orquestador, 2026-12-23)
+
+**Conclusión:** la falla está en Orca 1.4.321, no en `supervisar-orca/src/reabrir.ts`. El mecanismo de abajo sale de leer su código y
+encaja con los registros, pero todavía no se reprodujo a propósito.
+
+**Corrección a la tabla:** a las 21:47 la pestaña no la despertó el panel. A las 21:47:28 Denis contestó una pregunta en el panel; esa
+respuesta (`msg_52031e6a44f4`) iba al run de la pestaña dormida y Orca la despertó para entregarla. La sesión que se creó y cerró medio
+segundo antes es la terminal temporal con la que el plugin manda la respuesta. A las 21:47:40 el panel solo la enfocó: por eso no hay
+`sendText` ni un `terminal.send` lento, que sí aparece en los otros despertares por CLI.
+
+**Medido, los despertares sin conexión con foco posterior:**
+
+| Despertar | Quién la despertó | Minutos dormida | ¿Pasó por `reabrir.ts`? | ¿La vio Denis? |
+| --- | --- | --- | --- | --- |
+| 10:32:04 | CLI, plugin de prueba `sonda-despertar` | 8 | no | no se sabe |
+| 10:33:42 | plugin de prueba `sonda-despertar` | 10 | no | no se sabe |
+| 16:31:00 | CLI, desde el panel | 5 | sí | en blanco |
+| 21:47:28 | correo de Orca | 6 | no | en blanco |
+
+En las dos de la mañana se supone que el foco fue a la pestaña recién despertada: el registro no une los dos ids.
+Los cuatro despertares que sí se conectaron llevaban entre 42 y 81 minutos dormidos.
+
+**En el código de Orca** (ventana, `out/renderer/assets`):
+1. Al ocultarse, una vista se desmonta a los 5 minutos, salvo la oculta más reciente, que queda montada sin vencimiento
+   (`App-*.js`, `hotRetainMs`).
+2. Si la pestaña hiberna con la vista montada, la vista guarda un pedido de despertar (`hibernatedWakeTarget`, `TerminalPane-*.js`).
+3. Al mostrarla, `consumeHibernatedAgentWake` reconecta solo si la ventana ya tiene el id de la terminal en `ptyIdsByTabId`. Si no lo
+   tiene y el registro de dormida ya se borró, descarta el pedido y no vuelve a intentar.
+4. Una vista desmontada se monta de cero al enfocarla y se conecta. Reabrir Orca hace lo mismo.
+
+**Deducido:** en las dos en blanco la vista seguía montada, porque nadie cambió de workspace entre que se durmió y que despertó, y era la
+última visitada. En las que anduvieron se habían visitado otros después, o se reinició Orca. Eso explica también que el 21:47 no se
+arreglara al ir y volver cinco veces entre workspaces.
+
+**Sin comprobar:** que `ptyIdsByTabId` quede sin el id cuando despierta el proceso principal de Orca. Es el paso que falta para dar el
+mecanismo por probado, y pide una reproducción.
+
+**GitHub** (búsqueda del supervisor, `msg_66d7c3b80181`; por texto, sin Discussions): ningún issue igual y ninguna versión posterior a la
+1.4.321. El más parecido es stablyai/orca#73557, cerrado en la 1.4.315: ahí Orca mataba la sesión; acá sigue viva y sin vista.
