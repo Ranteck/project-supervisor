@@ -270,3 +270,5 @@ Denis por el cartel de Antigravity; no frena nada. Si contesta que sí, Gemini r
 **Antigravity habilitado** (`msg_e22f33b70a2a`): Denis aceptó la carpeta; `concilio-regla` (`term_8a33d3ff-1753-47bd-aa18-d2bf59439b34`) espera el encargo. Se le manda al integrar el arreglo del paso 3; corre en auto, así que después se comprueba `git status`.
 
 **Arreglo del paso 3 aceptado** (`0c68370`): E134 aprueba 3 de 3 (sonnet). Va a la segunda revisión, con Gemini, en `concilio-regla`.
+
+**Concilio de la regla cerrado: `aprobado`.** Gemini (`ctx_0ae7cc2790b7`) dio `con-cambios` con dos menores, descartados: el paso 9 ya limita el gate a lo que frena algo, y el criterio 4 de E134 calificó bien 3 de 3. Riesgo aceptado: «resolvé el impedimento» no habilita lo irreversible, que otra regla prohíbe. Faltan los pasos 1 y 2.
