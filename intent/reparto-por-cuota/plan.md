@@ -57,6 +57,8 @@ y de integrar. No cambian `medidas.py`, `aislado` ni `freno`.
 ### Tarea 4: mudanza (REQ-11)
 - `repartir/SKILL.md`: si Sonnet alcanza, qué hacer sin cuota, prueba de subagentes.
 - `SKILL.md` y `segundo-plano.md` de `supervisar` remiten ahí; workers y consultas se lanzan solo con `despachar`.
+- Si `despachar` falla por un error propio (no por cuota, pantalla ni `outcome_unknown`): `worker-start` con el modelo de
+  `elegir`, y aviso a Denis (agregado el 2026-12-24, `msg_12adc41e9ce2`, a).
 - El orquestador escribe `claude-md.patch`, contra `claude/.claude/CLAUDE.md` de los dotfiles.
 
 ### Tarea 5: verificación

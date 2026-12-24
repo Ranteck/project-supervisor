@@ -205,3 +205,8 @@
 - Pasos 1 a 4 aceptados. Antes del merge falta un despacho real por ejecutor disponible, `metricas` con ese registro y la prueba final.
 - A Denis, con gate en el paso 5: margen mayor en la cuenta del orquestador (`msg_01c073bd2327`) y salida de emergencia (`msg_12adc41e9ce2`). Sin gate: con qué
   cuenta van los workers (`msg_1dcc1061cbe9`). El `hallazgo` de la consulta se registra con sus respuestas.
+- `msg_1dcc1061cbe9`, a: los workers van con la cuenta personal. Primer despacho real, por `despachar`: `ctx_f7a63979b32b` (Sonnet medium), que compara
+  `claude-md.patch` con `repartir`; quedó en `despachos.jsonl` y `metricas` lo muestra (1 de 18 con registro).
+- `msg_12adc41e9ce2`, a: se suma la salida de emergencia (plan, Tarea 4). Falta escribirla en `repartir/SKILL.md`, cuando termine ese worker.
+- `msg_01c073bd2327`: Denis quiere el margen solo para la cuenta personal y usa la laboral solo por hoy. No era una opción exacta: se confirma en
+  `msg_c461af953b29`, con gate en el paso 5.
