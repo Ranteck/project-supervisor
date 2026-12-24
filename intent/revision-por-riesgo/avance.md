@@ -226,3 +226,12 @@
   sobre `msg_8adf38e3bb50`). El permiso del freno va aparte.
 - trading-engine arranca cuando termine project-supervisor, por decisión de Denis (`msg_d2dfb279ba04`): el paso 4 queda abierto hasta esa
   tanda, y con él la prueba final y el archivo de este intent.
+
+## 2026-12-24 · relevo en la cuenta personal · sesión 8e6f4a61-95b6-4139-b615-c322cc4fdeb4 · run run_963369fe54ed
+- La sesión anterior (`3dcc9143`) se quedó sin cuota de la cuenta principal hasta las 23:00. Hasta esa hora, workers y revisores van con la
+  personal (`msg_bc916a7338e8`, a); después, otra vez con `claude`.
+- La verificación de cierre (`task_ac76dadb39c2`, `ctx_ae92abbc89cf`) se cortó con todo corrido y sin informe: `tests/ci.py` completo en
+  verde sobre `3963813` (1308 pruebas, 0 fallas, 13 excluidas). La termina otro Sonnet en el mismo worktree (p13), que comprueba esa
+  evidencia y hace la revisión de cierre.
+- `main` sigue en `dca04b3`, ya traída. `intents-sin-arrancar/orq` también toca `SKILL.md` de `supervisar`: el que entre segundo trae
+  `main` y vuelve a pedir el permiso del freno.
