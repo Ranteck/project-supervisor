@@ -26,6 +26,8 @@ quieta y dice «No avisó qué espera»).
 
 ## Consecuencias
 - Un motivo viejo puede reaparecer si el trabajo retoma y vuelve a quedar quieto dentro de los 5 minutos.
+- Orca corta el título de la tarea a 80 caracteres (medido el 2026-12-24): el título solo la identifica y el motivo entero
+  va en su `spec`, que `task-list --full` trae completo.
 - `created_at` de la tarea viene sin zona y es UTC; `stateStartedAt` es epoch en milisegundos.
 - Depende de que Orca renueve `stateStartedAt` en cada turno. Medido el 2026-12-24 en una pestaña aislada, con un turno
   de una palabra.
