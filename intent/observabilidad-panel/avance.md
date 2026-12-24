@@ -196,3 +196,7 @@ toca (cambia REQ-9 y el primer Concern); c) cambiar algo. Gate sobre `task_582cd
 `markdown`, `SKILL.md`, `test_estado.py` y `orca-catalog.json`, cuyo release se vuelve a fijar al integrar el segundo.
 
 **Respuesta de Denis** (`msg_4bdfef617e37`): a). Enmienda aplicada, spec aceptado y gate `gate_3e2583696365` resuelto. Sigue `plan.md`.
+
+**Plan en borrador** (`8a77120`). Comparado también con el plan de `feat/preguntas-al-panel`: controla que las preguntas se manden; acá se
+muestra qué falta. Comparten archivos, no lógica. Revisión fresca en curso: Sonnet 5.6 medium, `ctx_07cef7b66a0f`, solo lectura en este worktree. Al llegar:
+comprobar, aplicar, dejarlo en 750 palabras, registrar con `hallazgo` y mandárselo a Denis en una `pregunta:` con gate.
