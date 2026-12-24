@@ -126,3 +126,38 @@
 - Las ramas locales `revision-por-riesgo-p<n>/…` tienen los commits viejos: **no se publican ni se mergean**; lo que
   salga de ellas entra con `cherry-pick`.
 - El OK cubre los arreglos que pida la primera corrida y un rojo a propósito; no integrar a `main`.
+
+## 2026-12-24 · adversarios · run run_963369fe54ed · task_721eab092369 (r_72926b509cb1) y task_125f79c9bfe9
+- Los dos: aprobado con cambios. Sus pruebas están en la rama (`test_adversario_regresiones.py`, `test_ci_adversario.py`)
+  y **fallan a propósito** hasta los arreglos, así que el pipeline da rojo si se publica antes.
+- **Arreglo A, por lanzar** (`medidas.py`, `metricas`, sus tests; motiva `r_b993891c0e8a` y `r_72926b509cb1`):
+  1. Leer `Fixes:` y `Severity:` de todo el mensaje, no solo del último párrafo; una línea sangrada o citada no cuenta.
+  2. De un `Fixes:` con varios SHA, contar todos; lo que no se entienda, a «sin resolver».
+  3. No contar arreglos que ya no son ancestros de la punta de la principal.
+  4. En el rango, las líneas ilegibles de `firmas.jsonl` se muestran y marcan la salida como parcial, igual que `--piloto`.
+  5. Una fecha imposible en el reflog (`OSError`) queda como «Sin datos» de ese proyecto.
+  Comprobar contra el historial real: tiene que aparecer la causa `7d0776a` del arreglo `1e22521` (al menos 8 en total).
+- **Arreglo B, por lanzar** (`tests/ci.py`, `tests/test_ci.py`):
+  1. Respetar las opciones del shebang (`#!/bin/sh -e`): hoy un script que falla puede dar verde.
+  2. Una prueba de otro lenguaje al lado de un `test_*.py` tiene que salir nombrada.
+  3. Una exclusión con ruta sin normalizar (`./x.sh`) o vencida en un módulo que se saltea al importar da rojo.
+  4. La guarda del workflow rechaza `|| true`, `continue-on-error` e `if:` en el trabajo que corre.
+- **Riesgos aceptados** (raros o a propósito): `freno instalar` nuevo cortado antes del manifiesto; `reflogExpire` con
+  comodín puesto a mano; squash o rama con dos altas; token de runtime de Actions; `::` crudo en la salida de una prueba.
+
+## 2026-12-24 · traspaso · sesión 364c6344-eab4-4d62-9be8-5db71990bed8
+- **Hecho:** pasos 1 y 2 aceptados; 3 integrado y publicado; encargo del 4 enviado (`msg_cfaf1518c8fb`, nombres de los
+  archivos en `msg_33080029b1c3`); verificación empezada (`/code-review high` y dos adversarios). `main` (`e55337a`)
+  traída; el escenario propio pasó de E132 a E133.
+- **Decisiones y descartes:** los de las secciones de arriba. Auto mode negó pedirle al supervisor que corra `test_freno`
+  y `test_firma` fuera de `aislado`: no insistir, las corre GitHub.
+- **En curso:** primera corrida en GitHub, `51653735786`, sobre `2b78730`; `copiar` pasó, `bwrap` y
+  `systemd-socket-activate` anduvieron en el runner, y `Pruebas` seguía corriendo. Se lee sin credenciales por
+  `api.github.com/repos/Ranteck/project-supervisor/actions/runs/<id>/jobs` y `check-runs/<job>/annotations` (60 por hora).
+- **Lo próximo:** lanzar los arreglos A y B en paralelo (Sonnet, `aislado`, p9 y p10, `--parent` del paso 1 cerrado no: del
+  paso 5) desde la punta de la rama; leer la corrida y cerrar exclusiones; integrar con `cherry-pick`, publicar con
+  `freno publicar revision-por-riesgo/orq` y ver verde con `test_freno` y `test_firma`; rojo a propósito y que Denis
+  confirme el aviso; aceptar el 3; `pr-review-toolkit` (tests errors comments types); evidencia del 4; prueba final;
+  avisar a `run` de cuenta-principal (`msg_6f1413cba60f`) antes de pedir el freno de integrar.
+- **Workers:** ninguno activo. Worktrees p7 y p8 sin borrar: sus commits entraron por `cherry-pick`.
+- **Preguntas a Denis:** ninguna abierta.
