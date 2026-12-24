@@ -176,3 +176,16 @@ simulación de E132. Adentro de `aislado`, `espejos.sh` puede tardar más de 35 
 freno de git: esas dos valen corridas afuera. Si terminan y alguno no reporta, se avisa al supervisor; las pestañas no se tocan.
 
 Los dos diffs ya se leyeron enteros (el del paso 2, sin commitear) y siguen el plan; faltan los checks y el `worker_done`.
+
+## 2026-12-24 · paso 2 aceptado · run run_1f7ed11f4ff3
+
+`task_7d2cb50e34d7`, commits `f48df5c` y `242b884`, integrado en `4792513`; worktree `p11` borrado. Diff leído entero. Sobre lo integrado:
+`orca plugin test` 664/664, `test_medidas`, `test_skill`, `supervisar-orca-copia.sh` y `readme.sh` bien; en `test_estado`, solo la falla ajena ya
+anotada. `orca plugin check` pasó sobre `242b884`. Después se trajo `main` (`6ad0cc1`).
+
+**Falta del panel:** la captura del grupo abierto a 320 px y volver a fijar el release en el catálogo (`test_catalogo` falla hasta entonces).
+
+**Aceptado sin cambio:** `panel.refresh` no cuenta las filas en espera; dos proyectos con una feature del mismo nombre se ven iguales en la lista.
+
+**Paso 3:** se le pidió al worker (`msg_3713fe4167e3`) entregar sin esperar `plugin.sh` ni `espejos.sh`. El supervisor las corre afuera cuando se le
+pase el SHA (`msg_63877ef77da3`).
