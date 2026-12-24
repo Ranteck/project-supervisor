@@ -289,3 +289,19 @@ Finalización · "intent, spec y plan en aceptado, plan hecho, nada sin commitea
 
 deuda · documentación · impacto 2 · riesgo 2 · esfuerzo 1 · turno-noche (SKILL.md:42) pasa tareas a Codex/Antigravity sin nombrar repartir despachar: esos relanzamientos pueden quedar «sin registro»
 deuda · pruebas · impacto 1 · riesgo 1 · esfuerzo 1 · correr las suites deja supervisar/skills/supervisar/scripts/__pycache__/ sin ignorar en git
+
+## 2026-12-24 · traspaso · sesión 74d90244-99cd-4236-8cbf-a8f027985064
+- **Hecho:** los cinco pasos aceptados; prueba final aprobada sobre `ef89d95` (lo posterior solo toca `intent/`). Tarea `task_bf815a038892` (integrar en
+  `main`) con dos gates. Sin workers activos; worktrees y ramas `-p*` borrados.
+- **Preguntas abiertas:** `msg_caf6f6133835` (integrar ya o esperar a probar Codex y Antigravity; de paso acepta lo `no verificable`), gate
+  `gate_481463fe34b6`; y `msg_e3349326e912` (freno de integrar `main`), gate `gate_e39522631ab2`.
+- **Ojo con el freno:** el permiso guarda el hash de cada archivo que cambia, incluido este. Este commit ya vence `msg_e3349326e912`: hay que correr
+  `freno pedir` de nuevo y mandarla con `reemplaza a`. Desde ahí, ningún commit en la rama hasta mergear.
+- **Decisiones:** revisión y prueba final con Sonnet en la cuenta personal; el toolkit no se repitió porque lo nuevo era chico.
+- **Descartes:** impedir que el subagente `ejecutor` gaste el margen (regla de Denis, avisado en su pestaña); arreglar `turno-noche` y E22 (van aparte,
+  por el supervisor).
+- **Lo próximo:** con los dos OK, `freno habilitar`, anotar el SHA previo, mergear, pushear y seguir `## Entrega y vuelta atrás` del plan: lo que toca la
+  máquina (plugins, timer, parche, `sync-agents`) lo corre Denis afuera. Desde el 26 y 27/12, un despacho real de Codex y otro de Antigravity. Después,
+  registro, limpieza, archivo y `cierre:`.
+- **Limpieza al cerrar:** pestañas `term_b9868d8a-202b-4c51-b628-fb0f43fdebe0` (comparación) y `term_6c4a22ea-6185-4f23-88da-270b8230d4b7` (Fable), ya
+  terminadas. **Pendiente para Fable:** nada. Sin despertadores ni procesos de fondo.
