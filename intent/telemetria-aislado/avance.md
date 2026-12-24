@@ -74,3 +74,8 @@ Paso 3 (`ee0a8ba`) aceptado e integrado: `probar-telemetria` leída entera y cor
 Sin las defensas fallan todos los casos hostiles (salida del worker). La duda del paso 2 queda cerrada: Codex manda con temporalidad delta (1) y once segundos vivo
 después del turno no cuentan de más. Codex con un HOME sin usar no arranca dentro de `aislado` (escribe en `~/.codex`, de solo lectura): no se midió si ya pasaba en
 `main`. La revisión automática simulada usa el modelo principal, así que el costo por modelo queda cubierto solo por `test_traza` hasta el turno real del 26/12.
+
+**Paso 4, en curso.** Con los tres pasos unidos, las 35 suites dieron un rojo: `test_req8` de `test_genai`, porque el paso 1 escribió `'claude-code'` en `aislado` en vez de
+usar la constante de `genai`. Cada worker había corrido solo sus suites. Arreglado; `test_genai`, `test_aislado` y `probar-telemetria` (claude y codex), en verde.
+`revision-por-riesgo/orq` se une sin conflictos con esta rama (`git merge-tree`), así que las revisiones no esperan a que entre en `main`; las suites se repiten después.
+Adversario, `/code-review high` y `review-pr` quedan para las 23:03: la cuenta principal estaba al 94 % a las 18:30 y se renueva a las 23:00.
