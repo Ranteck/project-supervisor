@@ -77,3 +77,8 @@ plan; «Repetido» incluye las revisiones repetidas; «sin causa» incluye la es
 **Pregunta abierta.** `msg_e4d387c4282c`: a) cuarta y última revisión, centrada en lo cambiado; b) explicar los requisitos; c) achicar (pide enmienda).
 Gate sobre `task_02c0745bc75e`, con el brief completo atado a `ebcef9092676046943b690544386d4b58619b665`. Con a): worktree `observabilidad-panel-p4`, rama
 `observabilidad-panel-p4/revision-spec`, base ese commit, y lo demás como en la tercera. Si no aprueba, proponer c).
+
+**Respuesta de Denis** (`msg_111c324aebcd`), en vez de una opción: que un modelo mayor revise qué está fallando, por si está mal
+encaminado. Consulta a Fable en `consultas/fable-spec.md`, worktree `observabilidad-panel-p4`, terminal
+`term_4c5382ee-8198-47f7-b0a9-56131ec8bf9c`. El gate de `task_02c0745bc75e` sigue abierto. Con la respuesta: comprobarla en el código,
+guardarla en `consultas/` y mandarle a Denis una `pregunta:` nueva que reemplace a `msg_e4d387c4282c`.
