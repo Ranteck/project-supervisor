@@ -13,28 +13,26 @@ reconectarla al despertar. El último caso lo despertó un mensaje, sin pasar po
 - Queda dicho si la falla es de Orca, con una reproducción o con la constancia de que no se logró.
 - Hay un reporte para Orca listo para publicar, y se publica si Denis lo aprueba.
 - `intent/deuda.md` deja de decir que «no se repitió» y apunta a la causa y al reporte.
-- Lo que se haga en el panel, si algo, según la respuesta a la pregunta 1.
 
 ## Usuarios y sistemas afectados
-Denis, al volver a una pestaña dormida. Orca 1.4.321 y, según la pregunta 1, el plugin `supervisar-orca`.
+Denis, al volver a una pestaña dormida. Orca 1.4.321.
 
 ## Restricciones
 - Publicar en GitHub pide el OK de Denis sobre el texto exacto.
 - El repo y el reporte son públicos: sin datos personales, rutas ni nombres de otros proyectos.
 - No reiniciar Orca ni cerrar o despertar pestañas ajenas.
 - No dar un caso por resuelto sin contrastarlo con `session-attached`.
-- Ningún remedio depende de que Denis mire una pestaña para darse cuenta.
+- La prueba usa pestañas comunes, fuera de `aislado`, que abre el supervisor: excepción de Denis solo para esta prueba
+  (`msg_40ac4dfc7a78`).
 
 ## Fuera de alcance
 - Modificar Orca o su instalación.
+- Un rodeo en el panel: Denis eligió «Solo reportarla a Orca y no tocar el panel» (`msg_24c267eddbad`). Hasta que Orca lo arregle,
+  puede volver a pasar.
 - El intent `dormidas-motivo`.
 - Cambiar cuándo se duermen las pestañas.
 
 ## Preguntas abiertas
-Las dos se responden antes del spec.
-1. ¿Reportamos a Orca, hacemos un rodeo en el panel o las dos cosas? El rodeo no cubriría las pestañas que despierta un mensaje, como la
-   última, y no está comprobado que se pueda hacer.
-2. ¿Se reproduce la falla con una pestaña de prueba? Tiene que ser una pestaña común, fuera de `aislado`, porque las aisladas no se
-   duermen: es una excepción a la regla de lanzamientos.
+Ninguna.
 
 ## Cambios
