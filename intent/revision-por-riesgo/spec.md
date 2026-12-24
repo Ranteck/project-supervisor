@@ -1,5 +1,5 @@
 # Spec: saber si lo delegado llega bien a `main` (desde intent.md 2026-12-24)
-Estado: borrador
+Estado: aceptado
 
 **Regresión:** defecto que ya estaba en la rama principal antes de la integración que lo arregla. Cuenta
 una por causa e integración. **Crítica:** pierde datos, toca dinero o seguridad, o deja la principal

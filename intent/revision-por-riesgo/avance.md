@@ -20,3 +20,7 @@
 - Para el plan: el permiso de GitHub vale por trabajo, no por paso. En trading-engine, un trabajo copia el
   repo sin claves ni historial y otro, sin permiso de lectura, instala y corre.
 - Para el plan: pedir la gravedad junto al `Fixes:` cambia una regla de agentes y necesita el OK de Denis.
+
+## 2026-12-24 · spec aceptado
+- Denis lo aceptó por el panel (`msg_6e35201f1979`, a, sobre `msg_4540068e00c1`), con las dos salvedades a la
+  vista: la medida del piloto y el aviso en PR de terceros.
