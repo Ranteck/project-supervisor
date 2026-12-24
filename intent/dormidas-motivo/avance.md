@@ -140,3 +140,30 @@ abiertas, despertadores ni procesos de fondo.
 `ctx_8ba00d17057b` (paso 3, `dormidas-motivo-p12/regla`).
 
 **Lo próximo:** con cada `worker_done`, leer el diff entero, correr los checks, integrar en `dormidas-motivo/orq` y aceptar el paso.
+
+## 2026-12-24 · traspaso · sesión 675bf3f2-30a8-4a90-b1d4-6e2fdd2f0dc4
+
+**Hecho:** paso 1 aceptado (`task_2fe42f4f7e84`, commit `adf2029`), integrado en `8aeedcc`, worktree `p10` borrado. Diff leído entero y checks
+repetidos. Cuatro fallas ajenas, iguales en la base sin el cambio: `test_estado…test_closed_run_with_deleted_branch_still_reports`
+(`freno` niega `git branch -d` adentro de `aislado`) y tres de `test_cierre…test_parser_avance_real_en_intent_archivo` (los `avance.md` de
+`hook-handoff`, `panel-reabrir` y `segundo-plano`).
+
+**Decidido por el worker y aceptado:** `en_espera` se omite si está vacía y con `--pregunta`; el corte a 200 incluye el «…»; un `agents` que
+no es lista de objetos hace fallar `estado` con `invalid_rows`.
+
+**En curso, sin entregar:** `ctx_c6430374c7a3` (paso 2, `task_7d2cb50e34d7`, `dormidas-motivo-p11/panel`, sin commitear) y `ctx_8ba00d17057b`
+(paso 3, `task_2c375d2645bd`, `dormidas-motivo-p12/regla`, commit `185ac62`, sin `worker_done`). Las dos pestañas mostraban el diálogo
+«Teach auto mode about your environment?». El OK de Denis para cerrarlo con Escape es del supervisor: se lo pedí (`msg_d9b5d90b7fe5`).
+
+**Lo próximo:**
+1. Con cada `worker_done`: diff entero, checks, merge en `dormidas-motivo/orq`, `task-update` del paso y borrar su worktree.
+2. Con los tres: integrar `main` y seguir «Antes de la prueba final» del plan. El adversario mira también lo de abajo.
+
+**Para mirar, sin arreglar:** `traza` toma las fechas de las `espera:` para su ventana de tiempo. Una `espera:` cancelada (`failed`) todavía vale como
+motivo, porque el plan dice «sin completar».
+
+**Entorno:** los módulos de `supervisar/tests` se corren desde esa carpeta (`python3 -m unittest <módulo>`); `contexto` va con `python3`.
+El `aislado` con el aviso de traspaso y la carpeta de ramas protegida está en `main` (`6ad0cc1`), no en el plugin instalado (`04631f3`).
+
+**Pendiente:** ramas locales `dormidas-motivo-p1/…` a `p10/…`, integradas y sin worktree: `freno limpiar` en el cierre. Sin preguntas
+abiertas, despertadores ni procesos de fondo.
