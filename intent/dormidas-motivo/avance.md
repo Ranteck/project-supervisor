@@ -86,3 +86,12 @@ embebido que recorta campos y `parseReport`; `panel.tsx`, `Panel`; `medidas.py`,
 - En la pestaña del revisor p2 quedó corrido `/auto-mode-setup`, que intentó escribir la configuración del perfil y falló por el aislamiento.
 - Ramas locales sin borrar, integradas y sin worktree: `dormidas-motivo-p1/…` a `p6/…`. `freno limpiar` negó p1 y p2; reintentar en el cierre.
 - Decirle a Denis en el cierre: una aislada con algo de fondo no se ve, ni una pestaña abierta sin agente.
+
+## 2026-12-24 · spec firmado y plan rehecho · run run_1f7ed11f4ff3
+
+Spec aprobado y firmado (`ctx_0d87a4d930ee`, hallazgos en `r_575c3a9d495d`). Sus `menor` se resuelven en el plan, sin tocar el spec: avisa
+el orquestador, no sus workers; un motivo vale si se creó como mucho 5 minutos antes de quedar quieto; el pausado con pestaña y las
+preguntas solo contestadas con otro texto van como tests. Plan reescrito en `94e58dd`; `main` integrado en `d6cacb8`.
+
+**En curso:** revisión del plan, `ctx_f2e260b67fe5` (worktree `dormidas-motivo-p8`). Con `aprobado`: `firma plan`, crear los tres pasos y
+traspasar en effort medium. Con cambios: preguntarle a Denis antes de pedir otra.
