@@ -108,3 +108,5 @@ control de `4b364e7` salió con 1. Workers en marcha, Sonnet 5.6, cada uno en su
 - **Frenaría más de lo estimado:** cruzando esos turnos con todas las preguntas mandadas, al menos 250 de 1.446 (17 %) tenían una frase sin mandar; la
   decisión 1 decía cerca del 8 %. En una muestra al azar de 32, leída por el orquestador, la mayoría eran preguntas reales a Denis fuera del panel; el
   ruido era sobre todo «abrí» en pasado, que la decisión ya acepta. El concilio tiene que mirar si «abrí» conviene.
+- **Suite del repo** (`tests/ci.py`, sobre `dd8d856`): 1.383 corridas, 1 falla esperada: `test_catalogo` pide volver a fijar el release, que va al final,
+  después de los audits.
