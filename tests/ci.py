@@ -4,10 +4,12 @@
 Uso: python3 tests/ci.py [carpeta o archivo ...]
 """
 import argparse
+import ast
 import importlib
 import json
 import os
 from pathlib import Path
+import re
 import signal
 import subprocess
 import sys
@@ -22,6 +24,9 @@ TOPE = 2700
 # Cuántas líneas de la salida de un proceso fallido se muestran.
 COLA = 200
 SIN_PRUEBAS = "no descubrió ninguna prueba"
+# Nombre de prueba: test_x, x_test, x-test, x.test o x.spec con extensión de código.
+# `-spec` y `_spec` quedan afuera porque acá "spec" es también un artefacto de intent.
+PRUEBA = re.compile(r"(test_.+|.+([._-]test|\.spec))\.(py|sh|bash|[cm]?[jt]s|[jt]sx|go|rs|rb)")
 
 
 def es_shell(path):
@@ -34,8 +39,8 @@ def es_python(path):
 
 
 def descubrir(raiz):
-    """Archivos de prueba y carpetas de pruebas, como rutas relativas."""
-    archivos, carpetas = [], []
+    """Pruebas que corre, carpetas de pruebas y pruebas que no sabe correr."""
+    archivos, carpetas, ajenas = [], [], []
     for folder, subfolders, files in os.walk(raiz):
         folder = Path(folder)
         # Un `.git` adentro es otro repo o worktree: sus pruebas no son de este.
@@ -51,7 +56,31 @@ def descubrir(raiz):
             path = folder.relative_to(raiz) / name
             if es_python(path) or es_shell(path):
                 archivos.append(path)
-    return archivos, carpetas
+            elif PRUEBA.fullmatch(name):
+                ajenas.append(path)
+    return archivos, carpetas, ajenas
+
+
+def comando_shell(shebang):
+    """Intérprete de un script, con las opciones que pide su shebang."""
+    words = shebang[2:].split() if shebang.startswith("#!") else []
+    if words and Path(words[0]).name == "env":
+        words = words[1:]
+        while words and (words[0].startswith("-") or "=" in words[0]):
+            words = words[1:]
+    shell = "sh" if shebang.startswith("#!") and "bash" not in shebang else "bash"
+    if words and Path(words[0]).name in ("sh", "bash", "dash"):
+        return [shell, *words[1:]]
+    return [shell]
+
+
+def definido(path, ident):
+    """Si el archivo define `Clase.metodo` a la vista; heredado o generado no se ve."""
+    clase, _, metodo = ident.partition(".")
+    return any(
+        isinstance(node, ast.ClassDef) and node.name == clase
+        and any(getattr(item, "name", None) == metodo for item in node.body)
+        for node in ast.parse(path.read_bytes()).body)
 
 
 def leer_exclusiones(raiz):
@@ -64,6 +93,11 @@ def leer_exclusiones(raiz):
         parts = [part.strip() for part in line.split("|", 2)]
         if len(parts) != 3 or not all(parts):
             errores.append(f"línea {number}: exclusión sin ruta, id o motivo")
+        elif (parts[0] != os.path.normpath(parts[0]) or os.path.isabs(parts[0])
+              or Path(parts[0]).parts[:1] == ("..",)):
+            # Se compara como texto: escrita de otra forma, no se aplicaría.
+            errores.append(f"línea {number}: exclusión con ruta sin normalizar "
+                           f"o fuera del repo: {parts[0]}")
         elif (parts[0], parts[1]) in exclusiones:
             errores.append(f"línea {number}: exclusión repetida de {parts[0]} {parts[1]}")
         else:
@@ -83,7 +117,8 @@ def correr_carpeta(pedido):
     """Proceso hijo: corre los test_*.py de una carpeta y escribe el resultado."""
     pedido = json.loads(Path(pedido).read_text())
     sys.path[0] = os.path.abspath(pedido["carpeta"])
-    salida = {"errores": [], "salteadas": [], "ids": {}, "corridas": 0}
+    salida = {"errores": [], "salteadas": [], "sin_cargar": [], "ids": {},
+              "corridas": 0}
     suite = unittest.TestSuite()
     origen = {}
     for archivo in pedido["archivos"]:
@@ -94,6 +129,7 @@ def correr_carpeta(pedido):
             tests = list(casos(unittest.defaultTestLoader.loadTestsFromModule(modulo)))
         except unittest.SkipTest as exc:
             salida["salteadas"].append([archivo, "", str(exc)])
+            salida["sin_cargar"].append(archivo)
             continue
         except (Exception, SystemExit):
             traceback.print_exc()
@@ -149,7 +185,7 @@ def mostrar_log(titulo, log):
 
 
 def correr(raiz, partes, tope):
-    archivos, carpetas = descubrir(raiz)
+    archivos, carpetas, ajenas = descubrir(raiz)
     exclusiones, problemas = leer_exclusiones(raiz)
 
     def pedido(path):
@@ -166,6 +202,9 @@ def correr(raiz, partes, tope):
         if (pedido(carpeta) and carpeta not in nombradas
                 and not any(carpeta in path.parents for path in archivos)):
             errores.append([str(carpeta), "", SIN_PRUEBAS])
+    # Una ruta excluida, o una suite nombrada en una carpeta de arriba, las cubre.
+    errores += [[str(path), "", "no la corre este corredor"] for path in ajenas
+                if pedido(path) and nombradas.isdisjoint((path, *path.parents))]
     por_archivo = {}
     for (ruta, ident), motivo in exclusiones.items():
         path = Path(ruta)
@@ -173,7 +212,7 @@ def correr(raiz, partes, tope):
             continue
         if path in archivos and es_python(path):
             por_archivo.setdefault(ruta, {})[ident] = motivo
-        elif (path in archivos and ident == "*") or (
+        elif ((path in archivos or path in ajenas) and ident == "*") or (
                 (raiz / path).is_dir() and not any(path in a.parents for a in archivos)):
             excluidas.append([ruta, ident, motivo])
         else:
@@ -207,13 +246,19 @@ def correr(raiz, partes, tope):
                 mostrar_log(carpeta, log)
             for archivo in files:
                 for ident, motivo in por_archivo.get(archivo, {}).items():
-                    # Sin ids el archivo no cargó, y eso ya es un rojo.
-                    if archivo not in hijo["ids"]:
-                        continue
-                    if ident in hijo["ids"][archivo]:
+                    if archivo in hijo["sin_cargar"]:
+                        existe = definido(raiz / archivo, ident)
+                        falta = ("exclusión sin comprobar: el módulo se saltea al "
+                                 "importar y no se puede saber si el id existe")
+                    elif archivo in hijo["ids"]:
+                        existe = ident in hijo["ids"][archivo]
+                        falta = "exclusión que ya no existe"
+                    else:
+                        continue  # no cargó, y eso ya es un rojo
+                    if existe:
                         excluidas.append([archivo, ident, motivo])
                     else:
-                        errores.append([archivo, ident, "exclusión que ya no existe"])
+                        errores.append([archivo, ident, falta])
 
         for numero, path in enumerate(filter(es_shell, elegidos)):
             ruta = str(path)
@@ -223,8 +268,7 @@ def correr(raiz, partes, tope):
             log = temp / f"{numero}.sh.log"
             with (raiz / path).open(errors="replace") as file:
                 shebang = file.readline()
-            shell = "sh" if shebang.startswith("#!") and "bash" not in shebang else "bash"
-            status = lanzar([shell, ruta], raiz, log, tope)
+            status = lanzar([*comando_shell(shebang), ruta], raiz, log, tope)
             corridas += 1
             salteadas += [[ruta, "", line[5:].strip()]
                           for line in log.read_text(errors="replace").splitlines()

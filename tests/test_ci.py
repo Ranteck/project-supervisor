@@ -129,6 +129,66 @@ class CorredorTest(unittest.TestCase):
         self.assert_green(result)
         self.assertIn("web/test orca plugin test: necesita la app", result.stdout)
 
+    def test_opciones_del_shebang_con_env_y_sin_shebang(self):
+        script = "uno/tests/x.sh"
+        for shebang in ("#!/usr/bin/env -S bash -euo pipefail", "#!/usr/bin/env -S LANG=C sh -e"):
+            with self.subTest(shebang):
+                self.write(script, f"{shebang}\nfalse\necho fin\n")
+                self.assert_red(self.run_ci(), script)
+        for first in ("", "#!/usr/bin/env bash", "#!/bin/sh"):
+            with self.subTest(first):
+                self.write(script, f"{first}\nfalse\necho fin\n")
+                self.assert_green(self.run_ci())
+
+    def test_prueba_que_no_se_corre_da_rojo_salvo_excluida(self):
+        ajenas = ("uno/tests/panel.spec.tsx", "uno/pkg_test.go", "uno/tests/medidas_test.py",
+                  "uno/test_suelto.sh")
+        for ajena in ajenas:
+            self.write(ajena, "")
+        self.assert_red(self.run_ci(), *(f"{a}: no la corre este corredor" for a in ajenas))
+        self.exclude(*(f"{a} | * | motivo" for a in ajenas))
+        result = self.run_ci()
+        self.assert_green(result)
+        self.assertIn("excluidas: 4", result.stdout)
+
+    def test_una_suite_nombrada_cubre_sus_archivos(self):
+        self.write("web/test/a/panel.test.ts", "")
+        self.exclude("web/test | orca plugin test | necesita la app")
+        self.assert_green(self.run_ci())
+        self.write("web/src/nueva.test.ts", "")
+        self.assert_red(self.run_ci(), "web/src/nueva.test.ts")
+
+    def test_nombres_que_no_son_de_prueba(self):
+        for path in ("intent/spec.md", "a/concilio-spec.md", "a/firmar-spec.py",
+                     "uno/tests/inbox.test.json", "uno/tests/contest.ts", "a/latest.js"):
+            self.write(path, "")
+        self.assert_green(self.run_ci())
+
+    def test_exclusion_con_ruta_sin_normalizar_da_rojo(self):
+        self.write("uno/tests/malo.sh", "exit 0\n")
+        for ruta in ("./uno/tests/malo.sh", "uno//tests/malo.sh",
+                     "uno/../uno/tests/malo.sh", "uno/tests/malo.sh/",
+                     str(self.root / "uno/tests/malo.sh"), "../fuera"):
+            with self.subTest(ruta):
+                self.exclude(f"{ruta} | * | motivo")
+                self.assert_red(self.run_ci(), "ruta sin normalizar")
+
+    def test_exclusion_en_un_modulo_salteado(self):
+        self.write("uno/tests/test_salto.py", """
+            import unittest
+            raise unittest.SkipTest("sin entorno")
+
+            class Caso(unittest.TestCase):
+                def test_esta(self):
+                    pass
+        """)
+        self.exclude("uno/tests/test_salto.py | Caso.test_esta | motivo medido")
+        result = self.run_ci()
+        self.assert_green(result)
+        self.assertIn("test_salto.py Caso.test_esta: motivo medido", result.stdout)
+        self.exclude("uno/tests/test_salto.py | Caso.test_borrada | motivo")
+        self.assert_red(self.run_ci(), "no se puede saber si el id existe")
+
     def test_archivo_sin_pruebas_da_rojo(self):
         self.write("uno/tests/test_vacio.py", "def test_suelta():\n    assert False\n")
         self.assert_red(self.run_ci(), "test_vacio.py", "no descubrió ninguna prueba")
