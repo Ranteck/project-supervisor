@@ -224,3 +224,5 @@
   prueba final, que va con todos los pasos aceptados.
 - Denis eligió integrar esta parte cuando apruebe su verificación y dejar el intent abierto hasta trading-engine (`msg_a20f31069a96`, a,
   sobre `msg_8adf38e3bb50`). El permiso del freno va aparte.
+- trading-engine arranca cuando termine project-supervisor, por decisión de Denis (`msg_d2dfb279ba04`): el paso 4 queda abierto hasta esa
+  tanda, y con él la prueba final y el archivo de este intent.
