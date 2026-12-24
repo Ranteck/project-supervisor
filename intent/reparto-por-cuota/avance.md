@@ -238,3 +238,54 @@
   pestaña); y relanzar un miembro Gemini de un concilio puede dar el proveedor del otro. La consulta a Fable quedó registrada en `r_73357f420793`.
 - Con el texto final, E134 (con el caso nuevo del modelo fijado) aprueba 2 de 2 y E119, 1 de 1. Para el supervisor, aparte: el arreglo de E22.
 - `metricas` con el registro real: 3 despachos, los tres en la cuenta personal.
+
+## 2026-12-24 · prueba final · run run_c9edf4daf257 · task_b955002d0f49
+prueba final: aprueba · commit ef89d95f4304eff591372fc10691d4346c37474c
+
+git rev-parse HEAD → exit 0 (ef89d95f…, coincide; igual al terminar)
+git status --porcelain → exit 0 (vacío al empezar; al terminar las suites quedó supervisar/skills/supervisar/scripts/__pycache__/ sin seguimiento ni ignorar, generado por mis corridas; lo borré y quedó vacío)
+python3 …/supervisar/scripts/nivel → exit 0 (foco; no corresponde firma verificar)
+python3 …/supervisar/scripts/traza reparto-por-cuota → exit 0
+python3 …/supervisar/scripts/grafos → exit 0 (al_dia)
+git -C ~/Proyectos/Linux/umbriel-dotfiles-desktop apply --check <carpeta>/intent/reparto-por-cuota/entrega/claude-md.patch → exit 0
+python3 supervisar/skills/repartir/scripts/repartir tabla → exit 0
+python3 supervisar/skills/repartir/scripts/repartir cuotas → exit 0
+python3 supervisar/skills/repartir/scripts/repartir elegir --tipo implementar --sonnet-alcanza → exit 0 (claude-personal desconocida: la lectura tiene más de 15 minutos y el timer se instala después del merge)
+python3 supervisar/skills/supervisar/scripts/metricas reparto-por-cuota → exit 0 (ctx_f7a63979b32b analisis, ctx_f5603b656ccd implementar y ctx_a7399ab2927e revision, con claude-sonnet-5-6, aceptado y duración; 17 «sin registro» nombrados; el cuarto con registro es esta prueba, en curso)
+entrega/lectura-real.json → las cinco bolsas con lectura buena y código ok
+E47 → pasa
+E133 → pasa
+E134 → pasa
+bash tests/plugin.sh → exit 0 (supervisar/tests: 1215 tests OK, 10 expected failures; 658 s)
+bash tests/espejos.sh → exit 0
+bash tests/readme.sh → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0
+python3 -m unittest discover -s ai-native-sdlc/tests → exit 0 (36 tests)
+orca plugin test . --json (en supervisar-orca) → exit 0 (664 pasan, 0 fallan; no pidió instalar dependencias)
+orca plugin check . --json (en supervisar-orca) → exit 0
+Entrega → pasa: el plan tiene los cinco campos («Después del merge» lleva un paréntesis en el rótulo); «Antes de la prueba final» verificado con las dos comprobaciones de arriba
+
+Revisión de cierre (hecha por mí; ya había leído spec y plan antes de hacerla)
+Resultado esperado · "Cuotas que se puedan leer… que influyan en la cantidad de esfuerzo… Astra" → cumple · con lecturas ficticias en un HOME temporal: Codex al 17 % baja implementar a low; Astra con Codex al 20 % sale 3 con la pregunta para Denis
+Resultado esperado · "un script que lee las tres cuotas y la regla propuesta" → cumple · entrega/lectura-real.json (cinco bolsas); elegir dio Sonnet con la personal al 60 %, Codex con 10 %, Codex con 30 % lanzando desde la personal y Sonnet desde la principal; la principal sola libre da sin_cuota; no corrí leer-cuotas real
+Resultado esperado · "Registrar el tipo, el modelo y el resultado de cada despacho" → cumple · metricas muestra los tres despachos hechos con despachar, más esta prueba
+Resultado esperado · "cada bolsa por separado, por proveedor y por cuenta" → cumple · repartir cuotas lista las cinco
+Resultado esperado · "La velocidad también cuenta… Medir también la duración" → cumple · metricas: duración (mediana) por tipo y modelo; Claude personal va primero en reparto.json "orden"
+Resultado esperado · "un worker… puede ser una pestaña de Claude en Sonnet" → cumple · bolsa claude-personal en reparto.json y despachos con claude-sonnet-5-6 en metricas
+Métrica · "menos workers cortados por cuota y menos esperas" → no verificable · falta uso después del merge
+Métrica · "el registro llega a cubrir el 100 %" → no verificable · hoy 4 de 21, los demás anteriores o fuera de despachar; se mide después del merge
+Usuarios y sistemas · "orquestadores, supervisor, CLAUDE.md global, Codex, Antigravity, dos perfiles" → no verificable · skills y bolsas en el repo; parche, sync-agents y plugins van después del merge, y Codex y Antigravity no tienen cuota para un despacho real
+Restricción · "con su perfil explícito. Nunca desde la status line" → cumple · leer-cuotas leer_claude fija CLAUDE_CONFIG_DIR por perfil; uso-claude.sh:4-5 toma las credenciales de esa carpeta
+Restricción · "la cuota queda «desconocida»: se lanza" → cumple · sin lectura, elegir lanza igual (también Astra); tests de test_repartir.py en la suite
+Restricción · "La dificultad de la tarea sigue decidiendo" → cumple · elegir sin --sonnet-alcanza/--sonnet-no-alcanza da error
+Restricción · "La lógica del reparto va en un script o skill… el CLAUDE.md global solo la nombra" → no verificable · la skill repartir existe y el parche pasa apply --check, pero todavía no está aplicado
+Restricción · "Lo que Anthropic desaconseja… se copia" → cumple · procedimiento en repartir/SKILL.md, elección por código, modelo y esfuerzo fijados al lanzar (repartir comando_terminal)
+Fuera de alcance · "Arreglar la status line" → cumple · git diff --name-only main...HEAD no toca ningún archivo de status line
+Preguntas abiertas · "Umbrales… cuánto consume una tarea típica" → cumple · reparto.json "niveles" y spec «Tipos y umbrales»; gasto medido solo en Codex (ya sabido)
+Cambios · "arranca cuando segundo-plano esté en main" → cumple · segundo-plano.md está en main y el intent archivado (9022705)
+Cambios · "se anotan cuatro agregados suyos" → cumple · los cuatro están en el intent y cubiertos arriba
+Flujo · de punta a punta → cumple para elegir (casos de arriba) y para Claude personal (despachos registrados); despachar con Codex y Antigravity no verificable por cuota
+Finalización · "intent, spec y plan en aceptado, plan hecho, nada sin commitear" → cumple · los tres dicen aceptado; pasos 1 a 4 aceptados y el 5 es esta prueba; árbol vacío
+
+deuda · documentación · impacto 2 · riesgo 2 · esfuerzo 1 · turno-noche (SKILL.md:42) pasa tareas a Codex/Antigravity sin nombrar repartir despachar: esos relanzamientos pueden quedar «sin registro»
+deuda · pruebas · impacto 1 · riesgo 1 · esfuerzo 1 · correr las suites deja supervisar/skills/supervisar/scripts/__pycache__/ sin ignorar en git
