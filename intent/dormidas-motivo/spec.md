@@ -20,13 +20,13 @@ está trabajando.
   Origen: Usuarios y sistemas, "el orquestador avisa al quedarse esperando"; Problema, "En segundo plano el hueco es mayor".
 - REQ-6 MUST: `estado` informa lo mismo que el panel, en su texto y en su JSON.
   Origen: Usuarios y sistemas, "el script `estado`".
-- REQ-7 MUST: un trabajo dormido sigue en «Dormida» y se despierta como hoy; solo suma su motivo. Uno quieto y despierto
+- REQ-7 MUST: un trabajo dormido sigue en «Dormida» y se despierta como hoy; solo suma motivo. Uno quieto y despierto
   no sale en «Dormida» y su fila lleva a la pestaña.
   Origen: Fuera de alcance, "Cambiar cuándo se duerme o se despierta una pestaña".
 - REQ-8 MUST: un trabajo sin pestaña, pausado o cerrado se ve igual que hoy, sin motivo.
   Origen: Fuera de alcance, "Los trabajos sin pestaña […] siguen como hoy".
 - REQ-9 MUST: los trabajos quietos no suman al contador de lo que necesita a Denis.
-  Origen: Resultado, "se sabe […] si hace falta […] hacer algo": lo que lo necesita ya cuenta como pregunta.
+  Origen: Resultado, "si hace falta […] hacer algo": eso ya cuenta como pregunta.
 - REQ-10 SHOULD: avisar qué se espera no despierta ni le gasta un turno al supervisor.
   Origen: Restricciones, "Intent nuevo y chico".
 
@@ -48,7 +48,7 @@ está trabajando.
 
 ### Dormido (REQ-7)
 - GIVEN un trabajo dormido con motivo
-- WHEN Denis lo mira y lo toca
+- WHEN Denis lo toca
 - THEN lee el motivo en «Dormida», y al tocarlo se despierta como hoy
 
 ### Fuera (REQ-8)
@@ -57,8 +57,7 @@ está trabajando.
 - THEN los ve igual que antes de este cambio
 
 ## Concerns
-- Que el orquestador avise depende de que cumpla una regla, y en segundo plano no hay hooks que lo obliguen. REQ-4 deja
+- Avisar depende de cumplir una regla (cambiarla pide el OK de Denis), y en segundo plano no hay hooks que obliguen. REQ-4 deja
   el olvido a la vista.
-- Cambiar esa regla pide el OK de Denis antes de integrarla.
 - El motivo es texto libre: no lleva secretos ni datos personales.
-- Los orquestadores abiertos antes del cambio no conocen la regla: van a decir «No avisó qué espera» hasta recargarla.
+- Los orquestadores abiertos antes del cambio dirán «No avisó qué espera» hasta recargar la regla.
