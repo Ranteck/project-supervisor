@@ -111,4 +111,4 @@ Flujo · "Hay un reporte para Orca listo para publicar" → cumple · título y 
 
 Limpieza: borré .codegraph/, graphify-out/ y .pytest_cache/ generados por mis corridas y mis temporales de /tmp; git status --porcelain vacío. No cambié ni publiqué nada.
 
-causa: el encargo pedía las suites completas dentro de `aislado`, donde las de `aislado` y `freno` no pueden pasar, y `main` ya traía tres casos en rojo de `test_cierre.py`, que lee reportes archivados · cambio: las suites se corren afuera, en un clon limpio, antes de la próxima prueba final, y esa espera al arreglo de `test_cierre.py` (`cierre-chequeos`, `0d3fc2f`).
+causa: el encargo pedía las suites completas dentro de `aislado`, donde las de `aislado` y `freno` no pueden pasar, y `main` ya traía tres casos en rojo de `test_cierre.py`, que lee reportes archivados · cambio: las suites se corren afuera, en un clon limpio, antes de la próxima prueba final, y esa espera al arreglo de `test_cierre.py` (rama `cierre-chequeos/orq`; `0d3fc2f` solo no alcanza, faltan esos casos y uno más que suma, `msg_cd1428d0a79e`).
