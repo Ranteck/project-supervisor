@@ -1,5 +1,5 @@
 # Plan: saber si lo delegado llega bien a `main` (desde spec.md e intent.md, 2026-12-24)
-Estado: borrador
+Estado: aceptado
 
 Motivos: `consultas/1-plan-respuesta.md` (Fable 5.2).
 

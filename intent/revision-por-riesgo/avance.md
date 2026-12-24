@@ -56,3 +56,20 @@
 - Para la tarea 3: `test_skill.py` está en dos carpetas y no importa en un mismo proceso; las de
   `intent/archivo/menos-tokens` entran por nombre y `test_configurar` no terminó en 60 s.
 - Pregunta a Denis por el plan: `msg_04f661104ee5`, abierta; frena `task_669361790594`.
+
+## 2026-12-24 · plan aceptado
+- Denis lo aceptó por el panel (`msg_18f51b48651f`, a, sobre `msg_04f661104ee5`), con lo que le toca hacer a mano y
+  los límites de la cuenta a la vista. No es una aprobación de las reglas de la tarea 2, de publicar cada pipeline
+  ni del freno al integrar: van aparte.
+
+## 2026-12-24 · traspaso · sesión f9c20913-f0b8-4d9a-bb63-95e42dd92604
+- **Hecho:** plan revisado, corregido y aceptado; un paso creado por tarea: 1 `task_9a646a66aca7`,
+  2 `task_0f7087f9abac`, 3 `task_13e6a304b37b`, 4 `task_bace39434594`, 5 `task_b8aadce8b3a0`.
+- **Decisiones:** los trece hallazgos de la revisión, aplicados (`r_31787549c246`); `cherry-pick` cuenta como
+  integración. Sin segunda revisión del plan (criterio del orquestador).
+- **Descartes:** los del traspaso anterior siguen valiendo.
+- **Hallazgos abiertos:** `freno limpiar` niega borrar las ramas `revision-por-riesgo-p1/revision-spec`,
+  `-p2/revision-spec` y `-p3/revision-plan`; motivo sin averiguar, se reintenta al cerrar.
+- **Workers:** ninguno activo. Codex sin prueba vigente de `aislado` hasta el 26/12: van de Claude.
+- **Lo próximo:** lanzar los pasos 1 y 3 en paralelo y preparar el 4, que no escribe los mismos archivos; el 2,
+  después del 1. Publicar la rama del pipeline espera el OK de Denis.
