@@ -262,3 +262,7 @@ agente manda una `pregunta:` en vez de `espera:`, y eso le marcaría «Te toca»
 
 **Concilio de la regla**, sobre `a1e6afc`: Sonnet en contexto limpio, en curso. Codex sin cuota hasta el 26/12 19:05. Gemini (4 % semanal) frenado en el cartel de confianza de la
 carpeta, en la pestaña `concilio-regla`; avisado al supervisor (`msg_81b46504727e`), sin contestarlo. Encargo en `/tmp/obs-panel-e1/concilio.md`.
+
+**Concilio de la regla: `con-cambios`** (`r_f5a8598da28a`, Sonnet solo), nueve hallazgos: siete aplicados y dos menores descartados (comando de varias líneas; `contexto:`, que ya lo
+fija la tabla). Arreglo en curso: `task_717da5da2d99`, `ctx_a80f710e4190`, rama `observabilidad-panel/e1-a3`, encargo en `/tmp/obs-panel-e1/a3.md`. El supervisor le preguntó a
+Denis por el cartel de Antigravity; no frena nada. Si contesta que sí, Gemini revisa la regla ya arreglada.
