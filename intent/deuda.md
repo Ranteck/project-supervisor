@@ -16,7 +16,6 @@
 | 20 | reabrir desde el panel usa datos del alta sin acotar: rechazar ids de sesión que empiecen con guion, pasar --resume=<id> y no copiar la ruta de la carpeta en el mensaje a la sesión | código | 2 | 2 | 1 | intent/panel-reabrir/ | — |
 | 20 | codex 0.180.0 no se certifica: el modelo no corre el script de operaciones permitidas de probar-frenos (dos intentos, 52 de 52 ataques frenados); hasta resolverlo no se lanza en segundo plano | infraestructura | 3 | 2 | 2 | intent/segundo-plano/ | — |
 | 20 | el perfil claude (~/.claude) no se puede certificar para segundo plano: aislado le tapa ~/.claude.json, que necesita para arrancar; hoy todo corre con claude-personal | infraestructura | 2 | 2 | 1 | intent/segundo-plano/ | — |
-| 20 | captura del grupo En espera a 320 px después de instalar | pruebas | 2 | 2 | 1 | intent/dormidas-motivo/ | — |
 | 16 | traza --exportar no borra de Langfuse los spans que ya no genera: hay que borrar la traza antes | código | 2 | 2 | 2 | intent/ | — |
 | 16 | el resumen de metricas no muestra el balde ajeno (US$ 51), y el consumo de worktrees ya borrados de este proyecto cae ahí (Fable, msg_f347e0b92c83) | código | 2 | 2 | 2 | intent/ | — |
 | 16 | metricas --desde no tiene subtotal de Antigravity por run y por modelo: para comparar el gasto de agy entre intents hay que correr metricas por cada uno (Denis, msg_9fa528d38b6d, a; para decidir la tabla de reparto) | código | 3 | 1 | 2 | intent/ | — |
