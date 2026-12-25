@@ -219,3 +219,5 @@ Retomó el run con `claude-personal`; alta `msg_4b2963a5ab09`. Bandeja vacía y 
 - **Miembro de Claude del concilio:** `task_8552cf94d15f` reemplaza a `task_c36db75596b9`, con el encargo al día (`encargos/concilio-claude.md`); worktree `pap-concilio-claude`. Espera `msg_0decdd0fb06a`: a las
   00:53 a la cuenta personal le quedaba 28 % de las 5 horas y `repartir` pide 35 %. Sin respuesta, sale a las 04:37 con la cuota renovada y la pregunta se retira. Se lanza con `--tipo revision` y Sonnet fijado
   en `claude-personal`, para que no vaya a la cuenta laboral ni otra vez a Antigravity.
+- **`msg_0decdd0fb06a`: b** (`msg_de07504af85c`): el revisor de Claude sale ahora, con 31 % de las 5 horas. `repartir despachar` lo rechazó por el margen propio de la cuenta (`sin_cuota`), así que se lanzó a mano por
+  esa respuesta: Sonnet 5.6 medium, `claude-personal`, `term_2978ebd1-4226-48a1-b0d4-86d5899a5447`, `ctx_d1839b9eca4a`. No queda en `metricas`. Vale solo para este lanzamiento.
