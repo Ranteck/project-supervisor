@@ -221,3 +221,9 @@ Retomó el run con `claude-personal`; alta `msg_4b2963a5ab09`. Bandeja vacía y 
   en `claude-personal`, para que no vaya a la cuenta laboral ni otra vez a Antigravity.
 - **`msg_0decdd0fb06a`: b** (`msg_de07504af85c`): el revisor de Claude sale ahora, con 31 % de las 5 horas. `repartir despachar` lo rechazó por el margen propio de la cuenta (`sin_cuota`), así que se lanzó a mano por
   esa respuesta: Sonnet 5.6 medium, `claude-personal`, `term_2978ebd1-4226-48a1-b0d4-86d5899a5447`, `ctx_d1839b9eca4a`. No queda en `metricas`. Vale solo para este lanzamiento.
+- **Concilio, Claude (`ctx_d1839b9eca4a`): aprobado con cambios.** Los cuatro hallazgos se comprobaron leyendo el código y el spec; los arregla un worker, rama `preguntas-al-panel/frenadas`, encargo `encargos/frenadas.md`:
+  citar otra pregunta abierta apagaba el aviso (REQ-2; precisión en la decisión 2); la regla de las preguntas propias del supervisor no se entendía; las comillas dobles de la plantilla dejaban que el shell ejecutara
+  lo que va entre backticks; y `SKILL.md` no decía que repetir el mismo texto también vale.
+  - Riesgos aceptados: una frase genérica igual a una oración de una pregunta abierta de otra pestaña pasa sin freno; mandada y contestada antes de terminar callado deja un aviso de más; un error interno al
+    revisar un pendiente queda solo en el registro.
+  - **Veredicto del concilio: aprobado con cambios** (Antigravity y Claude). Falta Codex, sin cuota hasta el 26/12.

@@ -26,6 +26,11 @@ lo frenado ya estuviera contestado en el panel; `false` cuando esa pestaña mand
 las suyas en el panel. También suma `"freno_at"`, el momento del freno, porque `at` es el del último fin de turno. Con el mismo `prompt_id` y `pendiente: true`, un turno sin preguntas consulta `estado`; en los demás sigue sin
 llamar a Orca. Costo aceptado: un texto bien corregido porque no era para Denis también deja un aviso.
 
+**Precisión del 2026-12-25** (concilio, REQ-2): citar otra pregunta que ya estaba abierta no resuelve la frenada. «Termina con todas las
+suyas en el panel» quiere decir que cada frase frenada aparece en el texto final y está en el panel. Para saberlo sin guardar texto, el
+archivo suma `"frenadas": [str]`, el SHA-256 de cada frase frenada, normalizada y sin sus `msg_…`. Mandar una pregunta después del freno
+sigue resolviendo todas. Costo aceptado: repetirla con otras palabras y su `msg_…` deja un aviso de más.
+
 **`estado --json`**, clave `avisos_pestana`, que falta si no hay ninguno, con una fila por pestaña como mucho:
 `{"terminal": "term_…", "name": "sup-<repo>" | "orq-<slug>", "kind": "permiso" | "auto_mode" | "sin_mandar", "since": <ISO UTC>}`.
 Si una pestaña tiene más de uno, gana el cartel (`permiso`, `auto_mode`, `sin_mandar`, en ese orden).
