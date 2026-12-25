@@ -294,3 +294,17 @@ Retomó el run con `claude-personal`; alta `msg_cebbd72c2958`. Bandeja vacía; e
 - **`review-md` entró en `main`** y se trajo (`origin/main`, `95499ce7`): sin conflictos, no toca `supervisar-orca/`, así que vale el release fijado; el control de `4b364e7` dio 1; `test_cierre` y `test_catalogo` OK. Este es el commit candidato: suites completas
   otra vez y, si pasan, la prueba final. `suites/correr.sh` ahora parte `ci.py` en grupos paralelos; `plugin.sh` corre `supervisar/tests` entero en un solo proceso.
 - **Suites en marcha** sobre `5ae0ec52`; el encargo de la prueba final está escrito (`encargos/prueba-final.md`, falta completar `@SHA@`) y sale con `repartir` cuando pasen. A `claude-personal` le quedaba 3 %: un despertador de esta sesión retoma a las 04:37.
+
+## 2026-12-25 · traspaso · sesión c588a381-dbd9-4e69-81a3-9f04e8c98b64
+Pestaña `term_ec1d51e4-0c63-4536-a0f6-75c857bcfe4e`. Traspaso por contexto, a `claude-personal`. Sin workers activos ni preguntas abiertas. Nada pusheado.
+- **Suites en marcha**, despegadas de la sesión (siguen aunque se cierre la pestaña): PID 3732618, `bash suites/correr.sh` (carpeta de git de este worktree), sobre `5ae0ec52` en `/var/tmp/pap-suites`; relanzadas a las 02:21. Lo posterior a ese commit es
+  solo este registro. Terminaron cuando `suites/resumen.txt` tiene las líneas `corridas:`; antes sumaban 1.536 pruebas en `ci.py`, y este intent suma pocas. Nadie avisa al terminar: hay que mirarlo.
+- **Lo próximo, en orden:**
+  1. Suites en verde: cerrar el paso 6 (`task_988c9c5cfaa1`), completar `@SHA@` en `encargos/prueba-final.md` y lanzarla con `repartir despachar --tipo prueba-final --sonnet-alcanza --titulo "prueba final"`, en un worktree nuevo sobre ese SHA. Si alguna falla, ver
+     primero si es por la carga: corrieron ocho a la vez.
+  2. Prueba final aprobada: registro, línea de `hallazgo` y merge según `supervisar` paso 6. El supervisor no confirmó todavía que se levantó «nadie mueve `main`» (`msg_c3e47f725696`): `review-md` ya está en `origin/main`, pero antes de mergear hace falta esa confirmación.
+     Antes del push, el control de `4b364e7`.
+  3. Después del merge, con el OK de Denis por `freno`: instalar el panel y el plugin en los dos perfiles, y la comprobación del plan. El intent sigue abierto hasta la medida de los siete días.
+- **Despertador:** el de las 04:37 muere con esta sesión; la nueva lo vuelve a crear, por si la cuota de `claude-personal` (3 % a las 02:18, se renueva a las 04:30) la corta.
+- **Falta decirle a Denis al cerrar:** la revisión de Codex (cuota desde el 26/12); que si lo frenan por dos preguntas y manda una, la otra puede quedar sin aviso; que las filas de aviso no se vieron dibujadas; y los dos problemas anteriores a este intent
+  (una pregunta del supervisor sale del panel si su pestaña cambia de handle, y las suyas figuran como `orq-?`).
