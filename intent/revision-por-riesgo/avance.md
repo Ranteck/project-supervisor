@@ -311,3 +311,8 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
 - `freno instalar`: lo corrió Denis (`msg_7bb5ac87526f`, a); comprobado, el reflog de `main` quedó en `never`. No falta nada de esta parte.
 - **Falta del intent:** paso 4 (trading-engine), prueba final y archivo.
 - **Worktrees:** p13 borrado. Quedan p7 a p12: sus commits entraron por `cherry-pick` y git no los ve integrados; se resuelven en el cierre.
+
+## 2026-12-24 · reinicio de la PC · run run_963369fe54ed
+- La PC se reinició a las 21:46; la misma sesión retomó el run y mandó el alta (`msg_5c75be505b66`). No había workers ni esperas en marcha.
+- `main` está en `df3ba2f`, con `chequeos` y espejos en verde en todos los commits desde `6010260`.
+- El próximo traspaso va con el perfil `claude` (regla de Denis, transmitida por el supervisor). Los workers se lanzan con `repartir despachar`.
