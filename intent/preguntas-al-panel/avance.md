@@ -379,3 +379,22 @@ Retomada a las 18:02 (alta `msg_bcc2da284491`); turno dado por el supervisor (`m
 - **Líneas de causa** de los fallos 1 y 2, corregidas como pidió la prueba final.
 - **En marcha, a la vez, sobre el commit de este registro:** suites completas, `/code-review medium` y los tres audits del panel. Después, prueba final nueva.
 - `fix/respuesta-tras-traspaso` está en diagnóstico y puede tocar `responder` o el worker del panel.
+
+## 2026-12-25 · traspaso · sesión fa081e8d-508d-4965-8cbb-c8667762e425
+Pestaña `term_4920e142-a868-4dd5-a9db-7db1d6c832f9`. Traspaso por contexto, a `claude-personal`. Sin workers activos, preguntas abiertas, despertadores ni procesos de fondo. Nada pusheado.
+- **`/code-review medium`** (`origin/main...6e93d8df`) y **segunda pasada de los tres audits** (`ctx_7b94c05fc049`, sobre `6e93d8df`: `unslop-anything` 17/24, `impeccable` 16/20, `unslop` sin nada grave), con cada hallazgo comprobado en el código. Aplicado, con test rojo antes y verde después:
+  - `c10cb68b`: si `estado` falla después de un freno, lo frenado queda como aviso en el panel (precisión en la decisión 2). Cambió la aserción de un test existente, que fijaba lo contrario.
+  - `2c43bc9d`: con dos orquestadores vivos del mismo intent y carpeta, la pestaña del alta vieja no tenía aviso ni «En espera» (sale de cruzar esta rama con `panel-oculta`); la clave del aviso en el panel es pestaña y tipo; dos frases del README.
+  - Corridos: `test_sin_mandar`, `test_sin_mandar_adversario`, `test_reconocer` y `test_traspaso`; los 43 casos de avisos, espera y dormidas de `test_estado` (no el módulo entero); los `test_adversario_*` de espera, reabrir, suspendidos y conjunto; `panel.test.tsx` (176); README y copias.
+  - Riesgos aceptados: el tiempo de `estado` en el hook (medido hoy: 1,2 a 1,9 s de 7, con la carga en 16); sin `prompt_id`; un cartel de más de 15 filas en una pestaña muy angosta; las pantallas leídas una tras otra; y un cartel sin agente a la vista muestra la hora de la lectura.
+- **Suites sobre `6e93d8df`:** se pararon, porque ese commit ya no es el candidato.
+- **Turno en `main`** (`msg_3c84b7e9b65d`): `main` y `origin/main` están en `f74f3880`, con `telemetria-aislado` adentro. Antes que esta rama solo puede entrar un commit de documentación en `intent/telemetria-aislado/avance.md`.
+- **Lo próximo, en orden:**
+  1. Traer `origin/main` (en común: `intent/deuda.md` y `supervisar/README.md`; no se esperan conflictos), control de `4b364e7` y volver a fijar el release: cambió `supervisar-orca/`.
+  2. A la vez: suites completas, una sola vez, sobre ese commit (`git -C /var/tmp/pap-suites checkout --detach <sha>`, borrando antes los `__pycache__` sin rastrear, y `bash suites/correr.sh` en la carpeta de git de este worktree), y los tres audits sobre el último commit del panel, acotados a
+     `git diff 6e93d8df HEAD -- supervisar-orca` (base: `encargos/audits-2.md`). Otra pasada de `/code-review` no hace falta: los arreglos son chicos.
+  3. Prueba final nueva: la aprobada (`ac734af5`) es anterior a `main`, a los arreglos y al cambio de `sin-mandar`. Base, `encargos/prueba-final.md` (completar `@SHA@`; sacar que a `claude-personal` no le queda cuota).
+  4. Su única línea `no verificable` es la medida de los siete días: `supervisar` paso 6 pide una `pregunta:` antes de mergear. Además, `freno comprobar --operacion integrar --destino main` pide el OK de Denis: `freno pedir` con el diff definitivo, y lo mismo para publicar si lo exige.
+  5. Mergear, avisarle al supervisor al integrar, y los pasos de `Después del merge:` del plan. Ahí, comprobar que una pregunta abierta en `estado` se ve en el panel (`msg_96bf180b9666`).
+- **Limpieza pendiente:** `pap-audits2` y `pap-final` (este tiene un `__pycache__` sin rastrear) y `/var/tmp/pap-suites`.
+- **Falta decirle a Denis al cerrar:** lo mismo que en el traspaso anterior (Codex sin revisar, dos preguntas y una mandada, las filas sin ver dibujadas, y los dos problemas anteriores a este intent).
