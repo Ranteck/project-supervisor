@@ -190,3 +190,5 @@ la pestaña vieja, en serie y cada una con la carga bajo 16; registros en `suite
   - Falta el miembro de Claude, y con él el veredicto del concilio.
 - **Suites completas sobre `acbc994`:** `ci.py` (1.354 tests) y `tests/plugin.sh` (1.365) dan una sola falla, la esperada de `test_catalogo`. `orca plugin check` y `orca plugin test`, `tests/readme.sh` y
   `tests/supervisar-orca-copia.sh`: OK. Se repiten sobre el commit final, con el release fijado.
+- **`msg_e1331d777e11`: a** (`msg_875ce92b277c`): el aviso sale también si el agente calla tras el freno. Quedó en la decisión 2. El arreglo va con Antigravity: a las 00:43 la cuenta
+  principal estaba en 0 % de las 5 horas.
