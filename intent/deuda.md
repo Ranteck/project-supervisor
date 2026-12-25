@@ -2,7 +2,7 @@
 
 | Prioridad | Ítem | Tipo | Impacto | Riesgo | Esfuerzo | Origen | Intent |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 30 | repartir: hacer un despacho real de Codex (con cuota desde el 26/12) y otro de Antigravity (desde el 26 o 27/12) y comprobar que salen en metricas; hasta entonces solo se probaron con comandos simulados (Denis, msg_4afd070d491b, a) | pruebas | 3 | 3 | 1 | intent/reparto-por-cuota/ | — |
+| 30 | repartir: hacer un despacho real de Codex (con cuota desde el 26/12) y comprobar que sale en metricas; hasta entonces solo se probó con comandos simulados. El de Antigravity ya se hizo el 24/12 (ctx_4a1358f209b4) (Denis, msg_4afd070d491b, a) | pruebas | 3 | 3 | 1 | intent/reparto-por-cuota/ | — |
 | 28 | Cada actualización automática de Claude Code vence la certificación de ejecutores y frena todos los lanzamientos en segundo plano hasta repetir probar-frenos (2.1.354 a 2.1.357 en tres días) | infraestructura | 4 | 3 | 2 | intent/segundo-plano/ | — |
 | 28 | una pestaña común (sin `aislado`) que se durmió en foco y sigue dormida al pasar a segundo plano: cualquier correo la retoma sin aislar, también el del vigía (condiciones a y g). Las lanzadas con `aislado` no se duermen (comprobado el 2026-12-23) | código | 4 | 3 | 2 | intent/panel-reabrir/ | — |
 | 25 | prueba manual de Denis en Orca instalado y Telegram; confirmar activación, respuesta y apagado según plan.md:144-146. | pruebas | 3 | 2 | 1 | intent/menu-canales/ | — |
