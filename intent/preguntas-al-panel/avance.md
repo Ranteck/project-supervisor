@@ -188,3 +188,5 @@ la pestaña vieja, en serie y cada una con la carga bajo 16; registros en `suite
   - Descartado: acotar «abrí». Es lo único que frenaría en 8 turnos de la semana, y la mayoría de los 19 donde pesa son pedidos reales. Queda como la aprobó Denis.
   - Pendiente: lo que dice el README sobre el aviso al terminar otra vez depende de `msg_e1331d777e11`. Con a), cruzar con `estado` no distingue un texto bien corregido: habría avisos de más.
   - Falta el miembro de Claude, y con él el veredicto del concilio.
+- **Suites completas sobre `acbc994`:** `ci.py` (1.354 tests) y `tests/plugin.sh` (1.365) dan una sola falla, la esperada de `test_catalogo`. `orca plugin check` y `orca plugin test`, `tests/readme.sh` y
+  `tests/supervisar-orca-copia.sh`: OK. Se repiten sobre el commit final, con el release fijado.
