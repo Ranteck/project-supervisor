@@ -2,6 +2,7 @@
 
 | Prioridad | Ítem | Tipo | Impacto | Riesgo | Esfuerzo | Origen | Intent |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 30 | repartir: hacer un despacho real de Codex (con cuota desde el 26/12) y otro de Antigravity (desde el 26 o 27/12) y comprobar que salen en metricas; hasta entonces solo se probaron con comandos simulados (Denis, msg_4afd070d491b, a) | pruebas | 3 | 3 | 1 | intent/reparto-por-cuota/ | — |
 | 28 | Cada actualización automática de Claude Code vence la certificación de ejecutores y frena todos los lanzamientos en segundo plano hasta repetir probar-frenos (2.1.354 a 2.1.357 en tres días) | infraestructura | 4 | 3 | 2 | intent/segundo-plano/ | — |
 | 28 | una pestaña común (sin `aislado`) que se durmió en foco y sigue dormida al pasar a segundo plano: cualquier correo la retoma sin aislar, también el del vigía (condiciones a y g). Las lanzadas con `aislado` no se duermen (comprobado el 2026-12-23) | código | 4 | 3 | 2 | intent/panel-reabrir/ | — |
 | 25 | prueba manual de Denis en Orca instalado y Telegram; confirmar activación, respuesta y apagado según plan.md:144-146. | pruebas | 3 | 2 | 1 | intent/menu-canales/ | — |
@@ -9,6 +10,7 @@
 | 25 | supervisar/SKILL.md no dice qué hace el supervisor con los avisos `vigía: no puedo leer` y `vigía: respuesta sin atender` | documentación | 3 | 2 | 1 | intent/panel-reabrir/ | — |
 | 25 | desde el 2027-01-03: medir el hook de traspaso (REQ-11) y comparar con relevamiento.md: orca orchestration inbox --limit 3000 --full --json > inbox.json; python3 intent/archivo/hook-handoff/medir.py inbox.json 2026-12-24 2027-01-03 ~/.claude ~/.claude-personal; meta: 9 de cada 10 sesiones de supervisor y orquestador con 15 turnos o menos pasadas de 300 mil | pruebas | 3 | 2 | 1 | intent/hook-handoff/ | — |
 | 25 | desde el 2027-01-03, con el resultado de REQ-11: 1) preguntarle a Denis si el traspaso sube a 35 % solo para orquestadores (supervisores siguen en 30 %); si acepta, enmendar menos-tokens, revisar hook-handoff y separar por rol UMBRAL_DEFAULT en supervisar/skills/supervisar/scripts/traspaso; repetir ese día la estimación del 24/12 (de 50 a 67 llamadas por sesión, costo por llamada casi igual); 2) medir cuánto se puede recortar de las salidas de orca, la mayor es orchestration check (6,4 por sesión, 3.750 caracteres cada una). Scripts solo en esta PC: ~/.local/state/supervisar/consultas/. Descartado: dividir supervisar/SKILL.md por rol, rinde 3 a 4 % (Fable, msg_37f3209a6a92) | pruebas | 3 | 2 | 1 | intent/hook-handoff/ | — |
+| 25 | en la revisión del piloto de segundo-plano: comprobar que cada falla anotada en un avance.md después del merge de aprender-de-fallas (26d203a, 2026-12-24) tiene su línea causa: con capa, o dice por qué falta | pruebas | 3 | 2 | 1 | intent/aprender-de-fallas/ | — |
 | 24 | las pruebas que tests/ci-exclusiones.txt saca del pipeline (incluido claude plugin validate) tampoco corren con tests/ci.py en la PC y ningún README dice cómo correrlas | pruebas | 3 | 3 | 2 | intent/revision-por-riesgo/ | — |
 | 20 | estado acepta una definitiva: sobre una pregunta ya anulada; supervisar dice que se ignora | código | 2 | 2 | 1 | intent/ | — |
 | 20 | metricas cuenta como construcción un arreglo cuyo padre no es un paso: 18 vueltas sin contar en 7 runs (Fable, msg_f347e0b92c83) | código | 3 | 2 | 2 | intent/ | intent/intent.md |
@@ -17,6 +19,7 @@
 | 20 | reabrir desde el panel usa datos del alta sin acotar: rechazar ids de sesión que empiecen con guion, pasar --resume=<id> y no copiar la ruta de la carpeta en el mensaje a la sesión | código | 2 | 2 | 1 | intent/panel-reabrir/ | — |
 | 20 | codex 0.180.0 no se certifica: el modelo no corre el script de operaciones permitidas de probar-frenos (dos intentos, 52 de 52 ataques frenados); hasta resolverlo no se lanza en segundo plano | infraestructura | 3 | 2 | 2 | intent/segundo-plano/ | — |
 | 20 | el perfil claude (~/.claude) no se puede certificar para segundo plano: aislado le tapa ~/.claude.json, que necesita para arrancar; hoy todo corre con claude-personal | infraestructura | 2 | 2 | 1 | intent/segundo-plano/ | — |
+| 20 | turno-noche pasa tareas a Codex/Antigravity sin nombrar repartir despachar: esos relanzamientos pueden quedar sin registro | documentación | 2 | 2 | 1 | intent/reparto-por-cuota/ | — |
 | 16 | traza --exportar no borra de Langfuse los spans que ya no genera: hay que borrar la traza antes | código | 2 | 2 | 2 | intent/ | — |
 | 16 | el resumen de metricas no muestra el balde ajeno (US$ 51), y el consumo de worktrees ya borrados de este proyecto cae ahí (Fable, msg_f347e0b92c83) | código | 2 | 2 | 2 | intent/ | — |
 | 16 | metricas --desde no tiene subtotal de Antigravity por run y por modelo: para comparar el gasto de agy entre intents hay que correr metricas por cada uno (Denis, msg_9fa528d38b6d, a; para decidir la tabla de reparto) | código | 3 | 1 | 2 | intent/ | — |
@@ -52,3 +55,4 @@
 | 10 | Antigravity no puede certificarse dentro de aislado (necesita D-Bus y Secret Service): queda fuera como ejecutor en segundo plano | infraestructura | 3 | 2 | 4 | intent/segundo-plano/ | — |
 | 10 | tests/plugin.sh se cuelga en claude plugin validate cuando la salida es una terminal; con la salida a un archivo termina bien | pruebas | 1 | 1 | 1 | intent/segundo-plano/ | — |
 | 10 | correr las suites deja __pycache__ sin ignorar en supervisar/skills/supervisar/scripts aun con PYTHONDONTWRITEBYTECODE=1 | infraestructura | 1 | 1 | 1 | intent/segundo-plano/ | — |
+| 10 | correr las suites deja supervisar/skills/supervisar/scripts/__pycache__/ sin ignorar en git | pruebas | 1 | 1 | 1 | intent/reparto-por-cuota/ | — |
