@@ -351,3 +351,9 @@ sync-agents --apply
 - Gemini recuperó cuota antes de lo previsto: `repartir despachar --tipo revision` eligió solo Antigravity (`gemini-helium-high`) y lo lanzó, `ctx_4a1358f209b4`
   (`encargos/prueba-antigravity.md`). Codex sigue sin cuota hasta el 26/12.
 - **Falta:** leer su entrega; `repartir cuotas` adentro de `aislado` (pide un ejecutor certificado: Claude personal se renueva a las 23:00); CI de `df3ba2f`.
+- La PC se reinició a las 21:46 y se suspendió de 22:11 a 23:31. Antigravity había terminado antes (`msg_ef7c0d8d61c8`): aprobado, sin hallazgos (`r_793169dd7220`), y
+  figura en `metricas`. El timer arrancó solo tras el reinicio y volvió a leer dos minutos después de la suspensión; mientras tanto la lectura vieja salió como
+  «desconocida», según REQ-4.
+- `Comprobación:` del plan, completa: `repartir cuotas` adentro de `aislado` mostró las cinco bolsas con una lectura de 2 minutos (`claude-personal`, worktree limpio desde
+  `main`), y ninguna copia trae la tabla vieja. «chequeos» y «Sincronizar espejos» de `df3ba2f`, en verde. No apareció ninguna `Señal para volver atrás:`.
+- **Pendiente aceptado:** el despacho real de Codex, desde el 26/12 (`intent/deuda.md`), y las métricas de uso.
