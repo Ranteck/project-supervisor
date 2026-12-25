@@ -328,3 +328,26 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
 - **Falta:** enmienda del plan con el cómo, que aprueba Denis. Preferencia: un control en un script que el supervisor ya corre, sin sumar
   reglas a `SKILL.md`. Leer la última corrida terminada, no la más nueva. Se implementa después de `fix/panel-oculta` y «Sin arrancar».
 - Consultas de trading-engine sin contestar: `msg_b3f555d55b59` y `msg_c340d3b71aec`.
+
+## 2026-12-25 · paso 4 aceptado · run run_963369fe54ed · msg_eaa68475bca0 y msg_6b4551d22998
+- Comprobado por el orquestador en GitHub: verdes `51725097886` (rama), `51732576565` (`develop`, `3f80d19`) y `51733208034` (`3b3d471`); rojos a
+  propósito `51729427867` (push) y `51730635769` (PR), que nombran el test; el workflow de `develop` es el mismo de `3f80d19`.
+- El workflow separa copia y corrida, falla si falta una ruta con claves o si alguna llega a la corrida, y esta tiene `permissions: {}` (en el
+  registro, solo `Metadata: read`). Lo que no corre sale listado con su motivo.
+- Informado por su orquestador, sin repetir acá: el 403 al leer el repo por la API, «sin copias» del script de claves y el PR mergeable en rojo.
+  A Denis le llegó el correo del rojo (`msg_7508e8180d20`, confirmado en `msg_ed9056aeb17d`).
+
+## 2026-12-25 · traspaso · sesión 8e6f4a61-95b6-4139-b615-c322cc4fdeb4
+- **Hecho:** pasos 1 a 4 aceptados; parte de project-supervisor en `main` desde `58318a8`; enmienda del REQ-11 en spec e intent
+  (`msg_7207f5c2e135`, a). Commits de registro sin integrar: `c445687` en adelante; `main` va por `95499ce` y no está traída.
+- **Próximo:** redactar la enmienda de `plan.md` para el REQ-11 (tarea nueva, sus tests y su entrega), en borrador, y mandarla a Denis por
+  `pregunta:`. Solo redactar: la implementación espera a que entren `fix/panel-oculta` y «Sin arrancar» (`feat/preguntas-al-panel`,
+  `intents-sin-arrancar/orq`).
+- **Para el diseño, sin decidir:** Denis: «el supervisor no puede hacerse cargo de cosas, por eso lo tiene que delegar». `estado` corre muchas
+  veces por el panel, así que consultar GitHub ahí tiene costo, y solo avisa si alguien lo corre. `guardia` corre sola cada 3 minutos por
+  systemd y ya avisa. Leer la última corrida terminada; un aviso por corrida roja, no por pasada; sin respuesta de GitHub, decirlo.
+- **Después:** pr-review y code-review del cambio, prueba final (toca dos repos), limpieza de p7 a p12 (entraron por `cherry-pick`) y archivo.
+- **Límites:** `main` se mueve por turnos: archivo de `review-md`, `brief-con-fuente`, `fix/panel-relee`, `fix/panel-oculta`; el supervisor avisa.
+  Antes de cada push, `git merge-base --is-ancestor 4b364e7 HEAD` sale con 1. El repo es público: nada privado de trading-engine.
+- **Cuentas:** siempre `claude-personal`, por orden de Denis del 2026-12-25 (`msg_ed9056aeb17d`); reemplaza la regla anterior de usar `claude`.
+- **Workers, despertadores, procesos y preguntas abiertas:** ninguno.
