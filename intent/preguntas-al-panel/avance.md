@@ -137,3 +137,13 @@ y los encargos de `/tmp`. Encargos y registros de las suites van ahora en la car
   lo que no se pueda probar hoy (Codex, sin cuota hasta el 26/12) (`msg_22efbd65fa15`); y los workers nuevos van con `claude`, lanzados a mano con el modelo y el
   esfuerzo de `repartir elegir`, anotando acá cada `ctx_…` porque no quedan en `metricas` (`msg_a336487b8c31`). Los dos en marcha siguen en la personal.
 - **`main` no se mueve** hasta que el supervisor avise que publicó `review-md` (`msg_c3e47f725696`).
+
+## 2026-12-24 · traspaso · sesión c638bfeb-5fd3-48ee-8b5e-6a8d724e25cf
+Pestaña `term_a35fcb17-ea42-4291-959d-8ee6911eef63`. Traspaso al perfil `claude` por orden de Denis (`msg_4d1270f14d25`), sin preguntas abiertas ni revisiones a medias.
+- **Workers activos:** T6 `ctx_65eba9cee881` (`term_2b2e7ce0-f741-4113-831e-8eb8c3dc2e01`, worktree `pap-real`) y adversario `ctx_a3487c292133`
+  (`term_fa550a82-8a8b-4cc8-bb11-6eae57f8ad60`, worktree `pap-adversario`). El adversario se despachó sin `--parent`. Encargos en `/home/denis/Proyectos/project-supervisor/.git/worktrees/preguntas-al-panel/encargos`.
+- **Proceso de fondo:** las suites completas, que se cortan al cerrar esta pestaña. Hay que largarlas otra vez con la carga bajo 16: `tests/ci.py`, `tests/plugin.sh`,
+  `tests/supervisar-orca-copia.sh`, `tests/readme.sh`, `orca plugin check` y `orca plugin test supervisar-orca`. Se espera solo `test_catalogo` en rojo.
+- **Lo próximo:** revisar las dos entregas (8.2) y anotar cada caso de T6; arreglar lo confirmado con workers nuevos; después, el orden del traspaso anterior: concilio (con
+  la pregunta sobre «abrí» y diciendo que falta Codex), `/code-review`, `review-pr`, `main`, audits, release, suites sobre el commit final y prueba final. Un `hallazgo` por revisión.
+- **Decisiones y descartes:** sin nuevos.
