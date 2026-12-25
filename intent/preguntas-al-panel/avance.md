@@ -112,3 +112,15 @@ control de `4b364e7` salió con 1. Workers en marcha, Sonnet 5.6, cada uno en su
   después de los audits.
 - Trajo `main` con `reparto-por-cuota` (`df3ba2f`); un conflicto en `test_skill.py`, resuelto conservando los tests de las dos ramas. `4b364e7` dio 1.
   Los lanzamientos pasan a `repartir despachar`, que rige cuando Denis actualice el plugin; a las 21:30 sus lecturas de cuota eran de las 18:24.
+
+## 2026-12-24 · traspaso · sesión b687cfbd-3c29-448c-98f4-9033842c88af
+Pestaña `term_c166f43c-8090-419e-8715-82dd0b9178ef`. Traspaso por contexto, sin workers, procesos ni preguntas abiertas; un despertador para las 23:04, que recrea la nueva.
+- **Hecho:** T1 a T5 aceptadas e integradas; sus worktrees y ramas, borrados. Nada pusheado.
+- **Lo próximo, desde las 23:00:** T6 (`task_988c9c5cfaa1`) y el agente que intenta romper el cambio (6.4), a la vez. Después: concilio de la regla (con la
+  pregunta sobre «abrí»), `/code-review medium main...feat/preguntas-al-panel`, `review-pr tests errors comments types`, los tres audits, volver a fijar
+  el release (`test_catalogo` está en rojo hasta entonces) y la prueba final.
+- **Para T6:** si `prompt_id` cambia cuando al turno lo despierta una tarea de fondo o un mensaje; si el `prompt_id` del hook es el `promptId` del transcript
+  (de eso depende `medir.py`); los dos hooks `Stop` en el mismo turno; que el aviso `sin_mandar` llegue a `estado` y al panel. El hook se carga solo en
+  las sesiones de prueba (`--plugin-dir`), sin instalarlo.
+- **Suites que faltan sobre lo integrado:** `orca plugin test` y `check`, y `tests/plugin.sh` (`ci.py` las excluye); y `ci.py` otra vez, por el `main` nuevo.
+- **Para decirle a Denis al cerrar:** el control frenaría cerca del 17 % de los turnos, no el 8 % de la decisión 1.
