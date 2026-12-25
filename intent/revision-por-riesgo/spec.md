@@ -28,7 +28,11 @@ inutilizable. **Importante:** rompe el uso normal. **Menor:** lo demás.
   historial. `espejos.yml` y su secreto quedan intactos. Origen: Restricciones, «no usa agentes».
 - REQ-10 MUST: un rojo le llega a Denis sin mirar GitHub ni depender de un agente, salvo en PR de terceros.
   El aviso identifica la corrida, y ella, qué falló. Origen: Resultado, «le avisa a Denis».
-- REQ-11 MUST: un rojo avisa y no bloquea el merge. Origen: Preguntas abiertas.
+- REQ-11 MUST: un rojo avisa y no bloquea el merge. En project-supervisor, además, el supervisor se entera,
+  sin depender de que Denis mire, de si la última corrida terminada de `chequeos` en `main` dio rojo; lo toma
+  sin preguntarle y lo delega a otro agente u orquestador, según corresponda; no lo arregla él. El arreglo
+  sigue las puertas de siempre. Si no se puede leer el estado, se dice: nunca se da por verde. Origen:
+  Preguntas abiertas; Cambios, 2026-12-25.
 - REQ-12 MUST: la regla 6.7 ya lo pide: se comprueba, no se cambia. Origen: Resultado, «House rules».
 
 ## Capacidades y escenarios

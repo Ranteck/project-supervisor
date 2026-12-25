@@ -321,3 +321,10 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
 - Lanzado por orden de Denis (`msg_29ee8db39d90`): `orq-pipeline-chequeos`, run `run_a2b88c92ee97`, con el encargo. Falta que Denis decida si
   los 5 tests vencidos se arreglan ahí.
 - `main` no se mueve hasta que el supervisor avise que se publicó `review-md` (`msg_f3f51b4329c1`).
+
+## 2026-12-25 · enmienda al REQ-11 aprobada · run run_963369fe54ed
+- Denis aprobó el texto exacto (`msg_7207f5c2e135`, a), con su agregado de delegarlo (`msg_8f3362d2e5ab`). Origen: propuesta de Fable
+  (`msg_022b27ce3a91`), por la corrida `51710582249`, roja en `main` sobre `0f359a5` sin que nadie lo tomara.
+- **Falta:** enmienda del plan con el cómo, que aprueba Denis. Preferencia: un control en un script que el supervisor ya corre, sin sumar
+  reglas a `SKILL.md`. Leer la última corrida terminada, no la más nueva. Se implementa después de `fix/panel-oculta` y «Sin arrancar».
+- Consultas de trading-engine sin contestar: `msg_b3f555d55b59` y `msg_c340d3b71aec`.

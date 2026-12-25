@@ -49,3 +49,6 @@ privado.
 - 2026-12-24: Denis reabrió la decisión de dejar afuera las pruebas de project-supervisor en GitHub
   (`msg_f532f7f74303`, a): el proyecto ya tiene más de mil pruebas y dependen de que un agente las
   corra. Entra su pipeline, con las que pasan en una copia limpia.
+- 2026-12-25: Denis aprobó que un rojo de `chequeos` en la `main` de project-supervisor lo tome el
+  supervisor, sin depender de que Denis lo mire, y lo delegue a otro agente u orquestador, según
+  corresponda. No bloquea el merge ni cambia quién aprueba el arreglo (`msg_7207f5c2e135`, a).
