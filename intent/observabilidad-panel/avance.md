@@ -519,3 +519,12 @@ acá se suma porque proyectos y grupos se ven iguales. No cambia el diseño.
 **Sin verificar.** El recuadro en Orca real: las capturas son réplicas. `shot --scenario` pide la ventana oculta; un plugin de prueba pide la aprobación de Denis.
 
 **Pendientes.** Sin preguntas abiertas, gates, despertadores ni procesos de fondo. Las tareas `espera:` abiertas (`task_c3ead2203746`, `task_6482298d8092`) ya no aplican y no se tocan. Pestaña de esta sesión: `term_1128a459-f47c-4765-950c-b30580b0d060`.
+
+## 2026-12-25 · recuadro «Trabajos quietos» integrado · sesión 7190f968-0128-4f09-acb6-786d23a4c1ec
+
+Perfil `claude-personal`, alta `msg_94a5293bd16c`. Entrega `msg_fe12a47e6ec0` (`ctx_b1f351fb49c8`), commit `6d0581c8`, integrada en `6dc2a0c6`. El punto 1 del traspaso anterior quedó hecho; siguen 2 y 3, con el aviso del supervisor por `main`.
+
+- **Revisado:** diff entero contra REQ-9, REQ-11, REQ-12 y el encargo, sin cambios pedidos. Solo cambian el recuadro, los dos nombres con sus descripciones, el README y los tests; el worker cambió además dos aserciones: la descripción
+  vieja del grupo caído, y la que comprueba que Cerrada no aparece, que con el nombre viejo pasaba en vacío.
+- **Checks corridos de nuevo en su rama:** `orca plugin check`, exit 0; `orca plugin test`, 696 de 696.
+- **Sin verificar:** el recuadro en Orca real. El adversario (6.4), los audits, el `/code-review` y `review-pr` no vieron este cambio; van con `main` adentro.
