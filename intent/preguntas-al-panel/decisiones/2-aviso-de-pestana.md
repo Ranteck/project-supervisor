@@ -35,6 +35,9 @@ sigue resolviendo todas. Costo aceptado: repetirla con otras palabras y su `msg_
 un anuncio («Te mandé al panel: ¿…?»), también las da por resueltas; una frase nueva sin mandar deja aviso. Cuenta como mandada aunque ya la hayan contestado. Costo aceptado: frenado por dos
 preguntas, si manda una sola no hay aviso por la otra. No se exige una por frase porque «¿Borro X? Decime a o b» ya son dos. `medir.py` lista esos turnos (`varias`).
 
+**Precisión del 2026-12-25** (segundo `/code-review`, REQ-2): si después de un freno no se puede comprobar el panel, lo frenado en ese turno queda como aviso, además del mensaje en la pestaña (REQ-7).
+Costo aceptado: si el agente sí la había mandado, el aviso está de más hasta que la pestaña vuelve a trabajar.
+
 **`estado --json`**, clave `avisos_pestana`, que falta si no hay ninguno, con una fila por pestaña como mucho:
 `{"terminal": "term_…", "name": "sup-<repo>" | "orq-<slug>", "kind": "permiso" | "auto_mode" | "sin_mandar", "since": <ISO UTC>}`.
 Si una pestaña tiene más de uno, gana el cartel (`permiso`, `auto_mode`, `sin_mandar`, en ese orden).
