@@ -212,3 +212,10 @@ Pestaña `term_43309302-e3d1-4c52-8b83-0c4b5625e35a`. Traspaso a `claude-persona
 - **Suites:** `suites/correr.sh` corre sobre `/var/tmp/pap-suites`, que se borró: recrearla con `git worktree add --detach /var/tmp/pap-suites HEAD`. `ci.py` tardó 23 minutos; `plugin.sh`, 10; `orca plugin test`, 4.
 - **Paso 6** (`task_988c9c5cfaa1`): sigue abierto hasta repetir las sesiones reales.
 - **Decisiones y descartes:** los de esta sesión están arriba, con sus datos.
+
+## 2026-12-25 · sesión 70922125-9d4e-4bb4-97e6-994fb86fcdb2
+Retomó el run con `claude-personal`; alta `msg_4b2963a5ab09`. Bandeja vacía y pestaña vieja cerrada; el control de `4b364e7` dio 1.
+- **En marcha:** repetición en sesiones reales, `ctx_7ffa6add936e`, Antigravity (gemini-helium-high), rama `preguntas-al-panel/real2`, encargo `encargos/t6-bis.md`; las sesiones de prueba van con `claude-personal`.
+- **Miembro de Claude del concilio:** `task_8552cf94d15f` reemplaza a `task_c36db75596b9`, con el encargo al día (`encargos/concilio-claude.md`); worktree `pap-concilio-claude`. Espera `msg_0decdd0fb06a`: a las
+  00:53 a la cuenta personal le quedaba 28 % de las 5 horas y `repartir` pide 35 %. Sin respuesta, sale a las 04:37 con la cuota renovada y la pregunta se retira. Se lanza con `--tipo revision` y Sonnet fijado
+  en `claude-personal`, para que no vaya a la cuenta laboral ni otra vez a Antigravity.
