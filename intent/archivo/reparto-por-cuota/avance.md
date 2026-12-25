@@ -316,3 +316,44 @@ deuda · pruebas · impacto 1 · riesgo 1 · esfuerzo 1 · correr las suites dej
   `msg_520789d77a9c` era para la versión anterior de `main` y no se usó.
 - Sobre ese árbol: `python3 tests/ci.py` verde (1400 pruebas, 0 fallas, 13 excluidas); aparte, `test_grafos` y `test_probar_frenos` enteros en la PC y
   `claude plugin validate .`, sin fallas. Los escenarios E139 y E140 no se volvieron a correr: solo cambió su número.
+
+## 2026-12-24 · entrega · sesión f42c4585-e521-4629-a61d-c255712638ed
+- Integrado y publicado con OK de Denis por el panel: `<previo>` = `e7e4ef814d4184c3fc89bd143262cab8a15a7bb0`, `<nuevo>` = `df3ba2f67fe4ed5a5bc37911c274e8a307eff865`
+  (frenos `msg_87e532af28db` y `msg_653cba10aaef`). El control de `4b364e7` salió con 1 antes del push.
+- **Pasos de Denis, en su terminal y en este orden:**
+
+```bash
+# 1. Plugin, en los dos perfiles
+cd ~
+for p in ~/.claude ~/.claude-personal; do
+  for s in user project; do CLAUDE_CONFIG_DIR=$p claude plugin update project-supervisor@project-supervisor --scope $s; done
+done
+
+# 2. Lector de cuotas
+R=~/Proyectos/project-supervisor/supervisar/skills/repartir
+cp $R/assets/supervisar-cuotas.{service,timer} ~/.config/systemd/user/
+sed -i "/^ExecStart/s|<RUTA_LEER_CUOTAS>|$R/scripts/leer-cuotas|" ~/.config/systemd/user/supervisar-cuotas.service
+systemctl --user daemon-reload
+systemctl --user enable --now supervisar-cuotas.timer
+systemctl --user start supervisar-cuotas.service
+
+# 3. Recorte del CLAUDE.md y copias de Codex y Antigravity
+cd ~/Proyectos/Linux/umbriel-dotfiles-desktop
+git apply ~/Proyectos/project-supervisor/intent/reparto-por-cuota/entrega/claude-md.patch
+git commit -m "claude: move the worker table to the repartir skill" -- claude/.claude/CLAUDE.md
+sync-agents --apply
+```
+
+- **Falta después:** la `Comprobación:` del plan (lecturas de menos de 15 minutos vistas adentro de `aislado`; ninguna copia con la tabla vieja), registro, limpieza,
+  archivo y `cierre:`.
+- Denis corrió los tres pasos (`msg_b89a46243fcc`, a) y repitió `sync-agents --apply` (`msg_b8d4b3c79f54`, a), porque el primero chocó con otra sincronización.
+  Comprobado: plugin en `df3ba2f` en los dos perfiles; timer activo y las cinco bolsas con lectura fresca; ninguna de las cuatro copias trae la tabla vieja.
+- Gemini recuperó cuota antes de lo previsto: `repartir despachar --tipo revision` eligió solo Antigravity (`gemini-helium-high`) y lo lanzó, `ctx_4a1358f209b4`
+  (`encargos/prueba-antigravity.md`). Codex sigue sin cuota hasta el 26/12.
+- **Falta:** leer su entrega; `repartir cuotas` adentro de `aislado` (pide un ejecutor certificado: Claude personal se renueva a las 23:00); CI de `df3ba2f`.
+- La PC se reinició a las 21:46 y se suspendió de 22:11 a 23:31. Antigravity había terminado antes (`msg_ef7c0d8d61c8`): aprobado, sin hallazgos (`r_793169dd7220`), y
+  figura en `metricas`. El timer arrancó solo tras el reinicio y volvió a leer dos minutos después de la suspensión; mientras tanto la lectura vieja salió como
+  «desconocida», según REQ-4.
+- `Comprobación:` del plan, completa: `repartir cuotas` adentro de `aislado` mostró las cinco bolsas con una lectura de 2 minutos (`claude-personal`, worktree limpio desde
+  `main`), y ninguna copia trae la tabla vieja. «chequeos» y «Sincronizar espejos» de `df3ba2f`, en verde. No apareció ninguna `Señal para volver atrás:`.
+- **Pendiente aceptado:** el despacho real de Codex, desde el 26/12 (`intent/deuda.md`), y las métricas de uso.

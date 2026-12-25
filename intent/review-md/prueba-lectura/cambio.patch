@@ -1,0 +1,81 @@
+diff --git a/supervisar/skills/supervisar/scripts/hallazgo b/supervisar/skills/supervisar/scripts/hallazgo
+index da9ef9b..0660e78 100755
+--- a/supervisar/skills/supervisar/scripts/hallazgo
++++ b/supervisar/skills/supervisar/scripts/hallazgo
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Registra revisiones, hallazgos, cambios y escapes en hallazgos.jsonl."""
++"""Registra revisiones, hallazgos, cambios y escapes en hallazgos.jsonl, y resume lo registrado."""
+ 
+ import argparse
+ from datetime import datetime, timezone
+@@ -223,6 +223,47 @@ def _escape(args, autor):
+                      "titulo": titulo}], [eid]
+ 
+ 
++def _eventos_registrados(common_dir: Path):
++    """(eventos, cantidad de líneas que no son JSON) del registro."""
++    try:
++        texto = (common_dir / "supervisar" / "hallazgos.jsonl").read_text(encoding="utf-8")
++    except (OSError, UnicodeDecodeError):
++        return [], 0
++    eventos, ilegibles = [], 0
++    # split y no splitlines(): un título puede traer \u2028 sin escapar
++    for linea in texto.split("\n"):
++        if not linea:
++            continue
++        try:
++            e = json.loads(linea)
++            clave = {"revision": "id", "hallazgo": "revision"}.get(e["tipo"])
++            if clave and not isinstance(e[clave], str):
++                raise TypeError(clave)
++            eventos.append(e)
++        except (ValueError, KeyError, TypeError):
++            ilegibles += 1
++    return eventos, ilegibles
++
++
++def _resumen(args):
++    if args.ultimas is not None and args.ultimas < 1:
++        raise HallazgoError("validar entrada", "invalid_value", "--ultimas pide un entero mayor que cero",
++                            campo="ultimas")
++    eventos, ilegibles = _eventos_registrados(_common_dir(Path(args.proyecto)))
++    revisiones = [e["id"] for e in eventos if e["tipo"] == "revision"]
++    if args.ultimas is not None:
++        revisiones = revisiones[-args.ultimas - 1:]
++    elegidas = set(revisiones)
++    totales = dict.fromkeys(SEVERIDADES, 0)
++    for e in eventos:
++        if e["tipo"] == "hallazgo" and e["revision"] in elegidas:
++            if e.get("severidad") in SEVERIDADES:
++                totales[e["severidad"]] += 1
++            else:
++                ilegibles += 1
++    return [f"revisiones {len(revisiones)}", *(f"{s} {n}" for s, n in totales.items()), f"ilegibles {ilegibles}"]
++
++
+ def _escribir(common_dir: Path, eventos):
+     reg_dir = common_dir / "supervisar"
+     reg_dir.mkdir(parents=True, exist_ok=True)
+@@ -261,6 +302,9 @@ def _parser():
+     esc.add_argument("--donde", required=True, choices=DONDE)
+     esc.add_argument("--hallazgo")
+     esc.add_argument("titulo", nargs="+")
++
++    res = sub.add_parser("resumen", help="cuántos hallazgos hay por severidad")
++    res.add_argument("--ultimas", type=int, help="solo las últimas N revisiones")
+     return parser
+ 
+ 
+@@ -269,6 +313,11 @@ def main(argv=None):
+     args = _parser().parse_args(argv)
+     unit_id = uuid.uuid4().hex
+     try:
++        if args.comando == "resumen":
++            lineas = _resumen(args)
++            _log(logging.INFO, unit_id, args.comando, "success", "ok")
++            print("\n".join(lineas))
++            return 0
+         autor = _autor()
+         common, eventos, ids = {"revision": _revision, "cambio": _cambio, "escape": _escape}[args.comando](args, autor)
+         try:
