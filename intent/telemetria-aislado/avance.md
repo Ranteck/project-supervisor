@@ -154,3 +154,11 @@ pusheado.
 
 **Después del merge:** los pasos del plan, dos turnos reales de `claude` aislados a la vez y `probar-frenos` con `claude` y `claude-personal`. **Desde el 26/12:** turno real de Codex y `probar-frenos codex`. El intent
 no se cierra antes. Para el cierre, la deuda de `medidas.py` anotada en las revisiones.
+
+## 2026-12-25 · traspaso · sesión 170a29f6-5b60-4b03-8a65-b0322c36298e
+Traspaso a `claude-personal` por orden de Denis del 25/12 (`msg_1844925541fe`): «hace el traspaso con clp y deja de usar esta cuenta laboral ya restableci los limites por eso». Deja sin efecto «que usen el cl»:
+workers, revisores, consultas y prueba final de Claude van con `claude-personal`. Pestaña vieja: `term_e3f19285-9950-41a5-bf62-ec2785e11af7`. Sin workers activos, preguntas abiertas, despertadores ni procesos de fondo. Nada pusheado.
+
+**Estado:** esta sesión solo retomó el run y esperó; no corrió suites ni tocó código. `main` sigue en `0f359a5` y el control de `4b364e7` da 1 en `main` y en `HEAD`. `review-md` todavía no se publicó.
+
+**Lo próximo:** los cuatro pasos de «Lo próximo» de la sección anterior, con un cambio en el 3: la prueba final se lanza con `claude-personal`. Lo demás de esa sección sigue igual.
