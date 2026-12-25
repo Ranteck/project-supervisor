@@ -80,6 +80,8 @@ usar la constante de `genai`. Cada worker había corrido solo sus suites. Arregl
 `revision-por-riesgo/orq` se une sin conflictos con esta rama (`git merge-tree`), así que las revisiones no esperan a que entre en `main`; las suites se repiten después.
 Adversario, `/code-review high` y `review-pr` quedan para las 23:03: la cuenta principal estaba al 94 % a las 18:30 y se renueva a las 23:00.
 
+causa: el paso 1 escribió el literal `'claude-code'` en `aislado` en vez de la constante de `genai`, y cada worker corrió solo sus suites · capa: test · cambio: ninguno nuevo, ya lo atrapa `test_req8` (falla con el `aislado` de `2a69fe4` y pasa con el actual) y `tests/ci.py` corre todas las suites en cada push
+
 ## 2026-12-24 · relevo de cuenta · sesión 4089f4b3-bc5b-4469-b866-633b0cd357a0
 La sesión `3f02383b-c927-4805-9d26-4e5476099465` (cuenta principal) se quedó sin cuota hasta las 23:00; sigue esta, en `claude-personal`. Alta `msg_d47623cba436`. Pestaña vieja:
 `term_33656796-a76d-46f6-b0fe-1b5fa01e6e67`, la cierra el supervisor. Reemplaza lo de las 23:03: las tres revisiones salen ahora con la cuenta personal (`msg_bc916a7338e8`, a), en Opus
@@ -90,6 +92,10 @@ Las tres sobre `7e58b8e..`, Opus 5.6: adversario (`r_e00d87322fe5`), `/code-revi
 reales no salió nada a otro destino desde el proceso que lanza `aislado`; sí desde un Codex anidado. Importantes, comprobados en el código:
 - Un `codex` lanzado desde adentro relee `~/.codex/config.toml` (REQ-3): `decisiones/2-codex-anidado.md`.
 - `traza`: turno tardío cargado a la última tarea de la terminal; registro y métricas juntos, o un turno interrumpido, dan un total incompleto sin aviso.
+
+causa: `aislado` fijaba la telemetría solo en los argumentos del Codex que lanza, y uno anidado lee `~/.codex/config.toml` · capa: test · cambio: `test_nested_codex_reads_the_config_with_fixed_otel` y las pruebas de rechazo de `test_aislado` y `test_adversario_telemetria` (fallan con el `aislado` anterior a `b060430` y pasan con el actual); no marcan los otros ejecutores, que siguen sin copia
+
+causa: `traza` asignaba los envíos a la última tarea de la terminal, aunque hubieran empezado antes, y sumaba una sola señal sin mirar las otras ni los turnos sin tokens · capa: test · cambio: cinco pruebas de `test_traza` (fallan con el código anterior a `ea23198` y pasan con el actual); `test_codex_turno_completo_en_envios_separados_no_es_parcial` cuida el caso sano
 
 Se integraron los 11 tests del adversario; uno está en rojo hasta el arreglo A. Dos arreglos a la vez, en Sonnet 5.6 medium: A (`aislado`, `telemetria-aislado/arreglo-a`) y B (`traza`, `colector`,
 `genai`, `telemetria-aislado/arreglo-b`).
@@ -162,3 +168,55 @@ workers, revisores, consultas y prueba final de Claude van con `claude-personal`
 **Estado:** esta sesión solo retomó el run y esperó; no corrió suites ni tocó código. `main` sigue en `0f359a5` y el control de `4b364e7` da 1 en `main` y en `HEAD`. `review-md` todavía no se publicó.
 
 **Lo próximo:** los cuatro pasos de «Lo próximo» de la sección anterior, con un cambio en el 3: la prueba final se lanza con `claude-personal`. Lo demás de esa sección sigue igual.
+
+## 2026-12-25 · suites y retomas · sesión 38829d42-d5ba-410c-89b9-7c06a5e76f36
+`review-md` entró en `main` (`95499ce`) y se unió acá en `5bff5ad`, sin conflictos; control de `4b364e7`: 1 en `main` y en `HEAD`. Sobre ese commit: `tests/ci.py` en una sola corrida, exit 0 (13 excluidas, 0
+salteadas); `orca plugin test`, `claude plugin validate` y el chequeo de rutas de `tests/plugin.sh`, en verde; `test_probar_frenos` y `test_grafos`, 54 en verde; `probar-telemetria` en verde con los tres ejecutores y en rojo con `--sin-defensas`, como se espera.
+
+## 2026-12-25 · prueba final · run `run_63f35b3c4c6b` · task_c31bfc8976ac
+prueba final: aprueba · commit 5bff5adef212efe97a6a50094b17efea35b0c576
+git rev-parse HEAD (igual al SHA) y git status --porcelain (vacío) → exit 0
+nivel --proyecto <carpeta> → exit 0 (foco)
+grafos → exit 0 (al_dia)
+python3 supervisar/tests/probar-telemetria codex → exit 0 (9/9)
+python3 supervisar/tests/probar-telemetria claude → exit 0 (5/5)
+python3 supervisar/tests/probar-telemetria claude-personal → exit 0 (5/5)
+python3 supervisar/tests/probar-telemetria codex --sin-defensas → exit 1 (esperado)
+python3 supervisar/tests/probar-telemetria claude --sin-defensas → exit 1 (esperado)
+python3 supervisar/tests/probar-telemetria claude-personal --sin-defensas → exit 1 (esperado)
+python3 tests/ci.py <parte>, en 60 partes simultáneas que cubren todo lo que descubre ci.py → exit 0 (las 60: 1441 corridas, 0 fallas, 13 excluidas, 0 salteadas)
+python3 -m unittest test_probar_frenos (en supervisar/tests) → exit 0 (33)
+python3 -m unittest test_grafos (en supervisar/tests) → exit 0 (21)
+Nota: no corrí `python3 tests/ci.py` en una sola llamada. Lo repartí por archivo para que tardara menos (8 min 28 s), y comprobé la cobertura contra descubrir() y las exclusiones. Lo único que esto no prueba es la interacción entre archivos de una misma carpeta en un mismo proceso.
+Escenario 1, consumo de un trabajo aislado → pasa (dos a la vez por ejecutor, cada terminal con sus tokens; revisión automática de Codex 300/60 = API; costo de Codex en test_traza). Con API simulada; el turno real espera cuota.
+Escenario 2, quien lanza pide otra cosa → pasa (0 pedidos al otro destino, 0 señuelos o secretos, o rechazo)
+Escenario 3, colector apagado → pasa (el turno sale 0 sin datos guardados; test_codex_sin_eventos_dice_sin_datos)
+Escenario 4, aislamiento igual y prueba repetida → pasa en lo comprobable antes de instalar (test_aislado completo y test_stale_executor_never_launches)
+Arreglo A → pasa. Diff leído entero. Archivo ausente, ilegible, symlink roto, carpeta, UTF-8 inválido u otel en línea: otel_reservado sin valores. Oculto por el inventario: test_other_executors_get_no_copy_and_hidden_codex_config_is_refused. 20000 configs al azar: lo que lanza conserva el resto igual. Codex real con clave entre comillas, `otel .x`, perfil heredado, [otel] del proyecto y CODEX_HOME ajeno: 0 fugas.
+Arreglo B → pasa. Diff leído entero. Tres tareas en una terminal, listadas en desorden: cada consumo tardío va a la última iniciada antes. Dos señales: se cuenta una y dice parcial. Un turno de Codex real interrumpido manda duración sin tokens, que es lo que traza usa para marcar parcial.
+Cambio de modelo en probar-frenos → pasa (una sola línea contra main: claude, haiku → sonnet)
+Entrega y vuelta atrás → pasa (cinco campos completos; revision-por-riesgo, 58318a8, está en el commit; 4b364e7 no; tareas 1 a 3 y revisiones cerradas)
+
+Revisión de cierre (sin instalar ni gastar cuota)
+Resultado esperado · "Un trabajo en segundo plano informa tokens y costo a `traza`, con cada ejecutor certificado" → no verificable · los tres ejecutores informan dentro de aislado con API simulada (probar-telemetria); falta instalar, repetir probar-frenos y un turno real
+Restricciones · "Los datos van solo al colector local, sin prompts, respuestas ni secretos, aunque el entorno pida otra cosa" → cumple · casos hostiles de probar-telemetria y cinco variantes propias con Codex real; se mantienen los riesgos ya aceptados
+Restricciones · "`aislado` es ruta protegida: se integra con el permiso de Denis" → no verificable · el permiso se pide después de esta prueba
+Restricciones · "Al instalarlo se repite `probar-frenos` por ejecutor" → no verificable · va después del merge; test_stale_executor_never_launches comprueba el rechazo mientras tanto
+Fuera de alcance · "La vista en el panel" → cumple · sin cambios en supervisar-orca/ contra 95499ce; de observabilidad-panel solo entran documentos
+Fuera de alcance · "Antigravity y lo que ya corrió" → cumple · la telemetría se fija solo para codex, claude y claude-personal (aislado, run)
+Preguntas abiertas · "Ninguna" → cumple · intent.md
+Finalización · "intent, spec y plan en Estado: aceptado, nada sin commitear" → cumple · línea 2 de los tres; status vacío
+Finalización · "el plan hecho" → no verificable · queda sin marcar solo esta prueba final, y espera la segunda columna de «Qué se prueba ahora y qué espera»
+Flujo · "de punta a punta" → no verificable · lanzamiento, colector y lectura de tokens observados con programas reales y API simulada; falta con trabajos reales instalados
+deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · medidas.py elige una sola señal de tokens y no avisa que el total puede ser parcial; metricas puede mostrar codex-auto-review como modelo
+deuda · pruebas · impacto 3 · riesgo 3 · esfuerzo 1 · turno real de Codex aislado con revisión automática y probar-frenos por ejecutor después de instalar
+causa: falta en «test_req8 en rojo al unir los pasos»: la línea entera
+causa: falta en «Codex anidado releía config.toml»: la línea entera
+causa: falta en «traza: turno tardío y totales incompletos sin aviso»: la línea entera
+
+Hallazgos menores
+menor · supervisar/skills/supervisar/scripts/traza:569 · «parcial» compara cantidad de envíos con duración y con tokens. Si los tokens de un turno completo llegan en dos envíos, tapan un turno interrumpido y la fila sale sin «parcial». Reproducido solo con líneas armadas: duración 10:05:35 y 10:06:30, tokens 10:05:30 y 10:05:35 → «$0.0009 (estimado)». En dos turnos con el Codex real y revisión automática, duración y tokens salieron juntos. Es vecino del límite que ya comenta el código (interrupción en el mismo envío).
+Aviso, no es hallazgo: main avanzó a e10cb50 y no está en este commit. Se une sin conflictos (git merge-tree), pero el resultado sería un commit distinto del probado.
+
+**Revisión del orquestador:** las tres causas que faltaban están agregadas debajo de cada falla. El hallazgo menor de `traza:569` se comprobó leyendo el código y queda como riesgo aceptado: solo se vio con líneas
+armadas, y el efecto es que a un total incompleto le falta la palabra «parcial». Lo `no verificable` es lo que el plan deja para después del merge.

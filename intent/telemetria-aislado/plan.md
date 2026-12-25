@@ -114,7 +114,7 @@ programa.
 - [x] Unir las tres ramas, traer `main` con `revision-por-riesgo` ya integrada, y correr las suites y `probar-telemetria` con los tres ejecutores.
 - [x] A la vez, sobre el mismo commit: adversario en contexto nuevo (Opus 5.6), `/code-review high` y `/pr-review-toolkit:review-pr tests errors comments types`,
   en Opus por ser un cambio de seguridad. Arreglar lo confirmado.
-- [ ] Prueba final en carpeta limpia, con revisión contra el intent.
+- [x] Prueba final en carpeta limpia, con revisión contra el intent.
 
 ### Lo que cambió al construir (revisiones de la tarea 4)
 Donde difiere de las tareas de arriba, vale esto:
