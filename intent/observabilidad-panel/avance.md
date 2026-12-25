@@ -345,3 +345,31 @@ Descartados: el aviso «Sus preguntas no le llegan a nadie» y retocar la regla 
 
 **Lo próximo:** revisar e integrar ese arreglo; los tres audits otra vez, solo sobre ese cambio; release; suite completa; prueba final de la primera entrega (la línea de tiempo sigue pendiente: el intent
 no se cierra ni se archiva); `freno` para `main`.
+
+## 2026-12-24 · traspaso · sesión 007afd93-51ac-4787-b060-5c95b6dce4d3
+
+Al perfil `claude`, pedido por Denis a través del supervisor (`msg_a2a590c9f643`): la cuenta personal se agota antes de las 04:30.
+
+**En curso, dejarlo terminar:** arreglo de los audits, `ctx_01c66dc116aa`, Antigravity (`gemini-helium-high`), lanzado con `repartir despachar`, `--parent task_72c8feb1cd5e`, pestaña
+`term_8e26ae12-17ba-4c1e-949a-ff6500830054`, rama y worktree `observabilidad-panel/e1-aud` (`observabilidad-panel-e1-aud`), base `b7299fe`, encargo `notas/arreglo-audits.md`. A las 23:39
+tenía cambios en `panel.test.tsx` sin commitear. Corre en auto: al recibirlo, comprobar también `git status` del resto.
+
+**Pedidos que llegaron por el supervisor** (`run_1da32e39e141`):
+- «que usen el cl» (Denis, `msg_a865cfa942e2`): workers, adversarios, revisores y prueba final nuevos van con `claude`, a mano: `orca terminal create --worktree <selector> --command 'claude --model <m>
+  --effort <e> --permission-mode auto'`, mirar que no haya un menú, y `worker-start --spec-file … --task-title … --parent … --terminal <handle>`. Modelo y esfuerzo, los de `repartir elegir`. Anotar cada `ctx` acá.
+- «que hagan todas las pruebas tambien» (Denis, `msg_6d3a0a721c27`): nada se recorta; lo que hoy no se pueda probar, se dice. Con carga de la PC mayor a 16, esperar antes de lanzar otra suite.
+- Nadie mueve `main` hasta que avisen que `review-md` está publicado (`msg_ada609ec6144`). `main` está en `0f359a5`, solo documentos.
+
+**Lo próximo.**
+1. Recibir el arreglo de los audits: leer el diff entero, correr sus checks, integrar y borrar su worktree.
+2. Traer `main` (control `4b364e7`: tiene que dar 1).
+3. A la vez, sobre ese commit: adversario del cambio (6.4) y los tres audits (`impeccable`, `unslop`, `unslop-anything`) solo sobre él. Registrar con `hallazgo`.
+4. Prueba con sesiones reales, que falta: un repo descartable con su propio run de supervisor y un orquestador de prueba (`--keep-open`) que deje `espera:` o `pregunta:` y cierre o duerma; comprobar qué dice `estado`.
+   Hasta ahora las filas cerradas, suspendidas y dormidas solo tienen fixtures.
+5. Release en `supervisar/orca-catalog.json`, suites completas y prueba final en carpeta limpia. La prueba final y su revisión de cierre cubren solo «Primera entrega» del intent: la línea de tiempo no está
+   hecha, así que el intent no se cierra ni se archiva.
+6. `freno` para `main`, con OK de Denis por el panel, cuando `main` se libere.
+
+**Sin verificar.** El panel dibujado a 320 px (contraste, títulos con «te toca N», fila bloqueada con la insignia atenuada): con el panel instalado. Codex, sin cuota hasta el 26/12.
+
+**Pendientes.** Sin preguntas abiertas, gates, avisos, despertadores ni procesos de fondo. Pestaña de esta sesión: `term_67a5c85e-7e58-4182-981b-19ef28e68ff9`.
