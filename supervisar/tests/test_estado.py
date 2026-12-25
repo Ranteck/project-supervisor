@@ -2601,7 +2601,7 @@ class EstadoTest(unittest.TestCase):
     DAY = (datetime.now(timezone.utc) - timedelta(days=1)).date().isoformat()
     LISTS = {"cerrada": "caidos", "suspendida": "suspendidos", "despertada": "suspendidos",
              "dormida": "dormidas", "abierta": None}
-    UNREAD = "Nadie leyó tu respuesta, hay que reabrirla: ¿Dos?"
+    UNREAD = "Nadie leyó tu respuesta, hay que reabrir el trabajo: ¿Dos?"
     SILENT = "No avisó qué espera"
 
     def motive_task(self, motive="la revisión", minute=0, **extra):
@@ -2704,7 +2704,8 @@ class EstadoTest(unittest.TestCase):
                         expected = {"waiting": expected["waiting"]}
                     self.assertEqual(self.shown(state), expected)
                     if state == "dormida":
-                        in_waiting = {key: value for key, value in expected.items() if key != "waiting_msg"}
+                        in_waiting = {key: value for key, value in expected.items()
+                                      if key != "waiting_msg" or "te_toca" in expected}
                         self.assertEqual(self.export_row(state)[1], in_waiting)
 
     def test_lo_que_no_le_toca_a_denis_va_sin_marca(self):

@@ -9,7 +9,7 @@ Estado: aceptado · Firmó: Denis (`msg_a1b7b1e8ceb3`, a)
 
 **`waiting`**, lo primero que valga, con los largos de hoy:
 1. Lo más viejo entre las preguntas del run sin contestar o en conflicto (textos de hoy) y, cerrada o dormida, las que tienen un `Re:` con
-   `read` 0: «Nadie leyó tu respuesta, hay que reabrirla: <pregunta>». Lleva `te_toca` y « (y N más)». Cada pregunta cuenta una vez; no
+   `read` 0: «Nadie leyó tu respuesta, hay que reabrir el trabajo: <pregunta>». Lleva `te_toca` y « (y N más)». Cada pregunta cuenta una vez; no
    cuentan las `decisión:`, ni las reemplazadas, anuladas o resueltas. Sin `read`, se da por leída.
 2. Otra contestada con otro texto: como hoy, sin marca.
 3. «Espera <motivo>»: a) si se sabe desde cuándo está quieta la pestaña, la regla de hoy; b) cerrada, o dormida sin ese dato o que figura
