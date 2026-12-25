@@ -373,3 +373,19 @@ tenía cambios en `panel.test.tsx` sin commitear. Corre en auto: al recibirlo, c
 **Sin verificar.** El panel dibujado a 320 px (contraste, títulos con «te toca N», fila bloqueada con la insignia atenuada): con el panel instalado. Codex, sin cuota hasta el 26/12.
 
 **Pendientes.** Sin preguntas abiertas, gates, avisos, despertadores ni procesos de fondo. Pestaña de esta sesión: `term_67a5c85e-7e58-4182-981b-19ef28e68ff9`.
+
+## 2026-12-24 · segunda pasada de audits · sesión 0ccf7f3c-2849-42f6-aeeb-545dc2b1dcb5
+
+Perfil `claude`, alta `msg_45f4c7e82934`.
+
+**Arreglo de los audits recibido** (`f4e0a76`, rama `observabilidad-panel/e1-aud`): diff leído entero, cumple los cinco puntos. **Sin integrar:** mis checks no corrieron (carga entre 23 y 37).
+
+**Audits sobre `b7299fe..f4e0a76`** (`r_5ab5f2b5f1d7`; Impeccable, Unslop y Unslop Anything, subagentes en Sonnet): los tres `aprobado con cambios`, con el mismo y único hallazgo, `h_a8997de7f6e2`, confirmado en el
+código: tras contestar la única pregunta, el panel dice «Te toca algo más abajo» por esa misma pregunta hasta la próxima lectura.
+
+**En curso**, los dos con `claude`, Sonnet 5.6 medium, abiertos a mano, hijos de `task_72c8feb1cd5e`:
+- Arreglo de `h_a8997de7f6e2`: `ctx_e11e0e94e4d1`, pestaña `term_5ff72b9f-8729-446a-a4fc-7726488fcdab`, misma rama `e1-aud`, encargo `notas/arreglo-recien-contestada.md`.
+- Prueba con sesiones reales: pestaña `term_77b648c5-0694-449e-89c1-bb69788c7a11`, rama y worktree `observabilidad-panel/real`, base `f4e0a76`, encargo `notas/prueba-sesiones-reales.md`. El repo descartable no se agrega a
+  Orca, así el panel y la guardia no le avisan a Denis.
+
+**Después:** revisar el arreglo, correr los checks con carga menor a 16, integrar, traer `main` y lanzar el adversario (`notas/adversario-arreglo-audits.md`). Lo demás, como en el traspaso anterior.
