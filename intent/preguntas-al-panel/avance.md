@@ -196,3 +196,19 @@ la pestaña vieja, en serie y cada una con la carga bajo 16; registros en `suite
   orquestador, workers, revisores y consultas de Claude van con `claude-personal`, también después de las 04:30 (`msg_0636107d6ccb`: a). `repartir despachar` vuelve a servir.
 - **En marcha:** `ctx_37faf632a968`, Antigravity, rama `preguntas-al-panel/callado`, encargo `encargos/callado.md`. El traspaso a `claude-personal` va cuando entregue. El miembro de Claude del
   concilio (`task_c36db75596b9`) ya no tiene gate y lo lanza la sesión nueva.
+- **Aviso cuando el agente calla, aceptado** (`18cb937` y `4ad7cff`): 188 tests (`sin-mandar`, reconocer, adversario y traspaso), `test_medir` y README OK. El orquestador corrigió dos huecos de la entrega: el aviso
+  vencía a los 300 s del primer fin de turno si otro hook lo hacía seguir, y una segunda pregunta sin mandar en el mismo turno perdía el suyo. El archivo suma `freno_at` (decisión 2). Dos tests
+  existentes suponían que callar apagaba el aviso y cambiaron por la decisión de Denis. Con esto se cierra la causa del fallo 1: capa test, cubierto en `test_sin_mandar.py`.
+
+## 2026-12-25 · traspaso · sesión 395f501e-f51b-4e03-8067-ba368645ec78
+Pestaña `term_43309302-e3d1-4c52-8b83-0c4b5625e35a`. Traspaso a `claude-personal` por orden de Denis (`msg_8db1c394d8b3`), sin workers, procesos, despertadores ni preguntas abiertas. Nada pusheado.
+- **Lo próximo, en orden:**
+  1. A la vez: el miembro de Claude del concilio (`task_c36db75596b9`, ya creada; encargo `encargos/concilio.md`, que hay que poner al día: el punto 4 ya está decidido, y «abrí» y el alcance del `msg_…` ya
+     están descartados con datos) y la repetición en sesiones reales de lo que cambió: calla tras el freno, la manda y contesta «Listo», negación, texto nuevo del freno, supervisor que corrige con la respuesta dada,
+     y `traspaso` haciendo seguir el turno (encargo de base, `encargos/t6.md`).
+  2. `/code-review medium main...feat/preguntas-al-panel` y `review-pr tests errors comments types`, con un `hallazgo revision` cada uno.
+  3. Traer `main` (4 commits de `reparto-por-cuota`), con el control de `4b364e7`; corregir `plan.md` (T2: un archivado sin cierre sí tiene aviso) y el 8 % de la decisión 1 (medido: cerca del 17 %, antes de las negaciones).
+  4. Audits, release, suites completas sobre el commit final y prueba final.
+- **Suites:** `suites/correr.sh` corre sobre `/var/tmp/pap-suites`, que se borró: recrearla con `git worktree add --detach /var/tmp/pap-suites HEAD`. `ci.py` tardó 23 minutos; `plugin.sh`, 10; `orca plugin test`, 4.
+- **Paso 6** (`task_988c9c5cfaa1`): sigue abierto hasta repetir las sesiones reales.
+- **Decisiones y descartes:** los de esta sesión están arriba, con sus datos.
