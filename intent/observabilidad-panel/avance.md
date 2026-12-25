@@ -479,3 +479,17 @@ Perfil `claude-personal`, por contexto. Tras el reinicio de las 13:11, alta `msg
 **Sin verificar.** El panel dibujado a 320 px y las filas dormidas con una sesión real.
 
 **Pendientes.** Sin preguntas propias abiertas, gates, avisos, despertadores ni workers activos. Pestaña de esta sesión: `term_a30b7e95-d15f-48a0-a022-2a3007fc37a4`. En la carpeta queda otra, `term_791e0478-e84b-479b-83a2-1346d200ae1c`, desconectada y anterior a esta sesión; no la toqué.
+
+## 2026-12-25 · boceto de separación y textos · sesión 7834a7ac-c81f-4beb-b658-2572bc89961b
+
+Perfil `claude-personal`, alta `msg_bd7197a35e66`. Sin código tocado. El ensayo de la sesión anterior con los dos `fix/` terminó en verde (`msg_ebc7164e651a`).
+
+- **Pedidos** (supervisor): `msg_2fe41d77c32c`, los tres audits ya sobre los textos dibujados y una versión más corta si no entran; `msg_9ef95fe72dbe`, Denis: «me gustaria que haya una mayor distincion en la separacion entre los que son
+  los proyectos y sus preguntas de las tabs que estan en espera, domidas, etc». Todo en una sola pregunta.
+- **Los textos aprobados no entran.** Orca dibuja título y descripción de `Collapsible` en una línea con `truncate` (`PluginDeclarativeView` de Orca): a 371 px entran 347 px y las descripciones miden 484 y 541; a 320 px el título de Cerrada pierde además «te toca».
+- **Boceto** `notas/propuesta-grupos.png`: `Separator` y `Heading level={1}` «Trabajos quietos» antes de En espera, solo si hay algún grupo de trabajos (level 2 se ve casi igual que un plegable); «Cerrada, no sigue sola» / «Sus mensajes esperan hasta que la abras.»;
+  «Dormida, se despierta sola» / «Sigue cuando le llega un mensaje.». Entran a 371 y 320 px. «Tocá para despertarla…», «Tocá para reabrirla…» y «Pestaña cerrada» junto a «Ir a la pestaña» no los contradicen: quedan.
+- **Es una réplica** con la hoja de estilos de Orca, no el panel: `shot --scenario` pide la ventana oculta, y un plugin de prueba pide que Denis lo apruebe (no se aprobó; se descargó).
+- **Audits** (`r_5887e97c856b`): los tres rechazan los textos largos y aprueban el boceto, dos con cambios menores.
+
+**Espera a Denis:** `msg_8efe20682ae0` (gate `gate_cac2cf3d2aa6`, `task_396cb379622b`). Con a) o b): enmienda del intent por la separación, spec, encargo y `repartir despachar`; los audits de cierre van igual, con `main` adentro.
