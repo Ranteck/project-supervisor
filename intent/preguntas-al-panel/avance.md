@@ -266,3 +266,7 @@ Pestaña `term_dc746b50-6e47-4d23-9021-73beaff07c6a`. Traspaso por contexto, a `
   pestaña cambia de handle, y las suyas figuran como `orq-?`. El 17 % ya se le dijo en la pestaña.
 - **Cuota:** a la 01:23, a la cuenta personal le quedaba 19 % de las 5 horas (se renueva a las 04:30); a Antigravity, 35 % (02:23). Los dos «lanzalo ahora» de Denis (`msg_0decdd0fb06a`, `msg_81b3928a9f63`) valían solo para esos lanzamientos.
 - **Descartes:** los riesgos aceptados del concilio y de las revisiones están arriba, con sus datos.
+
+## 2026-12-25 · sesión c588a381-dbd9-4e69-81a3-9f04e8c98b64
+Retomó el run con `claude-personal`; alta `msg_cebbd72c2958`. Bandeja vacía; el control de `4b364e7` dio 1 antes y después de traer `main` (`7b324f6`: 4 commits de `reparto-por-cuota`, solo docs).
+- **En marcha:** `ctx_03a10a81c59b` todavía no entregó. El encargo de la última repetición en sesiones reales ya está escrito (`encargos/t6-quater.md`); sale cuando se integre esa entrega.
