@@ -251,3 +251,18 @@ causa: el control toma cualquier pregunta de la pestaña como del agente · capa
   `traspaso` ya no lo apaga; con el texto nuevo del freno la mandan 3 de 3 orquestadores. Hook: mediana 0,5 s, máximo 2,3 s.
   - Un aviso ya ganado sigue cuando `traspaso` hace seguir el turno: es lo que la repetición anterior no había podido provocar.
   - `$(date)` llegó textual al panel. El agente sacó los backticks al mandarla, así que eso queda cubierto solo por el test que corre la plantilla en `bash`.
+
+## 2026-12-25 · traspaso · sesión 70922125-9d4e-4bb4-97e6-994fb86fcdb2
+Pestaña `term_dc746b50-6e47-4d23-9021-73beaff07c6a`. Traspaso por contexto, a `claude-personal`. Sin preguntas abiertas, despertadores ni procesos. Nada pusheado.
+- **Worker activo:** `ctx_03a10a81c59b` (`task_25f8834dca68`), Antigravity, worktree `pap-revision`, rama `preguntas-al-panel/revision`, encargo `encargos/revision.md` (carpeta de git de este worktree). Todavía no entregó.
+- **Lo próximo, en orden:**
+  1. Revisar su entrega (8.2): diff entero, los tests del encargo corridos acá, integrar, borrar el worktree. Los hallazgos ya están registrados (`r_41ea7d81d418`, `r_955875f89395`).
+  2. Los puntos 1 y 2 del encargo cambian el control: repetir en una sesión real «la manda con otras palabras y repite la original» y «se la contestan antes de terminar» (base, `encargos/t6-ter.md`). Con eso cierra el paso 6
+     (`task_988c9c5cfaa1`). Otra pasada de `/code-review` solo si el arreglo resulta grande.
+  3. A la vez que el 2: traer `main` (hoy, 4 commits de `reparto-por-cuota`, solo docs), con el control de `4b364e7`. El aviso «nadie mueve `main`» sigue hasta que el supervisor diga que salió `review-md`; ahí hay que traerlo otra vez.
+  4. Audits de `unslop-anything`, `unslop` e `impeccable` sobre `supervisar-orca/`; fijar el release en `supervisar/orca-catalog.json`; suites completas sobre el commit final (`suites/correr.sh`, copia `/var/tmp/pap-suites`, con la
+     carga bajo 16); prueba final.
+- **Falta decirle a Denis al cerrar:** la revisión de Codex, si no llegó a hacerse antes de integrar (cuota desde el 26/12); y los dos problemas anteriores a este intent: una pregunta del supervisor sale del panel si su
+  pestaña cambia de handle, y las suyas figuran como `orq-?`. El 17 % ya se le dijo en la pestaña.
+- **Cuota:** a la 01:23, a la cuenta personal le quedaba 19 % de las 5 horas (se renueva a las 04:30); a Antigravity, 35 % (02:23). Los dos «lanzalo ahora» de Denis (`msg_0decdd0fb06a`, `msg_81b3928a9f63`) valían solo para esos lanzamientos.
+- **Descartes:** los riesgos aceptados del concilio y de las revisiones están arriba, con sus datos.
