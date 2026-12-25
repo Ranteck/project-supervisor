@@ -464,3 +464,16 @@ deuda · documentación · impacto 1 · riesgo 1 · esfuerzo 1 · el README de s
 deuda · código · impacto 2 · riesgo 1 · esfuerzo 2 · una pregunta partida en dos líneas se compara solo por la segunda (shortcut en reconocer.py)
 deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 1 · revisión de Codex pendiente (sin cuota hasta el 26/12): informarlo a Denis
 deuda · pruebas · impacto 1 · riesgo 1 · esfuerzo 1 · las filas de aviso del panel no se vieron dibujadas
+
+## 2026-12-25 · entrega · sesión e4f9dc7f-8007-4048-99df-357e2aceac21
+- **OK de Denis por el panel:** integrar con la medida de los siete días pendiente (`msg_0683c99de941`, a), integrar (`msg_98fce2a85707`, a) y publicar (`msg_f382332bec24`, a).
+- **Integrado y publicado** a las 19:39: `<previo>` = `f74f3880cc2323566f1608ef4e4f29e9137f504c`, `<nuevo>` = `e5d655f2a84082a69837e826ee6ce5b45335ae8e`, con el mismo árbol que `462f327c`. El control de `4b364e7` dio 1 antes del push.
+- **Instalado** a las 19:40: `local.supervisar-orca` actualizado y reiniciado, con el `contentHash` del catálogo (`6b2bf1d4…`) y una primera lectura de los cinco proyectos sin fallas; `project-supervisor` en `e5d655f2a840`, en los dos perfiles (comparten la carpeta de plugins) y en los alcances
+  usuario y proyecto (`/home/denis`, que había quedado en `1587b7b8`).
+- **Comprobación, cumple** (`ctx_8d25f84fd2a4`, sesiones reales nuevas de Haiku con el plugin instalado): la olvidada se frenó una vez y quedó en `estado`; quien calló terminó el turno y dejó el aviso `sin_mandar`; un turno sin preguntas y un repo sin supervisor, sin freno. `traspaso` y `sin-mandar` corrieron una
+  vez por turno, también debajo de `/home/denis`. Ninguna señal para volver atrás. No se probaron ahí el cartel, la ya contestada, `turno-noche` ni Orca caído, que cubrió la prueba final. El supervisor real, reabierto a las 19:48, ya lo corre.
+- **Sesiones abiertas antes de las 19:40:** no tienen el control hasta reiniciarse o traspasar. Cuenta para la medida.
+- **Riesgo aceptado:** si el supervisor repite con otras palabras la pregunta de un orquestador, queda dos veces en el panel (Denis eligió que ante la duda llegue de más).
+- **De otro intent, sin investigar:** en la sesión de prueba debajo de `/home/denis`, `traspaso` registró `sin_turnos`, publicó «el traspaso de … no se completó» y lo anuló cinco segundos después.
+- **Restos de la prueba:** los runs `run_03a0841ee36d`, `run_66d7b57954b9`, `run_8639a28c9165` y `run_ddf180710169`, y tres líneas en `traspaso.log`.
+- **Falta para cerrar:** desde el 2027-01-01 a las 19:40, `medir.py` sobre las sesiones del supervisor y de los orquestadores (REQ-9). Hasta tener ese resultado, el intent sigue abierto y sin archivar.
