@@ -308,3 +308,9 @@ Pestaña `term_ec1d51e4-0c63-4536-a0f6-75c857bcfe4e`. Traspaso por contexto, a `
 - **Despertador:** el de las 04:37 muere con esta sesión; la nueva lo vuelve a crear, por si la cuota de `claude-personal` (3 % a las 02:18, se renueva a las 04:30) la corta.
 - **Falta decirle a Denis al cerrar:** la revisión de Codex (cuota desde el 26/12); que si lo frenan por dos preguntas y manda una, la otra puede quedar sin aviso; que las filas de aviso no se vieron dibujadas; y los dos problemas anteriores a este intent
   (una pregunta del supervisor sale del panel si su pestaña cambia de handle, y las suyas figuran como `orq-?`).
+
+## 2026-12-25 · sesión fa081e8d-508d-4965-8cbb-c8667762e425
+Retomó el run con `claude-personal`; alta `msg_5cfe99c91bbe`. Bandeja vacía; `main` sin commits nuevos y el control de `4b364e7` dio 1.
+- **Suites sobre `5ae0ec52`, en verde** (terminaron 02:33): `ci.py`, 1.537 pruebas en seis grupos; `tests/plugin.sh`, `orca plugin check` y `orca plugin test`, todas con exit 0. El `outcome: failed` al final del log de `plugin.sh` es el caso `shell_call_missing`
+  que prueba `test_probar_frenos.py`. Lo posterior a ese commit es solo este registro.
+- **Paso 6 cerrado.** Sale la prueba final sobre el commit de este registro, con `repartir` (Antigravity, porque a `claude-personal` le queda 3 %).
