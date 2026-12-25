@@ -1,0 +1,131 @@
+# Avance: observabilidad-panel
+
+## 2026-12-24 · traspaso · sesión d4be4d70-f161-4d7a-ad95-00411f829ae6
+
+**Hecho.** Alta, relevamiento (`relevamiento.md`), tanda de 3 preguntas contestada por el panel (las tres, a), intent firmado
+(`msg_db1504f3573a`, huella `e8c3700413d6`) y spec en borrador, sin revisar. No se tocó código.
+
+**Lo próximo.**
+1. Comprobar que el spec tenga como mucho 650 palabras y lanzar un revisor fresco en `observabilidad-panel-p1/revision-spec`
+   (worktree nuevo, dentro de `aislado`), tarea `revisión intent/observabilidad-panel/spec.md`; después `firma spec`.
+2. Plan, revisión y `firma plan`. Código, solo cuando `dormidas-motivo/orq` esté en `main` (límite del encargo; vale también
+   para el arreglo de `aislado`). Al integrarse, traer `main` y releer panel, `fuentes.ts`, `protocol.ts` y `estado`.
+
+**Decisiones del orquestador.** Al escribir el plan, pasarlas a `decisiones/`.
+- Sin revisión cruzada 8.4 ni consulta 8.3: `traza --json` leído por el panel sigue el patrón de `estado --json` (script copiado
+  en el plugin, JSON validado en `fuentes.ts`). Si el plan se aparta de ese patrón, consultar a Fable.
+- En curso = `open` en `estado --json` (hoy 8 trabajos); cerrado = fecha de su `cierre:`.
+- «Repetido» sale de `medidas.clasificar_tareas_y_vueltas`; «Sin entregar», de `_es_dispatch_parado` y tareas fallidas.
+
+**Ideas para el plan, sin probar.**
+- Telemetría: que `aislado` ponga valores fijos (colector `127.0.0.1:4318`, logs sí, métricas y trazas no, handle y worktree como
+  recurso) en vez de dejar pasar las variables del entorno, que podrían cambiar el destino o sumar prompts. Los de
+  hoy están en `zsh/.zshenv` de los dotfiles. Codex exporta por `~/.codex/config.toml`; le falta el recurso.
+- Lectura: pedido propio del panel, aparte de `pendientes`, solo con la sección abierta; caché por trabajo en el worker, los
+  cerrados una sola vez. `traza` tarda 2,0-2,7 s, y 16-17 s en `segundo-plano`: bajar el recorrido repetido de telemetría.
+- Entregas: primero `aislado` (vence los certificados; `probar-frenos` por ejecutor, afuera) y después la vista.
+
+**Pasos fijos del plan.** Audits de Impeccable, Unslop y Unslop Anything sobre el último commit que toca `supervisar-orca/`,
+repetidos tras cada retoque (Denis lo recordó el 2026-12-24); adversario; `/code-review`; `pr-review-toolkit`; release en
+`supervisar/orca-catalog.json`; `freno` con OK de Denis (`supervisar-orca/scripts/` y `skills/` son rutas protegidas).
+
+**Descartado.** Tope de gasto como marca (no hay datos para fijarlo); mostrar todos los intents (38 corridas).
+
+**Pendientes.** Sin preguntas abiertas, workers, gates, despertadores ni procesos de fondo. En `traza`, una respuesta dada en el
+panel sale «sin atribuir» y `metricas` la cuenta como de Denis: anotado en el relevamiento, fuera de este alcance.
+
+## 2026-12-24 · traspaso · sesión 8cd90ef1-374a-459d-8474-9a7e2b6f323b
+
+**Hecho.** Dos revisiones frescas del spec, las dos `con-cambios`, verificadas y aplicadas (`r_ca5a981e74d2`, `r_8bbd0c779124`). El spec corregido
+está en `90fa7d1` (645 palabras). `firma spec` dio `preguntar`. Telemetría desde adentro de `aislado` medida con Claude (`relevamiento.md`).
+Sin código. Los revisores `p1` y `p2` terminaron; sus worktrees quedan para la limpieza del cierre.
+
+**Pregunta abierta.** `msg_e1bd132c37ea`: ¿tercera revisión del spec? Gate `gate_3c66ceabe329` sobre `task_fc6e10d7d649`, que ya tiene el
+brief completo, atado al commit `90fa7d16ec8d66887b2c06e9bd09cf1359c0442d`.
+
+**Lo próximo.**
+1. Con a): resolver el gate; worktree `observabilidad-panel-p3`, rama `observabilidad-panel-p3/revision-spec`, base `90fa7d1`; Claude Opus 5.6 en
+   effort medium dentro de `aislado`; `worker-start --task task_fc6e10d7d649 --terminal <handle>`. Aprobado, `firma spec`; si no, frenar y
+   llevárselo a Denis (se le prometió). Con b): explicarle los requisitos.
+2. Con el spec firmado: pasar `notas/plan-preparado.md` a `plan.md` (sobran unas 90 palabras; tope 750) y `notas/contrato-preparado.md` a
+   `decisiones/1-contrato-de-la-linea.md`; revisión fresca y `firma plan`.
+3. Código solo con `dormidas-motivo/orq` en `main`: su prueba final ya aprobó (`e55337a`).
+
+**Decisiones del orquestador.**
+- `aislado` pone valores fijos y no copia variables `OTEL_*`: una puede llevar credenciales (Fable, `msg_6398eac51223`).
+- Codex aislado ya llega al colector por su `config.toml`, pero sin handle ni worktree: 269 eventos así el 23/12 y 576 el 22/12 (que sean
+  todos aislados es deducido).
+- Dos entregas: el arreglo de `aislado` se integra junto con `cuenta-principal/orq` en un solo `freno`; avisarle al supervisor el SHA revisado
+  antes de pedirlo (`msg_1b4626a06a8c`). Después, la vista.
+- La regla que saca al supervisor va en `traza`; que `metricas` quizá lo cuente como consulta va a la deuda.
+- `traza` tarda por resolver la misma ruta unas 300.000 veces: resolver cada una una sola vez.
+
+**Descartado.** Una sola corrida de `traza` para todos los trabajos (un fallo los tira a todos); leer desde Langfuse (deja de ser opcional).
+
+**Pendientes.** Sin workers activos, despertadores ni procesos de fondo.
+
+## 2026-12-24 · tercera revisión del spec
+
+Denis eligió a) (`msg_5b2e3953fe0f`); gate `gate_3c66ceabe329` resuelto. Revisor en `observabilidad-panel-p3`, `ctx_bb8fe2b37eee`
+(`term_d10e3d89-b1c3-4af5-a7ef-75b96d128949`), sobre `90fa7d1`. `main` traída (`490ba72`) con `dormidas-motivo` integrado: ya se
+puede tocar código cuando estén las firmas. Notas del plan recortadas; al pasarlas a `plan.md`, sumar a la deuda que `metricas`
+quizá cuente al supervisor como consulta.
+
+**Veredicto:** `con-cambios` (`r_e414c962d09e`), comprobado en el código y aplicado: qué es una fase, con «implementación» después del
+plan; «Repetido» incluye las revisiones repetidas; «sin causa» incluye la espera previa. Se frena y se le lleva a Denis.
+
+**Pregunta abierta.** `msg_e4d387c4282c`: a) cuarta y última revisión, centrada en lo cambiado; b) explicar los requisitos; c) achicar (pide enmienda).
+Gate sobre `task_02c0745bc75e`, con el brief completo atado a `ebcef9092676046943b690544386d4b58619b665`. Con a): worktree `observabilidad-panel-p4`, rama
+`observabilidad-panel-p4/revision-spec`, base ese commit, y lo demás como en la tercera. Si no aprueba, proponer c).
+
+**Respuesta de Denis** (`msg_111c324aebcd`), en vez de una opción: que un modelo mayor revise qué está fallando, por si está mal
+encaminado. Consulta a Fable en `consultas/fable-spec.md`, worktree `observabilidad-panel-p4`, terminal
+`term_4c5382ee-8198-47f7-b0a9-56131ec8bf9c`. El gate de `task_02c0745bc75e` sigue abierto. Con la respuesta: comprobarla en el código,
+guardarla en `consultas/` y mandarle a Denis una `pregunta:` nueva que reemplace a `msg_e4d387c4282c`.
+
+## 2026-12-24 · relevo a la cuenta principal · sesión 0941d469-f333-4b54-a674-59f6698212f1
+
+La sesión anterior quedó sin cuota. Denis puso el proyecto en foco a las 17:00: spec y plan los aprueba él, sin `firma` ni `aislado`; los
+frenos para integrar y publicar siguen. Pidió además paralelizar todo lo posible. Workers con la cuenta principal, sin Fable.
+
+**Respuesta de Fable** (`consultas/fable-spec-respuesta.md`, `r_78cad767823d`), comprobada en el código y con `traza` en tres trabajos: el
+spec define la vista por lo que calcula `traza`, y nadie había listado qué calcula. Se sostienen las sesiones sin estado (`traza:927`), su
+duración entre altas (`traza:922`), los 27 participantes sin telemetría de `dormidas-motivo` y las 50 h 46 min «sin causa» de
+`revision-por-riesgo`. Los cambios al contrato ya están en `notas/contrato-preparado.md`.
+
+**Lo que propone toca una elección de Denis:** partir el trabajo es la opción c) que no eligió en `msg_351cd74493cb` («Sí, pero en un
+intent aparte»). Va como pregunta; el texto exacto está en `notas/enmienda-propuesta.md` y no se aplica sin su a).
+
+**En paralelo:** inventario de `traza` contra las palabras del intent, en tres partes, sobre 16 trabajos (7 abiertos y 9 cerrados en 7
+días). Sirve con cualquier respuesta. Los workers `p1` a `p4` están parados y sus pestañas, cerradas.
+
+**Pendiente para Fable:** nada por ahora.
+
+**Pregunta abierta:** `msg_e168ea45d6a3` (reemplaza a `msg_e4d387c4282c`), gate `gate_7669cae1f22c` sobre `task_02c0745bc75e`. Esa tarea es la
+cuarta revisión, atada a un spec que se reescribe: con cualquier respuesta se cancela.
+- Con a): aplicar los dos textos de `notas/enmienda-propuesta.md` tal cual, pasar `notas/telemetria-spec-preparado.md` a
+  `intent/telemetria-aislado/spec.md` y llevárselo a Denis después de una revisión.
+- Con b): un solo spec, con el inventario y el contrato como anexos de la revisión.
+
+**Workers activos** (Sonnet 5.6, medium, base `d9a145f`), uno por parte, cada uno escribe `notas/inventario-<parte>.md` en su rama:
+`p5` estructura `ctx_1cb08381dc31`, `p6` tiempos `ctx_e8611b4a32fc`, `p7` consumo `ctx_c7cc8d06f89c`. Foto de datos y briefs en
+`/tmp/inventario-traza/`. Al llegar los tres: comprobar números y citas, integrar, y pasar al contrato las decisiones que falten.
+
+**Respuesta de Denis** (`msg_3c5a0c4a9f25`): a), partir. Enmienda aplicada e intent nuevo en `intent/telemetria-aislado/`; gate
+`gate_7669cae1f22c` resuelto y `task_02c0745bc75e` cancelada. Acá queda la vista: el inventario y el contrato siguen; el `spec.md` viejo no se
+corrige más y se reescribe cuando haya trabajos aislados con tokens y costo en `traza`.
+
+**Inventario, parte 1 de 3** (estructura, `a0f5a7e`) integrado: 29 filas, 9 nuevas. Repetí los conteos sobre la foto y coinciden. Sus decisiones ya
+están en `notas/contrato-preparado.md`. Queda para cuando llegue la parte de consumo: si una consulta cuenta solo con telemetría en un
+worktree dedicado, porque las terminales vivas desaparecen al cerrarse y cambian el número.
+
+**Inventario, parte 3 de 3** (consumo y marcas, `386c46b`) integrado: 23 filas, 10 nuevas. Comprobé en la foto las consultas repetidas entre
+trabajos, los 107 agentes de 262 sin telemetría y el código del costo de Codex. Decidido en `notas/contrato-preparado.md`: solo es consulta
+la que corrió en un worktree dedicado y suma 1.000 tokens o más. Falta la parte 2, tiempos.
+
+**Inventario, parte 2 de 3** (tiempos, `2548052`) integrado: 23 filas, 11 nuevas. Comprobé el caso mayor: en `menu-canales`, 97 h 31 min «quieto»
+salen de un solo mensaje sin marca de entrega (`msg_f4f496f25ac2`), que `traza:1283` estira hasta el fin. Decidido en el contrato: «quieto» es
+solo lo medido y termina con la siguiente señal del trabajo. **El inventario está completo.**
+
+**Lo próximo de la vista:** espera a que haya trabajos aislados con tokens y costo en `traza` (enmienda del 2026-12-24). Entonces: repetir los
+números sobre datos nuevos, reescribir `spec.md` con el contrato como anexo y revisarlo con el criterio de cierre de Fable (punto 3.4).
