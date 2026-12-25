@@ -290,3 +290,6 @@ Retomó el run con `claude-personal`; alta `msg_cebbd72c2958`. Bandeja vacía; e
     `medir.py` ahora lista esos turnos (`varias`), con test rojo antes y verde después. A Denis se le dice al cerrar.
 - **Lo próximo:** el commit final depende de `review-md`: además del aviso «nadie mueve `main`», trae el arreglo de `test_cierre` que `main` necesita desde que se archivó `reparto-por-cuota`. Cuando entre: traer `main`, control de `4b364e7`,
   release si cambió `supervisar-orca/`, suites completas y prueba final.
+- **Suites sobre `90938e48`:** una sola falla, `test_cierre` con el `avance.md` archivado de `reparto-por-cuota`; ya venía de `main` y `review-md` la arregla (`e243f74b`). `orca plugin test` sobre el panel ya corregido: 673 OK.
+- **`review-md` entró en `main`** y se trajo (`origin/main`, `95499ce7`): sin conflictos, no toca `supervisar-orca/`, así que vale el release fijado; el control de `4b364e7` dio 1; `test_cierre` y `test_catalogo` OK. Este es el commit candidato: suites completas
+  otra vez y, si pasan, la prueba final. `suites/correr.sh` ahora parte `ci.py` en grupos paralelos; `plugin.sh` corre `supervisar/tests` entero en un solo proceso.
