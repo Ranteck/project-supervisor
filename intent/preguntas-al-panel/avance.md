@@ -192,3 +192,7 @@ la pestaña vieja, en serie y cada una con la carga bajo 16; registros en `suite
   `tests/supervisar-orca-copia.sh`: OK. Se repiten sobre el commit final, con el release fijado.
 - **`msg_e1331d777e11`: a** (`msg_875ce92b277c`): el aviso sale también si el agente calla tras el freno. Quedó en la decisión 2. El arreglo va con Antigravity: a las 00:43 la cuenta
   principal estaba en 0 % de las 5 horas.
+- **Cuenta, orden nueva de Denis** (`msg_8db1c394d8b3`, 2026-12-25): «hace el traspaso con clp y deja de usar esta cuenta laboral ya restableci los limites por eso». Reemplaza la de usar `claude`:
+  orquestador, workers, revisores y consultas de Claude van con `claude-personal`, también después de las 04:30 (`msg_0636107d6ccb`: a). `repartir despachar` vuelve a servir.
+- **En marcha:** `ctx_37faf632a968`, Antigravity, rama `preguntas-al-panel/callado`, encargo `encargos/callado.md`. El traspaso a `claude-personal` va cuando entregue. El miembro de Claude del
+  concilio (`task_c36db75596b9`) ya no tiene gate y lo lanza la sesión nueva.
