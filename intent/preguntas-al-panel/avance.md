@@ -227,3 +227,10 @@ Retomó el run con `claude-personal`; alta `msg_4b2963a5ab09`. Bandeja vacía y 
   - Riesgos aceptados: una frase genérica igual a una oración de una pregunta abierta de otra pestaña pasa sin freno; mandada y contestada antes de terminar callado deja un aviso de más; un error interno al
     revisar un pendiente queda solo en el registro.
   - **Veredicto del concilio: aprobado con cambios** (Antigravity y Claude). Falta Codex, sin cuota hasta el 26/12.
+- **Repetición en sesiones reales, revisada** (`ctx_7ffa6add936e`, informe en `encargos/reporte-pap-real2.md`, con las 22 líneas del registro):
+  - Cumplen: calla tras el freno (aviso, que se va al turno siguiente); la manda y contesta «Listo»; negación; el supervisor corrige con la respuesta ya dada. Hook: mediana 0,9 s, máximo 1,8 s.
+  - Texto del freno: la mandan 2 de 3. La que no, un orquestador, fue «para no duplicarla» con el chat; quedó el aviso. Se aclara el texto.
+  - Fila de un orquestador: en el repo de prueba no se pudo ver. Comprobada aparte por el orquestador con `estado` de esta rama, los orquestadores reales de Orca y avisos en una carpeta temporal: nombra bien cuatro `orq-…` y el `sup-…`.
+  - No se pudo en una sesión real: que `traspaso` haga seguir el turno después de un aviso ya ganado. Queda cubierto solo por tests.
+- **Fallo 3** (`e_207286245fad`): la pregunta que manda `traspaso` desde la misma pestaña contaba como si el agente hubiera mandado la frenada, y apagaba el aviso. Se sumó al arreglo en marcha (`msg_637011240b8b`).
+causa: el control toma cualquier pregunta de la pestaña como del agente · capa: test · cambio: caso en `test_sin_mandar.py` con el asunto real de `traspaso`, pendiente de integrar
