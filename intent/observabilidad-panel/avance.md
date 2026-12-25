@@ -328,5 +328,7 @@ worktree: después de las 23:00, retomarlo en su misma pestaña, sin relanzar ot
 **Arreglo único aceptado e integrado** (`3cf2693`): los diez puntos, con el diff leído entero. Corridos por el orquestador: seis suites de Python (224), copias iguales, `plugin check` y
 `plugin test` 672/672.
 
-**Lo próximo, después de las 23:00** (sin cuota antes): a la vez, E139 con `correr-escenario` y los audits `impeccable`, `unslop` y `unslop-anything` sobre `3cf2693`, el último commit
+**Lo próximo, después de las 23:00** (sin cuota antes): a la vez, E141 (era E139) con `correr-escenario` y los audits `impeccable`, `unslop` y `unslop-anything` sobre `3cf2693`, el último commit
 que toca `supervisar-orca/`. Después, traer `main` si avanzó, release en `supervisar/orca-catalog.json`, suite completa y prueba final.
+
+**`main` integrado hasta `df3ba2f`** (trae `reparto-por-cuota`). Mi escenario pasa de E139 a **E141**; E139 y E140 son de ese intent. Los lanzamientos van con `repartir despachar`.
