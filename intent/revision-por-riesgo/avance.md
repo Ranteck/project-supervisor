@@ -316,3 +316,8 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
 - La PC se reinició a las 21:46; la misma sesión retomó el run y mandó el alta (`msg_5c75be505b66`). No había workers ni esperas en marcha.
 - `main` está en `df3ba2f`, con `chequeos` y espejos en verde en todos los commits desde `6010260`.
 - El próximo traspaso va con el perfil `claude` (regla de Denis, transmitida por el supervisor). Los workers se lanzan con `repartir despachar`.
+
+## 2026-12-24 · paso 4 en marcha en trading-engine · run run_963369fe54ed
+- Lanzado por orden de Denis (`msg_29ee8db39d90`): `orq-pipeline-chequeos`, run `run_a2b88c92ee97`, con el encargo. Falta que Denis decida si
+  los 5 tests vencidos se arreglan ahí.
+- `main` no se mueve hasta que el supervisor avise que se publicó `review-md` (`msg_f3f51b4329c1`).
