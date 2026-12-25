@@ -5,7 +5,7 @@ Estado: aceptado · Firmó: Denis (`msg_a1b7b1e8ceb3`, a)
 `--pregunta` no van.
 - En `caidos`, `suspendidos` y `dormidas`: `waiting`, el texto; `te_toca: true`, solo si le toca a Denis; `waiting_msg`, el `msg_…` que nombra;
   `waiting_at`, la hora ISO del motivo, solo con la regla 3b.
-- En `en_espera`: `te_toca`. En dos listas, mismo texto y marca.
+- En `en_espera`: `te_toca` y, con él, `waiting_msg`. En dos listas, mismo texto y marca.
 
 **`waiting`**, lo primero que valga, con los largos de hoy:
 1. Lo más viejo entre las preguntas del run sin contestar o en conflicto (textos de hoy) y, cerrada o dormida, las que tienen un `Re:` con

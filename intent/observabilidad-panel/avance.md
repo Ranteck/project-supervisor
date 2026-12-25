@@ -418,3 +418,18 @@ workers, revisores y consultas nuevos de Claude van con `claude-personal`.
 **Sin verificar.** El panel dibujado a 320 px y las filas dormidas con una sesión real.
 
 **Pendientes.** Sin preguntas abiertas, gates, avisos, despertadores, workers activos ni procesos de fondo. Pestaña de esta sesión: `term_430cf31f-9fa5-4239-8ba7-7a178a41566f`.
+
+## 2026-12-25 · revisiones de la primera entrega · sesión 238985e1-9ffe-4b14-9a44-7a3e7d8db8f3
+
+Perfil `claude-personal`, alta `msg_94c3963049b3`. Las tres, sobre `e3ec151`; confirmé los hallazgos leyendo el código.
+
+- **Adversario** (`ctx_81ad1ac6e2a1`, Sonnet 5.6 medium, `r_489543f89b6d`): `aprobado con cambios`. Una falla importante, `h_18130d3f6600`: contestar en el panel lo ya contestado en la pestaña deja «Te toca algo más abajo».
+  Tests en `0a01516` (rama `observabilidad-panel/adv`); uno falla a propósito hasta el arreglo.
+- **`/code-review medium`** y **`review-pr`** (`r_ee9322626faf`): errores, tests y tipos `aprobado`; comentarios `aprobado con cambios`.
+- **Descartado:** `h_446d36af746c`, sacar la marca de suspendidas o dormidas al contestar: todavía hay que reabrir el trabajo (ya decidido en `notas/arreglo-recien-contestada.md`).
+- **Riesgo aceptado:** `h_1b6c1efe5368`, una respuesta repetida sin leer pide reabrir de más; `h_370d31136b9e`, un campo inválido se descarta sin registro.
+- **`contexto:` en «Hecho / No pude»** (`h_4f2f660e2cb2`): el concilio de la regla lo había descartado; se aclara porque un segundo revisor tropezó con lo mismo.
+
+**En curso:** arreglo único, `ctx_8ca63b55ae2e` (Antigravity, `gemini-helium-medium`), encargo `notas/arreglo-revisiones.md`, en `observabilidad-panel/adv`.
+
+**Después:** revisar el diff y correr los checks, integrar, los tres audits sobre `f4e0a76..HEAD` de `supervisar-orca/`, release, suites completas, prueba final y `freno`. `plan.md` ya dice que `waiting_msg` va también en `en_espera`.
