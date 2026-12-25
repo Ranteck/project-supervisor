@@ -147,3 +147,7 @@ Pestaña `term_a35fcb17-ea42-4291-959d-8ee6911eef63`. Traspaso al perfil `claude
 - **Lo próximo:** revisar las dos entregas (8.2) y anotar cada caso de T6; arreglar lo confirmado con workers nuevos; después, el orden del traspaso anterior: concilio (con
   la pregunta sobre «abrí» y diciendo que falta Codex), `/code-review`, `review-pr`, `main`, audits, release, suites sobre el commit final y prueba final. Un `hallazgo` por revisión.
 - **Decisiones y descartes:** sin nuevos.
+
+## 2026-12-24 · sesión 395f501e-f51b-4e03-8067-ba368645ec78
+Retomó el run con `claude`; alta `msg_1eebf38fb37e`. Los dos workers siguen en marcha; bandeja vacía; el control de `4b364e7` dio 1. Las suites salen solas cuando se cierre
+la pestaña vieja, en serie y cada una con la carga bajo 16; registros en `suites/` de la carpeta de git del worktree.
