@@ -332,3 +332,16 @@ worktree: después de las 23:00, retomarlo en su misma pestaña, sin relanzar ot
 que toca `supervisar-orca/`. Después, traer `main` si avanzó, release en `supervisar/orca-catalog.json`, suite completa y prueba final.
 
 **`main` integrado hasta `df3ba2f`** (trae `reparto-por-cuota`). Mi escenario pasa de E139 a **E141**; E139 y E140 son de ese intent. Los lanzamientos van con `repartir despachar`.
+
+## 2026-12-24 · audits y E141 · misma sesión, tras el reinicio de las 21:46
+
+Alta nueva `msg_39dcddaece0a`. El reinicio se llevó `/tmp` y el despertador; nada más. **Próximo traspaso:** perfil `claude` (Denis, 2026-12-24).
+
+**E141 aprueba 3 de 3** (sonnet) sobre `a198b99`.
+
+**Audits sobre `a198b99`** (`r_4ff292bcea15`; Impeccable, Unslop y Unslop Anything, Sonnet): los tres `aprobado con cambios`. Cinco hallazgos se arreglan (`notas/arreglo-audits.md`); el mayor,
+«Nadie te necesita» con un «te toca» plegado debajo. Riesgo aceptado: una pregunta de más de 200 caracteres sale cortada y después entera, para que un comando largo se lea completo.
+Descartados: el aviso «Sus preguntas no le llegan a nadie» y retocar la regla de cierre en `SKILL.md`.
+
+**Lo próximo:** revisar e integrar ese arreglo; los tres audits otra vez, solo sobre ese cambio; release; suite completa; prueba final de la primera entrega (la línea de tiempo sigue pendiente: el intent
+no se cierra ni se archiva); `freno` para `main`.
