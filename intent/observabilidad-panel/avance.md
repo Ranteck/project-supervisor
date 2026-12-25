@@ -393,3 +393,28 @@ código: tras contestar la única pregunta, el panel dice «Te toca algo más ab
 **Prueba con sesiones reales, recibida** (`ctx_d7bd4ca632b0`, sobre `f4e0a76`, tres sesiones de Haiku y un repo descartable): cumplen abierta con motivo, cerrada con motivo y hora, con pregunta, con respuesta sin leer, sin
 aviso, y suspendida. **No comprobado:** dormida (Orca no la duerme desde el CLI) y el panel dibujado. Quedan en Orca los runs de prueba `run_de1e2360c481`, `run_094cf06fae75`, `run_b9fe5e7eb8fd` y `run_ed543c97f813`.
 Límite anterior a este intent: si queda otra pestaña viva en la carpeta del orquestador que se cerró, `estado` lo muestra como «posible traspaso» y no en Pestaña cerrada, así que no se ve su motivo ahí.
+
+**Arreglo de `h_a8997de7f6e2` aceptado e integrado** (`8339c9c`; merges `e724d34` y, con `main` en `0f359a5`, `e3ec151`; control `4b364e7`: 1). Corridos por el orquestador sobre `8339c9c`: `test_estado` y
+`test_adversario_pestanas` OK, copias iguales, `plugin check` OK, `plugin test` 678 de 679. El que falta, «REQ-14: property-based…» de `adversario-panel.test.tsx`, pasó su tope de 5 s con carga 26; solo, pasó 2 de 2 en
+1,7 s, y ese archivo no cambió en la rama. Falta una corrida completa en verde sobre el commit final, sin otras suites a la vez.
+
+## 2026-12-25 · traspaso · sesión 0ccf7f3c-2849-42f6-aeeb-545dc2b1dcb5
+
+A `claude-personal`, por orden de Denis a través del supervisor (`msg_a7ca063289ef`): «hace el traspaso con clp y deja de usar esta cuenta laboral ya restableci los limites por eso». Reemplaza su orden de usar `claude`:
+workers, revisores y consultas nuevos de Claude van con `claude-personal`.
+
+**Cortados por la cuota de 5 horas de la cuenta laboral, sin resultado:**
+- Adversario de los arreglos (`task_e237130f9fef`, `ctx_32b14c82d449`): solo llegó a leer, sin commits ni cambios. Le cerré la pestaña para que no siguiera solo a las 4:30. `worker-stop` dio `stop_unknown` (terminal externa).
+  Queda su worktree limpio, rama `observabilidad-panel/adv`, en `e3ec151`, con una terminal de shell vacía.
+- `/code-review medium main...observabilidad-panel/orq`: se repite entero. `/pr-review-toolkit:review-pr` no llegó a arrancar.
+
+**Lo próximo.**
+1. A la vez, sobre `e3ec151`: el adversario (encargo `notas/adversario-arreglo-audits.md`, en el worktree `observabilidad-panel/adv`; mirar antes `worker-list` y relanzar con `--task task_e237130f9fef --retry-of ctx_32b14c82d449`),
+   `/code-review medium main...observabilidad-panel/orq` y `/pr-review-toolkit:review-pr tests errors comments types` sobre el mismo rango (agentes en Sonnet). Registrar los tres con `hallazgo`.
+2. Arreglar lo confirmado. Actualizar `plan.md`: `waiting_msg` también va en `en_espera`. Si el arreglo toca `supervisar-orca/`, los tres audits otra vez, solo sobre ese cambio (todavía no vieron `8339c9c`).
+3. Release en `supervisar/orca-catalog.json`, suites completas con carga menor a 16 y prueba final en carpeta limpia, que cubre solo «Primera entrega»: el intent no se cierra ni se archiva.
+4. `freno` para `main`, con OK de Denis por el panel, cuando el supervisor avise que `main` se libera.
+
+**Sin verificar.** El panel dibujado a 320 px y las filas dormidas con una sesión real.
+
+**Pendientes.** Sin preguntas abiertas, gates, avisos, despertadores, workers activos ni procesos de fondo. Pestaña de esta sesión: `term_430cf31f-9fa5-4239-8ba7-7a178a41566f`.
