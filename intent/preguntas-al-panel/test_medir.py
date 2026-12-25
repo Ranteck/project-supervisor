@@ -158,8 +158,10 @@ class Medir(unittest.TestCase):
         self.assertIn("s1-sup 2026-12-20 15:00:05 supervisor sin_comprobar", salida)
 
     def test_lista_un_turno_con_varias_frases_frenadas_que_termino_sin_aviso(self):
+        manda = {"type": "assistant", "timestamp": "2026-12-20T15:00:02Z", "message": {
+            "stop_reason": "tool_use", "content": [{"type": "tool_use", "input": {"command": "send 'pregunta: ¿Sigo?'"}}]}}
         for sid in ("s1-sup", "s2-sup", "s3-sup"):
-            self.sesion(sid, [pedido("p1"), respuesta("Listo.")], "sup-demo")
+            self.sesion(sid, [pedido("p1"), manda, respuesta("Listo.")], "sup-demo")
         self.registro(("s1-sup", "p1", "frenado", 2), ("s1-sup", "p1", "en_panel", 0),
                       ("s2-sup", "p1", "frenado", 1), ("s2-sup", "p1", "en_panel", 0),
                       ("s3-sup", "p1", "frenado", 2), ("s3-sup", "p1", "aviso", 2))
