@@ -176,5 +176,5 @@ la pestaña vieja, en serie y cada una con la carga bajo 16; registros en `suite
   causa: el patrón de pedidos no mira si están negados · capa: test · cambio: caso negado en `test_reconocer.py`, que falla antes del arreglo; siguen contando «No, necesito tu OK» y «Si no, avisame»
 - Varios agentes no mandaron la pregunta porque leyeron que iba al orquestador: se aclara el texto del freno.
 - **En marcha:** `ctx_5bee0ff4bd0d`, Sonnet 5.6 low con `claude`, a mano; rama `preguntas-al-panel/negaciones`. Repetir después en una sesión real los casos que toque.
-- **Suites:** paradas sin haber corrido ninguna, por la carga; se relanzan sobre lo integrado.
+- **Suites:** `ci.py` estaba a medio correr y se paró, porque la integración le cambió los archivos; no hay resultado. Se relanzan sobre lo integrado.
 - **Aparte, no es de este intent:** si el primer turno de un orquestador es solo un comando `!`, `traspaso` manda «el traspaso no se completó».
