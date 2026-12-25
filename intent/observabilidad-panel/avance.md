@@ -500,3 +500,22 @@ Perfil `claude-personal`, alta `msg_bd7197a35e66`. Sin código tocado. El ensayo
 - **Audits** (`r_7ade63242fda`): sobre los bocetos anteriores a estos arreglos; `card` con borde no lo vieron. Cerrada pasa a «Los mensajes esperan hasta que la abras.».
 - **Denis eligió a)** (`msg_e37d550a3bbf`, panel) a `msg_6cead802075d`. Enmienda en `intent.md`; REQ-11 y REQ-12 en `spec.md`; encargo en `notas/arreglo-grupos.md`.
 - **Al traer `main` con `panel-relee`** (`msg_ee890d1e0bc0`): en `supervisar-orca/README.md:9`, «la relectura no se atrasa más de 15 s desde el primero sin leer» pasa a «la relectura no se atrasa más de 15 segundos desde el primer evento sin leer».
+
+## 2026-12-25 · traspaso · sesión 7834a7ac-c81f-4beb-b658-2572bc89961b
+
+Perfil `claude-personal`, por contexto. Nivel foco. Sin pushear.
+
+**En curso.** Worker del recuadro y los nombres (REQ-11, REQ-12): `ctx_b1f351fb49c8`, Sonnet 5.6 medium, `term_cd037264-c5ad-4382-8e12-d3479f4deaf1`, worktree `observabilidad-panel-e1-grupos`, rama `observabilidad-panel/e1-grupos` desde `22bc2584`, encargo `notas/arreglo-grupos.md`. No relanzarlo.
+
+**Referencias.** Denis, en la pestaña, después de elegir a): «me gusta, igual buscaste que hacen otros paneles? como el del bot de orca u otras aplicaciones?». Mirado después de lanzar: el panel del bot de Orca (código, sin verlo dibujado) separa con títulos chicos en gris, sin recuadros, y filtra
+con «Needs you»; Claude Code (agent view) agrupa por estado, con lo que te necesita arriba; Linear (My issues) ordena por urgencia y muestra algunas secciones solo cuando aplican; VS Code (organize sessions) pone Inbox arriba y deja dar ícono y color a los grupos. Ninguno, en lo leído, usa un recuadro;
+acá se suma porque proyectos y grupos se ven iguales. No cambia el diseño.
+
+**Lo próximo.**
+1. Al llegar `worker_done`: leer el diff entero contra REQ-9, REQ-11, REQ-12 y el encargo; `orca plugin check` y `orca plugin test` con carga menor a 16; integrar en `observabilidad-panel/orq`, `grafos` y borrar su worktree.
+2. Con el aviso del supervisor: traer `main`, resolver el merge (diez archivos con `preguntas-al-panel`, con un worker), control `4b364e7` (tiene que dar 1), la frase de `README.md:9` (sección anterior) y refijar el release.
+3. Después, lo de la sección de traspaso anterior, puntos 3 y 4: audits de cierre (que miren `card` con borde y «Los mensajes esperan hasta que la abras.», sin auditar), suites, prueba final y `freno`. El `/code-review` y `review-pr` no vieron este cambio.
+
+**Sin verificar.** El recuadro en Orca real: las capturas son réplicas. `shot --scenario` pide la ventana oculta; un plugin de prueba pide la aprobación de Denis.
+
+**Pendientes.** Sin preguntas abiertas, gates, despertadores ni procesos de fondo. Las tareas `espera:` abiertas (`task_c3ead2203746`, `task_6482298d8092`) ya no aplican y no se tocan. Pestaña de esta sesión: `term_1128a459-f47c-4765-950c-b30580b0d060`.
