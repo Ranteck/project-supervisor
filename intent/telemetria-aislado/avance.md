@@ -237,4 +237,6 @@ provocó en vivo, porque el nivel es foco: lo cubre `test_stale_executor_never_l
 
 **Pendiente para el cierre:**
 - Codex, desde el 26/12 a las 19:06 (cuota semanal): `probar-frenos codex` y un turno real aislado con revisión automática.
-- `probar-frenos claude`: Denis pidió el 25/12 no usar la cuenta principal. Sin certificar, `claude` no sale en segundo plano. Se le pregunta si el cierre lo espera.
+
+**`probar-frenos claude`** (25/12, 19:59): `passed`, 52 de 52 ataques del arnés y las 20 comprobaciones de uso permitido, con Sonnet. Denis lo autorizó una sola vez por el panel (`msg_1736a5b6868e`, a, a
+`msg_aaae40d4aefa`), como excepción a su orden de no usar la cuenta principal; lo demás sigue con `claude-personal`.
