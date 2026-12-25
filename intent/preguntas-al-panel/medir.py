@@ -102,9 +102,13 @@ def main():
 
     registro = home / ".local" / "state" / "supervisar" / "sin-mandar.log"
     salidas = collections.defaultdict(set)
+    varias = set()
     if registro.exists():
         for fila in lineas_json(registro):
-            salidas[fila.get("session_id"), fila.get("prompt_id")].add(fila.get("outcome"))
+            turno = fila.get("session_id"), fila.get("prompt_id")
+            salidas[turno].add(fila.get("outcome"))
+            if fila.get("outcome") == "frenado" and (fila.get("frases") or 0) > 1:
+                varias.add(turno)
 
     conteos = {rol: collections.Counter() for rol in ("supervisor", "orquestador")}
     a_leer = []
@@ -128,6 +132,8 @@ def main():
                 ("frases", not salida and reconocer.frases(texto)),
                 ("sin_comprobar", "sin_comprobar" in salida and reconocer.frases(texto)),
                 ("callado", callado),
+                # Mandar una sola resuelve todas las frenadas: otra pudo quedar sin mandar.
+                ("varias", (ruta.stem, prompt_id) in varias and "aviso" not in salida and not callado),
                 ("pedido", OTROS_PEDIDOS.search(texto)),
             ) if vale]
             if motivos:

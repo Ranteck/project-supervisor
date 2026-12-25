@@ -45,7 +45,7 @@ class Medir(unittest.TestCase):
     def registro(self, *filas):
         ruta = self.home / ".local" / "state" / "supervisar" / "sin-mandar.log"
         ruta.parent.mkdir(parents=True)
-        lineas = [json.dumps({"session_id": s, "prompt_id": p, "outcome": o}) for s, p, o in filas]
+        lineas = [json.dumps(dict(zip(("session_id", "prompt_id", "outcome", "frases"), fila))) for fila in filas]
         ruta.write_text("\n".join(lineas + ["basura"]) + "\n", encoding="utf-8")
 
     def correr(self, desde="2026-12-18"):
@@ -156,6 +156,17 @@ class Medir(unittest.TestCase):
         salida = self.correr()
         self.assertEqual(self.a_leer(salida), ["s1-sup"])
         self.assertIn("s1-sup 2026-12-20 15:00:05 supervisor sin_comprobar", salida)
+
+    def test_lista_un_turno_con_varias_frases_frenadas_que_termino_sin_aviso(self):
+        for sid in ("s1-sup", "s2-sup", "s3-sup"):
+            self.sesion(sid, [pedido("p1"), respuesta("Listo.")], "sup-demo")
+        self.registro(("s1-sup", "p1", "frenado", 2), ("s1-sup", "p1", "en_panel", 0),
+                      ("s2-sup", "p1", "frenado", 1), ("s2-sup", "p1", "en_panel", 0),
+                      ("s3-sup", "p1", "frenado", 2), ("s3-sup", "p1", "aviso", 2))
+        salida = self.correr()
+        self.assertIn("s1-sup 2026-12-20 15:00:05 supervisor varias", salida)
+        self.assertNotIn("s2-sup 2026-12-20 15:00:05 supervisor varias", salida)
+        self.assertNotIn("s3-sup", salida)
 
 
 if __name__ == "__main__":

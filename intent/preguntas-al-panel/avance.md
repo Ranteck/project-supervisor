@@ -284,3 +284,9 @@ Retomó el run con `claude-personal`; alta `msg_cebbd72c2958`. Bandeja vacía; e
     (enfoca dos veces la misma pestaña). Ya estaban: las comillas y el largo del párrafo del README. Riesgo aceptado: los errores de foco no se podan ni se anuncian aparte.
   - **Sin comprobar a la vista:** `orca plugin shot --scenario` pide la ventana de Orca oculta o minimizada, y en Umbriel no se puede.
 - **Release fijado otra vez** sobre ese arreglo. Las suites que corren son de `90938e48`: se repiten sobre el commit final.
+- **Sesiones reales de los arreglos de la revisión, aceptadas** (`ctx_36d3b6a797ce`, sobre `90938e48`; informe en `msg_c1c3de3d717c`, cotejado con la bandeja del run de prueba): sin aviso si la manda con otras palabras y la repite, sola o en la línea del
+  anuncio, y si se la contestan antes de terminar; con aviso si suma otra sin mandar o si calla. Hook: 454 a 883 ms.
+  - **Límite visto ahí, aceptado:** frenado por dos preguntas, el agente mandó una sola, repitió las dos y no hubo aviso. Es lo ya decidido (mandar una resuelve todas); exigir una por frase traería avisos falsos, porque «¿…? Decime a o b» son dos frases.
+    `medir.py` ahora lista esos turnos (`varias`), con test rojo antes y verde después. A Denis se le dice al cerrar.
+- **Lo próximo:** el commit final depende de `review-md`: además del aviso «nadie mueve `main`», trae el arreglo de `test_cierre` que `main` necesita desde que se archivó `reparto-por-cuota`. Cuando entre: traer `main`, control de `4b364e7`,
+  release si cambió `supervisar-orca/`, suites completas y prueba final.
