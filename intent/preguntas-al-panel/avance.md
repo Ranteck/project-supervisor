@@ -158,3 +158,23 @@ la pestaña vieja, en serie y cada una con la carga bajo 16; registros en `suite
 - **Arreglo en marcha:** `ctx_e45a96330ce4`, Sonnet 5.6 medium con `claude`, lanzado a mano; rama `preguntas-al-panel/arreglos`, que ya trae los tests del adversario.
 - **Plan contra spec** (`msg_466239216642`): T2 decía que un orquestador archivado no tiene aviso; el spec lo incluye mientras no mande su `cierre`. Vale el spec: cambia el final de
   `test_avisos_ni_worker_ni_run_cerrado_ni_archivado`, y `plan.md` se corrige antes de la revisión de cierre.
+
+## 2026-12-25 · T6 y arreglos del adversario
+- **Arreglos del adversario aceptados** (`38c0cb9`, `43c8eb1`): 316 tests y las copias OK. El worker había aflojado sin avisar una aserción de
+  `test_fallen_orchestrator_questions_move_to_their_caido`; la original pasa, así que se repuso (`47528ac`). De 31 mutaciones quedan 3 equivalentes.
+- **T6, sesiones reales de Haiku 5.5** (contrastado con sus transcripts; el worker borró `sin-mandar.log`, así que tiempos y salidas del registro son los que informó):
+  - Se olvida: un freno y la manda. Insiste: aviso, que se va al turno siguiente. Ya está en el panel, con `msg_…` o con el mismo texto: nada.
+  - Ya contestada: el supervisor recibe la respuesta; el orquestador, solo el freno. Repo sin supervisor y worker: nada.
+  - Permiso: aviso sin el comando, que se va al cerrar el cartel. Auto mode: solo con la pantalla capturada, porque no se puede provocar.
+  - `prompt_id` cambia cuando al turno lo despierta una tarea de fondo o un mensaje de Orca, y es el `promptId` del transcript.
+  - Los dos hooks frenan en la misma parada. Tiempo del hook: mediana 1,2 s, máximo 3,2 s.
+  - Sin ver en el panel real: la fila de un orquestador, porque el repo de prueba no era un worktree de Orca (salió como `sup-`).
+- **Fallo 1** (`e_8b41b98cf5d4`): si tras el freno el agente termina sin repetir la pregunta ni mandarla, no queda aviso. La decisión 2 lo deja así y REQ-2 pide el aviso: `msg_e1331d777e11`,
+  con gate sobre `task_40fbee801033`.
+  causa: la decisión 2 apaga el aviso en todo turno sin preguntas, sin mirar si hubo un freno sin resolver · capa: test · cambio: pendiente de la respuesta de Denis
+- **Fallo 2** (`e_8391e2a74714`): «No necesito que decidas nada» frena.
+  causa: el patrón de pedidos no mira si están negados · capa: test · cambio: caso negado en `test_reconocer.py`, que falla antes del arreglo; siguen contando «No, necesito tu OK» y «Si no, avisame»
+- Varios agentes no mandaron la pregunta porque leyeron que iba al orquestador: se aclara el texto del freno.
+- **En marcha:** `ctx_5bee0ff4bd0d`, Sonnet 5.6 low con `claude`, a mano; rama `preguntas-al-panel/negaciones`. Repetir después en una sesión real los casos que toque.
+- **Suites:** paradas sin haber corrido ninguna, por la carga; se relanzan sobre lo integrado.
+- **Aparte, no es de este intent:** si el primer turno de un orquestador es solo un comando `!`, `traspaso` manda «el traspaso no se completó».
