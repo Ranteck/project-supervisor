@@ -131,4 +131,26 @@ Denis, por el panel (`msg_44268616ec66`, a `msg_1a7a4e211ad9`): «a) Sí, cambia
 `claude-personal` sigue con Haiku. Gate resuelto. Falta comprobar que Sonnet acepte el script: se ve al correr `probar-frenos claude` después del merge.
 `probar-telemetria` sobre `ee77cf0`: 9/9 con Codex y 5/5 con cada Claude.
 Sobre `080e2e4`: `python3 tests/ci.py` en verde (1349 pruebas, 0 fallas, 13 excluidas) y `test_probar_frenos` entero en verde. Después se unió `main` (`6010260`, solo un registro en `intent/`).
-Prueba final programada para las 23:08, cuando renueva la cuota de Claude; el despertador vive en la sesión `c9d46d17-492a-4bd7-8230-a53fe8d521a4` y se pierde si se cierra.
+Con `main` en `26d203a` (`aprender-de-fallas`), commit `a055c2a`: `tests/ci.py` en verde (1355 pruebas, 0 fallas, 13 excluidas). La prueba final esperaba la cuota de las 23:00; el reinicio de la PC de las 21:46 borró
+el despertador y `/tmp`.
+
+## 2026-12-24 · traspaso · sesión c9d46d17-492a-4bd7-8230-a53fe8d521a4
+Traspaso a `claude` (cuenta principal) por pedido de Denis: a la personal le quedaba 27 %. Pestaña vieja: `term_1d33892b-b11d-4c11-b94b-bb211b1eca84`. Sin workers activos, despertadores ni procesos de fondo. Nada
+pusheado.
+
+**Estado:** `4485cf4` une `main` en `df3ba2f` (`reparto-por-cuota`), sin conflictos; control del supervisor: 1. Sobre ese commit las suites **no** terminaron: las cortó el reinicio y después este traspaso.
+
+**Decisiones de Denis, por el supervisor (24/12, 23:38):**
+- «que hagan todas las pruebas tambien»: no recortar ninguna; decir lo que hoy no se pueda (Codex sin cuota hasta el 26/12). Si la carga de la PC pasa de 16, esperar antes de largar otra suite.
+- «que usen el cl»: workers, revisores y prueba final con `claude`, lanzados a mano (`msg_1bc42b30b9e6`), porque `repartir despachar` no elige esa cuenta. Ese lanzamiento no queda en `metricas`: anotar acá su `ctx`.
+- Nadie mueve `main`, ni para archivar ni para registros, hasta que `review-md` se publique (`msg_0f032fe28807`).
+
+**Lo próximo:**
+1. Esperar a que `review-md` entre en `main`; comprobar que `git merge-base --is-ancestor 4b364e7 main` dé 1 y recién ahí unirlo. Si da 0, no unir y avisar al supervisor.
+2. `tests/ci.py` completo sobre ese commit, con la carga por debajo de 16.
+3. Prueba final sobre ese commit. La consigna está en `prueba-final.md` de la carpeta que da `git rev-parse --absolute-git-dir`; hay que cambiarle el SHA (`4485cf4`, tres veces). Worktree nuevo con
+   `orca worktree create --name <n> --base-branch <sha>` y `claude --model claude-opus-5-6 --effort medium --permission-mode auto`.
+4. Registro de la prueba acá y `freno pedir` para integrar. En el resumen para Denis, decir en llano la copia del `config.toml` de Codex (`decisiones/2-codex-anidado.md`).
+
+**Después del merge:** los pasos del plan, dos turnos reales de `claude` aislados a la vez y `probar-frenos` con `claude` y `claude-personal`. **Desde el 26/12:** turno real de Codex y `probar-frenos codex`. El intent
+no se cierra antes. Para el cierre, la deuda de `medidas.py` anotada en las revisiones.
