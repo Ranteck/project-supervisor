@@ -302,3 +302,12 @@ es `0f359a5..95499ce`.
 - **Alcance:** es una sola corrida, y heredó los mensajes de esta sesión, que nombraban este intent y la hoja, pero no las fallas.
   No prueba que las haya encontrado gracias a la hoja. La señal para volver atrás no se cumple: B, la ajena, salió con ella.
 - No va a `hallazgos.jsonl`: las fallas son puestas a propósito y ensuciarían la cuenta del piloto.
+
+## 2026-12-25 · limpieza y cierre
+
+**Borrado con el OK de Denis** (`msg_99b52551054e`, a, en el panel): las ramas locales `ajuste-scripts/base`, `resumen-hallazgos` y
+`review-md/orq`, con sus carpetas. Ninguna otra rama conserva ese historial, así que los commits de `review-md/orq` que se citan
+acá ya no se pueden consultar.
+
+**Pendientes aceptados**, en `intent/deuda.md`: la revisión de Codex y Antigravity, la prueba de lectura con cada uno y la cuenta
+del piloto.
