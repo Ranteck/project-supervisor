@@ -35,6 +35,8 @@ Estado: aceptado · Firmó: Denis (`msg_a1b7b1e8ceb3`, a)
 | Mismos datos en texto y JSON, con sección «Orquestadores suspendidos» | REQ-8 |
 | Mismos grupos, contador, `blocked`, vigía y guardia | REQ-9 |
 | `estado` sin los campos, o con uno inválido: el panel queda igual | REQ-10 |
+| Con algún grupo, un solo título «Trabajos quietos» y los grupos adentro del recuadro; sin ninguno, ni título ni recuadro; las preguntas, afuera | REQ-11 |
+| Títulos y descripciones exactos, con cantidad y «te toca N» | REQ-12 |
 
 ## Orden de trabajo
 En paralelo, un worktree cada uno, test primero.
@@ -44,6 +46,7 @@ En paralelo, un worktree cada uno, test primero.
 3. Regla en `SKILL.md`, «Si reportás a uno», y su escenario (REQ-6, REQ-7). Antes de cerrar sin terminar, salvo traspaso, el último aviso es
    `espera:`, o una pregunta si depende de Denis. Un link o comando para Denis va como `pregunta:`, con qué hacer y
    opciones «a) Hecho · b) No pude», sin secretos.
+4. Recuadro y nombres (REQ-11, REQ-12), después de los tres: `panel.tsx`, sus tests y el README. Encargo: `notas/arreglo-grupos.md`.
 
 ## Riesgos
 - `intents-sin-arrancar` y `preguntas-al-panel` tocan estos archivos, no su lógica: quien integra después resuelve y refija el release.

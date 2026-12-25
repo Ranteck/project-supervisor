@@ -1,5 +1,5 @@
 # Spec: por qué está cerrada cada pestaña y si te toca algo (desde intent.md 2026-12-24)
-Estado: aceptado · Firmó: Denis (`msg_5026eb528802`, a)
+Estado: aceptado · Firmó: Denis (`msg_5026eb528802`, a; REQ-11 y REQ-12, `msg_e37d550a3bbf`, a)
 
 Primera entrega; la línea de tiempo va aparte. Los orígenes sin sección son de Resultado, primera entrega.
 
@@ -21,6 +21,11 @@ Primera entrega; la línea de tiempo va aparte. Los orígenes sin sección son d
 - REQ-9 MUST: no cambian qué entra en cada grupo, qué se puede reabrir, el contador, cómo se contesta, ni los avisos del vigía y la
   guardia. Origen: Restricciones, "No rompe", y `msg_0fa12f22a62f`, a.
 - REQ-10 MUST: con un `estado` anterior, el panel muestra las filas como hoy. Origen: Restricciones, "No rompe".
+- REQ-11 MUST: En espera, Cerrada, Suspendido y Dormida van juntos en un recuadro gris con borde fino y el título «Trabajos quietos», debajo de
+  las preguntas; sin ninguno de los cuatro, no hay recuadro ni título. Origen: Cambios, 2026-12-25.
+- REQ-12 MUST: «Pestaña cerrada» pasa a «Cerrada, no sigue sola», con «Los mensajes esperan hasta que la abras.»; «Dormida», a «Dormida, se
+  despierta sola», con «Sigue cuando le llega un mensaje.». Se leen enteros a 371 y 320 px, con la cantidad y «te toca N».
+  Origen: Cambios, 2026-12-25. Reemplaza los textos de `msg_b0f3c9a1924a`, que Orca corta.
 
 ## Escenarios
 ### Cerrada en pausa (REQ-1, REQ-5, REQ-6, REQ-8)
@@ -47,6 +52,11 @@ Primera entrega; la línea de tiempo va aparte. Los orígenes sin sección son d
 - GIVEN un trabajo caído con motivo
 - WHEN pasa el vigía o Denis abre el panel
 - THEN aviso, contador, grupo y reapertura son los de hoy; con un `estado` anterior, también la fila
+
+### Zona aparte (REQ-11, REQ-12)
+- GIVEN una pregunta abierta, un trabajo cerrado y otro dormido
+- WHEN Denis abre el panel
+- THEN ve la pregunta arriba y, en el recuadro, los dos grupos con su nombre nuevo; sin trabajos quietos, el recuadro no está
 
 ## Concerns
 - A los 7 días de su última alta, un trabajo cerrado sale del panel con sus preguntas, aunque le toque a Denis. Ya pasa hoy.

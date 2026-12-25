@@ -62,3 +62,6 @@ Ninguna.
   trabajo lo muestra `dormidas-motivo`»: ese trabajo dejó afuera las pestañas cerradas.
 - 2026-12-24: la primera entrega marca lo que le toca a Denis, suma las pestañas dormidas y cambia la regla de los orquestadores para que
   avisen esos pedidos y el motivo antes de cerrar (`msg_5026eb528802`, a).
+- 2026-12-25: la primera entrega separa, en el panel, las preguntas de los trabajos quietos: «me gustaria que haya una mayor distincion en
+  la separacion entre los que son los proyectos y sus preguntas de las tabs que estan en espera, domidas, etc» (`msg_9ef95fe72dbe`; diseño y
+  textos, `msg_e37d550a3bbf`, a).

@@ -498,5 +498,5 @@ Perfil `claude-personal`, alta `msg_bd7197a35e66`. Sin código tocado. El ensayo
 - **Tres diseños** en `notas/propuesta-recuadros.png`: a) trabajos en `Box` con `background="card"`, `border`, `radius="md"`, `paddingX="xs"`, `paddingY="md"` (recomendado); b) preguntas en `Box` con `background="accent"`, sin borde, solo si hay preguntas; c) `Separator`. Entran a 371 y 320 px; con `paddingX="sm"` se corta «te toca» a 320.
 - **Referencias leídas:** nngroup.com/articles/common-region, docs.x.ai/build/features/dashboard, playbook.ebay.com (divider).
 - **Audits** (`r_7ade63242fda`): sobre los bocetos anteriores a estos arreglos; `card` con borde no lo vieron. Cerrada pasa a «Los mensajes esperan hasta que la abras.».
-- **Espera a Denis:** `msg_6cead802075d`, que reemplaza a la anterior, sobre `task_396cb379622b`.
+- **Denis eligió a)** (`msg_e37d550a3bbf`, panel) a `msg_6cead802075d`. Enmienda en `intent.md`; REQ-11 y REQ-12 en `spec.md`; encargo en `notas/arreglo-grupos.md`.
 - **Al traer `main` con `panel-relee`** (`msg_ee890d1e0bc0`): en `supervisar-orca/README.md:9`, «la relectura no se atrasa más de 15 s desde el primero sin leer» pasa a «la relectura no se atrasa más de 15 segundos desde el primer evento sin leer».
