@@ -25,6 +25,7 @@
 | 20 | el perfil claude (~/.claude) no se puede certificar para segundo plano: aislado le tapa ~/.claude.json, que necesita para arrancar; hoy todo corre con claude-personal | infraestructura | 2 | 2 | 1 | intent/segundo-plano/ | — |
 | 20 | turno-noche pasa tareas a Codex/Antigravity sin nombrar repartir despachar: esos relanzamientos pueden quedar sin registro | documentación | 2 | 2 | 1 | intent/reparto-por-cuota/ | — |
 | 20 | review-md: probar que Antigravity/Gemini sigue REVIEW.md sin que el encargo lo nombre, con el mismo cambio y encargo que la prueba de Codex | pruebas | 2 | 2 | 1 | intent/review-md/ | — |
+| 20 | revisión de Codex pendiente (sin cuota hasta el 26/12, informada a Denis) | pruebas | 2 | 2 | 1 | intent/preguntas-al-panel/ | — |
 | 16 | traza --exportar no borra de Langfuse los spans que ya no genera: hay que borrar la traza antes | código | 2 | 2 | 2 | intent/ | — |
 | 16 | el resumen de metricas no muestra el balde ajeno (US$ 51), y el consumo de worktrees ya borrados de este proyecto cae ahí (Fable, msg_f347e0b92c83) | código | 2 | 2 | 2 | intent/ | — |
 | 16 | metricas --desde no tiene subtotal de Antigravity por run y por modelo: para comparar el gasto de agy entre intents hay que correr metricas por cada uno (Denis, msg_9fa528d38b6d, a; para decidir la tabla de reparto) | código | 3 | 1 | 2 | intent/ | — |
@@ -56,9 +57,14 @@
 | 12 | una pestaña despertada desde el panel quedó en blanco y se repitió, también sin el panel: es una falla de Orca (no del panel) y la causa no se determinó; relevamiento en intent/archivo/pestana-en-blanco/relevamiento.md y reporte para Orca en intent/archivo/pestana-en-blanco/reporte-orca.md, publicado en https://github.com/stablyai/orca/issues/81038 | código | 2 | 2 | 3 | intent/panel-reabrir/ | intent/archivo/pestana-en-blanco/intent.md |
 | 12 | la lista En espera no muestra una aislada que espera algo de fondo ni una pestaña despierta sin agente a la vista | código | 2 | 2 | 3 | intent/dormidas-motivo/ | — |
 | 12 | siete módulos de supervisar/tests no se pueden correr adentro de aislado | pruebas | 2 | 2 | 3 | intent/dormidas-motivo/ | — |
+| 12 | reconocer.py:97 shortcut para preguntas partidas en dos líneas (se compara solo por la segunda) | código | 2 | 1 | 2 | intent/preguntas-al-panel/ | — |
+| 12 | medir.py:67 shortcut para sesiones abiertas en subcarpetas o worktrees fuera de ~/orca/workspaces | código | 2 | 1 | 2 | intent/preguntas-al-panel/ | — |
 | 10 | La plantilla de prueba final no dice desde dónde se corre orca plugin check (va en supervisar-orca, no en la raíz) | documentación | 1 | 1 | 1 | intent/ | — |
 | 10 | README.md:58 de la raíz dice Orca >=1.4.260 y el manifiesto de supervisar-orca pide 1.4.306 | documentación | 1 | 1 | 1 | intent/panel-auditoria/ | — |
 | 10 | Antigravity no puede certificarse dentro de aislado (necesita D-Bus y Secret Service): queda fuera como ejecutor en segundo plano | infraestructura | 3 | 2 | 4 | intent/segundo-plano/ | — |
 | 10 | tests/plugin.sh se cuelga en claude plugin validate cuando la salida es una terminal; con la salida a un archivo termina bien | pruebas | 1 | 1 | 1 | intent/segundo-plano/ | — |
 | 10 | correr las suites deja __pycache__ sin ignorar en supervisar/skills/supervisar/scripts aun con PYTHONDONTWRITEBYTECODE=1 | infraestructura | 1 | 1 | 1 | intent/segundo-plano/ | — |
 | 10 | correr las suites deja supervisar/skills/supervisar/scripts/__pycache__/ sin ignorar en git | pruebas | 1 | 1 | 1 | intent/reparto-por-cuota/ | — |
+| 10 | captura visual del panel con orca plugin shot --scenario no verificada (Umbriel no oculta la ventana de Orca) | pruebas | 1 | 1 | 1 | intent/preguntas-al-panel/ | — |
+| 10 | supervisar/SKILL.md creció 194 caracteres con preguntas-al-panel y el plan (tarea 5) ponía 150 como tope | código | 1 | 1 | 1 | intent/preguntas-al-panel/ | — |
+| 10 | el README de supervisar no dice que, si no se puede comprobar el panel tras un freno, queda además un aviso | documentación | 1 | 1 | 1 | intent/preguntas-al-panel/ | — |
