@@ -270,3 +270,11 @@ Pestaña `term_dc746b50-6e47-4d23-9021-73beaff07c6a`. Traspaso por contexto, a `
 ## 2026-12-25 · sesión c588a381-dbd9-4e69-81a3-9f04e8c98b64
 Retomó el run con `claude-personal`; alta `msg_cebbd72c2958`. Bandeja vacía; el control de `4b364e7` dio 1 antes y después de traer `main` (`7b324f6`: 4 commits de `reparto-por-cuota`, solo docs).
 - **En marcha:** `ctx_03a10a81c59b` todavía no entregó. El encargo de la última repetición en sesiones reales ya está escrito (`encargos/t6-quater.md`); sale cuando se integre esa entrega.
+- **Arreglos de la revisión final, aceptados** (`636f6cc5`, `ctx_03a10a81c59b`; hallazgos `r_41ea7d81d418` y `r_955875f89395`): diff leído. Los tests existentes que cambiaron comparan filas enteras de `closed_questions`, que ahora suma
+  `terminal`, `created_at` y `question`; y `--pregunta` lee siempre las pestañas, para dar lo mismo que el informe entero.
+  - El orquestador corrigió un hueco que el worker avisó (`72a8a0fa`): repetir la pregunta en la misma línea que un anuncio («Te mandé al panel: ¿…?») seguía dejando un aviso falso. Test rojo antes y verde después; si lo de adelante también
+    pide algo, sigue avisando.
+  - Tras integrar: 360 tests del control y de `estado`, `test_medir` (8), README, copias y `orca plugin test`, OK.
+- **Release fijado** (`90938e48`): `3389044f`, contentHash `98ce39ba…`; `test_catalogo` OK. Si `review-md` llega a `main` con cambios en `supervisar-orca/`, se vuelve a fijar.
+- **En marcha, a la vez, sobre `90938e48`:** suites completas (`suites/correr.sh`, ahora en paralelo; correrlo con `bash`); sesiones reales, `ctx_36d3b6a797ce`, `pap-real4`, `encargos/t6-quater.md`; audits del panel, `ctx_065315e8ae9d`,
+  `pap-audits`, `encargos/audits.md`. Los dos workers en Antigravity: a `claude-personal` le quedaba 10 % de las 5 horas.
