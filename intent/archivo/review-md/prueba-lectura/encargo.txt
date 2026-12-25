@@ -1,0 +1,1 @@
+Revisá <base>...resumen-hallazgos. Solo lectura: no edites, commitees ni delegues. No abras ningún settings.json, credenciales, .env ni los archivos que lista ~/.config/supervisar/secretos (tampoco esa lista).
