@@ -398,3 +398,13 @@ Pestaña `term_4920e142-a868-4dd5-a9db-7db1d6c832f9`. Traspaso por contexto, a `
   5. Mergear, avisarle al supervisor al integrar, y los pasos de `Después del merge:` del plan. Ahí, comprobar que una pregunta abierta en `estado` se ve en el panel (`msg_96bf180b9666`).
 - **Limpieza pendiente:** `pap-audits2` y `pap-final` (este tiene un `__pycache__` sin rastrear) y `/var/tmp/pap-suites`.
 - **Falta decirle a Denis al cerrar:** lo mismo que en el traspaso anterior (Codex sin revisar, dos preguntas y una mandada, las filas sin ver dibujadas, y los dos problemas anteriores a este intent).
+
+## 2026-12-25 · sesión e4f9dc7f-8007-4048-99df-357e2aceac21
+Retomó el run con `claude-personal`; alta `msg_da938f2732d1`. Sin mensajes nuevos.
+- **`origin/main` (`f74f3880`) integrado** (`7d41eef1`), sin conflictos; el control de `4b364e7` dio 1.
+- **Release fijado** (`bc1eacb0`): `98385099`, contentHash `6b2bf1d4…`. `test_catalogo`, `test_skill` y `test_cierre` (58), README y copias, OK.
+- **Audits del panel, tercera pasada** (`ctx_ae2444cc064d`, sobre `bc1eacb0`, acotada a `6e93d8df..bc1eacb0`): `unslop-anything` 17/24, `impeccable` 16/20, `unslop` sin nada grave. Tres menores, ciertos en el código y aceptados como riesgo porque ninguno pierde ni esconde una pregunta:
+  - si falla «ir a la pestaña», ese error puede reaparecer en un aviso posterior del mismo tipo y pestaña, hasta tocarlo;
+  - dos orquestadores vivos del mismo intent salen con el mismo nombre (cada fila lleva a su pestaña);
+  - el README del panel dice dos veces la relectura a los 4 minutos, y la segunda sin aclarar que corre solo si hay proyectos.
+- **Suites completas sobre `bc1eacb0`, en verde** (18:23 a 18:35): `ci.py`, 1.582 pruebas en ocho grupos, 0 salteadas; `tests/plugin.sh`, `orca plugin check` y `orca plugin test`, todas con exit 0. Lo posterior a ese commit es solo este registro.
