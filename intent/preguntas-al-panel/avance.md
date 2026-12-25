@@ -156,3 +156,5 @@ la pestaña vieja, en serie y cada una con la carga bajo 16; registros en `suite
 - **Riesgos aceptados:** el aviso de un orquestador sin `alta` se pierde (el primer freno sí llega); treinta mil puntos seguidos agotan el plazo del hook y el turno termina; las preguntas
   de un orquestador caído cuentan como en el panel.
 - **Arreglo en marcha:** `ctx_e45a96330ce4`, Sonnet 5.6 medium con `claude`, lanzado a mano; rama `preguntas-al-panel/arreglos`, que ya trae los tests del adversario.
+- **Plan contra spec** (`msg_466239216642`): T2 decía que un orquestador archivado no tiene aviso; el spec lo incluye mientras no mande su `cierre`. Vale el spec: cambia el final de
+  `test_avisos_ni_worker_ni_run_cerrado_ni_archivado`, y `plan.md` se corrige antes de la revisión de cierre.
