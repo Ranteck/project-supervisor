@@ -359,3 +359,9 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
   (`no_active_sender_terminal`) y con `--from <pestaña del supervisor>` llega. Falta ver que despierte a una sesión quieta.
 - **Aprobada por Denis** desde el panel (`msg_8f6da4b5b6c8`, a). Creado el paso de la tarea 6; no se lanza hasta que entren
   `fix/panel-oculta` y «Sin arrancar» y el supervisor dé el turno.
+
+## 2026-12-25 · limpieza de worktrees · run run_963369fe54ed · msg_32787b934f79
+- Borrados p7 a p12, sin forzar. Todos sus commits están en esta rama (`git cherry`), salvo `1551dad` y `c6a023f`: son la versión previa a la
+  reescritura que sacó datos de trading-engine, y su reemplazo es `9a8ab22` y `546cbf9`.
+- **Quedan las ramas locales p1 a p12:** `git branch -d` rechazó las de p7 a p12 porque entraron con otro SHA; borrarlas pide `-D`, que es
+  forzar y necesita el OK de Denis. Se le pregunta en el cierre. Nunca pushearlas: p3 a p8 llevan la versión con esos datos.
