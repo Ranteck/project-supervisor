@@ -357,3 +357,5 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
 - **Elegido `guardia` y no `estado`:** corre sola cada 3 minutos, no suma consultas a cada refresco del panel y ninguna rama pendiente la toca.
 - **Probado con el entorno de systemd:** `gh` lee la última corrida en 0,8 s; `orca orchestration send` sin remitente falla
   (`no_active_sender_terminal`) y con `--from <pestaña del supervisor>` llega. Falta ver que despierte a una sesión quieta.
+- **Aprobada por Denis** desde el panel (`msg_8f6da4b5b6c8`, a). Creado el paso de la tarea 6; no se lanza hasta que entren
+  `fix/panel-oculta` y «Sin arrancar» y el supervisor dé el turno.

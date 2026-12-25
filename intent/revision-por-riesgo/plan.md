@@ -82,7 +82,7 @@ push y `freno instalar`.
 contadas el 2026-12-24 más las posteriores, ninguna delegada.
 
 ## Enmienda 2026-12-25: el supervisor toma los rojos de `main` (REQ-11)
-Estado: borrador
+Estado: aceptado
 
 **Archivos:** en `supervisar/`, `skills/supervisar/scripts/guardia`, `skills/supervisar/SKILL.md`, `README.md`,
 `tests/test_guardia.py` y `tests/test_skill.py`. No toca `estado` ni el plugin de Orca.
