@@ -110,3 +110,5 @@ control de `4b364e7` salió con 1. Workers en marcha, Sonnet 5.6, cada uno en su
   ruido era sobre todo «abrí» en pasado, que la decisión ya acepta. El concilio tiene que mirar si «abrí» conviene.
 - **Suite del repo** (`tests/ci.py`, sobre `dd8d856`): 1.383 corridas, 1 falla esperada: `test_catalogo` pide volver a fijar el release, que va al final,
   después de los audits.
+- Trajo `main` con `reparto-por-cuota` (`df3ba2f`); un conflicto en `test_skill.py`, resuelto conservando los tests de las dos ramas. `4b364e7` dio 1.
+  Los lanzamientos pasan a `repartir despachar`, que rige cuando Denis actualice el plugin; a las 21:30 sus lecturas de cuota eran de las 18:24.
