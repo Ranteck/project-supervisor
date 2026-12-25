@@ -151,3 +151,8 @@ Pestaña `term_a35fcb17-ea42-4291-959d-8ee6911eef63`. Traspaso al perfil `claude
 ## 2026-12-24 · sesión 395f501e-f51b-4e03-8067-ba368645ec78
 Retomó el run con `claude`; alta `msg_1eebf38fb37e`. Los dos workers siguen en marcha; bandeja vacía; el control de `4b364e7` dio 1. Las suites salen solas cuando se cierre
 la pestaña vieja, en serie y cada una con la carga bajo 16; registros en `suites/` de la carpeta de git del worktree.
+- **Adversario revisado** (`0f799be`, `r_6bfa23101047`): reproduje sus seis tests en rojo. Dos importantes: una pregunta contestada con texto libre cuenta como en el panel, que la
+  esconde; y un orquestador con el intent archivado y sin `cierre` queda fuera del control. Cuatro menores y 29 mutaciones sin atrapar. El informe está en `encargos/reporte-adversario.md`.
+- **Riesgos aceptados:** el aviso de un orquestador sin `alta` se pierde (el primer freno sí llega); treinta mil puntos seguidos agotan el plazo del hook y el turno termina; las preguntas
+  de un orquestador caído cuentan como en el panel.
+- **Arreglo en marcha:** `ctx_e45a96330ce4`, Sonnet 5.6 medium con `claude`, lanzado a mano; rama `preguntas-al-panel/arreglos`, que ya trae los tests del adversario.
