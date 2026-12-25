@@ -182,3 +182,9 @@ la pestaña vieja, en serie y cada una con la carga bajo 16; registros en `suite
 - **Suites relanzadas** sobre `acbc994`, en una copia fija (`/var/tmp/pap-suites`, un worktree que hay que borrar al cerrar), para que integrar no les cambie los archivos.
 - **Concilio en marcha:** Antigravity, `ctx_011faeadf4dc`, gemini-helium-high, rama `preguntas-al-panel/concilio-agy`. Falta Codex, sin cuota hasta el 26/12. El miembro de Claude (`task_c36db75596b9`) espera
   `msg_0636107d6ccb`: con qué cuenta van los revisores, porque a la principal le quedaba 18 % de las 5 horas a las 00:08 (el mínimo para nivel medio es 20 %) y a la personal, 48 %.
+- **Concilio, Antigravity: aprobado con cambios.** Comprobado en el código y contra 1.541 turnos desde el 2026-12-18. Aplicado: «Si no avisame» sin coma; los guiones de la marca de reemplazo; la
+  regla para las preguntas propias del supervisor (136 caracteres más en `SKILL.md`, de 150); `medir.py` lista los turnos frenados que terminan callados; README.
+  - Riesgo aceptado: un `msg_…` vale para toda su línea. Acotarlo sacaría el id a 10 de 123 frases de la semana; en las leídas, la cita era correcta.
+  - Descartado: acotar «abrí». Es lo único que frenaría en 8 turnos de la semana, y la mayoría de los 19 donde pesa son pedidos reales. Queda como la aprobó Denis.
+  - Pendiente: lo que dice el README sobre el aviso al terminar otra vez depende de `msg_e1331d777e11`. Con a), cruzar con `estado` no distingue un texto bien corregido: habría avisos de más.
+  - Falta el miembro de Claude, y con él el veredicto del concilio.
