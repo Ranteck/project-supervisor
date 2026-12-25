@@ -265,3 +265,22 @@ lectura → falla`). La excepción va en el mismo commit que lo archiva.
 precisaron cuatro y no se sacó ninguna. El detalle y las copias quedan en su repo, que es privado. `/code-review`, sin que el
 encargo nombrara la hoja, la leyó de la rama por defecto; su orquestador informa que encontró las dos fallas de prueba. Es una
 sola corrida, y heredó un contexto que sí nombraba la hoja.
+
+## 2026-12-25 · traspaso · sesión d499cb19-477b-4141-b3c5-d06fccc4d3c7
+
+Sigue el run `run_fa9847213c8f`, en la misma rama y carpeta, ahora con `claude-personal` (orden de Denis del 25/12,
+`msg_d8e0a730c489`: también los workers, revisores y consultas de Claude; reemplaza «que usen el cl»).
+
+**Hecho:** arreglo de `test_cierre.py` (`e243f74`) y tarea 3 aceptada. Nada publicado ni pusheado.
+
+**Decisiones:** ninguna nueva aparte de `msg_b9486dfd6374`. La frase de Denis sigue siendo la condición para publicar.
+**Descartes:** publicar con el test roto, o esperar a que otro lo arreglara en `main` (Denis eligió arreglarlo acá).
+**Hallazgos abiertos:** el tope de 5 s de REQ-14 en `adversario-panel.test.tsx`; no es de este intent.
+
+**Lo próximo:**
+1. Suites completas sobre el commit final: las que corrían sobre `87c993f` se cortaron por el traspaso.
+2. Con todo en verde, avisar al supervisor, pedirle la frase a Denis, integrar y publicar.
+3. `/code-review medium 81ac9ec...resumen-hallazgos`: anotar si recibió la hoja y si informó las dos fallas.
+4. Cierre: avisarle a Denis de los dos pendientes aceptados (Codex y Antigravity), pedirle OK para borrar `ajuste-scripts`,
+   `resumen-hallazgos` y `review-md/orq` (el paquete privado ya está en trading-engine), y archivar con la excepción en `test_cierre.py`.
+**Preguntas a Denis sin respuesta, workers, despertadores y procesos de fondo:** ninguno.
