@@ -241,3 +241,9 @@ causa: el control toma cualquier pregunta de la pestaña como del agente · capa
 - **Corregidos** `plan.md` (T2: un archivado sin `cierre` sí tiene aviso) y el 8 % de la decisión 1 (17 % medido). A Denis se le dice al cerrar.
 - **`msg_81b3928a9f63`: b** (`msg_ade369c1019f`): `/code-review medium` y los cuatro agentes de `review-pr` (en Sonnet) corren desde las 01:26 sobre `main...376c454`, en esta sesión. Si la cuota se corta, un despertador de esta
   sesión retoma a las 04:37 lo que falte.
+- **`/code-review medium` y `review-pr`, terminados** sobre `main...376c454`; cada hallazgo se comprobó en el código. Sin críticos. Los arreglos van en un solo encargo, `encargos/revision.md`, rama `preguntas-al-panel/revision`:
+  aviso falso si la manda con otras palabras y la repite, o si se la contestan en el mismo turno (el concilio lo había dejado como riesgo; Denis contesta en un minuto, así que pasa en el uso normal); aviso perdido con 58 frases
+  frenadas; turnos `sin_comprobar` que `medir.py` no lista; y un test entre `sin-mandar` y `estado`.
+  - Riesgos aceptados: un orquestador archivado sin `cierre` no ve su pregunta en el panel, pero sale el aviso de su pestaña; `estado` lee pantallas dentro del plazo del hook, y tarda 1,2 s de 7 con la carga en 16 (0,2 s más
+    que en `main`). Si Orca se cuelga, el turno termina y la pestaña lo avisa (REQ-7).
+  - **Aparte, ya pasaba antes de este intent:** una pregunta del supervisor sale del panel si su pestaña cambia de handle, y las suyas figuran como `orq-?`. Se le propone a Denis al cerrar.
