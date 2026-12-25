@@ -82,8 +82,10 @@ class Medir(unittest.TestCase):
                       ("s1-sup", "p3", "en_panel"), ("otra", "p4", "frenado"))
         salida = self.correr()
         self.assertIn("supervisor: turnos=4 frenado=1 callado=0 aviso=1 sin_comprobar=1", salida)
-        # Solo p4 tiene frases y ningún registro propio.
-        self.assertEqual(len(self.a_leer(salida)), 1)
+        # p2 tiene sin_comprobar con frases y p4 tiene frases sin registro propio.
+        self.assertEqual(len(self.a_leer(salida)), 2)
+        self.assertIn("supervisor sin_comprobar", salida)
+        self.assertIn("supervisor frases", salida)
 
     def test_lista_un_turno_frenado_que_termino_sin_mandar_ni_repetir(self):
         def freno(pid):
@@ -146,6 +148,14 @@ class Medir(unittest.TestCase):
         salida = self.correr()
         self.assertIn("Sin sin-mandar.log", salida)
         self.assertEqual(self.a_leer(salida), ["s1-sup"])
+
+    def test_sin_comprobar_con_frases_sale_en_para_leer_con_motivo_propio(self):
+        self.sesion("s1-sup", [pedido("p1"), respuesta("¿Sigo?")], "sup-demo")
+        self.sesion("s2-sup", [pedido("p1"), respuesta("Listo.")], "sup-demo")
+        self.registro(("s1-sup", "p1", "sin_comprobar"), ("s2-sup", "p1", "sin_comprobar"))
+        salida = self.correr()
+        self.assertEqual(self.a_leer(salida), ["s1-sup"])
+        self.assertIn("s1-sup 2026-12-20 15:00:05 supervisor sin_comprobar", salida)
 
 
 if __name__ == "__main__":
