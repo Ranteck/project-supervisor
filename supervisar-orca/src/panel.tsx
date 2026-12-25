@@ -197,7 +197,6 @@ async function refresh(signal: AbortSignal, requested = false) {
 }
 
 let manual: () => Promise<void>
-let reload: () => Promise<void>
 export function setup({ signal, subscriptions }: PanelContext) {
   let changedWhileLoading = false
   async function readLatest(requested = false) {
@@ -208,7 +207,6 @@ export function setup({ signal, subscriptions }: PanelContext) {
     } while (changedWhileLoading && !signal.aborted)
   }
   manual = () => readLatest(true)
-  reload = () => readLatest(false)
   signal.addEventListener('abort', () => { openingFallen.clear() }, { once: true })
   subscriptions.push(plugin.on('pendientes.changed', () => {
     set(confirming, null)
@@ -317,8 +315,6 @@ async function respond(entry: Entry, input: ReplyInput, source?: 'draft' | numbe
       return
     }
     const { nextEntry, index, entries } = early?.nextEntry ? early : successor(entry)
-    // Wait for the worker's updated view so an answered en_espera row does not flash "Te toca algo más abajo".
-    if (!result.ok && 'answered' in result) await reload?.()
     update(sent, previous => [...previous, sentKey(id, entry.conflict)])
     update(forms, previous => {
       const next = { ...previous }
@@ -1070,7 +1066,14 @@ export default function Panel() {
   const fallen = projects.flatMap(project => project.caidos.map((item: PanelFallen) => ({ project, item })))
   const suspended = projects.flatMap(project => project.suspendidos.map((item: PanelFallen) => ({ project, item })))
   const dormant = projects.flatMap(project => (project.dormidas ?? []).map((item: PanelFallen) => ({ project, item })))
-  const waiting = projects.flatMap(project => (project.en_espera ?? []).map(item => ({ project, item })))
+  // Same rule as filterSnapshot in worker.ts: drop rows naming a question or conflict still in the view that `sent` hides.
+  const shown = new Set(entries.map(entry => entry.id))
+  const waiting = projects.flatMap(project => {
+    const listed = new Set([...project.questions, ...project.conflicts].map(item => item.msg_id))
+    return (project.en_espera ?? [])
+      .filter(({ waiting_msg: msg }) => !msg || !listed.has(msg) || shown.has(JSON.stringify([project.id, msg])))
+      .map(item => ({ project, item }))
+  })
   const hasTurnBelow = [...waiting, ...fallen, ...suspended, ...dormant].some(row => row.item.te_toca)
   const selectedId = currentSelectedId()
   const index = expanded.findIndex(entry => entry.id === selectedId)
