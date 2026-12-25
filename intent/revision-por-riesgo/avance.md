@@ -351,3 +351,9 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
   Antes de cada push, `git merge-base --is-ancestor 4b364e7 HEAD` sale con 1. El repo es público: nada privado de trading-engine.
 - **Cuentas:** siempre `claude-personal`, por orden de Denis del 2026-12-25 (`msg_ed9056aeb17d`); reemplaza la regla anterior de usar `claude`.
 - **Workers, despertadores, procesos y preguntas abiertas:** ninguno.
+
+## 2026-12-25 · enmienda del plan en borrador · run run_963369fe54ed
+- `plan.md`, «Enmienda 2026-12-25» (`fadaab86`), enviada a Denis (`msg_d78ed26114c4`; tarea `task_34d443a9e8f9`). Sin implementar.
+- **Elegido `guardia` y no `estado`:** corre sola cada 3 minutos, no suma consultas a cada refresco del panel y ninguna rama pendiente la toca.
+- **Probado con el entorno de systemd:** `gh` lee la última corrida en 0,8 s; `orca orchestration send` sin remitente falla
+  (`no_active_sender_terminal`) y con `--from <pestaña del supervisor>` llega. Falta ver que despierte a una sesión quieta.
