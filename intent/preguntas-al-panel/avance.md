@@ -314,3 +314,9 @@ Retomó el run con `claude-personal`; alta `msg_5cfe99c91bbe`. Bandeja vacía; `
 - **Suites sobre `5ae0ec52`, en verde** (terminaron 02:33): `ci.py`, 1.537 pruebas en seis grupos; `tests/plugin.sh`, `orca plugin check` y `orca plugin test`, todas con exit 0. El `outcome: failed` al final del log de `plugin.sh` es el caso `shell_call_missing`
   que prueba `test_probar_frenos.py`. Lo posterior a ese commit es solo este registro.
 - **Paso 6 cerrado.** Sale la prueba final sobre el commit de este registro, con `repartir` (Antigravity, porque a `claude-personal` le queda 3 %).
+- **Prueba final sobre `ac734af5`:** `ctx_3cb4a2c1f42f` (`task_9ad14ca5d813`), Antigravity, worktree `pap-final`. La PC se reinició el 25/12 a las 13:11 y Orca retomó al worker, que sigue; esta sesión volvió a tomar el run (alta `msg_12cd507a72aa`).
+- **Turno en `main`** (supervisor, `msg_9f2c2e4986e4`): esta rama va después de `fix/panel-relee` y `fix/panel-oculta`, cuando él avise. Ahí hay que traer `main`, volver a fijar el release y repetir suites y prueba final sobre el resultado.
+  Conflictos mirados por adelantado (sin mergear nada), con `43c458a7` y `742f770a`; si esas ramas cambian, se miran de nuevo:
+  - `supervisar/orca-catalog.json`: se resuelve volviendo a fijar el release.
+  - `estado` y su copia del plugin, un solo lugar en `_snapshot`: queda `need_terminals = target is not None` (el de acá ya incluye los casos del otro) y se va la línea de `worktrees = …` de arriba, que `panel-oculta` mueve debajo de `superseded`.
+    `current` y `archived_tabs` pasan a usar el `excluded_runs` nuevo: correr `test_estado`, `test_sin_mandar` y `test_adversario_conjunto`.
