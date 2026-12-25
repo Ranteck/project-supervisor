@@ -493,3 +493,10 @@ Perfil `claude-personal`, alta `msg_bd7197a35e66`. Sin código tocado. El ensayo
 - **Audits** (`r_5887e97c856b`): los tres rechazan los textos largos y aprueban el boceto, dos con cambios menores.
 
 **Espera a Denis:** `msg_8efe20682ae0` (gate `gate_cac2cf3d2aa6`, `task_396cb379622b`). Con a) o b): enmienda del intent por la separación, spec, encargo y `repartir despachar`; los audits de cierre van igual, con `main` adentro.
+
+**Respuesta de Denis a `msg_8efe20682ae0`** (`msg_92705357d7cc`), texto libre, no aplicada: «separacion, textos cortos o ponerlos algun diseño o box de color para diferenciarlo. buscar inspiracion o ejemplos».
+- **Tres diseños** en `notas/propuesta-recuadros.png`: a) trabajos en `Box` con `background="card"`, `border`, `radius="md"`, `paddingX="xs"`, `paddingY="md"` (recomendado); b) preguntas en `Box` con `background="accent"`, sin borde, solo si hay preguntas; c) `Separator`. Entran a 371 y 320 px; con `paddingX="sm"` se corta «te toca» a 320.
+- **Referencias leídas:** nngroup.com/articles/common-region, docs.x.ai/build/features/dashboard, playbook.ebay.com (divider).
+- **Audits** (`r_7ade63242fda`): sobre los bocetos anteriores a estos arreglos; `card` con borde no lo vieron. Cerrada pasa a «Los mensajes esperan hasta que la abras.».
+- **Espera a Denis:** `msg_6cead802075d`, que reemplaza a la anterior, sobre `task_396cb379622b`.
+- **Al traer `main` con `panel-relee`** (`msg_ee890d1e0bc0`): en `supervisar-orca/README.md:9`, «la relectura no se atrasa más de 15 s desde el primero sin leer» pasa a «la relectura no se atrasa más de 15 segundos desde el primer evento sin leer».
