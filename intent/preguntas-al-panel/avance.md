@@ -320,3 +320,5 @@ Retomó el run con `claude-personal`; alta `msg_5cfe99c91bbe`. Bandeja vacía; `
   - `supervisar/orca-catalog.json`: se resuelve volviendo a fijar el release.
   - `estado` y su copia del plugin, un solo lugar en `_snapshot`: queda `need_terminals = target is not None` (el de acá ya incluye los casos del otro) y se va la línea de `worktrees = …` de arriba, que `panel-oculta` mueve debajo de `superseded`.
     `current` y `archived_tabs` pasan a usar el `excluded_runs` nuevo: correr `test_estado`, `test_sin_mandar` y `test_adversario_conjunto`.
+- **Dato del supervisor** (`msg_09299d202c4a`): el 25/12, cerca de las 13:17, Denis no vio en el panel `msg_96bf180b9666` (otro proyecto), y `estado` la listaba abierta. Sospecha sin comprobar: es lo que arregla `fix/panel-relee`. Al traer `main`, comprobar que
+  una pregunta abierta en `estado` aparece en el panel; importa para la medida de los siete días.
