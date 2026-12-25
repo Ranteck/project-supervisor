@@ -278,3 +278,9 @@ Retomó el run con `claude-personal`; alta `msg_cebbd72c2958`. Bandeja vacía; e
 - **Release fijado** (`90938e48`): `3389044f`, contentHash `98ce39ba…`; `test_catalogo` OK. Si `review-md` llega a `main` con cambios en `supervisar-orca/`, se vuelve a fijar.
 - **En marcha, a la vez, sobre `90938e48`:** suites completas (`suites/correr.sh`, ahora en paralelo; correrlo con `bash`); sesiones reales, `ctx_36d3b6a797ce`, `pap-real4`, `encargos/t6-quater.md`; audits del panel, `ctx_065315e8ae9d`,
   `pap-audits`, `encargos/audits.md`. Los dos workers en Antigravity: a `claude-personal` le quedaba 10 % de las 5 horas.
+- **Audits del panel, terminados** (`ctx_065315e8ae9d`, solo lectura): `unslop-anything` 17/24, `unslop` sin nada grave, `impeccable` 15/20; cada hallazgo se comprobó en el código. Aplicado: avisos del más viejo al más nuevo, su proyecto ubicado por el
+  más viejo, «ir a la pestaña» en la fila, un escenario en `panel.check.ts` y dos frases del README. Test rojo antes y verde después; 176 tests del panel, OK.
+  - Descartado: que la barra diga «N preguntas» al contar avisos (REQ-4 y la definición del spec: van con «?» entre las preguntas y suman al contador), la etiqueta del «?» (al lado está el texto), «plegadas», los nombres distintos en `estado` y el doble toque
+    (enfoca dos veces la misma pestaña). Ya estaban: las comillas y el largo del párrafo del README. Riesgo aceptado: los errores de foco no se podan ni se anuncian aparte.
+  - **Sin comprobar a la vista:** `orca plugin shot --scenario` pide la ventana de Orca oculta o minimizada, y en Umbriel no se puede.
+- **Release fijado otra vez** sobre ese arreglo. Las suites que corren son de `90938e48`: se repiten sobre el commit final.
