@@ -120,11 +120,13 @@ def main():
             if hora < desde:
                 continue
             salida = salidas.get((ruta.stem, prompt_id), set())
-            # Terminó tras el freno sin repetir la pregunta ni mandar ninguna: el control no deja aviso.
+            # Terminó tras el freno sin mandar ninguna pregunta y sin aviso en el registro
+            # (desde 2026-12-25 el control sí deja aviso; cuenta casos previos o una falla al avisar).
             callado = "frenado" in salida and "aviso" not in salida and not mandada
             conteos[rol].update(["turnos", *salida, *(["callado"] if callado else [])])
             motivos = [motivo for motivo, vale in (
                 ("frases", not salida and reconocer.frases(texto)),
+                ("sin_comprobar", "sin_comprobar" in salida and reconocer.frases(texto)),
                 ("callado", callado),
                 ("pedido", OTROS_PEDIDOS.search(texto)),
             ) if vale]
