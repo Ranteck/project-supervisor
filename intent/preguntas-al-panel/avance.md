@@ -239,3 +239,5 @@ causa: el control toma cualquier pregunta de la pestaña como del agente · capa
 - **En marcha:** sesiones reales de esos arreglos, `ctx_8b8ce5e469f4`, Antigravity, worktree `pap-real3`, encargo `encargos/t6-ter.md`.
 - **Revisiones finales** (`task_f801b9fb35f6`): esperan `msg_81b3928a9f63`, porque corren en esta sesión y a la cuenta personal le quedaba 23 % de las 5 horas. Sin respuesta, arrancan a las 04:37.
 - **Corregidos** `plan.md` (T2: un archivado sin `cierre` sí tiene aviso) y el 8 % de la decisión 1 (17 % medido). A Denis se le dice al cerrar.
+- **`msg_81b3928a9f63`: b** (`msg_ade369c1019f`): `/code-review medium` y los cuatro agentes de `review-pr` (en Sonnet) corren desde las 01:26 sobre `main...376c454`, en esta sesión. Si la cuota se corta, un despertador de esta
+  sesión retoma a las 04:37 lo que falte.
