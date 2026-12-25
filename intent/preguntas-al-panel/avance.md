@@ -178,3 +178,7 @@ la pestaña vieja, en serie y cada una con la carga bajo 16; registros en `suite
 - **En marcha:** `ctx_5bee0ff4bd0d`, Sonnet 5.6 low con `claude`, a mano; rama `preguntas-al-panel/negaciones`. Repetir después en una sesión real los casos que toque.
 - **Suites:** `ci.py` estaba a medio correr y se paró, porque la integración le cambió los archivos; no hay resultado. Se relanzan sobre lo integrado.
 - **Aparte, no es de este intent:** si el primer turno de un orquestador es solo un comando `!`, `traspaso` manda «el traspaso no se completó».
+- **Negaciones y texto del freno, aceptado** (`226e53d`): 78 tests OK tras integrar; no cambió ningún test existente. Falta repetirlo en una sesión real, junto con lo que se decida en `msg_e1331d777e11`.
+- **Suites relanzadas** sobre `acbc994`, en una copia fija (`/var/tmp/pap-suites`, un worktree que hay que borrar al cerrar), para que integrar no les cambie los archivos.
+- **Concilio en marcha:** Antigravity, `ctx_011faeadf4dc`, gemini-helium-high, rama `preguntas-al-panel/concilio-agy`. Falta Codex, sin cuota hasta el 26/12. El miembro de Claude (`task_c36db75596b9`) espera
+  `msg_0636107d6ccb`: con qué cuenta van los revisores, porque a la principal le quedaba 18 % de las 5 horas a las 00:08 (el mínimo para nivel medio es 20 %) y a la personal, 48 %.
