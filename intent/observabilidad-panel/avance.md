@@ -389,3 +389,7 @@ código: tras contestar la única pregunta, el panel dice «Te toca algo más ab
   Orca, así el panel y la guardia no le avisan a Denis.
 
 **Después:** revisar el arreglo, correr los checks con carga menor a 16, integrar, traer `main` y lanzar el adversario (`notas/adversario-arreglo-audits.md`). Lo demás, como en el traspaso anterior.
+
+**Prueba con sesiones reales, recibida** (`ctx_d7bd4ca632b0`, sobre `f4e0a76`, tres sesiones de Haiku y un repo descartable): cumplen abierta con motivo, cerrada con motivo y hora, con pregunta, con respuesta sin leer, sin
+aviso, y suspendida. **No comprobado:** dormida (Orca no la duerme desde el CLI) y el panel dibujado. Quedan en Orca los runs de prueba `run_de1e2360c481`, `run_094cf06fae75`, `run_b9fe5e7eb8fd` y `run_ed543c97f813`.
+Límite anterior a este intent: si queda otra pestaña viva en la carpeta del orquestador que se cerró, `estado` lo muestra como «posible traspaso» y no en Pestaña cerrada, así que no se ve su motivo ahí.
