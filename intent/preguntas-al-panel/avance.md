@@ -124,3 +124,12 @@ Pestaña `term_c166f43c-8090-419e-8715-82dd0b9178ef`. Traspaso por contexto, sin
   las sesiones de prueba (`--plugin-dir`), sin instalarlo.
 - **Suites que faltan sobre lo integrado:** `orca plugin test` y `check`, y `tests/plugin.sh` (`ci.py` las excluye); y `ci.py` otra vez, por el `main` nuevo.
 - **Para decirle a Denis al cerrar:** el control frenaría cerca del 17 % de los turnos, no el 8 % de la decisión 1.
+
+## 2026-12-24 · sesión c638bfeb-5fd3-48ee-8b5e-6a8d724e25cf
+Retomó el run con `claude-personal`; altas `msg_dad9b341abcb` y `msg_3ef72ff81b45`. La PC se reinició a las 21:46: se perdieron el despertador, las suites a medio correr
+y los encargos de `/tmp`. Encargos y registros de las suites van ahora en la carpeta de git de este worktree (`encargos/`, `suites/`).
+- **En marcha desde las 23:35**, con `repartir despachar` (eligió Sonnet 5.6 medium en la cuenta personal, ya renovada): T6 `ctx_65eba9cee881`, rama
+  `preguntas-al-panel/real`; adversario (6.4) `ctx_a3487c292133`, rama `preguntas-al-panel/adversario`. A la vez, las suites completas.
+- **Aviso de traspaso** (supervisor, 23:32): el cambio está en `feat/aviso-traspaso` (`5fd9213`), sin integrar. Cuando entre a `main`, repetir en una sesión real el caso
+  de los dos hooks `Stop` en el mismo turno.
+- **Próximos traspasos** con el perfil `claude`, no con `claude-personal` (regla de Denis, avisada por el supervisor).
