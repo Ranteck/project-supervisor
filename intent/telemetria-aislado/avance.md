@@ -220,3 +220,6 @@ Aviso, no es hallazgo: main avanzó a e10cb50 y no está en este commit. Se une 
 
 **Revisión del orquestador:** las tres causas que faltaban están agregadas debajo de cada falla. El hallazgo menor de `traza:569` se comprobó leyendo el código y queda como riesgo aceptado: solo se vio con líneas
 armadas, y el efecto es que a un total incompleto le falta la palabra «parcial». Lo `no verificable` es lo que el plan deja para después del merge.
+
+**Con el `main` nuevo (`f8a504a`, arreglos del panel), unido en `228bdcb`:** todas las suites repetidas en 72 corridas simultáneas, 0 fallas: cada archivo de `tests/ci.py`, `test_probar_frenos`, `test_grafos`,
+`orca plugin test`, `claude plugin validate` y `probar-telemetria` con y sin defensas. El código y las pruebas de este intent son idénticos a los de `5bff5ad`; la prueba final no se repitió.
