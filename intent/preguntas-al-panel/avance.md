@@ -384,7 +384,9 @@ Retomada a las 18:02 (alta `msg_bcc2da284491`); turno dado por el supervisor (`m
 Pestaña `term_4920e142-a868-4dd5-a9db-7db1d6c832f9`. Traspaso por contexto, a `claude-personal`. Sin workers activos, preguntas abiertas, despertadores ni procesos de fondo. Nada pusheado.
 - **`/code-review medium`** (`origin/main...6e93d8df`) y **segunda pasada de los tres audits** (`ctx_7b94c05fc049`, sobre `6e93d8df`: `unslop-anything` 17/24, `impeccable` 16/20, `unslop` sin nada grave), con cada hallazgo comprobado en el código. Aplicado, con test rojo antes y verde después:
   - `c10cb68b`: si `estado` falla después de un freno, lo frenado queda como aviso en el panel (precisión en la decisión 2). Cambió la aserción de un test existente, que fijaba lo contrario.
+causa: si `estado` fallaba después de un freno, el turno terminaba solo con un mensaje en la pestaña, y un test fijaba ese resultado · capa: test · cambio: caso en `test_sin_mandar.py` con `estado` caído tras el freno (`c10cb68b`), rojo antes y verde después
   - `2c43bc9d`: con dos orquestadores vivos del mismo intent y carpeta, la pestaña del alta vieja no tenía aviso ni «En espera» (sale de cruzar esta rama con `panel-oculta`); la clave del aviso en el panel es pestaña y tipo; dos frases del README.
+causa: el alta más nueva de un intent y carpeta tapaba a la anterior sin mirar si su pestaña seguía abierta · capa: test · cambio: caso en `test_estado.py` con dos orquestadores vivos (`2c43bc9d`), rojo antes y verde después; si la vieja duerme o es la misma pestaña, sigue sin salir
   - Corridos: `test_sin_mandar`, `test_sin_mandar_adversario`, `test_reconocer` y `test_traspaso`; los 43 casos de avisos, espera y dormidas de `test_estado` (no el módulo entero); los `test_adversario_*` de espera, reabrir, suspendidos y conjunto; `panel.test.tsx` (176); README y copias.
   - Riesgos aceptados: el tiempo de `estado` en el hook (medido hoy: 1,2 a 1,9 s de 7, con la carga en 16); sin `prompt_id`; un cartel de más de 15 filas en una pestaña muy angosta; las pantallas leídas una tras otra; y un cartel sin agente a la vista muestra la hora de la lectura.
 - **Suites sobre `6e93d8df`:** se pararon, porque ese commit ya no es el candidato.
@@ -408,3 +410,57 @@ Retomó el run con `claude-personal`; alta `msg_da938f2732d1`. Sin mensajes nuev
   - dos orquestadores vivos del mismo intent salen con el mismo nombre (cada fila lleva a su pestaña);
   - el README del panel dice dos veces la relectura a los 4 minutos, y la segunda sin aclarar que corre solo si hay proyectos.
 - **Suites completas sobre `bc1eacb0`, en verde** (18:23 a 18:35): `ci.py`, 1.582 pruebas en ocho grupos, 0 salteadas; `tests/plugin.sh`, `orca plugin check` y `orca plugin test`, todas con exit 0. Lo posterior a ese commit es solo este registro.
+
+## 2026-12-25 · prueba final · run run_8c36e1fb7718 · task_0c3d45e16a65
+prueba final: aprueba · commit e29c908824727e27757cba6712f4aa1817dbb35b
+git rev-parse HEAD + git status --porcelain (antes) → exit 0 (coincide, estado vacío)
+nivel --proyecto "$PWD" → exit 0 (foco; no se corrió firma verificar)
+grafos → exit 0 (al_dia)
+cd supervisar/tests && python3 -B -m unittest test_reconocer test_sin_mandar test_sin_mandar_adversario test_estado test_traspaso test_skill test_catalogo test_cierre → exit 0 (407 tests)
+python3 -B -m unittest intent/preguntas-al-panel/test_medir.py → exit 0 (9 tests)
+orca plugin check supervisar-orca → exit 0
+orca plugin release-entry supervisar-orca --json → exit 0 (contentHash 6b2bf1d4…8922a igual al último release del catálogo; commit 98385099 = git subtree split)
+bash tests/readme.sh → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0
+python3 tests/ci.py → exit 0 (VERDE, 1582 corridas, 0 fallas, 0 salteadas, 13 excluidas)
+bash tests/plugin.sh → exit 0 (1442 tests, 10 fallas esperadas)
+orca plugin test supervisar-orca → exit 0 (677/677)
+Las tres suites corrieron en paralelo, lanzadas con carga 3-4.
+Escenarios: con HOME y repo descartables en /tmp, estado real y orca falso (/tmp/pf-e29c9088/escenarios.py, 16/16). Dos corridas previas fallaron por errores de mi armado (orca falso, informe de turno-noche ausente), no del código.
+Se olvidó de mandarla → pasa (incluye la retórica)
+Insiste → pasa (aviso sin_mandar; se va al trabajar la pestaña)
+Ya está en el panel → pasa (mismo texto y msg_…)
+Ya contestada → pasa (supervisor recibe la respuesta, orquestador no; nada nuevo en el panel)
+Cartel → pasa (permiso sin el comando y auto mode con la pantalla capturada; citado sobre el prompt no avisa)
+Afuera o sin panel → pasa (suelta, worker, subagente, repo sin supervisor sin llamadas a orca, turno-noche; Orca caído avisa en la pestaña)
+Mandada con otras palabras y repetir la original («Te mandé al panel: ¿…?» y sola) sin aviso → pasa
+Sin texto de la pregunta en archivo de aviso, sin-mandar.log ni avisos_pestana → pasa
+estado falla tras un freno, queda como aviso (c10cb68b) → pasa
+Dos orquestadores vivos del mismo intent y carpeta, cada pestaña su aviso (2c43bc9d) → pasa (misma rama y ramas distintas)
+Repo sin supervisor, worker y turno-noche sin freno → pasa
+Entrega y vuelta atrás → pasa (cinco campos completos en plan.md)
+Antes de la prueba final → pasa (6.4, concilio, code-review y review-pr y tres audits registrados en avance.md; origin/main local f74f3880 es ancestro, sin fetch; release con test_catalogo y release-entry; desde bc1eacb0 solo cambió avance.md)
+REVIEW.md → pasa (sin hallazgos graves)
+
+Revisión de cierre (la hice yo, sin delegar; para los escenarios sí leí spec y plan):
+Resultado esperado · "Toda decisión que un agente del flujo espera de Denis aparece en el panel…" → no verificable · el mecanismo anda en lo que el spec define (escenarios de arriba), pero "toda" solo lo mide la revisión de los siete días; quedan fuera por diseño el diálogo AskUserQuestion (Riesgos del plan) y los pedidos sin "?" fuera de la lista (Concerns del spec)
+Resultado esperado · "a los siete días de instalado… no encuentra preguntas a Denis fuera del panel" → no verificable · todavía no se instaló; medir.py listo (9 tests)
+Restricciones · "no depende de una regla que el agente tiene que recordar" → cumple · hook Stop en .claude-plugin/plugin.json:79; frena en la corrida sin que el agente haga nada
+Restricciones · "Lo que llega al panel no saca secretos de la pestaña" → cumple · archivo, registro y avisos_pestana sin el texto; permiso sin message
+Restricciones · "Convive con los hooks de traspaso y no rompe el panel, responder ni metricas" → cumple · test_traspaso, ci.py, plugin.sh y orca plugin test en 0
+Restricciones · "En un repo sin supervisor no hace nada" → cumple · sin-mandar:330; salida vacía y cero llamadas a orca
+Restricciones · "Cambia reglas de los agentes: pasa por el concilio y pide el OK de Denis" → no verificable · el concilio (Antigravity y Claude) está en avance.md; el OK de Denis sobre el diff definitivo va por freno al integrar y no está dado
+Cambios · "2026-12-24: Denis lo aceptó como está por el panel" → cumple · intent.md:2 aceptado
+Fuera de alcance · "Contestar un cartel de permiso desde el panel" → cumple, no entró · panel.tsx:710-717 solo lleva a la pestaña
+Fuera de alcance · "Telegram, el bot y cómo se contesta una pregunta" → cumple, no entró · el diff no toca telegram ni responder; el vigía solo suma los avisos al contador (vigia-worker.ts:141)
+Fuera de alcance · "Los workers: le preguntan a su orquestador" → cumple, no entró · sin run no hay freno (sin-mandar:336)
+Preguntas abiertas · las cinco previas y "cómo se reconoce una pregunta" → cumple · respondidas en avance.md; decisión 1 aceptada
+flujo · sin-mandar → estado --json → avisos_pestana → panel → cumple · hook y estado ejercitados; la fila del panel, por orca plugin test (no vista dibujada)
+finalización · "intent, spec y plan aceptados, plan hecho y nada sin commitear" → cumple · los tres en aceptado; tareas registradas en avance.md (las casillas del plan siguen sin tildar); árbol limpio tras borrar el __pycache__ que dejaron mis corridas
+causa: falta en «c10cb68b» (lo frenado se perdía si estado fallaba): sin línea de causa en avance.md
+causa: falta en «2c43bc9d» (dos orquestadores del mismo intent sin aviso): sin línea de causa en avance.md
+deuda · código · impacto 1 · riesgo 1 · esfuerzo 1 · SKILL.md creció 194 caracteres y el plan (tarea 5) ponía 150 como tope
+deuda · documentación · impacto 1 · riesgo 1 · esfuerzo 1 · el README de supervisar no dice que, si no se puede comprobar el panel tras un freno, queda además un aviso
+deuda · código · impacto 2 · riesgo 1 · esfuerzo 2 · una pregunta partida en dos líneas se compara solo por la segunda (shortcut en reconocer.py)
+deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 1 · revisión de Codex pendiente (sin cuota hasta el 26/12): informarlo a Denis
+deuda · pruebas · impacto 1 · riesgo 1 · esfuerzo 1 · las filas de aviso del panel no se vieron dibujadas
