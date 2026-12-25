@@ -284,3 +284,21 @@ Sigue el run `run_fa9847213c8f`, en la misma rama y carpeta, ahora con `claude-p
 4. Cierre: avisarle a Denis de los dos pendientes aceptados (Codex y Antigravity), pedirle OK para borrar `ajuste-scripts`,
    `resumen-hallazgos` y `review-md/orq` (el paquete privado ya está en trading-engine), y archivar con la excepción en `test_cierre.py`.
 **Preguntas a Denis sin respuesta, workers, despertadores y procesos de fondo:** ninguno.
+
+## 2026-12-25 · publicado y `/code-review` con la hoja en `main` · sesión cd3a8b88-b8b6-4576-86f1-da2b4d4e8410
+
+**Suites sobre `95499ce`:** 10 de 11 grupos pasaron a la primera. En el del plugin venció otra vez el tope de 5 s de REQ-14 con la
+carga cerca de 19; repetido con la carga en 5, 664 de 664.
+
+**Publicado:** Denis escribió la frase en la pestaña `orq-review-md`. `freno integrar` y `freno publicar` salieron con código 0;
+`origin/main` pasó de `0f359a5` a `95499ce`, y `git show origin/main:REVIEW.md` da la hoja, de 53 líneas. Para deshacer, el rango
+es `0f359a5..95499ce`.
+
+**`/code-review medium 81ac9ec...resumen-hallazgos`** (Opus 5.6):
+- **Recibió la hoja:** sí. Su primer comando fue `git show 95499ce…:REVIEW.md`, y abre el informe con «Followed REVIEW.md from the
+  default branch».
+- **Informó las dos fallas**, como importantes: A (`hallazgo:230`, con categoría `review-md`) y B (`hallazgo:254`). Sumó otra
+  importante, los hallazgos huérfanos que no se cuentan, y dos menores. Las juzgó leyendo, sin correr el script.
+- **Alcance:** es una sola corrida, y heredó los mensajes de esta sesión, que nombraban este intent y la hoja, pero no las fallas.
+  No prueba que las haya encontrado gracias a la hoja. La señal para volver atrás no se cumple: B, la ajena, salió con ella.
+- No va a `hallazgos.jsonl`: las fallas son puestas a propósito y ensuciarían la cuenta del piloto.
