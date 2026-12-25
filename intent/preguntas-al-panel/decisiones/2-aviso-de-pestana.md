@@ -23,7 +23,7 @@ seguir; con otro, borra el archivo.
 **Cambio del 2026-12-25** (Denis, `msg_e1331d777e11`, respuesta `msg_875ce92b277c`, a): si tras el freno el agente termina sin
 repetir la pregunta ni mandarla, también queda `aviso: true`. El archivo suma `"pendiente": bool`: `true` al frenar, salvo que todo
 lo frenado ya estuviera contestado en el panel; `false` cuando esa pestaña manda una pregunta después del freno o termina con todas
-las suyas en el panel. Con el mismo `prompt_id` y `pendiente: true`, un turno sin preguntas consulta `estado`; en los demás sigue sin
+las suyas en el panel. También suma `"freno_at"`, el momento del freno, porque `at` es el del último fin de turno. Con el mismo `prompt_id` y `pendiente: true`, un turno sin preguntas consulta `estado`; en los demás sigue sin
 llamar a Orca. Costo aceptado: un texto bien corregido porque no era para Denis también deja un aviso.
 
 **`estado --json`**, clave `avisos_pestana`, que falta si no hay ninguno, con una fila por pestaña como mucho:
