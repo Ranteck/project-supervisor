@@ -93,7 +93,8 @@ class Medir(unittest.TestCase):
             return {"type": "assistant", "message": {"stop_reason": "tool_use", "content": [{
                 "type": "tool_use", "input": {"command": f'orca orchestration send --to run:r --subject "{asunto}"'}}]}}
 
-        self.sesion("s1-orq", [pedido("p1"), respuesta("¿Sigo?"), freno("p1"), respuesta("Entendido.")], "orq-x")
+        en_texto = {"type": "assistant", "message": {"stop_reason": "tool_use", "content": "pregunta: citada"}}
+        self.sesion("s1-orq", [pedido("p1"), respuesta("¿Sigo?"), freno("p1"), en_texto, respuesta("Entendido.")], "orq-x")
         self.sesion("s2-orq", [pedido("p1"), respuesta("¿Sigo?"), freno("p1"), manda("pregunta: ¿Sigo?"),
                                respuesta("La mandé.")], "orq-x")
         # La de antes del freno era otra.

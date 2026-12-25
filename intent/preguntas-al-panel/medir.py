@@ -48,8 +48,8 @@ def leer(ruta):
                 mandadas.discard(actual)
             continue
         m = e.get("message")
-        if isinstance(m, dict) and any(
-                b.get("type") == "tool_use" and "pregunta:" in str(b.get("input")) for b in m.get("content") or []):
+        if isinstance(m, dict) and isinstance(m.get("content"), list) and any(
+                b.get("type") == "tool_use" and "pregunta:" in str(b.get("input")) for b in m["content"]):
             mandadas.add(actual)
         if (e.get("type") != "assistant" or not actual or not isinstance(m, dict)
                 or m.get("model") == "<synthetic>" or m.get("stop_reason") not in ("end_turn", "stop_sequence")):
