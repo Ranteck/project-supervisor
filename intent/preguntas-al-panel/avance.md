@@ -171,9 +171,9 @@ la pestaña vieja, en serie y cada una con la carga bajo 16; registros en `suite
   - Sin ver en el panel real: la fila de un orquestador, porque el repo de prueba no era un worktree de Orca (salió como `sup-`).
 - **Fallo 1** (`e_8b41b98cf5d4`): si tras el freno el agente termina sin repetir la pregunta ni mandarla, no queda aviso. La decisión 2 lo deja así y REQ-2 pide el aviso: `msg_e1331d777e11`,
   con gate sobre `task_40fbee801033`.
-  causa: la decisión 2 apaga el aviso en todo turno sin preguntas, sin mirar si hubo un freno sin resolver · capa: test · cambio: pendiente de la respuesta de Denis
+causa: la decisión 2 apaga el aviso en todo turno sin preguntas, sin mirar si hubo un freno sin resolver · capa: test · cambio: casos en `test_sin_mandar.py` para quien calla tras el freno (`18cb937` y `4ad7cff`), rojos antes y verdes después
 - **Fallo 2** (`e_8391e2a74714`): «No necesito que decidas nada» frena.
-  causa: el patrón de pedidos no mira si están negados · capa: test · cambio: caso negado en `test_reconocer.py`, que falla antes del arreglo; siguen contando «No, necesito tu OK» y «Si no, avisame»
+causa: el patrón de pedidos no mira si están negados · capa: test · cambio: caso negado en `test_reconocer.py`, que falla antes del arreglo; siguen contando «No, necesito tu OK» y «Si no, avisame»
 - Varios agentes no mandaron la pregunta porque leyeron que iba al orquestador: se aclara el texto del freno.
 - **En marcha:** `ctx_5bee0ff4bd0d`, Sonnet 5.6 low con `claude`, a mano; rama `preguntas-al-panel/negaciones`. Repetir después en una sesión real los casos que toque.
 - **Suites:** `ci.py` estaba a medio correr y se paró, porque la integración le cambió los archivos; no hay resultado. Se relanzan sobre lo integrado.
@@ -324,3 +324,58 @@ Retomó el run con `claude-personal`; alta `msg_5cfe99c91bbe`. Bandeja vacía; `
   una pregunta abierta en `estado` aparece en el panel; importa para la medida de los siete días.
 - **Turno confirmado** (`msg_8ff8ffae2ed0`): esta rama es la siguiente después de `fix/panel-relee` y `fix/panel-oculta`, antes que `observabilidad-panel`; Denis volvió a pedir hoy lo de este intent. A pedido del supervisor se borró la copia `/var/tmp/pap-suites`
   (limpia e integrada): antes de repetir las suites, `git worktree add --detach /var/tmp/pap-suites <sha>`.
+
+## 2026-12-25 · prueba final · run run_8c36e1fb7718 · task_9ad14ca5d813
+prueba final: aprueba · commit ac734af5f734fcfd50fa1e628c9528abc563489c
+git rev-parse HEAD → ac734af5f734fcfd50fa1e628c9528abc563489c (coincide; estado limpio al iniciar; al cerrar solo __pycache__ sin rastrear de los scripts)
+nivel --proyecto "$PWD" → foco (no se corrió firma verificar)
+grafos → exit 0 (graphify y codegraph creados)
+cd supervisar/tests && python3 -B -m unittest test_reconocer test_sin_mandar test_sin_mandar_adversario test_estado test_traspaso test_skill test_catalogo test_cierre → exit 0 (403 tests OK)
+python3 -B -m unittest intent/preguntas-al-panel/test_medir.py → exit 0 (9 tests OK)
+orca plugin check supervisar-orca → exit 0
+orca plugin release-entry supervisar-orca --json → exit 0 (contentHash 2f3d75b64f7528b12cd345371bcef3434e8fd52813a2f23ca3e260ebf9ce5817 igual a supervisar/orca-catalog.json)
+bash tests/readme.sh → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0
+orca plugin test supervisar-orca → exit 0 (673/673 pass)
+python3 tests/ci.py → exit 0 (resultado VERDE, 1537 corridas, 0 fallas, 0 salteadas, 13 excluidas; corrió en serie con plugin.sh porque loadavg estaba en 19.86)
+bash tests/plugin.sh → exit 0 (1397 tests OK, expected failures=10)
+escenario 1: Se olvidó de mandarla → pasa
+escenario 2: Insiste → pasa (aviso sin_mandar en estado --json y se apaga al volver a trabajar)
+escenario 3: Ya está en el panel → pasa (mismo texto y msg_…)
+escenario 4: Ya contestada → pasa (supervisor recibe respuesta y corrige sin aviso; orquestador no recibe respuesta)
+escenario 5: Cartel (permiso y auto_mode con pantalla-auto-mode.txt; citada arriba del prompt no avisa) → pasa
+escenario 6: Afuera o sin panel (sesión suelta, worker, repo sin supervisor, turno-noche, Orca caído) → pasa
+extra: frenada → mandada con otras palabras → repetir «Te mandé al panel: ¿…?» sin aviso → pasa
+extra: privacidad (sin texto de la pregunta en archivo de aviso, sin-mandar.log ni avisos_pestana) → pasa
+extra: repo sin supervisor, worker y turno-noche terminan sin freno → pasa
+Entrega y vuelta atrás (plan.md) → cumple (5 campos completos; Antes de la prueba final verificado: suites, adversario 6.4, concilio Antigravity+Claude, /code-review y review-pr en avance.md, origin/main ancestro, 4b364e7 no ancestro, audits con supervisar-orca sin cambios desde 1c572f56, release fijado y test_catalogo OK)
+REVIEW.md → sin hallazgos bloqueantes (sin-mandar, reconocer.py, estado, supervisar-orca/src, plugin.json, SKILL.md, READMEs y medir.py)
+Resultado esperado · "Toda decisión que un agente del flujo espera de Denis aparece en el panel Supervisar aunque el agente no se acuerde de mandarla, sin que Denis mire las pestañas." → cumple · hook Stop + aviso en estado --json y panel.tsx; 8/8 escenarios en /tmp y 4 corridas reales en avance.md
+Resultado esperado · "Medida (propuesta): a los siete días de instalado, una revisión de las sesiones del supervisor y de los orquestadores no encuentra preguntas a Denis fuera del panel." → no verificable · REQ-9 se mide a los 7 días de instalado con intent/preguntas-al-panel/medir.py (test_medir.py 9/9 OK)
+Restricciones · "Más determinístico: no depende de una regla que el agente tiene que recordar." → cumple · hook Stop en .claude-plugin/plugin.json:66-70 ejecuta supervisar/skills/supervisar/scripts/sin-mandar
+Restricciones · "Lo que llega al panel no saca secretos de la pestaña." → cumple · solo hashes SHA-256 en archivo de aviso, allowlist en sin-mandar.log, sin message en permiso; prueba de privacidad OK
+Restricciones · "Convive con los hooks de traspaso y no rompe el panel, responder ni metricas." → cumple · hooks Stop independientes; test_traspaso, ci.py (1537), plugin.sh (1397) y orca plugin test (673) exit 0
+Restricciones · "En un repo sin supervisor no hace nada." → cumple · sin-mandar:305 y escenario 6 (sinsup={})
+Restricciones · "Cambia reglas de los agentes: pasa por el concilio y pide el OK de Denis." → cumple · concilio Antigravity+Claude aprobado con cambios (avance.md, 257f319) y firmas de Denis; falta revisión de Codex (cuota hasta 26/12, límite aceptado)
+Fuera de alcance · "Contestar un cartel de permiso desde el panel: se contesta en la pestaña." → cumple · panel.tsx:720-736 solo enfoca la pestaña
+Fuera de alcance · "Telegram, el bot y cómo se contesta una pregunta." → cumple · vigia-worker y fuentes no envían avisos_pestana a bot ni Telegram (orca plugin test 673/673)
+Fuera de alcance · "Los workers: le preguntan a su orquestador." → cumple · sin-mandar:311 y escenario 6 (worker={})
+Preguntas abiertas · "1..5 (previas al spec) y cómo se reconoce una pregunta" → cumple · las 5 respondidas por Denis en avance.md y decisión 1 aceptada
+Cambios · "2026-12-24: Denis lo aceptó como está por el panel (msg_3e464eb8ac36, a)." → cumple · intent.md:2 en Estado: aceptado
+flujo · "sin-mandar → estado --json → avisos_pestana" → cumple · 8/8 escenarios en /tmp con orca falso y pantalla-auto-mode.txt; supervisar-orca-copia.sh OK
+finalización · "intent, spec y plan en Estado: aceptado, plan hecho y nada sin commitear" → cumple · intent.md:2, spec.md:2, plan.md:2 aceptados; sin cambios rastreados sobre ac734af5f734fcfd50fa1e628c9528abc563489c
+causa: falta en «Fallo 1»: la línea 174 de avance.md tiene sangría y quedó con «cambio: pendiente de la respuesta de Denis» aunque en la línea 201 se cerró (18cb937/4ad7cff)
+causa: falta en «Fallo 2»: la línea 176 de avance.md tiene sangría de dos espacios
+deuda · código · impacto 2 · riesgo 1 · esfuerzo 2 · reconocer.py:97 shortcut para preguntas partidas en dos líneas (se compara solo por la segunda)
+deuda · código · impacto 2 · riesgo 1 · esfuerzo 2 · medir.py:67 shortcut para sesiones abiertas en subcarpetas o worktrees fuera de ~/orca/workspaces
+deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 1 · revisión de Codex pendiente (sin cuota hasta el 26/12, informada a Denis)
+deuda · pruebas · impacto 1 · riesgo 1 · esfuerzo 1 · captura visual del panel con orca plugin shot --scenario no verificada (Umbriel no oculta la ventana de Orca)
+
+## 2026-12-25 · turno en main
+Retomada a las 18:02 (alta `msg_bcc2da284491`); turno dado por el supervisor (`msg_25ec711d065b`): `main` en `f8a504ae`, publicado, con los dos arreglos del panel. Nadie más integra hasta que se le avise.
+- **`main` integrado** (`f67668ff`): los dos conflictos de `estado` y del release, resueltos como estaba previsto; el control de `4b364e7` dio 1. Dos esperas de `test_estado.py` cambiaron: `panel-oculta` solo da por reemplazada una pregunta cuya pestaña ya no está, así que su
+  `terminal` es `null`, y su test nuevo no conocía los tres campos que suma esta rama; siguen comparando la fila entera. Los siete módulos afectados, `test_skill`, `test_cierre`, `test_catalogo`, copias y README, OK.
+- **Release fijado otra vez** (`be2df10a`): `14f85c31`, contentHash `9fcb86e2…`.
+- **Líneas de causa** de los fallos 1 y 2, corregidas como pidió la prueba final.
+- **En marcha, a la vez, sobre el commit de este registro:** suites completas, `/code-review medium` y los tres audits del panel. Después, prueba final nueva.
+- `fix/respuesta-tras-traspaso` está en diagnóstico y puede tocar `responder` o el worker del panel.
