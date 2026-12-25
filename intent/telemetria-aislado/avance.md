@@ -223,3 +223,18 @@ armadas, y el efecto es que a un total incompleto le falta la palabra «parcial�
 
 **Con el `main` nuevo (`f8a504a`, arreglos del panel), unido en `228bdcb`:** todas las suites repetidas en 72 corridas simultáneas, 0 fallas: cada archivo de `tests/ci.py`, `test_probar_frenos`, `test_grafos`,
 `orca plugin test`, `claude plugin validate` y `probar-telemetria` con y sin defensas. El código y las pruebas de este intent son idénticos a los de `5bff5ad`; la prueba final no se repitió.
+
+## 2026-12-25 · entrega
+Permisos de Denis por el panel, los dos con la opción a) sola: integrar (`msg_7f029e2e6381`) y publicar (`msg_478114606a15`). Turno del supervisor: `msg_abc0a5f78647`. Merge en `main`: `<previo>`
+`f8a504ae6add2a12afba081c4d43ae520bf1ded3`, `<nuevo>` `f74f3880cc2323566f1608ef4e4f29e9137f504c`; mismo contenido que `3bfb82f`, control de `4b364e7`: 1 antes del push.
+
+**Después del merge:** `supervisar-colector` reiniciado y guardando; plugin `project-supervisor` en `f74f3880cc23` en los dos perfiles; `probar-frenos claude-personal`: `passed`, 52 de 52 ataques del arnés
+frenados y las 20 comprobaciones de uso permitido en verde (el agente, Haiku, no corrió ninguno de los ataques; los corre siempre el arnés).
+
+**Comprobación:** dos turnos reales de `claude-personal` (Haiku) aislados a la vez, en foco (`ctx_822481514029` y `ctx_c09c029860e0`), aparecen en `traza` por separado: 313.946 tokens de entrada y 404 de salida,
+USD 0,0185; 350.314 y 2.421, USD 0,0223, los dos medidos. En las 132 líneas que guardó el colector no aparece ninguno de los fragmentos buscados del encargo ni de las respuestas. El rechazo `stale_executor` no se
+provocó en vivo, porque el nivel es foco: lo cubre `test_stale_executor_never_launches`. No hubo `Señal para volver atrás`.
+
+**Pendiente para el cierre:**
+- Codex, desde el 26/12 a las 19:06 (cuota semanal): `probar-frenos codex` y un turno real aislado con revisión automática.
+- `probar-frenos claude`: Denis pidió el 25/12 no usar la cuenta principal. Sin certificar, `claude` no sale en segundo plano. Se le pregunta si el cierre lo espera.
