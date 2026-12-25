@@ -247,3 +247,21 @@ al repetirlo; no es de este intent. `orca plugin test` se corre desde `supervisa
 **Lo próximo:** suites sobre el commit final, pedirle la frase a Denis, integrar y publicar; después, desde el punto 3 de la
 lista del traspaso anterior.
 **Workers, despertadores y procesos de fondo:** ninguno.
+
+## 2026-12-25 · suites sobre `838b98e` y tarea 3 · sesión d499cb19-477b-4141-b3c5-d06fccc4d3c7
+
+**Suites:** 9 de 11 grupos pasaron. Los otros dos no fallan por `REVIEW.md`:
+- `test_cierre.py`, `test_parser_avance_real_en_intent_archivo`: rojo en `main` desde `0f359a5`, también en GitHub. Denis
+  eligió arreglarlo en esta rama, en un commit aparte (`msg_b9486dfd6374`, a).
+- `orca plugin test`: REQ-14 de `adversario-panel.test.tsx` venció otra vez su tope de 5 s con la PC cargada, y REQ-5 falló
+  detrás. Repetido dos veces: una con solo REQ-14 vencido y otra entera en verde (664).
+
+causa: el informe de cierre de reparto-por-cuota tiene una línea que el parser no lee y se archivó sin correr `test_cierre.py` · capa: test · cambio: excepción en `test_cierre.py`, que falla antes y pasa después; los demás informes archivados siguen pasando
+
+**Al archivar este intent** pasa lo mismo: su informe tiene una línea que el parser rechaza (`git status --porcelain, primera
+lectura → falla`). La excepción va en el mismo commit que lo archiva.
+
+**Tarea 3, aceptada** (`msg_1a80410a20ce`). El `REVIEW.md` de trading-engine está en su `develop`, en `0ff0041`, con 45 líneas; se
+precisaron cuatro y no se sacó ninguna. El detalle y las copias quedan en su repo, que es privado. `/code-review`, sin que el
+encargo nombrara la hoja, la leyó de la rama por defecto; su orquestador informa que encontró las dos fallas de prueba. Es una
+sola corrida, y heredó un contexto que sí nombraba la hoja.
