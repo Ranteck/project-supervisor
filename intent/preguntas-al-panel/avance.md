@@ -133,3 +133,7 @@ y los encargos de `/tmp`. Encargos y registros de las suites van ahora en la car
 - **Aviso de traspaso** (supervisor, 23:32): el cambio está en `feat/aviso-traspaso` (`5fd9213`), sin integrar. Cuando entre a `main`, repetir en una sesión real el caso
   de los dos hooks `Stop` en el mismo turno.
 - **Próximos traspasos** con el perfil `claude`, no con `claude-personal` (regla de Denis, avisada por el supervisor).
+- **Órdenes de Denis pasadas por el supervisor** (23:38): todas las pruebas del plan, sin recortar ninguna, sin largar otra suite con la carga sobre 16, y diciendo
+  lo que no se pueda probar hoy (Codex, sin cuota hasta el 26/12) (`msg_22efbd65fa15`); y los workers nuevos van con `claude`, lanzados a mano con el modelo y el
+  esfuerzo de `repartir elegir`, anotando acá cada `ctx_…` porque no quedan en `metricas` (`msg_a336487b8c31`). Los dos en marcha siguen en la personal.
+- **`main` no se mueve** hasta que el supervisor avise que publicó `review-md` (`msg_c3e47f725696`).
