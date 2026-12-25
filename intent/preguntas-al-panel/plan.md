@@ -78,7 +78,7 @@ hook dentro del grupo `Stop` que ya existe, `timeout` 15 (así `test_traspaso.py
 - [ ] Tests: un permiso da `permiso` sin el `message`; la captura de `pantalla-auto-mode.txt`, copiada a
   `supervisar/tests/fixtures/`, da `auto_mode` aunque el agente figure trabajando; el punto 5 de Review Focus no da nada; el
   archivo con `aviso: true` da `sin_mandar`, también en una pestaña dormida, y con `false`, vencido, ilegible o con el agente
-  trabajando, nada; la pestaña del supervisor entra, también con otro handle tras despertar; un worker, un run cerrado o uno archivado, no; dos motivos dan una fila; sin avisos falta la clave y el
+  trabajando, nada; la pestaña del supervisor entra, también con otro handle tras despertar; un worker o un run cerrado, no; uno archivado sin `cierre`, sí (spec, «Pestaña del flujo»; corregido el 2026-12-25); dos motivos dan una fila; sin avisos falta la clave y el
   resto del JSON es idéntico al de hoy.
 - [ ] Implementar sobre las pestañas de la lista `quiet` de `_snapshot` más la del supervisor. Cada pantalla se lee una vez y su
   salida cruda la comparten este control y `read_notice`. Con `--pregunta` no se calcula. El resumen en texto suma «Pestañas que te esperan» solo si hay.

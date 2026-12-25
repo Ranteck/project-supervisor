@@ -11,7 +11,7 @@ le pide algo a Denis que no está en el panel. Denis eligió que, ante la duda, 
   no termina. Pros: no adivina. Contras: habría frenado el 82 % de los turnos, y el agente puede declarar
   `espera:` y preguntar igual en el texto.
 - **B. Mirar el texto final.** Cada pregunta o pedido a Denis tiene que corresponder a una pregunta abierta del
-  panel: el mismo texto o su `msg_…` al lado. Pros: frena cerca del 8 %, no usa otro modelo y los agentes ya
+  panel: el mismo texto o su `msg_…` al lado. Pros: frena cerca del 17 % (ver «Sin verificar»), no usa otro modelo y los agentes ya
   suelen citar el id. Contras: se escapa un pedido con una forma que no esté en la lista.
 - **C. Que un modelo lea cada texto final** (hook `prompt`). Pros: entiende los pedidos sin «?». Contras: suma una
   consulta por turno en todas las sesiones de los dos perfiles, y dos lecturas iguales pueden dar distinto.
@@ -25,8 +25,9 @@ También cuentan, solo como orden al empezar una frase, un ítem de lista o lo q
 `corré`, `corrélo`, `corrélos`, `ejecutá`, `abrí`, `entrá a`, `entrá en`, `tocá`, `pegá` y `hacé clic` (Denis, 2026-12-24,
 `msg_b8c48455a408`, respuesta `msg_ccda57a2c97b`, a). Frenan unos 18 turnos más de 1.677; «abrí» también puede ser algo que el agente
 cuenta que hizo, y en ese caso frena de más.
-Sin verificar: la revisión de Fable (8.3), que desde esta cuenta no se puede consultar; y el 8 %, que es una
-estimación por palabras en común.
+Sin verificar: la revisión de Fable (8.3), que desde esta cuenta no se puede consultar.
+El 17 % es lo medido el 2026-12-24 con `medir.py` (al menos 250 de 1.446 turnos), antes de excluir las negaciones. Denis firmó con
+«cerca del 8 %», una estimación por palabras en común.
 
 ## Consecuencias
 Un agente que hace una pregunta retórica en su texto final recibe un aviso y la reescribe. Si la revisión de los siete días

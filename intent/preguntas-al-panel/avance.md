@@ -233,4 +233,9 @@ Retomó el run con `claude-personal`; alta `msg_4b2963a5ab09`. Bandeja vacía y 
   - Fila de un orquestador: en el repo de prueba no se pudo ver. Comprobada aparte por el orquestador con `estado` de esta rama, los orquestadores reales de Orca y avisos en una carpeta temporal: nombra bien cuatro `orq-…` y el `sup-…`.
   - No se pudo en una sesión real: que `traspaso` haga seguir el turno después de un aviso ya ganado. Queda cubierto solo por tests.
 - **Fallo 3** (`e_207286245fad`): la pregunta que manda `traspaso` desde la misma pestaña contaba como si el agente hubiera mandado la frenada, y apagaba el aviso. Se sumó al arreglo en marcha (`msg_637011240b8b`).
-causa: el control toma cualquier pregunta de la pestaña como del agente · capa: test · cambio: caso en `test_sin_mandar.py` con el asunto real de `traspaso`, pendiente de integrar
+causa: el control toma cualquier pregunta de la pestaña como del agente · capa: test · cambio: caso en `test_sin_mandar.py` con el asunto real de `traspaso` (`3c33689`), rojo antes y verde después
+- **Arreglos del concilio y fallo 3, aceptados** (`b96e8bb` y `3c33689`, integrados en `257f319`): diff leído entero; 204 tests, `test_medir`, README y copias OK tras integrar. Dos aserciones existentes cambiaron por lo pedido:
+  las comillas de la plantilla y la frase de `SKILL.md` que cita `test_skill.py`.
+- **En marcha:** sesiones reales de esos arreglos, `ctx_8b8ce5e469f4`, Antigravity, worktree `pap-real3`, encargo `encargos/t6-ter.md`.
+- **Revisiones finales** (`task_f801b9fb35f6`): esperan `msg_81b3928a9f63`, porque corren en esta sesión y a la cuenta personal le quedaba 23 % de las 5 horas. Sin respuesta, arrancan a las 04:37.
+- **Corregidos** `plan.md` (T2: un archivado sin `cierre` sí tiene aviso) y el 8 % de la decisión 1 (17 % medido). A Denis se le dice al cerrar.
