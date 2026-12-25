@@ -81,9 +81,30 @@ class Medir(unittest.TestCase):
         self.registro(("s1-sup", "p1", "frenado"), ("s1-sup", "p1", "aviso"), ("s1-sup", "p2", "sin_comprobar"),
                       ("s1-sup", "p3", "en_panel"), ("otra", "p4", "frenado"))
         salida = self.correr()
-        self.assertIn("supervisor: turnos=4 frenado=1 aviso=1 sin_comprobar=1", salida)
+        self.assertIn("supervisor: turnos=4 frenado=1 callado=0 aviso=1 sin_comprobar=1", salida)
         # Solo p4 tiene frases y ningún registro propio.
         self.assertEqual(len(self.a_leer(salida)), 1)
+
+    def test_lista_un_turno_frenado_que_termino_sin_mandar_ni_repetir(self):
+        def freno(pid):
+            return {"type": "user", "promptId": pid, "message": {"content": "Stop hook feedback:\nEsto le pregunta algo"}}
+
+        def manda(asunto):
+            return {"type": "assistant", "message": {"stop_reason": "tool_use", "content": [{
+                "type": "tool_use", "input": {"command": f'orca orchestration send --to run:r --subject "{asunto}"'}}]}}
+
+        self.sesion("s1-orq", [pedido("p1"), respuesta("¿Sigo?"), freno("p1"), respuesta("Entendido.")], "orq-x")
+        self.sesion("s2-orq", [pedido("p1"), respuesta("¿Sigo?"), freno("p1"), manda("pregunta: ¿Sigo?"),
+                               respuesta("La mandé.")], "orq-x")
+        # La de antes del freno era otra.
+        self.sesion("s3-orq", [pedido("p1"), manda("pregunta: ¿Otra?"), respuesta("¿Sigo?"), freno("p1"),
+                               respuesta("Entendido.")], "orq-x")
+        self.sesion("s4-orq", [pedido("p1"), respuesta("¿Sigo?"), freno("p1"), respuesta("¿Sigo?")], "orq-x")
+        self.registro(*((f"s{i}-orq", "p1", "frenado") for i in range(1, 5)), ("s4-orq", "p1", "aviso"))
+        salida = self.correr()
+        self.assertEqual(self.a_leer(salida), ["s1-orq", "s3-orq"])
+        self.assertIn("orquestador callado", salida)
+        self.assertIn("frenado=4 callado=2 aviso=1", salida)
 
     def test_lista_frases_sin_registro_y_pedidos_fuera_de_la_lista_sin_texto(self):
         palabras = ["fijate", "probá", "mirá", "revisá", "elegí", "contame", "mandame", "pasame", "escribí", "copiá"]
