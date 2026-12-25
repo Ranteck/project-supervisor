@@ -4202,6 +4202,46 @@ test('REQ-1/REQ-2/REQ-3: a closed row says what it waits for, marks its turn and
   }
 })
 
+test('REQ-3: under the longer unread lead a row hides only the question it shows whole, quotes and count included', async () => {
+  const quoted = '¿Corremos «migrar --todo» y "limpiar"? '
+  const cases = [
+    { question: quoted + 'x'.repeat(200 - quoted.length), whole: true },
+    { question: quoted + 'x'.repeat(201 - quoted.length), whole: false }
+  ]
+  for (const { question, whole } of cases) {
+    const shown = whole ? question : question.slice(0, 199) + '…'
+    const row = makeFallen('run_cut', { te_toca: true, waiting_msg: asked.msg_id, questions: [{ ...asked, question }],
+      waiting: `Nadie leyó tu respuesta, hay que reabrir el trabajo: ${shown} (y 2 más)` })
+    const ui = await mount(panel, { host: groupsWith([row], []) })
+    try {
+      await ui.toggle({ type: 'Collapsible', label: 'Pestaña cerrada · 1 · te toca 1' })
+      assert.equal(ui.find({ type: 'Text', text: question }) === null, whole, String(question.length))
+    } finally {
+      ui.unmount()
+    }
+  }
+})
+
+test('REQ-3: a row does not repeat a question with a replacement mark or newline when it is shown whole', async () => {
+  const cases = [
+    { name: 'replacement mark', question: '¿Corremos la migración? (reemplaza a msg_old)', shown: '¿Corremos la migración?' },
+    { name: 'newline', question: '¿Corremos la migración?\nCon cuidado', shown: '¿Corremos la migración? Con cuidado' }
+  ]
+  for (const { name, question, shown } of cases) {
+    const row = makeFallen('run_dup', { te_toca: true, waiting_msg: asked.msg_id, questions: [{ ...asked, question }],
+      waiting: `Espera tu respuesta: ${shown}` })
+    const ui = await mount(panel, { host: groupsWith([row], []) })
+    try {
+      await ui.toggle({ type: 'Collapsible', label: 'Pestaña cerrada · 1 · te toca 1' })
+      const item = ui.find({ type: 'ListItem', text: /run_dup/ })
+      assert.ok(item, name)
+      assert.equal(item.text.split(shown).length, 2, name)
+    } finally {
+      ui.unmount()
+    }
+  }
+})
+
 test('REQ-10: rows without the new fields keep today\'s titles and content', async () => {
   const ui = await mount(panel, { host: groupsWith([makeFallen('run_old', { questions: [asked] })], [exporting]) })
   try {
