@@ -448,3 +448,34 @@ causa: la fila de En espera esperaba al worker mientras el panel ya había escon
 regla de «Hecho / No pude») y `freno` para `main`, con OK de Denis por el panel. El intent no se cierra ni se archiva: falta la línea de tiempo.
 
 **Sin verificar.** El panel dibujado a 320 px y las filas dormidas con una sesión real.
+
+## 2026-12-25 · traspaso · sesión 238985e1-9ffe-4b14-9a44-7a3e7d8db8f3
+
+Perfil `claude-personal`, por contexto. Tras el reinicio de las 13:11, alta `msg_3bcd14ae05dc`. Nivel foco. Sin pushear.
+
+**Hecho desde la sección anterior.** E141 aprueba 3 de 3 (sonnet) sobre `b84238a9`: no hace falta repetirlo antes de la prueba final. `main` ya trae `e243f74b` (arregla `test_cierre`) y `REVIEW.md`, que rige las revisiones.
+
+**Orden de `main`** (supervisor, `msg_b732fbc56c20`): `fix/panel-relee`, `fix/panel-oculta`, `preguntas-al-panel` y después esta rama. Nadie lo mueve hasta que avise; recién ahí se trae, una sola vez.
+- Con los dos `fix/`, el único conflicto es el release del catálogo. Ensayo de los tres juntos (`main`, `fix/panel-oculta`, `fix/panel-relee`) en `/tmp/obs-ensayo`: `test_adversario_conjunto`, `test_cierre`, `test_skill` y copias OK;
+  `test_estado`, `test_adversario_pestanas` y el plugin seguían corriendo con carga 34. Resultado en `/tmp/obs-ens-1.log` y `/tmp/obs-ens-plugin.log`; con esa carga, una falla por tiempo no dice nada.
+- **`feat/preguntas-al-panel` choca en diez archivos:** `README.md`, `estado` (las dos copias), `fuentes.ts`, `panel.check.ts`, `panel.tsx`, `panel.test.tsx`, `worker.test.ts`, `test_skill.py` y el catálogo. Resolver ese merge es
+  un trabajo con criterio: va con un worker, diff leído entero y revisión, porque puede romper cualquiera de las dos features.
+
+**Pedido nuevo de Denis, sin empezar** (supervisor, `msg_77ab884f23ad`; su respuesta a) es `msg_b0f3c9a1924a`, a `msg_6cf7f34164c5`). Va en esta rama, ya, con un worker y sus tests. Textos exactos aprobados:
+- Grupo «Dormida»: título «Dormida, se despierta sola»; descripción «Orca apagó la pestaña para ahorrar. Sigue cuando le llega un mensaje; no tenés que hacer nada.»
+- Grupo «Pestaña cerrada»: título «Cerrada, la tenés que abrir vos»; descripción «Ya no tiene pestaña. Los mensajes le quedan guardados y no sigue hasta que la abras.» Reemplaza a «Sin pestaña y sin pausa registrada».
+- Los títulos conservan la cantidad y «te toca N». No cambia qué entra en cada grupo (REQ-9) ni el motivo por fila (REQ-1), que Denis volvió a pedir hoy: «hay que saber el motivo que esta asi».
+- Mirar que «Tocá para despertarla…», «Tocá para reabrirla…» y `panel.tsx:807` no contradigan los textos nuevos; si alguna pide otro texto, `pregunta:` a Denis con el texto exacto.
+- **Choque por mirar:** «no tenés que hacer nada» convive en Dormida con filas marcadas «Te toca» («Nadie leyó tu respuesta, hay que reabrir el trabajo»). El supervisor no lo nombró; puede pedir la `pregunta:` de arriba.
+- Anotarlo en `spec.md` como pedido de Denis con esa fuente, y actualizar el README del panel.
+
+**Lo próximo.**
+1. Ese pedido: spec, encargo, `repartir despachar`, revisar e integrar.
+2. Con el aviso del supervisor: traer `main`, resolver el merge, control `4b364e7` (tiene que dar 1), refijar el release.
+3. Audits (Impeccable, Unslop, Unslop Anything) y suites completas, una sola vez, en ese momento. Las suites van en partes paralelas: `tests/ci.py` acepta archivos; `test_grafos` y `test_probar_frenos` van directo con `unittest`, porque
+   `ci.py` excluye casos que en esta PC sí corren; el plugin va al final y solo, por la carga. Con carga mayor a 16 se espera. Borrar después el `__pycache__` que dejan en `scripts/`.
+4. Prueba final en carpeta limpia, solo «Primera entrega», y `freno` para `main` con OK de Denis por el panel. El intent no se cierra ni se archiva: falta la línea de tiempo.
+
+**Sin verificar.** El panel dibujado a 320 px y las filas dormidas con una sesión real.
+
+**Pendientes.** Sin preguntas propias abiertas, gates, avisos, despertadores ni workers activos. Pestaña de esta sesión: `term_a30b7e95-d15f-48a0-a022-2a3007fc37a4`. En la carpeta queda otra, `term_791e0478-e84b-479b-83a2-1346d200ae1c`, desconectada y anterior a esta sesión; no la toqué.
