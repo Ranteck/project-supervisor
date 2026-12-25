@@ -3,6 +3,7 @@
 | Prioridad | Ítem | Tipo | Impacto | Riesgo | Esfuerzo | Origen | Intent |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 30 | repartir: hacer un despacho real de Codex (con cuota desde el 26/12) y comprobar que sale en metricas; hasta entonces solo se probó con comandos simulados. El de Antigravity ya se hizo el 24/12 (ctx_4a1358f209b4) (Denis, msg_4afd070d491b, a) | pruebas | 3 | 3 | 1 | intent/reparto-por-cuota/ | — |
+| 30 | turno real de Codex aislado con revisión automática y probar-frenos por ejecutor después de instalar | pruebas | 3 | 3 | 1 | intent/telemetria-aislado/ | — |
 | 28 | Cada actualización automática de Claude Code vence la certificación de ejecutores y frena todos los lanzamientos en segundo plano hasta repetir probar-frenos (2.1.354 a 2.1.357 en tres días) | infraestructura | 4 | 3 | 2 | intent/segundo-plano/ | — |
 | 28 | una pestaña común (sin `aislado`) que se durmió en foco y sigue dormida al pasar a segundo plano: cualquier correo la retoma sin aislar, también el del vigía (condiciones a y g). Las lanzadas con `aislado` no se duermen (comprobado el 2026-12-23) | código | 4 | 3 | 2 | intent/panel-reabrir/ | — |
 | 25 | prueba manual de Denis en Orca instalado y Telegram; confirmar activación, respuesta y apagado según plan.md:144-146. | pruebas | 3 | 2 | 1 | intent/menu-canales/ | — |
@@ -14,6 +15,7 @@
 | 25 | desde el 2026-12-26 19:06, con cuota de Codex: Codex y Antigravity revisan en solo lectura la regla 6.8 de house rules, los REVIEW.md de project-supervisor y trading-engine y el plan de review-md (Denis, msg_e49d4e15a87d); lo lanza el supervisor y un hallazgo que cambie la 6.8 vuelve a Denis | pruebas | 3 | 2 | 1 | intent/review-md/ | — |
 | 25 | cuenta del piloto de review-md: la hace el supervisor en la revisión del piloto de segundo-plano, con «Cómo contar en la revisión del piloto» de intent/archivo/review-md/fallas-repetidas.md; acompaña a la fila «revisión del piloto de segundo-plano: decidir si se elimina el supervisor» | pruebas | 3 | 2 | 1 | intent/review-md/ | — |
 | 25 | prueba de Codex de review-md (REQ-9): comprobar que sigue REVIEW.md sin que el encargo lo nombre; la corre el supervisor con cuota de Codex y vuelto a certificar por probar-frenos, con el mismo cambio y encargo de la prueba de lectura de Claude, guardados en intent/archivo/review-md/prueba-lectura/ | pruebas | 3 | 2 | 1 | intent/review-md/ | — |
+| 25 | desde el 2027-01-01 a las 19:40: medir si se escapó alguna pregunta a Denis (REQ-9): orca orchestration inbox --limit 30000 --full --json > inbox.json; python3 intent/preguntas-al-panel/medir.py --desde 2026-12-25 --inbox inbox.json; meta: ninguna fuera del panel, sin contar sesiones abiertas antes del 25/12 a las 19:40. Con el resultado se cierra y archiva el intent | pruebas | 3 | 2 | 1 | intent/preguntas-al-panel/ | — |
 | 24 | las pruebas que tests/ci-exclusiones.txt saca del pipeline (incluido claude plugin validate) tampoco corren con tests/ci.py en la PC y ningún README dice cómo correrlas | pruebas | 3 | 3 | 2 | intent/revision-por-riesgo/ | — |
 | 20 | estado acepta una definitiva: sobre una pregunta ya anulada; supervisar dice que se ignora | código | 2 | 2 | 1 | intent/ | — |
 | 20 | metricas cuenta como construcción un arreglo cuyo padre no es un paso: 18 vueltas sin contar en 7 runs (Fable, msg_f347e0b92c83) | código | 3 | 2 | 2 | intent/ | intent/intent.md |
@@ -24,6 +26,7 @@
 | 20 | el perfil claude (~/.claude) no se puede certificar para segundo plano: aislado le tapa ~/.claude.json, que necesita para arrancar; hoy todo corre con claude-personal | infraestructura | 2 | 2 | 1 | intent/segundo-plano/ | — |
 | 20 | turno-noche pasa tareas a Codex/Antigravity sin nombrar repartir despachar: esos relanzamientos pueden quedar sin registro | documentación | 2 | 2 | 1 | intent/reparto-por-cuota/ | — |
 | 20 | review-md: probar que Antigravity/Gemini sigue REVIEW.md sin que el encargo lo nombre, con el mismo cambio y encargo que la prueba de Codex | pruebas | 2 | 2 | 1 | intent/review-md/ | — |
+| 20 | revisión de Codex pendiente (sin cuota hasta el 26/12, informada a Denis) | pruebas | 2 | 2 | 1 | intent/preguntas-al-panel/ | — |
 | 16 | traza --exportar no borra de Langfuse los spans que ya no genera: hay que borrar la traza antes | código | 2 | 2 | 2 | intent/ | — |
 | 16 | el resumen de metricas no muestra el balde ajeno (US$ 51), y el consumo de worktrees ya borrados de este proyecto cae ahí (Fable, msg_f347e0b92c83) | código | 2 | 2 | 2 | intent/ | — |
 | 16 | metricas --desde no tiene subtotal de Antigravity por run y por modelo: para comparar el gasto de agy entre intents hay que correr metricas por cada uno (Denis, msg_9fa528d38b6d, a; para decidir la tabla de reparto) | código | 3 | 1 | 2 | intent/ | — |
@@ -39,6 +42,7 @@
 | 16 | traspaso: tres riesgos menores de la última revisión (nombre tomado de otro .md de intent/, nacio_sobre sin nombre se cierra antes de la toma, pregunta vieja abierta si falla su anulación) | código | 2 | 2 | 2 | intent/hook-handoff/ | — |
 | 16 | aislado acepta como prefijo una carpeta de refs/heads que es symlink a otra: una sesión podría dejarlo a propósito y ampliar lo que la siguiente puede escribir (comprobado el chequeo is_relative_to, no un lanzamiento entero) | código | 3 | 1 | 2 | intent/segundo-plano/ | — |
 | 16 | orca plugin test de supervisar-orca se colgó una vez con la máquina cargada, con dos casos en ✖ (uno al tope de 5 s); pasó al repetirlo solo; causa sin confirmar | pruebas | 2 | 2 | 2 | intent/aprender-de-fallas/ | — |
+| 16 | medidas.py elige una sola señal de tokens y no avisa que el total puede ser parcial; metricas puede mostrar codex-auto-review como modelo | código | 2 | 2 | 2 | intent/telemetria-aislado/ | — |
 | 15 | «Modelo y effort por rol» de metricas lista modelos y efforts por separado; que el orquestador corrió en Fable xhigh solo se ve emparejado en Turnos (los 20 más caros), así que una sesión Fable xhigh barata no aparece | código | 2 | 1 | 1 | intent/ | — |
 | 15 | README de supervisar-orca: la barra de estado también cuenta conflictos; la tabla de permisos no dice todos los usos de settings:own, storage:own y terminal:send; y al tocar una opción con otra pregunta en cola el panel avanza antes de confirmar y no avisa (REQ-13) | documentación | 2 | 1 | 1 | intent/panel-auditoria/ | — |
 | 15 | supervisar: en foco, cada pregunta: que elige entre alternativas marca una opción con (recomendada); las de aprobación y los frenos no. Después del merge de segundo-plano y con OK de Denis | documentación | 2 | 1 | 1 | intent/archivo/supervisor-a-pedido/ | — |
@@ -54,9 +58,14 @@
 | 12 | una pestaña despertada desde el panel quedó en blanco y se repitió, también sin el panel: es una falla de Orca (no del panel) y la causa no se determinó; relevamiento en intent/archivo/pestana-en-blanco/relevamiento.md y reporte para Orca en intent/archivo/pestana-en-blanco/reporte-orca.md, publicado en https://github.com/stablyai/orca/issues/81038 | código | 2 | 2 | 3 | intent/panel-reabrir/ | intent/archivo/pestana-en-blanco/intent.md |
 | 12 | la lista En espera no muestra una aislada que espera algo de fondo ni una pestaña despierta sin agente a la vista | código | 2 | 2 | 3 | intent/dormidas-motivo/ | — |
 | 12 | siete módulos de supervisar/tests no se pueden correr adentro de aislado | pruebas | 2 | 2 | 3 | intent/dormidas-motivo/ | — |
+| 12 | reconocer.py:97 shortcut para preguntas partidas en dos líneas (se compara solo por la segunda) | código | 2 | 1 | 2 | intent/preguntas-al-panel/ | — |
+| 12 | medir.py:67 shortcut para sesiones abiertas en subcarpetas o worktrees fuera de ~/orca/workspaces | código | 2 | 1 | 2 | intent/preguntas-al-panel/ | — |
 | 10 | La plantilla de prueba final no dice desde dónde se corre orca plugin check (va en supervisar-orca, no en la raíz) | documentación | 1 | 1 | 1 | intent/ | — |
 | 10 | README.md:58 de la raíz dice Orca >=1.4.260 y el manifiesto de supervisar-orca pide 1.4.306 | documentación | 1 | 1 | 1 | intent/panel-auditoria/ | — |
 | 10 | Antigravity no puede certificarse dentro de aislado (necesita D-Bus y Secret Service): queda fuera como ejecutor en segundo plano | infraestructura | 3 | 2 | 4 | intent/segundo-plano/ | — |
 | 10 | tests/plugin.sh se cuelga en claude plugin validate cuando la salida es una terminal; con la salida a un archivo termina bien | pruebas | 1 | 1 | 1 | intent/segundo-plano/ | — |
 | 10 | correr las suites deja __pycache__ sin ignorar en supervisar/skills/supervisar/scripts aun con PYTHONDONTWRITEBYTECODE=1 | infraestructura | 1 | 1 | 1 | intent/segundo-plano/ | — |
 | 10 | correr las suites deja supervisar/skills/supervisar/scripts/__pycache__/ sin ignorar en git | pruebas | 1 | 1 | 1 | intent/reparto-por-cuota/ | — |
+| 10 | captura visual del panel con orca plugin shot --scenario no verificada (Umbriel no oculta la ventana de Orca) | pruebas | 1 | 1 | 1 | intent/preguntas-al-panel/ | — |
+| 10 | supervisar/SKILL.md creció 194 caracteres con preguntas-al-panel y el plan (tarea 5) ponía 150 como tope | código | 1 | 1 | 1 | intent/preguntas-al-panel/ | — |
+| 10 | el README de supervisar no dice que, si no se puede comprobar el panel tras un freno, queda además un aviso | documentación | 1 | 1 | 1 | intent/preguntas-al-panel/ | — |
