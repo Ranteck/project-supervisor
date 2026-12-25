@@ -430,6 +430,21 @@ Perfil `claude-personal`, alta `msg_94c3963049b3`. Las tres, sobre `e3ec151`; co
 - **Riesgo aceptado:** `h_1b6c1efe5368`, una respuesta repetida sin leer pide reabrir de más; `h_370d31136b9e`, un campo inválido se descarta sin registro.
 - **`contexto:` en «Hecho / No pude»** (`h_4f2f660e2cb2`): el concilio de la regla lo había descartado; se aclara porque un segundo revisor tropezó con lo mismo.
 
-**En curso:** arreglo único, `ctx_8ca63b55ae2e` (Antigravity, `gemini-helium-medium`), encargo `notas/arreglo-revisiones.md`, en `observabilidad-panel/adv`.
+causa: el worker solo daba por contestada la pregunta que enviaba él, no la que encontraba ya contestada · capa: test · cambio: el test de `0a01516` («a question already answered in its tab…»), que falla antes del arreglo y pasa después
 
-**Después:** revisar el diff y correr los checks, integrar, los tres audits sobre `f4e0a76..HEAD` de `supervisar-orca/`, release, suites completas, prueba final y `freno`. `plan.md` ya dice que `waiting_msg` va también en `en_espera`.
+**Primer arreglo aceptado** (`0ead35d1`, Antigravity, `ctx_8ca63b55ae2e`; merge `48ada02`): los ocho puntos de `notas/arreglo-revisiones.md`.
+
+**Audits sobre `f4e0a76..0ead35d`** (`r_d169f55fc927`): los tres `aprobado con cambios`. Impeccable y Unslop Anything, por separado: al contestar la última pregunta, «Te toca algo más abajo» quedaba hasta que volvía la lectura,
+y el `await reload` del primer arreglo dejaba los controles en «Enviando…». Descartado: con «(y N más)», la fila sale entera y vuelve en la próxima lectura.
+causa: la fila de En espera esperaba al worker mientras el panel ya había escondido la pregunta · capa: test · cambio: los tests de `dcfa9bfa` con `pendientes` sin resolver, que fallan antes y pasan después
+
+**Segundo arreglo aceptado** (`dcfa9bfa`, Antigravity, `ctx_3a7d8327de91`, encargo `notas/arreglo-fila-en-el-panel.md`; más `606ee100`, mío, que conserva el orden de En espera entre proyectos; merge `0ab9b6b2`).
+**Audits de ese cambio** (`r_6738f8a6cd74`): los tres `aprobado`. Release fijado en `3b21827e`.
+
+**Suites completas sobre `172c5677`:** todo bien (plugin 685 de 685, `test_grafos` y `test_probar_frenos` enteros) salvo `test_cierre.test_parser_avance_real_en_intent_archivo`, rota también en `main`: el test, el script y
+`intent/archivo/reparto-por-cuota/avance.md` son iguales. La arregla `e243f74b`, en `review-md/publicar`. Sobre `3b21827e`: plugin 689 de 689, `test_catalogo`, `test_skill` y copias OK; las demás no se repitieron, las corre la prueba final.
+
+**Lo próximo.** Cuando `main` tenga `e243f74b` y el supervisor avise: traer `main`, control `4b364e7`, refijar el release si cambió `supervisar-orca/`, prueba final en carpeta limpia (solo «Primera entrega»; incluye E141, porque cambió la
+regla de «Hecho / No pude») y `freno` para `main`, con OK de Denis por el panel. El intent no se cierra ni se archiva: falta la línea de tiempo.
+
+**Sin verificar.** El panel dibujado a 320 px y las filas dormidas con una sesión real.
