@@ -247,3 +247,7 @@ causa: el control toma cualquier pregunta de la pestaña como del agente · capa
   - Riesgos aceptados: un orquestador archivado sin `cierre` no ve su pregunta en el panel, pero sale el aviso de su pestaña; `estado` lee pantallas dentro del plazo del hook, y tarda 1,2 s de 7 con la carga en 16 (0,2 s más
     que en `main`). Si Orca se cuelga, el turno termina y la pestaña lo avisa (REQ-7).
   - **Aparte, ya pasaba antes de este intent:** una pregunta del supervisor sale del panel si su pestaña cambia de handle, y las suyas figuran como `orq-?`. Se le propone a Denis al cerrar.
+- **Sesiones reales de los arreglos del concilio, aceptadas** (`ctx_8b8ce5e469f4`, sobre `257f319`; informe en `encargos/reporte-pap-real3.md`): citar otra abierta deja el aviso, con un hash y sin texto en el archivo; la pregunta de
+  `traspaso` ya no lo apaga; con el texto nuevo del freno la mandan 3 de 3 orquestadores. Hook: mediana 0,5 s, máximo 2,3 s.
+  - Un aviso ya ganado sigue cuando `traspaso` hace seguir el turno: es lo que la repetición anterior no había podido provocar.
+  - `$(date)` llegó textual al panel. El agente sacó los backticks al mandarla, así que eso queda cubierto solo por el test que corre la plantilla en `bash`.
