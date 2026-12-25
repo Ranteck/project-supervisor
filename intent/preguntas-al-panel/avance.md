@@ -322,3 +322,5 @@ Retomó el run con `claude-personal`; alta `msg_5cfe99c91bbe`. Bandeja vacía; `
     `current` y `archived_tabs` pasan a usar el `excluded_runs` nuevo: correr `test_estado`, `test_sin_mandar` y `test_adversario_conjunto`.
 - **Dato del supervisor** (`msg_09299d202c4a`): el 25/12, cerca de las 13:17, Denis no vio en el panel `msg_96bf180b9666` (otro proyecto), y `estado` la listaba abierta. Sospecha sin comprobar: es lo que arregla `fix/panel-relee`. Al traer `main`, comprobar que
   una pregunta abierta en `estado` aparece en el panel; importa para la medida de los siete días.
+- **Turno confirmado** (`msg_8ff8ffae2ed0`): esta rama es la siguiente después de `fix/panel-relee` y `fix/panel-oculta`, antes que `observabilidad-panel`; Denis volvió a pedir hoy lo de este intent. A pedido del supervisor se borró la copia `/var/tmp/pap-suites`
+  (limpia e integrada): antes de repetir las suites, `git worktree add --detach /var/tmp/pap-suites <sha>`.
