@@ -346,3 +346,8 @@ sync-agents --apply
 
 - **Falta después:** la `Comprobación:` del plan (lecturas de menos de 15 minutos vistas adentro de `aislado`; ninguna copia con la tabla vieja), registro, limpieza,
   archivo y `cierre:`.
+- Denis corrió los tres pasos (`msg_b89a46243fcc`, a) y repitió `sync-agents --apply` (`msg_b8d4b3c79f54`, a), porque el primero chocó con otra sincronización.
+  Comprobado: plugin en `df3ba2f` en los dos perfiles; timer activo y las cinco bolsas con lectura fresca; ninguna de las cuatro copias trae la tabla vieja.
+- Gemini recuperó cuota antes de lo previsto: `repartir despachar --tipo revision` eligió solo Antigravity (`gemini-helium-high`) y lo lanzó, `ctx_4a1358f209b4`
+  (`encargos/prueba-antigravity.md`). Codex sigue sin cuota hasta el 26/12.
+- **Falta:** leer su entrega; `repartir cuotas` adentro de `aislado` (pide un ejecutor certificado: Claude personal se renueva a las 23:00); CI de `df3ba2f`.
