@@ -108,7 +108,7 @@ una sección cerrada no gasta nada. Un cerrado ya calculado no se repite mientra
 **Consume:** `Linea` y `linea.json`. **Produce:** `LineSection()` y `LineDetail({ fila })`; `shares(tiempos): [number, number, number, number]`, enteros que suman 100.
 
 Dibujo: `notas/propuesta-linea.png`, columna a). Va después de «Trabajos quietos», plegada. Colores por tono de Orca: trabajando `success`, espera respuesta
-`warning`, quieto `danger`, sin causa `muted`; los nombres, arriba de la primera fila. La fila: nombre, duración, barra, fase o «cerrado hace…», «bloqueado …», costo y,
+`warning`, quieto `danger`, sin causa el fondo `muted` de `Box`; los nombres, arriba de la primera fila. La fila: nombre, duración, barra, fase o «cerrado hace…», «bloqueado …», costo y,
 si hay, «N repetidos · N sin entregar». Con lector de pantalla, la fila dice los cuatro tiempos en palabras.
 
 - [ ] Tests: plegada no pide `linea`; abierta pide, y vuelve a pedir con `linea.changed`; `shares` con un tiempo de 0,2 % da 1 y suma 100; duración 0, sin barra;

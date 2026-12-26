@@ -766,3 +766,23 @@ Rama `observabilidad-panel/linea`, desde `dd363ba4`, en el worktree `observabili
 
 **Más tarde, misma sesión.** Denis eligió la barra (`msg_788e32863859`, a). Revisión fresca de Codex sobre `a7ca0bd7` (`msg_d9f5986cd4af`, `r_ec05d4d4b120`): 11 hallazgos, 8 aplicados y 3 descartados con motivo en el registro. Los arreglos no tuvieron otra pasada: son frases del spec y reglas del contrato que ya estaban implícitas.
 Para el plan, pedido por la revisión: tests del vigía, de los registros sin títulos, de que la vista no actúa, de las marcas por fila y de que los scripts copiados se importan desde `supervisar-orca/scripts/`. Si hay más de un proyecto con trabajos, la fila dice cuál.
+
+## 2026-12-26 · traspaso · sesión 95a89922-ba72-44db-86da-8e1178026db2
+
+Perfil `claude-personal`, por contexto. Nivel foco. Desde acá se trabaja en el worktree `observabilidad-linea`, rama `observabilidad-panel/linea`, sin pushear. A las 13:13 `main` seguía en `b11fb88b`.
+
+**Hecho:** Denis aprobó el spec de la línea de tiempo (`msg_1c03c8650d6a`, a; `3a2be7a5`). El plan está en borrador (`271a6508`), sin revisar y sin mostrar a Denis.
+
+**Lo próximo.**
+1. **Terminar el plan.** Autorrevisión de `writing-plans` y revisión fresca de solo lectura con `repartir despachar --tipo revision`, con spec y contrato a la vista. Después, `pregunta:` a Denis con su gate. No se le pide que elija método de ejecución. Tres cosas ya vistas para mirar o corregir:
+   - `Tone` de Orca no tiene `muted`; «sin causa» usa el fondo `muted` de `Box`. El plan ya lo dice así.
+   - El recuadro de réplica usa colores inventados para trabajando y quieto; los del tema de Denis se ven recién en el panel real.
+   - `traza` corre con `cwd` en el proyecto, y Python no debe dejar `__pycache__` en la carpeta del plugin, porque cambiaría su `contentHash` (sin comprobar; `python3 -B` lo evita).
+2. **Con el plan aprobado,** crear los pasos (`### Tarea <n>`) y traspasar en `medium`. No se arranca código hasta que «Sin arrancar» esté en `main` y se lo traiga a esta rama.
+3. **Cuando el supervisor avise que el arreglo del panel está instalado:** captura real a 371 px con `orca plugin shot`, comparada con `notas/comparacion-titulos.png`, columna b); mirar que la antigüedad se dibuje a 12 px y, cuando haya, «Cerrada», «Suspendido», «Dormida» y «Te toca».
+
+**Decisiones propias:** la 8.4 no se corrió, porque la consulta a Fable del 2026-12-24 (`consultas/fable-spec-respuesta.md`) ya resolvió el contrato entre `traza` y el panel, que es interno; lo agregado después son frases de ese contrato.
+**Réplica:** `linea.py` y las fuentes quedaron en el scratchpad de esta sesión, `/tmp`, que un reinicio borra; el dibujo está en `notas/propuesta-linea.png`.
+**Dato para otras veces:** `ls` sin argumentos dentro de un comando se cuelga (el alias a `eza` lee la entrada estándar); usar `command ls`.
+
+**Pendientes:** sin preguntas abiertas, workers activos, gates, despertadores ni procesos de fondo. Sigue abierta la tarea `espera:` por la instalación (`task_4ccc4e83987b`). Pestaña de esta sesión: `term_09ccfc1a-bbc7-4e65-b775-ecfbf47dc209`.
