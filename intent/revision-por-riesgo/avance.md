@@ -539,7 +539,7 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · guardia: cambiar el w
   del estado, dos pasadas mandaron un solo mensaje (`msg_ec5e76d71f29`).
 - **Falla abierta: ese mensaje no despertó al supervisor.** Estaba quieto (`done`, sin borrador a la vista) y seguía con `delivered_at` vacío y sin leer a los 3 minutos; uno del
   orquestador, un minuto antes, llegó en 1 s.
-causa: sin confirmar, algo propio de la pestaña del supervisor retiene la entrega · capa: pendiente · cambio: repetir el envío a esa pestaña quieta con `--json --full` y leer si trae `recipient_delivery_held`
+causa: Orca retiene el correo de una pestaña que da por ocupada con texto sin enviar; evidencia en la sección siguiente · capa: ninguna, es una protección de Orca y el aviso se demora pero no se pierde · cambio: ninguno en la guardia; para ver un borrador se lee el campo `draft` de `orca terminal read --screen --json`, porque la pantalla lo omite
 - **Descartado:** que sea por mandar desde la misma pestaña que recibe. El mismo camino (systemd, `--from` la dueña del run) hacia el orquestador llegó en 1 s (`msg_de65dd9d3a88`).
   Sin mirar: el supervisor mostraba «1 agent» en segundo plano, y su pestaña había terminado el turno un minuto antes. Orca es 1.4.323; la prueba del 25/12 fue con otra pestaña.
 - **Lo próximo, en orden:**
@@ -551,3 +551,11 @@ causa: sin confirmar, algo propio de la pestaña del supervisor retiene la entre
 - **Para deshacer:** `git config --local --unset supervisar.chequeos` en la carpeta principal apaga el aviso. No se cumplió la señal del plan (falla, pasa el minuto o repite avisos).
 - **Descartes y riesgos aceptados:** los del traspaso anterior; la prueba final es `r_1bb7bb56f684`. El `gh` simulado y la copia del estado están en `/tmp/rpr-vivo.68QN`.
 - **Workers, despertadores, procesos y preguntas abiertas:** ninguno. Turno de `main`: sigue siendo nuestro.
+
+## 2026-12-26 · comprobación en vivo del rojo, cerrada · sesión 1bd4bdf1-b24d-432e-8c65-36a00bcd82f2
+- **Pasa:** `msg_ec5e76d71f29` se entregó solo a las 17:16:37, 7 minutos después de enviado, sin que nadie tocara la guardia. Despertó al supervisor quieto, que abrió el enlace,
+  vio la corrida en verde y no delegó nada (`msg_4ebbadda0644`).
+- **Por qué demoró:** un alta mandada a las 17:13:01 a la misma pestaña volvió con `recipient_delivery_held`: «has typed text that is not sent yet». Los dos mensajes se entregaron en
+  el mismo segundo. El motivo se leyó en el alta; que el aviso esperara por lo mismo se deduce de esa entrega conjunta.
+- **Hasta cuándo:** según el código de Orca 1.4.323, la retención por borrador vence a los 10 minutos de la última tecla. No se comprobó si acá venció o si se vació el borrador.
+- **Riesgo aceptado:** con texto a medio escribir en la pestaña del supervisor, un rojo puede llegar unos minutos tarde. No cambia la guardia.
