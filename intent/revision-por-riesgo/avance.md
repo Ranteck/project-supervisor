@@ -388,3 +388,13 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
 - Worker lanzado: `ctx_fb0a3bc93fbb` (Sonnet, medium, `claude-personal`), rama `revision-por-riesgo/p14`, worktree `revision-por-riesgo-p14`.
 - **Al recibirlo:** revisar el diff, correr sus pruebas y mandarle a Denis el diff exacto de `SKILL.md`, que viene en un commit aparte.
 - **Cruce a mirar:** `fix/tope-skill` pone un tope de 43.000 bytes a `SKILL.md`, que hoy pesa 41.439; el encargo le pide no pasar de 42.200.
+
+## 2026-12-25 · entrega del paso 6, en revisión · run run_963369fe54ed · msg_ff17b3763903
+- Commits `67844a97` (guardia) y `93e19193` (`SKILL.md`), en `revision-por-riesgo/p14`, sin integrar. Diff leído; `test_guardia` (50) y `test_skill`
+  (7) en verde, corridos por el orquestador. `tests/ci.py` completo en verde, informado por el worker.
+- **Pregunta abierta:** `msg_2497515581a3`, OK de Denis al texto de `SKILL.md`; frena el paso 6 (`gate_cd89d231968c`).
+- **Adversario:** `ctx_8eead1622d49` (Gemini), rama `revision-por-riesgo/p15`, hijo del paso 5. Después: `/code-review` y `pr-review-toolkit`.
+- **Tiempo por pasada, según el worker:** 57 s en el peor caso sin caída; con una caída en la misma pasada, 82 s (antes 74), con corte de systemd a los 90.
+- **Prueba en curso:** un `status` desde systemd a este mismo run, para ver si despierta a una sesión quieta («prueba: despertar desde systemd»).
+- `main` estaba en rojo (`d41f32c4` y `92b0ebdb`), por una prueba de `test_responder.py`; el supervisor ya tiene el arreglo en `fix/lote-chicos`
+  (`msg_d2c49b234baa`).
