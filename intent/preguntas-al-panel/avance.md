@@ -591,3 +591,16 @@ Traspaso por contexto, a `claude-personal`, effort medium. Pestaña `term_861116
   4. Borrar el worktree y la rama `pap-final3` (prueba final, `ctx_60064162c6d7`) y el de la comprobación.
   5. El intent sigue abierto hasta la medida, desde el 2027-01-01 a las 19:40 (comando en `intent/deuda.md`). Antes de cerrar la pestaña, dejar un `espera:` con ese motivo (`supervisar`, paso 11).
 - **Falta decirle a Denis:** nada que no se le haya dicho en la pestaña o por el supervisor.
+
+## 2026-12-26 · comprobación en sesiones reales nuevas · sesión c33a3359-4404-48d4-b8f3-e99c61499220
+Worker `ctx_e4c52b58824b` (Sonnet medium), sobre `832d6cad`, con sesiones de Haiku 5.5 en `claude-personal` y el plugin instalado, sin `--plugin-dir`. Sin señal para volver atrás: 9 turnos frenados, uno solo por turno, y todos terminaron.
+- **Olvidada → cumple:** un freno, la mandó y `estado --json` la dio en `questions`.
+- **Calla → cumple en la pestaña del supervisor:** un freno, el turno terminó y salió la fila `sin_mandar`. En la del orquestador salieron el freno y el archivo de aviso, pero la fila no se pudo ver: la pestaña de prueba estaba en el worktree del worker y no en el repo descartable. Ese caso lo cubrió la prueba final.
+- **Sin pregunta → cumple,** con supervisor y sin él.
+- **Arreglos nuevos → cumple:** con `cache` abierta, `_cache` se frenó una vez; repetir «cache» sin comillas invertidas, no.
+- **Hooks:** `traspaso` y `sin-mandar` corrieron una vez por `Stop`, también debajo de `/home/denis`. Corren desde `~/Proyectos/project-supervisor`, no desde la caché: lo que se mergea en esa carpeta ya es lo que corre.
+- **Versión probada:** a las 14:33 entró `sin-arrancar` en `main` (`b867c8aa`), que cambia `estado` y no el control. Los casos 1 a 3 corrieron antes; el 4 (14:36), ya con ese `main`.
+- **GitHub sobre `832d6cad`:** `Sincronizar espejos`, verde. `chequeos` seguía corriendo al publicar este registro, que solo cambia documentos.
+- **Aparte, a `intent/deuda.md`:** `traspaso` manda y anula una pregunta de más al empezar una sesión (de `186874cc`, anterior a este intent).
+- **Quedó sin borrar:** los runs de prueba `run_dac3c23dea05` y `run_b33012d3c29c`, los transcripts `pap-check-*`, y las líneas y archivos de `traspaso` de esas sesiones.
+- **Limpieza:** borrados los worktrees y ramas `pap-final3` y `pap-instalado2`.
