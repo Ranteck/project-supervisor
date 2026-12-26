@@ -528,3 +528,6 @@ Perfil `claude-personal`, alta `msg_94a5293bd16c`. Entrega `msg_fe12a47e6ec0` (`
   vieja del grupo caído, y la que comprueba que Cerrada no aparece, que con el nombre viejo pasaba en vacío.
 - **Checks corridos de nuevo en su rama:** `orca plugin check`, exit 0; `orca plugin test`, 696 de 696.
 - **Sin verificar:** el recuadro en Orca real. El adversario (6.4), los audits, el `/code-review` y `review-pr` no vieron este cambio; van con `main` adentro.
+
+**Turno de `main`** (supervisor, `msg_90d83d9ed781`): `main` y `origin/main` en `d41f32c4`, con `preguntas-al-panel` y `respuesta-tras-traspaso`; sin `4b364e7`. Ensayo del merge: chocan trece archivos. Lo resuelve `ctx_98ca23fe3e13` (Sonnet 5.6 medium), rama
+`observabilidad-panel/merge-main`, encargo `notas/merge-main.md`. El aviso «Todavía sin leer» pasa a nombrar «Cerrada, no sigue sola», por pedido del supervisor en ese mensaje. Al integrarlo: release, y sobre ese commit adversario, `/code-review`, `review-pr`, audits y suites.
