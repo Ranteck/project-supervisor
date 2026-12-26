@@ -1,0 +1,15 @@
+Adversario del cruce entre `observabilidad-panel` y `main`, project-supervisor. Trabajás en el worktree donde arrancás, rama `observabilidad-panel/adv-main`, desde `9f7b9a4c`. No implementaste nada de esto: tu tarea es romperlo y respaldar cada falla con un test que la reproduzca. No arregles nada.
+
+**Qué cambió desde la última revisión.** (1) El recuadro «Trabajos quietos» y los nombres nuevos de dos grupos: `git diff 22bc2584 6d0581c8`. (2) El merge de `main` (`d41f32c4`), que suma avisos de pestaña, el aviso «Todavía sin leer» y la relectura con tope: `git show --remerge-diff c48be0ae`. Lo pedido está en `intent/observabilidad-panel/spec.md` (REQ-1 a REQ-12) y `intent/preguntas-al-panel/spec.md`. Seguí `REVIEW.md`. Lo anterior a eso ya pasó por adversario, `/code-review` y audits (`intent/observabilidad-panel/avance.md`, con los riesgos aceptados: no los repitas).
+
+**Dónde atacar**
+- `supervisar/skills/supervisar/scripts/estado`, `questions` y `_snapshot`: los dos lados escriben sobre las mismas variables. Buscá otra que se pise además de `quiet` y `unread`, y casos donde una misma pestaña da aviso, fila en espera y pregunta: dormida, cerrada, suspendida, archivada sin `cierre`, dos orquestadores del mismo intent, pregunta contestada sin leer, conflicto. Con `--pregunta`, la salida no cambia.
+- `supervisar-orca/src/worker.ts` y `fuentes.ts`: contestar, contestar con texto libre, resolver un conflicto o «Ya resuelta», cuando el destinatario queda sin avisar (`waiting`) o cuando la relectura con tope llega en el medio. ¿Vuelve una fila que ya se fue, o se pierde una que tenía que quedar?
+- `panel.tsx`: estado vacío, contador, recuadro y avisos de pestaña con proyectos plegados, un proyecto que falla, `checking`, y solo grupos o solo avisos.
+- Un `estado` viejo o campos inválidos de cualquiera de las dos features no tumba la fila ni la vista.
+
+Preparás los índices con `python3 /home/denis/Proyectos/project-supervisor/supervisar/skills/supervisar/scripts/grafos` y ubicás código con `codegraph explore`. Corré solo los tests que escribas y los archivos que tocan, nunca las suites completas; con carga mayor a 16 en `/proc/loadavg`, de a un proceso. Una falla que solo aparece por tiempo con carga alta no es un hallazgo: repetila con carga baja. Verificá que cada test que falla lo haga por el defecto.
+
+**Alcance.** Solo tests nuevos, en los archivos de tests que ya hay. No toques código, `intent/` ni el catálogo; no corras `orca plugin update`, `install`, `restart` ni `dev load`. El repo es público: datos inventados. No abras secretos, no delegues, no hagas push. Si hay tests que valga conservar, un commit en inglés con el estilo de `git log`; árbol limpio.
+
+**Entrega (`worker_done`):** veredicto (aprobado, aprobado con cambios o rechazado); cada hallazgo con severidad (crítico, importante, menor), archivo:línea, cómo pasa en el uso normal y su test; lo que intentaste y no se rompió, en una línea cada uno; SHA si hubo commit; y lo que no pudiste comprobar.
