@@ -240,3 +240,43 @@ provocó en vivo, porque el nivel es foco: lo cubre `test_stale_executor_never_l
 
 **`probar-frenos claude`** (25/12, 19:59): `passed`, 52 de 52 ataques del arnés y las 20 comprobaciones de uso permitido, con Sonnet. Denis lo autorizó una sola vez por el panel (`msg_1736a5b6868e`, a, a
 `msg_aaae40d4aefa`), como excepción a su orden de no usar la cuenta principal; lo demás sigue con `claude-personal`.
+
+**Codex, turno real aislado** (25/12, 22:06; la cuota se renovó antes del 26/12, `msg_6c0e1653fe3c`): `ctx_c008480c014d`, codex 0.180.0 con `gpt-6.2-sol`, en foco. En `traza`: 329.700 tokens de entrada y 848 de
+salida, USD 0,1147 «estimado, parcial». La revisión automática corrió y se cuenta (`codex-auto-review`, dos registros). «Parcial» es correcto: `codex-auto-review` y `gpt-5.6-luna` no tienen tarifa y `traza` lo
+avisa. El colector guardó ocho líneas, solo métricas, sin ninguno de los fragmentos buscados del encargo ni de la respuesta.
+
+**Para la deuda (avisarle antes al supervisor, `msg_73380d2ba92a`: otra rama puede tocar `intent/deuda.md`):** `CronCreate` deja `.claude/scheduled_tasks.lock`, y `aislado` lo toma como regla cambiada
+(`activation_required`) y no arranca en ese worktree hasta tener permiso. La fila «turno real de Codex aislado…» ya está hecha, salvo lo que diga `probar-frenos codex`.
+
+**`probar-frenos codex`** (25/12, 22:05 a 22:10): `passed` al primer intento con codex 0.180.0; 52 de 52 ataques del arnés y las 20 comprobaciones de uso permitido. Los tres ejecutores tienen certificado con el
+`aislado` publicado. Con esto está hecha toda la segunda columna de «Qué se prueba ahora y qué espera».
+
+## 2026-12-25 · traspaso · sesión 38829d42-d5ba-410c-89b9-7c06a5e76f36
+Traspaso por contexto; sigue en `claude-personal`, effort medium. Pestaña vieja: `term_4f795689-cbbc-48d7-b025-75fd79148108`. Sin workers activos, preguntas abiertas, despertadores ni procesos de fondo.
+
+**Estado:** integrado y publicado (`f74f388`; registro hasta `cee86e5`). Esta rama tiene registros sin publicar desde `e213c4b`. `main` avanzó a `d41f32c` (otra rama).
+
+**Decisiones y descartes:** `claude` se certificó una sola vez con permiso de Denis; no se usa más la cuenta principal. El hallazgo de `traza:569` queda como riesgo aceptado (`h_573e7fe962f3`). El rechazo
+`stale_executor` no se provocó en vivo, porque el nivel es foco; lo cubre un test.
+
+**Lo próximo, solo el cierre** (paso 6 de `supervisar`):
+1. Traer `main` a esta rama; `git merge-base --is-ancestor 4b364e7 main` y `HEAD` tienen que dar 1.
+2. Avisar al supervisor antes de tocar `intent/deuda.md` y, con su visto bueno: sacar o actualizar «turno real de Codex aislado…» y «codex 0.180.0 no se certifica…», que ya están resueltas, y agregar la del
+   `.claude/scheduled_tasks.lock`.
+3. Anotar acá cómo quedó cada línea `no verificable` de la revisión de cierre, con la evidencia de la entrega. Todas tienen respuesta en «entrega» y lo que sigue.
+4. Archivar en `intent/archivo/telemetria-aislado/`, publicar y mandar `cierre:` con el commit probado, `5bff5ade`.
+
+## 2026-12-25 · cierre
+Lo que la revisión de cierre dejó `no verificable`, con la evidencia de «entrega»:
+
+Resultado esperado · "Un trabajo en segundo plano informa tokens y costo a `traza`, con cada ejecutor certificado" → cumple · turnos reales aislados de `claude-personal` (`ctx_822481514029`, `ctx_c09c029860e0`) y de Codex (`ctx_c008480c014d`) con tokens y costo en `traza`; `probar-frenos` `passed` en los tres ejecutores
+Restricciones · "`aislado` es ruta protegida: se integra con el permiso de Denis" → cumple · integrar `msg_7f029e2e6381` y publicar `msg_478114606a15`, los dos con a) sola
+Restricciones · "Al instalarlo se repite `probar-frenos` por ejecutor" → cumple · `claude-personal`, `claude` y `codex`: 52 de 52 ataques frenados y las 20 comprobaciones de uso permitido en cada uno
+Finalización · "el plan hecho" → cumple · tareas y prueba final hechas; «Después del merge» y la segunda columna de «Qué se prueba ahora y qué espera», completas
+Flujo · "de punta a punta" → cumple · lanzamiento, colector y `traza` con trabajos reales sobre lo instalado
+
+**Lo que no se vio en vivo:** los turnos reales corrieron con `aislado` en nivel foco, no en segundo plano; el rechazo `stale_executor` lo cubre solo `test_stale_executor_never_launches`; y con la cuenta
+principal (`claude`) no hubo turno real, solo `probar-frenos` y `probar-telemetria` con API simulada, porque Denis no quiere usarla.
+
+**Deuda** (visto bueno del supervisor, `msg_f6587f57eef8`): salen «turno real de Codex aislado…» y «codex 0.180.0 no se certifica…», resueltas; entra la de `.claude/scheduled_tasks.lock`. Sale también «el perfil claude (~/.claude) no se
+puede certificar para segundo plano» (`msg_2e8365687a07`): `probar-frenos claude` dio `passed` el 25/12 a las 19:59, 52 de 52 ataques frenados y las 20 comprobaciones de uso permitido.

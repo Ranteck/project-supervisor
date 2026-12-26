@@ -383,3 +383,38 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
   Falta ver que despierte a una sesión quieta. Orca retiene el mensaje si el destinatario tiene un borrador: eso no es un envío fallido.
 - **Al cerrar:** pedir OK a Denis para borrar con `-D` las ramas locales p1 a p12; nunca pushear p3 a p8.
 - **Workers, despertadores, procesos y preguntas abiertas:** ninguno. Commits de registro sin pushear. No se corrieron las pruebas tras traer `main`.
+
+## 2026-12-25 · paso 6 en marcha · run run_963369fe54ed
+- Worker lanzado: `ctx_fb0a3bc93fbb` (Sonnet, medium, `claude-personal`), rama `revision-por-riesgo/p14`, worktree `revision-por-riesgo-p14`.
+- **Al recibirlo:** revisar el diff, correr sus pruebas y mandarle a Denis el diff exacto de `SKILL.md`, que viene en un commit aparte.
+- **Cruce a mirar:** `fix/tope-skill` pone un tope de 43.000 bytes a `SKILL.md`, que hoy pesa 41.439; el encargo le pide no pasar de 42.200.
+
+## 2026-12-25 · entrega del paso 6, en revisión · run run_963369fe54ed · msg_ff17b3763903
+- Commits `67844a97` (guardia) y `93e19193` (`SKILL.md`), en `revision-por-riesgo/p14`, sin integrar. Diff leído; `test_guardia` (50) y `test_skill`
+  (7) en verde, corridos por el orquestador. `tests/ci.py` completo en verde, informado por el worker.
+- **Pregunta abierta:** `msg_2497515581a3`, OK de Denis al texto de `SKILL.md`; frena el paso 6 (`gate_cd89d231968c`).
+- **Adversario:** `ctx_8eead1622d49` (Gemini), rama `revision-por-riesgo/p15`, hijo del paso 5. Después: `/code-review` y `pr-review-toolkit`.
+- **Tiempo por pasada, según el worker:** 57 s en el peor caso sin caída; con una caída en la misma pasada, 82 s (antes 74), con corte de systemd a los 90.
+- **Prueba en curso:** un `status` desde systemd a este mismo run, para ver si despierta a una sesión quieta («prueba: despertar desde systemd»).
+- `main` estaba en rojo (`d41f32c4` y `92b0ebdb`), por una prueba de `test_responder.py`; el supervisor ya tiene el arreglo en `fix/lote-chicos`
+  (`msg_d2c49b234baa`).
+- **Despertar, comprobado (23:06):** un `status` lanzado con `systemd-run --user`, con el PATH de la guardia y `--from` la pestaña dueña del run,
+  despertó a esa pestaña quieta (`msg_b84f6fe153c1`). No hace falta `--type`. Queda repetirlo con el supervisor después del merge.
+- `/code-review medium` lanzado sobre `418acd39...93e19193`.
+- **Pregunta vigente:** `msg_e926623485e4`, reemplaza a `msg_2497515581a3`; trae el texto corregido de la regla, que todavía no está en el código.
+- **`/code-review` terminado, confirmado por lectura.** Se arregla junto con lo del adversario, en un solo worker: (1) relanzar la última corrida
+  hace que `gh` devuelva la anterior y sale un rojo viejo: guardar el id más alto visto, ignorar menores y limpiar `notificado` ante un verde;
+  (2) regla: no lanzar dos arreglos del mismo rojo; (3) regla: confirmar el rojo en el enlace; (4) regla: abrir uno nuevo sin aprobación;
+  (5) distinguir falta de sesión de `gh` (salida 4) de las otras fallas.
+- **Adversario terminado** (`msg_d2e838eecef8`): aprobado con cambios; 14 tests en rojo, corridos y contrastados por el orquestador. Un «crítico» se
+  descarta: el supuesto cuelgue de `gh` no se reproduce, el tope corta a los 18 s. Desenlaces en `hallazgos.jsonl` (`r_5ad761657138`, `r_37146e148e05`).
+- **Arreglo en marcha:** `ctx_fb592de157e2` (Sonnet, low), en `revision-por-riesgo/p14`, solo la guardia y sus tests. `p15` no se integra: sus casos útiles
+  pasan a `test_guardia.py`.
+- **Falta:** respuesta a `msg_e926623485e4` y poner ese texto en `SKILL.md`; revisar el arreglo; `pr-review-toolkit`. A la deuda en el cierre: `orca repo
+  list` con bytes inválidos corta la pasada de la guardia (anterior a este cambio).
+- **Regla aprobada por Denis** (`msg_e926623485e4`, a; respuesta `msg_1d9fce9f1449`): texto exacto en esa pregunta. Gate resuelto. Se lo pasé al worker
+  del arreglo, en un commit aparte; al revisar, comparar palabra por palabra.
+- `main` (`288db0b0`) traída a esta rama; `4b364e7` sigue sin ser ancestro. **Orden de integración** (`msg_37b507860d29`): `observabilidad-panel`,
+  «Sin arrancar» y después esta rama.
+- **Arreglo leído** (`83606f34` y `c5bb36f2`): cumple lo pedido y la regla es idéntica a la aprobada. Falta el `worker_done` con la suite completa.
+- `pr-review-toolkit` (tests, errors, comments; Sonnet) en curso sobre `418acd39...c5bb36f2`; sin `types`, porque el cambio no agrega tipos.
