@@ -477,3 +477,101 @@ deuda · pruebas · impacto 1 · riesgo 1 · esfuerzo 1 · las filas de aviso de
 - **De otro intent, sin investigar:** en la sesión de prueba debajo de `/home/denis`, `traspaso` registró `sin_turnos`, publicó «el traspaso de … no se completó» y lo anuló cinco segundos después.
 - **Restos de la prueba:** los runs `run_03a0841ee36d`, `run_66d7b57954b9`, `run_8639a28c9165` y `run_ddf180710169`, y tres líneas en `traspaso.log`.
 - **Falta para cerrar:** desde el 2027-01-01 a las 19:40, `medir.py` sobre las sesiones del supervisor y de los orquestadores (REQ-9). Hasta tener ese resultado, el intent sigue abierto y sin archivar.
+
+## 2026-12-25 · revisión de Codex, después de instalar · `r_e239c867b418`
+La cuota volvió el 25/12 a las 21:59 (`msg_987e3da28b92`). `ctx_be4e47d5fb50`, `gpt-6.2-sol` medium, sobre `f74f3880..e5d655f2`: **rechazado** por dos pérdidas de preguntas. Todo comprobado en el código y repetido con sus casos (`encargos/codex-repro/` en la carpeta de git del worktree).
+- **Importante, se arregla (REQ-2):** en un mismo turno, frenada por A, manda A, cierra preguntando B y `traspaso` lo hace seguir: el `Stop` siguiente apaga el aviso de B, porque el envío de A es posterior a `freno_at`. Pasa con `decision: block` y con `additionalContext`. `test_sin_mandar.py` termina en el segundo `Stop`.
+causa: `freno_at` y `frenadas` se conservan al sumar una pregunta nueva, aunque lo anterior ya se haya mandado · capa: test · cambio: caso de tres `Stop` en `test_sin_mandar.py` (`a08d2b26`), rojo antes y verde después
+- **Importante, se arregla (REQ-1):** con «¿Borro `cache`?» abierta, «¿Borro `_cache`?» pasa por la misma; igual con `dist/` y `dist/*`.
+causa: `clave()` saca las marcas de formato también dentro del código · capa: test · cambio: casos en `test_reconocer.py` y `test_sin_mandar.py` (`c51c7f93`), rojos antes y verdes después; con y sin comillas invertidas sigue siendo la misma pregunta
+- **Menor, se queda así (REQ-6):** en `turno-noche`, el cartel de permiso igual sale como aviso. Denis lo eligió (`msg_0d218b5f3015`, a) y el spec lo aclara.
+- **Descartado:** reescribir la pregunta como afirmación deja un aviso; es el costo aceptado de la decisión 2 (cambio del 2026-12-25).
+- **Convivencia con `fix/lote-chicos`** (`a2e41c89`), medida en nueve sesiones reales con `claude -p`: con `additionalContext` se conserva el `prompt_id`, hay un solo `Stop` más, y si los dos hooks responden a la vez le llegan los dos textos al agente.
+
+### Plan del arreglo (aprobado por Denis, `msg_c701da7b4982`, a)
+1. Tests rojos: los tres `Stop` (B distinta, y B repetida en el tercero) y las rutas que solo difieren dentro del código.
+2. `sin-mandar`: si lo frenado antes ya se mandó y queda una pregunta nueva, el aviso pasa a ser solo de esa, con el momento de ese `Stop`: un envío anterior ya no la cubre.
+3. Comparación: si las dos preguntas traen código, ese código tiene que ser igual, sin sacarle marcas. Si una no lo trae (el agente perdió las comillas invertidas al mandarla), se compara como hoy, para no frenar de más.
+4. Una precisión en cada decisión (1 y 2). No cambian `traspaso`, `estado` ni el panel, así que no hay release nuevo ni audits.
+5. Worker nuevo, adversario, suites completas, prueba final acotada y permiso del freno para integrar y publicar.
+
+## 2026-12-25 · traspaso · sesión e4f9dc7f-8007-4048-99df-357e2aceac21
+Pestaña `term_eec36268-dbcb-492b-aeff-c2161d7a3edd`. Traspaso por contexto, a `claude-personal`. Sin workers activos, preguntas abiertas, despertadores ni procesos de fondo. `main` tiene el control instalado (sección «entrega»); los dos arreglos de Codex están solo en esta rama, sin pushear.
+- **Arreglo aceptado** (`e0474a2a`, `ctx_381ef266c71f`, `task_9ab68c473cce`): diff leído; sin tests existentes cambiados. Corridos por el orquestador: `test_reconocer`, `test_sin_mandar` y `test_sin_mandar_adversario` (119), `test_estado` (142), `test_traspaso`, `test_skill` y `test_catalogo` (105), `test_medir` y README, OK. Sin el arreglo, los tests nuevos fallan (9 fallas y 1 error).
+  - **Corrección al plan:** `frenadas` conserva lo ya mandado y solo se mueve `freno_at`. Sacarlo, como pedía el encargo, daba un aviso falso al repetir la pregunta mandada.
+  - **Costo que informó el worker, sin decidir:** una pregunta con dos códigos, repetida conservando solo uno entre comillas invertidas, se frena de más. Mirarlo con lo que traiga el adversario.
+- **Lo próximo, en orden:**
+  1. Adversario (house rules 6.4) con `encargos/adversario-codex.md`, en un worktree nuevo desde el HEAD de esta rama.
+  2. A la vez, `/code-review medium origin/main...feat/preguntas-al-panel`: el arreglo no es trivial.
+  3. Traer `origin/main`, control de `4b364e7` y suites completas: `suites/correr.sh` en la carpeta de git de este worktree, sobre `git worktree add --detach /var/tmp/pap-suites <sha>`, con la carga bajo 16. No cambia `supervisar-orca/`: sin release nuevo ni audits, salvo que `main` lo pida.
+  4. Prueba final acotada al arreglo (base: `encargos/prueba-final-2.md`; completar el SHA y sumar los dos casos de Codex).
+  5. Pedir al supervisor el turno en `main`; `freno pedir` para integrar en `main` y publicar en `origin/main`, con el diff ya commiteado, y las dos preguntas al panel con su texto exacto.
+  6. Mergear, control de `4b364e7`, push y `claude plugin update project-supervisor@project-supervisor` en los dos perfiles, alcances `user` y `project`, desde `/home/denis`. Comprobar en una sesión nueva y anotar.
+  7. El intent sigue abierto hasta la medida, desde el 2027-01-01 a las 19:40 (comando en `intent/deuda.md`).
+- **Falta decirle a Denis:** nada que no se le haya dicho en la pestaña.
+
+## 2026-12-26 · adversario y /code-review de los arreglos de Codex · sesión b4accd2a-5655-4dee-a1c5-c9faa6173a73
+Rama con `main` en `288db0b0`. La PC se apagó el 25/12 a las 23:54 y cortó al worker del arreglo; Denis aprobó retomar (`msg_6f0fc73fa3f0`, a).
+- **Adversario** (`ctx_9ca78960c0d1`, Sonnet medium, `r_77690bf17d8a`): los dos arreglos aguantan 150.000 secuencias al azar, 200.000 comparaciones y 29 mutaciones, sin doble freno. Sumó 10 tests que quedan.
+- **`/code-review medium`** (`r_fd95042a57c7`): sin defectos importantes nuevos; marcó como anterior al cambio la misma falla que el adversario.
+- **Importante, arreglada (REQ-2, `h_51972b76471e`, `771d1007`):** frenada A, el agente termina con B nueva sin mandar nada, otro hook lo hace seguir y manda A: el aviso de B se apagaba. No la cubría el costo aceptado, que es de dos preguntas frenadas juntas.
+causa: B entraba en `frenadas` sin haber salido en un freno y un solo envío resolvía todo · capa: test · cambio: `TercerStopTest` y `TandasTest` en `test_sin_mandar_adversario_arreglo.py`, dos rojos antes y verdes después; un envío por tanda
+  - El worker (`ctx_97708c766bd9`) dejó el código, los tests y los textos sin commitear; el orquestador los revisó, corrigió una palabra del README y corrió 106 tests del control, `test_reconocer` y README, OK.
+  - **Test existente cambiado:** el final de `test_dos_frenadas_y_repetir_solo_una_con_msg_id_deja_aviso` fijaba la regla vieja (un envío para dos preguntas de `Stop` distintos). Ahora pide uno por tanda.
+  - Al azar (30.000 secuencias), las preguntas nuevas perdidas con un envío posterior bajan de 2.432 a 1.250. Las que quedan son el costo aceptado de no comparar frase por frase: dos de una misma tanda, o envíos que no eran de esa pregunta.
+- **Riesgo aceptado, menor:** una pregunta con dos códigos, mandada con uno solo entre comillas invertidas, se frena de más (`h_1995dc7d3e74`); varios `msg_…` juntos en un mismo código dejan un aviso de más (`h_53bf22f4cf40`).
+- **Suites completas** sobre `79256ab3`, OK: `ci.py` en ocho partes (1.678 corridas, 0 fallas), `plugin.sh`, `orca plugin check` y `orca plugin test`. Después se trajo `main` en `b11fb88b` (`observabilidad-panel`), con un conflicto solo en `intent/deuda.md`; sobre `a52ec9a2`, los módulos del control, `estado`, catálogo y skill (307 tests) y README, OK. El release del catálogo sigue valiendo: esta rama no toca `supervisar-orca/`.
+
+## 2026-12-26 · prueba final · run run_8c36e1fb7718 · task_0c9ffdc34bf0
+prueba final: aprueba · commit 91166a2bf40738ab873064b1516f9467c12e385a
+git rev-parse HEAD + git status --porcelain (antes) → exit 0 (coincide, estado vacío)
+nivel --proyecto "$PWD" → exit 0 (foco; no corrí firma verificar)
+grafos → exit 0 (al_dia)
+cd supervisar/tests && python3 -B -m unittest test_reconocer test_sin_mandar test_sin_mandar_adversario test_sin_mandar_adversario_arreglo test_estado test_traspaso test_skill test_catalogo test_cierre → exit 0 (459 tests; un proceso por módulo, en paralelo)
+python3 -B -m unittest intent/preguntas-al-panel/test_medir.py → exit 0 (9 tests)
+orca plugin check supervisar-orca → exit 0
+orca plugin release-entry supervisar-orca --json → exit 0 (contentHash ff7c6dea…c53e igual al último release; el commit del catálogo, 206e1804, es el de git subtree split)
+bash tests/readme.sh → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0
+python3 tests/ci.py → exit 0 (VERDE, 1701 corridas, 0 fallas, 0 salteadas, 13 excluidas)
+bash tests/plugin.sh → exit 0 (1561 tests, 10 fallas esperadas)
+orca plugin test supervisar-orca → exit 0 (728/728)
+Las tres suites corrieron en serie porque la carga estaba en 20,56.
+Escenarios: 15/15 con hook por stdin, estado --json real, HOME y repo en /tmp y el orca falso de test_sin_mandar.py ampliado con agentes y pantallas (/tmp/pf91/escenarios/escenarios.py).
+Se olvidó de mandarla → pasa (incluye una retórica)
+Insiste → pasa (aviso sin_mandar sin texto; se va cuando la pestaña trabaja)
+Ya está en el panel → pasa (mismo texto y msg_…)
+Ya contestada → pasa (el supervisor recibe la respuesta; nada nuevo en el panel)
+Cartel → pasa (permiso sin el comando y auto mode con la pantalla capturada; citado sobre el prompt no avisa)
+Afuera o sin panel → pasa (suelta, subagente, worker, repo sin supervisor, turno-noche; con Orca fallando avisa en la pestaña)
+Mandada con otras palabras y repetir la original, sola o como «Te mandé al panel: ¿…?», sin aviso → pasa
+Sin texto de la pregunta en archivo de aviso, sin-mandar.log ni avisos_pestana → pasa
+estado falla tras un freno y queda como aviso (c10cb68b) → pasa
+Dos orquestadores vivos del mismo intent y carpeta, cada pestaña con su aviso (2c43bc9d) → pasa
+Frenada por A, mandada A, cierre con B y otro Stop sin preguntas deja el aviso de B (a08d2b26) → pasa
+`cache`/`_cache` y `dist/`/`dist/*` se frenan; con y sin comillas invertidas pasa (c51c7f93) → pasa
+Frenada A, cierre con B sin mandar y solo A mandada deja aviso; con A y B no (771d1007) → pasa
+Archivo de aviso escrito por sin-mandar de origin/main se lee sin error y no frena dos veces → pasa
+Repo sin supervisor, worker y turno-noche sin freno → pasa
+Entrega y vuelta atrás → pasa (cinco campos completos en plan.md)
+Antes de la prueba final → pasa (suites de esta corrida; 6.4, concilio, /code-review y review-pr en avance.md; origin/main local b11fb88b es ancestro, sin fetch; audits sobre bc1eacb0 y esta rama no cambia supervisar-orca frente a origin/main; release comprobado). Nota: 771d1007 es posterior al adversario y al /code-review; lo revisó el orquestador con tests y acá pasó su caso.
+REVIEW.md sobre git diff origin/main...HEAD → pasa (sin hallazgos graves)
+
+Revisión de cierre (hecha por mí, sin delegar; para los escenarios leí spec y plan):
+Resultado esperado · "Toda decisión que un agente del flujo espera de Denis aparece en el panel…" → no verificable · el mecanismo pasa los escenarios, pero «toda» solo lo mide la revisión de los siete días; quedan fuera por diseño AskUserQuestion y los pedidos sin «?» fuera de la lista
+Resultado esperado · "a los siete días de instalado… no encuentra preguntas a Denis fuera del panel" → no verificable · se mide desde el 2027-01-01 (intent/deuda.md)
+Restricciones · "no depende de una regla que el agente tiene que recordar" → cumple · hook Stop en .claude-plugin/plugin.json:79; frena en la corrida sin que el agente haga nada
+Restricciones · "Lo que llega al panel no saca secretos de la pestaña" → cumple · archivo, registro y avisos_pestana sin el texto; permiso sin el comando
+Restricciones · "Convive con los hooks de traspaso y no rompe el panel, responder ni metricas" → cumple · test_traspaso, ci.py, plugin.sh y orca plugin test en 0
+Restricciones · "En un repo sin supervisor no hace nada" → cumple · escenario sin .git/supervisar/run, salida vacía
+Restricciones · "Cambia reglas de los agentes: pasa por el concilio y pide el OK de Denis" → no verificable · concilio y OK del control ya instalado en avance.md; el OK para integrar este diff nuevo va por freno y no está dado
+Cambios · "2026-12-24: Denis lo aceptó como está por el panel" → cumple · intent.md:2 aceptado
+Fuera de alcance · "Contestar un cartel de permiso desde el panel" → cumple, no entró · el diff no toca supervisar-orca
+Fuera de alcance · "Telegram, el bot y cómo se contesta una pregunta" → cumple, no entró · el diff no toca telegram ni responder
+Fuera de alcance · "Los workers: le preguntan a su orquestador" → cumple, no entró · worker sin run, sin freno
+Preguntas abiertas · las cinco previas y «cómo se reconoce una pregunta» → cumple · respondidas en avance.md; decisión 1 aceptada
+flujo · sin-mandar → estado --json → avisos_pestana → panel → cumple · hook y estado ejercitados; la fila del panel solo por orca plugin test, no la vi dibujada
+finalización · "intent, spec y plan aceptados, plan hecho y nada sin commitear" → cumple · los tres en aceptado; tareas registradas en avance.md (las 17 casillas del plan siguen sin tildar); árbol limpio tras borrar el __pycache__ que dejaron mis corridas
+Deuda nueva: ninguna; la pendiente de este intent ya está en intent/deuda.md.
+
+Las líneas «no verificable» no piden otra decisión: la medida de los siete días ya la aceptó Denis como pendiente (`msg_0683c99de941`, a) y el OK de este diff va por el freno.
