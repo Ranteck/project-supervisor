@@ -406,3 +406,9 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
   hace que `gh` devuelva la anterior y sale un rojo viejo: guardar el id más alto visto, ignorar menores y limpiar `notificado` ante un verde;
   (2) regla: no lanzar dos arreglos del mismo rojo; (3) regla: confirmar el rojo en el enlace; (4) regla: abrir uno nuevo sin aprobación;
   (5) distinguir falta de sesión de `gh` (salida 4) de las otras fallas.
+- **Adversario terminado** (`msg_d2e838eecef8`): aprobado con cambios; 14 tests en rojo, corridos y contrastados por el orquestador. Un «crítico» se
+  descarta: el supuesto cuelgue de `gh` no se reproduce, el tope corta a los 18 s. Desenlaces en `hallazgos.jsonl` (`r_5ad761657138`, `r_37146e148e05`).
+- **Arreglo en marcha:** `ctx_fb592de157e2` (Sonnet, low), en `revision-por-riesgo/p14`, solo la guardia y sus tests. `p15` no se integra: sus casos útiles
+  pasan a `test_guardia.py`.
+- **Falta:** respuesta a `msg_e926623485e4` y poner ese texto en `SKILL.md`; revisar el arreglo; `pr-review-toolkit`. A la deuda en el cierre: `orca repo
+  list` con bytes inválidos corta la pasada de la guardia (anterior a este cambio).
