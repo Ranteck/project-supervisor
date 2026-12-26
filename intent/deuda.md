@@ -27,6 +27,8 @@
 | 20 | turno-noche pasa tareas a Codex/Antigravity sin nombrar repartir despachar: esos relanzamientos pueden quedar sin registro | documentación | 2 | 2 | 1 | intent/reparto-por-cuota/ | — |
 | 20 | review-md: probar que Antigravity/Gemini sigue REVIEW.md sin que el encargo lo nombre, con el mismo cambio y encargo que la prueba de Codex | pruebas | 2 | 2 | 1 | intent/review-md/ | — |
 | 20 | revisión de Codex pendiente (sin cuota hasta el 26/12, informada a Denis) | pruebas | 2 | 2 | 1 | intent/preguntas-al-panel/ | — |
+| 20 | Telegram no pasa por responder: si quien preguntó cerró su pestaña sin haber hecho run-use, la respuesta desde Telegram sigue fallando, y no avisa que quedó sin leer | código | 3 | 2 | 2 | intent/deuda.md | — |
+| 20 | responder --tanda con la pestaña del orquestador ya cerrada no manda nada y sale 0 con results: []; debería decir que no contestó ninguna | código | 2 | 2 | 1 | intent/deuda.md | — |
 | 16 | traza --exportar no borra de Langfuse los spans que ya no genera: hay que borrar la traza antes | código | 2 | 2 | 2 | intent/ | — |
 | 16 | el resumen de metricas no muestra el balde ajeno (US$ 51), y el consumo de worktrees ya borrados de este proyecto cae ahí (Fable, msg_f347e0b92c83) | código | 2 | 2 | 2 | intent/ | — |
 | 16 | metricas --desde no tiene subtotal de Antigravity por run y por modelo: para comparar el gasto de agy entre intents hay que correr metricas por cada uno (Denis, msg_9fa528d38b6d, a; para decidir la tabla de reparto) | código | 3 | 1 | 2 | intent/ | — |
