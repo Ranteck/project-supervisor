@@ -462,3 +462,10 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
 - **Descartes y riesgos aceptados:** en `hallazgos.jsonl` (`r_5ad761657138`, `r_37146e148e05`, `r_b1f120acb361`). El exceso de tamaño de `SKILL.md` (43.137 bytes) lo
   resuelve quien integre `fix/tope-skill` (`msg_1bd1ff2c0494`).
 - **Workers, despertadores, procesos y preguntas abiertas:** ninguno.
+
+## 2026-12-26 · suites en la PC tras traer `main` · run run_963369fe54ed
+- Sobre `72b6d4c2`: `tests/ci.py` completo, VERDE, 1748 corridas y 0 fallas; las 11 pruebas de Python excluidas, en verde; `bash tests/plugin.sh`, exit 0.
+- `orca plugin test`: 759 de 759. La primera corrida, a la par de las otras tres (carga 19), dio exit 144 con dos archivos cancelados y ninguna falla; repetida
+  con carga 7, pasó. El plugin es idéntico al de `main`. No se investigó más: para la prueba final, esa suite va sola.
+- **Sigue:** push de la rama (el freno solo cubre `main`), `chequeos` verde en GitHub y prueba final. SHA de trading-engine a usar: el de `develop`, con su corrida en
+  verde.
