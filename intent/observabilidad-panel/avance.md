@@ -1037,7 +1037,7 @@ Perfil `claude-personal`, por contexto. Nivel foco. Rama `observabilidad-panel/p
 
 **Hecho:** la línea de tiempo, en `main` e instalada (sección anterior). F1+ implementada en `f14dd819`, integrada y con el diff revisado; 840 de 840 según el worker. `orca plugin check` con exit 0 en mi corrida; mi
 `orca plugin test` quedó sin terminar.
-**Revisiones de F1+:** `/code-review medium` (`r_cc2a90ce95b9`) y los tres audits (``), sin nada importante. **Adversario en curso:** `ctx_dfa3bbb7f737`, en `preguntas-w`.
+**Revisiones de F1+:** `/code-review medium` (`r_cc2a90ce95b9`) y los tres audits (`r_45d550a7925a`), sin nada importante. **Adversario en curso:** `ctx_dfa3bbb7f737`, en `preguntas-w`.
 
 **Lo próximo.**
 1. Con la entrega del adversario, un solo arreglo (hijo de `task_472237230527`, en `preguntas-w`) con lo suyo y con esto:
