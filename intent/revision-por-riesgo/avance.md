@@ -398,3 +398,6 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
 - **Prueba en curso:** un `status` desde systemd a este mismo run, para ver si despierta a una sesión quieta («prueba: despertar desde systemd»).
 - `main` estaba en rojo (`d41f32c4` y `92b0ebdb`), por una prueba de `test_responder.py`; el supervisor ya tiene el arreglo en `fix/lote-chicos`
   (`msg_d2c49b234baa`).
+- **Despertar, comprobado (23:06):** un `status` lanzado con `systemd-run --user`, con el PATH de la guardia y `--from` la pestaña dueña del run,
+  despertó a esa pestaña quieta (`msg_b84f6fe153c1`). No hace falta `--type`. Queda repetirlo con el supervisor después del merge.
+- `/code-review medium` lanzado sobre `418acd39...93e19193`.
