@@ -1030,3 +1030,27 @@ deuda · arquitectura · impacto 2 · riesgo 2 · esfuerzo 3 · cada ronda recal
   pidió a Denis que la abra y diga cómo se ve (`msg_45a264ba1734`).
 - **Falta comprobar:** los colores de la barra, el tema claro y la próxima exportación a Langfuse, que mira el supervisor.
 - **Arranca la entrega de aspecto (F1+)** en `observabilidad-panel/preguntas`, desde `cb6de2c3`, con el plan aprobado: `notas/plan-preguntas.md`.
+
+## 2026-12-26 · traspaso · sesión f647be20-3b96-4518-bc31-8f51bb632dd2
+
+Perfil `claude-personal`, por contexto. Nivel foco. Rama `observabilidad-panel/preguntas` (worktree `observabilidad-linea`), desde `main` `cb6de2c3`, sin pushear.
+
+**Hecho:** la línea de tiempo, en `main` e instalada (sección anterior). F1+ implementada en `f14dd819`, integrada y con el diff revisado; 840 de 840 según el worker. `orca plugin check` con exit 0 en mi corrida; mi
+`orca plugin test` quedó sin terminar.
+**Revisiones de F1+:** `/code-review medium` (`r_cc2a90ce95b9`) y los tres audits (``), sin nada importante. **Adversario en curso:** `ctx_dfa3bbb7f737`, en `preguntas-w`.
+
+**Lo próximo.**
+1. Con la entrega del adversario, un solo arreglo (hijo de `task_472237230527`, en `preguntas-w`) con lo suyo y con esto:
+   - el rótulo del proyecto va en `<Box grow minWidth={0}>`: un nombre largo sin cortes empuja afuera el botón de plegar (`h_89c1cf2b2f3a`);
+   - los grupos de proyecto van en `<Stack gap="lg">`, solo si hay alguno: hoy quedan 4 px menos que en el dibujo aprobado;
+   - README, párrafo de la lista: «Una línea separa la cabecera de la lista. Cada proyecto tiene un rótulo chico…» y «con un ícono de terminal a la izquierda y un «?» a la derecha».
+2. Integrar, `orca plugin check` y `orca plugin test` (sola), las suites de Python en partes paralelas y otra pasada corta de los tres audits sobre el último commit.
+3. Traer `main`: el supervisor cambia `scripts/traza` y su copia en `fix/traza-export`; el que entra segundo vuelve a fijar el release en `supervisar/orca-catalog.json` (`msg_d4dc2e568742`).
+4. Prueba final en un worktree limpio. **Pedirle el turno de `main` al supervisor antes de `freno pedir`.** El permiso fija el contenido exacto de la rama, `avance.md` incluido: después de pedirlo no se commitea nada hasta el push.
+5. Merge, `orca plugin update` y `restart`, y `claude plugin update` en los dos perfiles, con `--scope user` y `--scope project` (este, desde `~/Proyectos/project-supervisor`). Después, avisar a la pestaña de Fable
+   (`term_345c3a7b-78ec-4454-b748-3073de69f5ed`) con el commit y el `contentHash`.
+6. Antes de cerrar el intent: al archivarlo, correr `test_cierre.py`; una línea de revisión sin cita entre comillas ya puso `main` en rojo una vez (`msg_34b0e7bc055b`).
+
+**Descartado o aceptado:** flechas distintas en un proyecto plegado y en un grupo cerrado (los íconos los fija el plan); el salto de h2 a h4 para un lector de pantalla (el nivel 3 es el rótulo aprobado).
+**Sin comprobar:** los chequeos de GitHub de `cb6de2c3` (`52014545546`), que seguían corriendo; la línea de tiempo abierta en Orca real y en tema claro; la exportación a Langfuse, que mira el supervisor.
+**Pendientes:** pregunta abierta `msg_45a264ba1734` (¿se ve bien la línea de tiempo?; no frena nada). Sin gates ni despertadores. Pestaña de esta sesión: `term_f84af01d-63da-45d5-b066-387cd3a4fc7a`.
