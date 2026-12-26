@@ -819,3 +819,11 @@ entrega: no se tocan.
 No se pushea `observabilidad-panel/linea` ni sus ramas `linea-t*`: traen de antes `c2d2de75` y `1662354a`, con un párrafo de este archivo que no va al repo público. Las tareas 1 a 4 siguen en local.
 Cuando el supervisor avise que «Sin arrancar» (`sin-arrancar/limpia`) entró en `main`, sin workers trabajando: pasar solo los commits propios encima de `main` (`rebase --onto main dd363ba4`, o el último
 commit compartido), comprobar que `git log -p main..HEAD` no traiga ese párrafo y recién ahí pedir el freno. Antes de eso no se borran ramas ni se reescribe historia.
+
+## 2026-12-26 · captura real de la primera entrega y avance de la línea
+
+- **Panel instalado** (`contentHash` `179f2073…`, igual al último release del catálogo), capturado a 371 px con `orca plugin shot`, tema oscuro: coincide con `notas/comparacion-titulos.png`, columna b).
+  La antigüedad se dibuja al tamaño del nombre del trabajo. Se vieron «En espera» y «Dormida»; no había «Cerrada», «Suspendido» ni «Te toca». La imagen no se guarda: muestra trabajos de otro proyecto.
+- **Sin comprobar:** si se nota el resaltado al apuntar una fila del recuadro y si «Todavía sin leer» lleva a una sección a la vista (`msg_49d3f86011be`). `--act` pide la ventana oculta y no simula el puntero.
+- **«Sin arrancar» está en `main`** (`b867c8aa`). La rebase va cuando no haya workers trabajando: después de integrar la 2 y la 4, antes de lanzar la 3.
+- **Tarea 4** entregada (`1eae0a9d`), diff revisado sin cambios pedidos; los títulos reales (79, hasta 80 caracteres) pasan su validación. **Tarea 2:** Codex se quedó sin cuota y la sigue Sonnet.
