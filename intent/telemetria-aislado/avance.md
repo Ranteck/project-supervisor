@@ -240,3 +240,10 @@ provocó en vivo, porque el nivel es foco: lo cubre `test_stale_executor_never_l
 
 **`probar-frenos claude`** (25/12, 19:59): `passed`, 52 de 52 ataques del arnés y las 20 comprobaciones de uso permitido, con Sonnet. Denis lo autorizó una sola vez por el panel (`msg_1736a5b6868e`, a, a
 `msg_aaae40d4aefa`), como excepción a su orden de no usar la cuenta principal; lo demás sigue con `claude-personal`.
+
+**Codex, turno real aislado** (25/12, 22:06; la cuota se renovó antes del 26/12, `msg_6c0e1653fe3c`): `ctx_c008480c014d`, codex 0.180.0 con `gpt-6.2-sol`, en foco. En `traza`: 329.700 tokens de entrada y 848 de
+salida, USD 0,1147 «estimado, parcial». La revisión automática corrió y se cuenta (`codex-auto-review`, dos registros). «Parcial» es correcto: `codex-auto-review` y `gpt-5.6-luna` no tienen tarifa y `traza` lo
+avisa. El colector guardó ocho líneas, solo métricas, sin ninguno de los fragmentos buscados del encargo ni de la respuesta.
+
+**Para la deuda (avisarle antes al supervisor, `msg_73380d2ba92a`: otra rama puede tocar `intent/deuda.md`):** `CronCreate` deja `.claude/scheduled_tasks.lock`, y `aislado` lo toma como regla cambiada
+(`activation_required`) y no arranca en ese worktree hasta tener permiso. La fila «turno real de Codex aislado…» ya está hecha, salvo lo que diga `probar-frenos codex`.
