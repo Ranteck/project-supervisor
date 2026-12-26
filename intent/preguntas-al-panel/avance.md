@@ -600,7 +600,7 @@ Worker `ctx_e4c52b58824b` (Sonnet medium), sobre `832d6cad`, con sesiones de Hai
 - **Arreglos nuevos → cumple:** con `cache` abierta, `_cache` se frenó una vez; repetir «cache» sin comillas invertidas, no.
 - **Hooks:** `traspaso` y `sin-mandar` corrieron una vez por `Stop`, también debajo de `/home/denis`. Corren desde `~/Proyectos/project-supervisor`, no desde la caché: lo que se mergea en esa carpeta ya es lo que corre.
 - **Versión probada:** a las 14:33 entró `sin-arrancar` en `main` (`b867c8aa`), que cambia `estado` y no el control. Los casos 1 a 3 corrieron antes; el 4 (14:36), ya con ese `main`.
-- **GitHub sobre `832d6cad`:** `Sincronizar espejos`, verde. `chequeos` seguía corriendo al publicar este registro, que solo cambia documentos.
+- **GitHub sobre `832d6cad`:** `Sincronizar espejos`, verde. `chequeos`, verde; también sobre `b867c8aa` y `ca1c4489` (este registro).
 - **Aparte, a `intent/deuda.md`:** `traspaso` manda y anula una pregunta de más al empezar una sesión (de `186874cc`, anterior a este intent).
 - **Quedó sin borrar:** los runs de prueba `run_dac3c23dea05` y `run_b33012d3c29c`, los transcripts `pap-check-*`, y las líneas y archivos de `traspaso` de esas sesiones.
 - **Limpieza:** borrados los worktrees y ramas `pap-final3` y `pap-instalado2`.
