@@ -48,6 +48,7 @@ jobs:
           python-version: "3.14"
       - name: Instalar lo que usan las pruebas
         run: |
+          python3 -m pip install PyYAML==6.0.3
           sudo apt-get update
           sudo apt-get install --yes bubblewrap ripgrep systemd zsh
           # Ubuntu restringe los user namespaces con AppArmor.
