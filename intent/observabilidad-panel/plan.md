@@ -124,7 +124,8 @@ Ritmo: una vuelta lee `--recientes` y recalcula cada trabajo; hay una sola a la 
 - [ ] Implementar; sumar los cuatro scripts a la lista de `supervisar-orca-copia.sh`. `orca plugin test`: todo pasa. Commit.
 
 ### Tarea 5: la sección en el panel
-**Archivos:** `src/linea-panel.tsx`, `src/panel.tsx`, `src/panel.check.ts`, `test/linea-panel.test.tsx`, `README.md`. En paralelo con la 4.
+**Archivos:** `src/linea-panel.tsx`, `src/panel.tsx`, `src/panel.check.ts`, `test/linea-panel.test.tsx`, `README.md`. Después de la 1 y con «Sin arrancar» y el arreglo del clic
+en `main`; puede ir en paralelo con las demás.
 **Consume:** `Linea` y `linea.json`. **Produce:** `LineSection()` y `LineDetail({ fila })`; `shares(tiempos): [number, number, number, number]`, enteros que suman 100.
 
 Dibujo: `notas/propuesta-linea.png`, columna a). Va después de «Trabajos quietos», plegada. Colores por tono de Orca: trabajando `success`, espera respuesta
@@ -142,7 +143,8 @@ si hay, «N repetidos · N sin entregar». La barra no tiene texto accesible (`B
 - [ ] Implementar y documentar la sección en el README. `orca plugin test` y `orca plugin check`: exit 0. Commit.
 
 ## Riesgos
-- «Sin arrancar» y el arreglo del clic (`fix/panel-clic-aviso`) tocan `panel.tsx` y `scripts/estado`: se arranca desde `main` con los dos ya integrados.
+- «Sin arrancar» y el arreglo del clic (`fix/panel-clic-aviso`) tocan `panel.tsx` y `scripts/estado`: las tareas 1 a 4 no los tocan y arrancan con
+  el plan aprobado; la 5 espera a que los dos estén en `main` y a traerlo a esta rama.
 - La tarea 2 cambia totales ya exportados: los de Langfuse de antes y de después no se comparan.
 - La exportación de cada hora usa `traza`: si falla después del merge, se nota ahí primero.
 
