@@ -583,7 +583,8 @@ y el release quedó fijado en `453584a0`; sobre ese commit se repitieron `test_c
 ## 2026-12-25 · prueba final · run run_164aee6c97c5 · task_d5bb3c3ea048
 
 Antigravity, `gemini-helium-high` (`ctx_d030164097f3`). Comprobado por el orquestador: las tres respuestas de E141 leídas contra los cuatro puntos, el recuadro en `panel.tsx`, la regla en `SKILL.md`, el release y las líneas `causa:` que cita.
-`main` avanzó después con `fix/lote-chicos` (`288db0b0`): se integra y va otra prueba final sobre el resultado.
+`main` avanzó después con `fix/lote-chicos` (`288db0b0`), integrado en `cec73f72`. Chocó solo el registro del final de `escenarios.md`, donde quedan las dos entradas; `supervisar-orca/` no cambia y el release sigue válido; control `4b364e7` = 1.
+Sobre la punta unida van las suites completas, por pedido del supervisor (`msg_a28e033b43d2`), sin otra prueba final: E141 y la revisión de cierre valen para `402b46d7`. De `SKILL.md`, el merge cambia solo el frontmatter.
 
 prueba final: aprueba · commit 402b46d74b594ff147dfccf4f3d72b9986394797
 
