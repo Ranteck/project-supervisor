@@ -65,3 +65,5 @@ Ninguna.
 - 2026-12-25: la primera entrega separa, en el panel, las preguntas de los trabajos quietos: «me gustaria que haya una mayor distincion en
   la separacion entre los que son los proyectos y sus preguntas de las tabs que estan en espera, domidas, etc» (`msg_9ef95fe72dbe`; diseño y
   textos, `msg_e37d550a3bbf`, a).
+- 2026-12-26: se suma una entrega de aspecto, después de la línea de tiempo: la lista de preguntas con más aire, un ícono por fila y el nombre del proyecto como rótulo chico
+  (`msg_9ca1fd0a3ab4`). Deshace «preguntas en letra más chica» (`msg_6dbad793c77e`). Aprobada por Denis (`msg_7a281fe9e326`, a).

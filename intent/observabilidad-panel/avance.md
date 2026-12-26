@@ -1020,3 +1020,13 @@ Flujo · traza → lineReader → filas → cumple · 18/18 sin errores
 Finalización · intent, spec y plan aceptados; plan hecho; nada sin commitear → cumple · solo queda un __pycache__ sin rastrear
 deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · los títulos de tarea llegan al panel sin filtro de secretos, solo sin caracteres de control y recortados
 deuda · arquitectura · impacto 2 · riesgo 2 · esfuerzo 3 · cada ronda recalcula los trabajos abiertos y crece con proyectos y trabajos (unos 30 s la primera lectura)
+
+## 2026-12-26 · línea de tiempo en `main` e instalada
+
+- **Denis** aceptó mirar el dibujo recién con el panel instalado (`msg_8261c563a78f`, a) y dio los dos permisos (`msg_dae946b15e2e` y `msg_53d9620d2361`, a).
+- **Merge** por fast-forward: previo `e630403a`, nuevo `cb6de2c3`, pusheado. El turno de `main` se devolvió al supervisor.
+- **Después del merge:** `orca plugin update` y `restart`; `contentHash` instalado `18227834…`, igual al catálogo. Los dos perfiles de Claude, en `cb6de2c3`.
+- **Panel real a 371 px, tema oscuro:** las preguntas y «Trabajos quietos» se ven como antes y la sección aparece plegada al final. Abierta no se pudo capturar: `shot --act` exige la ventana de Orca oculta. Se le
+  pidió a Denis que la abra y diga cómo se ve (`msg_45a264ba1734`).
+- **Falta comprobar:** los colores de la barra, el tema claro y la próxima exportación a Langfuse, que mira el supervisor.
+- **Arranca la entrega de aspecto (F1+)** en `observabilidad-panel/preguntas`, desde `cb6de2c3`, con el plan aprobado: `notas/plan-preguntas.md`.
