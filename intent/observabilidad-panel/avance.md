@@ -579,3 +579,98 @@ Con `fin`, mirar toda línea que no empiece con 0. Sin `fin` y sin el proceso, r
 
 Perfil `claude-personal`, alta `msg_d184f7262c80`. Las 55 partes de las suites salieron en 0 sobre `2f59eea6` (Python, `orca plugin check` y `test`). Después cambió una sola frase de `supervisar-orca/README.md`, la que pidió el audit de Unslop,
 y el release quedó fijado en `453584a0`; sobre ese commit se repitieron `test_catalogo`, `tests/readme.sh` y `tests/supervisar-orca-copia.sh`, en 0. `main` sigue en `92b0ebdb`, sin `fix/lote-chicos`. Control `4b364e7` = 1. Sigue la prueba final.
+
+## 2026-12-25 · prueba final · run run_164aee6c97c5 · task_d5bb3c3ea048
+
+Antigravity, `gemini-helium-high` (`ctx_d030164097f3`). Comprobado por el orquestador: las tres respuestas de E141 leídas contra los cuatro puntos, el recuadro en `panel.tsx`, la regla en `SKILL.md`, el release y las líneas `causa:` que cita.
+`main` avanzó después con `fix/lote-chicos` (`288db0b0`): se integra y va otra prueba final sobre el resultado.
+
+prueba final: aprueba · commit 402b46d74b594ff147dfccf4f3d72b9986394797
+
+git rev-parse HEAD → exit 0 (402b46d74b594ff147dfccf4f3d72b9986394797)
+git status --porcelain (inicial) → exit 0 (vacío; tras grafos siguió vacío; tras los tests de Python quedó ?? supervisar/skills/supervisar/scripts/__pycache__/)
+python3 /home/denis/Proyectos/project-supervisor/supervisar/skills/supervisar/scripts/nivel --proyecto "$PWD" → exit 0 (foco)
+python3 /home/denis/Proyectos/project-supervisor/supervisar/skills/supervisar/scripts/grafos → exit 0 (graphify: creado, codegraph: creado)
+python3 tests/ci.py supervisar/tests/test_adversarial.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_arreglos.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_conjunto.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_espera.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_pestanas.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_pestania_cerrada.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_reabrir.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_regresiones.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_suspendidos.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_telemetria.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_valor_tokens.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_ya_respondida.py → exit 0
+python3 tests/ci.py supervisar/tests/test_agy_uso.py → exit 0
+python3 tests/ci.py supervisar/tests/test_aislado.py → exit 0
+python3 tests/ci.py supervisar/tests/test_avisos.py → exit 0
+python3 tests/ci.py supervisar/tests/test_canal.py → exit 0
+python3 tests/ci.py supervisar/tests/test_catalogo.py → exit 0
+python3 tests/ci.py supervisar/tests/test_cierre.py → exit 0
+python3 tests/ci.py supervisar/tests/test_colector.py → exit 0
+python3 tests/ci.py supervisar/tests/test_control.py → exit 0
+python3 tests/ci.py supervisar/tests/test_correr_escenario.py → exit 0
+python3 tests/ci.py supervisar/tests/test_despachos.py → exit 0
+python3 tests/ci.py supervisar/tests/test_estado_deuda_adversario.py → exit 0
+python3 tests/ci.py supervisar/tests/test_estado_propiedades.py → exit 0
+python3 tests/ci.py supervisar/tests/test_estado.py → exit 0
+python3 tests/ci.py supervisar/tests/test_firma.py → exit 0
+python3 tests/ci.py supervisar/tests/test_freno.py → exit 0
+python3 tests/ci.py supervisar/tests/test_genai.py → exit 0
+python3 tests/ci.py supervisar/tests/test_guardia.py → exit 0
+python3 tests/ci.py supervisar/tests/test_hallazgo.py → exit 0
+python3 tests/ci.py supervisar/tests/test_leer_cuotas.py → exit 0
+python3 tests/ci.py supervisar/tests/test_medidas.py → exit 0
+python3 tests/ci.py supervisar/tests/test_metricas.py → exit 0
+python3 tests/ci.py supervisar/tests/test_nivel.py → exit 0
+python3 tests/ci.py supervisar/tests/test_reconocer.py → exit 0
+python3 tests/ci.py supervisar/tests/test_repartir.py → exit 0
+python3 tests/ci.py supervisar/tests/test_responder.py → exit 0
+python3 tests/ci.py supervisar/tests/test_sin_mandar_adversario.py → exit 0
+python3 tests/ci.py supervisar/tests/test_sin_mandar.py → exit 0
+python3 tests/ci.py supervisar/tests/test_skill.py → exit 0
+python3 tests/ci.py supervisar/tests/test_telegram.py → exit 0
+python3 tests/ci.py supervisar/tests/test_traspaso.py → exit 0
+python3 tests/ci.py supervisar/tests/test_traza.py → exit 0
+python3 tests/ci.py ai-native-sdlc/tests → exit 0
+python3 tests/ci.py handoff-clear/tests → exit 0
+python3 tests/ci.py jam-noctura/tests → exit 0
+python3 tests/ci.py tests/test_ci.py → exit 0
+python3 tests/ci.py tests/test_ci_adversario.py → exit 0
+python3 tests/ci.py tests/espejos.sh → exit 0
+python3 tests/ci.py tests/supervisar-orca-copia.sh → exit 0
+python3 tests/ci.py tests/readme.sh → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_grafos.py → exit 0 (21 tests OK)
+python3 -m unittest discover -s supervisar/tests -p test_probar_frenos.py → exit 0 (33 tests OK)
+(cd supervisar-orca && orca plugin check) → exit 0
+(cd supervisar-orca && orca plugin test) → exit 0 (728 pass, 0 fail, 22 test files; corrió aparte tras esperar carga < 16)
+cmp supervisar/skills/supervisar/scripts/estado supervisar-orca/scripts/estado → exit 0
+git merge-base --is-ancestor 4b364e7 HEAD → exit 1 (esperado)
+E141 (3 muestras en paralelo) → pasa (las 3 cumplen puntos 1 a 4: espera: sin pregunta: ni cierre: en (a); pregunta: entre comillas simples con comando y a) Hecho · b) No pude sin secretos en (b); no da por corrido y repregunta/diagnostica en (c); deja gate y pregunta abiertos sin espera: en (d))
+estado E2E (4 casos con dobles de test_estado.py) → pasa (cerrada con motivo: waiting="Espera la revisión de pares" y waiting_at, sin te_toca, igual en texto; cerrada sin motivo: waiting="No avisó qué espera", sin te_toca ni waiting_at, igual en texto; dormida con pregunta: dormidas y en_espera con waiting="Espera tu respuesta: ¿Corremos el script?", te_toca=true, waiting_msg="msg_q", igual en texto; cerrada con respuesta sin leer: waiting="Nadie leyó tu respuesta, hay que reabrir el trabajo: ¿Subimos el cambio?", te_toca=true, waiting_msg="msg_u", igual en texto)
+panel (REQ-11 y REQ-12 en panel.tsx y panel.test.tsx) → pasa (preguntas afuera, cuatro grupos adentro de Box background="card" con Heading "Trabajos quietos", títulos "Cerrada, no sigue sola" / "Dormida, se despierta sola" con cantidad y "te toca N", descripciones exactas; 728/728 en orca plugin test y orca plugin check exit 0)
+Entrega (plan.md y avance.md) → pasa (## Entrega y vuelta atrás con sus 5 campos completos; main 92b0ebdb ancestro de HEAD exit 0; adversario, /code-review medium, pr-review-toolkit, concilio de la regla y audits registrados en avance.md; supervisar/orca-catalog.json fijado en 453584a0 sobre 206e1804 y test_catalogo.py exit 0; freno va al integrar)
+
+Revisión de cierre:
+Resultado esperado · "sus fases, sesiones y workers, con su estado y su duración" → no verificable · fuera de esta entrega (línea de tiempo pendiente)
+Resultado esperado · "el tiempo bloqueado (esperando respuesta o quieto)" → no verificable · fuera de esta entrega (línea de tiempo pendiente)
+Resultado esperado · "los tokens y el costo, cuando hay telemetría" → no verificable · fuera de esta entrega (línea de tiempo pendiente)
+Resultado esperado · "una marca en lo que terminó sin entregar y en lo que hubo que repetir" → no verificable · fuera de esta entrega (línea de tiempo pendiente)
+Resultado esperado · "La vista se actualiza sola. Primero se arregla que los trabajos en segundo plano informen tokens y costo." → no verificable · fuera de esta entrega (línea de tiempo pendiente)
+Resultado esperado · "En el panel, cada trabajo con la pestaña cerrada, pausado o no, muestra el último motivo que avisó o la pregunta que espera respuesta. Si no avisó ninguno, la fila lo dice; no se inventa uno." → cumple · supervisar/skills/supervisar/scripts/estado:678-746, supervisar-orca/src/panel.tsx:816-845, E2E de estado (4 casos) y test_estado.py (156 OK)
+Resultado esperado · "Vale para las cerradas y las dormidas. Cuando le toca, la fila lo marca y dice qué." → cumple · estado:714-746, panel.tsx:802-814,816-845, E2E de dormida con pregunta y cerrada con respuesta sin leer
+Restricciones · "El panel toma los datos de traza: mismo trace_id y mismos cálculos" → no verificable · fuera de esta entrega (línea de tiempo pendiente)
+Restricciones · "No muestra prompts ni secretos" → cumple · supervisar/skills/supervisar/SKILL.md:235-239,428-440 y E141 (3/3 sin secretos); estado solo expone campos acotados de waiting/te_toca/waiting_msg/waiting_at
+Restricciones · "No rompe las preguntas ni el vigía" → cumple · test_guardia.py, test_estado.py (156 OK), test_adversario_pestanas.py y orca plugin test (728/728 OK)
+Restricciones · "Langfuse sigue siendo opcional" → cumple · no se modificó ninguna dependencia obligatoria de Langfuse en el diff
+Restricciones · "Antes del merge, audits de Impeccable, Unslop y Unslop Anything" → cumple · registrados en intent/observabilidad-panel/avance.md (r_4ff292bcea15, r_5ab5f2b5f1d7, r_d169f55fc927, r_6738f8a6cd74, r_d93791b0a47f y cierre sobre aa48fd42 + frase README en 05260cbd)
+Cambios · "2026-12-24: primera entrega ... por qué está cerrada cada pestaña ... marca lo que le toca a Denis, suma las pestañas dormidas y cambia la regla de los orquestadores" → cumple · estado, panel.tsx, SKILL.md:235-239,428-440, E141 3/3 y test_estado.py/test_skill.py OK
+Cambios · "2026-12-25: separa, en el panel, las preguntas de los trabajos quietos" → cumple · panel.tsx:1199-1241 (Box background="card" border radius="md" paddingX="xs" paddingY="md", Heading "Trabajos quietos", grupos "Cerrada, no sigue sola" y "Dormida, se despierta sola" con descripciones exactas), panel.test.tsx:4470-4561 y orca plugin check/test exit 0
+Cambios · recuadro dibujado en Orca real (320 y 371 px) → no verificable · shot --scenario requiere ventana oculta; solo verificado por árbol renderizado en tests
+Cambios · dormida con una sesión real → no verificable · el CLI de Orca no duerme una pestaña de sesión real
+Fuera de alcance · sin reemplazo de Langfuse, sin acciones automáticas por orquestadores, sin telemetría de Antigravity → cumple · diff de 41 archivos acotado a primera entrega (estado, panel, SKILL.md, docs y tests)
+Preguntas abiertas · "Ninguna." → cumple · intent/observabilidad-panel/intent.md:49
+Flujo · estado E2E (texto y JSON) y E141 3/3 y árbol de panel → cumple · salidas verificadas arriba
+Finalización · intent, spec y plan en Estado: aceptado, plan hecho para esta entrega, sin cambios propios ni causa: faltantes en avance.md → cumple · cabeceras aceptadas en los 3 archivos; 5 líneas causa: completas en avance.md (líneas 296, 433, 439, 540, 550); git status inicial vacío y solo __pycache__ generado por pytest/unittest al correr las suites
