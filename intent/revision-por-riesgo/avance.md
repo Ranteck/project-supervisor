@@ -559,3 +559,4 @@ causa: Orca retiene el correo de una pestaña que da por ocupada con texto sin e
   el mismo segundo. El motivo se leyó en el alta; que el aviso esperara por lo mismo se deduce de esa entrega conjunta.
 - **Hasta cuándo:** según el código de Orca 1.4.323, la retención por borrador vence a los 10 minutos de la última tecla. No se comprobó si acá venció o si se vació el borrador.
 - **Riesgo aceptado:** con texto a medio escribir en la pestaña del supervisor, un rojo puede llegar unos minutos tarde. No cambia la guardia.
+- **Limpieza:** con OK de Denis (`msg_4b50cb633f38`, a, por el panel) se borraron las ramas locales p3 a p12 y `p15` con su worktree. También salieron p1, p2 y la prueba final, ya integradas.
