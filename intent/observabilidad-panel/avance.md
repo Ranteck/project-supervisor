@@ -924,3 +924,9 @@ Los escenarios `linea-*` de `check` se sacan porque no dibujan la sección. F1+ 
   la sección arranca plegada. Se sacaron ese test y su arreglo, y `h_90180b37842d` pasa a descartado. El adversario queda en 15 fallas reales. Sin probar en Orca real.
 - **`main` traído** (`7191b258`) con `git rebase main`: diff propio idéntico, sin conflictos, y ninguno de los cuatro commits de la regla es ancestro. Los SHA de esta rama citados más arriba son los de antes.
 - **En curso:** segunda pasada de los tres audits (`ctx_1fd9ba41f7dd`) y las suites. Con las dos cosas bien se acepta el paso 5.
+- **Audits, segunda pasada** (`r_0c43beb6ae09`): Impeccable y Unslop Anything aprobados; Unslop, con dos frases del README, corregidas. **Suites** sobre la rama: `orca plugin test` 813/813; las de Python, sin
+  fallas salvo `test_catalogo` (release sin fijar, previsto), con una de cinco partes sin terminar.
+- **`/code-review high`** (`r_c4b7e41ddd18`), 7 hallazgos, y **`pr-review`** (`r_1aad350bc72c`), 14: todos se arreglan menos dos, riesgo aceptado (dos intents en un mismo run, 0 de 18 casos; lista de
+  proyectos truncada por Orca). El título largo, antes riesgo, también se arregla.
+- **Arreglo en dos mitades sin archivos en común**, hijas del paso 5: `notas/arreglo-revision-traza.md` en `linea-adv` y `notas/arreglo-revision-plugin.md` en `linea-plugin`. Las une el campo `incompleto`
+  del contrato.

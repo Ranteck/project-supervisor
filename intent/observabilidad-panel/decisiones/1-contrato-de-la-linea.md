@@ -88,6 +88,9 @@ Reglas:
 - Una consulta suma lo que gastó su sesión dentro de la ventana del trabajo, y el panel la rotula «sesión entera». Dura desde su primer evento
   hasta el último, y su `estado` es `null`.
 - `inicio` del trabajo es su primera alta. Las fases aceptadas antes conservan su fecha.
+- `incompleto` (booleano, opcional; sin él vale `false`), al nivel del trabajo: Orca ya no guarda las tareas o los workers del run (`run_not_found`). Con él,
+  `consumo.parcial` es cierto y el panel dice que faltan los workers. También es `parcial` si alguna línea de telemetría no se pudo leer. (Agregado el
+  2026-12-26, tras la revisión: 2 de 18 trabajos recientes ya no tienen su run.)
 - El JSON no lleva asuntos, cuerpos, handles, rutas de disco ni el texto del cierre.
 - Error: código de salida 1, stdout vacío y el evento de siempre en stderr.
 
