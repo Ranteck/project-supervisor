@@ -73,6 +73,11 @@
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}/supervisar/skills/supervisar/scripts/traspaso\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/supervisar/skills/supervisar/scripts/sin-mandar\"",
+            "timeout": 15
           }
         ]
       }

@@ -61,3 +61,6 @@ Antigravity y los dos perfiles de Claude.
 
 ## Cambios
 - 2026-12-22: aceptado por Denis en el panel (`msg_2fd8136db480`, a): arranca cuando `segundo-plano` esté en `main`.
+- 2026-12-24: con el OK de Denis (`msg_c1367c61a8b4`, a, sobre `msg_d1c61fb88974`) se anotan cuatro agregados suyos del
+  2026-12-22, posteriores a la aceptación: lo que Anthropic desaconseja (`2e09122`), bolsas separadas por proveedor y
+  cuenta (`e85591f`), la velocidad y el plan de USD 100 (`937eea0`) y la pestaña de Sonnet como worker (`3d0b4e7`).

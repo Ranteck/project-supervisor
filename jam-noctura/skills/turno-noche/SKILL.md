@@ -46,7 +46,7 @@ Adelanta trabajo aprobado y entregas autónomas sin el usuario presente, aisland
 
 ## Fase 3: Informe continuo
 
-Actualizar `~/Documentos/turno-noche/<AAAA-MM-DD>-<proyecto>.md` tras cada commit o trabajo con las secciones de `assets/informe.md`: Resumen, Hecho (un commit o archivo por línea), Ver y probar (comandos exactos o rutas), Para el usuario, Gasto, Esperas por límites y Cierre.
+Actualizar `~/Documentos/turno-noche/<AAAA-MM-DD>-<proyecto>.md` tras cada commit o trabajo con las secciones de `assets/informe.md`: Resumen, Hecho (un commit o archivo por línea), Ver y probar (comandos exactos o rutas), Para el usuario, Problemas del entorno (qué falló, qué frenó y si sigue, o «No hubo.»), Gasto, Esperas por límites y Cierre.
 
 ---
 

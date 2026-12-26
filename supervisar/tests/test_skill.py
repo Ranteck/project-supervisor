@@ -5,6 +5,12 @@ import unittest
 
 
 class SupervisarSkillTest(unittest.TestCase):
+    def test_failed_final_test_asks_for_the_cause_line_with_its_layer(self):
+        skill = (Path(__file__).resolve().parents[1] / "skills/supervisar/SKILL.md").read_text()
+        self.assertIn("`causa: <qué la produjo> · capa: <control|test|regla|ninguna|pendiente> · "
+                      "cambio: <qué cambiamos para que no se repita>`", skill)
+        self.assertNotIn("causa: <qué la produjo> · cambio:", skill)
+
     def test_decision_example_preserves_special_characters_in_answers(self):
         skill = Path(__file__).resolve().parents[1] / "skills/supervisar/SKILL.md"
         example = re.search(r'`(orca orchestration send --to run:<tu run> --subject "decisión: <msg_id>" --body [^`]+)`',
@@ -35,3 +41,35 @@ class SupervisarSkillTest(unittest.TestCase):
         self.assertIn("cualquier nivel", rule)
         self.assertIn("`pregunta:`", rule)
         self.assertIn("no es un paso", rule)
+
+    def test_question_in_the_tab_carries_its_message_id(self):
+        skill = Path(__file__).resolve().parents[1] / "skills/supervisar/SKILL.md"
+        section = skill.read_text().split("\n## Si reportás a uno\n", 1)[1].split("\n## ", 1)[0]
+        step = " ".join(re.search(r"(?ms)^2\. .*?(?=^3\. )", section).group(0).split())
+        self.assertIn("el `msg_…` de la pregunta va en la misma línea", step)
+        self.assertIn("sin él ni el mismo texto abierto, un hook frena el turno", step)
+
+    def test_moved_distribution_rules_live_only_in_repartir(self):
+        """REQ-11: cada regla mudada aparece una vez y nada nombra la tabla vieja."""
+        root = Path(__file__).resolve().parents[2]
+        skills = {path: " ".join(path.read_text(encoding="utf-8").split())
+                  for path in root.glob("*/skills/**/*.md")}
+        repartir = root / "supervisar/skills/repartir/SKILL.md"
+        rules = ("decide la dificultad", "el tipo de nivel más bajo",
+                 "Si ninguna bolsa alcanza", "Si un worker se corta por cuota",
+                 "2027-01-05", "`<repartir> tabla`")
+        for rule in rules:
+            with self.subTest(rule=rule):
+                self.assertEqual({path: text.count(rule) for path, text in skills.items() if rule in text},
+                                 {repartir: 1})
+        for path, text in skills.items():
+            with self.subTest(path=path.relative_to(root)):
+                self.assertNotRegex(text, r"(?i)tabla (de reparto )?del `CLAUDE\.md`|`CLAUDE\.md` global|Reparto con Codex")
+
+    def test_supervisar_launches_only_through_despachar(self):
+        folder = Path(__file__).resolve().parents[1] / "skills/supervisar"
+        for name in ("SKILL.md", "assets/segundo-plano.md"):
+            with self.subTest(name=name):
+                text = (folder / name).read_text(encoding="utf-8")
+                self.assertIn("repartir despachar", text)
+                self.assertNotIn("worker-start", text)

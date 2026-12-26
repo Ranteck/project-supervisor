@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verifies root README.md (all 7 skills, 6 folders, and 6 mirror repos) and folder README mirror notices.
+# Verifies root README.md (all 8 skills, 6 folders, and 6 mirror repos) and folder README mirror notices.
 # Exits non-zero if any check fails.
 
 set -u
@@ -19,6 +19,7 @@ if [ ! -f "$root_readme" ]; then
 else
   skills=(
     "supervisar"
+    "repartir"
     "orquestar"
     "handoff-clear"
     "ai-native-sdlc"

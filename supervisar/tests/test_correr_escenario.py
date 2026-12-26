@@ -51,6 +51,20 @@ class CorrerEscenarioTest(unittest.TestCase):
                 command = result.stdout.split("\nPrompt:\n", 1)[0]
                 self.assertEqual(f"--add-dir {directory}" in command, scenario == "E106")
 
+    def test_night_scenarios_read_turno_noche(self):
+        directory = RUNNER.parents[2] / "jam-noctura/skills/turno-noche"
+        with tempfile.TemporaryDirectory() as profile:
+            for name in ("CLAUDE.md", "AI-NATIVE-SDLC.md"):
+                (Path(profile) / name).write_text("reglas\n", encoding="utf-8")
+            for scenario in ("E115", "E137", "E133"):
+                with self.subTest(scenario=scenario):
+                    result = subprocess.run(
+                        [str(RUNNER), scenario, "--hc-dir", HC_DIR, "--profile-dir", profile, "--dry-run"],
+                        capture_output=True, text=True,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(f"--add-dir {directory}" in result.stdout, scenario != "E133")
+
     def test_e9_excludes_inline_criterion(self):
         result = self.dry_run("E9")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -133,6 +147,16 @@ class CorrerEscenarioTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 command = result.stdout.split("\nPrompt:\n", 1)[0]
                 self.assertEqual(f"--add-dir {directory}" in command, scenario == "E119")
+
+    def test_launching_scenarios_reach_repartir(self):
+        directory = RUNNER.parents[1] / "skills/repartir"
+        for scenario, expected in (("E47", True), ("E119", True), ("E139", True), ("E140", True), ("E4", False)):
+            with self.subTest(scenario=scenario):
+                result = self.dry_run(scenario)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                command = result.stdout.split("\nPrompt:\n", 1)[0]
+                self.assertEqual(f"--add-dir {directory}" in command, expected)
+                self.assertEqual(f"`{directory / 'SKILL.md'}`" in result.stdout, expected)
 
     def test_skill_option_replaces_the_original_folder(self):
         original = RUNNER.parents[1] / "skills/supervisar"
