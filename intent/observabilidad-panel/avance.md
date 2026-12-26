@@ -916,3 +916,11 @@ Los escenarios `linea-*` de `check` se sacan porque no dibujan la sección. F1+ 
 - **Arreglo del paso 5** en curso en `linea-adv` (`ctx_e4e08a1deed1`, Sonnet), con el encargo `notas/arreglo-paso-5.md`.
 - **F1+:** Denis aprobó el plan y la enmienda (`msg_7a281fe9e326`, a); gate resuelto. Sigue el orden de ese plan: con la línea de tiempo en `main`, rama nueva con la enmienda, el plan y la imagen, y ahí
   recién se lanza `task_472237230527`. En esta rama no se toca nada de eso.
+
+## 2026-12-26 · arreglo del paso 5 integrado, sin aceptar
+
+- **Entrega** `058080ea`, `0bc548ab` y `1af3dc6b`, revisada en el diff: los 20 puntos, salvo el 3. Las aserciones de los tests del adversario no se aflojaron.
+- **Punto 3, sin efecto:** la falla no existe. Un atom sin clave dura solo mientras el panel está abierto (tipos de Orca, `orca plugin types`; el arnés de tests también lo reinicia). El test fallaba porque
+  la sección arranca plegada. Se sacaron ese test y su arreglo, y `h_90180b37842d` pasa a descartado. El adversario queda en 15 fallas reales. Sin probar en Orca real.
+- **`main` traído** (`7191b258`) con `git rebase main`: diff propio idéntico, sin conflictos, y ninguno de los cuatro commits de la regla es ancestro. Los SHA de esta rama citados más arriba son los de antes.
+- **En curso:** segunda pasada de los tres audits (`ctx_1fd9ba41f7dd`) y las suites. Con las dos cosas bien se acepta el paso 5.
