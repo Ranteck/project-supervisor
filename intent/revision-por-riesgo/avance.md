@@ -430,3 +430,9 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
   sin commitear: lo leyó el orquestador, cumple el encargo y quedó en `8bcff3c6`.
 - `main` sigue en `288db0b0`, ya incluida en `p16`. `tests/ci.py` completo corriendo sobre `8bcff3c6`.
 - **Orden para `main`:** `observabilidad-panel`, «Sin arrancar» y después esta rama.
+- **Pasos 6 y 5 aceptados** (`0fe1c3a7`). `tests/ci.py` completo sobre `8bcff3c6`: VERDE, 1685 corridas, 0 fallas, 13 excluidas, 0 salteadas. No corre las 13
+  excluidas, entre ellas el plugin de Orca, que este paso no toca.
+- Borrados los worktrees y ramas `p14` y `p16`, integrados. Queda `p15` (tests del adversario): no se integra; su borrado se pide en el cierre junto con
+  las ramas p1 a p12.
+- `observabilidad-panel` ya entró en `main` (`b11fb88b`). **Falta «Sin arrancar»**; después: traer `main`, revisar la regla de `SKILL.md`, suite, push de la rama
+  con su freno y `chequeos` verde en GitHub, prueba final (dos repos), OK para integrar.
