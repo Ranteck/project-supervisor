@@ -835,6 +835,6 @@ commit compartido), comprobar que `git log -p main..HEAD` no traiga ese párrafo
 - **Tarea 4** (`1eae0a9d` antes de la rebase): `check` con exit 0 y `plugin test` 740/740 en mi corrida. Faltan las copias de los scripts, después de la 3.
 - **Tarea 2** (`abdae32c` antes de la rebase): `test_traza.py` sin fallas en mi corrida y cuatro trabajos reales con exit 0.
 - **Falla encontrada al revisar la 2, con este mismo trabajo:** `traza` da el plan por aceptado el 2026-12-24 y no el 26. Sacar un `plan.md` aceptado de su lugar (acá, a `notas/`) no cuenta como retirarlo.
-causa: `_fases_git` solo mira el retiro dentro de un archivo que sigue existiendo, y el borrado no lo nombra en `+++` · capa: test · cambio: arreglo aparte con su test, que falla antes y pasa después
+causa: `_fases_git` solo mira el retiro dentro de un archivo que sigue existiendo, y el borrado no lo nombra en `+++` · capa: test · cambio: `70a5423c`; `test_plan_movido_fuera_recreado_y_reaceptado_usa_ultima_aceptacion` falla antes y pasa después, según el worker; archivar conserva la fecha en tres trabajos reales
 - **Límite conocido nuevo:** `traza` pide a Orca las fechas de cada despacho una por una; `telegram` pasó de 2 a 17 s. Lo mide la tarea 3.
 - `test_catalogo` falla en esta rama hasta volver a fijar el release, como pide el plan antes de la prueba final.
