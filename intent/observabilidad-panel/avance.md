@@ -574,3 +574,8 @@ Con `fin`, mirar toda línea que no empiece con 0. Sin `fin` y sin el proceso, r
 **Sin verificar.** El recuadro dibujado en Orca real (320 y 371 px, tema claro) y una dormida con una sesión real.
 
 **Pendientes.** Sin preguntas abiertas, gates ni despertadores. Las tareas `espera:` abiertas no se tocan. Pestaña de esta sesión: `term_1e9268d4-7e01-4c34-98f6-40eea0ad1abf`. En la carpeta queda `term_bb2c5db2-7e8a-4be4-9375-f508a77f137c`, de una sesión anterior ya traspasada; no la toqué.
+
+## 2026-12-25 · suites completas y release · sesión 12bb9da3-df52-42c1-8e00-495f097ed6a7
+
+Perfil `claude-personal`, alta `msg_d184f7262c80`. Las 55 partes de las suites salieron en 0 sobre `2f59eea6` (Python, `orca plugin check` y `test`). Después cambió una sola frase de `supervisar-orca/README.md`, la que pidió el audit de Unslop,
+y el release quedó fijado en `453584a0`; sobre ese commit se repitieron `test_catalogo`, `tests/readme.sh` y `tests/supervisar-orca-copia.sh`, en 0. `main` sigue en `92b0ebdb`, sin `fix/lote-chicos`. Control `4b364e7` = 1. Sigue la prueba final.
