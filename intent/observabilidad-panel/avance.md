@@ -827,3 +827,14 @@ commit compartido), comprobar que `git log -p main..HEAD` no traiga ese párrafo
 - **Sin comprobar:** si se nota el resaltado al apuntar una fila del recuadro y si «Todavía sin leer» lleva a una sección a la vista (`msg_49d3f86011be`). `--act` pide la ventana oculta y no simula el puntero.
 - **«Sin arrancar» está en `main`** (`b867c8aa`). La rebase va cuando no haya workers trabajando: después de integrar la 2 y la 4, antes de lanzar la 3.
 - **Tarea 4** entregada (`1eae0a9d`), diff revisado sin cambios pedidos; los títulos reales (79, hasta 80 caracteres) pasan su validación. **Tarea 2:** Codex se quedó sin cuota y la sigue Sonnet.
+
+## 2026-12-26 · tareas 2 y 4 integradas, rama pasada encima de `main`
+
+- **Rebase hecha** (`--onto main dd363ba4`, `main` en `ca1c4489`): mismo diff propio, sin `c2d2de75`, `1662354a` ni `4b364e7` en la historia, y sin el párrafo en `git log -p main..HEAD`. Los SHA de
+  esta rama citados más arriba son los de antes. Levanta la espera de `msg_43cc8b9cd4da`; sigue sin pushearse hasta la entrega.
+- **Tarea 4** (`1eae0a9d` antes de la rebase): `check` con exit 0 y `plugin test` 740/740 en mi corrida. Faltan las copias de los scripts, después de la 3.
+- **Tarea 2** (`abdae32c` antes de la rebase): `test_traza.py` sin fallas en mi corrida y cuatro trabajos reales con exit 0.
+- **Falla encontrada al revisar la 2, con este mismo trabajo:** `traza` da el plan por aceptado el 2026-12-24 y no el 26. Sacar un `plan.md` aceptado de su lugar (acá, a `notas/`) no cuenta como retirarlo.
+causa: `_fases_git` solo mira el retiro dentro de un archivo que sigue existiendo, y el borrado no lo nombra en `+++` · capa: test · cambio: arreglo aparte con su test, que falla antes y pasa después
+- **Límite conocido nuevo:** `traza` pide a Orca las fechas de cada despacho una por una; `telegram` pasó de 2 a 17 s. Lo mide la tarea 3.
+- `test_catalogo` falla en esta rama hasta volver a fijar el release, como pide el plan antes de la prueba final.
