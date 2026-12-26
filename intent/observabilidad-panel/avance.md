@@ -684,3 +684,20 @@ La primera corrida la cortó el apagón del 25/12 a las 23:54 y se repitió ente
 **Lo no verificable, aceptado por Denis** (`msg_fcc9e51b33c4`, respuesta `msg_824ff9992f1d`: «a) Sí, se miran al instalarlo»): el recuadro dibujado en su Orca y una pestaña dormida real, más el riesgo de la fila «hay que despertar la pestaña» en «Dormida, se despierta sola».
 
 **Lo próximo:** `freno` para integrar y publicar; los pasos de «Entrega» de `CLAUDE.md` y de «Después del merge» del plan; mirar las dos cosas de arriba en el panel instalado. El intent sigue abierto por la línea de tiempo.
+
+## 2026-12-26 · entrega de la primera parte · sesión 12bb9da3-df52-42c1-8e00-495f097ed6a7
+
+Permisos de Denis por el panel, los dos con la opción a) sola: integrar (`msg_1177e7c8e320`) y publicar (`msg_dbfdc960f5b0`). Merge en `main`: `<previo>` `288db0b0d6779806cfdb6293f214f4ba904cd97e`, `<nuevo>` `3538fd899d56fc5024e69ce18b7301eba9632c00`; control `4b364e7` = 1 antes del push.
+
+**Después del merge:** `orca plugin update` y `restart`; plugin `project-supervisor` en `0db93f3cd959` en los dos perfiles (`main` ya tenía un merge de documentación posterior); `freno instalar`, exit 0.
+
+**Comprobación:** `contentHash` instalado `ff7c6dea…`, igual al del catálogo (antes, `42e061d8…`); el primer `panel.refresh` salió `success`, sin fallas. No hubo `Señal para volver atrás`.
+- **Recuadro en Orca real, 371 y 320 px, tema oscuro de Denis:** se dibuja debajo de las preguntas, con «En espera» adentro y nada cortado. El relleno no se nota: `card` y el fondo del panel son el mismo color (`#181825`), así que queda solo el borde (`#313244`). En la réplica que aprobó Denis eran distintos. Pregunta: `msg_44ac1c8133d3`.
+causa: la réplica usó los colores de otro tema y no los del que Denis tiene puesto · capa: ninguna, `shot` solo captura el panel ya instalado · cambio: sin regla, primer caso; la captura real se compara con la réplica después de instalar
+- **Sin ver todavía:** «Cerrada», «Suspendido» y «Dormida» dibujados, y la marca «Te toca»: al instalar no había ningún trabajo así. Se miran cuando aparezca uno. El tema claro tampoco se vio.
+
+**Error propio, ya deshecho:** `freno publicar` sin argumento empuja la rama actual, no `main`. Subió `observabilidad-panel/orq`, igual a `main`; se borró del remoto por pedido del supervisor (`msg_05cb916a0f5d`). Para `main`: `freno publicar main`.
+
+**Limpieza:** worktree y rama de la prueba final, borrados.
+
+**Lo próximo:** la respuesta a `msg_44ac1c8133d3`. Después, la línea de tiempo: su spec esperaba trabajos aislados con tokens y costo en `traza`, y `telemetria-aislado` ya los mostró en su entrega del 2026-12-25. El intent sigue abierto.
