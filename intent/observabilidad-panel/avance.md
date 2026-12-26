@@ -1054,3 +1054,7 @@ Perfil `claude-personal`, por contexto. Nivel foco. Rama `observabilidad-panel/p
 **Descartado o aceptado:** flechas distintas en un proyecto plegado y en un grupo cerrado (los íconos los fija el plan); el salto de h2 a h4 para un lector de pantalla (el nivel 3 es el rótulo aprobado).
 **Sin comprobar:** los chequeos de GitHub de `cb6de2c3` (`52014545546`), que seguían corriendo; la línea de tiempo abierta en Orca real y en tema claro; la exportación a Langfuse, que mira el supervisor.
 **Pendientes:** pregunta abierta `msg_45a264ba1734` (¿se ve bien la línea de tiempo?; no frena nada). Sin gates ni despertadores. Pestaña de esta sesión: `term_f84af01d-63da-45d5-b066-387cd3a4fc7a`.
+
+## 2026-12-26 · Denis miró la línea de tiempo en Orca real
+
+- La abrió, tocó un trabajo y contestó «Hecho, se ve bien» (`msg_45a264ba1734`, a). Ya no quedan preguntas abiertas de esa entrega. No dijo con qué tema la miró: el tema claro sigue sin comprobar.
