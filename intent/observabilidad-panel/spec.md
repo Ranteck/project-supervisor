@@ -1,5 +1,5 @@
 # Spec: línea de tiempo en el panel (desde intent.md 2026-12-24)
-Estado: borrador
+Estado: aceptado · Firmó: Denis (`msg_1c03c8650d6a`, a)
 
 La primera entrega, en `notas/spec-primera-entrega.md`. Orígenes sin sección: Resultado esperado.
 

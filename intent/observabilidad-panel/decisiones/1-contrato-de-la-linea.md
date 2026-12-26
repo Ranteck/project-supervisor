@@ -1,5 +1,5 @@
 # 1. Contrato entre `traza` y el panel
-Estado: propuesta · Fecha: 2026-12-24, revisada el 2026-12-26 · Firmó: orquestador
+Estado: aceptada con el spec · Fecha: 2026-12-24, revisada el 2026-12-26 · Firmó: orquestador
 
 ## Contexto
 El panel tiene que mostrar los números de `traza` sin repetir su lógica (REQ-6), sin textos de mensajes (REQ-9) y sin frenar las
