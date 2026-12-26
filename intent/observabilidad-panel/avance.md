@@ -876,3 +876,10 @@ Lo que corrió antes de la primera alta no cuenta. `Linea` vacía, sin hora ni e
   exit 0, `orca plugin test` 772/772 y las nueve copias idénticas, en mi corrida.
 - **Para el adversario:** faltan tests con una carpeta sin permiso (`EACCES`), una ruta que es un archivo y otra con un archivo en el medio (`ENOTDIR`).
 - **Tarea 5** en curso (`ctx_1e4b3e3e987b`). Puede cambiar cinco aserciones viejas de `panel.test.tsx` que listan todos los plegables: ahora nombran también la sección nueva, al final.
+
+## 2026-12-26 · tarea 5 integrada, sin aceptar
+
+- **Entrega** `be95d3c4` (`a4e1e939` antes de la rebase), con las cinco aserciones viejas acordadas. `orca plugin check` con exit 0 y `orca plugin test` 782/782 sobre la rama, en mi corrida.
+- **Para arreglar, vistos en la revisión:** los tres escenarios `linea-*` de `panel.check.ts` no dibujan la sección (arranca plegada y `check` no la abre): se sacan, y la cubren los tests; «bloqueado …»
+  puede quedar cortado a 371 px por `truncate`; el aviso de un proyecto que falla repite la frase en título y cuerpo; una fase «pendiente» o «no aplica» dice «sin datos».
+- **En curso, sobre `be95d3c4`:** los tres audits y el adversario. Todo lo confirmado va en un solo arreglo, hijo del paso 5; después, otra pasada de audits sobre lo que cambie.
