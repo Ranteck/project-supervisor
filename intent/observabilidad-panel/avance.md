@@ -551,3 +551,26 @@ causa: al renombrar el grupo no se buscó qué texto de sus filas lo contradecí
 
 **`main`, instrucción nueva del supervisor** (`msg_a9ee4db24afe`): no esperar a `fix/lote-chicos`. Al terminar el arreglo de textos, traer `main` (`92b0ebdb` o lo que haya) y seguir con suites y prueba final. Entra primero el que tenga antes el permiso de Denis; si es esta rama, el merge del lote lo hace el supervisor.
 **Avisarle antes de `freno pedir`.**
+
+**Arreglo de cierre aceptado** (`aa48fd42`, Antigravity, `ctx_1cca09285161`): los seis puntos de `notas/arreglo-cierre.md`, leídos en el diff. Integrado con `main` en `92b0ebdb`; control `4b364e7` = 1; release fijado en `2f59eea6`.
+Audits de ese cambio: Impeccable y Unslop Anything, `aprobado`; Unslop, `aprobado con cambios`, con una frase del README.
+
+## 2026-12-25 · traspaso · sesión 7190f968-0128-4f09-acb6-786d23a4c1ec
+
+Perfil `claude-personal`, por contexto. Nivel foco. Sin pushear. Sin workers activos ni worktrees propios además de este.
+
+**En curso.** Las suites completas sobre `2f59eea6`, desacopladas: `bash /tmp/obs-suites/correr.sh` (Python de a cuatro procesos, después `orca plugin check` y `test`). Una línea `<exit> <suite>` por parte en `/tmp/obs-suites/resultado`, el detalle en los `.log` y el archivo `fin` al terminar; son 53 líneas.
+Con `fin`, mirar toda línea que no empiece con 0. Sin `fin` y sin el proceso, relanzar. Después, borrar el `__pycache__` que dejen en `scripts/`.
+
+**Lo próximo.**
+1. Al terminar las suites (no antes: `test_catalogo` mira el release), en `supervisar-orca/README.md:5`, «En los otros grupos la marca queda porque todavía hay que reabrir el trabajo.» pasa a «…hay que reabrir el trabajo o despertar la pestaña.», y refijar el release (`commit` y `contentHash`, como en `CLAUDE.md`).
+   Es solo README: alcanza con repetir `test_catalogo`, `tests/readme.sh` y `tests/supervisar-orca-copia.sh`.
+2. Si `fix/lote-chicos` entró a `main`, traerlo; si no, seguir igual (`msg_a9ee4db24afe`).
+3. Prueba final con `assets/prueba-final.md` de `supervisar`, en un worktree limpio y con un worker nuevo: solo la «Primera entrega» del intent, incluida la enmienda del recuadro; la línea de tiempo no está hecha y no hace fallar la prueba. Incluir E141 (aprobó 3 de 3 sobre `b84238a9`; `main` tocó después `SKILL.md`).
+4. Avisarle al supervisor **antes** de `freno pedir`; después `freno pedir` para `main`, con OK de Denis por el panel. Tras el merge, los pasos de «Entrega» de `CLAUDE.md` y de «Después del merge» del plan, y avisarle al supervisor. El intent no se cierra ni se archiva: falta la línea de tiempo.
+
+**Riesgo aceptado para contarle a Denis con el pedido de `main`.** «Dormida, se despierta sola» lleva a veces una fila «Nadie leyó tu respuesta, hay que despertar la pestaña»: el título lo eligió él y la fila dice la excepción. El texto anterior de esa fila era «hay que reabrir el trabajo».
+
+**Sin verificar.** El recuadro dibujado en Orca real (320 y 371 px, tema claro) y una dormida con una sesión real.
+
+**Pendientes.** Sin preguntas abiertas, gates ni despertadores. Las tareas `espera:` abiertas no se tocan. Pestaña de esta sesión: `term_1e9268d4-7e01-4c34-98f6-40eea0ad1abf`. En la carpeta queda `term_bb2c5db2-7e8a-4be4-9375-f508a77f137c`, de una sesión anterior ya traspasada; no la toqué.
