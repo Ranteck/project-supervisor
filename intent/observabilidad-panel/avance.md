@@ -863,3 +863,9 @@ Lo que corrió antes de la primera alta no cuenta. `Linea` vacía, sin hora ni e
 **Riesgo aceptado:** `runProcess` tiene dos caminos, `execFile` y `spawn`; el segundo hace falta para matar también a los procesos hijos.
 
 **Pendientes:** sin preguntas abiertas, gates, workers activos ni despertadores. Pestaña de esta sesión: `term_18802d1c-9fd8-4a9f-b7ea-119c88c0ecc8`.
+
+## 2026-12-26 · `main` traído · sesión 1783bc2b-46b1-46c2-a092-4db2884abaf0
+
+- **Rebase sobre `main`** (`96501b61`): el diff propio es idéntico al de antes, y ni `4b364e7`, ni `c2d2de75`, ni `1662354a` son ancestros. Los SHA de esta rama citados más arriba son los de antes.
+- **Antes de cada push**, `65f828d8` tampoco puede ser ancestro (`msg_ab389f5c8541`). Las ramas `linea-t4b` y `linea-t5` salen de ahí: se integran solo sus commits propios, con
+  `git rebase --onto observabilidad-panel/linea 65f828d8 <rama>`, y se borran.
