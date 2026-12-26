@@ -1020,3 +1020,138 @@ Flujo · traza → lineReader → filas → cumple · 18/18 sin errores
 Finalización · intent, spec y plan aceptados; plan hecho; nada sin commitear → cumple · solo queda un __pycache__ sin rastrear
 deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · los títulos de tarea llegan al panel sin filtro de secretos, solo sin caracteres de control y recortados
 deuda · arquitectura · impacto 2 · riesgo 2 · esfuerzo 3 · cada ronda recalcula los trabajos abiertos y crece con proyectos y trabajos (unos 30 s la primera lectura)
+
+## 2026-12-26 · línea de tiempo en `main` e instalada
+
+- **Denis** aceptó mirar el dibujo recién con el panel instalado (`msg_8261c563a78f`, a) y dio los dos permisos (`msg_dae946b15e2e` y `msg_53d9620d2361`, a).
+- **Merge** por fast-forward: previo `e630403a`, nuevo `cb6de2c3`, pusheado. El turno de `main` se devolvió al supervisor.
+- **Después del merge:** `orca plugin update` y `restart`; `contentHash` instalado `18227834…`, igual al catálogo. Los dos perfiles de Claude, en `cb6de2c3`.
+- **Panel real a 371 px, tema oscuro:** las preguntas y «Trabajos quietos» se ven como antes y la sección aparece plegada al final. Abierta no se pudo capturar: `shot --act` exige la ventana de Orca oculta. Se le
+  pidió a Denis que la abra y diga cómo se ve (`msg_45a264ba1734`).
+- **Falta comprobar:** los colores de la barra, el tema claro y la próxima exportación a Langfuse, que mira el supervisor.
+- **Arranca la entrega de aspecto (F1+)** en `observabilidad-panel/preguntas`, desde `cb6de2c3`, con el plan aprobado: `notas/plan-preguntas.md`.
+
+## 2026-12-26 · traspaso · sesión f647be20-3b96-4518-bc31-8f51bb632dd2
+
+Perfil `claude-personal`, por contexto. Nivel foco. Rama `observabilidad-panel/preguntas` (worktree `observabilidad-linea`), desde `main` `cb6de2c3`, sin pushear.
+
+**Hecho:** la línea de tiempo, en `main` e instalada (sección anterior). F1+ implementada en `f14dd819`, integrada y con el diff revisado; 840 de 840 según el worker. `orca plugin check` con exit 0 en mi corrida; mi
+`orca plugin test` quedó sin terminar.
+**Revisiones de F1+:** `/code-review medium` (`r_cc2a90ce95b9`) y los tres audits (`r_45d550a7925a`), sin nada importante. **Adversario en curso:** `ctx_dfa3bbb7f737`, en `preguntas-w`.
+
+**Lo próximo.**
+1. Con la entrega del adversario, un solo arreglo (hijo de `task_472237230527`, en `preguntas-w`) con lo suyo y con esto:
+   - el rótulo del proyecto va en `<Box grow minWidth={0}>`: un nombre largo sin cortes empuja afuera el botón de plegar (`h_89c1cf2b2f3a`);
+   - los grupos de proyecto van en `<Stack gap="lg">`, solo si hay alguno: hoy quedan 4 px menos que en el dibujo aprobado;
+   - README, párrafo de la lista: «Una línea separa la cabecera de la lista. Cada proyecto tiene un rótulo chico…» y «con un ícono de terminal a la izquierda y un «?» a la derecha».
+2. Integrar, `orca plugin check` y `orca plugin test` (sola), las suites de Python en partes paralelas y otra pasada corta de los tres audits sobre el último commit.
+3. Traer `main`: el supervisor cambia `scripts/traza` y su copia en `fix/traza-export`; el que entra segundo vuelve a fijar el release en `supervisar/orca-catalog.json` (`msg_d4dc2e568742`).
+4. Prueba final en un worktree limpio. **Pedirle el turno de `main` al supervisor antes de `freno pedir`.** El permiso fija el contenido exacto de la rama, `avance.md` incluido: después de pedirlo no se commitea nada hasta el push.
+5. Merge, `orca plugin update` y `restart`, y `claude plugin update` en los dos perfiles, con `--scope user` y `--scope project` (este, desde `~/Proyectos/project-supervisor`). Después, avisar a la pestaña de Fable
+   (`term_345c3a7b-78ec-4454-b748-3073de69f5ed`) con el commit y el `contentHash`.
+6. Antes de cerrar el intent: al archivarlo, correr `test_cierre.py`; una línea de revisión sin cita entre comillas ya puso `main` en rojo una vez (`msg_34b0e7bc055b`).
+
+**Descartado o aceptado:** flechas distintas en un proyecto plegado y en un grupo cerrado (los íconos los fija el plan); el salto de h2 a h4 para un lector de pantalla (el nivel 3 es el rótulo aprobado).
+**Sin comprobar:** los chequeos de GitHub de `cb6de2c3` (`52014545546`), que seguían corriendo; la línea de tiempo abierta en Orca real y en tema claro; la exportación a Langfuse, que mira el supervisor.
+**Pendientes:** pregunta abierta `msg_45a264ba1734` (¿se ve bien la línea de tiempo?; no frena nada). Sin gates ni despertadores. Pestaña de esta sesión: `term_f84af01d-63da-45d5-b066-387cd3a4fc7a`.
+
+## 2026-12-26 · Denis miró la línea de tiempo en Orca real
+
+- La abrió, tocó un trabajo y contestó «Hecho, se ve bien» (`msg_45a264ba1734`, a). Ya no quedan preguntas abiertas de esa entrega. No dijo con qué tema la miró: el tema claro sigue sin comprobar.
+
+## 2026-12-26 · adversario de la lista de preguntas y arreglo único
+
+- **Adversario** (`ctx_dfa3bbb7f737`, `r_3aa31deeca63`): una falla importante, la que ya estaba anotada (`h_89c1cf2b2f3a`): un nombre de proyecto largo sin cortes empuja fuera del panel el botón de plegar.
+  Dejó un test que falla (`9ed6eae2`) y tres casos que pasan (`f2bd713e`).
+- **Arreglo en curso** (`ctx_bf372c20ce1a`, en `preguntas-w`): esa falla, la separación entre proyectos y el README. El nombre no se acorta: cortaría nombres que entran.
+
+## 2026-12-26 · falla · chequeos de GitHub en rojo sobre `cb6de2c3` (`52014545546`)
+
+- Cinco tests de `traza` dependían de la PC: cuatro consultaban el `orca` real y uno hacía un commit sin identidad de git. El panel y `traza` andan bien. La prueba final los dio por buenos porque corrió en la PC.
+- **Arreglo en `main`:** `2bc8f408` (`ctx_d9008e4091e2`), por fast-forward desde `cb6de2c3`, con el turno que dio el supervisor (`msg_7e4ec9e1c6c2`). Sin `orca` ni identidad de git: 121 de 121 en las tres suites
+  de `traza` y ninguna llamada al `orca` real. Sin `/code-review`: son 8 líneas de tests. Falta que GitHub termine (`52018714702`).
+
+causa: `_correr_modelo` no simulaba `worker-show` y el repo temporal de otro test no configuraba identidad de git · capa: test · cambio: `2bc8f408` simula `worker-show`, hace fallar cualquier otro pedido a Orca y pone la identidad; sin `orca` ni identidad, los cinco fallaban antes y pasan después
+
+## 2026-12-26 · nombre largo en el rótulo del proyecto
+
+- Medido por el worker en Chrome headless con el CSS de Orca: con el `Box` el botón queda dentro del panel, pero el nombre largo lo pisa (texto hasta 364; botón de 266 a 298 a 320 px, y de 317 a 349 a 371 px).
+- **Decisión:** el rótulo acorta con «…» solo los tramos sin espacios ni guiones de más de 24 caracteres; el botón conserva el nombre entero (`msg_43f1c664cdd7`). El número se ajusta si la nueva medida lo pide.
+- **Entrega** `7be40092` (`ctx_bf372c20ce1a`), diff revisado e integrado en `d8d2c813`. Con dos dígitos en la cantidad, ningún nombre medido pisa el botón a 320 ni a 371 px. Riesgo aceptado: un tramo de 24 letras más
+  anchas que la M podría pisarlo.
+- **`main` (`2bc8f408`) traído** en `b55c0e29` y release fijado en `85d399aa` (`contentHash` `5223e0aa…`): `test_catalogo.py` y la comparación de copias, sin fallas.
+- **Todo `supervisar/tests` sobre `2bc8f408`**, sin `orca` real ni identidad de git, en cinco partes: 1654 corridas, 0 fallas. Dos tests ajenos a este intent, uno de `canal` y uno de `responder`, llegan igual al comando
+  `orca` del PATH, con datos falsos; no fallan.
+- **En curso sobre F1+:** los tres audits del arreglo (`ctx_cb8a3481ac3a`) y `pr-review` de tests, errores y comentarios (sin `types`: no hay tipos nuevos en el código del plugin).
+- **Audits del arreglo** (`r_9f10e426152e`): Impeccable, Unslop Anything y Unslop, aprobados sin hallazgos. La separación entre proyectos coincide con el dibujo, calculada con el CSS de Orca.
+- **`pr-review`** (`r_07732a4176bb`): nada crítico ni importante. Seis menores aceptados como riesgo, sin tocar el plugin: cada cambio obliga a repetir suite, audits y release. Son tres huecos chicos de tests, dos de redacción
+  y que dos nombres largos con los mismos 23 caracteres iniciales muestran el mismo rótulo.
+
+## 2026-12-26 · prueba final · run run_164aee6c97c5 · task_fc0c0ef3397f
+
+Sonnet (`ctx_191a3f8f9798`), sobre la línea de tiempo y la lista de preguntas. La deuda que anota, las casillas de `plan.md`, se resolvió en este mismo commit. Lo `no verificable` (la vista en Orca real) lo deja para después
+de instalar el plan aceptado de la lista (`notas/plan-preguntas.md`, «No frena la integración»).
+
+prueba final: aprueba · commit 95783a1530aad459a83d7cd6bf2de71dff185963
+
+Antes de probar: HEAD = 95783a15 y `git status --porcelain` vacío. Nivel foco; `firma verificar observabilidad-panel --hasta plan` → exit 0 (`no-delegado`). `grafos` → ok.
+
+Comandos
+`orca plugin check` (supervisar-orca) → exit 0
+`orca plugin test` (supervisar-orca, sola, carga 6,9 al empezar) → exit 0 (846/846, 28 archivos)
+`bash tests/supervisar-orca-copia.sh` → exit 0
+`for c in 4b364e7 c2d2de75 1662354a 65f828d8; …` → exit 0
+
+Suites: `PATH=/usr/bin:/bin GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null HOME=<vacía> python3 tests/ci.py <tanda>`, cinco en paralelo
+`tanda 0 (supervisar/tests, 1/4)` → exit 0 (365)
+`tanda 1 (supervisar/tests, 2/4)` → exit 0 (225, 9 excluidas por la lista del repo)
+`tanda 2 (supervisar/tests, 3/4)` → exit 0 (473, 2 excluidas, 2 salteadas)
+`tanda 3 (supervisar/tests, 4/4)` → exit 0 (591, 1 salteada: uv no instalado)
+`tanda 4 (ai-native-sdlc handoff-clear intent jam-noctura orquestar tests supervisar-orca)` → exit 0 (151; excluidas `orca plugin test`, corrida arriba, y `tests/plugin.sh`)
+
+Escenarios
+Datos reales (`--recientes --json` y detalle de menu-canales abierto, pestana-en-blanco y telemetria-aislado cerrados) → pasa: todo exit 0, solo campos del contrato, los cuatro tiempos suman `duracion_s`, tokens y costo = suma de agentes = Markdown.
+Privacidad → pasa: en las salidas JSON, sin handles, ids de mensaje ni rutas, y sin coincidencias con líneas de 25+ caracteres de asuntos o cuerpos del inbox. Criterio: el Markdown de `traza <slug>` sí trae asuntos y handles (formato v1, fuera del contrato del JSON y del panel); lo usé solo para comparar totales.
+Spec «Mirar un trabajo» → pasa: `detail shows four times, tokens with cache separate, …`, `starts folded without requesting linea, …`, `rhythm: 4-minute refresh, …`, `test_sesion_vieja_del_supervisor_no_es_consulta_ni_lleva_tokens_al_export`.
+Spec «Qué trabajos salen» → pasa: `test_recientes_json_abierto_cerrado_6_dias_archivado_y_excluye_8_dias`, `test_abierto_hasta_ahora_con_pregunta_de_dos_horas`.
+Spec «Marcas y faltantes» → pasa: `test_marcas_por_tarea_con_despacho`, `detail shows four times, …`, `LineDetail renders standalone with all-null consumo and null phase duration as sin datos`, `an incomplete token total says parcial, …`.
+Spec «Cálculo lento o roto» → pasa: `slow and failing traza never block pendientes, responder, or vigia in worker`, `first request returns immediately as calculando …`, `test_json_sin_senuelos_ni_langfuse_ni_colector`.
+F1+ 1, rótulo y botón → pasa: `a project is a small label with its count and a button that folds it; tapping the name does nothing`, `remount restores the project folded by the user …` (las mayúsculas las pone Orca en Heading 3, visto en su bundle).
+F1+ 2, 14/12 px, íconos y «?» → pasa: `a project list draws the question or notice at 14 px …`, `a question row has the agent icon and a tab notice row the terminal icon, …`.
+F1+ 3, rótulo de «Trabajos quietos» y recuadro → pasa: `REQ-11: with questions, … alone sits in the quiet jobs box, under them` (nivel 3).
+F1+ 4, línea bajo la cabecera → pasa: `a line separates the header from the list`.
+F1+ 5, aire en los cinco tipos de fila → pasa: `every row, question, tab notice and the four quiet groups, has the same vertical air`.
+F1+ «No cambia» → pasa: grupos, contador y respuesta cubiertos por los 846; `linea-panel.tsx` sin cambios respecto de main.
+F1+ `adversario-preguntas.test.tsx` → pasa (entero, dentro de `orca plugin test`).
+F1+ nombre largo sin cortes → pasa: `a long name with nowhere to wrap is shortened in the project label only`.
+Primera entrega y línea de tiempo → pasa: `REQ-1/REQ-2/REQ-3: a closed row says what it waits for, …`, `sleeping jobs have their own folded group …`, `REQ-4: each group title says how many marks it has, …`, `REQ-11: with all four groups at once …`, `renders fixture rows with legend, …`.
+Entrega → pasa: los cinco campos están; main (2bc8f408) es ancestro; catálogo = `git subtree split` (799add31) y `contentHash` = `release-entry` (5223e0aa…); 4b364e7 fuera de la historia; adversario, /code-review medium, pr-review (sin `types`) y audits de F1+ constan en avance.md, con su «Cómo deshacer».
+Pasos «Después del merge» de esta entrega → no verificable.
+Captura real a 371 px (y colores en tema claro y oscuro) → no verificable.
+
+Revisión de cierre (la hice yo; no participé del intent, pero había leído spec y plan)
+Resultado esperado · "la línea de tiempo en el panel" → cumple · `LineSection` al final de panel.tsx; tests de linea-panel pasan
+Resultado esperado · "fases, sesiones y workers, con su estado y su duración" (en curso y 7 días) → cumple · `traza` real: 18 trabajos recientes, detalle con fases y agentes; test del detalle
+Resultado esperado · "el tiempo bloqueado" → cumple · los cuatro tiempos suman la duración en los tres trabajos; test de la fila
+Resultado esperado · "tokens y el costo, cuando hay telemetría" → cumple · JSON = suma de agentes = Markdown, con «parcial»
+Resultado esperado · "marca en lo que terminó sin entregar y en lo que hubo que repetir" → cumple · test_marcas_por_tarea_con_despacho y test de la fila
+Resultado esperado · "La vista se actualiza sola" → cumple · `rhythm: 4-minute refresh, …` y `linea.changed`
+Resultado esperado · "trabajos en segundo plano informen tokens y costo" → cumple · turnos reales aislados en intent/archivo/telemetria-aislado/avance.md:234,244
+Resultado esperado · "por qué están las pestañas cerradas" / "no se inventa uno" → cumple · test REQ-1/2/3 de fila cerrada; estado:754 «No avisó qué espera»
+Resultado esperado · "le toca, la fila lo marca y dice qué" (cerradas y dormidas) → cumple · `TurnLine` (panel.tsx:884), tests de marcas y dormidas
+Restricciones · "mismo trace_id y mismos cálculos" → cumple · el plugin corre su copia idéntica de `traza`; trace_id del JSON = Markdown
+Restricciones · "No muestra prompts ni secretos" → cumple · escenario Privacidad y tests de señuelos
+Restricciones · "No rompe las preguntas ni el vigía" → cumple · 846/846
+Restricciones · "Langfuse sigue siendo opcional" → cumple · test_json_sin_senuelos_ni_langfuse_ni_colector
+Restricciones · "audits antes del merge" → cumple · avance.md, `r_45d550a7925a` y `r_9f10e426152e`
+Cambios 12-15 "Panel en Orca" → cumple · panel.tsx
+Cambios 12-24 (telemetría, 7 días) → cumple · intent aparte terminado; test de recientes
+Cambios 12-24 (primera entrega, dormidas, avisar antes de cerrar) → cumple · tests citados; supervisar/SKILL.md:443
+Cambios 12-25 (preguntas separadas de trabajos quietos) → cumple · recuadro propio, test REQ-11
+Cambios 12-26 (lista F1+) → cumple · líneas F1+ de arriba
+Fuera de alcance · Langfuse, actuar por los orquestadores, Antigravity → cumple · nada reemplaza el export; el detalle no tiene botones de acción; `traza` no lee Antigravity
+Preguntas abiertas · "Ninguna" → cumple
+Finalización · intent, spec y plan aceptados → cumple · cabeceras
+Finalización · "plan hecho y nada sin commitear" → cumple · tareas en avance.md y árbol limpio salvo __pycache__ de las suites; las 20 casillas de plan.md siguen sin marcar
+Flujo · traza → panel → cumple en datos reales hasta el JSON y en el arnés del panel; en Orca real, no verificable
+deuda · documentación · impacto 1 · riesgo 1 · esfuerzo 1 · marcar las casillas de plan.md
