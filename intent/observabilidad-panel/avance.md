@@ -883,7 +883,30 @@ Lo que corrió antes de la primera alta no cuenta. `Linea` vacía, sin hora ni e
 - **Para arreglar, vistos en la revisión:** los tres escenarios `linea-*` de `panel.check.ts` no dibujan la sección (arranca plegada y `check` no la abre): se sacan, y la cubren los tests; «bloqueado …»
   puede quedar cortado a 371 px por `truncate`; el aviso de un proyecto que falla repite la frase en título y cuerpo; una fase «pendiente» o «no aplica» dice «sin datos».
 - **En curso, sobre `be95d3c4`:** los tres audits y el adversario. Todo lo confirmado va en un solo arreglo, hijo del paso 5; después, otra pasada de audits sobre lo que cambie.
-- **Audits** (`r_c7a1c9c937ca`): Impeccable, Unslop Anything y Unslop, «aprobado con cambios»; 11 hallazgos se arreglan y 4 se descartan. El encargo del arreglo, con los cuatro de arriba, espera lo que
-  encuentre el adversario (`ctx_b472ebb1c113`, rama `linea-adv`): está en `/tmp/linea-briefs2.xlf9/arreglo5.md`.
+- **Audits** (`r_c7a1c9c937ca`): Impeccable, Unslop Anything y Unslop, «aprobado con cambios»; 11 hallazgos se arreglan y 4 se descartan. El encargo del arreglo, con los cuatro de arriba, está en
+  `notas/arreglo-paso-5.md`.
 - **Entrega aparte, no se suma a esta:** lista de preguntas F1+ (`msg_9ca1fd0a3ab4`). Plan en borrador en la carpeta principal, `.consultas-locales/panel-lista/plan.md`; pregunta abierta
   `msg_7a281fe9e326`, con gate sobre `task_472237230527`. Arranca con esa aprobación y la línea de tiempo en `main`.
+- **Adversario** (`r_4cac137acf7b`, `ctx_b472ebb1c113`): 16 fallas con test. Cuatro ya las habían visto los audits; ocho más se arreglan, dos quedan como riesgo aceptado (carpeta borrada a mitad de una
+  vuelta, título de más de 500 caracteres) y dos se descartan (ruta que no es una carpeta: se omite, como se pidió). Reproduje las cinco de `traza`; las del plugin, contrastadas con el código, sin correrlas.
+
+## 2026-12-26 · traspaso · sesión 1783bc2b-46b1-46c2-a092-4db2884abaf0
+
+Perfil `claude-personal`, por contexto. Nivel foco. Rama `observabilidad-panel/linea`, sin pushear.
+
+**Hecho:** `main` traído (`96501b61`); paso 4 aceptado (`bcde780d`); tarea 5 integrada (`be95d3c4`), sin aceptar; audits y adversario registrados. Última suite: `orca plugin test` 782/782 sobre `be95d3c4`.
+
+**Lo próximo.**
+1. Lanzar el arreglo del paso 5: hijo de `task_328b9210bf18`, encargo `notas/arreglo-paso-5.md`, tipo `implementar`, en el worktree `linea-adv`, que ya está encima de esta rama con los tests en rojo.
+2. Integrarlo, correr las suites en partes paralelas y pasar otra vez los tres audits sobre lo que cambió. Recién ahí se acepta el paso 5.
+3. Lo de «Antes de la prueba final» del plan: `main` otra vez, `/code-review high`, `/pr-review-toolkit:review-pr tests errors comments types` (subagentes en Sonnet), release en el catálogo; después, la prueba final.
+4. Avisar al supervisor para el turno de `main`. Antes de cada push, ni `4b364e7`, ni `c2d2de75`, ni `1662354a`, ni `65f828d8` pueden ser ancestros.
+5. Con la línea de tiempo en `main` y `msg_7a281fe9e326` aprobada: la entrega F1+, con su plan de `.consultas-locales/panel-lista/plan.md` (carpeta principal).
+
+**Decisiones propias:** el aviso de preguntas en el detalle de un trabajo usa los textos de la cabecera («Te necesita 1»): el diseño aprobado no lo tenía, pero sin él una pregunta deja de verse (REQ-8).
+Los escenarios `linea-*` de `check` se sacan porque no dibujan la sección. F1+ no entra en esta rama: el revisor de la prueba final la daría por incumplida.
+**Sin comprobar:** la sección en Orca real, a 371 px y con sus colores.
+**Regla del supervisor** (`msg_ab389f5c8541`): nada con detalles de fallas de seguridad en este repo, ni en commits, tests o ramas.
+
+**Pendientes:** pregunta abierta `msg_7a281fe9e326` (gate sobre `task_472237230527`). Sin workers activos, despertadores ni procesos de fondo. Pestaña de esta sesión:
+`term_cca509d6-6200-4813-a453-32d2370f08de`.
