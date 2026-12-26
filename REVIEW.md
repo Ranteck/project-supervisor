@@ -21,7 +21,8 @@ look first, not the limit: report any other defect too. The files named are exam
   level changed, a blocking review point with no quote)? If not, how does the user get out?
 
 **Scripts that read state** (`estado`, `guardia`, `cierre`, `metricas`, `agy_uso.py`, `aislado`)
-- What comes out when the input is missing, unreadable or cut short? It must not look like zero, empty or success.
+- Is absence valid here? If required input is missing, or a read fails or is cut short, can the caller tell that
+  from a real zero, empty result or success?
 - If a question gains a state (replaced, answered with free text), do `estado`, `firma`, `freno`, `responder`,
   `telegram` and the Orca plugin all handle it?
 
