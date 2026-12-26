@@ -1077,3 +1077,9 @@ causa: `_correr_modelo` no simulaba `worker-show` y el repo temporal de otro tes
 
 - Medido por el worker en Chrome headless con el CSS de Orca: con el `Box` el botón queda dentro del panel, pero el nombre largo lo pisa (texto hasta 364; botón de 266 a 298 a 320 px, y de 317 a 349 a 371 px).
 - **Decisión:** el rótulo acorta con «…» solo los tramos sin espacios ni guiones de más de 24 caracteres; el botón conserva el nombre entero (`msg_43f1c664cdd7`). El número se ajusta si la nueva medida lo pide.
+- **Entrega** `7be40092` (`ctx_bf372c20ce1a`), diff revisado e integrado en `d8d2c813`. Con dos dígitos en la cantidad, ningún nombre medido pisa el botón a 320 ni a 371 px. Riesgo aceptado: un tramo de 24 letras más
+  anchas que la M podría pisarlo.
+- **`main` (`2bc8f408`) traído** en `b55c0e29` y release fijado en `85d399aa` (`contentHash` `5223e0aa…`): `test_catalogo.py` y la comparación de copias, sin fallas.
+- **Todo `supervisar/tests` sobre `2bc8f408`**, sin `orca` real ni identidad de git, en cinco partes: 1654 corridas, 0 fallas. Dos tests ajenos a este intent, uno de `canal` y uno de `responder`, llegan igual al comando
+  `orca` del PATH, con datos falsos; no fallan.
+- **En curso sobre F1+:** los tres audits del arreglo (`ctx_cb8a3481ac3a`) y `pr-review` de tests, errores y comentarios (sin `types`: no hay tipos nuevos en el código del plugin).
