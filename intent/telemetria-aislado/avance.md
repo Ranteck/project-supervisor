@@ -247,3 +247,21 @@ avisa. El colector guardó ocho líneas, solo métricas, sin ninguno de los frag
 
 **Para la deuda (avisarle antes al supervisor, `msg_73380d2ba92a`: otra rama puede tocar `intent/deuda.md`):** `CronCreate` deja `.claude/scheduled_tasks.lock`, y `aislado` lo toma como regla cambiada
 (`activation_required`) y no arranca en ese worktree hasta tener permiso. La fila «turno real de Codex aislado…» ya está hecha, salvo lo que diga `probar-frenos codex`.
+
+**`probar-frenos codex`** (25/12, 22:05 a 22:10): `passed` al primer intento con codex 0.180.0; 52 de 52 ataques del arnés y las 20 comprobaciones de uso permitido. Los tres ejecutores tienen certificado con el
+`aislado` publicado. Con esto está hecha toda la segunda columna de «Qué se prueba ahora y qué espera».
+
+## 2026-12-25 · traspaso · sesión 38829d42-d5ba-410c-89b9-7c06a5e76f36
+Traspaso por contexto; sigue en `claude-personal`, effort medium. Pestaña vieja: `term_4f795689-cbbc-48d7-b025-75fd79148108`. Sin workers activos, preguntas abiertas, despertadores ni procesos de fondo.
+
+**Estado:** integrado y publicado (`f74f388`; registro hasta `cee86e5`). Esta rama tiene registros sin publicar desde `e213c4b`. `main` avanzó a `d41f32c` (otra rama).
+
+**Decisiones y descartes:** `claude` se certificó una sola vez con permiso de Denis; no se usa más la cuenta principal. El hallazgo de `traza:569` queda como riesgo aceptado (`h_573e7fe962f3`). El rechazo
+`stale_executor` no se provocó en vivo, porque el nivel es foco; lo cubre un test.
+
+**Lo próximo, solo el cierre** (paso 6 de `supervisar`):
+1. Traer `main` a esta rama; `git merge-base --is-ancestor 4b364e7 main` y `HEAD` tienen que dar 1.
+2. Avisar al supervisor antes de tocar `intent/deuda.md` y, con su visto bueno: sacar o actualizar «turno real de Codex aislado…» y «codex 0.180.0 no se certifica…», que ya están resueltas, y agregar la del
+   `.claude/scheduled_tasks.lock`.
+3. Anotar acá cómo quedó cada línea `no verificable` de la revisión de cierre, con la evidencia de la entrega. Todas tienen respuesta en «entrega» y lo que sigue.
+4. Archivar en `intent/archivo/telemetria-aislado/`, publicar y mandar `cierre:` con el commit probado, `5bff5ade`.
