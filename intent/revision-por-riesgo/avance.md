@@ -401,3 +401,8 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
 - **Despertar, comprobado (23:06):** un `status` lanzado con `systemd-run --user`, con el PATH de la guardia y `--from` la pestaña dueña del run,
   despertó a esa pestaña quieta (`msg_b84f6fe153c1`). No hace falta `--type`. Queda repetirlo con el supervisor después del merge.
 - `/code-review medium` lanzado sobre `418acd39...93e19193`.
+- **Pregunta vigente:** `msg_e926623485e4`, reemplaza a `msg_2497515581a3`; trae el texto corregido de la regla, que todavía no está en el código.
+- **`/code-review` terminado, confirmado por lectura.** Se arregla junto con lo del adversario, en un solo worker: (1) relanzar la última corrida
+  hace que `gh` devuelva la anterior y sale un rojo viejo: guardar el id más alto visto, ignorar menores y limpiar `notificado` ante un verde;
+  (2) regla: no lanzar dos arreglos del mismo rojo; (3) regla: confirmar el rojo en el enlace; (4) regla: abrir uno nuevo sin aprobación;
+  (5) distinguir falta de sesión de `gh` (salida 4) de las otras fallas.
