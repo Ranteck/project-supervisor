@@ -540,3 +540,8 @@ que `main` amplió (`msg_a1b9d229b6ac`, a). Sus checks: plugin 724 de 724, `test
 causa: dos ramas usaron el mismo nombre de variable en `_snapshot` y git las unió sin conflicto · capa: test · cambio: `test_avisos_la_misma_pestana_quieta_da_el_aviso_y_la_fila_te_toca`, que falla con el nombre pisado y pasa después
 
 **Revisiones en curso sobre `9f7b9a4c`:** adversario `ctx_34ec6f8663da` (rama `observabilidad-panel/adv-main`, encargo `notas/adversario-main.md`); como subagentes de esta sesión, los tres audits, `review-pr` (tests, errores, comentarios, tipos) y `/code-review medium`.
+
+**Resultado hasta ahora** (falta el adversario; registrar todo junto con `hallazgo`): Impeccable, errores y tipos, `aprobado`; tests, `aprobado` con tres menores; Unslop, Unslop Anything y comentarios, `aprobado con cambios`; `/code-review medium`, cinco hallazgos. Encargo de lo que se arregla: `notas/arreglo-cierre.md`, sin lanzar.
+- **Descartado, ya decidido:** la marca de dormidas y suspendidas recién contestadas (`h_446d36af746c`); la dormida que sale también en En espera (REQ-1, REQ-9); sin `read`, se da por leída (plan); no listar en En espera la que ya tiene aviso arriba (REQ-9, sin reproducir).
+- **Riesgo aceptado:** «Espera que el orquestador lea tu respuesta» sobre un texto libre ya leído, si el orquestador cierra sin contestarlo (el paso 4 de la skill le manda repreguntar antes; regla 2 del plan); un conflicto cerrado en otro lado cuenta en la barra hasta la próxima lectura, un minuto como mucho.
+- **Descartado, otro tema:** un test que fije la lista `SONNET` de `correr-escenario`.
