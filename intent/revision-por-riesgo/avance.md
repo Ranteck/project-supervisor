@@ -418,3 +418,8 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
   «Sin arrancar» y después esta rama.
 - **Arreglo leído** (`83606f34` y `c5bb36f2`): cumple lo pedido y la regla es idéntica a la aprobada. Falta el `worker_done` con la suite completa.
 - `pr-review-toolkit` (tests, errors, comments; Sonnet) en curso sobre `418acd39...c5bb36f2`; sin `types`, porque el cambio no agrega tipos.
+- **`pr-review-toolkit` terminado** (`r_b1f120acb361`): sin Critical; un Important, de un comentario inexacto. Riesgo aceptado: cambiar el workflow vigilado
+  sin apagar la clave puede callar un rojo con id menor.
+- **Retoque final en marcha:** `ctx_bb5c427c8ee6` (Sonnet, low), rama `revision-por-riesgo/p16`, que ya trae `p14` y `main`. Se integra `p16` en esta rama;
+  `p14` entra con ella. `ctx_fb592de157e2` sigue abierto con la suite completa de `p14`.
+- **Después:** correr la suite, aceptar los pasos 6 y 5, esperar el turno, traer `main` y lanzar la prueba final (dos repos).
