@@ -23,8 +23,9 @@ look first, not the limit: report any other defect too. The files named are exam
 **Scripts that read state** (`estado`, `guardia`, `cierre`, `metricas`, `agy_uso.py`, `aislado`)
 - Is absence valid here? If required input is missing, or a read fails or is cut short, can the caller tell that
   from a real zero, empty result or success?
-- If a question gains a state (replaced, answered with free text), do `estado`, `firma`, `freno`, `responder`,
-  `telegram` and the Orca plugin all handle it?
+- If a question gains a state (replaced, answered with free text), does every reader handle it: `estado`, `firma`,
+  `freno`, `responder`, `telegram`, `sin-mandar`, `control.py`, `cierre`, the metrics (`medidas.py`, `traza`) and the
+  Orca plugin?
 
 **Scripts that write** (`traspaso`, `freno`, `firma`, `cierre`, `responder`, `control.py`, scripts that edit
 settings files)
