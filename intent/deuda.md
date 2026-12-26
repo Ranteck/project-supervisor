@@ -26,7 +26,6 @@
 | 20 | el perfil claude (~/.claude) no se puede certificar para segundo plano: aislado le tapa ~/.claude.json, que necesita para arrancar; hoy todo corre con claude-personal | infraestructura | 2 | 2 | 1 | intent/segundo-plano/ | — |
 | 20 | turno-noche pasa tareas a Codex/Antigravity sin nombrar repartir despachar: esos relanzamientos pueden quedar sin registro | documentación | 2 | 2 | 1 | intent/reparto-por-cuota/ | — |
 | 20 | review-md: probar que Antigravity/Gemini sigue REVIEW.md sin que el encargo lo nombre, con el mismo cambio y encargo que la prueba de Codex | pruebas | 2 | 2 | 1 | intent/review-md/ | — |
-| 20 | revisión de Codex pendiente (sin cuota hasta el 26/12, informada a Denis) | pruebas | 2 | 2 | 1 | intent/preguntas-al-panel/ | — |
 | 20 | Telegram no pasa por responder: si quien preguntó cerró su pestaña sin haber hecho run-use, la respuesta desde Telegram sigue fallando, y no avisa que quedó sin leer | código | 3 | 2 | 2 | intent/deuda.md | — |
 | 20 | responder --tanda con la pestaña del orquestador ya cerrada no manda nada y sale 0 con results: []; debería decir que no contestó ninguna | código | 2 | 2 | 1 | intent/deuda.md | — |
 | 16 | traza --exportar no borra de Langfuse los spans que ya no genera: hay que borrar la traza antes | código | 2 | 2 | 2 | intent/ | — |
