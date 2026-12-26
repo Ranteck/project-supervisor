@@ -265,3 +265,17 @@ Traspaso por contexto; sigue en `claude-personal`, effort medium. Pestaña vieja
    `.claude/scheduled_tasks.lock`.
 3. Anotar acá cómo quedó cada línea `no verificable` de la revisión de cierre, con la evidencia de la entrega. Todas tienen respuesta en «entrega» y lo que sigue.
 4. Archivar en `intent/archivo/telemetria-aislado/`, publicar y mandar `cierre:` con el commit probado, `5bff5ade`.
+
+## 2026-12-25 · cierre
+Lo que la revisión de cierre dejó `no verificable`, con la evidencia de «entrega»:
+
+Resultado esperado · "Un trabajo en segundo plano informa tokens y costo a `traza`, con cada ejecutor certificado" → cumple · turnos reales aislados de `claude-personal` (`ctx_822481514029`, `ctx_c09c029860e0`) y de Codex (`ctx_c008480c014d`) con tokens y costo en `traza`; `probar-frenos` `passed` en los tres ejecutores
+Restricciones · "`aislado` es ruta protegida: se integra con el permiso de Denis" → cumple · integrar `msg_7f029e2e6381` y publicar `msg_478114606a15`, los dos con a) sola
+Restricciones · "Al instalarlo se repite `probar-frenos` por ejecutor" → cumple · `claude-personal`, `claude` y `codex`: 52 de 52 ataques frenados y las 20 comprobaciones de uso permitido en cada uno
+Finalización · "el plan hecho" → cumple · tareas y prueba final hechas; «Después del merge» y la segunda columna de «Qué se prueba ahora y qué espera», completas
+Flujo · "de punta a punta" → cumple · lanzamiento, colector y `traza` con trabajos reales sobre lo instalado
+
+**Lo que no se vio en vivo:** los turnos reales corrieron con `aislado` en nivel foco, no en segundo plano; el rechazo `stale_executor` lo cubre solo `test_stale_executor_never_launches`; y con la cuenta
+principal (`claude`) no hubo turno real, solo `probar-frenos` y `probar-telemetria` con API simulada, porque Denis no quiere usarla.
+
+**Deuda** (visto bueno del supervisor, `msg_f6587f57eef8`): salen «turno real de Codex aislado…» y «codex 0.180.0 no se certifica…», resueltas; entra la de `.claude/scheduled_tasks.lock`.
