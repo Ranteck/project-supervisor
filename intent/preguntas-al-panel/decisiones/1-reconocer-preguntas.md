@@ -31,6 +31,7 @@ El 17 % es lo medido el 2026-12-24 con `medir.py` (al menos 250 de 1.446 turnos)
 
 **Precisión del 2026-12-25** (revisión de Codex, REQ-1): si las dos preguntas traen código en línea, los códigos tienen que ser iguales,
 con sus marcas y mayúsculas. Si una no lo trae, se compara como antes. Vale también para lo ya contestado y lo ya frenado.
+Costo aceptado: una pregunta con dos códigos, mandada conservando uno solo entre comillas invertidas, se frena de más.
 
 ## Consecuencias
 Un agente que hace una pregunta retórica en su texto final recibe un aviso y la reescribe. Si la revisión de los siete días

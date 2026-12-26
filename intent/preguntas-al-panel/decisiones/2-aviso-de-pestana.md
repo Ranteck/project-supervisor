@@ -42,6 +42,12 @@ Costo aceptado: si el agente sí la había mandado, el aviso está de más hasta
 `freno_at` pasa a ser el de ese `Stop` y `frenadas` conserva las anteriores y suma la nueva: un envío previo no cubre la nueva, y repetir la ya
 mandada no deja aviso. El archivo suma `"antes": [msg_…]`, lo mandado antes del freno en su mismo segundo, que tampoco cuenta.
 
+**Precisión del 2026-12-25** (adversario, REQ-2): se pide un envío por tanda. El archivo suma `"tandas": int`, cuántos `Stop` sumaron
+preguntas nuevas desde `freno_at`: vale 1 al frenar, suma 1 en cada `Stop` posterior que trae alguna frase que no repite lo guardado, y
+vuelve a 1 cuando `freno_at` se mueve. Lo frenado se da por mandado con esa cantidad de mensajes distintos desde `freno_at`; sin el
+campo, o si no es un entero positivo, cuenta 1. Las frases frenadas juntas siguen pidiendo uno solo. Costo aceptado: juntar dos tandas en
+una `pregunta:`, o reescribir la misma con otras palabras en otro `Stop` y mandar una, deja un aviso de más.
+
 **`estado --json`**, clave `avisos_pestana`, que falta si no hay ninguno, con una fila por pestaña como mucho:
 `{"terminal": "term_…", "name": "sup-<repo>" | "orq-<slug>", "kind": "permiso" | "auto_mode" | "sin_mandar", "since": <ISO UTC>}`.
 Si una pestaña tiene más de uno, gana el cartel (`permiso`, `auto_mode`, `sin_mandar`, en ese orden).
