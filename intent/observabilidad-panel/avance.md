@@ -930,3 +930,29 @@ Los escenarios `linea-*` de `check` se sacan porque no dibujan la sección. F1+ 
   proyectos truncada por Orca). El título largo, antes riesgo, también se arregla.
 - **Arreglo en dos mitades sin archivos en común**, hijas del paso 5: `notas/arreglo-revision-traza.md` en `linea-adv` y `notas/arreglo-revision-plugin.md` en `linea-plugin`. Las une el campo `incompleto`
   del contrato.
+- **Las suites de Python** terminaron: sin fallas salvo `test_catalogo`, sobre `70ec3e18` (antes `e0a327e2`).
+
+## 2026-12-26 · traspaso · sesión 086b107c-033a-4774-aa4a-a0314332a01b
+
+Perfil `claude-personal`, por contexto. Nivel foco. Rama `observabilidad-panel/linea`, sin pushear.
+
+**Hecho:** arreglo del paso 5 y arreglos de las dos revisiones, integrados y con el diff revisado (`ae5b631e`, `9432f6ef`, `ca75b46d`), encima de `main` `6465c1f5`: diff propio idéntico y ninguno de los
+cuatro commits de la regla es ancestro. Los SHA de esta rama citados más arriba son los de antes. `pestana-en-blanco` da `incompleto: true`, y las copias son idénticas, en mi corrida.
+Según los workers, cada mitad por separado: `orca plugin test` 830/830 y 192 de Python sin fallas. **Con las dos juntas no corrió ninguna suite.**
+El punto 1 corrigió la fecha del plan de `segundo-plano` y `menos-tokens`: tomaban un borrador que solo mencionaba el estado.
+
+**El turno de `main` es nuestro** (`msg_6ad6c25bb7bf`): al publicar, avisar el SHA al supervisor y soltarlo.
+
+**Lo próximo.**
+1. Sobre `ca75b46d`: `orca plugin check` y `orca plugin test` (sola), y `tests/ci.py` en cinco partes; solo puede fallar `test_catalogo`.
+2. A la vez, hijas de `task_328b9210bf18`: audits (`notas/audits-arreglo-revision.md`, tipo `revision`, en `linea-adv`) y adversario (`notas/adversario-arreglo-revision.md`, tipo `adversario`, en
+   `linea-plugin`); los dos worktrees están al día con la rama. No hace falta otro `/code-review` completo salvo que el arreglo siguiente sea grande.
+3. Con eso bien, aceptar el paso 5. Volver a fijar el release en `supervisar/orca-catalog.json` (`CLAUDE.md`, «Entrega»), y la prueba final en un worktree limpio.
+4. `freno pedir` para integrar y para publicar en `main`, y leer entero el diff de docs antes (repo público). Después, los pasos de «Después del merge» del plan y la entrega F1+, ya aprobada, en rama nueva.
+
+**Decisiones propias:** el contrato suma `incompleto`, opcional: con el run borrado de Orca (2 de 18) la fila lo dice en vez de parecer completa. «parcial» va pegado al último número, nunca después de «sin datos».
+Una línea de telemetría ilegible marca «parcial» aunque pueda ser de otro trabajo: hoy hay 0.
+**Riesgo aceptado:** dos intents en un mismo run; lista de proyectos truncada por Orca; la rama de reserva si falla el aviso de una ronda terminada no tiene test.
+**Sin comprobar:** la sección en Orca real, a 371 px y con sus colores; la exportación real a Langfuse.
+
+**Pendientes:** sin preguntas abiertas, gates, workers activos, despertadores ni procesos de fondo. Pestaña de esta sesión: `term_5f95bd76-f418-460e-9086-8c671fa5ee28`.
