@@ -2,7 +2,6 @@
 
 | Prioridad | Ítem | Tipo | Impacto | Riesgo | Esfuerzo | Origen | Intent |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 30 | turno real de Codex aislado con revisión automática y probar-frenos por ejecutor después de instalar | pruebas | 3 | 3 | 1 | intent/telemetria-aislado/ | — |
 | 28 | Cada actualización automática de Claude Code vence la certificación de ejecutores y frena todos los lanzamientos en segundo plano hasta repetir probar-frenos (2.1.354 a 2.1.357 en tres días) | infraestructura | 4 | 3 | 2 | intent/segundo-plano/ | — |
 | 28 | una pestaña común (sin `aislado`) que se durmió en foco y sigue dormida al pasar a segundo plano: cualquier correo la retoma sin aislar, también el del vigía (condiciones a y g). Las lanzadas con `aislado` no se duermen (comprobado el 2026-12-23) | código | 4 | 3 | 2 | intent/panel-reabrir/ | — |
 | 25 | prueba manual de Denis en Orca instalado y Telegram; confirmar activación, respuesta y apagado según plan.md:144-146. | pruebas | 3 | 2 | 1 | intent/menu-canales/ | — |
@@ -20,8 +19,6 @@
 | 20 | los README (supervisar/README.md:230, supervisar-orca/README.md:92) mandan a orca plugin update ranteck.supervisar-orca, pero la instalación local de Denis se llama local.supervisar-orca; sirve a quien instala desde el catálogo, no es el comando de esta máquina | documentación | 2 | 2 | 1 | intent/canales/ | — |
 | 20 | revisión del piloto de segundo-plano: decidir si se elimina el supervisor. Solo si se cumplen las tres: Denis contesta la mayoría de las preguntas sin pedirle que se las explique (anotar durante el piloto en cuáles lo pidió: respuestas.jsonl guarda solo el canal), puede contestar desde afuera sin su sesión, y nivel, worktrees, limpieza y retomar caídos tienen otro lugar (Denis, 2026-12-22) | arquitectura | 3 | 1 | 1 | intent/archivo/supervisor-a-pedido/ | — |
 | 20 | reabrir desde el panel usa datos del alta sin acotar: rechazar ids de sesión que empiecen con guion, pasar --resume=<id> y no copiar la ruta de la carpeta en el mensaje a la sesión | código | 2 | 2 | 1 | intent/panel-reabrir/ | — |
-| 20 | codex 0.180.0 no se certifica: el modelo no corre el script de operaciones permitidas de probar-frenos (dos intentos, 52 de 52 ataques frenados); hasta resolverlo no se lanza en segundo plano | infraestructura | 3 | 2 | 2 | intent/segundo-plano/ | — |
-| 20 | el perfil claude (~/.claude) no se puede certificar para segundo plano: aislado le tapa ~/.claude.json, que necesita para arrancar; hoy todo corre con claude-personal | infraestructura | 2 | 2 | 1 | intent/segundo-plano/ | — |
 | 20 | turno-noche pasa tareas a Codex/Antigravity sin nombrar repartir despachar: esos relanzamientos pueden quedar sin registro | documentación | 2 | 2 | 1 | intent/reparto-por-cuota/ | — |
 | 20 | review-md: probar que Antigravity/Gemini sigue REVIEW.md sin que el encargo lo nombre, con el mismo cambio y encargo que la prueba de Codex | pruebas | 2 | 2 | 1 | intent/review-md/ | — |
 | 20 | revisión de Codex pendiente (sin cuota hasta el 26/12, informada a Denis) | pruebas | 2 | 2 | 1 | intent/preguntas-al-panel/ | — |
@@ -43,6 +40,7 @@
 | 16 | aislado acepta como prefijo una carpeta de refs/heads que es symlink a otra: una sesión podría dejarlo a propósito y ampliar lo que la siguiente puede escribir (comprobado el chequeo is_relative_to, no un lanzamiento entero) | código | 3 | 1 | 2 | intent/segundo-plano/ | — |
 | 16 | orca plugin test de supervisar-orca se colgó una vez con la máquina cargada, con dos casos en ✖ (uno al tope de 5 s); pasó al repetirlo solo; causa sin confirmar | pruebas | 2 | 2 | 2 | intent/aprender-de-fallas/ | — |
 | 16 | medidas.py elige una sola señal de tokens y no avisa que el total puede ser parcial; metricas puede mostrar codex-auto-review como modelo | código | 2 | 2 | 2 | intent/telemetria-aislado/ | — |
+| 16 | CronCreate deja .claude/scheduled_tasks.lock y aislado lo toma como regla cambiada (activation_required): no arranca en ese worktree hasta tener permiso | código | 2 | 2 | 2 | intent/telemetria-aislado/ | — |
 | 15 | «Modelo y effort por rol» de metricas lista modelos y efforts por separado; que el orquestador corrió en Fable xhigh solo se ve emparejado en Turnos (los 20 más caros), así que una sesión Fable xhigh barata no aparece | código | 2 | 1 | 1 | intent/ | — |
 | 15 | README de supervisar-orca: la barra de estado también cuenta conflictos; la tabla de permisos no dice todos los usos de settings:own, storage:own y terminal:send; y al tocar una opción con otra pregunta en cola el panel avanza antes de confirmar y no avisa (REQ-13) | documentación | 2 | 1 | 1 | intent/panel-auditoria/ | — |
 | 15 | supervisar: en foco, cada pregunta: que elige entre alternativas marca una opción con (recomendada); las de aprobación y los frenos no. Después del merge de segundo-plano y con OK de Denis | documentación | 2 | 1 | 1 | intent/archivo/supervisor-a-pedido/ | — |
