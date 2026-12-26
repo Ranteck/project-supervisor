@@ -370,3 +370,16 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
 - `main` (`d41f32c4`) traída a esta rama, sin conflictos; `4b364e7` sigue sin ser ancestro. `guardia` no cambió en `main`.
 - **Paso 6, qué falta para lanzarlo:** `fix/panel-oculta` ya entró (`f8a504ae`). «Sin arrancar» (`intents-sin-arrancar/orq`) no: tres commits
   propios afuera, 30 horas sin movimiento y ningún agente abierto. Consultado al supervisor.
+
+## 2026-12-25 · traspaso · sesión 1cc897bc-d856-4da6-9183-6b0fc1afa451
+- **Adelanto del paso 6:** se hace ya en esta rama, sin esperar a «Sin arrancar»; la integración no cambia y va después de ella. Lo indicó el
+  supervisor (`msg_46c0940453ca`) porque los trabajos no se pisan: `guardia` no la toca ninguna de las dos y en `SKILL.md` es una regla en
+  otro punto. Se apoya en la regla de Denis de paralelizar lo independiente sin preguntar. `plan.md` no se toca.
+- **Lo próximo:** lanzar el worker del paso 6 (`task_68b05cb04bcc`) con `repartir despachar`; revisar la entrega; mandarle a Denis el diff
+  exacto de `SKILL.md`, que cambia una regla de los agentes; después el paso 5 (`task_b8aadce8b3a0`), sobre todo el intent.
+- **Antes de la prueba final:** «Sin arrancar» en `main` (la integra el supervisor, después de `observabilidad-panel`, y avisa), traer `main` y
+  revisar la regla de `SKILL.md`. Ante otro cruce, frenar y avisarle.
+- **Para el worker:** `orca orchestration send` fuera de una pestaña exige `--from`; con la pestaña del supervisor llegó. `gh` anda en systemd.
+  Falta ver que despierte a una sesión quieta. Orca retiene el mensaje si el destinatario tiene un borrador: eso no es un envío fallido.
+- **Al cerrar:** pedir OK a Denis para borrar con `-D` las ramas locales p1 a p12; nunca pushear p3 a p8.
+- **Workers, despertadores, procesos y preguntas abiertas:** ninguno. Commits de registro sin pushear. No se corrieron las pruebas tras traer `main`.
