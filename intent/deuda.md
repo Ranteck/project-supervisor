@@ -71,3 +71,4 @@
 | 10 | supervisar/SKILL.md creció 194 caracteres con preguntas-al-panel y el plan (tarea 5) ponía 150 como tope | código | 1 | 1 | 1 | intent/preguntas-al-panel/ | — |
 | 10 | el README de supervisar no dice que, si no se puede comprobar el panel tras un freno, queda además un aviso | documentación | 1 | 1 | 1 | intent/preguntas-al-panel/ | — |
 | 10 | repartir/SKILL.md:101 cita intent/revision-por-riesgo/reparto-workers.md, que al archivar pasó a intent/archivo/; es una regla, su cambio pide OK | documentación | 1 | 1 | 1 | intent/revision-por-riesgo/ | — |
+| 10 | traza --exportar: un puerto mal escrito en la URL o un servidor que no contesta HTTP termina en traceback en vez del evento de error | código | 1 | 1 | 1 | intent/ | — |
