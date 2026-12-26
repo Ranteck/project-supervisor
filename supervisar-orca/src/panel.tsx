@@ -343,12 +343,14 @@ async function respond(entry: Entry, input: ReplyInput, source?: 'draft' | numbe
       : `Marcada como resuelta: «${title(entry.item.question, 90)}»`
     const currentEntry = openEntries(read(view), []).find(candidate => candidate.id === id && Boolean(candidate.conflict) === Boolean(entry.conflict))
     const terminal = currentEntry ? currentEntry.item.terminal : entry.item.terminal
+    const waiting = result.ok && result.waiting
+    const sentText = waiting ? `${baseNotice}. Quedó guardada, pero Orca todavía no le avisó. Si no reacciona, abrí su pestaña; si está cerrada, reabrila desde «Pestaña cerrada» o pedile al supervisor que lo retome` : baseNotice
     set(notice, {
-      title: 'Listo',
-      tone: 'success',
+      title: waiting ? 'Todavía sin leer' : 'Listo',
+      tone: waiting ? 'warning' : 'success',
       text: nextEntry && !early?.nextEntry
-        ? `${baseNotice}. Ahora: ${nextEntry.item.orchestrator} · ${index + 1} de ${entries.length}`
-        : baseNotice,
+        ? `${sentText}. Ahora: ${nextEntry.item.orchestrator} · ${index + 1} de ${entries.length}`
+        : sentText,
       ...(input.action === 'reply'
         ? { below: true, entryId: id, ...(terminal ? { terminal } : {}) }
         : {})

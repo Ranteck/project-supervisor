@@ -152,6 +152,21 @@ test('all projects folded shows the pending heading and project count without th
   } finally { ui.unmount() }
 })
 
+test('a parked answer says it is saved and unread, and what to do', async () => {
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ({ ...projectSnapshot(), projects: [beta, { ...alpha, conflicts: [], caidos: [] }] }),
+    responder: () => ({ ok: true, waiting: true })
+  } }) })
+  try {
+    await ui.press(firstRow)
+    await ui.press({ type: 'ListItem', text: 'a) CSV' })
+    const callout = ui.find({ type: 'Callout', text: /\. Quedó guardada, pero Orca todavía no le avisó\. Si no reacciona, abrí su pestaña; si está cerrada, reabrila desde «Pestaña cerrada» o pedile al supervisor que lo retome/ })
+    assert.ok(callout)
+    assert.equal(callout.props.tone, 'warning')
+    assert.equal(callout.props.title, 'Todavía sin leer')
+  } finally { ui.unmount() }
+})
+
 test('reply advances and numbers only expanded questions, then dismissing the last returns to the list', async () => {
   const start = { ...first, msg_id: 'msg_start', question: '¿Empezamos el backup?', created_at: '2026-12-08T12:00:00Z' }
   const finish = { ...second, created_at: '2026-12-08T14:00:00Z' }

@@ -32,6 +32,8 @@ class PanelError extends Error {
   answerAttempted = false
   beforeTerminal = false
   uncertainDelivery = false
+  orcaCode?: string
+  orcaRequestId?: string
   constructor(
     readonly code: HostErrorCode,
     message: string,
@@ -58,6 +60,8 @@ function toPanelError(cause: unknown, fallbackOperation: string, fallbackMessage
     const error = new PanelError(code, cause.message, cause.code, cause.operation, cause)
     error.beforeTerminal = cause.beforeTerminal
     error.uncertainDelivery = cause.uncertainDelivery
+    error.orcaCode = cause.orcaCode
+    error.orcaRequestId = cause.orcaRequestId
     return error
   }
   const rawCode = cause instanceof Error && 'code' in cause && typeof cause.code === 'string' ? cause.code : undefined
@@ -438,6 +442,7 @@ export default function activate(
     let outcome: 'success' | 'rejected' | 'uncertain' | 'error' = 'rejected'
     let code = 'already_answered'
     let causeCode: string | undefined
+    let orcaRequestId: string | undefined
     let locked = false
     let attempted = false
     let definitive = false
@@ -478,11 +483,15 @@ export default function activate(
       const replyBody = definitive ? 'definitiva: ' + (body ?? '') : body
       operation = action === 'reply' ? 'orca orchestration reply' : 'orca orchestration send'
       attempted = true
-      const cleanupWarning = await sendPanelResponse(orca, workspaceId, own, action, msgId, replyBody, report.run, () => {
+      let waiting: string | undefined
+      const cleanupWarning = await sendPanelResponse(orca, workspaceId, own, action, msgId, replyBody, report.run, code => {
+        waiting = code
         if (conflict) settled.add(msgId)
         else answered.add(msgId)
         if (recent && 'view' in recent) recent = { ...recent, view: visible(recent.view) }
       }, origin, projectPath, cliDirectory)
+      // The responder sends with `reply` or `send` and does not say which.
+      if (waiting) warnings.push({ level: 'warn', operation: 'orca orchestration', code: waiting })
       if (cleanupWarning) warnings.push({ level: 'warn', operation: cleanupWarning.operation, code: cleanupWarning.code })
       if (origin === 'panel') orca.panels.post('pendientes.changed', { ok: true })
       if (recent && 'view' in recent) {
@@ -495,7 +504,7 @@ export default function activate(
       }
       outcome = 'success'
       code = 'sent'
-      return { ok: true }
+      return waiting ? { ok: true, waiting: true } : { ok: true }
     } catch (cause) {
       const rawError = toPanelError(cause, operation, 'No se pudo enviar la respuesta en Orca.')
       // Pre-attempt timeout means nothing left Orca; post-attempt timeout makes delivery uncertain.
@@ -506,7 +515,8 @@ export default function activate(
       operation = error.operation
       const uncertain = origin === 'panel' && action === 'reply' && error.uncertainDelivery
       code = uncertain ? 'delivery_uncertain' : error.logCode
-      if (uncertain) causeCode = error.logCode
+      causeCode = error.orcaCode ?? (uncertain ? error.logCode : undefined)
+      orcaRequestId = error.orcaRequestId
       outcome = uncertain ? 'uncertain' : 'error'
       throw error
     } finally {
@@ -516,6 +526,7 @@ export default function activate(
         id, msg_id: msgId, action, outcome, operation, code,
         ...(origin === 'panel' ? { duration_ms: Math.round(performance.now() - receivedAt), transport } : {}),
         ...(causeCode ? { cause_code: causeCode } : {}),
+        ...(orcaRequestId ? { orca_request_id: orcaRequestId } : {}),
         ...(origin === 'panel' && attempted && action === 'reply' ? { definitive } : {}),
         ...(warnings.length ? { warnings } : {})
       }))
