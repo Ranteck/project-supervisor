@@ -883,3 +883,7 @@ Lo que corrió antes de la primera alta no cuenta. `Linea` vacía, sin hora ni e
 - **Para arreglar, vistos en la revisión:** los tres escenarios `linea-*` de `panel.check.ts` no dibujan la sección (arranca plegada y `check` no la abre): se sacan, y la cubren los tests; «bloqueado …»
   puede quedar cortado a 371 px por `truncate`; el aviso de un proyecto que falla repite la frase en título y cuerpo; una fase «pendiente» o «no aplica» dice «sin datos».
 - **En curso, sobre `be95d3c4`:** los tres audits y el adversario. Todo lo confirmado va en un solo arreglo, hijo del paso 5; después, otra pasada de audits sobre lo que cambie.
+- **Audits** (`r_c7a1c9c937ca`): Impeccable, Unslop Anything y Unslop, «aprobado con cambios»; 11 hallazgos se arreglan y 4 se descartan. El encargo del arreglo, con los cuatro de arriba, espera lo que
+  encuentre el adversario (`ctx_b472ebb1c113`, rama `linea-adv`): está en `/tmp/linea-briefs2.xlf9/arreglo5.md`.
+- **Entrega aparte, no se suma a esta:** lista de preguntas F1+ (`msg_9ca1fd0a3ab4`). Plan en borrador en la carpeta principal, `.consultas-locales/panel-lista/plan.md`; pregunta abierta
+  `msg_7a281fe9e326`, con gate sobre `task_472237230527`. Arranca con esa aprobación y la línea de tiempo en `main`.
