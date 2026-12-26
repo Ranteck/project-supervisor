@@ -910,3 +910,9 @@ Los escenarios `linea-*` de `check` se sacan porque no dibujan la sección. F1+ 
 
 **Pendientes:** pregunta abierta `msg_7a281fe9e326` (gate sobre `task_472237230527`). Sin workers activos, despertadores ni procesos de fondo. Pestaña de esta sesión:
 `term_cca509d6-6200-4813-a453-32d2370f08de`.
+
+## 2026-12-26 · arreglo del paso 5 lanzado y F1+ aprobada · sesión 086b107c-033a-4774-aa4a-a0314332a01b
+
+- **Arreglo del paso 5** en curso en `linea-adv` (`ctx_e4e08a1deed1`, Sonnet), con el encargo `notas/arreglo-paso-5.md`.
+- **F1+:** Denis aprobó el plan y la enmienda (`msg_7a281fe9e326`, a); gate resuelto. Sigue el orden de ese plan: con la línea de tiempo en `main`, rama nueva con la enmienda, el plan y la imagen, y ahí
+  recién se lanza `task_472237230527`. En esta rama no se toca nada de eso.
