@@ -1,5 +1,5 @@
 # Línea de tiempo en el panel: plan (desde spec.md 2026-12-26 e intent.md 2026-12-24)
-Estado: borrador
+Estado: aceptado · Firmó: Denis (`msg_e5f796044e43`, a)
 
 > **Para los agentes:** cada tarea va a un worker de Orca con `repartir despachar`, test primero, un commit por paso. Pasos con `- [ ]`.
 

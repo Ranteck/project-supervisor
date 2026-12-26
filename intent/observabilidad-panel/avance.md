@@ -786,3 +786,30 @@ Perfil `claude-personal`, por contexto. Nivel foco. Desde acá se trabaja en el 
 **Dato para otras veces:** `ls` sin argumentos dentro de un comando se cuelga (el alias a `eza` lee la entrada estándar); usar `command ls`.
 
 **Pendientes:** sin preguntas abiertas, workers activos, gates, despertadores ni procesos de fondo. Sigue abierta la tarea `espera:` por la instalación (`task_4ccc4e83987b`). Pestaña de esta sesión: `term_09ccfc1a-bbc7-4e65-b775-ecfbf47dc209`.
+
+## 2026-12-26 · traspaso · sesión 566a4b25-0cc5-48ba-947f-ea68c29a4ace
+
+Perfil `claude-personal`, por plan recién aceptado (la nueva va en `medium`). Nivel foco. Rama `observabilidad-panel/linea`, sin pushear.
+
+**Hecho:** autorrevisión del plan (`d616aa4e`), revisión fresca de Codex, aprobado con cambios, ocho importantes aplicados (`ad274f60`, `r_9da1a57bffb4`), y orden de arranque
+(`17894ea6`). Denis aprobó el plan (`msg_e5f796044e43`, a, por el chat del supervisor; reemplazó a `msg_ce525f364ef8`). Sin segunda revisión de los arreglos y sin suites: no hay código.
+
+**Pasos creados:** 1 `task_5ade13f4370f` · 2 `task_f2cb57995285` · 3 `task_92319ba1a5d5` · 4 `task_e38774df885b` · 5 `task_328b9210bf18`. Los «paso 1 a 3» ya `completed` son de la primera
+entrega: no se tocan.
+
+**Lo próximo.**
+1. Lanzar la tarea 1 enseguida; integrada, la 2 y la 4 a la vez; la 3 después de la 2; las copias de la 4, al integrar la 3.
+2. La tarea 5 espera a que «Sin arrancar» (`sin-arrancar/union`) y el arreglo del clic (`fix/panel-clic-aviso`) estén en `main` y a traer `main` a esta rama. A la hora del traspaso
+   `main` seguía en `b11fb88b`. `main` se trae otra vez antes de la prueba final.
+3. Cuando el supervisor avise que el arreglo anterior del panel (`dd363ba4`) está instalado: captura real a 371 px con `orca plugin shot`, comparada con
+   `notas/comparacion-titulos.png`, columna b); que la antigüedad se dibuje a 12 px y, cuando haya, «Cerrada», «Suspendido», «Dormida» y «Te toca».
+
+**Decisiones propias:**
+- El límite «sin código hasta que “Sin arrancar” esté en `main`» era coordinación del supervisor (`msg_285c9f62c565`); lo reemplazó el orden que Denis aprobó en el plan.
+- Descarte: la prueba final fallida cuyo padre no tiene despacho. No pasó en 136 pruebas finales de 113 runs; quedó solo el test del caso normal.
+
+**Riesgo abierto:** según los tipos de Orca, `background` por tono es un tinte. Los colores de la barra pueden verse más suaves que en `notas/propuesta-linea.png`; Denis lo sabe. No se pudo ver:
+`shot --scenario` pide la ventana de Orca oculta y no se le pide a Denis. Se mira con el panel instalado.
+
+**Pendientes:** sin preguntas abiertas, gates, workers activos, despertadores ni procesos de fondo. Sigue la espera por la instalación (`task_4ccc4e83987b`). Pestaña de esta sesión:
+`term_ad8e58da-8f5d-4470-8bc3-1807a66897ca`.
