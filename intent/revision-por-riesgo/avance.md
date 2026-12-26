@@ -383,3 +383,8 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
   Falta ver que despierte a una sesión quieta. Orca retiene el mensaje si el destinatario tiene un borrador: eso no es un envío fallido.
 - **Al cerrar:** pedir OK a Denis para borrar con `-D` las ramas locales p1 a p12; nunca pushear p3 a p8.
 - **Workers, despertadores, procesos y preguntas abiertas:** ninguno. Commits de registro sin pushear. No se corrieron las pruebas tras traer `main`.
+
+## 2026-12-25 · paso 6 en marcha · run run_963369fe54ed
+- Worker lanzado: `ctx_fb0a3bc93fbb` (Sonnet, medium, `claude-personal`), rama `revision-por-riesgo/p14`, worktree `revision-por-riesgo-p14`.
+- **Al recibirlo:** revisar el diff, correr sus pruebas y mandarle a Denis el diff exacto de `SKILL.md`, que viene en un commit aparte.
+- **Cruce a mirar:** `fix/tope-skill` pone un tope de 43.000 bytes a `SKILL.md`, que hoy pesa 41.439; el encargo le pide no pasar de 42.200.
