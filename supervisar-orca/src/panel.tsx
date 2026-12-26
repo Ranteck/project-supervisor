@@ -3,6 +3,7 @@ import { atom, Badge, Box, Button, Callout, Card, Collapsible, EmptyState, Field
   Switch, Text, Toolbar, update } from 'orca'
 import type { PanelContext, PluginRequests, Tone } from 'orca'
 import type { BotStatus, Channel, ChannelsInput, ChannelsView, Conflict, ProjectView, Question, Reason, ReplyInput, Snapshot, TabNotice } from './protocol'
+import { until } from './wait'
 
 type PanelQuestion = Question & { recommended?: number | null; options_text?: string }
 type PanelFallen = ProjectView['caidos'][number] & { questions?: Question[] }
@@ -182,6 +183,11 @@ async function refresh(signal: AbortSignal, requested = false) {
         }
         return changed ? next : previous
       })
+      // A tab notice that leaves takes its hint: if it comes back, nobody tapped it. Not `since`,
+      // which estado sets to the time of the reading when Orca gives none.
+      const listed = (reading: Snapshot | null) => reading?.projects.some(project =>
+        project.avisos_pestana?.some(item => tabNoticeKey(item) === jumpRow))
+      if (listed(read(view)) && !listed(snapshot)) touch()
       set(view, snapshot)
       set(error, '')
       set(readAt, Date.now())
@@ -218,6 +224,7 @@ export function setup({ signal, subscriptions }: PanelContext) {
 
 // Changing questions ends the previous notice and any pending "Ya resuelta" confirmation.
 function go(id: string | null, auto = false) {
+  touch()
   set(notice, null)
   set(confirming, null)
   set(autoAdvancedAt, auto ? Date.now() : 0)
@@ -260,6 +267,12 @@ function goToReplacement(id: string) {
 }
 
 function changeForm(id: string, patch: ReplyForm) {
+  touch()
+  settleForm(id, patch)
+}
+
+// For what Orca answers later: the person did nothing, so a jump made since keeps its hint.
+function settleForm(id: string, patch: ReplyForm) {
   set(notice, null)
   update(forms, previous => ({ ...previous, [id]: { ...previous[id], ...patch } }))
 }
@@ -304,7 +317,7 @@ async function respond(entry: Entry, input: ReplyInput, source?: 'draft' | numbe
     if (early?.nextEntry) go(early.nextEntry.id, true)
     const result = await plugin.request('responder', input)
     if (!result.ok && 'uncertain' in result) {
-      changeForm(id, {
+      settleForm(id, {
         sending: false,
         source: undefined,
         error: result.message,
@@ -363,7 +376,7 @@ async function respond(entry: Entry, input: ReplyInput, source?: 'draft' | numbe
     const failureTitle = isTimeout
       ? 'Puede que haya llegado'
       : input.action === 'reply' ? 'No se envió' : 'No se pudo marcar como resuelta'
-    changeForm(id, { sending: false, source: undefined, error: message, errorTitle: failureTitle, uncertain: isTimeout })
+    settleForm(id, { sending: false, source: undefined, error: message, errorTitle: failureTitle, uncertain: isTimeout })
     warnElsewhere(failureTitle, message, isTimeout)
   }
 }
@@ -426,13 +439,64 @@ function splitQuestion(question: string, max = 200): { heading: string; rest: st
 
 const isOld = (at: number) => Date.now() - at > DAY
 
-async function focusTerminal(terminal: string): Promise<string | null> {
+const ELSEWHERE = 'Si no ves la pestaña acá y tenés otra ventana de Orca, buscala ahí.'
+// Orca swaps a workspace atom when this window changes project, so a mark that survives the jump
+// says it did not. The mark is the object itself: what reaches the disk is an empty placeholder.
+export const windowMark = atom<object | null>('windowMark', null, { persist: 'workspace' })
+// The last jump, valid while the window still holds `here`. No `row`: the window followed it.
+const lastJump = atom<{ terminal: string; row: string | null; here: object } | null>(null)
+let touches = 0
+let jumpRow = ''
+
+// Drops the hint, shown or still pending: answering, typing, changing question, another jump, reopening
+// a job and its tab notice leaving. Folding, Actualizar, Cerrar aviso and the channel and bot controls keep it.
+function touch() {
+  if (read(lastJump)?.row) set(lastJump, null)
+  return ++touches
+}
+
+const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
+
+const forget = (mark: object) => {
+  if (read(windowMark) === mark) set(windowMark, null)
+}
+
+async function follow(terminal: string, row: string, mine: number, mark: object) {
+  await until(() => mine !== touches || read(windowMark) !== mark, sleep)
+  if (mine !== touches) return forget(mark)
+  const here = {}
+  set(lastJump, { terminal, row: read(windowMark) === mark ? row : null, here })
+  set(windowMark, here)
+}
+
+// `row` is where the hint goes. Resolves with the error to show there as soon as Orca answers;
+// the wait for the window goes on behind it.
+async function focusTerminal(terminal: string, row: string): Promise<string | null> {
+  const mine = touch()
+  jumpRow = row
+  const last = read(lastJump)
+  // It followed this same jump and has not changed project since: the tab is on this one.
+  const there = last?.terminal === terminal && !last.row && read(windowMark) === last.here
+  const mark = {}
+  if (!there) set(windowMark, mark)
   try {
     const result = await plugin.request('ir-a-pestana', { terminal })
-    return result.focused ? null : 'No se pudo enfocar la pestaña.'
+    if (!result.focused) {
+      forget(mark)
+      return 'No se pudo enfocar la pestaña.'
+    }
+    if (!there) void follow(terminal, row, mine, mark)
+    return null
   } catch (cause) {
+    forget(mark)
     return cause instanceof Error ? cause.message : 'No se pudo enfocar la pestaña.'
   }
+}
+
+function Elsewhere({ row, size = 'sm' }: { row: string; size?: 'xs' | 'sm' }) {
+  const jump = read(lastJump)
+  if (jump?.row !== row || read(windowMark) !== jump.here) return null
+  return <Text size={size} tone="warning">{ELSEWHERE}</Text>
 }
 
 function Notice({ placement }: { placement?: 'above' | 'below' }) {
@@ -441,9 +505,10 @@ function Notice({ placement }: { placement?: 'above' | 'below' }) {
   if (placement === 'above' && current.below) return null
   if (placement === 'below' && !current.below) return null
   const terminal = current.terminal
+  const noticeRow = 'aviso:' + current.entryId
   async function focus() {
     if (!terminal) return
-    const failed = await focusTerminal(terminal)
+    const failed = await focusTerminal(terminal, noticeRow)
     const latest = read(notice)
     if (latest?.terminal === terminal && latest.entryId === current.entryId && latest.text === current.text) {
       set(notice, { ...latest, tabError: failed ?? undefined })
@@ -455,6 +520,7 @@ function Notice({ placement }: { placement?: 'above' | 'below' }) {
         <Box grow minWidth={0}><Text>{current.text}</Text></Box>
         <IconButton icon="terminal" label="Ir a la pestaña contestada" variant="ghost" onPress={focus} />
       </Box>
+      <Elsewhere row={noticeRow} />
       {current.tabError && <Callout tone="danger" title="No se pudo ir a la pestaña"><Text>{current.tabError}</Text></Callout>}
     </Stack> : <Text>{current.text}</Text>}
   </Callout>
@@ -687,19 +753,24 @@ function ChannelSettings({ channels, bot, entries }: { channels: ChannelsView; b
   </Card>
 }
 
+// Rows use xs, also in the quiet groups: Orca draws a Collapsible title at 14 px, the same as sm, and it cannot be enlarged.
+function RowAge({ at }: { at: number }) {
+  return <Text size="xs"><RelativeTime at={at} format="duration" tone={isOld(at) ? 'warning' : undefined} /></Text>
+}
+
 function QuestionRow({ entry }: { entry: Entry }) {
   const { item, conflict, id } = entry
   const at = Date.parse(item.created_at)
   return <ListItem current={read(lastOpened) === id} onPress={() => go(id)}>
     <Box gap="xs" grow minWidth={0}>
-      <Text>{title(item.question, 90)}</Text>
+      <Text size="xs">{title(item.question, 90)}</Text>
       <Box direction="row" align="center" gap="xs" minWidth={0}>
         <Box grow minWidth={0}>
-          <Text muted size="sm" truncate>{item.orchestrator.replace(/^orq-/, '')}</Text>
+          <Text muted size="xs" truncate>{item.orchestrator.replace(/^orq-/, '')}</Text>
         </Box>
         {conflict && <Box shrink={false}><Badge tone="danger">Conflicto</Badge></Box>}
         <Box shrink={false}>
-          <RelativeTime at={at} format="duration" tone={isOld(at) ? 'warning' : undefined} />
+          <RowAge at={at} />
         </Box>
       </Box>
     </Box>
@@ -721,30 +792,32 @@ function TabNoticeRow({ item }: { item: TabNotice }) {
   async function focus() {
     set(notice, null)
     update(tabNoticeErrors, previous => ({ ...previous, [key]: '' }))
-    const message = await focusTerminal(item.terminal)
+    const message = await focusTerminal(item.terminal, key)
     if (message) update(tabNoticeErrors, previous => ({ ...previous, [key]: message }))
   }
   return <ListItem onPress={focus}>
     <Box gap="xs" grow minWidth={0}>
       <Box direction="row" align="center" gap="xs" minWidth={0}>
         <Box shrink={false}><Badge tone="warning">?</Badge></Box>
-        <Box grow minWidth={0}><Text>{tabNoticeText[item.kind]}</Text></Box>
+        <Box grow minWidth={0}><Text size="xs">{tabNoticeText[item.kind]}</Text></Box>
       </Box>
       <Box direction="row" align="center" gap="xs" minWidth={0}>
         <Box grow minWidth={0}>
-          <Text muted size="sm" truncate>{`${item.name.replace(/^orq-/, '')} · ir a la pestaña`}</Text>
+          <Text muted size="xs" truncate>{`${item.name.replace(/^orq-/, '')} · ir a la pestaña`}</Text>
         </Box>
         <Box shrink={false}>
-          <RelativeTime at={at} format="duration" tone={isOld(at) ? 'warning' : undefined} />
+          <RowAge at={at} />
         </Box>
       </Box>
-      {failed && <Text size="sm" tone="danger">{failed}</Text>}
+      {failed && <Text size="xs" tone="danger">{failed}</Text>}
+      <Elsewhere row={key} size="xs" />
     </Box>
   </ListItem>
 }
 
 async function reopenFallen(project: ProjectView, item: PanelFallen) {
   if (item.blocked) return
+  touch()
   const key = fallenKey(project.id, item.run)
   if (openingFallen.has(key) || read(fallenStates)[key]?.opening) return
   openingFallen.add(key)
@@ -809,7 +882,7 @@ function TurnLine({ turn, since }: { turn?: true; since?: string }) {
   if (!turn && !since) return null
   return <Row gap="xs" align="center" wrap>
     {turn && <Badge tone="warning">Te toca</Badge>}
-    {since && <Text muted size="sm">Avisado <RelativeTime at={Date.parse(since)} format="long" muted /></Text>}
+    {since && <Text muted size="xs">Avisado <RelativeTime at={Date.parse(since)} format="long" muted /></Text>}
   </Row>
 }
 
@@ -821,23 +894,23 @@ function FallenRow({ project, item, hint }: { project: ProjectView; item: PanelF
     disabled={Boolean(blocked)}
     onPress={blocked ? undefined : () => void reopenFallen(project, item)}>
     <Box gap="xs" grow minWidth={0}>
-      <Text weight="medium">{name}</Text>
+      <Text size="xs" weight="medium">{name}</Text>
       <TurnLine turn={item.te_toca} since={item.waiting_at} />
-      {item.waiting && <Text>{item.waiting}</Text>}
-      {blocked ? <Text>{blocked}</Text>
+      {item.waiting && <Text size="xs">{item.waiting}</Text>}
+      {blocked ? <Text size="xs">{blocked}</Text>
         : state?.opening ? <Spinner label={hint === DORMANT_HINT ? "Despertando…" : "Abriendo…"} />
-          : state?.info ? <Text size="sm" tone="warning">{state.info}</Text>
+          : state?.info ? <Text size="xs" tone="warning">{state.info}</Text>
             : state?.error ? <Stack gap="xs">
-              <Text size="sm" tone={state.errorTone ?? 'danger'}>
+              <Text size="xs" tone={state.errorTone ?? 'danger'}>
                 {state.error}
               </Text>
-              {state.errorTone !== 'warning' && <Text muted size="sm">Tocá para reintentar.</Text>}
+              {state.errorTone !== 'warning' && <Text muted size="xs">Tocá para reintentar.</Text>}
             </Stack>
-              : <Text muted size="sm">{hint}</Text>}
-      {item.questions?.some(question => question.free_text === undefined) && <Text>Sus preguntas no le llegan a nadie hasta que se retome.</Text>}
+              : <Text muted size="xs">{hint}</Text>}
+      {item.questions?.some(question => question.free_text === undefined) && <Text size="xs">Sus preguntas no le llegan a nadie hasta que se retome.</Text>}
       {(item.questions ?? []).filter(question => question.msg_id !== item.waiting_msg || !shownIn(item.waiting, question.question)).map(question =>
-        <Text key={question.msg_id}>{(question.free_text === undefined ? '' : 'Contestada: ') + withoutReplacement(question.question)}</Text>)}
-      <Text muted size="sm">
+        <Text size="xs" key={question.msg_id}>{(question.free_text === undefined ? '' : 'Contestada: ') + withoutReplacement(question.question)}</Text>)}
+      <Text muted size="xs">
         {project.name} · {item.run} · {item.session ?? 'sin sesión'} · {item.profile ?? 'sin perfil'}
       </Text>
     </Box>
@@ -894,16 +967,19 @@ function Detail({ entries, index, outsideQueue = false }: { entries: Entry[]; in
     return respond(entry, { project: project.id, msg_id: item.msg_id, action: 'reply', body }, sendSource)
   }
   const terminal = item.terminal
-  async function focus() {
+  // `row` selects which `Elsewhere` shows the hint.
+  // The header button's hint appears below, above the reply box.
+  async function focus(row: string) {
     if (terminal === null) return
     changeForm(id, { tabError: '' })
-    const failed = await focusTerminal(terminal)
+    const failed = await focusTerminal(terminal, row)
     if (failed) {
       if (read(sent).includes(sentKey(id, entry.conflict))) {
         update(notice, current => current?.entryId === id ? { ...current, tabError: failed } : current)
-      } else changeForm(id, { tabError: failed })
+      } else settleForm(id, { tabError: failed })
     }
   }
+  const uncertainRow = 'incierto:' + id
   const { heading, rest } = splitQuestion(withoutReplacement(item.question), 200)
   const context = item.context.trim()
   const isPath = PATH.test(context)
@@ -935,7 +1011,7 @@ function Detail({ entries, index, outsideQueue = false }: { entries: Entry[]; in
           <RelativeTime at={at} format="long" muted={!isOld(at)} tone={isOld(at) ? 'warning' : undefined} />
         </Text>
         {conflict && <Badge tone="danger">Conflicto</Badge>}
-        <TabButton terminal={terminal} disabled={false} onPress={focus} />
+        <TabButton terminal={terminal} disabled={false} onPress={() => focus(id)} />
       </Row>
       <Separator />
       {context && !isPath && <Box maxHeight={240} scroll="y" shrink={false}>
@@ -1005,7 +1081,8 @@ function Detail({ entries, index, outsideQueue = false }: { entries: Entry[]; in
         <Stack gap="xs">
           <Text>{error}</Text>
           {uncertain && <Text>{terminal === null ? 'Volvé a Pendientes y actualizá: si ya no está, no la reenvíes.' : 'Fijate en la pestaña si llegó antes de volver a enviar.'}</Text>}
-          {uncertain && <TabButton terminal={terminal} disabled={false} onPress={focus} />}
+          {uncertain && <TabButton terminal={terminal} disabled={false} onPress={() => focus(uncertainRow)} />}
+          {uncertain && <Elsewhere row={uncertainRow} />}
         </Stack>
       </Callout>}
       {optionError && <Callout tone="danger" title="No se pudo enviar">
@@ -1014,6 +1091,7 @@ function Detail({ entries, index, outsideQueue = false }: { entries: Entry[]; in
       {tabError && <Callout tone="danger" title="No se pudo ir a la pestaña">
         <Text>{tabError}</Text>
       </Callout>}
+      <Elsewhere row={id} />
       <Stack gap="xs">
         <Separator />
         <Box direction="row" align="center" gap="xs">
@@ -1156,9 +1234,9 @@ export default function Panel() {
             onPress={() => { set(settingsOpen, !read(settingsOpen)); set(notice, null) }} />
         </Row>
       </Row>
-      {hidden > 0 && <Text muted size="sm">{hidden} {hidden === 1 ? 'plegada' : 'plegadas'}</Text>}
-      {at !== null && <Text muted size="sm">Actualizado <RelativeTime at={at} muted /></Text>}
-      {channels && <Text muted size="sm">{channelLine(channels)}</Text>}
+      {hidden > 0 && <Text muted size="xs">{hidden} {hidden === 1 ? 'plegada' : 'plegadas'}</Text>}
+      {at !== null && <Text muted size="xs">Actualizado <RelativeTime at={at} muted /></Text>}
+      {channels && <Text muted size="xs">{channelLine(channels)}</Text>}
       {channels && read(settingsOpen) && <ChannelSettings channels={channels} bot={snapshot?.bot} entries={entries} />}
     </Stack>
     {!snapshot && read(loading) && <Spinner label="Leyendo proyectos" />}
@@ -1194,9 +1272,9 @@ export default function Panel() {
         </List>}
       </Collapsible>
     })}
-    {/* card: muted matches a hovered row in the light theme; xs: sm cuts «te toca N» at 320 px. */}
+    {/* muted: card is the panel's own color in many themes. Under about 340 px, paddingX="md" cuts «te toca N» in Dormida. */}
     {[waiting, fallen, suspended, dormant].some(rows => rows.length > 0) &&
-    <Box background="card" border radius="md" paddingX="xs" paddingY="md" gap="md">
+    <Box background="muted" border radius="md" paddingX="md" paddingY="lg" gap="md">
       <Heading level={1}>Trabajos quietos</Heading>
       {waiting.length > 0 && <Collapsible title={marked('En espera', waiting)}
         open={read(waitingOpen)} onChange={open => { set(notice, null); set(waitingOpen, open) }}>
@@ -1204,9 +1282,9 @@ export default function Panel() {
           {waiting.map(({ project, item }) =>
             <ListItem key={fallenKey(project.id, item.run)}>
               <Box gap="xs" grow minWidth={0}>
-                <Text weight="medium">{fallenName(project, item)}</Text>
+                <Text size="xs" weight="medium">{fallenName(project, item)}</Text>
                 <TurnLine turn={item.te_toca} />
-                <Text>{item.waiting}</Text>
+                <Text size="xs">{item.waiting}</Text>
               </Box>
             </ListItem>
           )}

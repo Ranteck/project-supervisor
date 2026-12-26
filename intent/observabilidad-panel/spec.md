@@ -1,5 +1,5 @@
 # Spec: por qué está cerrada cada pestaña y si te toca algo (desde intent.md 2026-12-24)
-Estado: aceptado · Firmó: Denis (`msg_5026eb528802`, a; REQ-11 y REQ-12, `msg_e37d550a3bbf`, a)
+Estado: aceptado · Firmó: Denis (`msg_5026eb528802`, a; REQ-11 y REQ-12, `msg_e37d550a3bbf`, a; ancho de REQ-12, `msg_7f03d6eff20a`, b)
 
 Primera entrega; la línea de tiempo va aparte. Los orígenes sin sección son de Resultado, primera entrega.
 
@@ -24,7 +24,7 @@ Primera entrega; la línea de tiempo va aparte. Los orígenes sin sección son d
 - REQ-11 MUST: En espera, Cerrada, Suspendido y Dormida van juntos en un recuadro gris con borde fino y el título «Trabajos quietos», debajo de
   las preguntas; sin ninguno de los cuatro, no hay recuadro ni título. Origen: Cambios, 2026-12-25.
 - REQ-12 MUST: «Pestaña cerrada» pasa a «Cerrada, no sigue sola», con «Los mensajes esperan hasta que la abras.»; «Dormida», a «Dormida, se
-  despierta sola», con «Sigue cuando le llega un mensaje.». Se leen enteros a 371 y 320 px, con la cantidad y «te toca N».
+  despierta sola», con «Sigue cuando le llega un mensaje.». Se leen enteros a 371 px, con la cantidad y «te toca N»; por debajo de unos 340 px se cortan con puntos suspensivos.
   Origen: Cambios, 2026-12-25. Reemplaza los textos de `msg_b0f3c9a1924a`, que Orca corta.
 
 ## Escenarios

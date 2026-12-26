@@ -701,3 +701,52 @@ causa: la réplica usó los colores de otro tema y no los del que Denis tiene pu
 **Limpieza:** worktree y rama de la prueba final, borrados.
 
 **Lo próximo:** la respuesta a `msg_44ac1c8133d3`. Después, la línea de tiempo: su spec esperaba trabajos aislados con tokens y costo en `traza`, y `telemetria-aislado` ya los mostró en su entrega del 2026-12-25. El intent sigue abierto.
+
+## 2026-12-26 · traspaso · sesión 12bb9da3-df52-42c1-8e00-495f097ed6a7
+
+Perfil `claude-personal`, por contexto. Nivel foco. La primera entrega está en `main` (`b11fb88b`) e instalada. En esta rama, sin pushear, el arreglo del recuadro: `3c59ec0f` (`card` pasa a `muted`) y su release, `02ad8cea`.
+
+**Lo que dijo Denis del recuadro instalado,** textual: «hablalo y que le pase unslop» (`msg_1a8c21e5e3d3`, a `msg_44ac1c8133d3`, ya retirada); «igual decial que la linea esta justo sobre el titulo» (por el supervisor, `msg_c46f2da7d7b7`); «de ultima preguntale a fable»; «tambien decia que el borde esta casi sobre el titulo». Son dos quejas del recuadro, la línea y la distancia; hay una tercera, de las preguntas, en «Lo próximo».
+- **Medido en la captura real a 371 px:** borde de arriba a 17 px del texto del título, unos 4 px al costado (`paddingX="xs"`), 23 px abajo.
+- **Colores en su tema (catppuccin mocha):** panel y `card`, `#181825`; `muted` y el borde, `#313244`. Con `muted` la línea desaparece y queda el canto del relleno. En su tema claro (tokyo-night-light), panel `#d6d8df`, `muted` `#e6e7ed`.
+- **Réplica del antes y el después:** `notas/comparacion-relleno.png`. No es el panel real.
+causa: el relleno elegido es el color del panel en el tema de Denis y nadie lo midió ahí antes de instalar · capa: test · cambio: `panel.test.tsx` pide `muted`; falla con `card` y pasa después. Que se note en cada tema no lo cubre ningún test
+
+**Audits de `3c59ec0f`:** Impeccable, `aprobado`, cuatro menores sin cambio pedido (en oscuro el borde no se distingue del relleno; en claro la fila apuntada casi no se nota, 1,05:1, igual que antes). Unslop Anything recomendó `muted` y descartó sacar el título del recuadro. La segunda pasada, con Unslop, se cortó sin resultado.
+Tests del panel: 199 de 199. La suite completa del plugin no corrió: esperaba carga menor a 16.
+
+**Lo próximo.**
+0. **Tercera queja, sin empezar,** textual: «y que las preguntas tienen el mismo nivel del tamaño de letra que el nombre del proyecto, eso se confunde». El nombre del proyecto (título del `Collapsible`) y el texto de cada pregunta (`QuestionRow`) se leen iguales. Va junto con el punto 1, en una sola réplica y una sola entrega. Mirar si pide enmendar el intent: la enmienda del recuadro separa los trabajos quietos de las preguntas, no el proyecto de sus preguntas.
+1. **Más aire sobre el título** (falta, es la segunda queja): probar en réplica más espacio arriba; `paddingX="sm"` no sirve, corta «Dormida, se despierta sola · 2 · te toca 1» a 320 px. Si no hay una salida clara, una consulta a Fable, que Denis ya autorizó para esto. Test primero, release y los tres audits sobre ese commit.
+2. **Suite completa del plugin,** con carga menor a 16. Con todo bien, mandarle al supervisor el SHA para unir: entra con «Sin arrancar» (`msg_f9486b085162`), sin turno, freno ni release propios. La rama no puede llevar nada de la línea de tiempo.
+3. **Cuando avise que está instalado:** captura real del después, comparada con la de antes. Mirar también «Cerrada», «Suspendido», «Dormida» y «Te toca» cuando haya.
+4. **La línea de tiempo,** en otra rama o worktree: spec nuevo desde `relevamiento.md` y las notas `inventario-*`, `contrato-preparado`, `plan-preparado` y `spec-linea-anterior`, con aprobación de Denis antes del plan.
+
+**Chequeos de GitHub:** los de `b11fb88b` seguían corriendo; mirarlos con `gh run list --branch main`.
+**Pendientes:** sin workers, gates, despertadores ni procesos de fondo. Pestaña de esta sesión: `term_e0b99d9a-0217-4bf6-ab1d-1c08069cc082`.
+
+## 2026-12-26 · réplica de los títulos y el recuadro · sesión ca1b1664-00ef-4444-a397-82ed9b2d9ac4
+
+Las dos quejas que faltaban (distancia del borde, y preguntas del mismo tamaño que el proyecto) van en `notas/plan-titulos.md`, con `notas/comparacion-titulos.png`: antes, a) proyecto más grande, b) preguntas más chicas. No pide enmendar el intent: afina cómo se ve la entrega. Sí cambia REQ-12 (320 px), y eso va en la pregunta.
+Dato para otras veces: el ancho mínimo de la barra de Orca es 220 px (`minWidth:220`); los 320 px de REQ-12 los pusimos nosotros.
+
+## 2026-12-26 · traspaso · sesión ca1b1664-00ef-4444-a397-82ed9b2d9ac4
+
+Perfil `claude-personal`, por contexto. Nivel foco. Denis eligió «b) Preguntas en letra más chica» (`msg_6dbad793c77e`, a `msg_7f03d6eff20a`) y pidió usar Impeccable, Unslop y Unslop Anything.
+
+**Hecho, en la rama y sin pushear:** `b98c8908` (filas de cada proyecto a 12 px; recuadro con 12 px a los costados y 16 arriba y abajo) y `d4228218` (filas de «Trabajos quietos» y cabecera, también a 12). Release fijado en `7d2e1019`: `commit` `86377833`, `contentHash` `7cecd163…`. REQ-12 enmendado: 371 px, y por debajo de unos 340 se corta.
+
+**Checks sobre `7d2e1019`, en clones limpios:** suite del plugin en tres tandas, 730 de 730 en los 22 archivos, exit 0; `test_catalogo.py`, exit 0; `orca plugin check`, exit 0. Control `4b364e7` = 1. `main` no tenía commits que faltaran acá a las 11:50. No corrieron las suites de `supervisar/tests` (salvo el catálogo) ni `tests/*.sh`, porque el cambio es solo del panel, ni `/code-review`: son props de tamaño y espacio, y pasaron dos audits.
+
+**Audits:** primera pasada sobre `b98c8908` (`r_54cc3a42dad6`), segunda sobre `d4228218` (`r_1b4affc04e0e`); las tres skills, aprobado.
+- Aplicado: las filas quietas y la cabecera habían quedado más grandes que las preguntas (`h_f1064f6779a3`, `h_1e433663d464`).
+causa: la réplica mostraba los grupos plegados y el plan solo miró la lista de proyectos · capa: test · cambio: el test «header details and every text in a quiet group are as small as the question rows» falla antes de `d4228218` y pasa después
+- Riesgo aceptado: en tema claro, el texto atenuado y el aviso dan 3,9:1 sobre el panel (el plugin no elige colores y Denis usa el oscuro); las filas del aviso del bot (`BotPending`, `panel.tsx:569`) siguen a 14 px y solo salen con el bot activo.
+- Descartado: los puntos medios del pie de cada fila, que son anteriores.
+
+**Lo próximo.**
+1. El supervisor une esta rama con «Sin arrancar» (`msg_f9486b085162`), sin turno, freno ni release propios. Si la unión toca `supervisar-orca/`, el release se vuelve a fijar ahí.
+2. Cuando avise que está instalado: captura real a 371 px con `orca plugin shot`, comparada con `notas/comparacion-titulos.png`, columna b). Mirar que la antigüedad se dibuje a 12 px y, cuando haya, «Cerrada», «Suspendido», «Dormida» y «Te toca».
+3. La línea de tiempo, en otra rama o worktree: spec nuevo desde `relevamiento.md` y las notas `inventario-*`, `contrato-preparado`, `plan-preparado` y `spec-linea-anterior`, con aprobación de Denis antes del plan.
+
+**Pendientes:** sin preguntas abiertas, workers, gates, despertadores ni procesos de fondo. Pestaña de esta sesión: `term_08777a8f-05eb-400f-bb41-775e01e008e3`.

@@ -29,6 +29,8 @@ Estado: aceptado · Firmó: Denis · `msg_c5415d5f8b7d`
 - REQ-6 MUST: fuera de las pestañas del flujo no hace nada. En `turno-noche`, tampoco.
   Origen: Restricciones, «En un repo sin supervisor no hace nada». Lo de `turno-noche` es decisión del spec: de noche
   no se mandan preguntas.
+  Aclaración del 2026-12-25 (Denis, `msg_0d218b5f3015`, a): en `turno-noche` no frena ni avisa preguntas sin mandar, pero
+  los avisos de cartel (REQ-4) salen igual, porque dicen por qué una pestaña quedó frenada.
 - REQ-7 MUST: si no puede comprobar el panel, el turno termina y la pestaña lo avisa. Por este control, un agente
   recibe como mucho un freno por turno.
   Origen: Restricciones, «Convive con los hooks de traspaso y no rompe el panel».
