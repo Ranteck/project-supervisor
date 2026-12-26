@@ -423,3 +423,10 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
 - **Retoque final en marcha:** `ctx_bb5c427c8ee6` (Sonnet, low), rama `revision-por-riesgo/p16`, que ya trae `p14` y `main`. Se integra `p16` en esta rama;
   `p14` entra con ella. `ctx_fb592de157e2` sigue abierto con la suite completa de `p14`.
 - **Después:** correr la suite, aceptar los pasos 6 y 5, esperar el turno, traer `main` y lanzar la prueba final (dos repos).
+
+## 2026-12-26 · retomada tras apagarse la PC · run run_963369fe54ed
+- La PC se apagó el 25 a las 23:54; Denis aprobó retomar (`msg_6f0fc73fa3f0`, a, según el supervisor). Alta mandada (`msg_cfe4de01aa84`).
+- Los dos workers se cortaron con el trabajo hecho y solo las suites pendientes, así que no se relanzan. `p14` estaba commiteada; el retoque de `p16` estaba
+  sin commitear: lo leyó el orquestador, cumple el encargo y quedó en `8bcff3c6`.
+- `main` sigue en `288db0b0`, ya incluida en `p16`. `tests/ci.py` completo corriendo sobre `8bcff3c6`.
+- **Orden para `main`:** `observabilidad-panel`, «Sin arrancar» y después esta rama.
