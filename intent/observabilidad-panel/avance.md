@@ -1058,3 +1058,9 @@ Perfil `claude-personal`, por contexto. Nivel foco. Rama `observabilidad-panel/p
 ## 2026-12-26 · Denis miró la línea de tiempo en Orca real
 
 - La abrió, tocó un trabajo y contestó «Hecho, se ve bien» (`msg_45a264ba1734`, a). Ya no quedan preguntas abiertas de esa entrega. No dijo con qué tema la miró: el tema claro sigue sin comprobar.
+
+## 2026-12-26 · adversario de la lista de preguntas y arreglo único
+
+- **Adversario** (`ctx_dfa3bbb7f737`, `r_3aa31deeca63`): una falla importante, la que ya estaba anotada (`h_89c1cf2b2f3a`): un nombre de proyecto largo sin cortes empuja fuera del panel el botón de plegar.
+  Dejó un test que falla (`9ed6eae2`) y tres casos que pasan (`f2bd713e`).
+- **Arreglo en curso** (`ctx_bf372c20ce1a`, en `preguntas-w`): esa falla, la separación entre proyectos y el README. El nombre no se acorta: cortaría nombres que entran.
