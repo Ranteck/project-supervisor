@@ -29,6 +29,9 @@ Sin verificar: la revisión de Fable (8.3), que desde esta cuenta no se puede co
 El 17 % es lo medido el 2026-12-24 con `medir.py` (al menos 250 de 1.446 turnos), antes de excluir las negaciones. Denis firmó con
 «cerca del 8 %», una estimación por palabras en común.
 
+**Precisión del 2026-12-25** (revisión de Codex, REQ-1): si las dos preguntas traen código en línea, los códigos tienen que ser iguales,
+con sus marcas y mayúsculas. Si una no lo trae, se compara como antes. Vale también para lo ya contestado y lo ya frenado.
+
 ## Consecuencias
 Un agente que hace una pregunta retórica en su texto final recibe un aviso y la reescribe. Si la revisión de los siete días
 encuentra muchas escapadas, se reconsidera C solo para los turnos sin «?».
