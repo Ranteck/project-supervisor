@@ -849,7 +849,7 @@ Perfil `claude-personal`, por contexto. Nivel foco. Rama `observabilidad-panel/l
 
 **Falla abierta, frena aceptar el paso 4** (`task_e38774df885b`): Orca lista dos proyectos git cuya carpeta ya no existe (`supervisar-orca` y `ai_hunting`). Por lectura del código, `runProcess` con ese `cwd` da
 `ENOENT`, se registra como `command_not_found` y el panel mostraría siempre «No se pudo leer la línea de tiempo de: …». Falta el test que lo reproduzca.
-causa: sin confirmar, `linea.ts` no distingue una carpeta inexistente de una falla de lectura · capa: pendiente · cambio: test con un proyecto sin carpeta, que falle antes del arreglo; omitirlo sin avisar en el panel y contarlo en el registro
+causa: `linea.ts` corría `traza` con `cwd` en una carpeta inexistente y leía ese `ENOENT` como falla de lectura · capa: test · cambio: `bcde780d`; `missing project directory is omitted without error and counted in missing` falla antes y pasa después, según el worker; con la carpeta presente y sin `python3` el error sigue saliendo
 
 **Lo próximo.**
 1. Traer `main` (`96501b61`, ya con «Sin arrancar» y el clic del panel, `msg_b64686e81bd1`) con `git rebase main`, sin workers trabajando, y comprobar que ni `c2d2de75`, ni `1662354a`, ni `4b364e7` sean ancestros.
@@ -869,3 +869,10 @@ Lo que corrió antes de la primera alta no cuenta. `Linea` vacía, sin hora ni e
 - **Rebase sobre `main`** (`96501b61`): el diff propio es idéntico al de antes, y ni `4b364e7`, ni `c2d2de75`, ni `1662354a` son ancestros. Los SHA de esta rama citados más arriba son los de antes.
 - **Antes de cada push**, `65f828d8` tampoco puede ser ancestro (`msg_ab389f5c8541`). Las ramas `linea-t4b` y `linea-t5` salen de ahí: se integran solo sus commits propios, con
   `git rebase --onto observabilidad-panel/linea 65f828d8 <rama>`, y se borran.
+
+## 2026-12-26 · paso 4 aceptado
+
+- **Arreglo** (`bcde780d`, `f9143c0a` antes de la rebase): un proyecto cuya carpeta ya no existe se omite y se cuenta en `missing` de `linea.refresh`. Sobre la rama con `main`: `orca plugin check` con
+  exit 0, `orca plugin test` 772/772 y las nueve copias idénticas, en mi corrida.
+- **Para el adversario:** faltan tests con una carpeta sin permiso (`EACCES`), una ruta que es un archivo y otra con un archivo en el medio (`ENOTDIR`).
+- **Tarea 5** en curso (`ctx_1e4b3e3e987b`). Puede cambiar cinco aserciones viejas de `panel.test.tsx` que listan todos los plegables: ahora nombran también la sección nueva, al final.
