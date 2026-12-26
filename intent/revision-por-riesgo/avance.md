@@ -365,3 +365,8 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
   reescritura que sacó datos de trading-engine, y su reemplazo es `9a8ab22` y `546cbf9`.
 - **Quedan las ramas locales p1 a p12:** `git branch -d` rechazó las de p7 a p12 porque entraron con otro SHA; borrarlas pide `-D`, que es
   forzar y necesita el OK de Denis. Se le pregunta en el cierre. Nunca pushearlas: p3 a p8 llevan la versión con esos datos.
+
+## 2026-12-25 · retomada desde el panel · run run_963369fe54ed
+- `main` (`d41f32c4`) traída a esta rama, sin conflictos; `4b364e7` sigue sin ser ancestro. `guardia` no cambió en `main`.
+- **Paso 6, qué falta para lanzarlo:** `fix/panel-oculta` ya entró (`f8a504ae`). «Sin arrancar» (`intents-sin-arrancar/orq`) no: tres commits
+  propios afuera, 30 horas sin movimiento y ningún agente abierto. Consultado al supervisor.
