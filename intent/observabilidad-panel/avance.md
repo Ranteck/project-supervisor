@@ -838,3 +838,28 @@ commit compartido), comprobar que `git log -p main..HEAD` no traiga ese párrafo
 causa: `_fases_git` solo mira el retiro dentro de un archivo que sigue existiendo, y el borrado no lo nombra en `+++` · capa: test · cambio: `70a5423c`; `test_plan_movido_fuera_recreado_y_reaceptado_usa_ultima_aceptacion` falla antes y pasa después, según el worker; archivar conserva la fecha en tres trabajos reales
 - **Límite conocido nuevo:** `traza` pide a Orca las fechas de cada despacho una por una; `telegram` pasó de 2 a 17 s. Lo mide la tarea 3.
 - `test_catalogo` falla en esta rama hasta volver a fijar el release, como pide el plan antes de la prueba final.
+
+## 2026-12-26 · traspaso · sesión a507e96b-ed18-407e-b4f9-248863710b09
+
+Perfil `claude-personal`, por contexto. Nivel foco. Rama `observabilidad-panel/linea`, sin pushear.
+
+**Hecho:** pasos 1, 2 y 3 aceptados. Tarea 3 (`e0549329`, `daf84cc2`, `10aa0d7d`): salida JSON idéntica antes y después de acelerar, según el worker; `segundo-plano` 4,1 s, `observabilidad-panel` 3,1 s,
+`telegram` 7,3 s. No llega a la meta de 6 s y no se sigue, como pide el plan. Copias de `traza`, `genai.py`, `medidas.py` y `agy_uso.py` en el plugin (`45ceec4e`): `supervisar-orca-copia.sh` y `check` bien,
+`test_traza.py` 71 sin fallas, y la copia corre en los proyectos reales (18 trabajos en project-supervisor, 3 en trading-engine_v3).
+
+**Falla abierta, frena aceptar el paso 4** (`task_e38774df885b`): Orca lista dos proyectos git cuya carpeta ya no existe (`supervisar-orca` y `ai_hunting`). Por lectura del código, `runProcess` con ese `cwd` da
+`ENOENT`, se registra como `command_not_found` y el panel mostraría siempre «No se pudo leer la línea de tiempo de: …». Falta el test que lo reproduzca.
+causa: sin confirmar, `linea.ts` no distingue una carpeta inexistente de una falla de lectura · capa: pendiente · cambio: test con un proyecto sin carpeta, que falle antes del arreglo; omitirlo sin avisar en el panel y contarlo en el registro
+
+**Lo próximo.**
+1. Traer `main` (`96501b61`, ya con «Sin arrancar» y el clic del panel, `msg_b64686e81bd1`) con `git rebase main`, sin workers trabajando, y comprobar que ni `c2d2de75`, ni `1662354a`, ni `4b364e7` sean ancestros.
+2. A la vez: arreglo del paso 4 (hija de `task_e38774df885b`, solo `linea.ts` y su test) y tarea 5 (`task_328b9210bf18`), que ya no espera a nadie. No comparten archivos.
+3. Correr `orca plugin test` completo sobre la rama: la corrida con las copias quedó sin terminar. La última completa fue 740/740, antes de la rebase.
+4. Después, lo de «Antes de la prueba final» del plan. Avisar al supervisor cuando la entrega esté lista: el turno de `main` lo tiene `revision-por-riesgo`.
+
+**Decisiones propias:** un trabajo terminado con el plan aceptado muestra la implementación «aceptada» con la fecha del cierre; «no aplica» va sin fecha ni duración; un agente sin inicio, sin duración (contrato).
+Lo que corrió antes de la primera alta no cuenta. `Linea` vacía, sin hora ni error, significa «calculando»: el panel lo tiene que leer así (tarea 5).
+**Para el adversario:** reabrir un intent archivado con `diff.renames` en `true` y `false`; un error de lectura a mitad de un archivo de telemetría en `_cargar_telemetria` (solo se atrapa al abrir).
+**Riesgo aceptado:** `runProcess` tiene dos caminos, `execFile` y `spawn`; el segundo hace falta para matar también a los procesos hijos.
+
+**Pendientes:** sin preguntas abiertas, gates, workers activos ni despertadores. Pestaña de esta sesión: `term_18802d1c-9fd8-4a9f-b7ea-119c88c0ecc8`.
