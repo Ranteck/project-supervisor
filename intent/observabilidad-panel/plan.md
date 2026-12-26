@@ -6,18 +6,19 @@ Estado: borrador
 **Objetivo:** que el panel muestre, por trabajo, en qué se fue el tiempo, cuánto costó y qué se repitió, con los números de `traza`.
 
 **Arquitectura:** `traza` corrige sus cálculos y suma una salida JSON. El worker del plugin la corre por trabajo, aparte de los pedidos del panel,
-y guarda el resultado. El panel dibuja lo guardado, sin calcular nada salvo los porcentajes de la barra.
+y guarda el resultado. El panel dibuja lo guardado.
 
 **Herramientas:** Python 3 estándar (`unittest`), TypeScript con `orca`, `orca/worker` y `orca/testing`. Sin dependencias nuevas.
 
 **Spec:** `spec.md`; el contrato, `decisiones/1-contrato-de-la-linea.md`. Se leen enteros los dos antes de empezar cualquier tarea.
 
 ## Restricciones para todas las tareas
-- Un solo cálculo: Markdown, JSON y Langfuse salen de `_construir_modelo_traza`. El TypeScript no suma ni resta tiempos ni costos.
+- Un solo cálculo: Markdown, JSON y Langfuse salen de `_construir_modelo_traza`. El TypeScript solo hace tres cuentas, las que define el spec:
+  porcentajes de la barra, «bloqueado» (`respuesta_s` + `quieto_s`) y «tokens» (`entrada` + `salida`, con la caché al lado). Si un sumando es `null`, «sin datos».
 - El JSON lleva solo los campos del contrato: ni asuntos, ni cuerpos, ni handles, ni rutas de disco, ni el texto del cierre.
 - Los registros del plugin no llevan títulos ni nombres de trabajos: `run`, código, duración y cantidades.
 - Un dato que falta es `null` y se lee «sin datos», nunca 0; un total incompleto, «parcial»; una duración sin telemetría, «aproximada».
-- Tope de 60 s por corrida, dos a la vez; Orca corta a los 30 s un pedido del panel, así que ninguno espera a `traza`.
+- Tope de 60 s por corrida, dos a la vez, contando las de `--recientes`; Orca corta a los 30 s un pedido del panel, así que ninguno espera a `traza`.
 - Todo se lee a 371 px. Filas a `size="xs"`, como las demás.
 - Ningún agente busca en `~/.config` ni en perfiles del navegador. Suites solo con carga menor a 16, en tandas paralelas.
 
@@ -39,9 +40,9 @@ Nuevos: `supervisar-orca/src/linea.ts` (corre `traza`, valida y guarda), `superv
 | Tarea | REQ |
 | --- | --- |
 | 2 | REQ-3, REQ-4, REQ-5, REQ-6, REQ-11 |
-| 3 | REQ-1, REQ-6, REQ-9, REQ-11 |
+| 3 | REQ-1, REQ-6, REQ-9, REQ-10, REQ-11 |
 | 4 | REQ-7, REQ-8, REQ-9, REQ-10 |
-| 5 | REQ-1, REQ-2, REQ-3, REQ-5, REQ-7, REQ-8, REQ-11 |
+| 5 | REQ-1, REQ-2, REQ-3, REQ-4, REQ-5, REQ-7, REQ-8, REQ-10, REQ-11 |
 
 ### Tarea 1: contrato en tipos y ejemplo
 **Archivos:** `src/protocol.ts`, `test/fixtures/linea.json`.
@@ -51,6 +52,8 @@ Nuevos: `supervisar-orca/src/linea.ts` (corre `traza`, valida y guarda), `superv
 export type LineaFila = { project: string; projectName: string; run: string; intent: string; cerrado: string | null
   trabajo?: LineaTrabajo; error?: string; calculando?: true }
 export type Linea = { filas: LineaFila[]; calculado: string | null; error?: string }
+// calculado: inicio de la última vuelta completa. error: falta el comando de Orca o no se pudo leer un proyecto (lo nombra);
+// las filas de los demás van igual. Una fila con error conserva el último `trabajo` bueno, si lo hubo.
 // PluginRequests: linea: { input: Record<string, never>; output: Linea }
 // PluginPanelEvents: 'linea.changed': { ok: boolean }
 ```
@@ -72,7 +75,7 @@ export type Linea = { filas: LineaFila[]; calculado: string | null; error?: stri
   arreglo, un relanzado y la segunda revisión del mismo título; un cancelado de un solo intento, no.
 - [ ] Tests de consumo: el total es la suma de los agentes; sin datos, `null` y `parcial`; un modelo sin tarifa deja `parcial` en el agente y en el trabajo.
 - [ ] Implementar. El Markdown muestra los mismos valores, con el total del consumo.
-- [ ] `python3 -m unittest supervisar.tests.test_traza` (o el comando de `tests/ci.py`): todo pasa. Un test viejo que cambie por una regla del contrato se
+- [ ] `python3 tests/ci.py supervisar/tests/test_traza.py`: todo pasa. Un test viejo que cambie por una regla del contrato se
   nombra en la entrega con su regla. Commit.
 
 ### Tarea 3: salida JSON, lista de recientes y velocidad
@@ -81,7 +84,7 @@ export type Linea = { filas: LineaFila[]; calculado: string | null; error?: stri
 
 - [ ] Tests: salen el abierto y el cerrado hace 6 días y archivado, no el de hace 8; un proyecto sin supervisor da la lista vacía; JSON y Markdown del mismo caso
   dan los mismos números y `trace_id`; con textos señuelo en pregunta, respuesta, mensaje y cierre, ninguno aparece en stdout ni en stderr; las
-  claves del JSON son exactamente las del contrato.
+  claves del JSON son exactamente las del contrato; sin claves de Langfuse ni colector, sale con 0.
 - [ ] Implementar eligiendo campos uno por uno, nunca volcando el modelo.
 - [ ] Recorrer la telemetría una sola vez, agrupada por terminal, en `_construir_modelo_traza`. `time traza segundo-plano --json`: hoy 17 s; meta, menos de 6 s, con la
   misma salida antes y después. Si no llega, informar el número y no seguir optimizando. Commit.
@@ -92,15 +95,20 @@ export type Linea = { filas: LineaFila[]; calculado: string | null; error?: stri
 **Consume:** los tipos de la tarea 1. **Produce:** `lineReader(orca, trazaPath, cliDirectory)` con `request(): Linea` y `stop(): void`; `runProcess` suma un último
 parámetro opcional `cwd`.
 
+Corrida: `runProcess(['python3', '-I', '-B', trazaPath, …], cliDirectory, …, 60_000, <carpeta del proyecto>)`, con la copia del plugin y los proyectos locales
+de `loadHostContext` (`fuentes.ts`, hoy sin exportar). `-B` evita que Python escriba `__pycache__` en la carpeta del plugin e `-I`, que importe archivos del proyecto.
+
 Ritmo: `request()` devuelve lo guardado al instante y, si tiene más de 4 minutos o no hay nada, calcula aparte. Al terminar cada trabajo avisa
-`linea.changed`; el panel, si la sección sigue abierta, vuelve a pedir. A los 4 minutos se recalcula solo si hubo un pedido desde el último aviso, así
+`linea.changed`; el panel, si la sección sigue abierta, vuelve a pedir. A los 4 minutos del inicio de la vuelta anterior se recalcula solo si hubo un pedido desde el último aviso, así
 una sección cerrada no gasta nada. Un cerrado ya calculado no se repite mientras viva el worker.
 
 - [ ] Tests con reloj falso: el primer pedido vuelve sin esperar y con `calculando`; a los 4 minutos recalcula también sin agentes activos; sin pedidos, no corre nada; un
   cerrado corre una vez; nunca hay más de dos procesos.
 - [ ] Tests de fallas: uno que falla y otro de 20 s, y mientras tanto `pendientes` y `responder` contestan igual y el vigía corre; `version: 2` y JSON roto dan
-  `error` en su fila; un campo de más se descarta; sin el comando de Orca, `Linea.error` dice que hace falta una versión más nueva.
-- [ ] Test de registros: `linea.refresh` lleva `id`, `outcome`, `duration_ms`, cantidades y códigos; ni el nombre ni el título señuelo aparecen.
+  `error` en su fila; un campo de más se descarta; sin el comando de Orca, `Linea.error` dice que hace falta una versión más nueva; si
+  falla `--recientes` en un proyecto, `Linea.error` lo nombra y las filas del otro salen.
+- [ ] Test de registros: `linea.refresh` lleva `id`, `outcome`, `duration_ms`, cantidades y códigos; del stderr de `traza` solo se toma `code`; ni el
+  nombre ni el título señuelo aparecen.
 - [ ] Implementar; sumar los cuatro scripts a la lista de `supervisar-orca-copia.sh`. `orca plugin test`: todo pasa. Commit.
 
 ### Tarea 5: la sección en el panel
@@ -108,10 +116,13 @@ una sección cerrada no gasta nada. Un cerrado ya calculado no se repite mientra
 **Consume:** `Linea` y `linea.json`. **Produce:** `LineSection()` y `LineDetail({ fila })`; `shares(tiempos): [number, number, number, number]`, enteros que suman 100.
 
 Dibujo: `notas/propuesta-linea.png`, columna a). Va después de «Trabajos quietos», plegada. Colores por tono de Orca: trabajando `success`, espera respuesta
-`warning`, quieto `danger`, sin causa el fondo `muted` de `Box`; los nombres, arriba de la primera fila. La fila: nombre, duración, barra, fase o «cerrado hace…», «bloqueado …», costo y,
-si hay, «N repetidos · N sin entregar». Con lector de pantalla, la fila dice los cuatro tiempos en palabras.
+`warning`, quieto `danger`, sin causa el fondo `muted` de `Box`; los nombres, arriba de la primera fila. Orca pinta los fondos
+por tono como un tinte, más suave que el dibujo: cada tramo lleva además el borde de su tono. La fila: nombre, duración, barra, fase o «cerrado hace…», «bloqueado …», costo y,
+si hay, «N repetidos · N sin entregar». La barra no tiene texto accesible (`Box` no lo admite): los cuatro tiempos se leen en el detalle. Un agente
+`sin_entregar` lleva la marca y no repite el estado en palabras.
 
-- [ ] Tests: plegada no pide `linea`; abierta pide, y vuelve a pedir con `linea.changed`; `shares` con un tiempo de 0,2 % da 1 y suma 100; duración 0, sin barra;
+- [ ] Tests: la fila de `linea.json` muestra nombre, duración, fase o «cerrado hace…», «bloqueado» igual a respuesta más quieto, costo y «2 repetidos · 1 sin entregar»;
+  plegada no pide `linea`; abierta pide, y vuelve a pedir con `linea.changed`; `shares` con un tiempo de 0,2 % da 1 y suma 100; duración 0, sin barra;
   el proyecto se nombra solo si hay más de uno; la hora del cálculo está a la vista.
 - [ ] Tests del detalle: cuatro tiempos, tokens con la caché aparte, costo, fases y agentes de `linea.json`; «sin datos», «parcial», «aproximada», «última sesión» y
   «sesión entera»; las marcas; «Volver» regresa a la lista. No hay ningún botón que actúe sobre un trabajo.
@@ -119,7 +130,7 @@ si hay, «N repetidos · N sin entregar». Con lector de pantalla, la fila dice 
 - [ ] Implementar y documentar la sección en el README. `orca plugin test` y `orca plugin check`: exit 0. Commit.
 
 ## Riesgos
-- «Sin arrancar» y `preguntas-al-panel` tocan `panel.tsx` y `worker.ts`: se arranca desde `main` con «Sin arrancar» ya integrado.
+- «Sin arrancar» y el arreglo del clic (`fix/panel-clic-aviso`) tocan `panel.tsx` y `scripts/estado`: se arranca desde `main` con los dos ya integrados.
 - La tarea 2 cambia totales ya exportados: los de Langfuse de antes y de después no se comparan.
 - La exportación de cada hora usa `traza`: si falla después del merge, se nota ahí primero.
 
@@ -127,7 +138,8 @@ si hay, «N repetidos · N sin entregar». Con lector de pantalla, la fila dice 
 Antes de la prueba final: `main` integrado; adversario; `/code-review high`; `/pr-review-toolkit:review-pr tests errors comments types`; Impeccable, Unslop y Unslop
 Anything sobre el último commit de `supervisar-orca/`; release en el catálogo; `4b364e7` fuera de la historia. Al integrar, `freno comprobar`.
 Después del merge: `orca plugin update` y `restart` de `local.supervisar-orca`; `claude plugin update` en los dos perfiles.
-Comprobación: `contentHash` igual al catálogo; en el panel real, la fila de un trabajo muestra los números de `traza <slug>`; la exportación siguiente a Langfuse sale bien.
+Comprobación: `contentHash` igual al catálogo; en el panel real, la fila de un trabajo muestra los números de `traza <slug>` y los cuatro colores de la barra se
+distinguen en su tema oscuro y en el claro (si no, se corrige el color, sin deshacer); la exportación siguiente a Langfuse sale bien.
 Señal para volver atrás: una pregunta deja de verse o tarda más, `traza` falla, o un texto de mensaje aparece en el panel.
 Cómo deshacer: `git diff --binary <previo> <nuevo> | git apply -R --index`, `git commit -m "revert: observabilidad-panel"`, push, los mismos pasos posteriores y hash previo.
 
