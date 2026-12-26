@@ -72,8 +72,12 @@ export type Linea = { filas: LineaFila[]; calculado: string | null; error?: stri
   siguiente del trabajo; los cuatro tiempos suman `duracion_s`.
 - [ ] Tests de agentes: una sesión del supervisor que habló con dos trabajos no es agente de ninguno; una consulta en un worktree dedicado con 1.000 tokens, sí, y con
   999, no; un agente dura desde su primer despacho; `completed` con worker parado no lleva `sin_entregar`; parado sin aceptar, sí; llevan `repetido` un
-  arreglo, un relanzado y la segunda revisión del mismo título; un cancelado de un solo intento, no.
+  arreglo, un relanzado, una prueba final fallida y la segunda revisión del mismo título; un cancelado de un solo intento, no. Un handle conocido solo por el
+  correo y otro orquestador que escribió no son agentes ni suman, tampoco en lo exportado: `test_otro_orquestador_con_alta_en_supervisor_no_cuenta_como_consulta`
+  hoy exige lo contrario y se cambia por esa regla del contrato.
 - [ ] Tests de consumo: el total es la suma de los agentes; sin datos, `null` y `parcial`; un modelo sin tarifa deja `parcial` en el agente y en el trabajo.
+- [ ] Test de los otros dos lectores, `render_markdown` y `construir_otlp_payload`: con una fase en curso y otra pendiente (sin fecha ni commit) no fallan, no
+  exportan un tramo de la pendiente y dan a cada fase el inicio y la duración del modelo (hoy el tramo va de una aceptación a la siguiente).
 - [ ] Implementar. El Markdown muestra los mismos valores, con el total del consumo.
 - [ ] `python3 tests/ci.py supervisar/tests/test_traza.py`: todo pasa. Un test viejo que cambie por una regla del contrato se
   nombra en la entrega con su regla. Commit.
@@ -85,7 +89,10 @@ export type Linea = { filas: LineaFila[]; calculado: string | null; error?: stri
 - [ ] Tests: salen el abierto y el cerrado hace 6 días y archivado, no el de hace 8; un proyecto sin supervisor da la lista vacía; JSON y Markdown del mismo caso
   dan los mismos números y `trace_id`; con textos señuelo en pregunta, respuesta, mensaje y cierre, ninguno aparece en stdout ni en stderr; las
   claves del JSON son exactamente las del contrato; sin claves de Langfuse ni colector, sale con 0.
-- [ ] Implementar eligiendo campos uno por uno, nunca volcando el modelo.
+- [ ] Tests: con una sesión y una consulta reales, ningún handle (`term_…`) sale en el JSON; con `intent/a/b/intent.md` e `intent/a-b/intent.md`, cada ruta da su
+  propio run (hoy gana la primera que coincide).
+- [ ] Implementar eligiendo campos uno por uno, nunca volcando el modelo. El `id` de un agente es `span_id_para_registro(registro_id)`: hoy el de una
+  consulta es su handle.
 - [ ] Recorrer la telemetría una sola vez, agrupada por terminal, en `_construir_modelo_traza`. `time traza segundo-plano --json`: hoy 17 s; meta, menos de 6 s, con la
   misma salida antes y después. Si no llega, informar el número y no seguir optimizando. Commit.
 
@@ -98,12 +105,17 @@ parámetro opcional `cwd`.
 Corrida: `runProcess(['python3', '-I', '-B', trazaPath, …], cliDirectory, …, 60_000, <carpeta del proyecto>)`, con la copia del plugin y los proyectos locales
 de `loadHostContext` (`fuentes.ts`, hoy sin exportar). `-B` evita que Python escriba `__pycache__` en la carpeta del plugin e `-I`, que importe archivos del proyecto.
 
-Ritmo: `request()` devuelve lo guardado al instante y, si tiene más de 4 minutos o no hay nada, calcula aparte. Al terminar cada trabajo avisa
-`linea.changed`; el panel, si la sección sigue abierta, vuelve a pedir. A los 4 minutos del inicio de la vuelta anterior se recalcula solo si hubo un pedido desde el último aviso, así
-una sección cerrada no gasta nada. Un cerrado ya calculado no se repite mientras viva el worker.
+Ritmo: una vuelta lee `--recientes` y recalcula cada trabajo; hay una sola a la vez.
+- `request()` devuelve lo guardado al instante. Si no hay ninguna en curso y pasaron 4 minutos desde que empezó la última (o no hubo), arranca una aparte.
+- `linea.changed` sale al terminar cada trabajo y siempre al terminar la vuelta, también vacía o fallida. El panel, si la sección sigue abierta, vuelve a pedir.
+- Si alguien pidió después del aviso final, a los 4 minutos del inicio de esa vuelta (o al terminarla, si tardó más) arranca otra. Al plegar la sección corre a lo
+  sumo una más.
+- Se guarda por proyecto y `run`. Un trabajo no se repite solo cuando su propio detalle ya dice cerrado: si `--recientes` lo da por cerrado y lo guardado es de cuando
+  estaba abierto, se recalcula. Un detalle cuyo `run` o `intent` no es el de `--recientes` se descarta.
 
-- [ ] Tests con reloj falso: el primer pedido vuelve sin esperar y con `calculando`; a los 4 minutos recalcula también sin agentes activos; sin pedidos, no corre nada; un
-  cerrado corre una vez; nunca hay más de dos procesos.
+- [ ] Tests con reloj falso: el primer pedido vuelve sin esperar y con `calculando`; a los 4 minutos recalcula también sin agentes activos; con cero trabajos, y
+  con `--recientes` fallido, la vuelta siguiente descubre un alta nueva; una vuelta de 5 minutos no se superpone con otra; sin pedidos después del aviso final, no corre
+  nada más; abierto, después cerrado y después un run nuevo del mismo intent dan cada vez los datos del suyo, y el cerrado corre una sola vez; nunca hay más de dos procesos.
 - [ ] Tests de fallas: uno que falla y otro de 20 s, y mientras tanto `pendientes` y `responder` contestan igual y el vigía corre; `version: 2` y JSON roto dan
   `error` en su fila; un campo de más se descarta; sin el comando de Orca, `Linea.error` dice que hace falta una versión más nueva; si
   falla `--recientes` en un proyecto, `Linea.error` lo nombra y las filas del otro salen.
