@@ -813,3 +813,9 @@ entrega: no se tocan.
 
 **Pendientes:** sin preguntas abiertas, gates, workers activos, despertadores ni procesos de fondo. Sigue la espera por la instalación (`task_4ccc4e83987b`). Pestaña de esta sesión:
 `term_ad8e58da-8f5d-4470-8bc3-1807a66897ca`.
+
+## 2026-12-26 · límite del supervisor · no pushear (`msg_43cc8b9cd4da`)
+
+No se pushea `observabilidad-panel/linea` ni sus ramas `linea-t*`: traen de antes `c2d2de75` y `1662354a`, con un párrafo de este archivo que no va al repo público. Las tareas 1 a 4 siguen en local.
+Cuando el supervisor avise que «Sin arrancar» (`sin-arrancar/limpia`) entró en `main`, sin workers trabajando: pasar solo los commits propios encima de `main` (`rebase --onto main dd363ba4`, o el último
+commit compartido), comprobar que `git log -p main..HEAD` no traiga ese párrafo y recién ahí pedir el freno. Antes de eso no se borran ramas ni se reescribe historia.
