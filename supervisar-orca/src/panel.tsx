@@ -344,7 +344,7 @@ async function respond(entry: Entry, input: ReplyInput, source?: 'draft' | numbe
     const currentEntry = openEntries(read(view), []).find(candidate => candidate.id === id && Boolean(candidate.conflict) === Boolean(entry.conflict))
     const terminal = currentEntry ? currentEntry.item.terminal : entry.item.terminal
     const waiting = result.ok && result.waiting
-    const sentText = waiting ? `${baseNotice}. Quedó guardada, pero Orca todavía no le avisó. Si no reacciona, abrí su pestaña; si está cerrada, reabrila desde «Pestaña cerrada» o pedile al supervisor que lo retome` : baseNotice
+    const sentText = waiting ? `${baseNotice}. Quedó guardada, pero Orca todavía no le avisó. Si no reacciona, abrí su pestaña; si está cerrada, reabrila desde «Trabajos quietos» o pedile al supervisor que lo retome` : baseNotice
     set(notice, {
       title: waiting ? 'Todavía sin leer' : 'Listo',
       tone: waiting ? 'warning' : 'success',
@@ -405,6 +405,11 @@ function cutTitle(text: string, max: number): { heading: string; consumed: numbe
 
 function withoutReplacement(question: string) {
   return question.replace(/\s*(?:[·—–-]\s*)?(?:\(\s*reemplaza a\s+msg_[\p{L}\p{N}_-]+(?:[\s,]+(?:y\s+)?msg_[\p{L}\p{N}_-]+)*\s*\)|\breemplaza a\s+msg_[\p{L}\p{N}_-]+(?:[\s,]+(?:y\s+)?msg_[\p{L}\p{N}_-]+)*)/giu, '')
+}
+
+// The waiting line hides a question only when it holds all of it: estado cuts long ones.
+function shownIn(waiting: string | undefined, question: string) {
+  return waiting?.includes(withoutReplacement(question).replace(/\s+/g, ' ').trim()) ?? false
 }
 
 function title(question: string, max = 90) {
@@ -794,6 +799,20 @@ function fallenName(project: ProjectView, item: { intent: string }) {
   return item.intent.replace(/^intent\//, '').replace(/\/?intent\.md$/, '') || project.name
 }
 
+const marked = (title: string, rows: { item: { te_toca?: true } }[]) => {
+  const turns = rows.filter(row => row.item.te_toca).length
+  return `${title} · ${rows.length}` + (turns ? ` · te toca ${turns}` : '')
+}
+
+// The word carries the mark, so it does not depend on the badge color.
+function TurnLine({ turn, since }: { turn?: true; since?: string }) {
+  if (!turn && !since) return null
+  return <Row gap="xs" align="center" wrap>
+    {turn && <Badge tone="warning">Te toca</Badge>}
+    {since && <Text muted size="sm">Avisado <RelativeTime at={Date.parse(since)} format="long" muted /></Text>}
+  </Row>
+}
+
 function FallenRow({ project, item, hint }: { project: ProjectView; item: PanelFallen; hint: string }) {
   const blocked = item.blocked ? fallenBlockedText[item.blocked] : null
   const state = read(fallenStates)[fallenKey(project.id, item.run)]
@@ -803,6 +822,8 @@ function FallenRow({ project, item, hint }: { project: ProjectView; item: PanelF
     onPress={blocked ? undefined : () => void reopenFallen(project, item)}>
     <Box gap="xs" grow minWidth={0}>
       <Text weight="medium">{name}</Text>
+      <TurnLine turn={item.te_toca} since={item.waiting_at} />
+      {item.waiting && <Text>{item.waiting}</Text>}
       {blocked ? <Text>{blocked}</Text>
         : state?.opening ? <Spinner label={hint === DORMANT_HINT ? "Despertando…" : "Abriendo…"} />
           : state?.info ? <Text size="sm" tone="warning">{state.info}</Text>
@@ -812,9 +833,10 @@ function FallenRow({ project, item, hint }: { project: ProjectView; item: PanelF
               </Text>
               {state.errorTone !== 'warning' && <Text muted size="sm">Tocá para reintentar.</Text>}
             </Stack>
-              : <Text>{hint}</Text>}
-      {Boolean(item.questions?.length) && <Text>Sus preguntas no le llegan a nadie hasta que se retome.</Text>}
-      {(item.questions ?? []).map(question => <Text key={question.msg_id}>{withoutReplacement(question.question)}</Text>)}
+              : <Text muted size="sm">{hint}</Text>}
+      {item.questions?.some(question => question.free_text === undefined) && <Text>Sus preguntas no le llegan a nadie hasta que se retome.</Text>}
+      {(item.questions ?? []).filter(question => question.msg_id !== item.waiting_msg || !shownIn(item.waiting, question.question)).map(question =>
+        <Text key={question.msg_id}>{(question.free_text === undefined ? '' : 'Contestada: ') + withoutReplacement(question.question)}</Text>)}
       <Text muted size="sm">
         {project.name} · {item.run} · {item.session ?? 'sin sesión'} · {item.profile ?? 'sin perfil'}
       </Text>
@@ -1086,7 +1108,15 @@ export default function Panel() {
   const fallen = projects.flatMap(project => project.caidos.map((item: PanelFallen) => ({ project, item })))
   const suspended = projects.flatMap(project => project.suspendidos.map((item: PanelFallen) => ({ project, item })))
   const dormant = projects.flatMap(project => (project.dormidas ?? []).map((item: PanelFallen) => ({ project, item })))
-  const waiting = projects.flatMap(project => (project.en_espera ?? []).map(item => ({ project, item })))
+  // Same rule as filterSnapshot in worker.ts: drop rows naming a question or conflict still in the view that `sent` hides.
+  const shown = new Set(entries.map(entry => entry.id))
+  const waiting = projects.flatMap(project => {
+    const listed = new Set([...project.questions, ...project.conflicts].map(item => item.msg_id))
+    return (project.en_espera ?? [])
+      .filter(({ waiting_msg: msg }) => !msg || !listed.has(msg) || shown.has(JSON.stringify([project.id, msg])))
+      .map(item => ({ project, item }))
+  })
+  const hasTurnBelow = [...waiting, ...fallen, ...suspended, ...dormant].some(row => row.item.te_toca)
   const selectedId = currentSelectedId()
   const index = expanded.findIndex(entry => entry.id === selectedId)
   if (index !== -1) return <Detail entries={expanded} index={index} />
@@ -1151,8 +1181,9 @@ export default function Panel() {
     {isBotChannel && read(botError)?.place === 'top' && <Callout tone="danger" title="No se pudo completar la acción del bot"><Text>{read(botError)!.message}</Text></Callout>}
     {snapshot?.bot && <BotPending pending={snapshot.bot.pending} entries={entries} isBot={isBotChannel} />}
     {/* Folded projects still have pending work, so an all-folded queue is not an empty state. */}
-    {snapshot && total === 0 && !partial && !snapshot.checking && !read(error) &&
-      <EmptyState icon="check" title="Nadie te necesita" description="No hay preguntas ni conflictos abiertos." />}
+    {snapshot && total === 0 && !partial && !snapshot.checking && !read(error) && (hasTurnBelow
+      ? <EmptyState icon="bell" title="Te toca algo más abajo" description="Abrí los grupos que dicen «te toca»." />
+      : <EmptyState icon="check" title="Nadie te necesita" description="No hay preguntas ni conflictos abiertos." />)}
     {groups.filter(group => group.entries.length + tabNoticesOf(group.project).length > 0).map(({ project, entries }) => {
       const open = !folded.includes(project.id)
       return <Collapsible key={project.id} title={`${project.name} · ${tabNoticesOf(project).length + entries.length}`} open={open}
@@ -1163,43 +1194,50 @@ export default function Panel() {
         </List>}
       </Collapsible>
     })}
-    {waiting.length > 0 && <Collapsible title={'En espera · ' + waiting.length}
-      open={read(waitingOpen)} onChange={open => { set(notice, null); set(waitingOpen, open) }}>
-      {read(waitingOpen) && <List label="Trabajos en espera">
-        {waiting.map(({ project, item }) =>
-          <ListItem key={fallenKey(project.id, item.run)}>
-            <Box gap="xs" grow minWidth={0}>
-              <Text weight="medium">{fallenName(project, item)}</Text>
-              <Text>{item.waiting}</Text>
-            </Box>
-          </ListItem>
-        )}
-      </List>}
-    </Collapsible>}
-    {fallen.length > 0 && <Collapsible title={'Pestaña cerrada · ' + fallen.length}
-      description="Sin pestaña y sin pausa registrada"
-      open={read(fallenOpen)} onChange={open => { set(notice, null); set(fallenOpen, open) }}>
-      {read(fallenOpen) && <List label="Trabajos con pestaña cerrada">
-        {fallen.map(({ project, item }) =>
-          <FallenRow key={fallenKey(project.id, item.run)} project={project} item={item} hint={FALLEN_REOPEN_HINT} />
-        )}
-      </List>}
-    </Collapsible>}
-    {suspended.length > 0 && <Collapsible title={'Suspendido · ' + suspended.length}
-      open={read(suspendedOpen)} onChange={open => { set(notice, null); set(suspendedOpen, open) }}>
-      {read(suspendedOpen) && <List label="Trabajos suspendidos">
-        {suspended.map(({ project, item }) =>
-          <FallenRow key={fallenKey(project.id, item.run)} project={project} item={item} hint={SUSPENDED_REOPEN_HINT} />
-        )}
-      </List>}
-    </Collapsible>}
-    {dormant.length > 0 && <Collapsible title={'Dormida · ' + dormant.length}
-      open={read(dormantOpen)} onChange={open => { set(notice, null); set(dormantOpen, open) }}>
-      {read(dormantOpen) && <List label="Trabajos con pestaña dormida">
-        {dormant.map(({ project, item }) =>
-          <FallenRow key={fallenKey(project.id, item.run)} project={project} item={item} hint={DORMANT_HINT} />
-        )}
-      </List>}
-    </Collapsible>}
+    {/* card: muted matches a hovered row in the light theme; xs: sm cuts «te toca N» at 320 px. */}
+    {[waiting, fallen, suspended, dormant].some(rows => rows.length > 0) &&
+    <Box background="card" border radius="md" paddingX="xs" paddingY="md" gap="md">
+      <Heading level={1}>Trabajos quietos</Heading>
+      {waiting.length > 0 && <Collapsible title={marked('En espera', waiting)}
+        open={read(waitingOpen)} onChange={open => { set(notice, null); set(waitingOpen, open) }}>
+        {read(waitingOpen) && <List label="Trabajos en espera">
+          {waiting.map(({ project, item }) =>
+            <ListItem key={fallenKey(project.id, item.run)}>
+              <Box gap="xs" grow minWidth={0}>
+                <Text weight="medium">{fallenName(project, item)}</Text>
+                <TurnLine turn={item.te_toca} />
+                <Text>{item.waiting}</Text>
+              </Box>
+            </ListItem>
+          )}
+        </List>}
+      </Collapsible>}
+      {fallen.length > 0 && <Collapsible title={marked('Cerrada, no sigue sola', fallen)}
+        description="Los mensajes esperan hasta que la abras."
+        open={read(fallenOpen)} onChange={open => { set(notice, null); set(fallenOpen, open) }}>
+        {read(fallenOpen) && <List label="Trabajos con pestaña cerrada">
+          {fallen.map(({ project, item }) =>
+            <FallenRow key={fallenKey(project.id, item.run)} project={project} item={item} hint={FALLEN_REOPEN_HINT} />
+          )}
+        </List>}
+      </Collapsible>}
+      {suspended.length > 0 && <Collapsible title={marked('Suspendido', suspended)}
+        open={read(suspendedOpen)} onChange={open => { set(notice, null); set(suspendedOpen, open) }}>
+        {read(suspendedOpen) && <List label="Trabajos suspendidos">
+          {suspended.map(({ project, item }) =>
+            <FallenRow key={fallenKey(project.id, item.run)} project={project} item={item} hint={SUSPENDED_REOPEN_HINT} />
+          )}
+        </List>}
+      </Collapsible>}
+      {dormant.length > 0 && <Collapsible title={marked('Dormida, se despierta sola', dormant)}
+        description="Sigue cuando le llega un mensaje."
+        open={read(dormantOpen)} onChange={open => { set(notice, null); set(dormantOpen, open) }}>
+        {read(dormantOpen) && <List label="Trabajos con pestaña dormida">
+          {dormant.map(({ project, item }) =>
+            <FallenRow key={fallenKey(project.id, item.run)} project={project} item={item} hint={DORMANT_HINT} />
+          )}
+        </List>}
+      </Collapsible>}
+    </Box>}
   </Stack>
 }
