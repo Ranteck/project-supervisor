@@ -1068,6 +1068,12 @@ Perfil `claude-personal`, por contexto. Nivel foco. Rama `observabilidad-panel/p
 ## 2026-12-26 · falla · chequeos de GitHub en rojo sobre `cb6de2c3` (`52014545546`)
 
 - Cinco tests de `traza` dependían de la PC: cuatro consultaban el `orca` real y uno hacía un commit sin identidad de git. El panel y `traza` andan bien. La prueba final los dio por buenos porque corrió en la PC.
-- **Arreglo en curso:** `fix/chequeos-traza`, desde `main`, `ctx_d9008e4091e2`. Entra antes que F1+; el supervisor ya dio el turno de `main` (`msg_7e4ec9e1c6c2`).
+- **Arreglo en `main`:** `2bc8f408` (`ctx_d9008e4091e2`), por fast-forward desde `cb6de2c3`, con el turno que dio el supervisor (`msg_7e4ec9e1c6c2`). Sin `orca` ni identidad de git: 121 de 121 en las tres suites
+  de `traza` y ninguna llamada al `orca` real. Sin `/code-review`: son 8 líneas de tests. Falta que GitHub termine (`52018714702`).
 
-causa: `_correr_modelo` no simula `worker-show` y el repo temporal de otro test no configura identidad de git; cuatro de cinco, reproducidas sin `orca` en el PATH · capa: test · cambio: pendiente del arreglo, simular `worker-show`, cortar cualquier otro pedido a Orca y poner la identidad en el repo temporal
+causa: `_correr_modelo` no simulaba `worker-show` y el repo temporal de otro test no configuraba identidad de git · capa: test · cambio: `2bc8f408` simula `worker-show`, hace fallar cualquier otro pedido a Orca y pone la identidad; sin `orca` ni identidad, los cinco fallaban antes y pasan después
+
+## 2026-12-26 · nombre largo en el rótulo del proyecto
+
+- Medido por el worker en Chrome headless con el CSS de Orca: con el `Box` el botón queda dentro del panel, pero el nombre largo lo pisa (texto hasta 364; botón de 266 a 298 a 320 px, y de 317 a 349 a 371 px).
+- **Decisión:** el rótulo acorta con «…» solo los tramos sin espacios ni guiones de más de 24 caracteres; el botón conserva el nombre entero (`msg_43f1c664cdd7`). El número se ajusta si la nueva medida lo pide.
