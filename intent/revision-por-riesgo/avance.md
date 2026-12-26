@@ -414,3 +414,7 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
   list` con bytes inválidos corta la pasada de la guardia (anterior a este cambio).
 - **Regla aprobada por Denis** (`msg_e926623485e4`, a; respuesta `msg_1d9fce9f1449`): texto exacto en esa pregunta. Gate resuelto. Se lo pasé al worker
   del arreglo, en un commit aparte; al revisar, comparar palabra por palabra.
+- `main` (`288db0b0`) traída a esta rama; `4b364e7` sigue sin ser ancestro. **Orden de integración** (`msg_37b507860d29`): `observabilidad-panel`,
+  «Sin arrancar» y después esta rama.
+- **Arreglo leído** (`83606f34` y `c5bb36f2`): cumple lo pedido y la regla es idéntica a la aprobada. Falta el `worker_done` con la suite completa.
+- `pr-review-toolkit` (tests, errors, comments; Sonnet) en curso sobre `418acd39...c5bb36f2`; sin `types`, porque el cambio no agrega tipos.
