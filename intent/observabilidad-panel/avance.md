@@ -675,3 +675,12 @@ Fuera de alcance · sin reemplazo de Langfuse, sin acciones automáticas por orq
 Preguntas abiertas · "Ninguna." → cumple · intent/observabilidad-panel/intent.md:49
 Flujo · estado E2E (texto y JSON) y E141 3/3 y árbol de panel → cumple · salidas verificadas arriba
 Finalización · intent, spec y plan en Estado: aceptado, plan hecho para esta entrega, sin cambios propios ni causa: faltantes en avance.md → cumple · cabeceras aceptadas en los 3 archivos; 5 líneas causa: completas en avance.md (líneas 296, 433, 439, 540, 550); git status inicial vacío y solo __pycache__ generado por pytest/unittest al correr las suites
+
+## 2026-12-26 · suites sobre la punta unida y permiso de Denis · sesión 12bb9da3-df52-42c1-8e00-495f097ed6a7
+
+Sobre `5b4aa5a9`, con `main` en `288db0b0` adentro: `tests/plugin.sh` y `tests/espejos.sh`, exit 0; los 45 archivos de `supervisar/tests`, exit 0, en un clon limpio; `test_ci`, `test_ci_adversario`, `readme.sh` y `supervisar-orca-copia.sh`, exit 0.
+La primera corrida la cortó el apagón del 25/12 a las 23:54 y se repitió entera. Control `4b364e7` = 1.
+
+**Lo no verificable, aceptado por Denis** (`msg_fcc9e51b33c4`, respuesta `msg_824ff9992f1d`: «a) Sí, se miran al instalarlo»): el recuadro dibujado en su Orca y una pestaña dormida real, más el riesgo de la fila «hay que despertar la pestaña» en «Dormida, se despierta sola».
+
+**Lo próximo:** `freno` para integrar y publicar; los pasos de «Entrega» de `CLAUDE.md` y de «Después del merge» del plan; mirar las dos cosas de arriba en el panel instalado. El intent sigue abierto por la línea de tiempo.
