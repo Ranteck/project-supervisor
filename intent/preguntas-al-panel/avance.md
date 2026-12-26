@@ -481,9 +481,9 @@ deuda · pruebas · impacto 1 · riesgo 1 · esfuerzo 1 · las filas de aviso de
 ## 2026-12-25 · revisión de Codex, después de instalar · `r_e239c867b418`
 La cuota volvió el 25/12 a las 21:59 (`msg_987e3da28b92`). `ctx_be4e47d5fb50`, `gpt-6.2-sol` medium, sobre `f74f3880..e5d655f2`: **rechazado** por dos pérdidas de preguntas. Todo comprobado en el código y repetido con sus casos (`encargos/codex-repro/` en la carpeta de git del worktree).
 - **Importante, se arregla (REQ-2):** en un mismo turno, frenada por A, manda A, cierra preguntando B y `traspaso` lo hace seguir: el `Stop` siguiente apaga el aviso de B, porque el envío de A es posterior a `freno_at`. Pasa con `decision: block` y con `additionalContext`. `test_sin_mandar.py` termina en el segundo `Stop`.
-causa: `freno_at` y `frenadas` se conservan al sumar una pregunta nueva, aunque lo anterior ya se haya mandado · capa: test · cambio: pendiente del OK de Denis al arreglo: caso de tres `Stop` en `test_sin_mandar.py`, rojo antes y verde después
+causa: `freno_at` y `frenadas` se conservan al sumar una pregunta nueva, aunque lo anterior ya se haya mandado · capa: test · cambio: caso de tres `Stop` en `test_sin_mandar.py` (`a08d2b26`), rojo antes y verde después
 - **Importante, se arregla (REQ-1):** con «¿Borro `cache`?» abierta, «¿Borro `_cache`?» pasa por la misma; igual con `dist/` y `dist/*`.
-causa: `clave()` saca las marcas de formato también dentro del código · capa: test · cambio: pendiente del OK de Denis al arreglo: casos en `test_reconocer.py` y `test_sin_mandar.py`, rojos antes y verdes después
+causa: `clave()` saca las marcas de formato también dentro del código · capa: test · cambio: casos en `test_reconocer.py` y `test_sin_mandar.py` (`c51c7f93`), rojos antes y verdes después; con y sin comillas invertidas sigue siendo la misma pregunta
 - **Menor, se queda así (REQ-6):** en `turno-noche`, el cartel de permiso igual sale como aviso. Denis lo eligió (`msg_0d218b5f3015`, a) y el spec lo aclara.
 - **Descartado:** reescribir la pregunta como afirmación deja un aviso; es el costo aceptado de la decisión 2 (cambio del 2026-12-25).
 - **Convivencia con `fix/lote-chicos`** (`a2e41c89`), medida en nueve sesiones reales con `claude -p`: con `additionalContext` se conserva el `prompt_id`, hay un solo `Stop` más, y si los dos hooks responden a la vez le llegan los dos textos al agente.
@@ -494,3 +494,18 @@ causa: `clave()` saca las marcas de formato también dentro del código · capa:
 3. Comparación: si las dos preguntas traen código, ese código tiene que ser igual, sin sacarle marcas. Si una no lo trae (el agente perdió las comillas invertidas al mandarla), se compara como hoy, para no frenar de más.
 4. Una precisión en cada decisión (1 y 2). No cambian `traspaso`, `estado` ni el panel, así que no hay release nuevo ni audits.
 5. Worker nuevo, adversario, suites completas, prueba final acotada y permiso del freno para integrar y publicar.
+
+## 2026-12-25 · traspaso · sesión e4f9dc7f-8007-4048-99df-357e2aceac21
+Pestaña `term_eec36268-dbcb-492b-aeff-c2161d7a3edd`. Traspaso por contexto, a `claude-personal`. Sin workers activos, preguntas abiertas, despertadores ni procesos de fondo. `main` tiene el control instalado (sección «entrega»); los dos arreglos de Codex están solo en esta rama, sin pushear.
+- **Arreglo aceptado** (`e0474a2a`, `ctx_381ef266c71f`, `task_9ab68c473cce`): diff leído; sin tests existentes cambiados. Corridos por el orquestador: `test_reconocer`, `test_sin_mandar` y `test_sin_mandar_adversario` (119), `test_estado` (142), `test_traspaso`, `test_skill` y `test_catalogo` (105), `test_medir` y README, OK. Sin el arreglo, los tests nuevos fallan (9 fallas y 1 error).
+  - **Corrección al plan:** `frenadas` conserva lo ya mandado y solo se mueve `freno_at`. Sacarlo, como pedía el encargo, daba un aviso falso al repetir la pregunta mandada.
+  - **Costo que informó el worker, sin decidir:** una pregunta con dos códigos, repetida conservando solo uno entre comillas invertidas, se frena de más. Mirarlo con lo que traiga el adversario.
+- **Lo próximo, en orden:**
+  1. Adversario (house rules 6.4) con `encargos/adversario-codex.md`, en un worktree nuevo desde el HEAD de esta rama.
+  2. A la vez, `/code-review medium origin/main...feat/preguntas-al-panel`: el arreglo no es trivial.
+  3. Traer `origin/main`, control de `4b364e7` y suites completas: `suites/correr.sh` en la carpeta de git de este worktree, sobre `git worktree add --detach /var/tmp/pap-suites <sha>`, con la carga bajo 16. No cambia `supervisar-orca/`: sin release nuevo ni audits, salvo que `main` lo pida.
+  4. Prueba final acotada al arreglo (base: `encargos/prueba-final-2.md`; completar el SHA y sumar los dos casos de Codex).
+  5. Pedir al supervisor el turno en `main`; `freno pedir` para integrar en `main` y publicar en `origin/main`, con el diff ya commiteado, y las dos preguntas al panel con su texto exacto.
+  6. Mergear, control de `4b364e7`, push y `claude plugin update project-supervisor@project-supervisor` en los dos perfiles, alcances `user` y `project`, desde `/home/denis`. Comprobar en una sesión nueva y anotar.
+  7. El intent sigue abierto hasta la medida, desde el 2027-01-01 a las 19:40 (comando en `intent/deuda.md`).
+- **Falta decirle a Denis:** nada que no se le haya dicho en la pestaña.
