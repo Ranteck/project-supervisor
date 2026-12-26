@@ -442,3 +442,23 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
   pone 43.000 y no está en `main`. Decisión del supervisor (`msg_1bd1ff2c0494`, a): la regla queda como la aprobó Denis y el exceso lo resuelve quien
   integre esa rama. Se quitó de `test_skill.py` el tope de 42.200, que era solo del encargo y nunca llegó a `main`.
 - **Falta, tras el aviso de «Sin arrancar»:** traer `main`, suite, freno y push de la rama, `chequeos` verde en GitHub, prueba final y OK para integrar.
+
+## 2026-12-26 · traspaso · sesión 59a210ce-f0d0-491f-ac58-18b7bf5e0668
+- **Hecho:** los 6 pasos aceptados; revisiones del paso 6 (adversario, code-review, pr-review) cerradas con sus arreglos. `main` (`96501b61`, con
+  `preguntas-al-panel`, «Sin arrancar» y el clic del panel) traída sin conflictos en `bfb155e7`; ahí **no se corrió ninguna suite**. La última verde es
+  sobre `711d8d9e`. La rama nunca se pusheó en esta etapa.
+- **Turno de `main`: es nuestro** (`msg_25ca874a4869`; el supervisor dio después `96501b61` como SHA). Avisarle el SHA al publicar.
+- **Lo próximo, en orden:**
+  1. A la par: `python3 tests/ci.py` completo y las 13 pruebas que excluye y se corren en la PC (`tests/ci-exclusiones.txt`). Antes de exigir la carpeta
+     limpia, borrar el `__pycache__` sin ignorar de `supervisar/skills/supervisar/scripts/`.
+  2. `freno comprobar` y, si pide, `freno pedir` para pushear la rama; `chequeos` verde en GitHub. El plan lo exige antes de la prueba final.
+  3. Prueba final con worker nuevo, sobre el SHA exacto. Toca dos repos: el adicional es trading-engine (`orca repo list`); evidencia del paso 4 en
+     «paso 4 aceptado». No escribir nada privado de ese repo: este es público.
+  4. `freno pedir` para integrar y publicar; con el OK, merge y push de `main`. Antes de cada push, `git merge-base --is-ancestor <sha> HEAD` tiene que
+     salir con 1 para `4b364e7`, `c2d2de75` y `1662354a`. No unir `sin-arrancar/union`, `observabilidad-panel/*`, `fix/panel-clic-aviso` ni `previa/*`.
+  5. Después del merge, lo del plan: `git config supervisar.chequeos chequeos.yml` en la carpeta principal, avisar al supervisor que recargue la skill y la
+     comprobación en vivo (una pasada real; un solo mensaje de prueba con `gh` simulado en rojo; que el supervisor quieto despierte).
+  6. Cierre: pedir OK para borrar con `-D` las ramas locales p1 a p12 y `p15` con su worktree (p3 a p8 nunca se pushean), archivar y mandar `cierre:`.
+- **Descartes y riesgos aceptados:** en `hallazgos.jsonl` (`r_5ad761657138`, `r_37146e148e05`, `r_b1f120acb361`). El exceso de tamaño de `SKILL.md` (43.137 bytes) lo
+  resuelve quien integre `fix/tope-skill` (`msg_1bd1ff2c0494`).
+- **Workers, despertadores, procesos y preguntas abiertas:** ninguno.
