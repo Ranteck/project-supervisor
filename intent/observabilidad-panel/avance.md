@@ -763,3 +763,6 @@ Rama `observabilidad-panel/linea`, desde `dd363ba4`, en el worktree `observabili
 - El spec y el plan de la primera entrega pasaron a `notas/`; el contrato, a `decisiones/1-contrato-de-la-linea.md`.
 
 **Lo próximo:** con la respuesta, cerrar REQ-2 (y bajar a 650 palabras), revisión fresca con el contrato a la vista y el criterio de cierre de Fable (`consultas/fable-spec-respuesta.md`, 3.4), y mandarlo a Denis para aprobar.
+
+**Más tarde, misma sesión.** Denis eligió la barra (`msg_788e32863859`, a). Revisión fresca de Codex sobre `a7ca0bd7` (`msg_d9f5986cd4af`, `r_ec05d4d4b120`): 11 hallazgos, 8 aplicados y 3 descartados con motivo en el registro. Los arreglos no tuvieron otra pasada: son frases del spec y reglas del contrato que ya estaban implícitas.
+Para el plan, pedido por la revisión: tests del vigía, de los registros sin títulos, de que la vista no actúa, de las marcas por fila y de que los scripts copiados se importan desde `supervisar-orca/scripts/`. Si hay más de un proyecto con trabajos, la fila dice cuál.
