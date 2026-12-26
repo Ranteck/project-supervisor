@@ -94,6 +94,7 @@ Reglas:
 Límites conocidos, para los Concerns del spec:
 - Una consulta lanzada a mano fuera de los worktrees del trabajo no cuenta. En la foto del 2026-12-24 parecen ser cuatro terminales; una sola,
   19,21 USD de los 39,15 de `pestana-en-blanco`.
+- Lo que corrió antes de la primera alta no cuenta, aunque sea del trabajo: en `telemetria-aislado`, una revisión del spec de 2,87 millones de tokens.
 - `metricas` puede dar otro total: usa otras ventanas y sí lee a Antigravity, que acá queda «sin datos».
 - Mientras falte telemetría, mucho tiempo cae en «sin causa»: puede ser trabajo, noche o una sesión parada.
 - Una revisión repetida con otro título (p. ej. «concilio plan, ronda 2») no se detecta.
