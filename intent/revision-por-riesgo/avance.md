@@ -436,3 +436,9 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
   las ramas p1 a p12.
 - `observabilidad-panel` ya entró en `main` (`b11fb88b`). **Falta «Sin arrancar»**; después: traer `main`, revisar la regla de `SKILL.md`, suite, push de la rama
   con su freno y `chequeos` verde en GitHub, prueba final (dos repos), OK para integrar.
+- **`main` (`b11fb88b`) traída**; `tests/ci.py` completo sobre `711d8d9e`: VERDE, 1708 corridas, 0 fallas, 13 excluidas, 0 salteadas. Deja un `__pycache__` sin
+  ignorar en `supervisar/skills/supervisar/scripts/`: borrarlo antes de exigir la carpeta limpia.
+- **Cruce con «Sin arrancar» (`81f4d2f2`), simulado:** sin choques y las dos reglas de `SKILL.md` no se contradicen. Juntas pesan 43.137 bytes; `fix/tope-skill`
+  pone 43.000 y no está en `main`. Decisión del supervisor (`msg_1bd1ff2c0494`, a): la regla queda como la aprobó Denis y el exceso lo resuelve quien
+  integre esa rama. Se quitó de `test_skill.py` el tope de 42.200, que era solo del encargo y nunca llegó a `main`.
+- **Falta, tras el aviso de «Sin arrancar»:** traer `main`, suite, freno y push de la rama, `chequeos` verde en GitHub, prueba final y OK para integrar.
