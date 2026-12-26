@@ -548,3 +548,6 @@ causa: dos ramas usaron el mismo nombre de variable en `_snapshot` y git las uni
 
 **Adversario** (`ctx_34ec6f8663da`, `r_00b7f6a3f353`): `aprobado`, sin hallazgos; sus tres tests (`6458cd1e`) están integrados. Las otras revisiones, `r_d93791b0a47f`. El arreglo de `notas/arreglo-cierre.md` va en `observabilidad-panel/arreglo-cierre`, worktree `observabilidad-panel-cierre`.
 causa: al renombrar el grupo no se buscó qué texto de sus filas lo contradecía · capa: test · cambio: el test de `waiting_text` para una dormida sin leer, que falla antes del arreglo y pasa después
+
+**`main`, instrucción nueva del supervisor** (`msg_a9ee4db24afe`): no esperar a `fix/lote-chicos`. Al terminar el arreglo de textos, traer `main` (`92b0ebdb` o lo que haya) y seguir con suites y prueba final. Entra primero el que tenga antes el permiso de Denis; si es esta rama, el merge del lote lo hace el supervisor.
+**Avisarle antes de `freno pedir`.**
