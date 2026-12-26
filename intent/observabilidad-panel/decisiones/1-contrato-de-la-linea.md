@@ -32,7 +32,7 @@ intent: el de su última alta.
      "agentes": [{"id": "…", "rol": "orquestador|worker|concilio|consulta|prueba final",
                   "titulo": "<título de la tarea>|null",
                   "estado": "trabajando|terminado|sin_entregar|en curso|traspasada|terminada|null",
-                  "inicio": "<ISO UTC>|null", "duracion_s": 0, "aproximada": true, "consumo": <consumo>,
+                  "inicio": "<ISO UTC>|null", "duracion_s": "0|null", "aproximada": true, "consumo": <consumo>,
                   "marcas": ["sin_entregar", "repetido"]}]}
 
 `<consumo>`: `{"entrada": 0, "cache": 0, "salida": 0, "costo_usd": 0.0, "parcial": false}`. Cada número puede ser `null`, que es «sin
@@ -53,6 +53,9 @@ Reglas:
 - `terminado` es lo que dijo el `cierre:`. El panel lo muestra como «cerrado»: si la prueba final lo respalda (`sin verificar`, `no verificable`) ya
   lo informa `estado`, y no se repite.
 - Un trabajo cerrado tiene `fase_actual` en `null`, y la fase que nunca se aceptó va «no aplica».
+- `implementación` no tiene firma: en un trabajo `terminado` con el plan aceptado va `aceptada`, con la fecha del `cierre:` y su duración. Toda fase «no aplica»
+  (también la `implementación` de un abandonado) lleva `fecha` y `duracion_s` en `null`. Un trabajo abierto siempre tiene `fase_actual`. (Precisado el
+  2026-12-26, al revisar la tarea 1.)
 - Los tiempos bloqueados del renglón son `respuesta_s` y `quieto_s`; `sin_causa_s` va aparte. Los cuatro suman `duracion_s`.
 - Cuando dos se pisan gana, en este orden: trabajo medido, pregunta abierta, quieto, trabajo estimado por falta de telemetría. Hoy lo estimado
   tapa 20 h 26 min de preguntas abiertas.
@@ -67,7 +70,8 @@ Reglas:
 - Estado de un agente: `terminado` si su tarea quedó `completed`, porque alguien aceptó la entrega aunque después se haya parado al worker;
   `trabajando` si su dispatch sigue activo; si no, `sin_entregar` (parado, fallido, cancelado o bloqueado con el worker caído).
 - Un agente es una tarea con dispatch, tenga hijas o no. Una tarea sin dispatch (paso contenedor, `espera:`, gate) no lo es.
-- Un agente dura desde su primer dispatch hasta el fin del último, no desde que se creó la tarea hasta que se la aceptó.
+- Un agente dura desde su primer dispatch hasta el fin del último, no desde que se creó la tarea hasta que se la aceptó. Sin `inicio`,
+  su `duracion_s` es `null`; `tiempos`, `marcas` y la duración del trabajo nunca lo son.
 - `repetido` lleva: lo que `medidas.clasificar_tareas_y_vueltas` da en sus tres listas (vueltas, frutos y arreglos sin padre); toda tarea cuyo
   título empieza con «arreglo»; la que tuvo más de un intento; y una tarea `revisión intent/…` si otra con el mismo título terminó antes de
   que empezara. Lo cancelado que nadie rehízo lleva solo `sin_entregar`: de las tres listas no se toma `worker_parado_o_relanzado` si la tarea
