@@ -531,3 +531,6 @@ Perfil `claude-personal`, alta `msg_94a5293bd16c`. Entrega `msg_fe12a47e6ec0` (`
 
 **Turno de `main`** (supervisor, `msg_90d83d9ed781`): `main` y `origin/main` en `d41f32c4`, con `preguntas-al-panel` y `respuesta-tras-traspaso`; sin `4b364e7`. Ensayo del merge: chocan trece archivos. Lo resuelve `ctx_98ca23fe3e13` (Sonnet 5.6 medium), rama
 `observabilidad-panel/merge-main`, encargo `notas/merge-main.md`. El aviso «Todavía sin leer» pasa a nombrar «Cerrada, no sigue sola», por pedido del supervisor en ese mensaje. Al integrarlo: release, y sobre ese commit adversario, `/code-review`, `review-pr`, audits y suites.
+
+**Antes de lanzar la prueba final, avisarle al supervisor** (`msg_630f9162eb46`): a `main` entra `fix/lote-chicos` (`agy-auto`, `aviso-traspaso`, `e22-yaml`) y él dice si ya entró, para traer `main` una sola vez más. No toca `supervisar-orca/` ni `estado`; choca solo en el registro del final de
+`supervisar/tests/escenarios.md` y toca el frontmatter de `SKILL.md`.
