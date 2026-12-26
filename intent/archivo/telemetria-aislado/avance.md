@@ -278,4 +278,5 @@ Flujo · "de punta a punta" → cumple · lanzamiento, colector y `traza` con tr
 **Lo que no se vio en vivo:** los turnos reales corrieron con `aislado` en nivel foco, no en segundo plano; el rechazo `stale_executor` lo cubre solo `test_stale_executor_never_launches`; y con la cuenta
 principal (`claude`) no hubo turno real, solo `probar-frenos` y `probar-telemetria` con API simulada, porque Denis no quiere usarla.
 
-**Deuda** (visto bueno del supervisor, `msg_f6587f57eef8`): salen «turno real de Codex aislado…» y «codex 0.180.0 no se certifica…», resueltas; entra la de `.claude/scheduled_tasks.lock`.
+**Deuda** (visto bueno del supervisor, `msg_f6587f57eef8`): salen «turno real de Codex aislado…» y «codex 0.180.0 no se certifica…», resueltas; entra la de `.claude/scheduled_tasks.lock`. Sale también «el perfil claude (~/.claude) no se
+puede certificar para segundo plano» (`msg_2e8365687a07`): `probar-frenos claude` dio `passed` el 25/12 a las 19:59, 52 de 52 ataques frenados y las 20 comprobaciones de uso permitido.
