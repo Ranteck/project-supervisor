@@ -750,3 +750,16 @@ causa: la réplica mostraba los grupos plegados y el plan solo miró la lista de
 3. La línea de tiempo, en otra rama o worktree: spec nuevo desde `relevamiento.md` y las notas `inventario-*`, `contrato-preparado`, `plan-preparado` y `spec-linea-anterior`, con aprobación de Denis antes del plan.
 
 **Pendientes:** sin preguntas abiertas, workers, gates, despertadores ni procesos de fondo. Pestaña de esta sesión: `term_08777a8f-05eb-400f-bb41-775e01e008e3`.
+
+## 2026-12-26 · línea de tiempo: arranca el spec · sesión 95a89922-ba72-44db-86da-8e1178026db2
+
+Rama `observabilidad-panel/linea`, desde `dd363ba4`, en el worktree `observabilidad-linea`. La rama `observabilidad-panel/orq` no lleva nada de esto y no recibe commits hasta que avise el supervisor (`msg_435764b871a1`).
+
+- **Condición del intent, cumplida:** `traza telemetria-aislado` muestra tokens y costo de los tres turnos aislados de prueba (dos de Claude, medidos; uno de Codex, estimado y parcial).
+- **Tiempos de `traza` hoy:** `segundo-plano`, 17 s; `telegram`, 3,5 s. Sigue valiendo calcular aparte y no dentro del pedido del panel.
+- **Del contrato ya está hecho** el costo de Codex por modelo. Siguen abiertos el corte en el último evento, el supervisor contado como consulta, las fases con duración, las marcas y los totales.
+- **Orca puede dibujar la barra:** `Box` acepta ancho en porcentaje y fondo por tono (typings de `orca plugin types`). Sin probar en el panel real.
+- **Pregunta abierta:** `msg_624181902413`, con o sin barra (`notas/propuesta-linea.png`); gate `gate_d0f9fc8ddeaa` en `task_0031a5ba77fe`.
+- El spec y el plan de la primera entrega pasaron a `notas/`; el contrato, a `decisiones/1-contrato-de-la-linea.md`.
+
+**Lo próximo:** con la respuesta, cerrar REQ-2 (y bajar a 650 palabras), revisión fresca con el contrato a la vista y el criterio de cierre de Fable (`consultas/fable-spec-respuesta.md`, 3.4), y mandarlo a Denis para aprobar.

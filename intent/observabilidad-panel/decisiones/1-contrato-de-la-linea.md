@@ -1,16 +1,16 @@
 # 1. Contrato entre `traza` y el panel
-Estado: propuesta · Fecha: 2026-12-24 · Firmó: orquestador
+Estado: propuesta · Fecha: 2026-12-24, revisada el 2026-12-26 · Firmó: orquestador
 
 ## Contexto
-El panel tiene que mostrar los números de `traza` sin repetir su lógica (REQ-8), sin textos de mensajes (REQ-11) y sin frenar las
-preguntas (REQ-10). `traza` tarda de 2 a 17 segundos por trabajo y Orca corta un pedido del panel a los 30.
+El panel tiene que mostrar los números de `traza` sin repetir su lógica (REQ-6), sin textos de mensajes (REQ-9) y sin frenar las
+preguntas (REQ-8). `traza` tarda de 2 a 17 segundos por trabajo y Orca corta un pedido del panel a los 30.
 
 ## Opciones
 - **A. `traza` agrega una salida JSON con campos permitidos y el plugin la corre por trabajo.** Pros: un solo cálculo; un trabajo
   lento o roto no arrastra a los demás; sigue el patrón de `estado --json`. Contras: relee el correo de Orca en cada corrida.
 - **B. Una sola corrida para todos los trabajos.** Pros: lee el correo y la telemetría una vez. Contras: nada aparece hasta que
   termina el más lento, y un fallo los tira a todos.
-- **C. Leer los datos desde Langfuse.** Contras: deja de ser opcional (REQ-12) y tiene hasta una hora de atraso.
+- **C. Leer los datos desde Langfuse.** Contras: deja de ser opcional (REQ-10) y tiene hasta una hora de atraso.
 
 ## Elegida y por qué
 A. Dos órdenes, las dos solo leen y escriben un objeto JSON en stdout:
@@ -38,7 +38,7 @@ intent: el de su última alta.
 `<consumo>`: `{"entrada": 0, "cache": 0, "salida": 0, "costo_usd": 0.0, "parcial": false}`. Cada número puede ser `null`, que es «sin
 datos». `entrada` no incluye la caché. `parcial` es cierto si a algún agente que trabajó le falta telemetría o tarifa.
 El consumo del trabajo es la suma de sus agentes, y `null` si ninguno tiene dato: hoy `traza` no calcula ese total, y se agrega también al
-Markdown. El de Codex se estima por el modelo de cada pedido; hoy se cobra todo al último modelo de la sesión (`traza:495-510`).
+Markdown. El de Codex ya se estima por el modelo de cada pedido desde `telemetria-aislado` (`_costo_codex`).
 
 Reglas:
 - En un trabajo abierto, la duración y las esperas corren hasta `calculado`, no hasta el último evento: hoy `traza` las corta en
