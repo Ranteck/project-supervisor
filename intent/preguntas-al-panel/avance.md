@@ -521,3 +521,57 @@ causa: B entraba en `frenadas` sin haber salido en un freno y un solo envío res
   - Al azar (30.000 secuencias), las preguntas nuevas perdidas con un envío posterior bajan de 2.432 a 1.250. Las que quedan son el costo aceptado de no comparar frase por frase: dos de una misma tanda, o envíos que no eran de esa pregunta.
 - **Riesgo aceptado, menor:** una pregunta con dos códigos, mandada con uno solo entre comillas invertidas, se frena de más (`h_1995dc7d3e74`); varios `msg_…` juntos en un mismo código dejan un aviso de más (`h_53bf22f4cf40`).
 - **Suites completas** sobre `79256ab3`, OK: `ci.py` en ocho partes (1.678 corridas, 0 fallas), `plugin.sh`, `orca plugin check` y `orca plugin test`. Después se trajo `main` en `b11fb88b` (`observabilidad-panel`), con un conflicto solo en `intent/deuda.md`; sobre `a52ec9a2`, los módulos del control, `estado`, catálogo y skill (307 tests) y README, OK. El release del catálogo sigue valiendo: esta rama no toca `supervisar-orca/`.
+
+## 2026-12-26 · prueba final · run run_8c36e1fb7718 · task_0c9ffdc34bf0
+prueba final: aprueba · commit 91166a2bf40738ab873064b1516f9467c12e385a
+git rev-parse HEAD + git status --porcelain (antes) → exit 0 (coincide, estado vacío)
+nivel --proyecto "$PWD" → exit 0 (foco; no corrí firma verificar)
+grafos → exit 0 (al_dia)
+cd supervisar/tests && python3 -B -m unittest test_reconocer test_sin_mandar test_sin_mandar_adversario test_sin_mandar_adversario_arreglo test_estado test_traspaso test_skill test_catalogo test_cierre → exit 0 (459 tests; un proceso por módulo, en paralelo)
+python3 -B -m unittest intent/preguntas-al-panel/test_medir.py → exit 0 (9 tests)
+orca plugin check supervisar-orca → exit 0
+orca plugin release-entry supervisar-orca --json → exit 0 (contentHash ff7c6dea…c53e igual al último release; el commit del catálogo, 206e1804, es el de git subtree split)
+bash tests/readme.sh → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0
+python3 tests/ci.py → exit 0 (VERDE, 1701 corridas, 0 fallas, 0 salteadas, 13 excluidas)
+bash tests/plugin.sh → exit 0 (1561 tests, 10 fallas esperadas)
+orca plugin test supervisar-orca → exit 0 (728/728)
+Las tres suites corrieron en serie porque la carga estaba en 20,56.
+Escenarios: 15/15 con hook por stdin, estado --json real, HOME y repo en /tmp y el orca falso de test_sin_mandar.py ampliado con agentes y pantallas (/tmp/pf91/escenarios/escenarios.py).
+Se olvidó de mandarla → pasa (incluye una retórica)
+Insiste → pasa (aviso sin_mandar sin texto; se va cuando la pestaña trabaja)
+Ya está en el panel → pasa (mismo texto y msg_…)
+Ya contestada → pasa (el supervisor recibe la respuesta; nada nuevo en el panel)
+Cartel → pasa (permiso sin el comando y auto mode con la pantalla capturada; citado sobre el prompt no avisa)
+Afuera o sin panel → pasa (suelta, subagente, worker, repo sin supervisor, turno-noche; con Orca fallando avisa en la pestaña)
+Mandada con otras palabras y repetir la original, sola o como «Te mandé al panel: ¿…?», sin aviso → pasa
+Sin texto de la pregunta en archivo de aviso, sin-mandar.log ni avisos_pestana → pasa
+estado falla tras un freno y queda como aviso (c10cb68b) → pasa
+Dos orquestadores vivos del mismo intent y carpeta, cada pestaña con su aviso (2c43bc9d) → pasa
+Frenada por A, mandada A, cierre con B y otro Stop sin preguntas deja el aviso de B (a08d2b26) → pasa
+`cache`/`_cache` y `dist/`/`dist/*` se frenan; con y sin comillas invertidas pasa (c51c7f93) → pasa
+Frenada A, cierre con B sin mandar y solo A mandada deja aviso; con A y B no (771d1007) → pasa
+Archivo de aviso escrito por sin-mandar de origin/main se lee sin error y no frena dos veces → pasa
+Repo sin supervisor, worker y turno-noche sin freno → pasa
+Entrega y vuelta atrás → pasa (cinco campos completos en plan.md)
+Antes de la prueba final → pasa (suites de esta corrida; 6.4, concilio, /code-review y review-pr en avance.md; origin/main local b11fb88b es ancestro, sin fetch; audits sobre bc1eacb0 y esta rama no cambia supervisar-orca frente a origin/main; release comprobado). Nota: 771d1007 es posterior al adversario y al /code-review; lo revisó el orquestador con tests y acá pasó su caso.
+REVIEW.md sobre git diff origin/main...HEAD → pasa (sin hallazgos graves)
+
+Revisión de cierre (hecha por mí, sin delegar; para los escenarios leí spec y plan):
+Resultado esperado · "Toda decisión que un agente del flujo espera de Denis aparece en el panel…" → no verificable · el mecanismo pasa los escenarios, pero «toda» solo lo mide la revisión de los siete días; quedan fuera por diseño AskUserQuestion y los pedidos sin «?» fuera de la lista
+Resultado esperado · "a los siete días de instalado… no encuentra preguntas a Denis fuera del panel" → no verificable · se mide desde el 2027-01-01 (intent/deuda.md)
+Restricciones · "no depende de una regla que el agente tiene que recordar" → cumple · hook Stop en .claude-plugin/plugin.json:79; frena en la corrida sin que el agente haga nada
+Restricciones · "Lo que llega al panel no saca secretos de la pestaña" → cumple · archivo, registro y avisos_pestana sin el texto; permiso sin el comando
+Restricciones · "Convive con los hooks de traspaso y no rompe el panel, responder ni metricas" → cumple · test_traspaso, ci.py, plugin.sh y orca plugin test en 0
+Restricciones · "En un repo sin supervisor no hace nada" → cumple · escenario sin .git/supervisar/run, salida vacía
+Restricciones · "Cambia reglas de los agentes: pasa por el concilio y pide el OK de Denis" → no verificable · concilio y OK del control ya instalado en avance.md; el OK para integrar este diff nuevo va por freno y no está dado
+Cambios · "2026-12-24: Denis lo aceptó como está por el panel" → cumple · intent.md:2 aceptado
+Fuera de alcance · "Contestar un cartel de permiso desde el panel" → cumple, no entró · el diff no toca supervisar-orca
+Fuera de alcance · "Telegram, el bot y cómo se contesta una pregunta" → cumple, no entró · el diff no toca telegram ni responder
+Fuera de alcance · "Los workers: le preguntan a su orquestador" → cumple, no entró · worker sin run, sin freno
+Preguntas abiertas · las cinco previas y «cómo se reconoce una pregunta» → cumple · respondidas en avance.md; decisión 1 aceptada
+flujo · sin-mandar → estado --json → avisos_pestana → panel → cumple · hook y estado ejercitados; la fila del panel solo por orca plugin test, no la vi dibujada
+finalización · "intent, spec y plan aceptados, plan hecho y nada sin commitear" → cumple · los tres en aceptado; tareas registradas en avance.md (las 17 casillas del plan siguen sin tildar); árbol limpio tras borrar el __pycache__ que dejaron mis corridas
+Deuda nueva: ninguna; la pendiente de este intent ya está en intent/deuda.md.
+
+Las líneas «no verificable» no piden otra decisión: la medida de los siete días ya la aceptó Denis como pendiente (`msg_0683c99de941`, a) y el OK de este diff va por el freno.
