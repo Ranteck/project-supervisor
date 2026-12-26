@@ -80,3 +80,48 @@ push y `freno instalar`.
 ## Prueba
 `tests/ci.py` completo en la PC y en GitHub; `metricas --piloto` contra el historial real: las 7 regresiones
 contadas el 2026-12-24 más las posteriores, ninguna delegada.
+
+## Enmienda 2026-12-25: el supervisor toma los rojos de `main` (REQ-11)
+Estado: aceptado
+
+**Archivos:** en `supervisar/`, `skills/supervisar/scripts/guardia`, `skills/supervisar/SKILL.md`, `README.md`,
+`tests/test_guardia.py` y `tests/test_skill.py`. No toca `estado` ni el plugin de Orca.
+
+### Tarea 6: avisar el rojo al supervisor
+- `guardia`, que ya corre sola cada 3 minutos, consulta con `gh` la última corrida terminada de `chequeos` en `main`, solo
+  las de `push`. Lo hace a la par de `estado`, con tope de tiempo, para seguir debajo del minuto por pasada.
+- Vigila los proyectos cuya configuración local de git tenga `supervisar.chequeos`. Se pone solo en project-supervisor.
+- Si no terminó en `success`, manda un mensaje al run del supervisor con el resultado, el commit y el enlace. Es uno por
+  corrida: se anota en `guardia.json` recién cuando Orca confirma el envío; si falla, reintenta en la pasada siguiente.
+- Si no puede leer el estado dos pasadas seguidas, o no hay corridas, manda un solo aviso que lo dice, hasta que vuelva a leer.
+- Una falla de `gh` o del envío no corta la vigilancia de caídas.
+- `SKILL.md`, una regla: ante ese mensaje, el supervisor delega el arreglo sin preguntarle a Denis, al orquestador vivo del commit
+  o, si no hay, a uno nuevo; no lo arregla él. Es una excepción a «Pedí aprobación para lanzar o redirigir».
+
+| Test (REQ-11) |
+| --- |
+| corrida roja: un mensaje con commit y enlace; la misma corrida no repite; otra roja sí avisa |
+| verde: nada; una en curso no tapa la última terminada |
+| cancelada o vencida por tiempo: avisa con su resultado, no cuenta como verde |
+| `gh` ausente, sin red, colgado o con salida inválida: un aviso a la segunda pasada, ninguno más, y las caídas se siguen avisando |
+| envío fallido: no se anota y se reintenta |
+| proyecto sin `supervisar.chequeos`: no consulta ni avisa |
+| `guardia.json` anterior a este cambio se sigue leyendo |
+| `SKILL.md` tiene la excepción |
+
+**Orden:** arranca cuando entren `fix/panel-oculta` y «Sin arrancar», que también cambia `SKILL.md`. Después sigue la tarea 5, sobre todo
+el intent.
+
+**Riesgos**
+- `guardia` corre fuera de una pestaña y Orca le exige un remitente: usa la pestaña del supervisor. Probado el 2026-12-25 que el
+  mensaje llega; falta ver que despierte a una sesión quieta.
+- Con la PC apagada, Orca cerrado o el supervisor caído, el aviso sale cuando vuelven. El correo de GitHub a Denis no cambia.
+- Un corte de internet de más de 3 minutos genera un aviso de «no se pudo leer».
+
+**Entrega y vuelta atrás**
+Antes de la prueba final: tests en verde; OK de Denis sobre el diff de `SKILL.md`.
+Después del merge: `git config supervisar.chequeos chequeos.yml` en la carpeta principal; avisar al supervisor que recargue la skill.
+Comprobación: una pasada real lee la última corrida; con una respuesta de `gh` simulada en rojo, el supervisor, quieto, recibe un solo
+mensaje de prueba y despierta.
+Señal para volver atrás: `guardia` falla, pasa el minuto o repite avisos.
+Cómo deshacer: `git config --unset supervisar.chequeos` lo apaga; el código se revierte como en la entrega de arriba.

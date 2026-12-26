@@ -195,6 +195,7 @@
 - Una de `test_aislado`: su `printf` usa `\x`, que `dash` (el `sh` de Ubuntu) no entiende. Deducido, porque el log no mostraba el detalle; la
   prueba arma ahora los mismos bytes sin eso, y lo confirma la próxima corrida. El corredor muestra 2000 líneas en vez de 200.
 - El log completo se lee con `gh api --allow-escape-sequences repos/Ranteck/project-supervisor/actions/jobs/<job>/logs`.
+causa: nueve pruebas usan Graphify y CodeGraph, que el runner no tiene, y una usaba `\x` en `printf`, que `dash` no entiende · capa: control · cambio: el propio pipeline, que corre en una copia limpia: rojo en `51653735786`, verde en `51658117764`; las nueve quedan excluidas por nombre y las demás pruebas de esos archivos siguen corriendo
 - **Arreglo del corredor aceptado** (`task_52c272a7bf65`: `3d7bb91`→`045c627`, `91ca20d`→`da3779b`): diff revisado, test_ci,
   test_ci_adversario y `ci.py` sobre tres carpetas en verde.
 - **Arreglo de la cuenta aceptado** (`task_ecb6221ae9cb`: `f279159`→`17eb687`, `52e7e44`→`bd2db84`, `27d8533`→`faf23b7`): diff revisado;
@@ -308,6 +309,225 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
   (`51679001830`); `metricas --piloto` cuenta las 7 conocidas y 1 sin resolver.
 - Avisados los runs vivos, con el SHA para `telemetria-aislado` y `aprender-de-fallas`.
 - Antes de cada push, control pedido por el supervisor (`msg_c467db4a6910`): `git merge-base --is-ancestor 4b364e7 HEAD` tiene que salir con 1.
-- **Falta de esta parte:** `freno instalar`, que corre Denis; hasta entonces el reflog de `main` vence con el plazo por defecto de git.
+- `freno instalar`: lo corrió Denis (`msg_7bb5ac87526f`, a); comprobado, el reflog de `main` quedó en `never`. No falta nada de esta parte.
 - **Falta del intent:** paso 4 (trading-engine), prueba final y archivo.
 - **Worktrees:** p13 borrado. Quedan p7 a p12: sus commits entraron por `cherry-pick` y git no los ve integrados; se resuelven en el cierre.
+
+## 2026-12-24 · reinicio de la PC · run run_963369fe54ed
+- La PC se reinició a las 21:46; la misma sesión retomó el run y mandó el alta (`msg_5c75be505b66`). No había workers ni esperas en marcha.
+- `main` está en `df3ba2f`, con `chequeos` y espejos en verde en todos los commits desde `6010260`.
+- El próximo traspaso va con el perfil `claude` (regla de Denis, transmitida por el supervisor). Los workers se lanzan con `repartir despachar`.
+
+## 2026-12-24 · paso 4 en marcha en trading-engine · run run_963369fe54ed
+- Lanzado por orden de Denis (`msg_29ee8db39d90`): `orq-pipeline-chequeos`, run `run_a2b88c92ee97`, con el encargo. Falta que Denis decida si
+  los 5 tests vencidos se arreglan ahí.
+- `main` no se mueve hasta que el supervisor avise que se publicó `review-md` (`msg_f3f51b4329c1`).
+
+## 2026-12-25 · enmienda al REQ-11 aprobada · run run_963369fe54ed
+- Denis aprobó el texto exacto (`msg_7207f5c2e135`, a), con su agregado de delegarlo (`msg_8f3362d2e5ab`). Origen: propuesta de Fable
+  (`msg_022b27ce3a91`), por la corrida `51710582249`, roja en `main` sobre `0f359a5` sin que nadie lo tomara.
+- **Falta:** enmienda del plan con el cómo, que aprueba Denis. Preferencia: un control en un script que el supervisor ya corre, sin sumar
+  reglas a `SKILL.md`. Leer la última corrida terminada, no la más nueva. Se implementa después de `fix/panel-oculta` y «Sin arrancar».
+- Consultas de trading-engine sin contestar: `msg_b3f555d55b59` y `msg_c340d3b71aec`.
+
+## 2026-12-25 · paso 4 aceptado · run run_963369fe54ed · msg_eaa68475bca0 y msg_6b4551d22998
+- Comprobado por el orquestador en GitHub: verdes `51725097886` (rama), `51732576565` (`develop`, `3f80d19`) y `51733208034` (`3b3d471`); rojos a
+  propósito `51729427867` (push) y `51730635769` (PR), que nombran el test; el workflow de `develop` es el mismo de `3f80d19`.
+- El workflow separa copia y corrida, falla si falta una ruta con claves o si alguna llega a la corrida, y esta tiene `permissions: {}` (en el
+  registro, solo `Metadata: read`). Lo que no corre sale listado con su motivo.
+- Informado por su orquestador, sin repetir acá: el 403 al leer el repo por la API, «sin copias» del script de claves y el PR mergeable en rojo.
+  A Denis le llegó el correo del rojo (`msg_7508e8180d20`, confirmado en `msg_ed9056aeb17d`).
+
+## 2026-12-25 · traspaso · sesión 8e6f4a61-95b6-4139-b615-c322cc4fdeb4
+- **Hecho:** pasos 1 a 4 aceptados; parte de project-supervisor en `main` desde `58318a8`; enmienda del REQ-11 en spec e intent
+  (`msg_7207f5c2e135`, a). Commits de registro sin integrar: `c445687` en adelante; `main` va por `95499ce` y no está traída.
+- **Próximo:** redactar la enmienda de `plan.md` para el REQ-11 (tarea nueva, sus tests y su entrega), en borrador, y mandarla a Denis por
+  `pregunta:`. Solo redactar: la implementación espera a que entren `fix/panel-oculta` y «Sin arrancar» (`feat/preguntas-al-panel`,
+  `intents-sin-arrancar/orq`).
+- **Para el diseño, sin decidir:** Denis: «el supervisor no puede hacerse cargo de cosas, por eso lo tiene que delegar». `estado` corre muchas
+  veces por el panel, así que consultar GitHub ahí tiene costo, y solo avisa si alguien lo corre. `guardia` corre sola cada 3 minutos por
+  systemd y ya avisa. Leer la última corrida terminada; un aviso por corrida roja, no por pasada; sin respuesta de GitHub, decirlo.
+- **Después:** pr-review y code-review del cambio, prueba final (toca dos repos), limpieza de p7 a p12 (entraron por `cherry-pick`) y archivo.
+- **Límites:** `main` se mueve por turnos: archivo de `review-md`, `brief-con-fuente`, `fix/panel-relee`, `fix/panel-oculta`; el supervisor avisa.
+  Antes de cada push, `git merge-base --is-ancestor 4b364e7 HEAD` sale con 1. El repo es público: nada privado de trading-engine.
+- **Cuentas:** siempre `claude-personal`, por orden de Denis del 2026-12-25 (`msg_ed9056aeb17d`); reemplaza la regla anterior de usar `claude`.
+- **Workers, despertadores, procesos y preguntas abiertas:** ninguno.
+
+## 2026-12-25 · enmienda del plan en borrador · run run_963369fe54ed
+- `plan.md`, «Enmienda 2026-12-25» (`fadaab86`), enviada a Denis (`msg_d78ed26114c4`; tarea `task_34d443a9e8f9`). Sin implementar.
+- **Elegido `guardia` y no `estado`:** corre sola cada 3 minutos, no suma consultas a cada refresco del panel y ninguna rama pendiente la toca.
+- **Probado con el entorno de systemd:** `gh` lee la última corrida en 0,8 s; `orca orchestration send` sin remitente falla
+  (`no_active_sender_terminal`) y con `--from <pestaña del supervisor>` llega. Falta ver que despierte a una sesión quieta.
+- **Aprobada por Denis** desde el panel (`msg_8f6da4b5b6c8`, a). Creado el paso de la tarea 6; no se lanza hasta que entren
+  `fix/panel-oculta` y «Sin arrancar» y el supervisor dé el turno.
+
+## 2026-12-25 · limpieza de worktrees · run run_963369fe54ed · msg_32787b934f79
+- Borrados p7 a p12, sin forzar. Todos sus commits están en esta rama (`git cherry`), salvo `1551dad` y `c6a023f`: son la versión previa a la
+  reescritura que sacó datos de trading-engine, y su reemplazo es `9a8ab22` y `546cbf9`.
+- **Quedan las ramas locales p1 a p12:** `git branch -d` rechazó las de p7 a p12 porque entraron con otro SHA; borrarlas pide `-D`, que es
+  forzar y necesita el OK de Denis. Se le pregunta en el cierre. Nunca pushearlas: p3 a p8 llevan la versión con esos datos.
+
+## 2026-12-25 · retomada desde el panel · run run_963369fe54ed
+- `main` (`d41f32c4`) traída a esta rama, sin conflictos; `4b364e7` sigue sin ser ancestro. `guardia` no cambió en `main`.
+- **Paso 6, qué falta para lanzarlo:** `fix/panel-oculta` ya entró (`f8a504ae`). «Sin arrancar» (`intents-sin-arrancar/orq`) no: tres commits
+  propios afuera, 30 horas sin movimiento y ningún agente abierto. Consultado al supervisor.
+
+## 2026-12-25 · traspaso · sesión 1cc897bc-d856-4da6-9183-6b0fc1afa451
+- **Adelanto del paso 6:** se hace ya en esta rama, sin esperar a «Sin arrancar»; la integración no cambia y va después de ella. Lo indicó el
+  supervisor (`msg_46c0940453ca`) porque los trabajos no se pisan: `guardia` no la toca ninguna de las dos y en `SKILL.md` es una regla en
+  otro punto. Se apoya en la regla de Denis de paralelizar lo independiente sin preguntar. `plan.md` no se toca.
+- **Lo próximo:** lanzar el worker del paso 6 (`task_68b05cb04bcc`) con `repartir despachar`; revisar la entrega; mandarle a Denis el diff
+  exacto de `SKILL.md`, que cambia una regla de los agentes; después el paso 5 (`task_b8aadce8b3a0`), sobre todo el intent.
+- **Antes de la prueba final:** «Sin arrancar» en `main` (la integra el supervisor, después de `observabilidad-panel`, y avisa), traer `main` y
+  revisar la regla de `SKILL.md`. Ante otro cruce, frenar y avisarle.
+- **Para el worker:** `orca orchestration send` fuera de una pestaña exige `--from`; con la pestaña del supervisor llegó. `gh` anda en systemd.
+  Falta ver que despierte a una sesión quieta. Orca retiene el mensaje si el destinatario tiene un borrador: eso no es un envío fallido.
+- **Al cerrar:** pedir OK a Denis para borrar con `-D` las ramas locales p1 a p12; nunca pushear p3 a p8.
+- **Workers, despertadores, procesos y preguntas abiertas:** ninguno. Commits de registro sin pushear. No se corrieron las pruebas tras traer `main`.
+
+## 2026-12-25 · paso 6 en marcha · run run_963369fe54ed
+- Worker lanzado: `ctx_fb0a3bc93fbb` (Sonnet, medium, `claude-personal`), rama `revision-por-riesgo/p14`, worktree `revision-por-riesgo-p14`.
+- **Al recibirlo:** revisar el diff, correr sus pruebas y mandarle a Denis el diff exacto de `SKILL.md`, que viene en un commit aparte.
+- **Cruce a mirar:** `fix/tope-skill` pone un tope de 43.000 bytes a `SKILL.md`, que hoy pesa 41.439; el encargo le pide no pasar de 42.200.
+
+## 2026-12-25 · entrega del paso 6, en revisión · run run_963369fe54ed · msg_ff17b3763903
+- Commits `67844a97` (guardia) y `93e19193` (`SKILL.md`), en `revision-por-riesgo/p14`, sin integrar. Diff leído; `test_guardia` (50) y `test_skill`
+  (7) en verde, corridos por el orquestador. `tests/ci.py` completo en verde, informado por el worker.
+- **Pregunta abierta:** `msg_2497515581a3`, OK de Denis al texto de `SKILL.md`; frena el paso 6 (`gate_cd89d231968c`).
+- **Adversario:** `ctx_8eead1622d49` (Gemini), rama `revision-por-riesgo/p15`, hijo del paso 5. Después: `/code-review` y `pr-review-toolkit`.
+- **Tiempo por pasada, según el worker:** 57 s en el peor caso sin caída; con una caída en la misma pasada, 82 s (antes 74), con corte de systemd a los 90.
+- **Prueba en curso:** un `status` desde systemd a este mismo run, para ver si despierta a una sesión quieta («prueba: despertar desde systemd»).
+- `main` estaba en rojo (`d41f32c4` y `92b0ebdb`), por una prueba de `test_responder.py`; el supervisor ya tiene el arreglo en `fix/lote-chicos`
+  (`msg_d2c49b234baa`).
+- **Despertar, comprobado (23:06):** un `status` lanzado con `systemd-run --user`, con el PATH de la guardia y `--from` la pestaña dueña del run,
+  despertó a esa pestaña quieta (`msg_b84f6fe153c1`). No hace falta `--type`. Queda repetirlo con el supervisor después del merge.
+- `/code-review medium` lanzado sobre `418acd39...93e19193`.
+- **Pregunta vigente:** `msg_e926623485e4`, reemplaza a `msg_2497515581a3`; trae el texto corregido de la regla, que todavía no está en el código.
+- **`/code-review` terminado, confirmado por lectura.** Se arregla junto con lo del adversario, en un solo worker: (1) relanzar la última corrida
+  hace que `gh` devuelva la anterior y sale un rojo viejo: guardar el id más alto visto, ignorar menores y limpiar `notificado` ante un verde;
+  (2) regla: no lanzar dos arreglos del mismo rojo; (3) regla: confirmar el rojo en el enlace; (4) regla: abrir uno nuevo sin aprobación;
+  (5) distinguir falta de sesión de `gh` (salida 4) de las otras fallas.
+- **Adversario terminado** (`msg_d2e838eecef8`): aprobado con cambios; 14 tests en rojo, corridos y contrastados por el orquestador. Un «crítico» se
+  descarta: el supuesto cuelgue de `gh` no se reproduce, el tope corta a los 18 s. Desenlaces en `hallazgos.jsonl` (`r_5ad761657138`, `r_37146e148e05`).
+- **Arreglo en marcha:** `ctx_fb592de157e2` (Sonnet, low), en `revision-por-riesgo/p14`, solo la guardia y sus tests. `p15` no se integra: sus casos útiles
+  pasan a `test_guardia.py`.
+- **Falta:** respuesta a `msg_e926623485e4` y poner ese texto en `SKILL.md`; revisar el arreglo; `pr-review-toolkit`. A la deuda en el cierre: `orca repo
+  list` con bytes inválidos corta la pasada de la guardia (anterior a este cambio).
+- **Regla aprobada por Denis** (`msg_e926623485e4`, a; respuesta `msg_1d9fce9f1449`): texto exacto en esa pregunta. Gate resuelto. Se lo pasé al worker
+  del arreglo, en un commit aparte; al revisar, comparar palabra por palabra.
+- `main` (`288db0b0`) traída a esta rama; `4b364e7` sigue sin ser ancestro. **Orden de integración** (`msg_37b507860d29`): `observabilidad-panel`,
+  «Sin arrancar» y después esta rama.
+- **Arreglo leído** (`83606f34` y `c5bb36f2`): cumple lo pedido y la regla es idéntica a la aprobada. Falta el `worker_done` con la suite completa.
+- `pr-review-toolkit` (tests, errors, comments; Sonnet) en curso sobre `418acd39...c5bb36f2`; sin `types`, porque el cambio no agrega tipos.
+- **`pr-review-toolkit` terminado** (`r_b1f120acb361`): sin Critical; un Important, de un comentario inexacto. Riesgo aceptado: cambiar el workflow vigilado
+  sin apagar la clave puede callar un rojo con id menor.
+- **Retoque final en marcha:** `ctx_bb5c427c8ee6` (Sonnet, low), rama `revision-por-riesgo/p16`, que ya trae `p14` y `main`. Se integra `p16` en esta rama;
+  `p14` entra con ella. `ctx_fb592de157e2` sigue abierto con la suite completa de `p14`.
+- **Después:** correr la suite, aceptar los pasos 6 y 5, esperar el turno, traer `main` y lanzar la prueba final (dos repos).
+
+## 2026-12-26 · retomada tras apagarse la PC · run run_963369fe54ed
+- La PC se apagó el 25 a las 23:54; Denis aprobó retomar (`msg_6f0fc73fa3f0`, a, según el supervisor). Alta mandada (`msg_cfe4de01aa84`).
+- Los dos workers se cortaron con el trabajo hecho y solo las suites pendientes, así que no se relanzan. `p14` estaba commiteada; el retoque de `p16` estaba
+  sin commitear: lo leyó el orquestador, cumple el encargo y quedó en `8bcff3c6`.
+- `main` sigue en `288db0b0`, ya incluida en `p16`. `tests/ci.py` completo corriendo sobre `8bcff3c6`.
+- **Orden para `main`:** `observabilidad-panel`, «Sin arrancar» y después esta rama.
+- **Pasos 6 y 5 aceptados** (`0fe1c3a7`). `tests/ci.py` completo sobre `8bcff3c6`: VERDE, 1685 corridas, 0 fallas, 13 excluidas, 0 salteadas. No corre las 13
+  excluidas, entre ellas el plugin de Orca, que este paso no toca.
+- Borrados los worktrees y ramas `p14` y `p16`, integrados. Queda `p15` (tests del adversario): no se integra; su borrado se pide en el cierre junto con
+  las ramas p1 a p12.
+- `observabilidad-panel` ya entró en `main` (`b11fb88b`). **Falta «Sin arrancar»**; después: traer `main`, revisar la regla de `SKILL.md`, suite, push de la rama
+  con su freno y `chequeos` verde en GitHub, prueba final (dos repos), OK para integrar.
+- **`main` (`b11fb88b`) traída**; `tests/ci.py` completo sobre `711d8d9e`: VERDE, 1708 corridas, 0 fallas, 13 excluidas, 0 salteadas. Deja un `__pycache__` sin
+  ignorar en `supervisar/skills/supervisar/scripts/`: borrarlo antes de exigir la carpeta limpia.
+- **Cruce con «Sin arrancar» (`81f4d2f2`), simulado:** sin choques y las dos reglas de `SKILL.md` no se contradicen. Juntas pesan 43.137 bytes; `fix/tope-skill`
+  pone 43.000 y no está en `main`. Decisión del supervisor (`msg_1bd1ff2c0494`, a): la regla queda como la aprobó Denis y el exceso lo resuelve quien
+  integre esa rama. Se quitó de `test_skill.py` el tope de 42.200, que era solo del encargo y nunca llegó a `main`.
+- **Falta, tras el aviso de «Sin arrancar»:** traer `main`, suite, freno y push de la rama, `chequeos` verde en GitHub, prueba final y OK para integrar.
+
+## 2026-12-26 · traspaso · sesión 59a210ce-f0d0-491f-ac58-18b7bf5e0668
+- **Hecho:** los 6 pasos aceptados; revisiones del paso 6 (adversario, code-review, pr-review) cerradas con sus arreglos. `main` (`96501b61`, con
+  `preguntas-al-panel`, «Sin arrancar» y el clic del panel) traída sin conflictos en `bfb155e7`; ahí **no se corrió ninguna suite**. La última verde es
+  sobre `711d8d9e`. La rama nunca se pusheó en esta etapa.
+- **Turno de `main`: es nuestro** (`msg_25ca874a4869`; el supervisor dio después `96501b61` como SHA). Avisarle el SHA al publicar.
+- **Lo próximo, en orden:**
+  1. A la par: `python3 tests/ci.py` completo y las 13 pruebas que excluye y se corren en la PC (`tests/ci-exclusiones.txt`). Antes de exigir la carpeta
+     limpia, borrar el `__pycache__` sin ignorar de `supervisar/skills/supervisar/scripts/`.
+  2. `freno comprobar` y, si pide, `freno pedir` para pushear la rama; `chequeos` verde en GitHub. El plan lo exige antes de la prueba final.
+  3. Prueba final con worker nuevo, sobre el SHA exacto. Toca dos repos: el adicional es trading-engine (`orca repo list`); evidencia del paso 4 en
+     «paso 4 aceptado». No escribir nada privado de ese repo: este es público.
+  4. `freno pedir` para integrar y publicar; con el OK, merge y push de `main`. Antes de cada push, `git merge-base --is-ancestor <sha> HEAD` tiene que
+     salir con 1 para `4b364e7`, `c2d2de75` y `1662354a`. No unir `sin-arrancar/union`, `observabilidad-panel/*`, `fix/panel-clic-aviso` ni `previa/*`.
+  5. Después del merge, lo del plan: `git config supervisar.chequeos chequeos.yml` en la carpeta principal, avisar al supervisor que recargue la skill y la
+     comprobación en vivo (una pasada real; un solo mensaje de prueba con `gh` simulado en rojo; que el supervisor quieto despierte).
+  6. Cierre: pedir OK para borrar con `-D` las ramas locales p1 a p12 y `p15` con su worktree (p3 a p8 nunca se pushean), archivar y mandar `cierre:`.
+- **Descartes y riesgos aceptados:** en `hallazgos.jsonl` (`r_5ad761657138`, `r_37146e148e05`, `r_b1f120acb361`). El exceso de tamaño de `SKILL.md` (43.137 bytes) lo
+  resuelve quien integre `fix/tope-skill` (`msg_1bd1ff2c0494`).
+- **Workers, despertadores, procesos y preguntas abiertas:** ninguno.
+
+## 2026-12-26 · suites en la PC tras traer `main` · run run_963369fe54ed
+- Sobre `72b6d4c2`: `tests/ci.py` completo, VERDE, 1748 corridas y 0 fallas; las 11 pruebas de Python excluidas, en verde; `bash tests/plugin.sh`, exit 0.
+- `orca plugin test`: 759 de 759. La primera corrida, a la par de las otras tres (carga 19), dio exit 144 con dos archivos cancelados y ninguna falla; repetida
+  con carga 7, pasó. El plugin es idéntico al de `main`. No se investigó más: para la prueba final, esa suite va sola.
+causa: sin confirmar, la carga de las cuatro suites a la par cancela dos archivos a los 62 s · capa: pendiente · cambio: repetir la suite con carga provocada y ver si se cancela igual
+- **Sigue:** push de la rama (el freno solo cubre `main`), `chequeos` verde en GitHub y prueba final. SHA de trading-engine a usar: el de `develop`, con su corrida en
+  verde.
+
+## 2026-12-26 · prueba final · run run_963369fe54ed · task_bf063e318b3a
+prueba final: aprueba · commit f55ae196a8137320dc90bf758f5805e7566421c1
+repo /home/denis/Proyectos/trading-engine_v3 · commit 5ccaeb0c1f95ebd84bb56a0db437426f71ac997e
+
+git rev-parse HEAD y git status --porcelain (repo principal, al empezar y al final) → exit 0
+git -C /home/denis/Proyectos/trading-engine_v3 rev-parse HEAD y status --porcelain (al empezar y al final) → exit 0
+nivel → exit 0 (foco)
+grafos → exit 0
+python3 tests/ci.py → exit 0 (VERDE, 1748 corridas, 0 fallas, 13 excluidas, 0 salteadas)
+python3 -m unittest -v <las 11 excluidas de supervisar/tests> → exit 0
+orca plugin test supervisar-orca (sola) → exit 0 (759 de 759)
+bash tests/plugin.sh → exit 0
+python3 supervisar/skills/supervisar/scripts/metricas --piloto → exit 0 (14 regresiones: las 7 del 2026-12-24 y 7 posteriores; ninguna delegada; 5 sin resolver, entre ellas 7d649e4; sección aparte de las medidas)
+gh run view 51990784796 → exit 0 (success sobre f55ae196; 13 excluidas y 4 salteadas, cada una con motivo)
+gh run view 51982650122 (repo /home/denis/Proyectos/trading-engine_v3) → exit 0 (success sobre 5ccaeb0c, que sigue siendo ancestro de origin/develop)
+
+Escenario 1, cuenta (repo temporal propio) → pasa
+Escenario 2, ci.py en copia: test roto y prueba nueva → exit 1 (esperado)
+Escenario 2, ci.py en copia: exclusión inexistente → exit 1 (esperado)
+Escenario 2 → pasa
+Escenario 3, regresión importante (lectura de SKILL.md y segundo-plano.md) → pasa
+Escenario 4, chequeos.yml sin secretos, permisos separados, main sin protección ni reglas, espejos.yml sin cambios → pasa
+Escenario 5, guardia con gh y orca falsos y estado temporal → pasa
+Escenario 6, paso 8 de SKILL.md igual palabra por palabra al de msg_e926623485e4, aprobado en msg_1d9fce9f1449 → pasa
+Escenario 7, repo adicional (workflow en 5ccaeb0c; verdes 51725097886, 51732576565, 51733208034; rojas 51729427867, 51730635769) → pasa
+Escenario 8, regla 6.7 en las tres copias → pasa
+Entrega: las dos secciones con sus cinco campos; «Antes de la prueba final» cumplido (chequeos verde en la rama 51990784796, rojo con aviso msg_98c69c0c5138, reglas del paso 2 presentes en los 7 bloques aprobados, tests en verde y OK del diff de SKILL.md) → pasa
+
+Nota: mi primera copia del escenario 2 no tenía .git y tests/espejos.sh falló por eso; repetido sobre un clon, la única falla fue la provocada.
+No corrido: claude plugin validate (no está entre los comandos pedidos; ya está en la deuda).
+
+Revisión de cierre (la hice yo; había leído spec, plan y avance para probar, así que no es un contexto solo con el intent):
+Resultado · "metricas cuenta las regresiones por proyecto y por feature delegada" → cumple · --piloto real y escenario 1
+Resultado · "En la revisión del piloto es un dato aparte" → cumple · sección «Regresiones (dato aparte)»; en el escenario 1 las medidas no cambian
+Resultado · "Una sola regresión importante o crítica... le trae a Denis una pregunta" → cumple · segundo-plano.md, «Regresión crítica o importante»; comprobado por lectura, ningún agente lo ejercitó
+Resultado · "trading-engine tiene un pipeline de chequeo" → cumple · escenario 7 y 51982650122; aviso de rojo confirmado en msg_7508e8180d20 (respuesta msg_0a9b0afae894)
+Resultado · "project-supervisor tiene un pipeline de chequeo" → cumple · 51990784796; correo del rojo confirmado en msg_98c69c0c5138
+Resultado · "quedan nombradas en el pipeline, con el motivo, y se siguen corriendo en la PC" → cumple · registro de 51990784796; corridas hoy a mano, sin comando documentado (ya en deuda)
+Resultado · "House rules pide ese pipeline" → cumple · regla 6.7
+Restricción · "No cambia quién aprueba qué ni agrega otras preguntas o firmas" → cumple · la pregunta de regresión sale del Resultado y la delegación sin preguntar la aprobó Denis (Cambios 2026-12-25)
+Restricción · "Lo de metricas arranca cuando segundo-plano esté en main" → cumple · segundo-plano entró el 2026-12-23, el conteo es del 24
+Restricción · "El pipeline no usa agentes ni credenciales" → cumple · escenarios 4 y 7; la búsqueda de copias de claves la informó el otro orquestador y no la repetí
+Fuera de alcance · nada entró → cumple · sin despliegues ni quita de pasos de revisión
+Preguntas abiertas · "si un chequeo en rojo bloquea el merge" → cumple · spec REQ-11 y Concerns
+Cambios · 2026-12-22 aceptación → cumple · intent.md aceptado
+Cambios · 2026-12-24 pipeline de project-supervisor → cumple · 51990784796
+Cambios · 2026-12-25 el supervisor toma los rojos de main → cumple · escenarios 5 y 6 y lectura real de la última corrida de main sin enviar nada; falta lo de «Después del merge» (activar la clave y ver que el supervisor quieto despierte)
+Flujo de punta a punta → cumple · ci.py en PC y GitHub, metricas sobre el historial real, guardia simulada
+Finalización · intent, spec, plan y enmienda en aceptado → cumple
+Finalización · plan hecho → cumple · tareas 1 a 6 aceptadas según avance.md; queda registrar esta prueba y lo posterior al merge
+Finalización · nada sin commitear → cumple · los dos repos limpios; borré el __pycache__ que dejan las suites
+causa: falta en «primera corrida en GitHub 51653735786 en rojo»: no hay renglón causa: con capa y cambio
+causa: falta en «orca plugin test con exit 144 corrida a la par de las otras suites»: no hay renglón causa: con capa y cambio
+deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · guardia: cambiar el workflow vigilado sin apagar supervisar.chequeos puede callar un rojo con id menor (riesgo aceptado, r_b1f120acb361)
+
+- **Corrección del orquestador:** `claude plugin validate` sí se corrió, porque `tests/plugin.sh` lo llama por dentro (cuatro validaciones, en la PC y en esta prueba).
+  Una regla de Denis pide permiso para `claude plugin …` y corrido desde un script no lo pidió; el orquestador lo encargó sin consultarle y se lo avisó después.
+- Los dos renglones de causa que faltaban ya están debajo de cada falla. La deuda nueva está en `intent/deuda.md`.
+- **Sigue:** permiso de Denis para integrar y publicar en `main` (`96501b61`), y lo de «Después del merge».
