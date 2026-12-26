@@ -24,6 +24,7 @@
 | 20 | revisión de Codex pendiente (sin cuota hasta el 26/12, informada a Denis) | pruebas | 2 | 2 | 1 | intent/preguntas-al-panel/ | — |
 | 20 | Telegram no pasa por responder: si quien preguntó cerró su pestaña sin haber hecho run-use, la respuesta desde Telegram sigue fallando, y no avisa que quedó sin leer | código | 3 | 2 | 2 | intent/deuda.md | — |
 | 20 | responder --tanda con la pestaña del orquestador ya cerrada no manda nada y sale 0 con results: []; debería decir que no contestó ninguna | código | 2 | 2 | 1 | intent/deuda.md | — |
+| 20 | traspaso: si abrir la pestaña nueva tarda más de 5 minutos (p. ej. esperando un permiso), pasa a «esperando» ya vencido y sale un aviso falso de traspaso no completado; arreglo de una línea probado: en _a_esperando, contar el plazo desde que llega el resultado si ya venció | código | 2 | 2 | 1 | intent/archivo/hook-handoff/ | — |
 | 16 | traza --exportar no borra de Langfuse los spans que ya no genera: hay que borrar la traza antes | código | 2 | 2 | 2 | intent/ | — |
 | 16 | el resumen de metricas no muestra el balde ajeno (US$ 51), y el consumo de worktrees ya borrados de este proyecto cae ahí (Fable, msg_f347e0b92c83) | código | 2 | 2 | 2 | intent/ | — |
 | 16 | metricas --desde no tiene subtotal de Antigravity por run y por modelo: para comparar el gasto de agy entre intents hay que correr metricas por cada uno (Denis, msg_9fa528d38b6d, a; para decidir la tabla de reparto) | código | 3 | 1 | 2 | intent/ | — |
