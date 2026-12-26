@@ -38,6 +38,10 @@ preguntas, si manda una sola no hay aviso por la otra. No se exige una por frase
 **Precisión del 2026-12-25** (segundo `/code-review`, REQ-2): si después de un freno no se puede comprobar el panel, lo frenado en ese turno queda como aviso, además del mensaje en la pestaña (REQ-7).
 Costo aceptado: si el agente sí la había mandado, el aviso está de más hasta que la pestaña vuelve a trabajar.
 
+**Precisión del 2026-12-25** (revisión de Codex, REQ-2): si lo frenado antes ya se mandó y en el mismo turno queda una frase nueva sin mandar,
+`freno_at` pasa a ser el de ese `Stop` y `frenadas` conserva las anteriores y suma la nueva: un envío previo no cubre la nueva, y repetir la ya
+mandada no deja aviso. El archivo suma `"antes": [msg_…]`, lo mandado antes del freno en su mismo segundo, que tampoco cuenta.
+
 **`estado --json`**, clave `avisos_pestana`, que falta si no hay ninguno, con una fila por pestaña como mucho:
 `{"terminal": "term_…", "name": "sup-<repo>" | "orq-<slug>", "kind": "permiso" | "auto_mode" | "sin_mandar", "since": <ISO UTC>}`.
 Si una pestaña tiene más de uno, gana el cartel (`permiso`, `auto_mode`, `sin_mandar`, en ese orden).
