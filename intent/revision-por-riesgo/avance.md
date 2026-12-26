@@ -531,3 +531,23 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · guardia: cambiar el w
   Una regla de Denis pide permiso para `claude plugin …` y corrido desde un script no lo pidió; el orquestador lo encargó sin consultarle y se lo avisó después.
 - Los dos renglones de causa que faltaban ya están debajo de cada falla. La deuda nueva está en `intent/deuda.md`.
 - **Sigue:** permiso de Denis para integrar y publicar en `main` (`96501b61`), y lo de «Después del merge».
+
+## 2026-12-26 · integrada en `main` y traspaso · sesión b156dda6-1d4c-47e7-8422-76650a1542c2
+- **Hecho:** `main` publicada en `7191b258` (previo `96501b61`), con OK de Denis (`msg_126fa5d9e303` y `msg_e26acd6c03e3`, a). Espejos en verde; `chequeos` (`52001843415`) seguía
+  corriendo. Avisado el supervisor (`msg_2e68626c9225`). Esta rama está en `main` más este registro.
+- **Después del merge:** `supervisar.chequeos` puesto en la carpeta principal; la pasada real de las 17:09 leyó la última corrida (`success`). Con `gh` simulado en rojo y una copia
+  del estado, dos pasadas mandaron un solo mensaje (`msg_ec5e76d71f29`).
+- **Falla abierta: ese mensaje no despertó al supervisor.** Estaba quieto (`done`, sin borrador a la vista) y seguía con `delivered_at` vacío y sin leer a los 3 minutos; uno del
+  orquestador, un minuto antes, llegó en 1 s.
+causa: sin confirmar, algo propio de la pestaña del supervisor retiene la entrega · capa: pendiente · cambio: repetir el envío a esa pestaña quieta con `--json --full` y leer si trae `recipient_delivery_held`
+- **Descartado:** que sea por mandar desde la misma pestaña que recibe. El mismo camino (systemd, `--from` la dueña del run) hacia el orquestador llegó en 1 s (`msg_de65dd9d3a88`).
+  Sin mirar: el supervisor mostraba «1 agent» en segundo plano, y su pestaña había terminado el turno un minuto antes. Orca es 1.4.323; la prueba del 25/12 fue con otra pestaña.
+- **Lo próximo, en orden:**
+  1. Ver si `msg_ec5e76d71f29` ya se entregó o leyó, y buscar la causa con esa evidencia (`superpowers:systematic-debugging`). Si la guardia tiene que cambiar, es un arreglo con su
+     test, hijo de la prueba final (`task_bf063e318b3a`), con worker, revisión, prueba final nueva y freno. Si es de Orca, a la deuda y a Denis por `pregunta:`.
+  2. `chequeos` verde en `main`.
+  3. Registro en `main` (freno si lo pide). Limpieza: worktree `revision-por-riesgo-pf` y su rama; OK de Denis para borrar con `-D` las ramas locales p1 a p12 y `p15` con su worktree
+     (p3 a p8 nunca se pushean). Archivar, `cierre:` y avisarle al supervisor que `main` queda libre: lo espera la línea de tiempo de `observabilidad-panel`.
+- **Para deshacer:** `git config --local --unset supervisar.chequeos` en la carpeta principal apaga el aviso. No se cumplió la señal del plan (falla, pasa el minuto o repite avisos).
+- **Descartes y riesgos aceptados:** los del traspaso anterior; la prueba final es `r_1bb7bb56f684`. El `gh` simulado y la copia del estado están en `/tmp/rpr-vivo.68QN`.
+- **Workers, despertadores, procesos y preguntas abiertas:** ninguno. Turno de `main`: sigue siendo nuestro.
