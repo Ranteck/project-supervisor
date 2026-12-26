@@ -1064,3 +1064,10 @@ Perfil `claude-personal`, por contexto. Nivel foco. Rama `observabilidad-panel/p
 - **Adversario** (`ctx_dfa3bbb7f737`, `r_3aa31deeca63`): una falla importante, la que ya estaba anotada (`h_89c1cf2b2f3a`): un nombre de proyecto largo sin cortes empuja fuera del panel el botón de plegar.
   Dejó un test que falla (`9ed6eae2`) y tres casos que pasan (`f2bd713e`).
 - **Arreglo en curso** (`ctx_bf372c20ce1a`, en `preguntas-w`): esa falla, la separación entre proyectos y el README. El nombre no se acorta: cortaría nombres que entran.
+
+## 2026-12-26 · falla · chequeos de GitHub en rojo sobre `cb6de2c3` (`52014545546`)
+
+- Cinco tests de `traza` dependían de la PC: cuatro consultaban el `orca` real y uno hacía un commit sin identidad de git. El panel y `traza` andan bien. La prueba final los dio por buenos porque corrió en la PC.
+- **Arreglo en curso:** `fix/chequeos-traza`, desde `main`, `ctx_d9008e4091e2`. Entra antes que F1+; el supervisor ya dio el turno de `main` (`msg_7e4ec9e1c6c2`).
+
+causa: `_correr_modelo` no simula `worker-show` y el repo temporal de otro test no configura identidad de git; cuatro de cinco, reproducidas sin `orca` en el PATH · capa: test · cambio: pendiente del arreglo, simular `worker-show`, cortar cualquier otro pedido a Orca y poner la identidad en el repo temporal
