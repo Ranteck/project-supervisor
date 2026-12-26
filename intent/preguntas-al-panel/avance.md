@@ -509,3 +509,14 @@ Pestaña `term_eec36268-dbcb-492b-aeff-c2161d7a3edd`. Traspaso por contexto, a `
   6. Mergear, control de `4b364e7`, push y `claude plugin update project-supervisor@project-supervisor` en los dos perfiles, alcances `user` y `project`, desde `/home/denis`. Comprobar en una sesión nueva y anotar.
   7. El intent sigue abierto hasta la medida, desde el 2027-01-01 a las 19:40 (comando en `intent/deuda.md`).
 - **Falta decirle a Denis:** nada que no se le haya dicho en la pestaña.
+
+## 2026-12-26 · adversario y /code-review de los arreglos de Codex · sesión b4accd2a-5655-4dee-a1c5-c9faa6173a73
+Rama con `main` en `288db0b0`. La PC se apagó el 25/12 a las 23:54 y cortó al worker del arreglo; Denis aprobó retomar (`msg_6f0fc73fa3f0`, a).
+- **Adversario** (`ctx_9ca78960c0d1`, Sonnet medium, `r_77690bf17d8a`): los dos arreglos aguantan 150.000 secuencias al azar, 200.000 comparaciones y 29 mutaciones, sin doble freno. Sumó 10 tests que quedan.
+- **`/code-review medium`** (`r_fd95042a57c7`): sin defectos importantes nuevos; marcó como anterior al cambio la misma falla que el adversario.
+- **Importante, arreglada (REQ-2, `h_51972b76471e`, `771d1007`):** frenada A, el agente termina con B nueva sin mandar nada, otro hook lo hace seguir y manda A: el aviso de B se apagaba. No la cubría el costo aceptado, que es de dos preguntas frenadas juntas.
+causa: B entraba en `frenadas` sin haber salido en un freno y un solo envío resolvía todo · capa: test · cambio: `TercerStopTest` y `TandasTest` en `test_sin_mandar_adversario_arreglo.py`, dos rojos antes y verdes después; un envío por tanda
+  - El worker (`ctx_97708c766bd9`) dejó el código, los tests y los textos sin commitear; el orquestador los revisó, corrigió una palabra del README y corrió 106 tests del control, `test_reconocer` y README, OK.
+  - **Test existente cambiado:** el final de `test_dos_frenadas_y_repetir_solo_una_con_msg_id_deja_aviso` fijaba la regla vieja (un envío para dos preguntas de `Stop` distintos). Ahora pide uno por tanda.
+  - Al azar (30.000 secuencias), las preguntas nuevas perdidas con un envío posterior bajan de 2.432 a 1.250. Las que quedan son el costo aceptado de no comparar frase por frase: dos de una misma tanda, o envíos que no eran de esa pregunta.
+- **Riesgo aceptado, menor:** una pregunta con dos códigos, mandada con uno solo entre comillas invertidas, se frena de más (`h_1995dc7d3e74`); varios `msg_…` juntos en un mismo código dejan un aviso de más (`h_53bf22f4cf40`).
