@@ -559,7 +559,7 @@ Audits de ese cambio: Impeccable y Unslop Anything, `aprobado`; Unslop, `aprobad
 
 Perfil `claude-personal`, por contexto. Nivel foco. Sin pushear. Sin workers activos ni worktrees propios además de este.
 
-**En curso.** Las suites completas sobre `2f59eea6`, desacopladas: `bash /tmp/obs-suites/correr.sh` (Python de a cuatro procesos, después `orca plugin check` y `test`). Una línea `<exit> <suite>` por parte en `/tmp/obs-suites/resultado`, el detalle en los `.log` y el archivo `fin` al terminar; son 53 líneas.
+**En curso.** Las suites completas sobre `2f59eea6`, desacopladas: `bash /tmp/obs-suites/correr.sh` (Python de a cuatro procesos, después `orca plugin check` y `test`). Una línea `<exit> <suite>` por parte en `/tmp/obs-suites/resultado`, el detalle en los `.log` y el archivo `fin` al terminar; son 55 líneas.
 Con `fin`, mirar toda línea que no empiece con 0. Sin `fin` y sin el proceso, relanzar. Después, borrar el `__pycache__` que dejen en `scripts/`.
 
 **Lo próximo.**
