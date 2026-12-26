@@ -575,3 +575,19 @@ finalización · "intent, spec y plan aceptados, plan hecho y nada sin commitear
 Deuda nueva: ninguna; la pendiente de este intent ya está en intent/deuda.md.
 
 Las líneas «no verificable» no piden otra decisión: la medida de los siete días ya la aceptó Denis como pendiente (`msg_0683c99de941`, a) y el OK de este diff va por el freno.
+
+## 2026-12-26 · entrega de los arreglos · sesión b4accd2a-5655-4dee-a1c5-c9faa6173a73
+- **OK de Denis por el panel:** integrar (`msg_09fd8f59c994`, a) y publicar (`msg_cf0a56da5859`, a). Los dos permisos ya se gastaron.
+- **Integrado y publicado** a las 14:22: `<previo>` = `b11fb88b077102746a2a0e568f65c8ef869e4aa4`, `<nuevo>` = `832d6cadbb5899e9f08f659b42a0ee455b0cc430`, con el mismo árbol que `7269f513`. El control de `4b364e7` dio 1 antes del push.
+- **Instalado:** `project-supervisor` en `832d6cadbb58`, en los dos perfiles y en los alcances usuario y proyecto (`/home/denis`); `sin-mandar` y `reconocer.py` instalados, iguales a los de `main`. `supervisar-orca` no cambió y su `contentHash` es el del catálogo. Las sesiones abiertas siguen con la versión anterior hasta reiniciarse.
+- **Sin comprobar todavía:** una sesión real nueva con el plugin instalado, y los chequeos de GitHub sobre `832d6cad` (corrían al escribir esto).
+
+## 2026-12-26 · traspaso · sesión b4accd2a-5655-4dee-a1c5-c9faa6173a73
+Traspaso por contexto, a `claude-personal`, effort medium. Pestaña `term_86111605-1935-4222-85e3-02eb1a570de2`. Sin preguntas abiertas, workers trabajando, despertadores ni procesos de fondo. El turno de `main` sigue siendo de este run (`msg_a99ce845f22e`).
+- **Lo próximo, en orden:**
+  1. Comprobación en sesión real: worker nuevo con `encargos/instalado-2.md` (en la carpeta de git de este worktree), en un worktree desde `main`, con `repartir despachar --tipo analisis --sonnet-alcanza`. A la vez, `gh run list --branch main`: `chequeos` y `Sincronizar espejos` de `832d6cad` tienen que dar verde.
+  2. Ante la señal para volver atrás del plan, avisar al supervisor enseguida y seguir «Cómo deshacer» con `<previo>` y `<nuevo>`.
+  3. Anotar el resultado acá, llevar esta rama a `main` y pushear (solo cambia `avance.md`; `freno comprobar` y control de `4b364e7` antes). Avisar al supervisor que se libera el turno.
+  4. Borrar el worktree y la rama `pap-final3` (prueba final, `ctx_60064162c6d7`) y el de la comprobación.
+  5. El intent sigue abierto hasta la medida, desde el 2027-01-01 a las 19:40 (comando en `intent/deuda.md`). Antes de cerrar la pestaña, dejar un `espera:` con ese motivo (`supervisar`, paso 11).
+- **Falta decirle a Denis:** nada que no se le haya dicho en la pestaña o por el supervisor.
