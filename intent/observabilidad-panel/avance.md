@@ -956,3 +956,15 @@ Una línea de telemetría ilegible marca «parcial» aunque pueda ser de otro tr
 **Sin comprobar:** la sección en Orca real, a 371 px y con sus colores; la exportación real a Langfuse.
 
 **Pendientes:** sin preguntas abiertas, gates, workers activos, despertadores ni procesos de fondo. Pestaña de esta sesión: `term_5f95bd76-f418-460e-9086-8c671fa5ee28`.
+
+## 2026-12-26 · paso 5 aceptado y release fijado · sesión f647be20-3b96-4518-bc31-8f51bb632dd2
+
+- **Suites con las dos mitades juntas**, sobre `6a1d1c21`: `orca plugin check` con exit 0, `orca plugin test` 830/830 y las de Python en cinco partes, con dos fallas previstas: `test_catalogo` (release sin
+  fijar) y `test_cierre.py`, `test_parser_avance_real_en_intent_archivo`, que ya falla en `main` y arregla el supervisor aparte (`msg_34b0e7bc055b`).
+- **Audits** (`r_bd644fd1ab52`): un menor. **Adversario** (`r_ff0480fa6b36`, tests en `27aa08f5` y `9e7e97ad`): ningún error de `linea.refresh` decía en qué proyecto fue.
+causa: `codePattern` no admite `:` ni `/` y los tests usaban ids inventados, no los de Orca (`github:…`, `repo:…`) · capa: test · cambio: `ac41bfa9`; el test de `repo:` y el de `github:` fallan antes y pasan después; un id simple sigue igual
+- **Arreglo** `ac41bfa9`, con el diff revisado: el registro lleva el id, o un hash si es `github:`, porque ese lleva nombres; un trabajo nunca leído conserva su propio error. En un test del adversario cambió la
+  preparación, no lo que comprueba: daba por bueno lo que se corrigió. **Otra pasada de audits** (`r_48e9289ecf75`): un menor de texto, `ef4b1d12`.
+- **Sobre `ef4b1d12`:** `orca plugin check` con exit 0, `orca plugin test` 836/836 y `test_adversario_linea.py` 13 sin fallas. Paso 5 aceptado.
+- **Audits de `ef4b1d12`:** los tres aprobados, sin hallazgos. **Release fijado** en el catálogo (`contentHash` `18227834…`).
+- **Diff de docs leído entero** para publicar: sin secretos ni detalles de fallas de seguridad; la imagen usa nombres inventados.
