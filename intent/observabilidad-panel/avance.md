@@ -1083,3 +1083,6 @@ causa: `_correr_modelo` no simulaba `worker-show` y el repo temporal de otro tes
 - **Todo `supervisar/tests` sobre `2bc8f408`**, sin `orca` real ni identidad de git, en cinco partes: 1654 corridas, 0 fallas. Dos tests ajenos a este intent, uno de `canal` y uno de `responder`, llegan igual al comando
   `orca` del PATH, con datos falsos; no fallan.
 - **En curso sobre F1+:** los tres audits del arreglo (`ctx_cb8a3481ac3a`) y `pr-review` de tests, errores y comentarios (sin `types`: no hay tipos nuevos en el código del plugin).
+- **Audits del arreglo** (`r_9f10e426152e`): Impeccable, Unslop Anything y Unslop, aprobados sin hallazgos. La separación entre proyectos coincide con el dibujo, calculada con el CSS de Orca.
+- **`pr-review`** (`r_07732a4176bb`): nada crítico ni importante. Seis menores aceptados como riesgo, sin tocar el plugin: cada cambio obliga a repetir suite, audits y release. Son tres huecos chicos de tests, dos de redacción
+  y que dos nombres largos con los mismos 23 caracteres iniciales muestran el mismo rótulo.
