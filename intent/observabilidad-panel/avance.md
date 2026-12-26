@@ -545,3 +545,6 @@ causa: dos ramas usaron el mismo nombre de variable en `_snapshot` y git las uni
 - **Descartado, ya decidido:** la marca de dormidas y suspendidas recién contestadas (`h_446d36af746c`); la dormida que sale también en En espera (REQ-1, REQ-9); sin `read`, se da por leída (plan); no listar en En espera la que ya tiene aviso arriba (REQ-9, sin reproducir).
 - **Riesgo aceptado:** «Espera que el orquestador lea tu respuesta» sobre un texto libre ya leído, si el orquestador cierra sin contestarlo (el paso 4 de la skill le manda repreguntar antes; regla 2 del plan); un conflicto cerrado en otro lado cuenta en la barra hasta la próxima lectura, un minuto como mucho.
 - **Descartado, otro tema:** un test que fije la lista `SONNET` de `correr-escenario`.
+
+**Adversario** (`ctx_34ec6f8663da`, `r_00b7f6a3f353`): `aprobado`, sin hallazgos; sus tres tests (`6458cd1e`) están integrados. Las otras revisiones, `r_d93791b0a47f`. El arreglo de `notas/arreglo-cierre.md` va en `observabilidad-panel/arreglo-cierre`, worktree `observabilidad-panel-cierre`.
+causa: al renombrar el grupo no se buscó qué texto de sus filas lo contradecía · capa: test · cambio: el test de `waiting_text` para una dormida sin leer, que falla antes del arreglo y pasa después
