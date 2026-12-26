@@ -2,6 +2,7 @@
 Estado: aceptado
 Aprobación: Denis, `msg_f90a3c5da5ec` a la pregunta `msg_daf49d0d16c5` (a, margen de 5 turnos), commit 8d545f0.
 Enmienda de REQ-9 (2026-12-23): Denis, `msg_d0040f084f3c` a la pregunta `msg_d8639383a92a` (a, avisar en cada falla nueva).
+Enmienda de REQ-5 (2026-12-24): Denis, `msg_6198f91645ff` (a, dejar terminar el turno si hay un subagente propio en ejecución durante el margen; motivo: evitar ordenar el traspaso o caer en «terminó dos veces» mientras se espera un subagente en curso).
 
 Datos: `relevamiento.md`. «Turno»: una respuesta del modelo. «Traspasó»: la sesión nueva tomó el run.
 
@@ -16,7 +17,11 @@ Datos: `relevamiento.md`. «Turno»: una respuesta del modelo. «Traspasó»: la
 - REQ-4 MUST: el bloqueo no impide revisar, correr checks, commitear, pushear, mandar mensajes ni crear los
   pasos de un plan aceptado. Origen: "sí puede cerrar".
 - REQ-5 MUST: si va a terminar un turno sobre el 30 % sin traspasar, se lo hace seguir una vez con la orden,
-  aunque espere una respuesta de Denis: la pregunta pasa a la nueva. Origen: "sin que Denis mire".
+  aunque espere una respuesta de Denis: la pregunta pasa a la nueva. Si durante los primeros 5 turnos sobre
+  el umbral `background_tasks` trae un subagente propio en ejecución (`type: "subagent"`, `status: "running"`),
+  el Stop de la orden deja terminar el turno sin emitir nada ni cambiar el estado (ni `stop_prompt_ids`), y
+  registra el evento; no cuentan comandos de fondo ni aplica a «esperando» ni a «falla». Desde el turno 6, o
+  sin subagente en ejecución, sigue como arriba. Origen: "sin que Denis mire"; `msg_6198f91645ff`.
 - REQ-6 MUST: el supervisor traspasa sin pedir OK y se lo dice a Denis en una línea.
   Origen: `msg_5eefc9f8f480`.
 - REQ-7 MUST: workers, subagentes y sesiones sueltas no reciben orden ni bloqueo. Rige en los dos perfiles,
