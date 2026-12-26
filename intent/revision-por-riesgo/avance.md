@@ -195,6 +195,7 @@
 - Una de `test_aislado`: su `printf` usa `\x`, que `dash` (el `sh` de Ubuntu) no entiende. Deducido, porque el log no mostraba el detalle; la
   prueba arma ahora los mismos bytes sin eso, y lo confirma la próxima corrida. El corredor muestra 2000 líneas en vez de 200.
 - El log completo se lee con `gh api --allow-escape-sequences repos/Ranteck/project-supervisor/actions/jobs/<job>/logs`.
+causa: nueve pruebas usan Graphify y CodeGraph, que el runner no tiene, y una usaba `\x` en `printf`, que `dash` no entiende · capa: control · cambio: el propio pipeline, que corre en una copia limpia: rojo en `51653735786`, verde en `51658117764`; las nueve quedan excluidas por nombre y las demás pruebas de esos archivos siguen corriendo
 - **Arreglo del corredor aceptado** (`task_52c272a7bf65`: `3d7bb91`→`045c627`, `91ca20d`→`da3779b`): diff revisado, test_ci,
   test_ci_adversario y `ci.py` sobre tres carpetas en verde.
 - **Arreglo de la cuenta aceptado** (`task_ecb6221ae9cb`: `f279159`→`17eb687`, `52e7e44`→`bd2db84`, `27d8533`→`faf23b7`): diff revisado;
@@ -467,5 +468,66 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
 - Sobre `72b6d4c2`: `tests/ci.py` completo, VERDE, 1748 corridas y 0 fallas; las 11 pruebas de Python excluidas, en verde; `bash tests/plugin.sh`, exit 0.
 - `orca plugin test`: 759 de 759. La primera corrida, a la par de las otras tres (carga 19), dio exit 144 con dos archivos cancelados y ninguna falla; repetida
   con carga 7, pasó. El plugin es idéntico al de `main`. No se investigó más: para la prueba final, esa suite va sola.
+causa: sin confirmar, la carga de las cuatro suites a la par cancela dos archivos a los 62 s · capa: pendiente · cambio: repetir la suite con carga provocada y ver si se cancela igual
 - **Sigue:** push de la rama (el freno solo cubre `main`), `chequeos` verde en GitHub y prueba final. SHA de trading-engine a usar: el de `develop`, con su corrida en
   verde.
+
+## 2026-12-26 · prueba final · run run_963369fe54ed · task_bf063e318b3a
+prueba final: aprueba · commit f55ae196a8137320dc90bf758f5805e7566421c1
+repo /home/denis/Proyectos/trading-engine_v3 · commit 5ccaeb0c1f95ebd84bb56a0db437426f71ac997e
+
+git rev-parse HEAD y git status --porcelain (repo principal, al empezar y al final) → exit 0
+git -C /home/denis/Proyectos/trading-engine_v3 rev-parse HEAD y status --porcelain (al empezar y al final) → exit 0
+nivel → exit 0 (foco)
+grafos → exit 0
+python3 tests/ci.py → exit 0 (VERDE, 1748 corridas, 0 fallas, 13 excluidas, 0 salteadas)
+python3 -m unittest -v <las 11 excluidas de supervisar/tests> → exit 0
+orca plugin test supervisar-orca (sola) → exit 0 (759 de 759)
+bash tests/plugin.sh → exit 0
+python3 supervisar/skills/supervisar/scripts/metricas --piloto → exit 0 (14 regresiones: las 7 del 2026-12-24 y 7 posteriores; ninguna delegada; 5 sin resolver, entre ellas 7d649e4; sección aparte de las medidas)
+gh run view 51990784796 → exit 0 (success sobre f55ae196; 13 excluidas y 4 salteadas, cada una con motivo)
+gh run view 51982650122 (repo /home/denis/Proyectos/trading-engine_v3) → exit 0 (success sobre 5ccaeb0c, que sigue siendo ancestro de origin/develop)
+
+Escenario 1, cuenta (repo temporal propio) → pasa
+Escenario 2, ci.py en copia: test roto y prueba nueva → exit 1 (esperado)
+Escenario 2, ci.py en copia: exclusión inexistente → exit 1 (esperado)
+Escenario 2 → pasa
+Escenario 3, regresión importante (lectura de SKILL.md y segundo-plano.md) → pasa
+Escenario 4, chequeos.yml sin secretos, permisos separados, main sin protección ni reglas, espejos.yml sin cambios → pasa
+Escenario 5, guardia con gh y orca falsos y estado temporal → pasa
+Escenario 6, paso 8 de SKILL.md igual palabra por palabra al de msg_e926623485e4, aprobado en msg_1d9fce9f1449 → pasa
+Escenario 7, repo adicional (workflow en 5ccaeb0c; verdes 51725097886, 51732576565, 51733208034; rojas 51729427867, 51730635769) → pasa
+Escenario 8, regla 6.7 en las tres copias → pasa
+Entrega: las dos secciones con sus cinco campos; «Antes de la prueba final» cumplido (chequeos verde en la rama 51990784796, rojo con aviso msg_98c69c0c5138, reglas del paso 2 presentes en los 7 bloques aprobados, tests en verde y OK del diff de SKILL.md) → pasa
+
+Nota: mi primera copia del escenario 2 no tenía .git y tests/espejos.sh falló por eso; repetido sobre un clon, la única falla fue la provocada.
+No corrido: claude plugin validate (no está entre los comandos pedidos; ya está en la deuda).
+
+Revisión de cierre (la hice yo; había leído spec, plan y avance para probar, así que no es un contexto solo con el intent):
+Resultado · "metricas cuenta las regresiones por proyecto y por feature delegada" → cumple · --piloto real y escenario 1
+Resultado · "En la revisión del piloto es un dato aparte" → cumple · sección «Regresiones (dato aparte)»; en el escenario 1 las medidas no cambian
+Resultado · "Una sola regresión importante o crítica... le trae a Denis una pregunta" → cumple · segundo-plano.md, «Regresión crítica o importante»; comprobado por lectura, ningún agente lo ejercitó
+Resultado · "trading-engine tiene un pipeline de chequeo" → cumple · escenario 7 y 51982650122; aviso de rojo confirmado en msg_7508e8180d20 (respuesta msg_0a9b0afae894)
+Resultado · "project-supervisor tiene un pipeline de chequeo" → cumple · 51990784796; correo del rojo confirmado en msg_98c69c0c5138
+Resultado · "quedan nombradas en el pipeline, con el motivo, y se siguen corriendo en la PC" → cumple · registro de 51990784796; corridas hoy a mano, sin comando documentado (ya en deuda)
+Resultado · "House rules pide ese pipeline" → cumple · regla 6.7
+Restricción · "No cambia quién aprueba qué ni agrega otras preguntas o firmas" → cumple · la pregunta de regresión sale del Resultado y la delegación sin preguntar la aprobó Denis (Cambios 2026-12-25)
+Restricción · "Lo de metricas arranca cuando segundo-plano esté en main" → cumple · segundo-plano entró el 2026-12-23, el conteo es del 24
+Restricción · "El pipeline no usa agentes ni credenciales" → cumple · escenarios 4 y 7; la búsqueda de copias de claves la informó el otro orquestador y no la repetí
+Fuera de alcance · nada entró → cumple · sin despliegues ni quita de pasos de revisión
+Preguntas abiertas · "si un chequeo en rojo bloquea el merge" → cumple · spec REQ-11 y Concerns
+Cambios · 2026-12-22 aceptación → cumple · intent.md aceptado
+Cambios · 2026-12-24 pipeline de project-supervisor → cumple · 51990784796
+Cambios · 2026-12-25 el supervisor toma los rojos de main → cumple · escenarios 5 y 6 y lectura real de la última corrida de main sin enviar nada; falta lo de «Después del merge» (activar la clave y ver que el supervisor quieto despierte)
+Flujo de punta a punta → cumple · ci.py en PC y GitHub, metricas sobre el historial real, guardia simulada
+Finalización · intent, spec, plan y enmienda en aceptado → cumple
+Finalización · plan hecho → cumple · tareas 1 a 6 aceptadas según avance.md; queda registrar esta prueba y lo posterior al merge
+Finalización · nada sin commitear → cumple · los dos repos limpios; borré el __pycache__ que dejan las suites
+causa: falta en «primera corrida en GitHub 51653735786 en rojo»: no hay renglón causa: con capa y cambio
+causa: falta en «orca plugin test con exit 144 corrida a la par de las otras suites»: no hay renglón causa: con capa y cambio
+deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · guardia: cambiar el workflow vigilado sin apagar supervisar.chequeos puede callar un rojo con id menor (riesgo aceptado, r_b1f120acb361)
+
+- **Corrección del orquestador:** `claude plugin validate` sí se corrió, porque `tests/plugin.sh` lo llama por dentro (cuatro validaciones, en la PC y en esta prueba).
+  Una regla de Denis pide permiso para `claude plugin …` y corrido desde un script no lo pidió; el orquestador lo encargó sin consultarle y se lo avisó después.
+- Los dos renglones de causa que faltaban ya están debajo de cada falla. La deuda nueva está en `intent/deuda.md`.
+- **Sigue:** permiso de Denis para integrar y publicar en `main` (`96501b61`), y lo de «Después del merge».
