@@ -484,11 +484,11 @@ La cuota volvió el 25/12 a las 21:59 (`msg_987e3da28b92`). `ctx_be4e47d5fb50`, 
 causa: `freno_at` y `frenadas` se conservan al sumar una pregunta nueva, aunque lo anterior ya se haya mandado · capa: test · cambio: pendiente del OK de Denis al arreglo: caso de tres `Stop` en `test_sin_mandar.py`, rojo antes y verde después
 - **Importante, se arregla (REQ-1):** con «¿Borro `cache`?» abierta, «¿Borro `_cache`?» pasa por la misma; igual con `dist/` y `dist/*`.
 causa: `clave()` saca las marcas de formato también dentro del código · capa: test · cambio: pendiente del OK de Denis al arreglo: casos en `test_reconocer.py` y `test_sin_mandar.py`, rojos antes y verdes después
-- **Menor, lo decide Denis (REQ-6):** en `turno-noche`, el cartel de permiso igual sale como aviso.
+- **Menor, se queda así (REQ-6):** en `turno-noche`, el cartel de permiso igual sale como aviso. Denis lo eligió (`msg_0d218b5f3015`, a) y el spec lo aclara.
 - **Descartado:** reescribir la pregunta como afirmación deja un aviso; es el costo aceptado de la decisión 2 (cambio del 2026-12-25).
 - **Convivencia con `fix/lote-chicos`** (`a2e41c89`), medida en nueve sesiones reales con `claude -p`: con `additionalContext` se conserva el `prompt_id`, hay un solo `Stop` más, y si los dos hooks responden a la vez le llegan los dos textos al agente.
 
-### Plan del arreglo (a la espera de Denis)
+### Plan del arreglo (aprobado por Denis, `msg_c701da7b4982`, a)
 1. Tests rojos: los tres `Stop` (B distinta, y B repetida en el tercero) y las rutas que solo difieren dentro del código.
 2. `sin-mandar`: si lo frenado antes ya se mandó y queda una pregunta nueva, el aviso pasa a ser solo de esa, con el momento de ese `Stop`: un envío anterior ya no la cubre.
 3. Comparación: si las dos preguntas traen código, ese código tiene que ser igual, sin sacarle marcas. Si una no lo trae (el agente perdió las comillas invertidas al mandarla), se compara como hoy, para no frenar de más.
