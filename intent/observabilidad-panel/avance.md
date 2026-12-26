@@ -534,3 +534,9 @@ Perfil `claude-personal`, alta `msg_94a5293bd16c`. Entrega `msg_fe12a47e6ec0` (`
 
 **Antes de lanzar la prueba final, avisarle al supervisor** (`msg_630f9162eb46`): a `main` entra `fix/lote-chicos` (`agy-auto`, `aviso-traspaso`, `e22-yaml`) y él dice si ya entró, para traer `main` una sola vez más. No toca `supervisar-orca/` ni `estado`; choca solo en el registro del final de
 `supervisar/tests/escenarios.md` y toca el frontmatter de `SKILL.md`.
+
+**`main` integrado** en esta rama (`ctx_98ca23fe3e13`, `c48be0ae`, leído con `--remerge-diff`); control `4b364e7` = 1; release fijado en `9f7b9a4c`. Fuera de los conflictos, el worker renombró dos variables de `estado` que los dos lados pisaban (`quiet` daba `TypeError`), con test, y sumó tres campos a una aserción nuestra
+que `main` amplió (`msg_a1b9d229b6ac`, a). Sus checks: plugin 724 de 724, `test_estado` 155 de 155 y ocho archivos más; parte con carga 35. Falta repetirlos acá con carga baja.
+causa: dos ramas usaron el mismo nombre de variable en `_snapshot` y git las unió sin conflicto · capa: test · cambio: `test_avisos_la_misma_pestana_quieta_da_el_aviso_y_la_fila_te_toca`, que falla con el nombre pisado y pasa después
+
+**Revisiones en curso sobre `9f7b9a4c`:** adversario `ctx_34ec6f8663da` (rama `observabilidad-panel/adv-main`, encargo `notas/adversario-main.md`); como subagentes de esta sesión, los tres audits, `review-pr` (tests, errores, comentarios, tipos) y `/code-review medium`.
