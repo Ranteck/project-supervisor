@@ -160,10 +160,11 @@ test('a parked answer says it is saved and unread, and what to do', async () => 
   try {
     await ui.press(firstRow)
     await ui.press({ type: 'ListItem', text: 'a) CSV' })
-    const callout = ui.find({ type: 'Callout', text: /\. Quedó guardada, pero Orca todavía no le avisó\. Si no reacciona, abrí su pestaña; si está cerrada, reabrila desde «Pestaña cerrada» o pedile al supervisor que lo retome/ })
+    const callout = ui.find({ type: 'Callout', text: /Quedó guardada/ })
     assert.ok(callout)
     assert.equal(callout.props.tone, 'warning')
     assert.equal(callout.props.title, 'Todavía sin leer')
+    assert.equal(callout.text, 'Todavía sin leer Enviado a orq-importar: «a) CSV». Quedó guardada, pero Orca todavía no le avisó. Si no reacciona, abrí su pestaña; si está cerrada, reabrila desde «Trabajos quietos» o pedile al supervisor que lo retome')
   } finally { ui.unmount() }
 })
 
@@ -743,7 +744,7 @@ test('renders a compact list and opens details for questions and conflicts', asy
       node.props.format === 'duration' && node.props.tone === 'warning'))
     assert.ok(ui.find({ type: 'Badge', text: 'Conflicto' }))
     assert.equal(ui.find({ type: 'KeyValue' }), null)
-    const fallen = { type: 'Collapsible', label: 'Pestaña cerrada · 1' }
+    const fallen = { type: 'Collapsible', label: 'Cerrada, no sigue sola · 1' }
     assert.equal(ui.find(fallen)?.props.open, false)
     await ui.toggle(fallen)
     assert.ok(ui.find({ text: '¿Retomamos la migración?' }))
@@ -1100,8 +1101,8 @@ test('F6 F7 F8 F12 F13 F16 F19 refresh chrome, read errors, fallen description, 
     assert.ok(ui.find({ type: 'Text', text: /^Actualizado/ }))
     assert.equal(ui.find({ type: 'RelativeTime' })?.props.muted, true)
     assert.ok(ui.find({ type: 'List', label: 'alpha' }))
-    const fallen = { type: 'Collapsible', label: 'Pestaña cerrada · 1' }
-    assert.equal(ui.find(fallen)?.props.description, 'Sin pestaña y sin pausa registrada')
+    const fallen = { type: 'Collapsible', label: 'Cerrada, no sigue sola · 1' }
+    assert.equal(ui.find(fallen)?.props.description, 'Los mensajes esperan hasta que la abras.')
     await ui.toggle(fallen)
     const meta = ui.find({ type: 'Text', text: 'alpha · run_lost · session-1 · claude' })
     assert.equal(meta?.props.muted, true)
@@ -1135,7 +1136,7 @@ for (const [intent, name] of [['intent/menu-canales/intent.md', 'menu-canales'],
       }] })
     } }) })
     try {
-      await ui.toggle({ type: 'Collapsible', label: 'Pestaña cerrada · 1' })
+      await ui.toggle({ type: 'Collapsible', label: 'Cerrada, no sigue sola · 1' })
       assert.equal(ui.find({ type: 'Text', text: name })?.props.weight, 'medium')
       assert.ok(ui.find({ type: 'Text', text: reopenHint }))
       assert.equal(ui.find({ type: 'Text', text: 'Sus preguntas no le llegan a nadie hasta que se retome.' }), null)
@@ -3376,7 +3377,7 @@ test('REQ-1/REQ-3: touching a fallen row sends reabrir once on double-tap, shows
       return new Promise(resolve => { resolvers.set(input.run, resolve) })
     }
   } }) })
-  const fallenToggle = { type: 'Collapsible', label: 'Pestaña cerrada · 2' }
+  const fallenToggle = { type: 'Collapsible', label: 'Cerrada, no sigue sola · 2' }
   const rowOne = { type: 'ListItem', text: /run_one/ }
   const rowTwo = { type: 'ListItem', text: /run_two/ }
   let firstPress: Promise<void> | undefined
@@ -3452,7 +3453,7 @@ test('REQ-5: blocked fallen rows are disabled, show the reason text, and never c
     reabrir: input => { calls.push(input); return { opened: true, focused: true } }
   } }) })
   try {
-    await ui.toggle({ type: 'Collapsible', label: 'Pestaña cerrada · 5' })
+    await ui.toggle({ type: 'Collapsible', label: 'Cerrada, no sigue sola · 5' })
     for (let idx = 0; idx < cases.length; idx++) {
       const [, expected] = cases[idx]
       const rowSel = { type: 'ListItem', text: new RegExp(`run_b${idx}`) }
@@ -3486,7 +3487,7 @@ test('REQ-3/REQ-1: reabrir error stays on that row and tapping it again retries'
   const errRow = { type: 'ListItem', text: /run_err/ }
   const okRow = { type: 'ListItem', text: /run_ok/ }
   try {
-    await ui.toggle({ type: 'Collapsible', label: 'Pestaña cerrada · 2' })
+    await ui.toggle({ type: 'Collapsible', label: 'Cerrada, no sigue sola · 2' })
     await ui.press(errRow)
     assert.equal(calls.length, 1)
     assert.ok(ui.find({ type: 'Text', text: 'Falló Orca al abrir.' }))
@@ -3514,7 +3515,7 @@ test('REQ-3: timeout error says the tab may have opened and asks to check before
   } }) })
   const rowSel = { type: 'ListItem', text: /run_to/ }
   try {
-    await ui.toggle({ type: 'Collapsible', label: 'Pestaña cerrada · 1' })
+    await ui.toggle({ type: 'Collapsible', label: 'Cerrada, no sigue sola · 1' })
     await ui.press(rowSel)
     const text = ui.find(rowSel)?.text ?? ''
     assert.ok(text.includes('Orca no confirmó la apertura: puede que la pestaña se haya abierto. Fijate antes de tocar otra vez.'))
@@ -3539,7 +3540,7 @@ test('REQ-1: focused false shows a non-error notice without inviting to open ano
     } }) })
     const rowSel = { type: 'ListItem', text: /run_nf/ }
     try {
-      await ui.toggle({ type: 'Collapsible', label: 'Pestaña cerrada · 1' })
+      await ui.toggle({ type: 'Collapsible', label: 'Cerrada, no sigue sola · 1' })
       await ui.press(rowSel)
       const item = ui.find(rowSel)
       assert.ok(item)
@@ -3578,7 +3579,7 @@ test('REQ-3: refresh preserves opening and error states, and removing a row clea
   const tick = () => new Promise<void>(resolve => setImmediate(resolve))
   const pending: Array<Promise<void>> = []
   try {
-    await ui.toggle({ type: 'Collapsible', label: 'Pestaña cerrada · 2' })
+    await ui.toggle({ type: 'Collapsible', label: 'Cerrada, no sigue sola · 2' })
     await ui.press(errRow)
     assert.ok(ui.find(errRow)?.text.includes('Error persistente.'))
 
@@ -3696,7 +3697,7 @@ test('suspended jobs have their own foldable group and reopen like a closed tab'
   try {
     const group = { type: 'Collapsible', label: 'Suspendido · 1' }
     assert.equal(ui.find(group)?.props.open, false)
-    assert.equal(ui.find({ type: 'Collapsible', label: /^Pestaña cerrada/ }), null)
+    assert.equal(ui.find({ type: 'Collapsible', label: /^Cerrada, no sigue sola/ }), null)
     await ui.toggle(group)
     assert.ok(ui.find({ type: 'Text', text: suspendedHint }))
     await ui.press({ type: 'ListItem', text: /^pausado/ })
@@ -3712,7 +3713,7 @@ test('a blocked suspended job cannot be pressed and keeps its state when the gro
   } }) })
   try {
     await ui.toggle({ type: 'Collapsible', label: 'Suspendido · 1' })
-    assert.equal(ui.find({ type: 'Collapsible', label: 'Pestaña cerrada · 1' })?.props.open, false)
+    assert.equal(ui.find({ type: 'Collapsible', label: 'Cerrada, no sigue sola · 1' })?.props.open, false)
     assert.equal(ui.find({ type: 'ListItem', text: /^pausado/ })?.props.disabled, true)
     assert.ok(ui.find({ type: 'Text', text: /no quedó guardada su sesión/ }))
     assert.equal(ui.find({ type: 'Text', text: suspendedHint }), null)
@@ -3734,7 +3735,7 @@ for (const [focused, text] of [
       } })
       const ui = await mount(panel, { host })
       try {
-        await ui.toggle({ type: 'Collapsible', label: (group === 'caidos' ? 'Pestaña cerrada' : 'Suspendido') + ' · 1' })
+        await ui.toggle({ type: 'Collapsible', label: (group === 'caidos' ? 'Cerrada, no sigue sola' : 'Suspendido') + ' · 1' })
         await ui.press({ type: 'ListItem', text: /run_nap/ })
         await ui.post('pendientes.changed', { ok: true })
         const callout = ui.find({ type: 'Callout', text: /la pestaña volvió/ })
@@ -3759,7 +3760,7 @@ test('an unconfirmed resume warning survives remount until dismissed', async () 
   const ui = await mount(panel, { host })
   let persisted
   try {
-    await ui.toggle({ type: 'Collapsible', label: 'Pestaña cerrada · 1' })
+    await ui.toggle({ type: 'Collapsible', label: 'Cerrada, no sigue sola · 1' })
     await ui.press({ type: 'ListItem', text: /run_remount/ })
     await ui.post('pendientes.changed', { ok: true })
     assert.ok(ui.find(warning))
@@ -3790,7 +3791,7 @@ test('the resume warning appears when the row left before the answer, and closes
   const pending: Promise<void>[] = []
   const tick = () => new Promise<void>(resolve => setImmediate(resolve))
   try {
-    await ui.toggle({ type: 'Collapsible', label: 'Pestaña cerrada · 1' })
+    await ui.toggle({ type: 'Collapsible', label: 'Cerrada, no sigue sola · 1' })
     pending.push(ui.press({ type: 'ListItem', text: /run_late/ }))
     await tick()
     gone = true
@@ -3975,7 +3976,7 @@ test('sleeping jobs have their own folded group outside the count and wake on pr
     reabrir: (input: unknown) => { requests.push(input); return { opened: false, focused: true } }
   } }) })
   try {
-    const group = { type: 'Collapsible', label: 'Dormida · 1' }
+    const group = { type: 'Collapsible', label: 'Dormida, se despierta sola · 1' }
     assert.equal(ui.find(group)?.props.open, false)
     assert.ok(ui.find({ type: 'Heading', text: 'Preguntas pendientes' }))
     await ui.toggle(group)
@@ -3995,7 +3996,7 @@ test('a sleeping row shows Despertando… while waking', async () => {
   } }) })
   let pending: Promise<void> | undefined
   try {
-    await ui.toggle({ type: 'Collapsible', label: 'Dormida · 1' })
+    await ui.toggle({ type: 'Collapsible', label: 'Dormida, se despierta sola · 1' })
     const row = { type: 'ListItem', text: /^dormido/ }
     pending = ui.press(row)
     await new Promise<void>(resolve => setImmediate(resolve))
@@ -4072,7 +4073,7 @@ test('REQ-1: waiting jobs sit in a folded group before the closed tabs, each a n
     assert.equal(ui.find(group)?.props.open, false)
     assert.equal(ui.find(exportingRow), null)
     const titles = groupTitles(ui.tree())
-    assert.equal(titles.indexOf('En espera · 3') + 1, titles.indexOf('Pestaña cerrada · 1'))
+    assert.equal(titles.indexOf('En espera · 3') + 1, titles.indexOf('Cerrada, no sigue sola · 1'))
 
     await ui.toggle(group)
     const item = ui.find(exportingRow)
@@ -4110,7 +4111,7 @@ test('REQ-7: Dormida reads and wakes the same next to the waiting list, blocked 
     reabrir: input => { woken.push(input); return { opened: false, focused: true } }
   } }) })
   try {
-    await ui.toggle({ type: 'Collapsible', label: 'Dormida · 2' })
+    await ui.toggle({ type: 'Collapsible', label: 'Dormida, se despierta sola · 2' })
     const before = JSON.stringify(drawnGroup(ui.tree(), 'Dormida'))
     extra = { en_espera: [exporting, rootJob] }
     await ui.post('pendientes.changed', { ok: true })
@@ -4131,7 +4132,7 @@ test('REQ-7: an estado without en_espera, or with none waiting, draws no group a
   }) } }) })
   try {
     const before = groupTitles(ui.tree())
-    assert.deepEqual(before, ['alpha · 2', 'Pestaña cerrada · 1'])
+    assert.deepEqual(before, ['alpha · 2', 'Cerrada, no sigue sola · 1'])
     assert.equal(ui.find({ type: 'Callout' }), null)
     extra = { en_espera: [] }
     await ui.post('pendientes.changed', { ok: true })
@@ -4158,6 +4159,405 @@ test('REQ-9: waiting jobs add nothing to the counter and leave Nadie te necesita
   } finally {
     ui.unmount()
   }
+})
+
+const asked = { ...first, msg_id: 'msg_asked', question: '¿Corriste el script?' }
+const answeredElsewhere = { ...first, msg_id: 'msg_free', question: '¿Cambiamos la fecha?', free_text: 'El lunes' }
+const marked = makeFallen('run_marked', {
+  waiting: 'Espera tu respuesta: ¿Corriste el script? (y 1 más)', te_toca: true, waiting_msg: asked.msg_id,
+  questions: [asked, answeredElsewhere]
+})
+const reasonAt = '2025-12-30T08:15:00Z'
+const paused = makeFallen('run_reason', { waiting: 'Espera la revisión', waiting_at: reasonAt })
+const groupsWith = (rows: unknown[], waitingRows: unknown[]) => mockHost({ requests: { pendientes: () => ({
+  incomplete: false, complete: true, projects: [{
+    ...empty, id: 'alpha', name: 'alpha', caidos: rows, suspendidos: rows,
+    dormidas: rows.map(item => ({ ...(item as object), terminal: 'term_sleep' })), en_espera: waitingRows
+  }]
+}) } })
+
+test('REQ-4: each group title says how many marks it has, folded or open', async () => {
+  const ui = await mount(panel, { host: groupsWith([marked, paused], [{ ...exporting, te_toca: true }, rootJob]) })
+  try {
+    const titles = ['En espera · 2 · te toca 1', 'Cerrada, no sigue sola · 2 · te toca 1', 'Suspendido · 2 · te toca 1', 'Dormida, se despierta sola · 2 · te toca 1']
+    assert.deepEqual(groupTitles(ui.tree()), titles)
+    for (const label of titles) await ui.toggle({ type: 'Collapsible', label })
+    assert.deepEqual(groupTitles(ui.tree()), titles)
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('REQ-1/REQ-2/REQ-3: a closed row says what it waits for, marks its turn and does not repeat the named question', async () => {
+  const ui = await mount(panel, { host: groupsWith([marked, paused], [{ ...exporting, te_toca: true }, rootJob]) })
+  try {
+    for (const name of ['En espera', 'Cerrada, no sigue sola', 'Suspendido', 'Dormida, se despierta sola']) {
+      await ui.toggle({ type: 'Collapsible', label: `${name} · 2 · te toca 1` })
+    }
+    // One badge per marked row: the word carries the mark, not only its color.
+    assert.equal(ui.findAll({ type: 'Badge', text: 'Te toca' }).length, 4)
+    const rows = ui.findAll({ type: 'ListItem', text: /run_marked/ })
+    assert.equal(rows.length, 3)
+    for (const item of rows) {
+      assert.ok(item.text.includes(marked.waiting as string))
+      assert.equal(item.text.split('¿Corriste el script?').length, 2)
+      assert.match(item.text, /Contestada: ¿Cambiamos la fecha\?/)
+    }
+    const times = ui.findAll({ type: 'RelativeTime' })
+    const reasons = ui.findAll({ type: 'ListItem', text: /run_reason/ })
+    assert.equal(reasons.length, 3)
+    for (const item of reasons) {
+      assert.ok(item.text.includes('Espera la revisión'))
+      assert.deepEqual(times.filter(node => node.path.startsWith(item.path)).map(node => node.props.at),
+        [Date.parse(reasonAt)])
+    }
+    assert.deepEqual(ui.warnings, [])
+    assert.deepEqual(ui.errors, [])
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('REQ-3: under the longer unread lead a row hides only the question it shows whole, quotes and count included', async () => {
+  const quoted = '¿Corremos «migrar --todo» y "limpiar"? '
+  const cases = [
+    { question: quoted + 'x'.repeat(200 - quoted.length), whole: true },
+    { question: quoted + 'x'.repeat(201 - quoted.length), whole: false }
+  ]
+  for (const { question, whole } of cases) {
+    const shown = whole ? question : question.slice(0, 199) + '…'
+    for (const [field, label, lead] of [
+      ['caidos', 'Cerrada, no sigue sola · 1 · te toca 1', 'Nadie leyó tu respuesta, hay que reabrir el trabajo'],
+      ['dormidas', 'Dormida, se despierta sola · 1 · te toca 1', 'Nadie leyó tu respuesta, hay que despertar la pestaña']
+    ] as const) {
+      const row = makeFallen('run_cut', { te_toca: true, waiting_msg: asked.msg_id, questions: [{ ...asked, question }],
+        waiting: `${lead}: ${shown} (y 2 más)`,
+        ...(field === 'dormidas' ? { terminal: 'term_sleep' } : {}) })
+      const ui = await mount(panel, { host: field === 'caidos'
+        ? groupsWith([row], [])
+        : mockHost({ requests: { pendientes: () => ({ incomplete: false, complete: true, projects: [{ ...empty, dormidas: [row] }] }) } }) })
+      try {
+        await ui.toggle({ type: 'Collapsible', label })
+        assert.equal(ui.find({ type: 'Text', text: question }) === null, whole, `${field}:${question.length}`)
+      } finally {
+        ui.unmount()
+      }
+    }
+  }
+})
+
+test('FallenRow warns that questions reach no one only when at least one has no free_text', async () => {
+  const warning = 'Sus preguntas no le llegan a nadie hasta que se retome.'
+  const answered = { ...asked, msg_id: 'msg_ans', question: '¿Seguimos con esto?', free_text: 'sí, dale' }
+  const unanswered = { ...asked, msg_id: 'msg_open', question: '¿Cuál elegís?' }
+  for (const [name, questions, expected] of [
+    ['all answered', [answered], false],
+    ['one unanswered and one answered', [answered, unanswered], true]
+  ] as const) {
+    const ui = await mount(panel, { host: groupsWith([makeFallen('run_q', { questions })], []) })
+    try {
+      await ui.toggle({ type: 'Collapsible', label: 'Cerrada, no sigue sola · 1' })
+      assert.equal(ui.find({ type: 'Text', text: warning }) !== null, expected, name)
+    } finally {
+      ui.unmount()
+    }
+  }
+})
+
+test('REQ-3: a row does not repeat a question with a replacement mark or newline when it is shown whole', async () => {
+  const cases = [
+    { name: 'replacement mark', question: '¿Corremos la migración? (reemplaza a msg_old)', shown: '¿Corremos la migración?' },
+    { name: 'newline', question: '¿Corremos la migración?\nCon cuidado', shown: '¿Corremos la migración? Con cuidado' }
+  ]
+  for (const { name, question, shown } of cases) {
+    const row = makeFallen('run_dup', { te_toca: true, waiting_msg: asked.msg_id, questions: [{ ...asked, question }],
+      waiting: `Espera tu respuesta: ${shown}` })
+    const ui = await mount(panel, { host: groupsWith([row], []) })
+    try {
+      await ui.toggle({ type: 'Collapsible', label: 'Cerrada, no sigue sola · 1 · te toca 1' })
+      const item = ui.find({ type: 'ListItem', text: /run_dup/ })
+      assert.ok(item, name)
+      assert.equal(item.text.split(shown).length, 2, name)
+    } finally {
+      ui.unmount()
+    }
+  }
+})
+
+test('REQ-10: rows without the new fields keep today\'s titles and content', async () => {
+  const ui = await mount(panel, { host: groupsWith([makeFallen('run_old', { questions: [asked] })], [exporting]) })
+  try {
+    const titles = ['En espera · 1', 'Cerrada, no sigue sola · 1', 'Suspendido · 1', 'Dormida, se despierta sola · 1']
+    assert.deepEqual(groupTitles(ui.tree()), titles)
+    for (const label of titles) await ui.toggle({ type: 'Collapsible', label })
+    assert.equal(ui.find({ type: 'Badge' }), null)
+    assert.equal(ui.findAll({ type: 'ListItem', text: /¿Corriste el script\?/ }).length, 3)
+    assert.equal(ui.find({ type: 'ListItem', text: /Contestada/ }), null)
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('REQ-9: marked rows below replace Nadie te necesita without changing the heading', async () => {
+  const cases = [
+    { name: 'cerrada', extra: { caidos: [marked] } },
+    { name: 'suspendida', extra: { suspendidos: [marked] } },
+    { name: 'dormida', extra: { dormidas: [{ ...marked, terminal: 'term_sleep' }] } },
+    { name: 'en espera', extra: { en_espera: [{ ...exporting, te_toca: true }] } }
+  ]
+  for (const item of cases) {
+    const ui = await mount(panel, { host: mockHost({ requests: { pendientes: () => ({
+      incomplete: false, complete: true, projects: [{ ...empty, id: 'alpha', name: 'alpha', ...item.extra }]
+    }) } }) })
+    try {
+      assert.ok(ui.find({ type: 'Heading', text: 'Preguntas pendientes' }), item.name)
+      assert.equal(ui.find({ type: 'Heading', text: /Te necesita/ }), null, item.name)
+      const state = ui.find({ type: 'EmptyState' })
+      assert.equal(state?.label, 'Te toca algo más abajo', item.name)
+      assert.equal(state?.props.description, 'Abrí los grupos que dicen «te toca».', item.name)
+      assert.notEqual(state?.props.icon, 'check', item.name)
+    } finally {
+      ui.unmount()
+    }
+  }
+  const clean = await mount(panel, { host: groupsWith([paused], [exporting]) })
+  try {
+    const state = clean.find({ type: 'EmptyState' })
+    assert.equal(state?.label, 'Nadie te necesita')
+    assert.equal(state?.props.icon, 'check')
+  } finally {
+    clean.unmount()
+  }
+})
+
+test('TurnLine labels waiting_at as Avisado and FallenRow hints are muted and sm', async () => {
+  const ui = await mount(panel, { host: groupsWith([paused], []) })
+  try {
+    for (const label of ['Cerrada, no sigue sola · 1', 'Suspendido · 1', 'Dormida, se despierta sola · 1']) {
+      await ui.toggle({ type: 'Collapsible', label })
+    }
+    const avisados = ui.findAll({ type: 'Text', text: /^Avisado / })
+    assert.equal(avisados.length, 3)
+    for (const node of avisados) {
+      assert.equal(node.props.muted, true)
+      assert.equal(node.props.size, 'sm')
+    }
+    for (const hint of [reopenHint, suspendedHint, 'Tocá para despertarla: retoma el trabajo sola y gasta cuota.']) {
+      const node = ui.find({ type: 'Text', text: hint })
+      assert.equal(node?.props.muted, true, hint)
+      assert.equal(node?.props.size, 'sm', hint)
+    }
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('answering or dismissing the last question hides its en_espera row before pendientes resolves', async () => {
+  const waitingRow = { ...exporting, waiting: 'Espera tu respuesta: ¿Corriste el script?', te_toca: true, waiting_msg: asked.msg_id }
+  const snapshot = () => ({
+    incomplete: false, complete: true,
+    projects: [{ ...empty, id: 'alpha', name: 'alpha', questions: [asked], en_espera: [waitingRow] }]
+  })
+  for (const mode of ['reply', 'resuelta'] as const) {
+    let reads = 0
+    let resolveNext: ((value: ReturnType<typeof snapshot>) => void) | undefined
+    const ui = await mount(panel, { host: mockHost({ requests: {
+      pendientes: () => ++reads === 1 ? snapshot() : new Promise(resolve => { resolveNext = resolve }),
+      responder: () => ({ ok: true })
+    } }) })
+    try {
+      await ui.press({ type: 'ListItem', text: /¿Corriste el script\?/ })
+      if (mode === 'reply') {
+        await ui.press({ type: 'ListItem', text: /^b\) JSON/ })
+      } else {
+        await ui.press({ type: 'Button', text: 'Ya resuelta' })
+        await ui.press({ type: 'Button', text: 'Sacar sin avisar' })
+      }
+      assert.equal(ui.find({ type: 'EmptyState' })?.label, 'Nadie te necesita', mode)
+      assert.equal(drawnGroup(ui.tree(), 'En espera'), undefined, mode)
+      assert.equal(ui.find({ type: 'Collapsible', label: /En espera/ }), null, mode)
+    } finally {
+      resolveNext?.(snapshot())
+      ui.unmount()
+    }
+  }
+})
+
+test('already-answered reply shows its notice without waiting for an unresolved pendientes read', async () => {
+  const waitingRow = { ...exporting, waiting: 'Espera tu respuesta: ¿Corriste el script?', te_toca: true, waiting_msg: asked.msg_id }
+  const snapshot = () => ({
+    incomplete: false, complete: true,
+    projects: [{ ...empty, id: 'alpha', name: 'alpha', questions: [asked], en_espera: [waitingRow] }]
+  })
+  let reads = 0
+  let resolveNext: ((value: ReturnType<typeof snapshot>) => void) | undefined
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => ++reads === 1 ? snapshot() : new Promise(resolve => { resolveNext = resolve }),
+    responder: () => ({ ok: false, answered: true, message: 'Ya la habías respondido en su pestaña.' })
+  } }) })
+  try {
+    await ui.press({ type: 'ListItem', text: /¿Corriste el script\?/ })
+    await ui.press({ type: 'ListItem', text: /^b\) JSON/ })
+    assert.ok(ui.find({ type: 'Callout', text: /Ya la habías respondido/ }))
+    assert.equal(ui.find({ type: 'EmptyState' })?.label, 'Nadie te necesita')
+    assert.equal(drawnGroup(ui.tree(), 'En espera'), undefined)
+    resolveNext?.({ incomplete: false, complete: true, projects: [{ ...empty, id: 'alpha', name: 'alpha', en_espera: [] }] })
+  } finally {
+    resolveNext?.({ incomplete: false, complete: true, projects: [{ ...empty, id: 'alpha', name: 'alpha', en_espera: [] }] })
+    ui.unmount()
+  }
+})
+
+test('en_espera row stays when a conflict with the same msg_id remains visible, and returns on a read without the question', async () => {
+  const waitingRow = { ...exporting, waiting: 'Espera tu respuesta: ¿Corriste el script?', te_toca: true, waiting_msg: asked.msg_id }
+  const conflict = {
+    ...asked,
+    question: '¿Mostramos el aviso?',
+    answers: [
+      { text: 'sí', origin: 'supervisor' as const, label: null },
+      { text: 'no', origin: 'tab' as const, label: null }
+    ]
+  }
+  let current: { incomplete: boolean; complete: boolean; projects: Record<string, unknown>[] } = {
+    incomplete: false, complete: true,
+    projects: [{ ...empty, id: 'alpha', name: 'alpha', questions: [asked], conflicts: [], en_espera: [waitingRow] }]
+  }
+  const ui = await mount(panel, { host: mockHost({ requests: {
+    pendientes: () => current,
+    responder: () => ({ ok: true })
+  } }) })
+  try {
+    // Answering the question hides its en_espera row immediately while the question is still in the current view.
+    await ui.press({ type: 'ListItem', text: /¿Corriste el script\?/ })
+    await ui.press({ type: 'ListItem', text: /^b\) JSON/ })
+    assert.equal(drawnGroup(ui.tree(), 'En espera'), undefined)
+    // A read bringing a conflict on the same msg_id keeps the en_espera row visible (sent only hides the question).
+    current = {
+      incomplete: false, complete: true,
+      projects: [{ ...empty, id: 'alpha', name: 'alpha', questions: [asked], conflicts: [conflict], en_espera: [waitingRow] }]
+    }
+    await ui.post('pendientes.changed', { ok: true })
+    assert.ok(ui.find({ type: 'Collapsible', label: 'En espera · 1 · te toca 1' }))
+    // A new read that still names waiting_msg without the question or conflict shows the row again.
+    current = {
+      incomplete: false, complete: true,
+      projects: [{ ...empty, id: 'alpha', name: 'alpha', questions: [], conflicts: [], en_espera: [waitingRow] }]
+    }
+    await ui.post('pendientes.changed', { ok: true })
+    assert.ok(ui.find({ type: 'Collapsible', label: 'En espera · 1 · te toca 1' }))
+    assert.equal(ui.find({ type: 'EmptyState' })?.label, 'Te toca algo más abajo')
+  } finally {
+    ui.unmount()
+  }
+})
+
+test('En espera keeps the order of the projects, whichever has the oldest question', async () => {
+  const row = (run: string) => ({ ...exporting, run, intent: `intent/${run}/intent.md`, waiting: 'Espera la revisión' })
+  const ui = await mount(panel, { host: mockHost({ requests: { pendientes: () => ({
+    incomplete: false, complete: true, projects: [
+      { ...empty, id: 'alpha', name: 'alpha', en_espera: [row('primero')] },
+      { ...empty, id: 'beta', name: 'beta', questions: [asked], en_espera: [row('segundo')] }
+    ]
+  }) } }) })
+  try {
+    await ui.toggle({ type: 'Collapsible', label: 'En espera · 2' })
+    const drawn = JSON.stringify(ui.tree())
+    assert.ok(drawn.includes('primero') && drawn.indexOf('primero') < drawn.indexOf('segundo'))
+  } finally {
+    ui.unmount()
+  }
+})
+
+const quietBox = (tree: unknown) => drawnNodes(tree).filter(node => node.type === 'Box' && node.props?.background === 'card')
+const quietRow = { ...exporting, te_toca: true as const }
+const closedRow = { ...alpha.caidos[0], questions: [] }
+const quietGroups = [
+  ['en_espera', 'En espera', [exporting]],
+  ['caidos', 'Cerrada, no sigue sola', [closedRow]],
+  ['suspendidos', 'Suspendido', [closedRow]],
+  ['dormidas', 'Dormida, se despierta sola', [{ ...closedRow, terminal: 'term_sleep' }]]
+] as const
+const quietHost = (...projects: object[]) => mockHost({ requests: {
+  pendientes: () => ({ projects, incomplete: false, complete: true })
+} })
+
+for (const [field, name, rows] of quietGroups) {
+  test('REQ-11: with questions, ' + field + ' alone sits in the quiet jobs box, under them', async () => {
+    const ui = await mount(panel, { host: quietHost(beta, { ...empty, [field]: rows }) })
+    try {
+      assert.equal(ui.findAll({ type: 'Heading', text: 'Trabajos quietos' }).length, 1)
+      const boxes = quietBox(ui.tree())
+      assert.equal(boxes.length, 1)
+      const { background, border, radius, paddingX, paddingY, gap } = boxes[0].props!
+      assert.deepEqual({ background, border, radius, paddingX, paddingY, gap },
+        { background: 'card', border: true, radius: 'md', paddingX: 'xs', paddingY: 'md', gap: 'md' })
+      const first = boxes[0].children![0] as DrawnNode
+      assert.equal(first.type, 'Heading')
+      assert.equal(first.props?.level, 1)
+      assert.deepEqual(groupTitles(boxes[0]), [name + ' · 1'])
+      assert.deepEqual(groupTitles(ui.tree()), ['beta · 1', name + ' · 1'])
+      assert.deepEqual(ui.warnings, [])
+      assert.deepEqual(ui.errors, [])
+    } finally { ui.unmount() }
+  })
+}
+
+test('REQ-11: with all four groups at once there is one box, one heading, and the four titles in order', async () => {
+  const ui = await mount(panel, { host: quietHost({
+    ...empty,
+    en_espera: [exporting],
+    caidos: [closedRow],
+    suspendidos: [closedRow],
+    dormidas: [{ ...closedRow, terminal: 'term_sleep' }]
+  }) })
+  try {
+    assert.equal(ui.findAll({ type: 'Heading', text: 'Trabajos quietos' }).length, 1)
+    const boxes = quietBox(ui.tree())
+    assert.equal(boxes.length, 1)
+    assert.deepEqual(groupTitles(boxes[0]), [
+      'En espera · 1',
+      'Cerrada, no sigue sola · 1',
+      'Suspendido · 1',
+      'Dormida, se despierta sola · 1'
+    ])
+    assert.deepEqual(ui.warnings, [])
+    assert.deepEqual(ui.errors, [])
+  } finally { ui.unmount() }
+})
+
+test('REQ-11: with none of the four groups there is no title and no box', async () => {
+  const ui = await mount(panel, { host: quietHost(empty) })
+  try {
+    assert.equal(ui.find({ type: 'Heading', text: 'Trabajos quietos' }), null)
+    assert.deepEqual(quietBox(ui.tree()), [])
+    assert.equal(ui.find({ type: 'EmptyState' })?.label, 'Nadie te necesita')
+  } finally { ui.unmount() }
+})
+
+test('REQ-11: the empty state that points below stays outside the box', async () => {
+  const ui = await mount(panel, { host: quietHost({ ...empty, en_espera: [quietRow] }) })
+  try {
+    assert.equal(ui.find({ type: 'EmptyState' })?.label, 'Te toca algo más abajo')
+    const [box] = quietBox(ui.tree())
+    assert.ok(box)
+    assert.equal(drawnNodes(box).some(node => node.type === 'EmptyState'), false)
+  } finally { ui.unmount() }
+})
+
+test('REQ-12: the closed and sleeping groups say whether they go on by themselves', async () => {
+  const rows = [{ ...closedRow, te_toca: true as const }, { ...closedRow, run: 'run_two' }, { ...closedRow, run: 'run_three' }]
+  const ui = await mount(panel, { host: quietHost({ ...empty, caidos: rows,
+    dormidas: rows.map(row => ({ ...row, terminal: 'term_sleep' })) }) })
+  try {
+    const texts = ['Cerrada, no sigue sola', 'Dormida, se despierta sola'].map(name => {
+      const group = drawnGroup(ui.tree(), name)
+      return [group?.props?.title, group?.props?.description]
+    })
+    assert.deepEqual(texts, [
+      ['Cerrada, no sigue sola · 3 · te toca 1', 'Los mensajes esperan hasta que la abras.'],
+      ['Dormida, se despierta sola · 3 · te toca 1', 'Sigue cuando le llega un mensaje.']
+    ])
+  } finally { ui.unmount() }
 })
 
 const since = '2026-12-08T12:00:00Z'
@@ -4259,5 +4659,40 @@ test('a project with only tab notices replaces Nadie te necesita, and without th
     assert.ok(ui.find({ type: 'Heading', text: 'Te necesita 1' }))
     assert.ok(ui.find({ type: 'Collapsible', label: 'Vacío · 1' }))
     assert.ok(ui.find(permissionRow))
+  } finally { ui.unmount() }
+})
+
+test('a tab notice beside a "te toca" row replaces the empty state and stays outside the quiet box', async () => {
+  const ui = await mount(panel, { host: mockHost({ requests: { pendientes: () => ({
+    projects: [{ ...empty, avisos_pestana: tabNotices.slice(0, 1), en_espera: [{
+      run: 'run_wait', intent: 'intent/exportar/intent.md', waiting: 'Espera tu respuesta: ¿Seguimos?', te_toca: true as const
+    }] }], incomplete: false, complete: true
+  }) } }) })
+  try {
+    const check = () => {
+      assert.equal(ui.find({ type: 'EmptyState' }), null)
+      const box = drawnNodes(ui.tree()).find(node => node.type === 'Box' && node.props?.background === 'card')
+      assert.ok(JSON.stringify(box).includes('Trabajos quietos'))
+      assert.ok(!JSON.stringify(box).includes('Frenada por un permiso'))
+    }
+    check()
+    assert.ok(ui.find(permissionRow))
+    await ui.toggle({ type: 'Collapsible', label: 'Vacío · 1' })
+    check()
+  } finally { ui.unmount() }
+})
+
+test('a failed project beside a folded one with only a tab notice keeps the quiet box and claims nothing', async () => {
+  const ui = await mount(panel, { host: mockHost({ requests: { pendientes: () => ({ projects: [
+    { ...empty, avisos_pestana: tabNotices.slice(0, 1), en_espera: [{ run: 'run_wait', intent: 'intent/exportar/intent.md', waiting: 'No avisó qué espera' }] },
+    { ...empty, id: 'rota', name: 'Rota', error: 'No se pudo leer' }
+  ], incomplete: false, complete: true }) } }) })
+  try {
+    await ui.toggle({ type: 'Collapsible', label: 'Vacío · 1' })
+    assert.equal(ui.find({ type: 'EmptyState' }), null)
+    assert.ok(ui.find({ type: 'Heading', text: 'Preguntas pendientes' }))
+    assert.ok(ui.find({ type: 'Text', text: '1 plegada' }))
+    assert.ok(ui.find({ type: 'Callout', text: /Rota · No se pudo leer/ }))
+    assert.ok(ui.find({ type: 'Heading', text: 'Trabajos quietos' }))
   } finally { ui.unmount() }
 })

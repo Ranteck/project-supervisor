@@ -1,0 +1,20 @@
+Arreglo de lo que encontraron los audits sobre `f4e0a76..0ead35d` en `supervisar-orca/`, project-supervisor. Trabajás en el worktree donde arrancás, rama `observabilidad-panel/e1-fila`. Diseño decidido: sin brainstorming, plan mode ni aprobación. Ubicá el código con `codegraph explore`, después de correr `python3 /home/denis/Proyectos/project-supervisor/supervisar/skills/supervisar/scripts/grafos`.
+
+**Falla.** Al contestar en el panel la última pregunta, el panel la esconde en el acto (`sent`), pero la fila de «En espera» que la nombra sigue en su vista hasta que vuelve la lectura que dispara `pendientes.changed`. Mientras, dice «Te toca algo más abajo» por lo que se acaba de contestar. Si la última lectura del worker tiene más de un minuto, `pendientes` hace una completa y eso dura segundos. Para el caso «ya contestada en su pestaña», `0ead35d` lo tapó con `await reload?.()` en `respond`, que deja los controles en «Enviando…» lo que tarde esa lectura.
+
+**Cambio, en `supervisar-orca/src/panel.tsx`:**
+1. En la vista de la cola, donde se arma `waiting`: dejar afuera la fila cuyo `waiting_msg` sea una pregunta o un conflicto que la vista todavía trae en ese proyecto y que el panel esconde por `sent`. Es la misma regla que `filterSnapshot` en `worker.ts`, con lo que el panel ya sabe. Si la vista ya no trae esa pregunta, la fila se queda: decide el worker, que puede nombrar el mismo id con razón. Si contestó una pregunta y sigue a la vista un conflicto con ese id, la fila se queda. Sin `waiting_msg`, queda como hoy. Título, contador y «Te toca algo más abajo» salen de esa misma lista ya filtrada.
+2. Sacar `reload` y su `await`, con su comentario: ya no hacen falta.
+
+No toques `worker.ts`: su parte sigue valiendo para las lecturas siguientes.
+
+**Tests, primero y verlos fallar** (`panel.test.tsx` o `worker.test.ts`, con los helpers que ya hay): contestar la última pregunta con `pendientes` sin resolver todavía → «Nadie te necesita» y sin el grupo «En espera», también con «Ya resuelta»; contestar algo ya contestado en su pestaña con esa lectura sin resolver → el aviso «Ya la habías respondido» sale sin esperarla; un conflicto a la vista con el mismo id conserva la fila; una lectura nueva que trae la fila sin la pregunta la muestra. No edites «a question already answered in its tab does not leave Te toca algo más abajo for it»: tiene que seguir pasando.
+
+**Textos:**
+3. `supervisar-orca/README.md`, la frase «Al contestar o resolver desde el panel lo que nombra una fila…» queda: «Si contestás o resolvés desde el panel la pregunta o el conflicto que nombra una fila de **En espera** con **Te toca**, la fila desaparece en el momento; si el trabajo sigue quieto, vuelve en la próxima lectura con lo que espera ahora. En los otros grupos la marca queda porque todavía hay que reabrir el trabajo.»
+4. `supervisar/skills/supervisar/SKILL.md`, párrafo «Si Denis tiene que abrir un link o correr un comando»: «en el cuerpo, `opciones: a) Hecho · b) No pude` y además `contexto:`, como toda `pregunta:`» queda «en el cuerpo, como en toda `pregunta:`, las opciones y el contexto: `opciones: a) Hecho · b) No pude · contexto: <archivo donde se decide>`». El resto del párrafo no cambia.
+
+**Alcance.** Solo eso. No toques `supervisar/orca-catalog.json` (`test_catalogo.py` falla hasta refijar el release) ni `intent/`. No aflojes ningún test.
+**Checks:** en `supervisar/tests`, `python3 -B -m unittest test_skill`; en `supervisar-orca/`, `orca plugin check` y `orca plugin test` completo. Antes de la suite completa mirá `/proc/loadavg` y esperá a que baje de 16; en el ciclo rojo-verde corré solo los tests que tocás. No corras `orca plugin update`, `install` ni `restart`.
+Datos inventados: el repo es público. No abras secretos, no delegues, no hagas push ni merge. Un commit en inglés con el estilo de `git log`, con los trailers `Fixes: 0ead35d` y `Severity: menor`, árbol limpio.
+**Entrega (`worker_done`):** SHA, qué hiciste por cada punto, la falla vista antes del arreglo, cada check con su resultado y lo que no pudiste comprobar.

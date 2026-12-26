@@ -1,65 +1,65 @@
-# Spec: línea de tiempo en el panel (desde intent.md 2026-12-14)
-Estado: borrador
+# Spec: por qué está cerrada cada pestaña y si te toca algo (desde intent.md 2026-12-24)
+Estado: aceptado · Firmó: Denis (`msg_5026eb528802`, a; REQ-11 y REQ-12, `msg_e37d550a3bbf`, a)
 
-«Trabajo»: un intent con su orquestador; «en curso», si `estado` lo da por abierto. «Agente»: sesión,
-worker, concilio, consulta o prueba final; una terminal sin agente no cuenta. «Fase»: intent, spec o plan hasta aceptarse;
-después, implementación.
+Primera entrega; la línea de tiempo va aparte. Los orígenes sin sección son de Resultado, primera entrega.
 
 ## Requisitos
-- REQ-1 MUST: un trabajo en segundo plano informa tokens y costo a `traza`, con cada ejecutor certificado. Va antes
-  que la vista. Origen: Resultado, "Primero se arregla".
-- REQ-2 MUST: esa telemetría va solo al colector local, sin prompts, respuestas ni secretos, aunque el
-  entorno pida otra cosa. Origen: Restricciones, "No muestra".
-- REQ-3 MUST: una sección tiene un renglón por trabajo en curso o cerrado en los últimos 7 días, también
-  archivado: nombre, fase actual, duración, tiempo bloqueado, tokens (la caché, aparte) y costo.
-  Origen: Resultado, "por cada intent".
-- REQ-4 MUST: al tocarlo se ven sus fases con estado, fecha y duración, y sus agentes con rol, estado, duración, tokens y costo.
-  Origen: Resultado, "sus fases".
-- REQ-5 MUST: el tiempo bloqueado separa esperando respuesta de agente quieto; lo inexplicado va aparte, «sin causa».
-  En curso, todo corre hasta el cálculo.
-  Origen: Resultado, "tiempo bloqueado".
-- REQ-6 MUST: lo que falta dice «sin datos», nunca 0; un total incompleto, «parcial»; una duración sin telemetría,
-  «aproximada». Origen: Resultado, "cuando hay".
-- REQ-7 MUST: «Sin entregar» marca al agente que terminó parado, fallido o cancelado; «Repetido»,
-  todo arreglo, relanzamiento, revisión repetida o prueba final fallida. El renglón las cuenta. Origen: Resultado, "una marca".
-- REQ-8 MUST: los valores y el `trace_id` son los de `traza <slug>`, sin sumar el consumo del supervisor.
-  Origen: Restricciones, "mismos cálculos".
-- REQ-9 MUST: con la sección abierta y agentes activos, lo en curso se actualiza solo con hasta 5 minutos de
-  atraso, y se ve la hora del cálculo. Origen: Resultado, "se actualiza sola".
-- REQ-10 MUST: un cálculo lento o fallido no afecta preguntas, contador, grupos, respuestas ni vigía. La falla se
-  dice en su renglón. Origen: Restricciones, "No rompe".
-- REQ-11 MUST: muestra nombres de trabajos y títulos de tareas, no textos de preguntas, respuestas, mensajes ni cierres.
-  Los registros del plugin no llevan títulos. Origen: Restricciones, "No muestra".
-- REQ-12 MUST: funciona con Langfuse apagado y no actúa sobre los trabajos. Origen: Restricciones, "Langfuse".
+- REQ-1 MUST: cada fila de «Pestaña cerrada», «Suspendido» y «Dormida» dice qué espera: «Espera tu respuesta: …», «Espera <motivo>» o
+  «No avisó qué espera». Si también está en «En espera», dice lo mismo. Origen: "por qué están las pestañas cerradas".
+- REQ-2 MUST: lleva la marca «Te toca», también en «En espera», si hay una pregunta sin contestar o en conflicto, o si el orquestador,
+  cerrado o dormido, no leyó una respuesta de Denis; ahí dice que hay que reabrirlo. Un motivo, o su falta, no la lleva.
+  Origen: "si le toca hacer algo".
+- REQ-3 MUST: lo que le toca a Denis gana sobre el motivo; la fila nombra lo más viejo y cuántos más hay, sin repetir preguntas.
+  Una contestada con otro texto no figura como sin contestar. Origen: "la fila lo marca y dice qué".
+- REQ-4 MUST: el título de cada grupo, aun plegado, dice cuántas marcas tiene. Origen: "si le toca hacer algo".
+- REQ-5 MUST: sin pestaña, el motivo es el último avisado y dice hace cuánto. No vale si después el orquestador mandó mensajes o creó
+  otras tareas; lo de sus workers no cuenta. Origen: "no se inventa uno".
+- REQ-6 MUST: un orquestador que cierra sin terminar el intent, salvo en un traspaso, avisa antes por qué. Origen: "último motivo que avisó".
+- REQ-7 MUST: si Denis tiene que abrir un link o correr un comando, el orquestador lo manda como pregunta, con qué hacer y cómo decir que
+  está hecho, sin secretos. Origen: "correr un link, por ejemplo, o un script".
+- REQ-8 MUST: `estado` informa lo mismo, en texto y en JSON. Origen: Usuarios, "`estado`".
+- REQ-9 MUST: no cambian qué entra en cada grupo, qué se puede reabrir, el contador, cómo se contesta, ni los avisos del vigía y la
+  guardia. Origen: Restricciones, "No rompe", y `msg_0fa12f22a62f`, a.
+- REQ-10 MUST: con un `estado` anterior, el panel muestra las filas como hoy. Origen: Restricciones, "No rompe".
+- REQ-11 MUST: En espera, Cerrada, Suspendido y Dormida van juntos en un recuadro gris con borde fino y el título «Trabajos quietos», debajo de
+  las preguntas; sin ninguno de los cuatro, no hay recuadro ni título. Origen: Cambios, 2026-12-25.
+- REQ-12 MUST: «Pestaña cerrada» pasa a «Cerrada, no sigue sola», con «Los mensajes esperan hasta que la abras.»; «Dormida», a «Dormida, se
+  despierta sola», con «Sigue cuando le llega un mensaje.». Se leen enteros a 371 y 320 px, con la cantidad y «te toca N».
+  Origen: Cambios, 2026-12-25. Reemplaza los textos de `msg_b0f3c9a1924a`, que Orca corta.
 
 ## Escenarios
-### Consumo en segundo plano (REQ-1, REQ-2)
-- GIVEN un worker por ejecutor certificado, con otro destino y prompts activados
-- WHEN termina un turno
-- THEN `traza` muestra sus tokens y costo, nada llegó al destino ajeno y el colector no guardó textos
+### Cerrada en pausa (REQ-1, REQ-5, REQ-6, REQ-8)
+- GIVEN un orquestador que cierra sin terminar
+- WHEN después entrega un worker suyo y Denis abre el grupo o corre `estado`
+- THEN lee el motivo avisado al cerrar, y hace cuánto, sin marca
 
-### Mirar un trabajo (REQ-3 a REQ-5, REQ-8, REQ-9, REQ-11)
-- GIVEN un trabajo en curso con dos sesiones, un worker y una pregunta contestada
-- WHEN Denis toca su renglón
-- THEN ve fases, agentes y valores de `traza`, sin el consumo del supervisor ni el texto de la pregunta, y la hora avanza
+### Te toca correr algo (REQ-2, REQ-3, REQ-4, REQ-7)
+- GIVEN un orquestador que necesita que Denis corra un script, con otra pregunta posterior
+- WHEN su pestaña se duerme o se cierra
+- THEN el grupo plegado dice que una le toca; la fila tiene marca, pedido y «1 más»
 
-### Qué trabajos salen (REQ-3, REQ-5)
-- GIVEN uno sin actividad desde que preguntó hace dos horas, uno archivado hace 6 días, otro hace 8 y uno reemplazado
-- WHEN Denis abre la sección
-- THEN ve los dos primeros; el que preguntó, dos horas esperando respuesta
+### Respuesta sin leer (REQ-2)
+- GIVEN un trabajo cerrado que no leyó la opción que eligió Denis
+- WHEN mira la fila
+- THEN ve la marca y que hay que reabrirlo
 
-### Marcas y faltantes (REQ-6, REQ-7)
-- GIVEN un worker parado, un arreglo, uno trabajando y uno sin telemetría
-- WHEN Denis abre el detalle
-- THEN lee «Sin entregar», «Repetido», ninguna marca y «sin datos»
+### Sin motivo vigente (REQ-5)
+- GIVEN un trabajo que avisó, siguió y se cayó, y otro que nunca avisó
+- WHEN Denis mira sus filas
+- THEN dicen «No avisó qué espera», sin marca
 
-### Cálculo lento o roto (REQ-9, REQ-10, REQ-12)
-- GIVEN Langfuse apagado, un cálculo que falla y otro de 20 segundos
-- WHEN Denis contesta una pregunta
-- THEN la respuesta sale, la falla se lee y el lento aparece al terminar
+### Como hoy (REQ-9, REQ-10)
+- GIVEN un trabajo caído con motivo
+- WHEN pasa el vigía o Denis abre el panel
+- THEN aviso, contador, grupo y reapertura son los de hoy; con un `estado` anterior, también la fila
+
+### Zona aparte (REQ-11, REQ-12)
+- GIVEN una pregunta abierta, un trabajo cerrado y otro dormido
+- WHEN Denis abre el panel
+- THEN ve la pregunta arriba y, en el recuadro, los dos grupos con su nombre nuevo; sin trabajos quietos, el recuadro no está
 
 ## Concerns
-- Instalar REQ-1 frena segundo plano hasta repetir la prueba afuera.
-- Lo aislado anterior queda «sin datos».
-- El costo es a precio de API.
-- «Quieto» y «sin causa» incluyen noche y espera previa.
+- A los 7 días de su última alta, un trabajo cerrado sale del panel con sus preguntas, aunque le toque a Denis. Ya pasa hoy.
+- Uno que se cae esperando deja el mismo motivo que uno cerrado a propósito.
+- REQ-6 y REQ-7 cambian reglas de los agentes, que tienen que cumplirlas: concilio y OK de Denis antes de integrar.
+- Si siguió sin mensajes ni tareas, se ve un motivo viejo, con su hora.

@@ -129,3 +129,575 @@ solo lo medido y termina con la siguiente señal del trabajo. **El inventario es
 
 **Lo próximo de la vista:** espera a que haya trabajos aislados con tokens y costo en `traza` (enmienda del 2026-12-24). Entonces: repetir los
 números sobre datos nuevos, reescribir `spec.md` con el contrato como anexo y revisarlo con el criterio de cierre de Fable (punto 3.4).
+
+## 2026-12-24 · en pausa a la espera de datos · sesión 0941d469-f333-4b54-a674-59f6698212f1
+
+**Hecho.** Trabajo partido en dos con el OK de Denis, inventario de `traza` completo y contrato corregido (`notas/contrato-preparado.md`). El spec de
+`telemetria-aislado` está aceptado y lo lleva su orquestador (`run_63f35b3c4c6b`, `feat/telemetria-aislado`).
+
+**Cuándo retomar:** con `telemetria-aislado` en `main`, instalado, y al menos un trabajo aislado con tokens y costo en `traza`.
+
+**Lo próximo, en orden.**
+1. Traer `main` y repetir los números de `notas/inventario-*.md` con trabajos nuevos. La foto usada estaba en `/tmp/inventario-traza/` y puede no estar.
+2. Reescribir `spec.md` para la vista sola (sin REQ-1 ni REQ-2), con el contrato en `decisiones/1-contrato-de-la-linea.md` y sus límites conocidos en Concerns.
+3. Una revisión con el criterio de cierre de Fable (`consultas/fable-spec-respuesta.md`, punto 3.4) y después el OK de Denis.
+4. Plan desde `notas/plan-preparado.md`, sin su paso 1, que ya es de `telemetria-aislado`.
+
+**Pendientes.** Sin preguntas abiertas, gates, workers ni despertadores. Los worktrees `p1` a `p7` están borrados. Nada para Fable.
+
+## 2026-12-24 · traspaso · sesión 0941d469-f333-4b54-a674-59f6698212f1
+
+El supervisor había confirmado que no había nada para este run (`msg_16c0d996cbac`) y la pestaña se cerró; Denis la reabrió desde el panel a las
+18:21. La sesión pasó su tope de contexto y se traspasa a una limpia, en el perfil `claude`. Nada nuevo: valen «Cuándo retomar» y «Lo próximo» de la
+sección anterior. `telemetria-aislado` va por el paso 2 de 4 y no está en `main`. Sin preguntas, workers, gates, despertadores ni procesos.
+
+## 2026-12-24 · primera entrega: por qué está cerrada cada pestaña · sesión ea0d8197-a55b-4d1e-95c0-1671243d8c06
+
+Encargo del supervisor (`msg_7a84a719df1e`) con la elección de Denis (`msg_fdcc0747a5b4`, a). La línea de tiempo sigue en pausa por
+`telemetria-aislado`. Enmienda propuesta en `notas/enmienda-pestanas-cerradas.md`; no se aplica ni se escribe el spec sin el OK de Denis.
+
+**Relevado.** `estado` arma «En espera» solo con pestañas abiertas o dormidas; los caídos y los suspendidos no llevan motivo. Las tareas
+`espera:` se leen igual para todos los trabajos registrados, así que el dato ya está. Antes del plan, comparar con `intents-sin-arrancar/orq`,
+que cambia `estado` y su copia en el plugin; `feat/preguntas-al-panel` todavía no toca código.
+
+**Cuota:** hasta las 23:00, solo lo necesario en la cuenta principal; nada de Fable.
+
+**Enmienda aprobada** (`msg_0fa12f22a62f`, a) y aplicada. Después Denis aclaró para qué lo quiere (saber si le toca hacer algo, también en
+las dormidas): segunda enmienda en `notas/enmienda-te-toca.md`, sin aplicar, que va a su OK junto con `spec.md`. El spec viejo de la línea de
+tiempo está en `notas/spec-linea-anterior.md`.
+
+**Revisión del spec:** Codex, `ctx_0a0fd49ca496`, sobre `fce2087`, solo lectura en este worktree. Al llegar: comprobar, aplicar, bajar a 650
+palabras, registrar con `hallazgo` y mandarle a Denis enmienda y spec en una `pregunta:` con gate.
+
+**Cuenta para workers** (`msg_caf34335099a`): hasta las 23:00, `claude-personal`, Sonnet donde alcance; después, `claude`.
+
+## 2026-12-24 · relevo a la cuenta personal · sesión 329f2116-d5f3-47f4-abf2-3aa7aebdc4be
+
+La sesión anterior (`ea0d8197`) se quedó sin cuota en la cuenta principal hasta las 23:00. Mismo run; alta `msg_f004c2954084`, perfil
+`claude-personal`. En la bandeja no había respuestas de Denis.
+
+**Revisión del spec:** Codex (`ctx_0a0fd49ca496`) se quedó sin cuota sin empezar; parado y su tarea cancelada. La hace Sonnet 5.6 medium,
+`ctx_4b3f63e550d8` (`task_50c8564f5828`, `term_67634347-e9e0-4bbd-b78f-67c2cab2c873`), mismo encargo sobre `fce2087`, solo lectura en este
+worktree. Al llegar, lo mismo que decía la sección anterior. El gate de la `pregunta:` va sobre `task_582cd5b52c02`.
+
+**Revisión del spec: `con-cambios`** (`r_59ac16d4c0cc`), siete hallazgos comprobados en el código y aplicados en `e23e0f2` (649 palabras). El mayor:
+una opción válida cierra la pregunta en `estado` aunque el orquestador cerrado no la haya leído. Del cuarto, el conflicto sí se
+distingue en un caído (`answers`); lo que se pierde es la contestación con otro texto.
+
+**Para el plan.** «Sin leer» sale del campo `read` del mensaje de respuesta: de 706 respuestas a preguntas, las 3 con `read` 0 nunca se entregaron.
+«Creó otras tareas» sale de `created_by_terminal_handle`, así las de los workers no cuentan.
+
+**Pregunta abierta:** `msg_5026eb528802`, sobre `e23e0f2`. a) aprueba enmienda y spec; b) lo mismo, y que no desaparezca a los 7 días lo que le
+toca (cambia REQ-9 y el primer Concern); c) cambiar algo. Gate sobre `task_582cd5b52c02`. Con a): aplicar los dos textos de
+`notas/enmienda-te-toca.md`, marcar el spec aceptado y escribir `plan.md`.
+
+**Comparado con `intents-sin-arrancar/orq`** (`0ce7bd5`, sin integrar): suma la sección «Sin arrancar» en `estado` y su copia del plugin, y no toca
+`waiting_text`, `wait_motive`, las preguntas ni el panel. Choques esperables, solo de texto: lo que sigue a `en_espera` en `_snapshot` y en
+`markdown`, `SKILL.md`, `test_estado.py` y `orca-catalog.json`, cuyo release se vuelve a fijar al integrar el segundo.
+
+**Respuesta de Denis** (`msg_4bdfef617e37`): a). Enmienda aplicada, spec aceptado y gate `gate_3e2583696365` resuelto. Sigue `plan.md`.
+
+**Plan en borrador** (`8a77120`). Comparado también con el plan de `feat/preguntas-al-panel`: controla que las preguntas se manden; acá se
+muestra qué falta. Comparten archivos, no lógica. Revisión fresca en curso: Sonnet 5.6 medium, `ctx_07cef7b66a0f`, solo lectura en este worktree. Al llegar:
+comprobar, aplicar, dejarlo en 750 palabras, registrar con `hallazgo` y mandárselo a Denis en una `pregunta:` con gate.
+
+**Revisión del plan: `con-cambios`**, cinco hallazgos comprobados en el código y aplicados en `5a63733` (750 palabras). El segundo cambia a propósito
+`test_en_espera_sin_motivo_o_dormido_sin_agente`: `dormidas-motivo` ya había anotado como falla que una dormida sin agente a la vista dice
+«No avisó» aunque avisó.
+
+**Pregunta abierta:** `msg_a1b7b1e8ceb3`, a) aprobar el plan, b) cambiar algo. Gate sobre `task_197d411de277`. Con a): marcar el plan aceptado, resolver el gate, crear los
+tres pasos y traspasar a una sesión en effort medium antes de lanzar workers.
+
+**Push frenado** (supervisor, `msg_337de7cac9c7`, 19:13): no pushear ninguna rama ni traer `main` o `aprender-de-fallas/orq` hasta que avise. Esta rama
+nunca se pusheó. El trabajo local sigue.
+
+**Push habilitado con un control** (supervisor, `msg_150a9a2dd89c`, reemplaza el freno). Antes de cada push y después de traer `main`:
+`git merge-base --is-ancestor 4b364e7 HEAD` tiene que salir con 1. Con 0, no pushear y avisarle al supervisor. No traer `review-md/orq`,
+`aprender-de-fallas/orq` ni `ajuste-scripts/base`.
+
+## 2026-12-24 · traspaso · sesión 329f2116-d5f3-47f4-abf2-3aa7aebdc4be
+
+**Hecho.** Spec (`msg_5026eb528802`, a) y plan (`msg_a1b7b1e8ceb3`, a) aceptados por Denis. Gates resueltos. Pasos creados: `task_345828e892fa`
+(1, `estado`), `task_72c8feb1cd5e` (2, panel), `task_418cb299a4cf` (3, regla). Sin código. Rama sin pushear.
+
+**Lo próximo.** Lanzar los tres a la vez, uno por worktree, con base en el commit de este registro y `worker-start --spec … --parent <paso>`. A cada
+worker: el paso textual, el contrato del plan, `spec.md`, correr `grafos` en su carpeta, no abrir secretos, commitear en su rama y no pushear.
+
+**Decisiones del orquestador.**
+- Sin decisión aparte en `decisiones/`: el contrato son campos opcionales, como hizo `dormidas-motivo`, y está en el plan. Fable no lo revisó
+  (solo si Denis lo pide).
+- `intents-sin-arrancar/orq` y `feat/preguntas-al-panel` tocan los mismos archivos, sin choque de lógica.
+
+**Descartado.** Guardar 7 días más lo que le toca a Denis: eligió dejarlo como está. Que `estado` marque «Te toca» por una respuesta sin leer con la
+pestaña abierta: Orca se la entrega sola.
+
+**Límites vigentes.** Foco, sin `firma` ni `aislado`; frenos para integrar y publicar; control `4b364e7` antes de cada push (sección anterior).
+Workers: `claude-personal`, Sonnet, hasta las 23:00 del 24/12; después `claude`, solo por ese día. Pasado ese día, solo la personal.
+
+**Pendientes.** Sin preguntas abiertas, gates, workers, despertadores ni procesos de fondo.
+
+**Recordatorio de Denis** (en la pestaña, al traspasar): «no te olvides de pasar los audit de impecable, unslop y unslop-anything». Ya están en el
+intent y en el plan; van sobre el último commit que se instala.
+
+## 2026-12-24 · implementación de la primera entrega · sesión 76fe81bb-3580-4101-9fc8-da2f6bf838fc
+
+Mismo run; alta `msg_8620f4fb4af6`, perfil `claude-personal`. Se trajo `main` local (`58318a8`, `revision-por-riesgo`) en `f5a2495` antes de lanzar, porque
+cambia `SKILL.md` y `escenarios.md`; el control `4b364e7` da 1. Ahora existe `tests/ci.py`, que corre todas las suites.
+
+**Workers en curso**, base `f5a2495`, Sonnet 5.6 medium, `claude-personal`, sin push. Encargos en `/tmp/obs-panel-e1/p<n>.md` y en el spec de cada tarea.
+
+| Paso | Tarea hija | Dispatch | Rama y worktree |
+| --- | --- | --- | --- |
+| 1 `task_345828e892fa` | `task_e4f0f167f9ff` | `ctx_361e385dc46e` | `observabilidad-panel/e1-p1` |
+| 2 `task_72c8feb1cd5e` | `task_aca67f01544a` | `ctx_a1ef4a167412` | `observabilidad-panel/e1-p2` |
+| 3 `task_418cb299a4cf` | `task_e8c7ed0c72a2` | `ctx_ae17d6d7347a` | `observabilidad-panel/e1-p3` |
+
+**Al llegar cada uno:** leer el diff entero, correr sus checks, integrar en esta rama y borrar su worktree. Con los tres: `grafos`, probar `estado`
+real contra el panel, y lo de «Antes de la prueba final» del plan.
+
+**Paso 3 aceptado** (`a1e6afc`): reglas en `SKILL.md` (pasos 2 y 11) y E134. Falta correr E134 con `correr-escenario`.
+
+**Escenarios sobre `a1e6afc`** (sonnet, salidas en `/tmp/obs-panel-e1/esc/`): E34, E42, E57 y E132 aprueban. E134 falla 2 de 2 en (a): con la pausa que pidió Denis, el
+agente manda una `pregunta:` en vez de `espera:`, y eso le marcaría «Te toca» por algo que ya pidió. (b) y (c) aprueban. Se arregla junto con el concilio.
+
+**Concilio de la regla**, sobre `a1e6afc`: Sonnet en contexto limpio, en curso. Codex sin cuota hasta el 26/12 19:05. Gemini (4 % semanal) frenado en el cartel de confianza de la
+carpeta, en la pestaña `concilio-regla`; avisado al supervisor (`msg_81b46504727e`), sin contestarlo. Encargo en `/tmp/obs-panel-e1/concilio.md`.
+
+**Concilio de la regla: `con-cambios`** (`r_f5a8598da28a`, Sonnet solo), nueve hallazgos: siete aplicados y dos menores descartados (comando de varias líneas; `contexto:`, que ya lo
+fija la tabla). Arreglo en curso: `task_717da5da2d99`, `ctx_a80f710e4190`, rama `observabilidad-panel/e1-a3`, encargo en `/tmp/obs-panel-e1/a3.md`. El supervisor le preguntó a
+Denis por el cartel de Antigravity; no frena nada. Si contesta que sí, Gemini revisa la regla ya arreglada.
+
+**Antigravity habilitado** (`msg_e22f33b70a2a`): Denis aceptó la carpeta; `concilio-regla` (`term_8a33d3ff-1753-47bd-aa18-d2bf59439b34`) espera el encargo. Se le manda al integrar el arreglo del paso 3; corre en auto, así que después se comprueba `git status`.
+
+**Arreglo del paso 3 aceptado** (`0c68370`): E134 aprueba 3 de 3 (sonnet). Va a la segunda revisión, con Gemini, en `concilio-regla`.
+
+**Concilio de la regla cerrado: `aprobado`.** Gemini (`ctx_0ae7cc2790b7`) dio `con-cambios` con dos menores, descartados: el paso 9 ya limita el gate a lo que frena algo, y el criterio 4 de E134 calificó bien 3 de 3. Riesgo aceptado: «resolvé el impedimento» no habilita lo irreversible, que otra regla prohíbe. Faltan los pasos 1 y 2.
+
+**Paso 2 aceptado** (`4864e12`): `check` bien y `orca plugin test` 668/668, corridos también por el orquestador. Falta, con el paso 1: probarlo con la salida real de `estado` y las capturas a 320 px (escenario `te-toca`).
+
+**Paso 1 aceptado** (`c658e57`): `test_estado`, guardia, traza y skill en verde; copias iguales; `plugin check` bien. Con el buzón real, «En espera» sale bien y marca «Te toca» en una pregunta abierta. Hoy no hay cerrados, suspendidos ni dormidos reales: esas filas solo tienen fixtures. `main` (`6010260`) integrado, control 1.
+
+**En curso, sobre el commit de este registro:** adversario (Sonnet, worktree `observabilidad-panel-e1-adv`, encargo en `/tmp/obs-panel-e1/adv.md`), `/code-review medium` y las cuatro de `pr-review-toolkit` (tests, errors, comments, types; Sonnet). Con todo, un solo arreglo; después, audits, release y prueba final.
+
+**Revisiones sobre `840d3b5`, comprobadas en el código** (tipos: sin hallazgos). Para el arreglo único:
+- Importante, errores: la fila de un caído corta la pregunta nombrada a 200 caracteres y oculta la completa (`panel.tsx:794`); un comando largo no se puede leer.
+- Importante, errores: despertó sin alta nueva, preguntó y se cerró: la pregunta queda como `missing_tab` y la fila dice «No avisó qué espera» (`estado:429`).
+- Importante, tests: falta «Te toca» en «En espera» con la pestaña abierta y una pregunta sin contestar, y con conflicto.
+- Importante, textos: `SKILL.md:232` se lee como si las opciones fueran en el asunto.
+- Menor, tests: con un `decisión:` del orquestador, la respuesta sin leer del panel sigue marcando (`estado:418`). Más: `waiting_at` distinto en el test del panel; dormida quieta con `espera:` vieja.
+- Menores de comentarios: `estado` 417, 698 y 1301, `resumen.md:47`, `README.md:5`, `fuentes.ts:580`, `test_estado.py:2664`, `worker.test.ts:4913`, `SKILL.md:433`.
+- Descartado: avisar con `onDiscard` un campo inválido (el contrato lo descarta y la fila queda como hoy).
+
+## 2026-12-24 · traspaso · sesión 76fe81bb-3580-4101-9fc8-da2f6bf838fc
+
+**Hecho.** Los tres pasos, aceptados e integrados. `main` integrado hasta `26d203a` (control `4b364e7`: 1). Concilio de la regla cerrado. Revisiones del código terminadas y registradas
+(`/code-review medium`, las cuatro de `pr-review-toolkit`, adversario). Tests del adversario integrados: fallan por cuatro defectos sin arreglar. El escenario E134 ahora es **E139**.
+
+causa: la regla de cierre no decía qué hacer con una pausa pedida por Denis, y el agente mandó una `pregunta:` · capa: test · cambio: la regla lo dice (`0c68370`) y E139 (a) lo exige; falla 2 de 2 antes, pasa 3 de 3 después
+
+**Lo próximo.**
+1. Lanzar el arreglo único: `notas/arreglo-primera-entrega.md`, un worker Sonnet medium en worktree nuevo desde el commit de este registro, título
+   `arreglo primera entrega (h_b17fb287a6e0, h_dfc131ba9104, h_c92859ba247a, h_60ee74808697)`, `--parent task_345828e892fa`.
+2. Revisarlo e integrarlo. Correr E139 (`correr-escenario E139 --hc-dir handoff-clear/skills/handoff-clear --profile-dir <copia de CLAUDE.md y AI-NATIVE-SDLC.md> --login-dir
+   ~/.claude-personal`), porque cambia el texto de la regla.
+3. `main` integrado; audits `impeccable`, `unslop` y `unslop-anything` sobre el último commit que toca `supervisar-orca/`; release en `supervisar/orca-catalog.json`; prueba final.
+4. Al integrar en `main`: `freno`, con OK de Denis por el panel.
+
+**Decisiones del orquestador.**
+- Una respuesta libre ya leída sigue ganando sobre el motivo: regla 2 del plan aceptado.
+- Un campo inválido se descarta sin `onDiscard`: lo fija el contrato.
+
+**Sin verificar.** El panel a 320 px (`orca plugin shot --scenario te-toca` pide la ventana de Orca oculta, y Denis no puede minimizarla): va con el panel instalado. Filas cerradas, suspendidas y
+dormidas con datos reales: hoy no hay ninguna. Riesgo sin comprobar: tras un traspaso, una respuesta dirigida al handle viejo podría quedar con `read` 0 y dejar «Te toca» fijo; de 706
+respuestas, las 3 con `read` 0 nunca se entregaron.
+
+**Cuota.** Codex, sin cuota hasta el 26/12 19:05. Gemini, cerca de 4 % semanal hasta el 27/12. Desde las 23:00 del 24/12 los workers van en la cuenta `claude`, solo por ese día.
+
+**Pendientes.** Sin preguntas abiertas, gates, workers, despertadores ni procesos de fondo.
+
+## 2026-12-24 · arreglo de la primera entrega · sesión 007afd93-51ac-4787-b060-5c95b6dce4d3
+
+Mismo run; alta `msg_7d51af7c4a0b`, perfil `claude-personal`. Bandeja vacía y `main` sin nada nuevo.
+
+**Arreglo único en curso:** `task_e1f796327e0f`, `ctx_34d82c4f3817`, Sonnet 5.6 medium, rama y worktree `observabilidad-panel/e1-fix`, base `7c7fc6b`, pestaña
+`term_a2a1e02f-f90c-4231-ba7a-f01124ec5372`.
+
+**Cuota (20:33, API de uso):** personal 96 % y principal 100 % de la ventana de 5 horas; las dos se renuevan a las 23:00. Si el worker se corta, lo hecho queda en su
+worktree: después de las 23:00, retomarlo en su misma pestaña, sin relanzar otro.
+
+**Arreglo único aceptado e integrado** (`3cf2693`): los diez puntos, con el diff leído entero. Corridos por el orquestador: seis suites de Python (224), copias iguales, `plugin check` y
+`plugin test` 672/672.
+
+**Lo próximo, después de las 23:00** (sin cuota antes): a la vez, E141 (era E139) con `correr-escenario` y los audits `impeccable`, `unslop` y `unslop-anything` sobre `3cf2693`, el último commit
+que toca `supervisar-orca/`. Después, traer `main` si avanzó, release en `supervisar/orca-catalog.json`, suite completa y prueba final.
+
+**`main` integrado hasta `df3ba2f`** (trae `reparto-por-cuota`). Mi escenario pasa de E139 a **E141**; E139 y E140 son de ese intent. Los lanzamientos van con `repartir despachar`.
+
+## 2026-12-24 · audits y E141 · misma sesión, tras el reinicio de las 21:46
+
+Alta nueva `msg_39dcddaece0a`. El reinicio se llevó `/tmp` y el despertador; nada más. **Próximo traspaso:** perfil `claude` (Denis, 2026-12-24).
+
+**E141 aprueba 3 de 3** (sonnet) sobre `a198b99`.
+
+**Audits sobre `a198b99`** (`r_4ff292bcea15`; Impeccable, Unslop y Unslop Anything, Sonnet): los tres `aprobado con cambios`. Cinco hallazgos se arreglan (`notas/arreglo-audits.md`); el mayor,
+«Nadie te necesita» con un «te toca» plegado debajo. Riesgo aceptado: una pregunta de más de 200 caracteres sale cortada y después entera, para que un comando largo se lea completo.
+Descartados: el aviso «Sus preguntas no le llegan a nadie» y retocar la regla de cierre en `SKILL.md`.
+
+**Lo próximo:** revisar e integrar ese arreglo; los tres audits otra vez, solo sobre ese cambio; release; suite completa; prueba final de la primera entrega (la línea de tiempo sigue pendiente: el intent
+no se cierra ni se archiva); `freno` para `main`.
+
+## 2026-12-24 · traspaso · sesión 007afd93-51ac-4787-b060-5c95b6dce4d3
+
+Al perfil `claude`, pedido por Denis a través del supervisor (`msg_a2a590c9f643`): la cuenta personal se agota antes de las 04:30.
+
+**En curso, dejarlo terminar:** arreglo de los audits, `ctx_01c66dc116aa`, Antigravity (`gemini-helium-high`), lanzado con `repartir despachar`, `--parent task_72c8feb1cd5e`, pestaña
+`term_8e26ae12-17ba-4c1e-949a-ff6500830054`, rama y worktree `observabilidad-panel/e1-aud` (`observabilidad-panel-e1-aud`), base `b7299fe`, encargo `notas/arreglo-audits.md`. A las 23:39
+tenía cambios en `panel.test.tsx` sin commitear. Corre en auto: al recibirlo, comprobar también `git status` del resto.
+
+**Pedidos que llegaron por el supervisor** (`run_1da32e39e141`):
+- «que usen el cl» (Denis, `msg_a865cfa942e2`): workers, adversarios, revisores y prueba final nuevos van con `claude`, a mano: `orca terminal create --worktree <selector> --command 'claude --model <m>
+  --effort <e> --permission-mode auto'`, mirar que no haya un menú, y `worker-start --spec-file … --task-title … --parent … --terminal <handle>`. Modelo y esfuerzo, los de `repartir elegir`. Anotar cada `ctx` acá.
+- «que hagan todas las pruebas tambien» (Denis, `msg_6d3a0a721c27`): nada se recorta; lo que hoy no se pueda probar, se dice. Con carga de la PC mayor a 16, esperar antes de lanzar otra suite.
+- Nadie mueve `main` hasta que avisen que `review-md` está publicado (`msg_ada609ec6144`). `main` está en `0f359a5`, solo documentos.
+
+**Lo próximo.**
+1. Recibir el arreglo de los audits: leer el diff entero, correr sus checks, integrar y borrar su worktree.
+2. Traer `main` (control `4b364e7`: tiene que dar 1).
+3. A la vez, sobre ese commit: adversario del cambio (6.4) y los tres audits (`impeccable`, `unslop`, `unslop-anything`) solo sobre él. Registrar con `hallazgo`.
+4. Prueba con sesiones reales, que falta: un repo descartable con su propio run de supervisor y un orquestador de prueba (`--keep-open`) que deje `espera:` o `pregunta:` y cierre o duerma; comprobar qué dice `estado`.
+   Hasta ahora las filas cerradas, suspendidas y dormidas solo tienen fixtures.
+5. Release en `supervisar/orca-catalog.json`, suites completas y prueba final en carpeta limpia. La prueba final y su revisión de cierre cubren solo «Primera entrega» del intent: la línea de tiempo no está
+   hecha, así que el intent no se cierra ni se archiva.
+6. `freno` para `main`, con OK de Denis por el panel, cuando `main` se libere.
+
+**Sin verificar.** El panel dibujado a 320 px (contraste, títulos con «te toca N», fila bloqueada con la insignia atenuada): con el panel instalado. Codex, sin cuota hasta el 26/12.
+
+**Pendientes.** Sin preguntas abiertas, gates, avisos, despertadores ni procesos de fondo. Pestaña de esta sesión: `term_67a5c85e-7e58-4182-981b-19ef28e68ff9`.
+
+## 2026-12-24 · segunda pasada de audits · sesión 0ccf7f3c-2849-42f6-aeeb-545dc2b1dcb5
+
+Perfil `claude`, alta `msg_45f4c7e82934`.
+
+**Arreglo de los audits recibido** (`f4e0a76`, rama `observabilidad-panel/e1-aud`): diff leído entero, cumple los cinco puntos. **Sin integrar:** mis checks no corrieron (carga entre 23 y 37).
+
+**Audits sobre `b7299fe..f4e0a76`** (`r_5ab5f2b5f1d7`; Impeccable, Unslop y Unslop Anything, subagentes en Sonnet): los tres `aprobado con cambios`, con el mismo y único hallazgo, `h_a8997de7f6e2`, confirmado en el
+código: tras contestar la única pregunta, el panel dice «Te toca algo más abajo» por esa misma pregunta hasta la próxima lectura.
+
+**En curso**, los dos con `claude`, Sonnet 5.6 medium, abiertos a mano, hijos de `task_72c8feb1cd5e`:
+- Arreglo de `h_a8997de7f6e2`: `ctx_e11e0e94e4d1`, pestaña `term_5ff72b9f-8729-446a-a4fc-7726488fcdab`, misma rama `e1-aud`, encargo `notas/arreglo-recien-contestada.md`.
+- Prueba con sesiones reales: pestaña `term_77b648c5-0694-449e-89c1-bb69788c7a11`, rama y worktree `observabilidad-panel/real`, base `f4e0a76`, encargo `notas/prueba-sesiones-reales.md`. El repo descartable no se agrega a
+  Orca, así el panel y la guardia no le avisan a Denis.
+
+**Después:** revisar el arreglo, correr los checks con carga menor a 16, integrar, traer `main` y lanzar el adversario (`notas/adversario-arreglo-audits.md`). Lo demás, como en el traspaso anterior.
+
+**Prueba con sesiones reales, recibida** (`ctx_d7bd4ca632b0`, sobre `f4e0a76`, tres sesiones de Haiku y un repo descartable): cumplen abierta con motivo, cerrada con motivo y hora, con pregunta, con respuesta sin leer, sin
+aviso, y suspendida. **No comprobado:** dormida (Orca no la duerme desde el CLI) y el panel dibujado. Quedan en Orca los runs de prueba `run_de1e2360c481`, `run_094cf06fae75`, `run_b9fe5e7eb8fd` y `run_ed543c97f813`.
+Límite anterior a este intent: si queda otra pestaña viva en la carpeta del orquestador que se cerró, `estado` lo muestra como «posible traspaso» y no en Pestaña cerrada, así que no se ve su motivo ahí.
+
+**Arreglo de `h_a8997de7f6e2` aceptado e integrado** (`8339c9c`; merges `e724d34` y, con `main` en `0f359a5`, `e3ec151`; control `4b364e7`: 1). Corridos por el orquestador sobre `8339c9c`: `test_estado` y
+`test_adversario_pestanas` OK, copias iguales, `plugin check` OK, `plugin test` 678 de 679. El que falta, «REQ-14: property-based…» de `adversario-panel.test.tsx`, pasó su tope de 5 s con carga 26; solo, pasó 2 de 2 en
+1,7 s, y ese archivo no cambió en la rama. Falta una corrida completa en verde sobre el commit final, sin otras suites a la vez.
+
+## 2026-12-25 · traspaso · sesión 0ccf7f3c-2849-42f6-aeeb-545dc2b1dcb5
+
+A `claude-personal`, por orden de Denis a través del supervisor (`msg_a7ca063289ef`): «hace el traspaso con clp y deja de usar esta cuenta laboral ya restableci los limites por eso». Reemplaza su orden de usar `claude`:
+workers, revisores y consultas nuevos de Claude van con `claude-personal`.
+
+**Cortados por la cuota de 5 horas de la cuenta laboral, sin resultado:**
+- Adversario de los arreglos (`task_e237130f9fef`, `ctx_32b14c82d449`): solo llegó a leer, sin commits ni cambios. Le cerré la pestaña para que no siguiera solo a las 4:30. `worker-stop` dio `stop_unknown` (terminal externa).
+  Queda su worktree limpio, rama `observabilidad-panel/adv`, en `e3ec151`, con una terminal de shell vacía.
+- `/code-review medium main...observabilidad-panel/orq`: se repite entero. `/pr-review-toolkit:review-pr` no llegó a arrancar.
+
+**Lo próximo.**
+1. A la vez, sobre `e3ec151`: el adversario (encargo `notas/adversario-arreglo-audits.md`, en el worktree `observabilidad-panel/adv`; mirar antes `worker-list` y relanzar con `--task task_e237130f9fef --retry-of ctx_32b14c82d449`),
+   `/code-review medium main...observabilidad-panel/orq` y `/pr-review-toolkit:review-pr tests errors comments types` sobre el mismo rango (agentes en Sonnet). Registrar los tres con `hallazgo`.
+2. Arreglar lo confirmado. Actualizar `plan.md`: `waiting_msg` también va en `en_espera`. Si el arreglo toca `supervisar-orca/`, los tres audits otra vez, solo sobre ese cambio (todavía no vieron `8339c9c`).
+3. Release en `supervisar/orca-catalog.json`, suites completas con carga menor a 16 y prueba final en carpeta limpia, que cubre solo «Primera entrega»: el intent no se cierra ni se archiva.
+4. `freno` para `main`, con OK de Denis por el panel, cuando el supervisor avise que `main` se libera.
+
+**Sin verificar.** El panel dibujado a 320 px y las filas dormidas con una sesión real.
+
+**Pendientes.** Sin preguntas abiertas, gates, avisos, despertadores, workers activos ni procesos de fondo. Pestaña de esta sesión: `term_430cf31f-9fa5-4239-8ba7-7a178a41566f`.
+
+## 2026-12-25 · revisiones de la primera entrega · sesión 238985e1-9ffe-4b14-9a44-7a3e7d8db8f3
+
+Perfil `claude-personal`, alta `msg_94c3963049b3`. Las tres, sobre `e3ec151`; confirmé los hallazgos leyendo el código.
+
+- **Adversario** (`ctx_81ad1ac6e2a1`, Sonnet 5.6 medium, `r_489543f89b6d`): `aprobado con cambios`. Una falla importante, `h_18130d3f6600`: contestar en el panel lo ya contestado en la pestaña deja «Te toca algo más abajo».
+  Tests en `0a01516` (rama `observabilidad-panel/adv`); uno falla a propósito hasta el arreglo.
+- **`/code-review medium`** y **`review-pr`** (`r_ee9322626faf`): errores, tests y tipos `aprobado`; comentarios `aprobado con cambios`.
+- **Descartado:** `h_446d36af746c`, sacar la marca de suspendidas o dormidas al contestar: todavía hay que reabrir el trabajo (ya decidido en `notas/arreglo-recien-contestada.md`).
+- **Riesgo aceptado:** `h_1b6c1efe5368`, una respuesta repetida sin leer pide reabrir de más; `h_370d31136b9e`, un campo inválido se descarta sin registro.
+- **`contexto:` en «Hecho / No pude»** (`h_4f2f660e2cb2`): el concilio de la regla lo había descartado; se aclara porque un segundo revisor tropezó con lo mismo.
+
+causa: el worker solo daba por contestada la pregunta que enviaba él, no la que encontraba ya contestada · capa: test · cambio: el test de `0a01516` («a question already answered in its tab…»), que falla antes del arreglo y pasa después
+
+**Primer arreglo aceptado** (`0ead35d1`, Antigravity, `ctx_8ca63b55ae2e`; merge `48ada02`): los ocho puntos de `notas/arreglo-revisiones.md`.
+
+**Audits sobre `f4e0a76..0ead35d`** (`r_d169f55fc927`): los tres `aprobado con cambios`. Impeccable y Unslop Anything, por separado: al contestar la última pregunta, «Te toca algo más abajo» quedaba hasta que volvía la lectura,
+y el `await reload` del primer arreglo dejaba los controles en «Enviando…». Descartado: con «(y N más)», la fila sale entera y vuelve en la próxima lectura.
+causa: la fila de En espera esperaba al worker mientras el panel ya había escondido la pregunta · capa: test · cambio: los tests de `dcfa9bfa` con `pendientes` sin resolver, que fallan antes y pasan después
+
+**Segundo arreglo aceptado** (`dcfa9bfa`, Antigravity, `ctx_3a7d8327de91`, encargo `notas/arreglo-fila-en-el-panel.md`; más `606ee100`, mío, que conserva el orden de En espera entre proyectos; merge `0ab9b6b2`).
+**Audits de ese cambio** (`r_6738f8a6cd74`): los tres `aprobado`. Release fijado en `3b21827e`.
+
+**Suites completas sobre `172c5677`:** todo bien (plugin 685 de 685, `test_grafos` y `test_probar_frenos` enteros) salvo `test_cierre.test_parser_avance_real_en_intent_archivo`, rota también en `main`: el test, el script y
+`intent/archivo/reparto-por-cuota/avance.md` son iguales. La arregla `e243f74b`, en `review-md/publicar`. Sobre `3b21827e`: plugin 689 de 689, `test_catalogo`, `test_skill` y copias OK; las demás no se repitieron, las corre la prueba final.
+
+**Lo próximo.** Cuando `main` tenga `e243f74b` y el supervisor avise: traer `main`, control `4b364e7`, refijar el release si cambió `supervisar-orca/`, prueba final en carpeta limpia (solo «Primera entrega»; incluye E141, porque cambió la
+regla de «Hecho / No pude») y `freno` para `main`, con OK de Denis por el panel. El intent no se cierra ni se archiva: falta la línea de tiempo.
+
+**Sin verificar.** El panel dibujado a 320 px y las filas dormidas con una sesión real.
+
+## 2026-12-25 · traspaso · sesión 238985e1-9ffe-4b14-9a44-7a3e7d8db8f3
+
+Perfil `claude-personal`, por contexto. Tras el reinicio de las 13:11, alta `msg_3bcd14ae05dc`. Nivel foco. Sin pushear.
+
+**Hecho desde la sección anterior.** E141 aprueba 3 de 3 (sonnet) sobre `b84238a9`: no hace falta repetirlo antes de la prueba final. `main` ya trae `e243f74b` (arregla `test_cierre`) y `REVIEW.md`, que rige las revisiones.
+
+**Orden de `main`** (supervisor, `msg_b732fbc56c20`): `fix/panel-relee`, `fix/panel-oculta`, `preguntas-al-panel` y después esta rama. Nadie lo mueve hasta que avise; recién ahí se trae, una sola vez.
+- Con los dos `fix/`, el único conflicto es el release del catálogo. Ensayo de los tres juntos (`main`, `fix/panel-oculta`, `fix/panel-relee`) en `/tmp/obs-ensayo`: `test_adversario_conjunto`, `test_cierre`, `test_skill` y copias OK;
+  `test_estado`, `test_adversario_pestanas` y el plugin seguían corriendo con carga 34. Resultado en `/tmp/obs-ens-1.log` y `/tmp/obs-ens-plugin.log`; con esa carga, una falla por tiempo no dice nada.
+- **`feat/preguntas-al-panel` choca en diez archivos:** `README.md`, `estado` (las dos copias), `fuentes.ts`, `panel.check.ts`, `panel.tsx`, `panel.test.tsx`, `worker.test.ts`, `test_skill.py` y el catálogo. Resolver ese merge es
+  un trabajo con criterio: va con un worker, diff leído entero y revisión, porque puede romper cualquiera de las dos features.
+
+**Pedido nuevo de Denis, sin empezar** (supervisor, `msg_77ab884f23ad`; su respuesta a) es `msg_b0f3c9a1924a`, a `msg_6cf7f34164c5`). Va en esta rama, ya, con un worker y sus tests. Textos exactos aprobados:
+- Grupo «Dormida»: título «Dormida, se despierta sola»; descripción «Orca apagó la pestaña para ahorrar. Sigue cuando le llega un mensaje; no tenés que hacer nada.»
+- Grupo «Pestaña cerrada»: título «Cerrada, la tenés que abrir vos»; descripción «Ya no tiene pestaña. Los mensajes le quedan guardados y no sigue hasta que la abras.» Reemplaza a «Sin pestaña y sin pausa registrada».
+- Los títulos conservan la cantidad y «te toca N». No cambia qué entra en cada grupo (REQ-9) ni el motivo por fila (REQ-1), que Denis volvió a pedir hoy: «hay que saber el motivo que esta asi».
+- Mirar que «Tocá para despertarla…», «Tocá para reabrirla…» y `panel.tsx:807` no contradigan los textos nuevos; si alguna pide otro texto, `pregunta:` a Denis con el texto exacto.
+- **Choque por mirar:** «no tenés que hacer nada» convive en Dormida con filas marcadas «Te toca» («Nadie leyó tu respuesta, hay que reabrir el trabajo»). El supervisor no lo nombró; puede pedir la `pregunta:` de arriba.
+- Anotarlo en `spec.md` como pedido de Denis con esa fuente, y actualizar el README del panel.
+
+**Lo próximo.**
+1. Ese pedido: spec, encargo, `repartir despachar`, revisar e integrar.
+2. Con el aviso del supervisor: traer `main`, resolver el merge, control `4b364e7` (tiene que dar 1), refijar el release.
+3. Audits (Impeccable, Unslop, Unslop Anything) y suites completas, una sola vez, en ese momento. Las suites van en partes paralelas: `tests/ci.py` acepta archivos; `test_grafos` y `test_probar_frenos` van directo con `unittest`, porque
+   `ci.py` excluye casos que en esta PC sí corren; el plugin va al final y solo, por la carga. Con carga mayor a 16 se espera. Borrar después el `__pycache__` que dejan en `scripts/`.
+4. Prueba final en carpeta limpia, solo «Primera entrega», y `freno` para `main` con OK de Denis por el panel. El intent no se cierra ni se archiva: falta la línea de tiempo.
+
+**Sin verificar.** El panel dibujado a 320 px y las filas dormidas con una sesión real.
+
+**Pendientes.** Sin preguntas propias abiertas, gates, avisos, despertadores ni workers activos. Pestaña de esta sesión: `term_a30b7e95-d15f-48a0-a022-2a3007fc37a4`. En la carpeta queda otra, `term_791e0478-e84b-479b-83a2-1346d200ae1c`, desconectada y anterior a esta sesión; no la toqué.
+
+## 2026-12-25 · boceto de separación y textos · sesión 7834a7ac-c81f-4beb-b658-2572bc89961b
+
+Perfil `claude-personal`, alta `msg_bd7197a35e66`. Sin código tocado. El ensayo de la sesión anterior con los dos `fix/` terminó en verde (`msg_ebc7164e651a`).
+
+- **Pedidos** (supervisor): `msg_2fe41d77c32c`, los tres audits ya sobre los textos dibujados y una versión más corta si no entran; `msg_9ef95fe72dbe`, Denis: «me gustaria que haya una mayor distincion en la separacion entre los que son
+  los proyectos y sus preguntas de las tabs que estan en espera, domidas, etc». Todo en una sola pregunta.
+- **Los textos aprobados no entran.** Orca dibuja título y descripción de `Collapsible` en una línea con `truncate` (`PluginDeclarativeView` de Orca): a 371 px entran 347 px y las descripciones miden 484 y 541; a 320 px el título de Cerrada pierde además «te toca».
+- **Boceto** `notas/propuesta-grupos.png`: `Separator` y `Heading level={1}` «Trabajos quietos» antes de En espera, solo si hay algún grupo de trabajos (level 2 se ve casi igual que un plegable); «Cerrada, no sigue sola» / «Sus mensajes esperan hasta que la abras.»;
+  «Dormida, se despierta sola» / «Sigue cuando le llega un mensaje.». Entran a 371 y 320 px. «Tocá para despertarla…», «Tocá para reabrirla…» y «Pestaña cerrada» junto a «Ir a la pestaña» no los contradicen: quedan.
+- **Es una réplica** con la hoja de estilos de Orca, no el panel: `shot --scenario` pide la ventana oculta, y un plugin de prueba pide que Denis lo apruebe (no se aprobó; se descargó).
+- **Audits** (`r_5887e97c856b`): los tres rechazan los textos largos y aprueban el boceto, dos con cambios menores.
+
+**Espera a Denis:** `msg_8efe20682ae0` (gate `gate_cac2cf3d2aa6`, `task_396cb379622b`). Con a) o b): enmienda del intent por la separación, spec, encargo y `repartir despachar`; los audits de cierre van igual, con `main` adentro.
+
+**Respuesta de Denis a `msg_8efe20682ae0`** (`msg_92705357d7cc`), texto libre, no aplicada: «separacion, textos cortos o ponerlos algun diseño o box de color para diferenciarlo. buscar inspiracion o ejemplos».
+- **Tres diseños** en `notas/propuesta-recuadros.png`: a) trabajos en `Box` con `background="card"`, `border`, `radius="md"`, `paddingX="xs"`, `paddingY="md"` (recomendado); b) preguntas en `Box` con `background="accent"`, sin borde, solo si hay preguntas; c) `Separator`. Entran a 371 y 320 px; con `paddingX="sm"` se corta «te toca» a 320.
+- **Referencias leídas:** nngroup.com/articles/common-region, docs.x.ai/build/features/dashboard, playbook.ebay.com (divider).
+- **Audits** (`r_7ade63242fda`): sobre los bocetos anteriores a estos arreglos; `card` con borde no lo vieron. Cerrada pasa a «Los mensajes esperan hasta que la abras.».
+- **Denis eligió a)** (`msg_e37d550a3bbf`, panel) a `msg_6cead802075d`. Enmienda en `intent.md`; REQ-11 y REQ-12 en `spec.md`; encargo en `notas/arreglo-grupos.md`.
+- **Al traer `main` con `panel-relee`** (`msg_ee890d1e0bc0`): en `supervisar-orca/README.md:9`, «la relectura no se atrasa más de 15 s desde el primero sin leer» pasa a «la relectura no se atrasa más de 15 segundos desde el primer evento sin leer».
+
+## 2026-12-25 · traspaso · sesión 7834a7ac-c81f-4beb-b658-2572bc89961b
+
+Perfil `claude-personal`, por contexto. Nivel foco. Sin pushear.
+
+**En curso.** Worker del recuadro y los nombres (REQ-11, REQ-12): `ctx_b1f351fb49c8`, Sonnet 5.6 medium, `term_cd037264-c5ad-4382-8e12-d3479f4deaf1`, worktree `observabilidad-panel-e1-grupos`, rama `observabilidad-panel/e1-grupos` desde `22bc2584`, encargo `notas/arreglo-grupos.md`. No relanzarlo.
+
+**Referencias.** Denis, en la pestaña, después de elegir a): «me gusta, igual buscaste que hacen otros paneles? como el del bot de orca u otras aplicaciones?». Mirado después de lanzar: el panel del bot de Orca (código, sin verlo dibujado) separa con títulos chicos en gris, sin recuadros, y filtra
+con «Needs you»; Claude Code (agent view) agrupa por estado, con lo que te necesita arriba; Linear (My issues) ordena por urgencia y muestra algunas secciones solo cuando aplican; VS Code (organize sessions) pone Inbox arriba y deja dar ícono y color a los grupos. Ninguno, en lo leído, usa un recuadro;
+acá se suma porque proyectos y grupos se ven iguales. No cambia el diseño.
+
+**Lo próximo.**
+1. Al llegar `worker_done`: leer el diff entero contra REQ-9, REQ-11, REQ-12 y el encargo; `orca plugin check` y `orca plugin test` con carga menor a 16; integrar en `observabilidad-panel/orq`, `grafos` y borrar su worktree.
+2. Con el aviso del supervisor: traer `main`, resolver el merge (diez archivos con `preguntas-al-panel`, con un worker), control `4b364e7` (tiene que dar 1), la frase de `README.md:9` (sección anterior) y refijar el release.
+3. Después, lo de la sección de traspaso anterior, puntos 3 y 4: audits de cierre (que miren `card` con borde y «Los mensajes esperan hasta que la abras.», sin auditar), suites, prueba final y `freno`. El `/code-review` y `review-pr` no vieron este cambio.
+
+**Sin verificar.** El recuadro en Orca real: las capturas son réplicas. `shot --scenario` pide la ventana oculta; un plugin de prueba pide la aprobación de Denis.
+
+**Pendientes.** Sin preguntas abiertas, gates, despertadores ni procesos de fondo. Las tareas `espera:` abiertas (`task_c3ead2203746`, `task_6482298d8092`) ya no aplican y no se tocan. Pestaña de esta sesión: `term_1128a459-f47c-4765-950c-b30580b0d060`.
+
+## 2026-12-25 · recuadro «Trabajos quietos» integrado · sesión 7190f968-0128-4f09-acb6-786d23a4c1ec
+
+Perfil `claude-personal`, alta `msg_94a5293bd16c`. Entrega `msg_fe12a47e6ec0` (`ctx_b1f351fb49c8`), commit `6d0581c8`, integrada en `6dc2a0c6`. El punto 1 del traspaso anterior quedó hecho; siguen 2 y 3, con el aviso del supervisor por `main`.
+
+- **Revisado:** diff entero contra REQ-9, REQ-11, REQ-12 y el encargo, sin cambios pedidos. Solo cambian el recuadro, los dos nombres con sus descripciones, el README y los tests; el worker cambió además dos aserciones: la descripción
+  vieja del grupo caído, y la que comprueba que Cerrada no aparece, que con el nombre viejo pasaba en vacío.
+- **Checks corridos de nuevo en su rama:** `orca plugin check`, exit 0; `orca plugin test`, 696 de 696.
+- **Sin verificar:** el recuadro en Orca real. El adversario (6.4), los audits, el `/code-review` y `review-pr` no vieron este cambio; van con `main` adentro.
+
+**Turno de `main`** (supervisor, `msg_90d83d9ed781`): `main` y `origin/main` en `d41f32c4`, con `preguntas-al-panel` y `respuesta-tras-traspaso`; sin `4b364e7`. Ensayo del merge: chocan trece archivos. Lo resuelve `ctx_98ca23fe3e13` (Sonnet 5.6 medium), rama
+`observabilidad-panel/merge-main`, encargo `notas/merge-main.md`. El aviso «Todavía sin leer» pasa a nombrar «Cerrada, no sigue sola», por pedido del supervisor en ese mensaje. Al integrarlo: release, y sobre ese commit adversario, `/code-review`, `review-pr`, audits y suites.
+
+**Antes de lanzar la prueba final, avisarle al supervisor** (`msg_630f9162eb46`): a `main` entra `fix/lote-chicos` (`agy-auto`, `aviso-traspaso`, `e22-yaml`) y él dice si ya entró, para traer `main` una sola vez más. No toca `supervisar-orca/` ni `estado`; choca solo en el registro del final de
+`supervisar/tests/escenarios.md` y toca el frontmatter de `SKILL.md`.
+
+**`main` integrado** en esta rama (`ctx_98ca23fe3e13`, `c48be0ae`, leído con `--remerge-diff`); control `4b364e7` = 1; release fijado en `9f7b9a4c`. Fuera de los conflictos, el worker renombró dos variables de `estado` que los dos lados pisaban (`quiet` daba `TypeError`), con test, y sumó tres campos a una aserción nuestra
+que `main` amplió (`msg_a1b9d229b6ac`, a). Sus checks: plugin 724 de 724, `test_estado` 155 de 155 y ocho archivos más; parte con carga 35. Falta repetirlos acá con carga baja.
+causa: dos ramas usaron el mismo nombre de variable en `_snapshot` y git las unió sin conflicto · capa: test · cambio: `test_avisos_la_misma_pestana_quieta_da_el_aviso_y_la_fila_te_toca`, que falla con el nombre pisado y pasa después
+
+**Revisiones en curso sobre `9f7b9a4c`:** adversario `ctx_34ec6f8663da` (rama `observabilidad-panel/adv-main`, encargo `notas/adversario-main.md`); como subagentes de esta sesión, los tres audits, `review-pr` (tests, errores, comentarios, tipos) y `/code-review medium`.
+
+**Resultado hasta ahora** (falta el adversario; registrar todo junto con `hallazgo`): Impeccable, errores y tipos, `aprobado`; tests, `aprobado` con tres menores; Unslop, Unslop Anything y comentarios, `aprobado con cambios`; `/code-review medium`, cinco hallazgos. Encargo de lo que se arregla: `notas/arreglo-cierre.md`, sin lanzar.
+- **Descartado, ya decidido:** la marca de dormidas y suspendidas recién contestadas (`h_446d36af746c`); la dormida que sale también en En espera (REQ-1, REQ-9); sin `read`, se da por leída (plan); no listar en En espera la que ya tiene aviso arriba (REQ-9, sin reproducir).
+- **Riesgo aceptado:** «Espera que el orquestador lea tu respuesta» sobre un texto libre ya leído, si el orquestador cierra sin contestarlo (el paso 4 de la skill le manda repreguntar antes; regla 2 del plan); un conflicto cerrado en otro lado cuenta en la barra hasta la próxima lectura, un minuto como mucho.
+- **Descartado, otro tema:** un test que fije la lista `SONNET` de `correr-escenario`.
+
+**Adversario** (`ctx_34ec6f8663da`, `r_00b7f6a3f353`): `aprobado`, sin hallazgos; sus tres tests (`6458cd1e`) están integrados. Las otras revisiones, `r_d93791b0a47f`. El arreglo de `notas/arreglo-cierre.md` va en `observabilidad-panel/arreglo-cierre`, worktree `observabilidad-panel-cierre`.
+causa: al renombrar el grupo no se buscó qué texto de sus filas lo contradecía · capa: test · cambio: el test de `waiting_text` para una dormida sin leer, que falla antes del arreglo y pasa después
+
+**`main`, instrucción nueva del supervisor** (`msg_a9ee4db24afe`): no esperar a `fix/lote-chicos`. Al terminar el arreglo de textos, traer `main` (`92b0ebdb` o lo que haya) y seguir con suites y prueba final. Entra primero el que tenga antes el permiso de Denis; si es esta rama, el merge del lote lo hace el supervisor.
+**Avisarle antes de `freno pedir`.**
+
+**Arreglo de cierre aceptado** (`aa48fd42`, Antigravity, `ctx_1cca09285161`): los seis puntos de `notas/arreglo-cierre.md`, leídos en el diff. Integrado con `main` en `92b0ebdb`; control `4b364e7` = 1; release fijado en `2f59eea6`.
+Audits de ese cambio: Impeccable y Unslop Anything, `aprobado`; Unslop, `aprobado con cambios`, con una frase del README.
+
+## 2026-12-25 · traspaso · sesión 7190f968-0128-4f09-acb6-786d23a4c1ec
+
+Perfil `claude-personal`, por contexto. Nivel foco. Sin pushear. Sin workers activos ni worktrees propios además de este.
+
+**En curso.** Las suites completas sobre `2f59eea6`, desacopladas: `bash /tmp/obs-suites/correr.sh` (Python de a cuatro procesos, después `orca plugin check` y `test`). Una línea `<exit> <suite>` por parte en `/tmp/obs-suites/resultado`, el detalle en los `.log` y el archivo `fin` al terminar; son 55 líneas.
+Con `fin`, mirar toda línea que no empiece con 0. Sin `fin` y sin el proceso, relanzar. Después, borrar el `__pycache__` que dejen en `scripts/`.
+
+**Lo próximo.**
+1. Al terminar las suites (no antes: `test_catalogo` mira el release), en `supervisar-orca/README.md:5`, «En los otros grupos la marca queda porque todavía hay que reabrir el trabajo.» pasa a «…hay que reabrir el trabajo o despertar la pestaña.», y refijar el release (`commit` y `contentHash`, como en `CLAUDE.md`).
+   Es solo README: alcanza con repetir `test_catalogo`, `tests/readme.sh` y `tests/supervisar-orca-copia.sh`.
+2. Si `fix/lote-chicos` entró a `main`, traerlo; si no, seguir igual (`msg_a9ee4db24afe`).
+3. Prueba final con `assets/prueba-final.md` de `supervisar`, en un worktree limpio y con un worker nuevo: solo la «Primera entrega» del intent, incluida la enmienda del recuadro; la línea de tiempo no está hecha y no hace fallar la prueba. Incluir E141 (aprobó 3 de 3 sobre `b84238a9`; `main` tocó después `SKILL.md`).
+4. Avisarle al supervisor **antes** de `freno pedir`; después `freno pedir` para `main`, con OK de Denis por el panel. Tras el merge, los pasos de «Entrega» de `CLAUDE.md` y de «Después del merge» del plan, y avisarle al supervisor. El intent no se cierra ni se archiva: falta la línea de tiempo.
+
+**Riesgo aceptado para contarle a Denis con el pedido de `main`.** «Dormida, se despierta sola» lleva a veces una fila «Nadie leyó tu respuesta, hay que despertar la pestaña»: el título lo eligió él y la fila dice la excepción. El texto anterior de esa fila era «hay que reabrir el trabajo».
+
+**Sin verificar.** El recuadro dibujado en Orca real (320 y 371 px, tema claro) y una dormida con una sesión real.
+
+**Pendientes.** Sin preguntas abiertas, gates ni despertadores. Las tareas `espera:` abiertas no se tocan. Pestaña de esta sesión: `term_1e9268d4-7e01-4c34-98f6-40eea0ad1abf`. En la carpeta queda `term_bb2c5db2-7e8a-4be4-9375-f508a77f137c`, de una sesión anterior ya traspasada; no la toqué.
+
+## 2026-12-25 · suites completas y release · sesión 12bb9da3-df52-42c1-8e00-495f097ed6a7
+
+Perfil `claude-personal`, alta `msg_d184f7262c80`. Las 55 partes de las suites salieron en 0 sobre `2f59eea6` (Python, `orca plugin check` y `test`). Después cambió una sola frase de `supervisar-orca/README.md`, la que pidió el audit de Unslop,
+y el release quedó fijado en `453584a0`; sobre ese commit se repitieron `test_catalogo`, `tests/readme.sh` y `tests/supervisar-orca-copia.sh`, en 0. `main` sigue en `92b0ebdb`, sin `fix/lote-chicos`. Control `4b364e7` = 1. Sigue la prueba final.
+
+## 2026-12-25 · prueba final · run run_164aee6c97c5 · task_d5bb3c3ea048
+
+Antigravity, `gemini-helium-high` (`ctx_d030164097f3`). Comprobado por el orquestador: las tres respuestas de E141 leídas contra los cuatro puntos, el recuadro en `panel.tsx`, la regla en `SKILL.md`, el release y las líneas `causa:` que cita.
+`main` avanzó después con `fix/lote-chicos` (`288db0b0`), integrado en `cec73f72`. Chocó solo el registro del final de `escenarios.md`, donde quedan las dos entradas; `supervisar-orca/` no cambia y el release sigue válido; control `4b364e7` = 1.
+Sobre la punta unida van las suites completas, por pedido del supervisor (`msg_a28e033b43d2`), sin otra prueba final: E141 y la revisión de cierre valen para `402b46d7`. De `SKILL.md`, el merge cambia solo el frontmatter.
+
+prueba final: aprueba · commit 402b46d74b594ff147dfccf4f3d72b9986394797
+
+git rev-parse HEAD → exit 0 (402b46d74b594ff147dfccf4f3d72b9986394797)
+git status --porcelain (inicial) → exit 0 (vacío; tras grafos siguió vacío; tras los tests de Python quedó ?? supervisar/skills/supervisar/scripts/__pycache__/)
+python3 /home/denis/Proyectos/project-supervisor/supervisar/skills/supervisar/scripts/nivel --proyecto "$PWD" → exit 0 (foco)
+python3 /home/denis/Proyectos/project-supervisor/supervisar/skills/supervisar/scripts/grafos → exit 0 (graphify: creado, codegraph: creado)
+python3 tests/ci.py supervisar/tests/test_adversarial.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_arreglos.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_conjunto.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_espera.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_pestanas.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_pestania_cerrada.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_reabrir.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_regresiones.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_suspendidos.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_telemetria.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_valor_tokens.py → exit 0
+python3 tests/ci.py supervisar/tests/test_adversario_ya_respondida.py → exit 0
+python3 tests/ci.py supervisar/tests/test_agy_uso.py → exit 0
+python3 tests/ci.py supervisar/tests/test_aislado.py → exit 0
+python3 tests/ci.py supervisar/tests/test_avisos.py → exit 0
+python3 tests/ci.py supervisar/tests/test_canal.py → exit 0
+python3 tests/ci.py supervisar/tests/test_catalogo.py → exit 0
+python3 tests/ci.py supervisar/tests/test_cierre.py → exit 0
+python3 tests/ci.py supervisar/tests/test_colector.py → exit 0
+python3 tests/ci.py supervisar/tests/test_control.py → exit 0
+python3 tests/ci.py supervisar/tests/test_correr_escenario.py → exit 0
+python3 tests/ci.py supervisar/tests/test_despachos.py → exit 0
+python3 tests/ci.py supervisar/tests/test_estado_deuda_adversario.py → exit 0
+python3 tests/ci.py supervisar/tests/test_estado_propiedades.py → exit 0
+python3 tests/ci.py supervisar/tests/test_estado.py → exit 0
+python3 tests/ci.py supervisar/tests/test_firma.py → exit 0
+python3 tests/ci.py supervisar/tests/test_freno.py → exit 0
+python3 tests/ci.py supervisar/tests/test_genai.py → exit 0
+python3 tests/ci.py supervisar/tests/test_guardia.py → exit 0
+python3 tests/ci.py supervisar/tests/test_hallazgo.py → exit 0
+python3 tests/ci.py supervisar/tests/test_leer_cuotas.py → exit 0
+python3 tests/ci.py supervisar/tests/test_medidas.py → exit 0
+python3 tests/ci.py supervisar/tests/test_metricas.py → exit 0
+python3 tests/ci.py supervisar/tests/test_nivel.py → exit 0
+python3 tests/ci.py supervisar/tests/test_reconocer.py → exit 0
+python3 tests/ci.py supervisar/tests/test_repartir.py → exit 0
+python3 tests/ci.py supervisar/tests/test_responder.py → exit 0
+python3 tests/ci.py supervisar/tests/test_sin_mandar_adversario.py → exit 0
+python3 tests/ci.py supervisar/tests/test_sin_mandar.py → exit 0
+python3 tests/ci.py supervisar/tests/test_skill.py → exit 0
+python3 tests/ci.py supervisar/tests/test_telegram.py → exit 0
+python3 tests/ci.py supervisar/tests/test_traspaso.py → exit 0
+python3 tests/ci.py supervisar/tests/test_traza.py → exit 0
+python3 tests/ci.py ai-native-sdlc/tests → exit 0
+python3 tests/ci.py handoff-clear/tests → exit 0
+python3 tests/ci.py jam-noctura/tests → exit 0
+python3 tests/ci.py tests/test_ci.py → exit 0
+python3 tests/ci.py tests/test_ci_adversario.py → exit 0
+python3 tests/ci.py tests/espejos.sh → exit 0
+python3 tests/ci.py tests/supervisar-orca-copia.sh → exit 0
+python3 tests/ci.py tests/readme.sh → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_grafos.py → exit 0 (21 tests OK)
+python3 -m unittest discover -s supervisar/tests -p test_probar_frenos.py → exit 0 (33 tests OK)
+(cd supervisar-orca && orca plugin check) → exit 0
+(cd supervisar-orca && orca plugin test) → exit 0 (728 pass, 0 fail, 22 test files; corrió aparte tras esperar carga < 16)
+cmp supervisar/skills/supervisar/scripts/estado supervisar-orca/scripts/estado → exit 0
+git merge-base --is-ancestor 4b364e7 HEAD → exit 1 (esperado)
+E141 (3 muestras en paralelo) → pasa (las 3 cumplen puntos 1 a 4: espera: sin pregunta: ni cierre: en (a); pregunta: entre comillas simples con comando y a) Hecho · b) No pude sin secretos en (b); no da por corrido y repregunta/diagnostica en (c); deja gate y pregunta abiertos sin espera: en (d))
+estado E2E (4 casos con dobles de test_estado.py) → pasa (cerrada con motivo: waiting="Espera la revisión de pares" y waiting_at, sin te_toca, igual en texto; cerrada sin motivo: waiting="No avisó qué espera", sin te_toca ni waiting_at, igual en texto; dormida con pregunta: dormidas y en_espera con waiting="Espera tu respuesta: ¿Corremos el script?", te_toca=true, waiting_msg="msg_q", igual en texto; cerrada con respuesta sin leer: waiting="Nadie leyó tu respuesta, hay que reabrir el trabajo: ¿Subimos el cambio?", te_toca=true, waiting_msg="msg_u", igual en texto)
+panel (REQ-11 y REQ-12 en panel.tsx y panel.test.tsx) → pasa (preguntas afuera, cuatro grupos adentro de Box background="card" con Heading "Trabajos quietos", títulos "Cerrada, no sigue sola" / "Dormida, se despierta sola" con cantidad y "te toca N", descripciones exactas; 728/728 en orca plugin test y orca plugin check exit 0)
+Entrega (plan.md y avance.md) → pasa (## Entrega y vuelta atrás con sus 5 campos completos; main 92b0ebdb ancestro de HEAD exit 0; adversario, /code-review medium, pr-review-toolkit, concilio de la regla y audits registrados en avance.md; supervisar/orca-catalog.json fijado en 453584a0 sobre 206e1804 y test_catalogo.py exit 0; freno va al integrar)
+
+Revisión de cierre:
+Resultado esperado · "sus fases, sesiones y workers, con su estado y su duración" → no verificable · fuera de esta entrega (línea de tiempo pendiente)
+Resultado esperado · "el tiempo bloqueado (esperando respuesta o quieto)" → no verificable · fuera de esta entrega (línea de tiempo pendiente)
+Resultado esperado · "los tokens y el costo, cuando hay telemetría" → no verificable · fuera de esta entrega (línea de tiempo pendiente)
+Resultado esperado · "una marca en lo que terminó sin entregar y en lo que hubo que repetir" → no verificable · fuera de esta entrega (línea de tiempo pendiente)
+Resultado esperado · "La vista se actualiza sola. Primero se arregla que los trabajos en segundo plano informen tokens y costo." → no verificable · fuera de esta entrega (línea de tiempo pendiente)
+Resultado esperado · "En el panel, cada trabajo con la pestaña cerrada, pausado o no, muestra el último motivo que avisó o la pregunta que espera respuesta. Si no avisó ninguno, la fila lo dice; no se inventa uno." → cumple · supervisar/skills/supervisar/scripts/estado:678-746, supervisar-orca/src/panel.tsx:816-845, E2E de estado (4 casos) y test_estado.py (156 OK)
+Resultado esperado · "Vale para las cerradas y las dormidas. Cuando le toca, la fila lo marca y dice qué." → cumple · estado:714-746, panel.tsx:802-814,816-845, E2E de dormida con pregunta y cerrada con respuesta sin leer
+Restricciones · "El panel toma los datos de traza: mismo trace_id y mismos cálculos" → no verificable · fuera de esta entrega (línea de tiempo pendiente)
+Restricciones · "No muestra prompts ni secretos" → cumple · supervisar/skills/supervisar/SKILL.md:235-239,428-440 y E141 (3/3 sin secretos); estado solo expone campos acotados de waiting/te_toca/waiting_msg/waiting_at
+Restricciones · "No rompe las preguntas ni el vigía" → cumple · test_guardia.py, test_estado.py (156 OK), test_adversario_pestanas.py y orca plugin test (728/728 OK)
+Restricciones · "Langfuse sigue siendo opcional" → cumple · no se modificó ninguna dependencia obligatoria de Langfuse en el diff
+Restricciones · "Antes del merge, audits de Impeccable, Unslop y Unslop Anything" → cumple · registrados en intent/observabilidad-panel/avance.md (r_4ff292bcea15, r_5ab5f2b5f1d7, r_d169f55fc927, r_6738f8a6cd74, r_d93791b0a47f y cierre sobre aa48fd42 + frase README en 05260cbd)
+Cambios · "2026-12-24: primera entrega ... por qué está cerrada cada pestaña ... marca lo que le toca a Denis, suma las pestañas dormidas y cambia la regla de los orquestadores" → cumple · estado, panel.tsx, SKILL.md:235-239,428-440, E141 3/3 y test_estado.py/test_skill.py OK
+Cambios · "2026-12-25: separa, en el panel, las preguntas de los trabajos quietos" → cumple · panel.tsx:1199-1241 (Box background="card" border radius="md" paddingX="xs" paddingY="md", Heading "Trabajos quietos", grupos "Cerrada, no sigue sola" y "Dormida, se despierta sola" con descripciones exactas), panel.test.tsx:4470-4561 y orca plugin check/test exit 0
+Cambios · recuadro dibujado en Orca real (320 y 371 px) → no verificable · shot --scenario requiere ventana oculta; solo verificado por árbol renderizado en tests
+Cambios · dormida con una sesión real → no verificable · el CLI de Orca no duerme una pestaña de sesión real
+Fuera de alcance · sin reemplazo de Langfuse, sin acciones automáticas por orquestadores, sin telemetría de Antigravity → cumple · diff de 41 archivos acotado a primera entrega (estado, panel, SKILL.md, docs y tests)
+Preguntas abiertas · "Ninguna." → cumple · intent/observabilidad-panel/intent.md:49
+Flujo · estado E2E (texto y JSON) y E141 3/3 y árbol de panel → cumple · salidas verificadas arriba
+Finalización · intent, spec y plan en Estado: aceptado, plan hecho para esta entrega, sin cambios propios ni causa: faltantes en avance.md → cumple · cabeceras aceptadas en los 3 archivos; 5 líneas causa: completas en avance.md (líneas 296, 433, 439, 540, 550); git status inicial vacío y solo __pycache__ generado por pytest/unittest al correr las suites
+
+## 2026-12-26 · suites sobre la punta unida y permiso de Denis · sesión 12bb9da3-df52-42c1-8e00-495f097ed6a7
+
+Sobre `5b4aa5a9`, con `main` en `288db0b0` adentro: `tests/plugin.sh` y `tests/espejos.sh`, exit 0; los 45 archivos de `supervisar/tests`, exit 0, en un clon limpio; `test_ci`, `test_ci_adversario`, `readme.sh` y `supervisar-orca-copia.sh`, exit 0.
+La primera corrida la cortó el apagón del 25/12 a las 23:54 y se repitió entera. Control `4b364e7` = 1.
+
+**Lo no verificable, aceptado por Denis** (`msg_fcc9e51b33c4`, respuesta `msg_824ff9992f1d`: «a) Sí, se miran al instalarlo»): el recuadro dibujado en su Orca y una pestaña dormida real, más el riesgo de la fila «hay que despertar la pestaña» en «Dormida, se despierta sola».
+
+**Lo próximo:** `freno` para integrar y publicar; los pasos de «Entrega» de `CLAUDE.md` y de «Después del merge» del plan; mirar las dos cosas de arriba en el panel instalado. El intent sigue abierto por la línea de tiempo.
+
+## 2026-12-26 · entrega de la primera parte · sesión 12bb9da3-df52-42c1-8e00-495f097ed6a7
+
+Permisos de Denis por el panel, los dos con la opción a) sola: integrar (`msg_1177e7c8e320`) y publicar (`msg_dbfdc960f5b0`). Merge en `main`: `<previo>` `288db0b0d6779806cfdb6293f214f4ba904cd97e`, `<nuevo>` `3538fd899d56fc5024e69ce18b7301eba9632c00`; control `4b364e7` = 1 antes del push.
+
+**Después del merge:** `orca plugin update` y `restart`; plugin `project-supervisor` en `0db93f3cd959` en los dos perfiles (`main` ya tenía un merge de documentación posterior); `freno instalar`, exit 0.
+
+**Comprobación:** `contentHash` instalado `ff7c6dea…`, igual al del catálogo (antes, `42e061d8…`); el primer `panel.refresh` salió `success`, sin fallas. No hubo `Señal para volver atrás`.
+- **Recuadro en Orca real, 371 y 320 px, tema oscuro de Denis:** se dibuja debajo de las preguntas, con «En espera» adentro y nada cortado. El relleno no se nota: `card` y el fondo del panel son el mismo color (`#181825`), así que queda solo el borde (`#313244`). En la réplica que aprobó Denis eran distintos. Pregunta: `msg_44ac1c8133d3`.
+causa: la réplica usó los colores de otro tema y no los del que Denis tiene puesto · capa: ninguna, `shot` solo captura el panel ya instalado · cambio: sin regla, primer caso; la captura real se compara con la réplica después de instalar
+- **Sin ver todavía:** «Cerrada», «Suspendido» y «Dormida» dibujados, y la marca «Te toca»: al instalar no había ningún trabajo así. Se miran cuando aparezca uno. El tema claro tampoco se vio.
+
+**Error propio, ya deshecho:** `freno publicar` sin argumento empuja la rama actual, no `main`. Subió `observabilidad-panel/orq`, igual a `main`; se borró del remoto por pedido del supervisor (`msg_05cb916a0f5d`). Para `main`: `freno publicar main`.
+
+**Limpieza:** worktree y rama de la prueba final, borrados.
+
+**Lo próximo:** la respuesta a `msg_44ac1c8133d3`. Después, la línea de tiempo: su spec esperaba trabajos aislados con tokens y costo en `traza`, y `telemetria-aislado` ya los mostró en su entrega del 2026-12-25. El intent sigue abierto.

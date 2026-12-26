@@ -5009,7 +5009,7 @@ if sys.argv[1:3] == ["terminal", "list"]:
   }, { results })
 })
 
-test('en_espera goes from estado to the panel with its three fields, a bad row is dropped and an older estado gives none', async () => {
+test('en_espera goes from estado to the panel with its fields, a bad row is dropped and an older estado gives none', async () => {
   await withResponseTransport('process', async (env, worker) => {
     const older = (await worker.request('pendientes')).projects[0]
     assert.equal(older.error, undefined)
@@ -5039,6 +5039,200 @@ test('en_espera goes from estado to the panel with its three fields, a bad row i
       ui.unmount()
     }
   })
+})
+
+const waitingRow = (run: string, msg_id?: string) => ({ run, intent: 'intent/exportar/intent.md',
+  waiting: 'Espera tu respuesta: ¿Seguimos?', te_toca: true, ...(msg_id && { waiting_msg: msg_id }) })
+
+async function withWaiting(report: object, run: (
+  env: ReturnType<typeof setupPanelEnv>, worker: Awaited<ReturnType<typeof mountWorker>>
+) => Promise<void>) {
+  await withResponseTransport('process', async (env, worker) => {
+    writeFileSync(join(env.root, 'alpha/estado.json'), JSON.stringify({ ...fixture.alpha, caidos: [], suspendidos: [], ...report }))
+    await run(env, worker)
+  })
+}
+
+async function panelShows(view: unknown) {
+  const ui = await mount(panel, { host: mockHost({ requests: { pendientes: () => view } }) })
+  try {
+    return { empty: ui.find({ type: 'EmptyState' })?.label, waiting: ui.find({ type: 'Collapsible', label: /^En espera/ }) !== null }
+  } finally {
+    ui.unmount()
+  }
+}
+
+const [alphaAsked] = fixture.alpha.questions
+const [alphaClash] = fixture.alpha.conflicts
+for (const [name, report, input] of [
+  ['answering the only question', { conflicts: [] }, { msg_id: alphaAsked.msg_id, action: 'reply', body: 'a) CSV' }],
+  ['Ya resuelta', { conflicts: [] }, { msg_id: alphaAsked.msg_id, action: 'resuelta' }],
+  ['resolving a conflict', { questions: [] }, { msg_id: alphaClash.msg_id, action: 'reply', body: 'sí' }]
+] as const) {
+  test(name + ' takes its waiting row out of the view at once', async () => {
+    await withWaiting({ ...report, en_espera: [waitingRow('run_wait', input.msg_id)] }, async (_env, worker) => {
+      assert.equal((await worker.request('pendientes')).projects[0].en_espera!.length, 1)
+      await worker.request('responder', { project: 'alpha', ...input })
+      const view = await worker.request('pendientes')
+      assert.deepEqual(view.projects[0].en_espera, [])
+      assert.deepEqual(await panelShows(view), { empty: 'Nadie te necesita', waiting: false })
+    })
+  })
+}
+
+test('only the waiting row naming what left the view goes, and a later read can bring it back', async () => {
+  const second = { ...alphaAsked, msg_id: 'msg_second' }
+  const rows = [waitingRow('run_first', alphaAsked.msg_id), waitingRow('run_second', second.msg_id), waitingRow('run_old')]
+  await withWaiting({ questions: [alphaAsked, second], conflicts: [], en_espera: rows }, async (env, worker) => {
+    await worker.request('pendientes')
+    await worker.request('responder', { project: 'alpha', msg_id: alphaAsked.msg_id, action: 'reply', body: 'a) CSV' })
+    const view = await worker.request('pendientes')
+    assert.deepEqual(view.projects[0].questions.map(item => item.msg_id), ['msg_second'])
+    assert.deepEqual(view.projects[0].en_espera, rows.slice(1))
+
+    // Nobody read the answer: estado no longer lists the question, and the row is true again.
+    writeFileSync(join(env.root, 'alpha/estado.json'), JSON.stringify({ ...fixture.alpha, questions: [], conflicts: [], en_espera: rows }))
+    const later = performance.now() + 61_000
+    const clock = mock.method(performance, 'now', () => later)
+    const reread = await worker.request('pendientes', { refresh: true }).finally(() => clock.mock.restore())
+    assert.deepEqual(reread.projects[0].en_espera, rows)
+  })
+})
+
+test('a conflict on an answered question keeps its waiting row until it is resolved', async () => {
+  await withWaiting({ conflicts: [], en_espera: [waitingRow('run_wait', alphaAsked.msg_id)] }, async (env, worker) => {
+    await worker.request('pendientes')
+    await worker.request('responder', { project: 'alpha', msg_id: alphaAsked.msg_id, action: 'reply', body: 'a) CSV' })
+    writeFileSync(join(env.root, 'alpha/estado.json'), JSON.stringify({ ...fixture.alpha, questions: [],
+      conflicts: [{ ...alphaAsked, answers: alphaClash.answers }], en_espera: [waitingRow('run_wait', alphaAsked.msg_id)] }))
+    const later = performance.now() + 61_000
+    const clock = mock.method(performance, 'now', () => later)
+    const view = await worker.request('pendientes', { refresh: true }).finally(() => clock.mock.restore())
+    assert.equal(view.projects[0].conflicts.length, 1)
+    assert.equal(view.projects[0].en_espera!.length, 1)
+  })
+})
+
+test('a question already answered in its tab does not leave Te toca algo más abajo for it', async () => {
+  await withWaiting({ conflicts: [], en_espera: [waitingRow('run_wait', alphaAsked.msg_id)] }, async (env, worker) => {
+    await worker.request('pendientes')
+    const ui = await mount(panel, { host: mockHost({ requests: {
+      pendientes: () => worker.request('pendientes'),
+      responder: input => worker.request('responder', input as never)
+    } }) })
+    try {
+      // Denis answers in the orchestrator's tab while the panel still shows the question.
+      writeFileSync(join(env.root, 'alpha/estado.json'), JSON.stringify({ ...fixture.alpha, questions: [], conflicts: [],
+        caidos: [], suspendidos: [], closed_questions: { msg_alpha: { reason: 'answered', answers: ['a) CSV'], origin: 'tab' } } }))
+      await ui.press({ type: 'ListItem', text: /¿Importamos los datos\?/ })
+      await ui.press({ type: 'ListItem', text: /^b\) JSON/ })
+      for (let tries = 0; tries < 100 && !ui.find({ type: 'EmptyState' }); tries++) await new Promise(resolve => setTimeout(resolve, 50))
+      assert.ok(ui.find({ type: 'Callout', text: /Ya la habías respondido en su pestaña/ }))
+      assert.notEqual(ui.find({ type: 'EmptyState' })?.label, 'Te toca algo más abajo')
+    } finally {
+      ui.unmount()
+    }
+  })
+})
+
+test('Ya resuelta on a question already answered in its tab takes its waiting row out and updates the bar', async () => {
+  await withWaiting({ conflicts: [], en_espera: [waitingRow('run_wait', alphaAsked.msg_id)] }, async (env, worker) => {
+    await worker.request('pendientes')
+    const statusCount = () => env.host.callsOf('statusBar.update').length
+    const before = statusCount()
+    writeFileSync(join(env.root, 'alpha/estado.json'), JSON.stringify({ ...fixture.alpha, questions: [], conflicts: [],
+      caidos: [], suspendidos: [], closed_questions: { msg_alpha: { reason: 'answered', answers: ['a) CSV'], origin: 'tab' } } }))
+    const response = await worker.request('responder', { project: 'alpha', msg_id: alphaAsked.msg_id, action: 'resuelta' })
+    assert.equal(response.answered, true)
+    const view = await worker.request('pendientes')
+    assert.deepEqual(view.projects[0].en_espera, [])
+    assert.deepEqual(await panelShows(view), { empty: 'Nadie te necesita', waiting: false })
+    assert.ok(statusCount() > before)
+  })
+})
+
+test('reopening a tab drops only its marked en_espera rows whose message is no longer open', async () => {
+  const results = {
+    'agents.list': { agents: [{ terminalId: 'term_sleep', sessionId: 'session-sleep', agent: 'claude', title: 'orq-sleep', state: 'done', stateStartedAt: 0 }] },
+    'terminal.focus': { focused: true }
+  }
+  await withResponseTransport('process', async (env, worker) => {
+    const conversations = join(process.env.HOME!, '.claude/projects/sleeping')
+    mkdirSync(conversations, { recursive: true })
+    writeFileSync(join(conversations, 'session-sleep.jsonl'), '')
+    const cli = join(env.root, 'bin/orca')
+    writeFileSync(cli, readFileSync(cli, 'utf8').replace('import json, os, pathlib, sys, uuid\n', `import json, os, pathlib, sys, uuid
+if sys.argv[1:3] == ["terminal", "list"]:
+    print(json.dumps({"ok": True, "result": {"truncated": False, "terminals": [{"handle": "term_sleep", "tabId": "tab", "leafId": "leaf", "ptyId": "pty"}]}}))
+    sys.exit(0)
+`))
+    const sleepRow = { run: 'run_sleep', msg_id: 'msg_sleep', created_at: '2026-12-22T00:00:00Z', session: 'session-sleep',
+      profile: 'claude', worktree: join(env.root, 'alpha'), status: 'inactive', intent: 'intent/sleep/intent.md',
+      effort: 'medium', questions: [], terminal: 'term_sleep' }
+    const waitUnread = { run: 'run_sleep', intent: 'intent/sleep/intent.md',
+      waiting: 'Nadie leyó tu respuesta, hay que despertar la pestaña: ¿Listo?', te_toca: true, waiting_msg: 'msg_unread' }
+    const waitOpenQ = { run: 'run_sleep', intent: 'intent/sleep/intent.md',
+      waiting: 'Espera tu respuesta: ¿Importamos los datos?', te_toca: true, waiting_msg: alphaAsked.msg_id }
+    const waitOpenC = { run: 'run_sleep', intent: 'intent/sleep/intent.md',
+      waiting: 'Espera que elijas cuál de tus respuestas vale: ¿Conflicto?', te_toca: true, waiting_msg: alphaClash.msg_id }
+    const waitNoMark = { run: 'run_sleep', intent: 'intent/sleep/intent.md',
+      waiting: 'Espera revisión', waiting_msg: 'msg_unread' }
+    const waitNoMsg = { run: 'run_sleep', intent: 'intent/sleep/intent.md',
+      waiting: 'Espera tu respuesta', te_toca: true }
+    const waitOther = { run: 'run_other', intent: 'intent/otro/intent.md',
+      waiting: 'Nadie leyó tu respuesta, hay que despertar la pestaña: ¿Listo?', te_toca: true, waiting_msg: 'msg_unread' }
+    writeFileSync(join(env.root, 'alpha/estado.json'), JSON.stringify({
+      ...fixture.alpha, caidos: [], suspendidos: [], dormidas: [sleepRow],
+      en_espera: [waitUnread, waitOpenQ, waitOpenC, waitNoMark, waitNoMsg, waitOther]
+    }))
+    await worker.request('pendientes')
+    assert.deepEqual(await worker.request('reabrir', { project: 'alpha', run: 'run_sleep' }), { opened: false, focused: true })
+    const view = await worker.request('pendientes')
+    assert.deepEqual(view.projects[0].dormidas, [])
+    assert.deepEqual(view.projects[0].en_espera, [waitOpenQ, waitOpenC, waitNoMark, waitNoMsg, waitOther])
+  }, { results })
+})
+
+test('a question already answered with free text in the read keeps the waiting row that names it', async () => {
+  const row = waitingRow('run_wait', alphaAsked.msg_id)
+  await withWaiting({ questions: [{ ...alphaAsked, free_text: 'mejor mañana' }], conflicts: [], en_espera: [row] }, async (_env, worker) => {
+    const view = await worker.request('pendientes')
+    assert.deepEqual(view.projects[0].questions, [])
+    assert.deepEqual(view.projects[0].en_espera, [row])
+  })
+})
+
+test('REQ-10: the waiting fields go from estado to the panel and an invalid one is dropped without losing its row', async () => {
+  const env = setupPanelEnv()
+  const row = {
+    run: 'run_closed', msg_id: 'msg_alta', created_at: '2026-01-02T10:00:00Z', session: null, profile: 'claude',
+    worktree: env.alpha, status: 'inactive', intent: 'intent/exportar/intent.md', questions: []
+  }
+  const good = { waiting: 'Espera tu respuesta: ¿Seguimos?', te_toca: true, waiting_msg: 'msg_ask', waiting_at: '2026-01-02T11:00:00Z' }
+  const bad = { waiting: 7, te_toca: 'sí', waiting_msg: 'otra cosa', waiting_at: 'ayer' }
+  const rows = [{ ...row, ...good }, { ...row, run: 'run_bad', ...bad },
+    { ...row, run: 'run_orphan', waiting: '', waiting_msg: 'msg_ask', waiting_at: good.waiting_at }]
+  writeFileSync(join(env.alpha, 'estado.json'), JSON.stringify({
+    ...fixture.alpha, caidos: rows, suspendidos: rows, dormidas: rows.map(item => ({ ...item, terminal: 'term_sleep' })),
+    en_espera: [
+      { run: 'run_closed', intent: row.intent, waiting: good.waiting, te_toca: true, waiting_msg: 'msg_ask' },
+      { run: 'run_bad', intent: row.intent, waiting: good.waiting, te_toca: 1, waiting_msg: 'otra cosa' }
+    ]
+  }))
+  const worker = await mountStarted(fixtureWorker(env.root), { host: env.host })
+  try {
+    const { projects: [project] } = await worker.request('pendientes')
+    const extras = (item: object) => Object.fromEntries(Object.entries(item)
+      .filter(([key]) => ['waiting', 'te_toca', 'waiting_msg', 'waiting_at'].includes(key)))
+    for (const list of [project.caidos, project.suspendidos, project.dormidas!]) {
+      assert.deepEqual(list.map(item => [item.run, extras(item)]),
+        [['run_closed', good], ['run_bad', {}], ['run_orphan', {}]])
+    }
+    assert.deepEqual(project.en_espera!.map(extras), [{ waiting: good.waiting, te_toca: true, waiting_msg: 'msg_ask' }, { waiting: good.waiting }])
+  } finally {
+    await worker.deactivate()
+    env.cleanup()
+  }
 })
 
 const tabNotice = { terminal: 'term_perm', name: 'orq-importar', kind: 'permiso', since: '2026-12-24T19:00:00Z' }
@@ -5077,4 +5271,55 @@ test('the bot forwards the open question but no tab notice', async () => {
     await worker.deactivate()
     env.cleanup()
   }
+})
+
+test('a panel reply that stays unread warns about it and takes its waiting row away', async () => {
+  await withWaiting({ conflicts: [], en_espera: [waitingRow('run_wait', alphaAsked.msg_id)] }, async (env, worker) => {
+    responsePython(env, 'echo \'{"reply_id":"msg_sent","canal":"panel","recorded":true,"en_espera":"recipient_delivery_held"}\'; exit 0')
+    const ui = await mount(panel, { host: mockHost({ requests: {
+      pendientes: () => worker.request('pendientes'),
+      responder: input => worker.request('responder', input)
+    } }) })
+    try {
+      assert.ok(ui.find({ type: 'Collapsible', label: /^En espera/ }))
+      await ui.press({ type: 'ListItem', text: /¿Importamos los datos\?/ })
+      await ui.press({ type: 'ListItem', text: 'a) CSV' })
+      assert.ok(ui.find({ type: 'Callout', text: /Quedó guardada, pero Orca todavía no le avisó/ }))
+      // The worker's own view has to drop the row, not only the panel's filter.
+      assert.deepEqual((await worker.request('pendientes')).projects[0].en_espera, [])
+    } finally { ui.unmount() }
+  })
+})
+
+test('a read already under way when the reply goes out does not bring the waiting row back', async () => {
+  await withWaiting({ conflicts: [], en_espera: [waitingRow('run_wait', alphaAsked.msg_id)] }, async (env, worker) => {
+    await worker.request('pendientes')
+    const hold = join(env.root, 'hold')
+    const held = join(env.root, 'held')
+    // The full read takes the report first and answers only once released.
+    const estado = join(env.root, 'scripts/estado')
+    writeFileSync(estado, readFileSync(estado, 'utf8').replace('print(pathlib.Path("estado.json").read_text())', `import time
+report = pathlib.Path("estado.json").read_text()
+if args == ["--json"] and os.path.exists(${JSON.stringify(hold)}):
+    pathlib.Path(${JSON.stringify(held)}).touch()
+    while os.path.exists(${JSON.stringify(hold)}): time.sleep(0.02)
+print(report)`))
+    writeFileSync(hold, '')
+    const later = performance.now() + 61_000
+    const clock = mock.method(performance, 'now', () => later)
+    const reread = worker.request('pendientes', { refresh: true })
+    try {
+      const limit = Date.now() + 20_000
+      while (!existsSync(held) && Date.now() < limit) await new Promise(resolve => setImmediate(resolve))
+      assert.ok(existsSync(held), 'the reread is waiting on its report')
+      assert.deepEqual(await worker.request('responder', { project: 'alpha', msg_id: alphaAsked.msg_id, action: 'reply', body: 'a) CSV' }), { ok: true })
+    } finally {
+      rmSync(hold, { force: true })
+      clock.mock.restore()
+    }
+    for (const view of [await reread, await worker.request('pendientes')]) {
+      assert.deepEqual(view.projects[0].questions, [])
+      assert.deepEqual(view.projects[0].en_espera, [])
+    }
+  })
 })

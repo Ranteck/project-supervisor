@@ -311,3 +311,15 @@ acá ya no se pueden consultar.
 
 **Pendientes aceptados**, en `intent/deuda.md`: la revisión de Codex y Antigravity, la prueba de lectura con cada uno y la cuenta
 del piloto.
+
+## 2026-12-25 · Antigravity: prueba de lectura y segunda lectura
+
+**Prueba de lectura, aprobada** (`ctx_cab8e0f2931e`, gemini-helium-xhigh): sin que el encargo nombrara la hoja, abrió `REVIEW.md`
+primero e informó las dos fallas, A y B.
+
+**Segunda lectura** (`ctx_381e99d94e69`, gemini-helium-xhigh, registrada como `r_b43968bc0a6a`):
+- **`REVIEW.md` de este repo:** aprobado con cambios. Aplicado: la pregunta sobre los estados de una pregunta omitía lectores
+  reales (`sin-mandar`, `control.py`, `cierre`, `medidas.py` y `traza`).
+- **Regla 6.8:** dos observaciones, sobre su precedencia y la rama de la que se lee la hoja. Denis la dejó como está (`msg_e259be338ca0`, a).
+- **`plan.md`:** cuatro observaciones, descartadas porque el plan ya se ejecutó y está archivado.
+- **La hoja del repo privado:** aprobada; el detalle no va en este repo.
