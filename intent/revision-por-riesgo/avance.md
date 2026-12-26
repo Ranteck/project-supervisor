@@ -412,3 +412,5 @@ deuda · código · impacto 2 · riesgo 2 · esfuerzo 3 · riesgos aceptados de 
   pasan a `test_guardia.py`.
 - **Falta:** respuesta a `msg_e926623485e4` y poner ese texto en `SKILL.md`; revisar el arreglo; `pr-review-toolkit`. A la deuda en el cierre: `orca repo
   list` con bytes inválidos corta la pasada de la guardia (anterior a este cambio).
+- **Regla aprobada por Denis** (`msg_e926623485e4`, a; respuesta `msg_1d9fce9f1449`): texto exacto en esa pregunta. Gate resuelto. Se lo pasé al worker
+  del arreglo, en un commit aparte; al revisar, comparar palabra por palabra.
