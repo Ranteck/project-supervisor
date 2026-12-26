@@ -42,6 +42,7 @@
 | 16 | medidas.py elige una sola señal de tokens y no avisa que el total puede ser parcial; metricas puede mostrar codex-auto-review como modelo | código | 2 | 2 | 2 | intent/telemetria-aislado/ | — |
 | 16 | CronCreate deja .claude/scheduled_tasks.lock y aislado lo toma como regla cambiada (activation_required): no arranca en ese worktree hasta tener permiso | código | 2 | 2 | 2 | intent/telemetria-aislado/ | — |
 | 16 | guardia: cambiar el workflow vigilado sin apagar supervisar.chequeos puede callar un rojo con id menor (riesgo aceptado, r_b1f120acb361) | código | 2 | 2 | 2 | intent/revision-por-riesgo/ | — |
+| 16 | los títulos de tarea llegan al panel sin filtro de secretos, solo sin caracteres de control y recortados | código | 2 | 2 | 2 | intent/observabilidad-panel/ | — |
 | 15 | «Modelo y effort por rol» de metricas lista modelos y efforts por separado; que el orquestador corrió en Fable xhigh solo se ve emparejado en Turnos (los 20 más caros), así que una sesión Fable xhigh barata no aparece | código | 2 | 1 | 1 | intent/ | — |
 | 15 | README de supervisar-orca: la barra de estado también cuenta conflictos; la tabla de permisos no dice todos los usos de settings:own, storage:own y terminal:send; y al tocar una opción con otra pregunta en cola el panel avanza antes de confirmar y no avisa (REQ-13) | documentación | 2 | 1 | 1 | intent/panel-auditoria/ | — |
 | 15 | supervisar: en foco, cada pregunta: que elige entre alternativas marca una opción con (recomendada); las de aprobación y los frenos no. Después del merge de segundo-plano y con OK de Denis | documentación | 2 | 1 | 1 | intent/archivo/supervisor-a-pedido/ | — |
@@ -59,6 +60,7 @@
 | 12 | siete módulos de supervisar/tests no se pueden correr adentro de aislado | pruebas | 2 | 2 | 3 | intent/dormidas-motivo/ | — |
 | 12 | reconocer.py:97 shortcut para preguntas partidas en dos líneas (se compara solo por la segunda) | código | 2 | 1 | 2 | intent/preguntas-al-panel/ | — |
 | 12 | medir.py:67 shortcut para sesiones abiertas en subcarpetas o worktrees fuera de ~/orca/workspaces | código | 2 | 1 | 2 | intent/preguntas-al-panel/ | — |
+| 12 | cada ronda de la línea de tiempo recalcula los trabajos abiertos y crece con proyectos y trabajos (unos 30 s la primera lectura) | arquitectura | 2 | 2 | 3 | intent/observabilidad-panel/ | — |
 | 10 | La plantilla de prueba final no dice desde dónde se corre orca plugin check (va en supervisar-orca, no en la raíz) | documentación | 1 | 1 | 1 | intent/ | — |
 | 10 | README.md:58 de la raíz dice Orca >=1.4.260 y el manifiesto de supervisar-orca pide 1.4.306 | documentación | 1 | 1 | 1 | intent/panel-auditoria/ | — |
 | 10 | Antigravity no puede certificarse dentro de aislado (necesita D-Bus y Secret Service): queda fuera como ejecutor en segundo plano | infraestructura | 3 | 2 | 4 | intent/segundo-plano/ | — |

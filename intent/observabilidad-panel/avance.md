@@ -968,3 +968,55 @@ causa: `codePattern` no admite `:` ni `/` y los tests usaban ids inventados, no 
 - **Sobre `ef4b1d12`:** `orca plugin check` con exit 0, `orca plugin test` 836/836 y `test_adversario_linea.py` 13 sin fallas. Paso 5 aceptado.
 - **Audits de `ef4b1d12`:** los tres aprobados, sin hallazgos. **Release fijado** en el catálogo (`contentHash` `18227834…`).
 - **Diff de docs leído entero** para publicar: sin secretos ni detalles de fallas de seguridad; la imagen usa nombres inventados.
+
+## 2026-12-26 · prueba final · run run_164aee6c97c5 · task_bad260617f4f
+
+Sonnet (`ctx_eb10b9ec9e45`), sobre `ebf2bedc` unido a `e630403a`, que ya es `main`. El filtro de la v1 es una lista de campos permitidos que incluye los títulos: la primera deuda no incumple la restricción.
+
+prueba final: aprueba · commit 59620c9ab42b991c7d8883a2196268bb165aa0ac
+git rev-parse HEAD y git status --porcelain (antes de probar) → exit 0, SHA indicado y árbol limpio
+nivel → exit 0 (foco; no corresponde firma verificar)
+grafos → exit 0
+en supervisar-orca/: orca plugin check → exit 0
+en supervisar-orca/: orca plugin test (sola) → exit 0 (836/836)
+bash tests/supervisar-orca-copia.sh → exit 0
+for c in 4b364e7 c2d2de75 1662354a 65f828d8; do git merge-base --is-ancestor $c HEAD && exit 1; done; true → exit 0
+python3 tests/ci.py supervisar/tests/{test_estado,test_estado_propiedades,test_estado_deuda_adversario,test_metricas}.py → exit 0
+python3 tests/ci.py supervisar/tests/{test_medidas,test_firma}.py → exit 0
+python3 tests/ci.py supervisar/tests/{test_aislado,test_freno,test_probar_frenos,test_guardia}.py → exit 0
+python3 tests/ci.py <resto de los archivos de supervisar/tests> → exit 0
+python3 tests/ci.py ai-native-sdlc handoff-clear intent jam-noctura orquestar supervisar-orca tests → exit 0 (las exclusiones son las declaradas en tests/ci-exclusiones.txt; supervisar-orca/test se cubre con orca plugin test)
+Datos reales → pasa (--recientes --json con 18 trabajos y detalle de menu-canales abierto, pestana-en-blanco y revision-por-riesgo cerrados: exit 0; solo campos del contrato, incluido el opcional incompleto; los cuatro tiempos suman duracion_s; tokens y costo igualan la suma de agentes y el total del Markdown)
+Privacidad → pasa (las salidas JSON no traen asuntos, cuerpos, handles ni rutas de disco; solo títulos de tareas como texto libre). Criterio a revisar: el Markdown de traza <slug>, usado para comparar totales, sí trae handles y rutas de disco y una tabla de preguntas. Es el formato v1, anterior a este intent, el panel no lo usa y el contrato limita la regla al JSON; si el escenario debía incluir el Markdown, esta línea sería falla.
+Escenario «Mirar un trabajo» → pasa (linea-panel.test.tsx: «starts folded ... refreshes on linea.changed», «detail shows four times...»; linea.test.ts: «rhythm: 4-minute refresh...»; test_traza.py: test_json_sin_senuelos_ni_langfuse_ni_colector, test_sesion_vieja_del_supervisor_no_es_consulta_ni_lleva_tokens_al_export...)
+Escenario «Qué trabajos salen» → pasa (test_traza.py: test_abierto_hasta_ahora_con_pregunta_de_dos_horas, test_recientes_json_abierto_cerrado_6_dias_archivado_y_excluye_8_dias)
+Escenario «Marcas y faltantes» → pasa (linea-panel.test.tsx: «detail shows four times... marks», «an incomplete token total says parcial...», «LineDetail renders standalone with all-null consumo...»; test_traza.py: test_dispatch_define_duracion_y_aceptacion_gana_al_worker_parado, test_consumo_parcial_suma_solo_valores_conocidos_y_separa_cache)
+Escenario «Cálculo lento o roto» → pasa (linea.test.ts: «slow and failing traza never block pendientes, responder, or vigia», «first request returns immediately as calculando...»; linea-panel.test.tsx: «row with error and cached trabajo...»; test_json_sin_senuelos_ni_langfuse_ni_colector)
+Primera entrega (motivos de cerradas y dormidas, Te toca, Trabajos quietos) → pasa (tests del plugin en verde: «REQ-1/REQ-5 e2e: a closed job shows its last motive», «REQ-1/REQ-2/REQ-3: a closed row says what it waits for, marks its turn», «sleeping jobs have their own folded group», «REQ-11: with questions, ... quiet jobs box»)
+Entrega → pasa (cinco campos completos; main 6465c1f ancestro de HEAD; adversario, /code-review high, pr-review y audits sobre ef4b1d12, último commit de supervisar-orca/, constan en avance.md; catálogo con commit a5de677f igual al git subtree split y contentHash 18227834… igual al de release-entry; 4b364e7 fuera de la historia)
+Pasos de Después del merge y captura real a 371 px → no verificable
+
+Revisión de cierre (agente en contexto nuevo, solo con el intent y el repo; ninguna línea no cumple):
+Resultado esperado · «por cada intent en curso y cerrados en 7 días, sin comandos» → cumple · traza --recientes --json 18 trabajos; lineReader del plugin con traza real dio 18 filas sin fallos; LineSection en panel.tsx
+Resultado esperado · «fases, sesiones y workers, con estado y duración» → cumple · 18 detalles exit 0; LineDetail los muestra
+Resultado esperado · «tiempo bloqueado» → cumple · respuesta_s y quieto_s reales; fila «bloqueado»
+Resultado esperado · «tokens y costo, con telemetría» → cumple · costo en 17 de 18, parciales marcados
+Resultado esperado · «marca sin entregar y repetido» → cumple · 23 sin_entregar y 123 repetido en datos reales
+Resultado esperado · «se actualiza sola» → cumple · ronda cada 4 min y linea.changed; no observó una segunda ronda real, la cubren los tests
+Resultado esperado · «trabajos en segundo plano informan tokens y costo» → cumple · aislado activa la telemetría; datos desde el 25/12 mayormente con consumo
+Resultado esperado · «cada cerrada muestra motivo o pregunta, o dice que no avisó» → cumple · waiting_text en estado y FallenRow en panel.tsx; hoy sin cerradas reales, sale del código y tests
+Resultado esperado · «cerradas y dormidas; cuando le toca, lo marca» → cumple · estado --json real y TurnLine
+Resultado esperado · vista pintada en Orca y captura a 371 px → no verificable · el plugin instalado no es este commit
+Usuarios y sistemas · «panel y scripts traza, estado, aislado» → cumple · cambios en esos componentes
+Restricciones · «mismo trace_id y mismos cálculos» → cumple · copias idénticas (supervisar-orca-copia.sh) y el panel solo formatea
+Restricciones · «no muestra prompts ni secretos» → cumple · campos elegidos en render_json y validados en linea.ts
+Restricciones · «no rompe preguntas ni vigía» → cumple · orca plugin test 836/836, incluido el de traza lento y roto
+Restricciones · «Langfuse opcional» → cumple · el panel llama traza sin --exportar
+Restricciones · «audits de Impeccable, Unslop y Unslop Anything antes del merge» → cumple · avance.md: audits de ef4b1d12 aprobados
+Fuera de alcance · los tres puntos → cumple · la línea solo lee; sin telemetría nueva de Antigravity
+Cambios · 2026-12-15, 2026-12-24 y 2026-12-25 → cumple · panel en Orca, telemetria-aislado archivado, marcas, corte de 7 días, primera entrega y recuadro Trabajos quietos
+Preguntas abiertas · «Ninguna» → cumple
+Flujo · traza → lineReader → filas → cumple · 18/18 sin errores
+Finalización · intent, spec y plan aceptados; plan hecho; nada sin commitear → cumple · solo queda un __pycache__ sin rastrear
+deuda · código · impacto 2 · riesgo 2 · esfuerzo 2 · los títulos de tarea llegan al panel sin filtro de secretos, solo sin caracteres de control y recortados
+deuda · arquitectura · impacto 2 · riesgo 2 · esfuerzo 3 · cada ronda recalcula los trabajos abiertos y crece con proyectos y trabajos (unos 30 s la primera lectura)
