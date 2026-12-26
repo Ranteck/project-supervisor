@@ -58,42 +58,42 @@ export type Linea = { filas: LineaFila[]; calculado: string | null; error?: stri
 // PluginPanelEvents: 'linea.changed': { ok: boolean }
 ```
 
-- [ ] Agregar los tipos; `linea.json` es un `Linea` con un trabajo en curso, uno cerrado, uno con `error` y uno con todo en `null`.
-- [ ] `orca plugin check` en `supervisar-orca/`: exit 0. Commit.
+- [x] Agregar los tipos; `linea.json` es un `Linea` con un trabajo en curso, uno cerrado, uno con `error` y uno con todo en `null`.
+- [x] `orca plugin check` en `supervisar-orca/`: exit 0. Commit.
 
 ### Tarea 2: corregir qué calcula `traza`
 **Archivos:** `scripts/traza`, `tests/test_traza.py`.
 **Produce:** en el modelo, `calculado`, `fase_actual`, `fases[].{estado,duracion_s}`, `tiempos`, `consumo`, `marcas`, y por participante `estado`,
 `duracion_s`, `aproximada`, `consumo`, `marcas`, con las reglas del contrato. `_construir_modelo_traza(slug, ahora=None)`: `ahora` es la hora del cálculo.
 
-- [ ] Tests, cada uno falla antes: abierto con una pregunta de hace dos horas da `respuesta_s == 7200`; un cerrado termina en su `cierre:` aunque llegue
+- [x] Tests, cada uno falla antes: abierto con una pregunta de hace dos horas da `respuesta_s == 7200`; un cerrado termina en su `cierre:` aunque llegue
   un aviso después; el inicio es la primera alta y una fase aceptada antes queda con `duracion_s is None`; la aceptación retirada vuelve la fase a «en curso»;
   cerrado, `fase_actual is None`; una pregunta abierta gana al trabajo estimado y no al medido; un mensaje sin entregar deja de contar con la señal
   siguiente del trabajo; los cuatro tiempos suman `duracion_s`.
-- [ ] Tests de agentes: una sesión del supervisor que habló con dos trabajos no es agente de ninguno; una consulta en un worktree dedicado con 1.000 tokens, sí, y con
+- [x] Tests de agentes: una sesión del supervisor que habló con dos trabajos no es agente de ninguno; una consulta en un worktree dedicado con 1.000 tokens, sí, y con
   999, no; un agente dura desde su primer despacho; `completed` con worker parado no lleva `sin_entregar`; parado sin aceptar, sí; llevan `repetido` un
   arreglo, un relanzado, una prueba final fallida y la segunda revisión del mismo título; un cancelado de un solo intento, no. Un handle conocido solo por el
   correo y otro orquestador que escribió no son agentes ni suman, tampoco en lo exportado: `test_otro_orquestador_con_alta_en_supervisor_no_cuenta_como_consulta`
   hoy exige lo contrario y se cambia por esa regla del contrato.
-- [ ] Tests de consumo: el total es la suma de los agentes; sin datos, `null` y `parcial`; un modelo sin tarifa deja `parcial` en el agente y en el trabajo.
-- [ ] Test de los otros dos lectores, `render_markdown` y `construir_otlp_payload`: con una fase en curso y otra pendiente (sin fecha ni commit) no fallan, no
+- [x] Tests de consumo: el total es la suma de los agentes; sin datos, `null` y `parcial`; un modelo sin tarifa deja `parcial` en el agente y en el trabajo.
+- [x] Test de los otros dos lectores, `render_markdown` y `construir_otlp_payload`: con una fase en curso y otra pendiente (sin fecha ni commit) no fallan, no
   exportan un tramo de la pendiente y dan a cada fase el inicio y la duración del modelo (hoy el tramo va de una aceptación a la siguiente).
-- [ ] Implementar. El Markdown muestra los mismos valores, con el total del consumo.
-- [ ] `python3 tests/ci.py supervisar/tests/test_traza.py`: todo pasa. Un test viejo que cambie por una regla del contrato se
+- [x] Implementar. El Markdown muestra los mismos valores, con el total del consumo.
+- [x] `python3 tests/ci.py supervisar/tests/test_traza.py`: todo pasa. Un test viejo que cambie por una regla del contrato se
   nombra en la entrega con su regla. Commit.
 
 ### Tarea 3: salida JSON, lista de recientes y velocidad
 **Archivos:** `scripts/traza`, `tests/test_traza.py`. Después de la 2.
 **Produce:** `traza --recientes --json` y `traza <ruta del intent> --json`, con la forma del contrato. Error: exit 1, stdout vacío y el evento en stderr.
 
-- [ ] Tests: salen el abierto y el cerrado hace 6 días y archivado, no el de hace 8; un proyecto sin supervisor da la lista vacía; JSON y Markdown del mismo caso
+- [x] Tests: salen el abierto y el cerrado hace 6 días y archivado, no el de hace 8; un proyecto sin supervisor da la lista vacía; JSON y Markdown del mismo caso
   dan los mismos números y `trace_id`; con textos señuelo en pregunta, respuesta, mensaje y cierre, ninguno aparece en stdout ni en stderr; las
   claves del JSON son exactamente las del contrato; sin claves de Langfuse ni colector, sale con 0.
-- [ ] Tests: con una sesión y una consulta reales, ningún handle (`term_…`) sale en el JSON; con `intent/a/b/intent.md` e `intent/a-b/intent.md`, cada ruta da su
+- [x] Tests: con una sesión y una consulta reales, ningún handle (`term_…`) sale en el JSON; con `intent/a/b/intent.md` e `intent/a-b/intent.md`, cada ruta da su
   propio run (hoy gana la primera que coincide).
-- [ ] Implementar eligiendo campos uno por uno, nunca volcando el modelo. El `id` de un agente es `span_id_para_registro(registro_id)`: hoy el de una
+- [x] Implementar eligiendo campos uno por uno, nunca volcando el modelo. El `id` de un agente es `span_id_para_registro(registro_id)`: hoy el de una
   consulta es su handle.
-- [ ] Recorrer la telemetría una sola vez, agrupada por terminal, en `_construir_modelo_traza`. `time traza segundo-plano --json`: hoy 17 s; meta, menos de 6 s, con la
+- [x] Recorrer la telemetría una sola vez, agrupada por terminal, en `_construir_modelo_traza`. `time traza segundo-plano --json`: hoy 17 s; meta, menos de 6 s, con la
   misma salida antes y después. Si no llega, informar el número y no seguir optimizando. Commit.
 
 ### Tarea 4: el worker del plugin
@@ -113,15 +113,15 @@ Ritmo: una vuelta lee `--recientes` y recalcula cada trabajo; hay una sola a la 
 - Se guarda por proyecto y `run`. Un trabajo no se repite solo cuando su propio detalle ya dice cerrado: si `--recientes` lo da por cerrado y lo guardado es de cuando
   estaba abierto, se recalcula. Un detalle cuyo `run` o `intent` no es el de `--recientes` se descarta.
 
-- [ ] Tests con reloj falso: el primer pedido vuelve sin esperar y con `calculando`; a los 4 minutos recalcula también sin agentes activos; con cero trabajos, y
+- [x] Tests con reloj falso: el primer pedido vuelve sin esperar y con `calculando`; a los 4 minutos recalcula también sin agentes activos; con cero trabajos, y
   con `--recientes` fallido, la vuelta siguiente descubre un alta nueva; una vuelta de 5 minutos no se superpone con otra; sin pedidos después del aviso final, no corre
   nada más; abierto, después cerrado y después un run nuevo del mismo intent dan cada vez los datos del suyo, y el cerrado corre una sola vez; nunca hay más de dos procesos.
-- [ ] Tests de fallas: uno que falla y otro de 20 s, y mientras tanto `pendientes` y `responder` contestan igual y el vigía corre; `version: 2` y JSON roto dan
+- [x] Tests de fallas: uno que falla y otro de 20 s, y mientras tanto `pendientes` y `responder` contestan igual y el vigía corre; `version: 2` y JSON roto dan
   `error` en su fila; un campo de más se descarta; sin el comando de Orca, `Linea.error` dice que hace falta una versión más nueva; si
   falla `--recientes` en un proyecto, `Linea.error` lo nombra y las filas del otro salen.
-- [ ] Test de registros: `linea.refresh` lleva `id`, `outcome`, `duration_ms`, cantidades y códigos; del stderr de `traza` solo se toma `code`; ni el
+- [x] Test de registros: `linea.refresh` lleva `id`, `outcome`, `duration_ms`, cantidades y códigos; del stderr de `traza` solo se toma `code`; ni el
   nombre ni el título señuelo aparecen.
-- [ ] Implementar; sumar los cuatro scripts a la lista de `supervisar-orca-copia.sh`. `orca plugin test`: todo pasa. Commit.
+- [x] Implementar; sumar los cuatro scripts a la lista de `supervisar-orca-copia.sh`. `orca plugin test`: todo pasa. Commit.
 
 ### Tarea 5: la sección en el panel
 **Archivos:** `src/linea-panel.tsx`, `src/panel.tsx`, `src/panel.check.ts`, `test/linea-panel.test.tsx`, `README.md`. Después de la 1 y con «Sin arrancar» y el arreglo del clic
@@ -134,13 +134,13 @@ por tono como un tinte, más suave que el dibujo: cada tramo lleva además el bo
 si hay, «N repetidos · N sin entregar». La barra no tiene texto accesible (`Box` no lo admite): los cuatro tiempos se leen en el detalle. Un agente
 `sin_entregar` lleva la marca y no repite el estado en palabras.
 
-- [ ] Tests: la fila de `linea.json` muestra nombre, duración, fase o «cerrado hace…», «bloqueado» igual a respuesta más quieto, costo y «2 repetidos · 1 sin entregar»;
+- [x] Tests: la fila de `linea.json` muestra nombre, duración, fase o «cerrado hace…», «bloqueado» igual a respuesta más quieto, costo y «2 repetidos · 1 sin entregar»;
   plegada no pide `linea`; abierta pide, y vuelve a pedir con `linea.changed`; `shares` con un tiempo de 0,2 % da 1 y suma 100; duración 0, sin barra;
   el proyecto se nombra solo si hay más de uno; la hora del cálculo está a la vista.
-- [ ] Tests del detalle: cuatro tiempos, tokens con la caché aparte, costo, fases y agentes de `linea.json`; «sin datos», «parcial», «aproximada», «última sesión» y
+- [x] Tests del detalle: cuatro tiempos, tokens con la caché aparte, costo, fases y agentes de `linea.json`; «sin datos», «parcial», «aproximada», «última sesión» y
   «sesión entera»; las marcas; «Volver» regresa a la lista. No hay ningún botón que actúe sobre un trabajo.
-- [ ] Test: con una fila en `error`, las preguntas y los grupos se ven como hoy.
-- [ ] Implementar y documentar la sección en el README. `orca plugin test` y `orca plugin check`: exit 0. Commit.
+- [x] Test: con una fila en `error`, las preguntas y los grupos se ven como hoy.
+- [x] Implementar y documentar la sección en el README. `orca plugin test` y `orca plugin check`: exit 0. Commit.
 
 ## Riesgos
 - «Sin arrancar» y el arreglo del clic (`fix/panel-clic-aviso`) tocan `panel.tsx` y `scripts/estado`: las tareas 1 a 4 no los tocan y arrancan con
