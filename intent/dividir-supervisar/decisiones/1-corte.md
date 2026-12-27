@@ -15,9 +15,12 @@ un archivo leído vuelve solo la ruta (medido por Fable el 2026-12-25).
 
 ## Elegida y por qué
 Dos archivos, `supervisor.md` y `orquestador.md`, como propuso Fable. En `SKILL.md` quedan el preámbulo, un bloque
-«Tu rol» arriba de todo, «Con cualquier nivel» y «Contexto». Tres cruces se resuelven así:
+«Tu rol» arriba de todo, «Con cualquier nivel» y «Contexto». Los cruces se resuelven así:
+- El formato de `pregunta:` y el de los links y comandos para Denis (paso 2 del orquestador) pasan a `SKILL.md`: el
+  supervisor hace preguntas propias (230 en su run, del 1 al 27/12, salieron de pestañas sin alta).
 - El chequeo de rama del paso 5 del supervisor, que también usa la mudanza del orquestador, pasa a `SKILL.md`.
 - Antes de contestar por reglas, el supervisor lee `orquestador.md`.
+- El paso 9, que explica los gates, queda en `orquestador.md`: el supervisor nunca usó uno (0 en su run).
 - `assets/segundo-plano.md`, que cita el paso 3 de `SKILL.md`, pasa a citar `supervisor.md`.
 
 La relectura tras un resumen la pide una línea fija en un hook `SessionStart` de `compact`, porque «recargá
@@ -32,5 +35,5 @@ divide. Si vuelven a ser frecuentes los resúmenes, se revisa la opción de dos 
 Revertir el cambio neto del rango mergeado y actualizar el plugin en los dos perfiles.
 
 ## Quién decidió
-Fable 5.2 propuso el corte (consulta del 2026-12-25) y el orquestador lo aplica, con el escenario de arranque del
-supervisor sumado. Denis lo aprueba con el spec.
+Fable 5.2 propuso el corte (consulta del 2026-12-25) y el orquestador lo aplica; Codex encontró el cruce de
+`pregunta:`. Denis lo aprueba con el spec.
