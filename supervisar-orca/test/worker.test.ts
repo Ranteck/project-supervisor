@@ -5595,3 +5595,98 @@ test('REQ-5: a tap does not lose the event waiting to be read', async () => {
     assert.equal(reads(), before + 1)
   })
 })
+
+test('REQ-5: same terminal and since with another pide or kind shows right away; unknown notice hides nothing', async () => {
+  await withTabNotices(async ({ worker, notices, tap, report, advance, bar }) => {
+    await tap()
+    assert.deepEqual(await notices(), [touchedPided])
+    assert.equal(bar(), '1 pregunta')
+
+    const otherPide = { ...pided, pide: 'editar un archivo' }
+    report([otherPide])
+    await advance(minute + 1)
+    assert.deepEqual(await notices(), [otherPide])
+    assert.equal(bar(), '2 preguntas')
+
+    await tap(otherPide)
+    assert.deepEqual(await notices(), [{ ...otherPide, tocado: true }])
+    const otherKind = { terminal: pided.terminal, name: pided.name, kind: 'auto_mode' as const, since: pided.since }
+    report([otherKind])
+    await advance(minute + 1)
+    assert.deepEqual(await notices(), [otherKind])
+    assert.equal(bar(), '2 preguntas')
+
+    const missing = { terminal: 'term_missing', since: pided.since }
+    assert.deepEqual(await tap(missing), { focused: true })
+    assert.deepEqual(await notices(), [otherKind])
+    assert.equal(bar(), '2 preguntas')
+    assert.ok(worker.logs.some(line => line.includes('"terminal":"term_missing"') && line.includes('"hidden":false')))
+  })
+})
+
+test('failed read: tapping the only notice keeps the bar at 1 pregunta with warning tone', async () => {
+  await withTabNotices(async ({ env, notices, tap, advance, bar }) => {
+    sourceState(env, { ...fixture.alpha, questions: [], conflicts: [], caidos: [], suspendidos: [], avisos_pestana: [pided] })
+    await advance(minute + 1)
+    await notices()
+    assert.equal(bar(), '1 pregunta')
+    env.failProjectList(true)
+    await advance(minute + 1)
+    await assert.rejects(notices)
+    await tap()
+    assert.equal(bar(), '1 pregunta')
+    assert.equal((env.host.callsOf('statusBar.update').at(-1) as { tone: string }).tone, 'warning')
+  })
+})
+
+test('REQ-3/REQ-4: tapping a notice and its 3-minute return both post pendientes.changed', async () => {
+  await withTabNotices(async ({ worker, notices, tap, advance, reads }) => {
+    await advance(0)
+    const afterTap = worker.posts.length
+    await tap()
+    assert.deepEqual(worker.posts.slice(afterTap), [{ event: 'pendientes.changed', payload: { ok: true } }])
+    await advance(2.5 * minute)
+    await notices()
+    await advance(0)
+    const readsBefore = reads()
+    const afterDeadline = worker.posts.length
+    await advance(0.5 * minute)
+    assert.equal(reads(), readsBefore)
+    assert.deepEqual(worker.posts.slice(afterDeadline), [{ event: 'pendientes.changed', payload: { ok: true } }])
+  })
+})
+
+test('REQ-3: asking pendientes right after a tap while a read is in flight answers without waiting and marks tocado', async () => {
+  await withResponseTransport('process', async (env, worker) => {
+    sourceState(env, { ...fixture.alpha, conflicts: [], caidos: [], suspendidos: [], avisos_pestana: [pided] })
+    await worker.request('pendientes')
+    const hold = join(env.root, 'hold')
+    const held = join(env.root, 'held')
+    const estado = join(env.root, 'scripts/estado')
+    writeFileSync(estado, readFileSync(estado, 'utf8').replace('print(pathlib.Path("estado.json").read_text())', `import time
+report = pathlib.Path("estado.json").read_text()
+if os.path.exists(${JSON.stringify(hold)}):
+    pathlib.Path(${JSON.stringify(held)}).touch()
+    while os.path.exists(${JSON.stringify(hold)}): time.sleep(0.02)
+print(report)`))
+    writeFileSync(hold, '')
+    const later = performance.now() + 61_000
+    const clock = mock.method(performance, 'now', () => later)
+    const reread = worker.request('pendientes', { refresh: true })
+    try {
+      const limit = Date.now() + 20_000
+      while (!existsSync(held) && Date.now() < limit) await new Promise(resolve => setImmediate(resolve))
+      assert.ok(existsSync(held), 'the reread is waiting on its report')
+      await worker.request('ir-a-pestana', { terminal: pided.terminal, since: pided.since })
+      let settled = false
+      const pending = worker.request('pendientes').then(result => { settled = true; return result })
+      const view = await Promise.race([pending, new Promise<undefined>(resolve => realTimeout(() => resolve(undefined), 1_000))])
+      assert.ok(settled && view !== undefined, 'pendientes answered while the read was still held')
+      assert.deepEqual(view.projects[0].avisos_pestana, [touchedPided])
+    } finally {
+      rmSync(hold, { force: true })
+      clock.mock.restore()
+    }
+    await reread
+  }, { results: { 'terminal.focus': { focused: true } } })
+})
