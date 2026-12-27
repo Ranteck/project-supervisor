@@ -149,7 +149,7 @@ Flujo · repetir los dos rojos y la llamada a orca → cumple · escenarios de a
 - **Integrado y publicado** con OK de Denis (`msg_05ca59fa15d6`, `msg_4d7b85fb10af`): previo `c1b18fdd`, nuevo `8e47bdf8`.
 - **Después del merge:** plugin actualizado a `8e47bdf8603b`, que usan los dos perfiles, con los cuatro textos adentro; avisados los
   orquestadores vivos (`aviso-frenada`, `preguntas-al-panel`).
-- **Comprobación:** `espejos` 52127461947 en verde. `chequeos` 52127461897 en `main`: en curso al escribir esto.
+- **Comprobación:** `espejos` 52127461947 en verde. `chequeos` 52127461897 en `main`: en verde, 1822 pruebas, 13 excluidas y 4 salteadas.
 - **Al archivar**, antes del push, `test_parser_avance_real_en_intent_archivo` dio rojo en la PC con este mismo archivo: había una nota
   entre el título de la prueba final y su primera línea. Se movió la nota; el test no cambió.
 
