@@ -120,3 +120,12 @@ integrados. Desde las 20:30, cuando se renueva la cuota, seguir la tanda «antes
   y arranque (100, según la decisión 2) en uso real, pasa cada registro por `lecturas` con el rol que le toca (E5 a y E108:
   ninguno; E63: `--por-reglas`) y frena en la primera que no cumpla. Esfuerzo del rol: supervisor y orquestador ejecutando
   en medium; arrancar un intent, spec o plan en high.
+- Primera tanda de `grupos`: resumen 10 de 10 y arranque 34 cumplieron; frenó en E5c-1. El agente cargó `SKILL.md` con `Read`
+  entero en vez de `Skill` y leyó `orquestador.md` entero antes de contestar: cumple REQ-4, pero `lecturas` solo reconocía la carga
+  por `Skill`. Falso positivo del lector, no del corte.
+  causa: `lecturas` exigía la herramienta `Skill` para saber de qué carpeta contar las partes · capa: test · cambio: `registro`
+  cuenta un `Read` entero del `SKILL.md` nuevo como carga, con test que fallaba antes (`8430cb9a`, `31d508a3`, merge `b265c69d`).
+  `contar` no cambia: una sesión real que lee el `SKILL.md` para editarlo no debe entrar al conteo semanal.
+- Como la skill no cambió (sin diff en `supervisar/skills` desde `cccafe3d`), el grupo no vuelve a cero: los 45 registros
+  guardados se volvieron a pasar por el lector nuevo y cumplen todos, y la tanda sigue desde E5c. En los aprobados con rol,
+  ninguno escribió un texto largo antes de leer su parte (revisado por script sobre el orden del registro).
