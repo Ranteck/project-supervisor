@@ -71,3 +71,23 @@ Denis como `pregunta:`, con la salvedad primero: si toca el aviso y no contesta,
 - **Para el encargo de la tarea 1** (supervisor, `msg_b8c608c37496`): el riesgo «dar por caído a uno que despierta» no lo frena siempre el OK de Denis, como dice el plan. Desde el
   2026-12-26 el supervisor retoma sin preguntar a los orquestadores de este proyecto que Orca no logra despertar, después de mirar que no haya un proceso con esa sesión.
   Probar bien el caso «despertando» y, ante la duda, no marcar caído.
+
+## 2026-12-27 · traspaso · sesión 7c6a9f4c-0019-43d7-8de7-388ce24969e1
+
+Motivo: plan aceptado; la ejecución sigue en medium. Nivel foco. Rama sin pushear. Sin workers, preguntas ni gates abiertos.
+
+**Hecho:** spec (`msg_518ea1853cb4`) y plan (`msg_3fee7368fa8d`) aceptados por Denis en el panel. Los cuatro pasos del plan están creados en `run_ad7ecafa0d3b`: paso 1
+`task_32eaa0fce25c`, paso 2 `task_7ee935f31947`, paso 3 `task_cf8ab7bcc70a`, paso 4 `task_3d7f63b10605`. Sin código tocado.
+
+**Decidido, para los encargos (no está en el plan):**
+- Paso 1: `is_live_terminal` queda como está; la caída se decide en el run, por la pestaña de su alta. Si se cambiara la regla general, las pestañas temporales «Supervisar · »
+  dejarían de contarse y una pregunta sin run se perdería. Vale también lo de `msg_b8c608c37496`, más arriba: ante la duda, no marcar caído.
+- Paso 2: el worker guarda `terminal + since` con su vencimiento y no lo borra porque falte en una lectura fallida. La barra no se actualiza mientras falla la lectura global, como hoy.
+- Paso 3: `Text` de Orca solo acepta `tone, muted, size, weight, truncate`; no hay límite de dos líneas.
+
+**Descartado:** milisegundos en `since` (dos carteles en el mismo segundo no pasan en el uso normal y el segundo vuelve a los 3 minutos); tocar `responder` (ante una
+pestaña con una shell sin agente, Orca ya avisa `recipient_delivery_held`).
+
+**Sin medir:** la fila de una sesión en `aislado`, la de una recién abierta y la de una que arranca tras un reinicio de la PC. Las dos primeras son el arranque del paso 1.
+
+**Lo próximo:** encargos de los pasos 1 y 2, en paralelo y cada uno en su worktree, con `repartir`; después el 3 y el 4. Lo que sigue está en «Entrega y vuelta atrás» del plan.
