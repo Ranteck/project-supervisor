@@ -1191,3 +1191,13 @@ identidad de git: así se habrían visto los cinco tests que pusieron `main` en 
   Lo propio de esa rama entró en `main` con otros commits; el único archivo que falta, `notas/contrato-preparado.md`, lo reemplazó `decisiones/1-contrato-de-la-linea.md`.
 - **Limpieza:** `preguntas-w`, integrado y limpio; `chequeos-traza` y `observabilidad-panel-final`, integrados, solo con un `__pycache__` sin seguimiento.
 - **Chequeos de GitHub:** `52028668986` (`144f2aea`), corriendo.
+
+## 2026-12-26 · cierre aceptado y limpieza · sesión aa847c35-4873-478c-9103-b26b34d9f640
+
+causa: sin confirmar, `ListItem` alinea el ícono con el borde de la fila y el `paddingY` del texto lo baja · capa: pendiente · cambio: el trabajo que retoca las filas lo comprueba con una captura antes y otra después
+
+- **Denis acepta cerrar así** (`msg_a40817b18d40`, a), con lo pendiente a la vista: el ícono, el corte de la pregunta y lo que no se vio en Orca real.
+- **Los dos retoques** van en un intent nuevo, junto con el pedido de que «Frenada por un permiso» se vaya al tocarla. Lo reparte el supervisor (`msg_728f3dd5a049`).
+- **Limpieza:** borrados los worktrees y ramas `observabilidad-panel/preguntas-w`, `fix/chequeos-traza`, `Ranteck/observabilidad-panel-final` y, con el OK de Denis (`msg_4769f3aaf419`, a), `observabilidad-panel/orq`
+  (`dd363ba4`, sin integrar). Workers del run, todos terminados.
+- **`main`** en `60374b79`: ya trae el arreglo de la exportación a Langfuse, que lleva el supervisor. Esta rama quedó encima, solo con registro.
