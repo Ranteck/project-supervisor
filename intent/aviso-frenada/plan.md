@@ -1,5 +1,5 @@
 # Plan: aviso-frenada (desde spec.md 2026-12-27 e intent.md 2026-12-26)
-Estado: borrador
+Estado: aceptado · Firmó: Denis (`msg_3fee7368fa8d`)
 
 **Contrato entre `estado`, worker y panel**
 - `estado` suma `pide`, opcional, al aviso `permiso`: el texto ya armado, desde `toolName` y `toolInput`, no desde `message`.
