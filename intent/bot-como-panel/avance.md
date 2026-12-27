@@ -195,3 +195,9 @@ Sin workers activos (el revisor terminó y se cierra solo), despertadores ni pro
 - Pedido del supervisor (`msg_acd2411548b2`): que un comentario en un ítem ya contestado le llegue a quien
   preguntó, también con capturas. Cambia REQ-12, así que necesita el OK de Denis. En evaluación; no frena
   las tareas 2 a 4.
+- Paso 1 aceptado: CI completa con 1837 corridas y solo el rojo esperado del catálogo. Tareas 2 (`ctx_5e2a31a37c24`,
+  worktree `bcp-t2`) y 4 (`ctx_4ece0b041b00`, `bcp-t4`) en curso, las dos con Antigravity.
+- Preguntado a Denis (`msg_aa807a32de9b`, gate en el paso 5): enmienda de REQ-12 en `enmienda-req12.md`. Con «a»: pasarla al
+  spec y al plan como tarea 6 y crear su paso. Con «b»: queda el REQ-12 aprobado.
+- Para la prueba en el celular (`msg_35971363de86`): sumar un texto propio en una pregunta con opciones, que hoy se
+  pierde.
