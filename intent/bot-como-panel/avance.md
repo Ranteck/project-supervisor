@@ -156,3 +156,8 @@ prueba de la fila están cerradas; el run descartable `run_6a05c17f2742` lo borr
   tarea 4 no arranca sin su OK.
 - Revisión fresca del plan en curso (Codex, `ctx_3b65a33bb1dc`, solo lectura). Los pasos se crean después,
   porque copian el texto del plan.
+- Revisión fresca del plan (Codex, gpt-6.2-sol, `ctx_3b65a33bb1dc`): aprobado con cambios. Verificados en el
+  código, se aplicaron: el cierre después de pedir una reapertura, el ítem que no coincide y no tiene
+  arreglo, `tab` en `save`, la condición para enlazar, el corte de una opción sin espacios, los tests actuales
+  que cambian y `replyBodyError` sin tocar. Riesgo aceptado: Orca rechaza el enlace al crear el ítem y la
+  pregunta sale sin fila.

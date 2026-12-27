@@ -1,7 +1,8 @@
 # Plan: el bot explica cada pregunta como el panel (desde spec.md e intent.md, 2026-12-27)
 Estado: aceptado
 Aprobado por Denis el 2026-12-27 en la versión `9d9a8afe` (`msg_898b0c19db04`, a). Falta su OK para lo
-agregado después: en la tarea 4, «Cuando la pregunta cambia de pestaña». La tarea 4 no arranca sin él.
+agregado después: en la tarea 4, «Cuando la pregunta cambia de pestaña»; en la tarea 3, lo que corrigió la
+revisión del plan (`ctx_3b65a33bb1dc`). La 3 y la 4 no arrancan sin él; la 1 y la 2 sí.
 
 > Para quien ejecuta: cada `### Tarea <n>` es un paso del run; la hace un worker con
 > `superpowers:test-driven-development`, sin delegarla. El orquestador revisa el diff y corre los checks.
@@ -32,7 +33,8 @@ la pregunta pasa a otra pestaña, crea otro y le pide al bot que lo enlace al mi
   (tarea 2).
 - El plugin se reinicia mientras manda un texto libre: no lo da por perdido ni lo repite (tarea 2).
 - Contesta mal dos veces seguidas: el ítem vuelve las dos veces, con el motivo de cada una (tarea 3).
-- La misma pregunta se contesta desde el panel mientras el ítem se reabre: se cierra (tarea 3).
+- La misma pregunta se contesta desde el panel mientras el ítem se reabre: se cierra, aunque el bot todavía no
+  lo haya reabierto (tarea 3).
 - La pestaña se cierra justo antes de publicar: la pregunta sale igual, sin fila (tarea 4).
 - El orquestador se traspasa con la pregunta abierta y Denis contesta en ese mismo minuto: la respuesta
   llega una vez y el ítem no se reabre por el enlace (tarea 4).
@@ -81,6 +83,16 @@ Todos por pedido del spec; el resto queda igual.
 - «review 3.2: treats terminal.create failure…» y su par: el envío incierto deja un comentario (REQ-7).
 - «a forged choice cannot consume…»: ese ítem se reabre una vez con su motivo (REQ-7); la elección
   falsa sigue sin mandarse.
+- `mockItem` de `worker.test.ts` y `adversario.test.ts`, y los ítems armados a mano ahí: el título pasa a ser
+  `brief.title` (REQ-2, REQ-3). En `adversario.test.ts`, «handwritten label» y «handwritten prefix» ahora
+  se mandan (REQ-5); los demás casos de esa tabla siguen rechazados.
+- «rejects a different full description…»: dos proyectos ya no dan la misma pregunta (REQ-2). El caso se
+  conserva con dos preguntas del mismo proyecto que se ven igual y difieren en la descripción.
+- «normalizes button whitespace and pipes and truncates…»: cambia dónde se corta (REQ-3).
+- Los que buscan el código en el aviso (`/'respondida'/`, `/fallo_envio/`, la prueba directa de
+  `noteBotItem`) buscan el texto de la tabla de la tarea 3; los de «respuesta_sin_confirmar» que esperan cero
+  avisos esperan uno (REQ-7).
+Cada tarea ajusta los suyos y nombra en su entrega cuáles tocó y por qué.
 
 ## Tareas
 La 1 va primero. Después van en paralelo la 2 y la 4, cada una en su worktree, y al final la 3 y la 5.
@@ -100,6 +112,9 @@ La 1 va primero. Después van en paralelo la 2 y la 4, cada una en su worktree, 
 
 **Textos exactos** (`<quien>` es `askerName(orchestrator)`):
 - Pregunta: `<proyecto>: <pregunta>`, sin la marca de reemplazo y sin agregarle «?».
+- Cortes: `cutAtWord`; si deja menos de la mitad del tope (un texto sin espacios, como un enlace), se corta por
+  carácter con `safeSlice` y «…», para no dejar un botón que diga solo «a)…». Va en `bot.ts`; el helper del
+  panel no cambia.
 - Comentario, separado por renglones vacíos: resumen; contexto si no es ruta;
   `Tu respuesta le llega a <quien>, de <proyecto>.`
 - `closedNotice`: `Este ítem está cerrado: lo que comentes acá no le llega a <quien>. Escribile en su pestaña.`
@@ -118,7 +133,8 @@ assert.ok(!brief.body.includes('intent/private/plan.md')) // contexto que es rut
 ```
 
   Más: 300 caracteres salen enteros; con 600 y espacios, `ask` ≤ 500, `title` ≤ 200 y los dos terminan
-  en una palabra entera y «…»; `orq-?` se nombra «quien preguntó»; sin resumen ni contexto, el
+  en una palabra entera y «…»; una opción `a) ` más 200 letras sin espacios sale de 150 y manda la opción
+  entera; `orq-?` se nombra «quien preguntó»; sin resumen ni contexto, el
   comentario es solo quién recibe; `closedNotice` está en la descripción y en el encargo.
 - [ ] **Paso 2:** en `test_freno.py`, pasar por `estado.question_fields` el cuerpo que arma
   `freno pedir`: dos opciones, contexto vacío y ningún `{` en opciones ni resumen.
@@ -131,12 +147,13 @@ assert.ok(!brief.body.includes('intent/private/plan.md')) // contexto que es rut
   `feat(supervisar-orca): explain each question in the bot item`.
 
 ### Tarea 2: una respuesta escrita llega
-**Archivos:** `src/bot.ts` (`ownerChoice`, `replyBodyError`), `src/fuentes.ts` (`botRead`),
+**Archivos:** `src/bot.ts` (`ownerChoice`), `src/fuentes.ts` (`botRead`),
 `src/bot-worker.ts` (rama `respondiendo` con la pregunta cerrada), tests.
 
 **Consume:** `PublishedQuestion` de la tarea 1. **Produce:** `ownerChoice` con la misma firma.
 
-**Reglas:** el texto se pasa a un renglón antes de medirlo, también en `botRead`. La opción se busca por
+**Reglas:** el texto se pasa a un renglón antes de medirlo, también en `botRead`; `replyBodyError` no cambia,
+porque también valida lo que manda el panel. La opción se busca por
 su lugar en `brief.buttons`, no recalculando el botón. Un botón exacto manda la opción entera; dos
 opciones distintas con el mismo botón se rechazan; cualquier otro texto se manda tal cual.
 
@@ -149,6 +166,7 @@ assert.deepEqual(choose(' \n '), { eventId: choice.id, rejected: 'multilinea' })
 assert.deepEqual(choose('x'.repeat(501)), { eventId: choice.id, rejected: 'largo' })
 ```
 
+  501 caracteres que en un renglón quedan en 500 se mandan, también pasando por `botRead`.
   En `worker.test.ts`: una marca escrita a mano con el formato viejo (título igual a la pregunta,
   opción cortada a 149 más «…») manda la opción entera con el botón, y el texto libre con «Otra
   opción…». Un reinicio con `answer: 'respondiendo'` y `free_text` igual a lo escrito en el ítem queda
@@ -162,7 +180,8 @@ assert.deepEqual(choose('x'.repeat(501)), { eventId: choice.id, rejected: 'largo
 **Archivos:** `src/bot.ts`, `src/fuentes.ts` (`noteBotItem`), `src/bot-worker.ts`, tests.
 
 **Produce:**
-- `noteText(reason: Reason | 'sin_confirmar', orchestrator: string): string`
+- `noteText(reason: Reason | 'sin_confirmar' | 'item_distinto', orchestrator: string): string`
+- `Sent.noted?: boolean | 'reabrir'`: cuál fue el último aviso; `true` en una marca vieja vale como hoy.
 - `ItemNote = { action: 'cerrar' | 'avisar'; text: string } | { action: 'reabrir'; text: string; publication: PublishedQuestion; recommended: number | null }`
 - `noteBotItem(orca, workspaceId, own, bot, item: number, note: ItemNote): Promise<void>`
 
@@ -171,6 +190,7 @@ assert.deepEqual(choose('x'.repeat(501)), { eventId: choice.id, rejected: 'largo
 | `largo` | reabrir | Tu respuesta pasa de 500 caracteres y no se mandó. Escribila más corta. |
 | `multilinea` | reabrir | Tu respuesta llegó vacía y no se mandó. |
 | `opcion_invalida` | reabrir | No se pudo saber qué opción elegiste. Escribí su letra o contestá en la pestaña. |
+| `opcion_invalida`, sin arreglo | reabrir | Este ítem se publicó distinto de la pregunta y no puede llevar tu respuesta. Contestá en la pestaña de `<quien>`. |
 | `fallo_envio` | reabrir | Orca no pudo entregar tu respuesta. Contestá de nuevo. |
 | `sin_confirmar` | avisar | No se sabe si tu respuesta le llegó a `<quien>`. No se volvió a mandar: fijate en su pestaña. |
 | `respondida` | cerrar | Esta pregunta ya se contestó desde otro lado. |
@@ -182,14 +202,23 @@ assert.deepEqual(choose('x'.repeat(501)), { eventId: choice.id, rejected: 'largo
 `--status in-progress` y después `--status needs-you` con el motivo y la misma pregunta, opciones y
 recomendada. Una marca `rechazada` acepta una elección con otro `eventId`, y al tomarla limpia
 `reason` y `noted`. Si Orca rechaza el aviso (`orca_command_failed`), se reintenta en el ciclo
-siguiente; con otro error no, para no publicar dos veces. Una respuesta en un ítem que no coincide con
-lo pedido se trata como `opcion_invalida`: se reabre una sola vez y no gasta la elección.
+siguiente; con otro error no, para no publicar dos veces.
+- **La pregunta cierra después de pedir la reapertura:** el motivo del cierre reemplaza al del rechazo y «cerrar»
+  sale siempre, aunque el ítem todavía figure cerrado: el bot atiende los avisos en orden. La marca no se
+  borra hasta mandarlo; si Orca lo rechaza, se reintenta.
+- **El ítem no coincide con lo pedido:** se reabre una sola vez y no gasta la elección. Si solo difieren la pregunta
+  o los botones, repetirlos lo arregla y una segunda respuesta vale. Si difieren el título o la descripción, o
+  el ítem fue editado, no tiene arreglo: va el texto «sin arreglo». `mark.item` no apunta a ese ítem, así
+  que se sigue buscando el válido; al encontrarlo se limpia `noted`. Si la pregunta cierra, ese ítem también.
 
 - [ ] **Paso 1:** tests que fallan en `worker.test.ts`: 501 caracteres dan un aviso «reabrir» con el
   texto de la tabla y la pregunta exacta; tras una nueva publicación, una segunda respuesta larga da
   otro aviso y una tercera válida se manda una sola vez; `fallo_envio` reabre; un envío incierto da un
-  solo «avisar» y ningún reenvío; contestada en el panel mientras se reabre, da «cerrar»; un aviso
-  rechazado por Orca se repite una vez.
+  solo «avisar» y ningún reenvío; contestada en el panel después de pedir la reapertura da «cerrar» con «ya se contestó desde otro lado»,
+  con el ítem en `done` y con el ítem ya en `needs_you`, y se repite si Orca rechazó ese aviso; un aviso
+  rechazado por Orca se repite una vez; con los botones cambiados, la segunda respuesta llega; con el título
+  cambiado o el ítem editado sale el texto «sin arreglo» una vez, y un ítem válido que aparece después se
+  contesta normal.
 - [ ] **Paso 2:** verlos fallar. **Paso 3:** implementar. **Paso 4:** todo verde.
 - [ ] **Paso 5:** commit `fix(supervisar-orca): reopen the bot item when an answer is not delivered`.
 
@@ -200,7 +229,8 @@ lo pedido se trata como `opcion_invalida`: se reabre una sola vez y no gasta la 
 - `tabDispatch(orca, workspaceId, own, bot, terminal: string, title: string): Promise<string>`, que da
   `dispatch:ctx_…`.
 - `linkBotItem(orca, workspaceId, own, bot, item: number, link: string): Promise<void>`
-- `Sent.tab?: string`: la terminal a la que apunta la fila más nueva; `storedMark` la lee.
+- `Sent.tab?: string`: la terminal a la que apunta la fila más nueva. La escribe `save`, que guarda solo los
+  campos que nombra, y la lee `storedMark`.
 
 **Reglas:** en una sola terminal temporal, `run-create` con objetivo `bot: ir a la pestaña`,
 `task-create` con el título recibido (`Ir a la pestaña` al publicar), `dispatch` sin `--inject` y `task-update --status completed`.
@@ -211,12 +241,13 @@ terminal no se llama; si falla, se publica sin fila, `tab` queda vacío y se reg
 **Cuando la pregunta cambia de pestaña** (traspaso, o despertó en otra): `estado` ya da la pestaña que la
 atiende. En cada ciclo, después de procesar la respuesta, si `question.terminal` no es `null` y difiere de
 `tab`, el plugin guarda `tab`, crea el despacho con título `Ir a la pestaña nueva · <HH:MM>` y le manda
-al ítem el aviso `Enlazar pestaña`. Solo con el canal del bot activo, la pregunta abierta, el ítem publicado y
-abierto, y sin una respuesta tomada o por tomar (una marca `rechazada` sí vale: el ítem se reabrió).
+al ítem el aviso `Enlazar pestaña`. Solo con el canal del bot activo, la pregunta abierta, el ítem igual a lo
+pedido (`linked`) y en `needs_you`, y su última pregunta sin respuesta de Denis (`ownerEvent`). Así espera
+a que termine una respuesta en curso, un `busy` o una reapertura.
 - Es un intento por pestaña. Si falla, queda la fila anterior y un `bot.link` con el código; no toca
   `answer`, `reason` ni `noted`, ni marca el ciclo como fallido.
-- La regla también le da su fila a un ítem publicado antes de instalar, y un segundo intento a uno que
-  salió sin ella.
+- La regla también le da su fila a un ítem publicado antes de instalar, y un segundo intento a uno cuyo
+  despacho falló al publicar.
 - Quedan dos filas: Orca no deja sacar ni mover un enlace. En el celular la nueva sale primera, y el título
   dice cuál es; en la PC sale última. Tocar la vieja avisa que esa pestaña ya no está.
 - Texto del aviso: `Corré una sola vez "orca bot item link <n> <link>", con el número del ítem al que llegó
@@ -229,7 +260,8 @@ abierto, y sin una respuesta tomada o por tomar (una marca `rechazada` sí vale:
   Del traspaso, en `worker.test.ts`: la pregunta pasa de `term_a` a `term_b` y sale un despacho a `term_b` y un
   solo aviso; el ciclo siguiente no manda nada; el botón tocado después manda la opción exacta. Si el
   despacho o el aviso fallan, la respuesta se manda igual y la marca solo cambia en `tab`. Con terminal
-  `null`, ítem cerrado o una respuesta leída en ese ciclo, no sale nada. Una marca vieja sin `tab` recibe una
+  `null`, ítem cerrado, una respuesta leída en ese ciclo o que quedó en `busy`, o una reapertura pedida y no
+  hecha, no sale nada; con el ítem ya reabierto, sí. Tras reiniciar el plugin no se repite. Una marca vieja sin `tab` recibe una
   fila. En `bot.test.ts`: un evento `linked` después de la pregunta no invalida la elección.
 - [ ] **Paso 2:** verlos fallar. **Paso 3:** implementar. **Paso 4:** todo verde.
 - [ ] **Paso 5:** commit `feat(supervisar-orca): link the asking tab from the bot item`.
@@ -255,6 +287,8 @@ abierto, y sin una respuesta tomada o por tomar (una marca `rechazada` sí vale:
   ítem lo enlace.
 - Tras un traspaso, la fila nueva tarda hasta un minuto más un turno del bot; mientras, está solo la vieja.
   Cada traspaso con una pregunta abierta suma una fila y un turno.
+- Si Orca rechaza el enlace al crear el ítem, la pregunta sale sin fila hasta el próximo cambio de pestaña. Queda
+  como riesgo aceptado: se contesta igual.
 - Si Orca se reinicia y cambia los ids de las terminales, puede sumarse una fila de más, que también sirve.
 - Un ítem que el bot ya había rechazado antes de instalar esto no se reabre solo.
 
