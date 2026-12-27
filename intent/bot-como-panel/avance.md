@@ -242,7 +242,7 @@ para todas las tareas.
   una línea de detalle. Pregunté si sumarla como tarea 7 (`msg_ae950b552911`); Denis lo retiró antes de contestar, porque el celular
   ya marca «Recomendado» (`msg_75432a0730c9`). Pregunta anulada, gate resuelto, sin cambios en spec ni plan.
 - Arreglo 2 entregado (`ctx_69b9bd62a687`) y revisado: bien. Le sumé `Severity: menor`, ahora `a0f4096e`. Mis checks del plugin
-  quedaron corriendo en segundo plano (`/tmp/bcp-t2-mytest.json`): mirarlos antes de integrar.
+  sobre `a0f4096e`: `orca plugin test` 888 de 888 y `ok: true`. De `plugin check` solo quedó la cola de la salida: repetirlo.
 - Arreglo 4 entregado (`ctx_8d15431d2371`, `477efe28`), sin aceptar: `close_task` deja a `task-update` 2 s aunque sobre plazo, y con
   carga pierde el enlace. Brief listo en `~/.cache/bot-como-panel/arreglo4b.md`, sin despachar: `repartir despachar --tipo arreglo
   --sonnet-alcanza --worktree path:…/bcp-t4 --titulo "arreglo paso 4: conservar el plazo del cierre" --parent task_672775e52632`.
