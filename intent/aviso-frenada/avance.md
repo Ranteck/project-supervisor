@@ -91,3 +91,10 @@ pestaña con una shell sin agente, Orca ya avisa `recipient_delivery_held`).
 **Sin medir:** la fila de una sesión en `aislado`, la de una recién abierta y la de una que arranca tras un reinicio de la PC. Las dos primeras son el arranque del paso 1.
 
 **Lo próximo:** encargos de los pasos 1 y 2, en paralelo y cada uno en su worktree, con `repartir`; después el 3 y el 4. Lo que sigue está en «Entrega y vuelta atrás» del plan.
+
+## 2026-12-27 · pasos 1 y 2 lanzados · sesión ee7ef73d-ab30-443a-8d3c-a0468292d75a
+
+- `main` (`8e47bdf8`) integrado: trae el corredor de pruebas que tapa la configuración de la PC y pone un `orca` falso.
+- Medidas la sesión nueva y la de `aislado` (final de `relevamiento.md`): la regla de la caída queda como dice el plan.
+- Paso 1: `ctx_95cdcc812ab1`, rama `feat/aviso-frenada-p1`. Paso 2: `ctx_d546532a7d8a`, rama `feat/aviso-frenada-p2`. Los dos en Sonnet medium.
+- **Lo próximo:** revisar cada entrega (8.2), integrarla acá, borrar su worktree y lanzar el paso 3.

@@ -78,3 +78,9 @@ Dos pestañas de Claude dormidas por Orca; a una se le apartó la transcripción
 - Hoy `estado` da por viva a la no reanudada: su regla solo mira `verdict` y `connected`.
 - `terminal send` a la que no reanudó tardó 1 minuto y dio `runtime_timeout`.
 - Sin medir: el instante en que despierta la de control (cayó entre dos muestras) y el arranque de Orca tras un reinicio de la PC.
+
+### Lo que faltaba medir, 2026-12-27
+- Sesión recién abierta, normal y en `aislado`: `ptyId` sí, `connected: true`, `verdict: live`. `agentIdentity` falta en la primera muestra y ya está a los 3 segundos,
+  antes de que un orquestador pueda mandar su alta. `aislado` no cambia nada.
+- De las 15 pestañas con proceso de ese momento, dos no traen `agentIdentity`: shells sin agente y sin alta. Ningún orquestador vivo caería con la regla nueva.
+- Sigue sin medir: el arranque de Orca tras un reinicio de la PC.
