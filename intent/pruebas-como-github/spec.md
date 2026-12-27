@@ -1,5 +1,5 @@
 # Spec: que las pruebas en la PC vean lo que falla en GitHub (desde intent.md 2026-12-26)
-Estado: borrador
+Estado: aceptado
 
 ## Requisitos
 - REQ-1 MUST: el comando de pruebas de este repo corre siempre, en la PC y en GitHub, sin el Orca
