@@ -49,3 +49,16 @@ Orca los muestra todos como `ready`: el orden lo da esta tabla, no Orca.
 **Decisiones y descartes nuevos:** ninguno. **Hallazgos abiertos:** ninguno. **Preguntas abiertas:** ninguna.
 
 **Lo próximo:** lanzar los workers de los pasos 1 y 2 a la vez, cada uno en su worktree con base en `feat/dividir-supervisar`.
+
+## 2026-12-27 · ejecución · sesión a0432823-6d7a-4ff8-bbe4-f2fecbde409d
+**Pasos 1 y 2 lanzados a la vez**, los dos en Sonnet medium con la cuenta personal, desde `b166174e`:
+
+| Paso | Despacho | Worktree y rama |
+| --- | --- | --- |
+| 1 | `ctx_865d2bd25fd3` | `dividir-supervisar-p1` |
+| 2 | `ctx_e093e79a4b70` | `dividir-supervisar-p2` |
+
+Comprobado: `supervisar/` y `.claude-plugin/` son iguales en `63185a82` y en la base, así que esa versión sirve para
+`comparar-corte` y para las corridas «antes». El freno ya protege los archivos nuevos: cubre todo lo que está en `skills/`.
+
+**Lo próximo:** revisar cada entrega, integrarla en `feat/dividir-supervisar` y, con el paso 1 aceptado, lanzar las corridas «antes».
