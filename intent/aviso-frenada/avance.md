@@ -20,3 +20,37 @@ Motivo: contexto sobre el umbral, antes de escribir el spec. Nivel foco. Rama si
 
 **Lo próximo:** cerrar lo abierto, escribir spec y plan en borrador y mandárselos juntos a Denis como `pregunta:`, con la salvedad primero: si toca el aviso y no contesta, durante el
 plazo nada le muestra que la pestaña sigue frenada. Sin tocar código hasta su OK.
+
+## 2026-12-27 · traspaso · sesión d7069031-8118-4f7b-93fa-959f5d3bc8e3
+
+Motivo: contexto sobre el umbral. Nivel foco. Rama sin pushear. Sin workers, tareas, preguntas ni gates abiertos.
+
+**Hecho:** `spec.md` y `plan.md` en borrador, sin revisar y sin mostrar a Denis. Lo medido, en `relevamiento.md`, «Cerrado el 2026-12-27».
+
+**Decidido, con su evidencia en el relevamiento:**
+- Plazo de 3 minutos, igual para los tres tipos de aviso.
+- El worker marca el aviso (`tocado`) en vez de sacarlo de la vista: el panel distingue «tocado» de «destrabado», y la pista se puede mostrar sobre los grupos.
+- Clave: `terminal + since`. Corrige la propuesta del relevamiento, que sumaba `kind` y `pide`.
+- Al vencer el plazo, el worker vuelve a leer: así se sabe si el cartel sigue abierto. Con temporizador propio, porque `schedule()` pisa el que haya pendiente.
+- Corte en 76. «dentro de 0 s»: `key` con la hora en `RelativeTime`.
+
+**Descartado:** armar `pide` desde `message` (lo escribe Claude Code y sus nombres no son los de las herramientas); una línea que avise «vuelve en 3 minutos»
+(nadie la pidió; queda como salvedad para Denis); restar un segundo a la hora de la cabecera (el atraso llega a 15 s).
+
+**Abierto: punto 5, sin reproducir.** La hipótesis de `ptyId` nulo del relevamiento es dudosa:
+- La memoria 40621 dice que en la pestaña que no reanudó quedó una shell, así que puede tener `ptyId`, igual que una despierta sin foco (`connected: false`,
+  `unverifiable`). No anotó `ptyId`.
+- Leído en Orca 1.4.323: `ptyId` nulo da `exited`, salvo mientras está `starting` o `resuming`, que da `unverifiable` y `connected: false`. O sea que `ptyId` nulo con
+  `unverifiable` también se ve unos segundos en una que está despertando bien.
+- Candidata a mirar: `agents[]` de `orca worktree ps` (`hasLivePty`, `state`, `programStatus`) y `agentIdentity`.
+
+**Medición:** `prueba-permiso` (quieta desde las 10:33) y `prueba-control` (`term_45e8f7f4-7403-419c-9263-8811e260fa93`, sesión `39927034-08af-482a-bbdf-dd111f7400c7`,
+quieta desde las 10:37) se duermen tras unos 30 minutos sin foco. Con las dos dormidas:
+1. Guardar la fila de `terminal list` y la de `worktree ps` de cada una.
+2. Apartar la transcripción de `prueba-permiso`: confirmar antes su id de sesión (probable, sin confirmar: `0e611738-1104-4e93-a235-c8bc90274999`).
+3. Despertar las dos con `orca terminal send --terminal <t> --text $'\x15'`, sin `--enter`, y guardar las dos filas cada segundo durante 1 minuto, y otra vez a los 5.
+4. Buscar qué separa a la que falló de la de control, también mientras despierta. Si nada las separa, decirlo en el spec y replantear REQ-11.
+5. Devolver la transcripción, cerrar las dos pestañas y borrar `/var/tmp/aviso-prueba*` y `/var/tmp/traspaso-aviso-frenada*.txt`.
+
+**Lo próximo:** la medición; ajustar REQ-11, la tarea 1 y sus archivos; una revisión fresca de solo lectura de spec y plan (`repartir`, tipo revisión); y mandarlos juntos a
+Denis como `pregunta:`, con la salvedad primero: si toca el aviso y no contesta, durante 3 minutos nada le muestra que la pestaña sigue frenada. Sin tocar código hasta su OK.

@@ -45,3 +45,18 @@ montar al cambiar de proyecto. Molde: `reopened` y `visible()`.
 Pestaña `prueba-permiso` (`term_a8bf155c-8020-4700-aef5-6f2212e5ec1c`, Claude Haiku, este worktree), quieta desde las 10:33: Orca duerme a un agente quieto tras unos 30 minutos
 fuera de foco. Cuando dé `ptyId` nulo, `connected: true`, `verdict: exited`: apartar su transcripción, mandarle texto para despertarla y anotar la fila de `orca terminal list`
 y lo que diría `estado`. Después, devolver la transcripción, cerrar la pestaña y borrar `/var/tmp/aviso-prueba*`.
+
+## Cerrado el 2026-12-27, segunda sesión
+- **Carteles seguidos** (pestaña descartable, dos Bash en paralelo, un Write y un WebFetch de un subagente): entre uno y otro Orca siempre pasa por
+  `programStatus: working`, y cada cartel trae otra hora. En el Write cambió solo la de `mainAgent` y en el del subagente solo la de arriba:
+  `agent_activity` ya toma la mayor, así que `since` alcanza para distinguirlos. `pide` no entra en la clave.
+- **Texto del cartel:** `message` lo arma Claude Code («approve Bash: …», «approve Fetch: …»), no Orca; los nombres no coinciden con los de las herramientas.
+  `pide` sale de `toolName` y `toolInput`. Un hook puede reescribir el comando antes del cartel (`rtk git …`).
+- **Qué programa se ve:** de 27.896 comandos de Bash en las transcripciones de este proyecto, 48 % empieza con un programa simple, 39 % con `cd …` y 12 % con una
+  asignación. Salteando un `cd` inicial, el 80 % muestra el programa.
+- **`RelativeTime`:** su reloj es un `useState(Date.now())` que se renueva según la edad: 1 s si es menor a 1 minuto, 15 s hasta 1 hora, 5 minutos después. Al
+  cambiar `at`, conserva la hora vieja hasta el siguiente paso: con la cabecera de 4 minutos, queda hasta 15 s atrasado y durante 1 s dice «dentro de N s».
+  Orca pasa la `key` del nodo a React: con `key` igual a la hora leída, se monta de nuevo con el reloj al día. Lo mismo vale para «calculado».
+- **Corte:** medido con la letra Geist a 14 px y las 925 preguntas del buzón, contra 297 px de texto útil (panel de 371; el modelo da 1 a 2 px de diferencia con la
+  captura). Preguntas que dejan una palabra sola en la tercera línea: 198 con 90, 29 con 80, 17 con 78, 10 con 76, 10 con 74. Va 76. A 320 px
+  la mayoría ocupa tres líneas con cualquier corte útil.
