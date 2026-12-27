@@ -203,3 +203,33 @@ Sin workers activos (el revisor terminó y se cierra solo), despertadores ni pro
   pierde.
 - Denis aprobó la enmienda de REQ-12 (`msg_aa807a32de9b`, a; respuesta `msg_44a3a154d431`, canal `bot`). Está en el spec y
   en el plan como tarea 6, después de la 3 y antes de la 5.
+
+## 2026-12-27 · traspaso · sesión 5a7234c0-fea7-4abe-a920-a42f22274a70
+
+**Hecho:** paso 1 aceptado. Tareas 2 y 4 entregadas y con el diff revisado, sin aceptar ni integrar: cada una necesita un
+arreglo chico. Paso 6 creado (`task_95a322936fce`). Sin preguntas abiertas ni gates.
+
+**Arreglos por lanzar, en paralelo** (briefs en `~/.cache/bot-como-panel/`):
+- `arreglo2.md`, en `bcp-t2` sobre `2c927cec`, padre `task_fd63d619d8d4`: tocar un botón manda la opción con los espacios
+  colapsados, y el control estricto de los frenos compara el texto exacto.
+- `arreglo4.md`, en `bcp-t4` sobre `ba466e82`, padre `task_672775e52632`: si se pierde la respuesta de `dispatch` o falla
+  `task-update`, el despacho queda abierto y Orca trata al orquestador como worker de ese run.
+
+**Comprobado de la tarea 4 contra el Orca real,** con dos pestañas descartables ya cerradas: los cuatro comandos dan la forma
+que espera el código, el despacho queda completado y el run de quien lo corre no cambia. Falta el enlace desde el bot.
+
+**Checks propios, a repetir después de los arreglos y sin otras suites a la vez:**
+- Tarea 2: `orca plugin test`, 887 pasan y ninguna falla, pero lo cortó un tope mío de 110 s con la máquina cargada. El
+  worker dijo que se cuelga en `reabrir.test.ts`; en la tarea 1 pasó entero.
+- Tarea 4: `orca plugin check` bien; `orca plugin test`, 900 de 901, con «REQ-14: property-based…» cancelado a los 5 s.
+  Parece la carga, sin confirmar. El worker tuvo 901 de 901.
+- CI de la tarea 4: 56 de 58 partes, con solo el rojo esperado del catálogo; las otras dos no terminaron.
+
+**Después:** aceptar 2 y 4, integrarlas (las dos tocan `bot-worker.ts`, `fuentes.ts` y sus tests), correr todo sobre la unión,
+borrar sus worktrees y despachar la 3, la 6 y la 5, en ese orden. A la tarea 3 y a la 6 hay que decirles que el bot está en uso.
+
+**Límites del encargo:** los del traspaso de la sesión 6a2e3c24, enteros. «Sin código hasta el plan aceptado» ya se cumplió
+para todas las tareas.
+
+**Para tener a mano:** `~/.cache/bot-como-panel/partes.sh <repo> <carpeta de logs>` corre la CI completa en partes simultáneas
+(unos 8 minutos). Sigue en disco `/tmp/orca-src-dcWv/orca` (se borra al cerrar el intent).
