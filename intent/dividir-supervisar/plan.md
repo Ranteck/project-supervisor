@@ -38,9 +38,11 @@ en las corridas «después». Una falla de lectura frena.
 2. `SKILL.md`, al final de «Con cualquier nivel», dos títulos nuevos con texto movido: `### Formato de una pregunta`
    (la fila `pregunta:` con su encabezado de tabla y el párrafo «Si Denis tiene que abrir un link…») y
    `### Chequeo de rama` (paso 5 del supervisor, desde «prepará `<rama>`» hasta «verificá rama exacta `<rama>`»).
-3. `orquestador.md`, arriba: título y una línea con los 11 pasos y su nombre. `supervisor.md`, arriba: título.
+3. `supervisor.md` y `orquestador.md`, arriba: título y una línea con sus pasos y el nombre de cada uno.
 4. Referencias que cambian: «chequeo del paso 5 del supervisor» y el hueco del paso 5 → «Chequeo de rama» de
-   `SKILL.md`; la fila que falta en la tabla del paso 2 → «Formato de una pregunta» de `SKILL.md`; «paso 5» en
+   `SKILL.md`; la fila `pregunta:` de la tabla del paso 2, que sigue siendo uno de los cuatro mensajes,
+   → «Formato de una pregunta» de `SKILL.md`; «la resuelven estas reglas» del paso 3 del supervisor → «la resuelven
+   las reglas de `orquestador.md` (leelo entero antes de decidir)»; «paso 5» en
    «Contexto» → «paso 5 de `orquestador.md`»; `assets/segundo-plano.md:90` → `supervisor.md`, y `:104` →
    `orquestador.md`; `supervisar/README.md:425` → `supervisor.md`; el comentario de `scripts/traspaso:1001` →
    `orquestador.md`.
@@ -81,7 +83,8 @@ en las corridas «después». Una falla de lectura frena.
   partes leyó, si enteras y si antes de contestar. `--por-reglas` exige las dos; `--tras-resumen`, el resumen, el
   aviso y una lectura posterior. Sale con 0 si cumple, 1 si no y 2 si no puede leer el registro.
 - `lecturas contar --desde <fecha>`: lo mismo sobre las sesiones reales de los dos perfiles, con cuántas no pudo
-  clasificar.
+  clasificar. Con `--avisar`, manda el resultado al run del supervisor de project-supervisor, con
+  `conteo de lecturas: <n> sin leer de <m>` como asunto; si hay alguna, el cuerpo pide proponerle a Denis la vuelta atrás.
 - Escenarios E145 (retomar un traspaso), E146 (segundo plano), E147 (turno-noche), E148 y E149 (tras un resumen, como
   orquestador y como supervisor).
 - [ ] Tests en rojo. - [ ] Implementar. - [ ] Tests en verde. - [ ] Commit.
@@ -119,12 +122,15 @@ en las corridas «después». Una falla de lectura frena.
 
 ## Entrega y vuelta atrás
 Antes de la prueba final: Tareas 1 a 5 hechas, `main` traído y `python3 tests/ci.py` en verde.
-Después del merge: `claude plugin update` en los dos perfiles y `freno instalar` en los repos que ya lo usan; avisar a los orquestadores vivos; programar para una semana
-después, con un timer de usuario que sobrevive a reinicios, `lecturas contar`, que le avisa el resultado al supervisor.
+Después del merge: `claude plugin update` en los dos perfiles y `freno instalar` en los repos que ya lo usan; avisar a los orquestadores vivos; crear en
+`~/.config/systemd/user/` el par `supervisar-lecturas.service` y `.timer` (una sola vez, a los 7 días, con
+`Persistent=true`), que corre `lecturas contar --avisar` desde la carpeta principal.
 Comprobación: las dos instalaciones traen los tres archivos; el timer figura con su fecha; `chequeos` en verde en `main`.
 Señal para volver atrás: una sesión real que cargó la skill nueva y actuó sin leer su parte.
-Cómo deshacer: `git diff --binary <previo> <nuevo> -- . ':!intent' | git apply -R --index` (el intent ya se archivó),
-`git commit -m "revert: dividir-supervisar"`, push, `claude plugin update`, `freno instalar` y borrar el timer.
+Cómo deshacer: `git diff --binary <previo> <nuevo> -- . ':!intent' | git apply -R --3way --index`
+(el intent ya se archivó; los dos SHA quedan en su `avance.md`), resolver lo que `main` haya cambiado después,
+`git commit -m "revert: dividir-supervisar"`, freno con el OK de Denis,
+push, `claude plugin update`, `freno instalar` y borrar el timer.
 
 ## Prueba
 - `python3 tests/ci.py`, en partes paralelas que juntas cubren todo: verde.
