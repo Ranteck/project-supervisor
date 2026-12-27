@@ -1179,3 +1179,15 @@ Perfil `claude-personal`, por contexto. Nivel foco. Las tres entregas del intent
 identidad de git: así se habrían visto los cinco tests que pusieron `main` en rojo.
 **Propuesto a Denis en el chat, sin respuesta ni permiso:** corregir aparte un test de `canal` y otro de `responder` (`test_req2_otros_errores_orca_siguen_saliendo_con_1`) que pueden llamar al `orca` real de la PC.
 **Pendientes.** Sin preguntas abiertas, gates, workers activos, despertadores ni procesos de fondo. Pestaña de esta sesión: `term_4142cfa0-4b8b-4363-a731-c6903d8ddc8d`.
+
+## 2026-12-26 · captura real y preguntas de cierre · sesión aa847c35-4873-478c-9103-b26b34d9f640
+
+- **Denis:** la lista «Se ve bien» (`msg_b28f0ec5f1e4`, a).
+- **Captura real de Fable** a 371 px, tema oscuro (`msg_f26bd49efcdf`): aprobada con cambios. Los siete puntos del dibujo coinciden. Revisada por mí en la imagen.
+  - El ícono queda entre 4,5 y 5,5 px arriba de la primera línea y se nota: es el riesgo previsto en `notas/plan-preguntas.md`; el arreglo es sacar `paddingY` de esas filas y poner el aire entre filas.
+  - Sugerencia: bajar de 90 a 76-80 el corte de la pregunta, que a 14 px deja una palabra sola en la tercera línea.
+- **Sin ver en Orca real:** tema claro, 320 px, nombre de proyecto de más de 24 letras y la línea de tiempo desplegada.
+- **Preguntas abiertas:** cerrar así o corregir los íconos antes (`msg_f39aea1574c0`, `gate_069ef7011f52`); borrar la rama vieja `observabilidad-panel/orq` y su worktree (`msg_b642755f459f`, `gate_93a2c23ed3f6`).
+  Lo propio de esa rama entró en `main` con otros commits; el único archivo que falta, `notas/contrato-preparado.md`, lo reemplazó `decisiones/1-contrato-de-la-linea.md`.
+- **Limpieza:** `preguntas-w`, integrado y limpio; `chequeos-traza` y `observabilidad-panel-final`, integrados, solo con un `__pycache__` sin seguimiento.
+- **Chequeos de GitHub:** `52028668986` (`144f2aea`), corriendo.
