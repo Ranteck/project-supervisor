@@ -242,3 +242,14 @@ Motivo: contexto sobre el umbral, con la prueba final aprobada. Nivel foco. Rama
 
 **Para contarle a Denis en el cierre:** los riesgos aceptados del traspaso anterior; durante los 3 minutos nada muestra que la pestaña sigue frenada; y que otro cartel con la misma hora y el mismo
 pedido también espera esos 3 minutos.
+
+## 2026-12-27 · integrado, instalado y publicado · sesión 7b49b965-1afa-4876-aa14-570dc61dbcd1
+
+- `<previo>` `53698071` → `<nuevo>` `67987d15`, por fast-forward, con los OK del freno para integrar (`msg_fceb12d01c97`) y publicar (`msg_bbf0367909bd`). Pusheado.
+- Después del merge: `orca plugin update` y `restart`; `claude plugin update` en los dos perfiles (`67987d153d61`). El `contentHash` instalado es el del release (`ca98e6c5…`).
+- Captura «después» a 371 y 320 px, en las notas locales: el ícono está a la altura de la primera línea, los títulos largos terminan en dos líneas y la cabecera dice «Actualizado hace 10 s». La de 320 sale
+  cortada a la izquierda, igual que la de «antes». No había ningún aviso de pestaña: su fila, el resaltado y la pista siguen sin verse en Orca real.
+- Permiso real en una sesión descartable: `estado` la da por frenada y arma «correr claude plugin». En modo auto ese pedido no frena.
+- **Sin comprobar en vivo:** que el aviso se vaya al tocarlo y vuelva a los 3 minutos. El aviso sale solo para orquestadores y el supervisor, y `orca plugin shot --act` pide la ventana oculta. Denis aceptó
+  publicar y cerrar así (`msg_731a9b02169a`, a); queda en la deuda. Con el próximo aviso que toque, `orca plugin logs` debe mostrar `panel.focus` con `hidden: true`. Si no vuelve, se deshace según el plan.
+- Limpieza: borrados los worktrees y ramas `aviso-frenada-pf` (integrada) y `aviso-frenada-adv2` (`be11bade`, sin integrar, con el OK de `msg_68aca4e9a9de`).
