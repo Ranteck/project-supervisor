@@ -2,48 +2,101 @@
 """comparar-corte <commit viejo> [--raiz <carpeta>]: comprueba que el corte solo movió texto (REQ-3).
 
 Arma, desde los archivos de <commit viejo>, lo que deben decir hoy SKILL.md, supervisor.md,
-orquestador.md y assets/segundo-plano.md, con cada diferencia de «Textos exactos» del plan escrita
-acá, y exige que sea idéntico. No cuentan los saltos de línea ni la sangría. Sale con 0 si es igual,
-1 si algo falta, sobra o cambió, y 2 si no puede comparar.
+orquestador.md y assets/segundo-plano.md, con cada diferencia de «Textos exactos» del plan y de la
+revisión escrita acá, y exige que sea idéntico. El frontmatter se compara tal cual; cada título, ítem de
+lista (con su nivel), fila de tabla y separación entre párrafos tiene que seguir siendo eso. Solo no
+cuentan dónde se corta un renglón dentro de un párrafo o ítem y la sangría común de un bloque que se
+mudó. Sale con 0 si es igual, 1 si algo falta, sobra o cambió, y 2 si no puede comparar.
 """
 import argparse
 import difflib
 from pathlib import Path
+import re
 import subprocess
 import sys
 
 SKILL = "supervisar/skills/supervisar"
 
 
-def plano(texto):
-    return " ".join(linea.strip() for linea in texto.splitlines() if linea.strip())
+def canon(texto):
+    """Un renglón por bloque: línea en blanco previa, nivel de lista y contenido sin cortes de renglón."""
+    cabeza = ""
+    if texto.startswith("---\n"):
+        fin = texto.index("\n---\n", 4) + 5
+        cabeza, texto = texto[:fin], texto[fin:]
+    bloques, sangrias, abierto, blanco, cerca = [], [], None, False, None
+    for linea in texto.splitlines():
+        cuerpo, sangria = linea.strip(), len(linea) - len(linea.lstrip())
+        if cerca is not None:  # dentro de un bloque de código todo cuenta, menos la sangría común
+            bloques.append("  " * cerca[0] + linea[cerca[1]:])
+            cerca = None if cuerpo.startswith("```") else cerca
+            continue
+        if not cuerpo:
+            abierto, blanco = None, True
+            continue
+        item = re.match(r"(?:[-*+]|(\d+)[.)]) ", cuerpo)
+        # Fuera de una lista, solo un «1.» interrumpe un párrafo: otro número es un renglón cortado.
+        if item and abierto == "p" and not sangrias and item[1] not in (None, "1"):
+            item = None
+        nuevo = item or re.match(r"#{1,6} |\||```|>", cuerpo)
+        if abierto in ("p", "li") and not nuevo:
+            bloques[-1] += " " + cuerpo
+            continue
+        while sangrias and sangrias[-1] >= sangria:
+            sangrias.pop()
+        nivel = len(sangrias)
+        if item:
+            sangrias.append(sangria)
+        bloques.append(("\n" if blanco and bloques else "") + "  " * nivel + cuerpo)
+        abierto = "li" if item else None if cuerpo.startswith(("#", "|", "```", ">")) else "p"
+        cerca = (nivel, sangria) if cuerpo.startswith("```") else None
+        blanco = False
+    return cabeza + "\n".join(bloques)
 
 
 def unir(*partes):
-    return " ".join(parte.strip() for parte in partes if parte.strip())
+    """Une bloques como párrafos separados."""
+    return "\n\n".join(parte.strip("\n") for parte in partes if parte.strip())
+
+
+def seguir(*partes):
+    """Une bloques en renglones seguidos, sin línea en blanco: filas de una tabla."""
+    return "\n".join(parte.strip("\n") for parte in partes if parte.strip())
+
+
+def sin_sangria(bloques):
+    """Quita la sangría común de lo que se muda."""
+    lineas = bloques.split("\n")
+    comun = min(len(linea) - len(linea.lstrip()) for linea in lineas if linea)
+    return "\n".join(linea[comun:] for linea in lineas)
 
 
 def cortar(texto, marca):
     """(lo anterior a `marca`, desde `marca`); la marca tiene que estar una sola vez."""
     if texto.count(marca) != 1:
         raise ValueError(f"el texto viejo tiene {texto.count(marca)} veces, y no 1: {marca!r}")
-    antes, despues = texto.split(marca)
-    return antes.strip(), (marca + despues).strip()
+    corte = texto.index(marca)
+    inicio = len(texto[:corte].rstrip(" "))
+    if not inicio or texto[inicio - 1] == "\n":  # la sangría va con lo que encabeza
+        corte = inicio
+    return texto[:corte].rstrip(), texto[corte:].rstrip()
 
 
 def cambiar(texto, viejo, nuevo):
-    antes, resto = cortar(texto, viejo)
-    return antes + (" " if antes and texto[texto.index(viejo) - 1] == " " else "") + nuevo + resto[len(viejo.strip()):]
+    cortar(texto, viejo)
+    return texto.replace(viejo, nuevo)
 
 
-TU_ROL = plano("""
+TU_ROL = canon("""
 ## Tu rol
+
 Leé el archivo de tu rol entero, con Read y sin `offset` ni `limit`, antes de cambiar algo (runs, archivos,
 pestañas), de mandar o contestar un mensaje y de lanzar o cerrar algo.
 - Sos el supervisor, aunque todavía no exista su archivo `run`: [supervisor.md](supervisor.md). El otro, solo antes
   de decidir si una pregunta la contestan las reglas del orquestador o va a Denis.
 - Sos orquestador y hay supervisor: [orquestador.md](orquestador.md). El otro, nunca.
 - Sos orquestador y no hay supervisor, o tenés otro papel: ninguno, alcanza con este archivo.
+
 Tras un resumen automático ya no tenés ese archivo, aunque el resumen lo cuente: volvé a cargar esta skill y a
 leerlo antes de seguir.
 """)
@@ -55,6 +108,8 @@ PASOS_ORQUESTADOR = ("Pasos: 1 tu run · 2 mensajes · 3 nombre de la pestaña y
                      "9 preguntas que frenan · 10 hallazgos · 11 al quedarte esperando.")
 FILA_MUDADA = ("| la `pregunta:` | «Formato de una pregunta» de `SKILL.md` | "
                "«Formato de una pregunta» de `SKILL.md` |")
+SOLO_CON_SUPERVISOR = "Rige si sos el supervisor o si hay uno; si no, salteá este formato."
+SOLO_SI_LO_PIDEN = "Solo cuando lo pide un paso del archivo de tu rol."
 
 
 def esperado(viejo_skill, viejo_fondo):
@@ -87,13 +142,17 @@ def esperado(viejo_skill, viejo_fondo):
     links, despues = cortar(resto, "En el alta, `proyecto` admite")
     despues = cambiar(despues, "con el chequeo del paso 5 del supervisor",
                       "con el «Chequeo de rama» de `SKILL.md`")
-    orquestador = unir(titulo, PASOS_ORQUESTADOR, antes_tabla, cabecera, fila_alta, FILA_MUDADA,
-                       otras_filas, despues)
+    sangria = fila_alta[:len(fila_alta) - len(fila_alta.lstrip())]
+    tabla = seguir(cabecera, fila_alta, sangria + FILA_MUDADA, otras_filas)
+    orquestador = unir(titulo, PASOS_ORQUESTADOR, antes_tabla, tabla, despues)
 
     contexto = cambiar(contexto, "traspasá (paso 5 o", "traspasá (paso 5 de `orquestador.md` o")
-    skill = unir(preambulo, TU_ROL, hay, comun,
-                 "### Formato de una pregunta", cabecera, fila_pregunta, links,
-                 "### Chequeo de rama", chequeo, contexto)
+    comun = cambiar(comun, "sustituyen los de acá",
+                    "sustituyen los de esta skill, también los del archivo de tu rol")
+    skill = unir(preambulo, TU_ROL, sin_sangria(hay), comun,
+                 "### Formato de una pregunta", SOLO_CON_SUPERVISOR,
+                 sin_sangria(seguir(cabecera, fila_pregunta)), sin_sangria(links),
+                 "### Chequeo de rama", SOLO_SI_LO_PIDEN, chequeo, contexto)
 
     fondo = cambiar(viejo_fondo, "(excepción al paso 3 de `SKILL.md`)", "(excepción al paso 3 de `supervisor.md`)")
     fondo = cambiar(fondo, "(excepción a `SKILL.md`)", "(excepción a `orquestador.md`)")
@@ -118,7 +177,7 @@ def main():
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[2]
     try:
-        viejos = [plano(subprocess.run(["git", "-C", str(repo), "show", f"{args.commit}:{SKILL}/{nombre}"],
+        viejos = [canon(subprocess.run(["git", "-C", str(repo), "show", f"{args.commit}:{SKILL}/{nombre}"],
                                        capture_output=True, text=True, check=True).stdout)
                   for nombre in ("SKILL.md", "assets/segundo-plano.md")]
         quiero = esperado(*viejos)
@@ -131,7 +190,7 @@ def main():
     mal = 0
     for ruta, texto in quiero.items():
         archivo = args.raiz / ruta
-        tengo = plano(archivo.read_text(encoding="utf-8")) if archivo.is_file() else ""
+        tengo = canon(archivo.read_text(encoding="utf-8")) if archivo.is_file() else ""
         for diferencia in diferencias(texto, tengo) if tengo != texto else ():
             mal += 1
             print(f"{ruta}:\n{diferencia}")
