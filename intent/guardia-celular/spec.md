@@ -53,7 +53,7 @@ Estado: borrador
 ## Concerns
 - Una `pregunta:` sin contestar queda abierta en `estado` y en el bot hasta que Denis elige
   `a) Visto`; varias caídas seguidas suman preguntas.
-- Sin verificar: que Orca acepte un `send` desde la unidad de systemd sin pestaña propia; el plan
-  lo prueba con un envío real.
+- Comprobado por el supervisor: un `send` desde systemd sin pestaña falla (pide `--from`). El plan
+  elige cómo mandarlo (p. ej. una pestaña corta de Orca, `msg_ccb91bb7618c`) y lo prueba real.
 - El vigía de Orca avisa caídas al supervisor como `vigía:`, que el bot no publica: no se duplica
   en el celular.
