@@ -100,3 +100,13 @@ cambiaron su texto y la skill sumó las aclaraciones.
 
 **Lo próximo:** suite completa; con verde, aceptar los pasos 1 y 4 y borrar los worktrees `dividir-supervisar-p1` y `-p2`, ya
 integrados. Desde las 20:30, cuando se renueva la cuota, seguir la tanda «antes». Después, el paso 5.
+
+## 2026-12-27 · pasos 1 y 4 aceptados · sesión 9db044aa-8d67-415a-ab8d-da233a24f57b
+- `python3 tests/ci.py` sobre `64def9f6`: VERDE, 1881 corridas, 0 fallas. Las 12 excluidas por Graphify y CodeGraph corrieron
+  aparte en la PC con `unittest` (29 tests con sus clases enteras): OK. Sin correr: `tests/plugin.sh` (lo cubre
+  `msg_300a2fd7c7d2`) y `supervisar-orca/test` (no se tocó `supervisar-orca/`).
+- Pasos 1 (`task_b1cc1884e9e9`) y 4 (`task_30f7b2c2b673`) aceptados con `34201af5`. Worktrees y ramas `dividir-supervisar-p1`
+  y `-p2` borrados, ya integrados.
+- Denis contestó `msg_300a2fd7c7d2` por el bot «No estoy en la PC»: no es una opción, la pregunta sigue abierta y no se
+  repregunta. Antes de la prueba final, si sigue sin correrse, se avisa al supervisor.
+- Tanda «antes» relanzada para las 20:33 (`tanda-antes-2.log`).
