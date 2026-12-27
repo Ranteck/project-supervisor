@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import signal
 import subprocess
 import sys
@@ -33,13 +34,17 @@ PRUEBA = re.compile(r"(test_.+|.+([._-]test|\.spec))\.(py|sh|bash|[cm]?[jt]s|[jt
 DE_LA_PC = re.compile(
     r"(GIT|ORCA|CLAUDE|ANTHROPIC|CODEX|SUPERVISAR)_.*|CLAUDECODE|EMAIL|ZDOTDIR"
     r"|XDG_(CONFIG|DATA|STATE|CACHE)_HOME|GH_CONFIG_DIR|UV_CACHE_DIR"
-    r"|APAGADO_ESTADO_DIR|USO_CLAUDE_COMMAND|ESPEJOS_URL_BASE")
-# La ruta va escrita adentro y el intérprete es absoluto: hay tests que lo lanzan con un
-# entorno propio. JSON deja los argumentos en una línea.
-ORCA_FALSO = """#!{python} -I
+    r"|APAGADO_ESTADO_DIR|USO_CLAUDE_COMMAND|ESPEJOS_URL_BASE"
+    # BASH_ENV y ENV cargan un archivo de la PC que puede anteponer otro `orca`.
+    r"|BASH_ENV|ENV|OTEL_.*|GH_TOKEN|GITHUB_TOKEN|SSH_AUTH_SOCK")
+# Las rutas van escritas adentro y el intérprete es absoluto: hay tests que lo lanzan con un
+# entorno propio. Lo lanza /bin/sh porque un shebang no admite una ruta con espacios, y al
+# fallar se sigue buscando en el PATH hasta dar con el real. JSON deja los argumentos en una
+# línea.
+ORCA_FALSO = """
 import json, os, sys
-with open({anotadas!r}, "a") as file:
-    file.write(json.dumps([os.path.basename(sys.argv[0]), *sys.argv[1:]]) + "\\n")
+with open(sys.argv[1], "a") as file:
+    file.write(json.dumps([os.path.basename(sys.argv[2]), *sys.argv[3:]]) + "\\n")
 sys.exit("orca: la corrida de pruebas no llega al Orca real")
 """
 
@@ -239,14 +244,17 @@ def preparar(caja):
     home.mkdir(parents=True)
     binarios.mkdir()
     anotadas.touch()
+    falso = shlex.join([sys.executable, "-I", "-c", ORCA_FALSO, str(anotadas)])
     for name in ("orca", "orca-ide"):
-        (binarios / name).write_text(
-            ORCA_FALSO.format(python=sys.executable, anotadas=str(anotadas)))
+        (binarios / name).write_text(f'#!/bin/sh\nexec {falso} "$0" "$@"\n')
         (binarios / name).chmod(0o755)
     env = {k: v for k, v in os.environ.items()
            if k not in ("GITHUB_ACTIONS", "GITHUB_STEP_SUMMARY")
            and not DE_LA_PC.fullmatch(k)}
+    # useConfigOnly: sin configuración, git arma un autor con el usuario y el dominio de la PC.
     env.update(HOME=str(home), GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull,
+               GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="user.useConfigOnly",
+               GIT_CONFIG_VALUE_0="true",
                PATH=f"{binarios}{os.pathsep}{os.environ.get('PATH', os.defpath)}")
     return env, anotadas
 
@@ -261,8 +269,12 @@ def lanzar(comando, raiz, log, tope, env):
         except subprocess.TimeoutExpired:
             return None
         finally:
-            if process.poll() is None:
+            # También si terminó bien: lo que dejó en segundo plano llamaría a orca cuando
+            # ya no estén ni el falso ni quien lee sus llamadas.
+            try:
                 os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass  # no quedaba nadie en el grupo
 
 
 def mostrar_log(titulo, log):
