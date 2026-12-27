@@ -1089,9 +1089,6 @@ causa: `_correr_modelo` no simulaba `worker-show` y el repo temporal de otro tes
 
 ## 2026-12-26 · prueba final · run run_164aee6c97c5 · task_fc0c0ef3397f
 
-Sonnet (`ctx_191a3f8f9798`), sobre la línea de tiempo y la lista de preguntas. La deuda que anota, las casillas de `plan.md`, se resolvió en este mismo commit. Lo `no verificable` (la vista en Orca real) lo deja para después
-de instalar el plan aceptado de la lista (`notas/plan-preguntas.md`, «No frena la integración»).
-
 prueba final: aprueba · commit 95783a1530aad459a83d7cd6bf2de71dff185963
 
 Antes de probar: HEAD = 95783a15 y `git status --porcelain` vacío. Nivel foco; `firma verificar observabilidad-panel --hasta plan` → exit 0 (`no-delegado`). `grafos` → ok.
@@ -1158,6 +1155,8 @@ deuda · documentación · impacto 1 · riesgo 1 · esfuerzo 1 · marcar las cas
 
 ## 2026-12-26 · lista de preguntas en `main` e instalada
 
+- **Prueba final `task_fc0c0ef3397f`:** Sonnet (`ctx_191a3f8f9798`), sobre la línea de tiempo y la lista de preguntas. La deuda que anota, las casillas de `plan.md`, se resolvió en este mismo commit. Lo `no verificable` (la vista en Orca real) lo deja para después
+  de instalar el plan aceptado de la lista (`notas/plan-preguntas.md`, «No frena la integración»).
 - **Permisos de Denis:** integrar (`msg_c79411a41e23`, a) y publicar (`msg_192046661555`, a).
 - **Merge** por fast-forward: previo `2bc8f408`, nuevo `144f2aea`, pusheado. Turno de `main` devuelto al supervisor (`msg_19c6997c82ba`).
 - **Después del merge:** `orca plugin update` y `restart`; `contentHash` instalado `5223e0aa…`, igual al catálogo. Los dos perfiles de Claude, en `144f2aea8504`, alcances `user` y `project`.
