@@ -10,7 +10,8 @@ llegue al orquestador o el ítem vuelva a «Te necesita» con el motivo.
 **Arquitectura:** el plugin arma los textos y el bot los publica sin cambiarlos. La explicación va en el
 comentario del ítem y el proyecto al principio de la pregunta. El bot cierra el ítem al recibir una
 respuesta, como hoy; si el plugin no la pudo entregar, le pide que lo reabra con la misma pregunta. La
-fila de la pestaña es un despacho de Orca que el plugin crea y completa antes de publicar.
+fila de la pestaña es un despacho de Orca que el plugin crea y completa antes de publicar; si después
+la pregunta pasa a otra pestaña, crea otro y le pide al bot que lo enlace al mismo ítem.
 
 **Stack:** TypeScript del plugin (`orca/testing`) y Python 3 embebido, sin dependencias nuevas.
 
@@ -31,6 +32,8 @@ fila de la pestaña es un despacho de Orca que el plugin crea y completa antes d
 - Contesta mal dos veces seguidas: el ítem vuelve las dos veces, con el motivo de cada una (tarea 3).
 - La misma pregunta se contesta desde el panel mientras el ítem se reabre: se cierra (tarea 3).
 - La pestaña se cierra justo antes de publicar: la pregunta sale igual, sin fila (tarea 4).
+- El orquestador se traspasa con la pregunta abierta y Denis contesta en ese mismo minuto: la respuesta
+  llega una vez y el ítem no se reabre por el enlace (tarea 4).
 
 ## Archivos
 
@@ -38,7 +41,7 @@ fila de la pestaña es un despacho de Orca que el plugin crea y completa antes d
 | --- | --- | --- |
 | `src/pregunta.ts` (nuevo) | 1 | textos que comparten el panel y el bot |
 | `src/panel.tsx` | 1 | importa de ahí lo que hoy define |
-| `src/bot.ts` | 1, 2, 3 | textos del ítem, lectura de la respuesta y motivos |
+| `src/bot.ts` | 1 a 4 | textos del ítem, lectura de la respuesta y motivos |
 | `src/fuentes.ts` | 2, 3, 4 | medir la respuesta, avisos al ítem, despacho de la fila |
 | `src/bot-worker.ts` | 1 a 4 | título guardado, reapertura y fila |
 | `test/bot.test.ts`, `test/worker.test.ts` | 1 a 4 | tests |
@@ -60,6 +63,7 @@ Fuera de esa carpeta: `supervisar/skills/repartir/scripts/despachos.py` y su tes
 | 8 | una marca con el formato viejo acepta botón y texto | 2 |
 | 9 | sin resumen se publica; el pedido de `freno pedir` no deja JSON en el ítem | 1 |
 | 10 | el despacho apunta a la pestaña y queda completado; si falla, se publica sin fila | 4 |
+| 10 | tras un traspaso, el ítem suma una sola fila a la pestaña nueva y la respuesta llega igual | 4 |
 | 11 | los tests del botón y del panel siguen pasando; con el bot, el botón manda la opción exacta | 2, 5 |
 | 12 | la descripción y el encargo traen el mismo aviso de ítem cerrado | 1 |
 
@@ -191,17 +195,40 @@ lo pedido se trata como `opcion_invalida`: se reabre una sola vez y no gasta la 
 **Archivos:** `src/fuentes.ts`, `src/bot-worker.ts` (envío), `despachos.py`, tests.
 
 **Consume:** `botBrief(…, link)`. **Produce:**
-`tabDispatch(orca, workspaceId, own, bot, terminal: string): Promise<string>`, que da `dispatch:ctx_…`.
+- `tabDispatch(orca, workspaceId, own, bot, terminal: string, title: string): Promise<string>`, que da
+  `dispatch:ctx_…`.
+- `linkBotItem(orca, workspaceId, own, bot, item: number, link: string): Promise<void>`
+- `Sent.tab?: string`: la terminal a la que apunta la fila más nueva; `storedMark` la lee.
 
 **Reglas:** en una sola terminal temporal, `run-create` con objetivo `bot: ir a la pestaña`,
-`task-create` con título `Ir a la pestaña`, `dispatch` sin `--inject` y `task-update --status completed`.
+`task-create` con el título recibido (`Ir a la pestaña` al publicar), `dispatch` sin `--inject` y `task-update --status completed`.
 Este último corre siempre que el despacho se haya creado, para no dejarlo abierto. Va antes de guardar la marca del envío. Sin
-terminal no se llama; si falla, se publica sin fila y se registra `bot.link` con su código.
+terminal no se llama; si falla, se publica sin fila, `tab` queda vacío y se registra `bot.link` con su código.
 `despachos.py` saltea los runs con ese objetivo: Orca los lista como workers y ensuciarían el reparto.
+
+**Cuando la pregunta cambia de pestaña** (traspaso, o despertó en otra): `estado` ya da la pestaña que la
+atiende. En cada ciclo, después de procesar la respuesta, si `question.terminal` no es `null` y difiere de
+`tab`, el plugin guarda `tab`, crea el despacho con título `Ir a la pestaña nueva · <HH:MM>` y le manda
+al ítem el aviso `Enlazar pestaña`. Solo con el canal del bot activo, la pregunta abierta, el ítem publicado y
+abierto, y sin una respuesta tomada o por tomar (una marca `rechazada` sí vale: el ítem se reabrió).
+- Es un intento por pestaña. Si falla, queda la fila anterior y un `bot.link` con el código; no toca
+  `answer`, `reason` ni `noted`, ni marca el ciclo como fallido.
+- La regla también le da su fila a un ítem publicado antes de instalar, y un segundo intento a uno que
+  salió sin ella.
+- Quedan dos filas: Orca no deja sacar ni mover un enlace. En el celular la nueva sale primera, y el título
+  dice cuál es; en la PC sale última. Tocar la vieja avisa que esa pestaña ya no está.
+- Texto del aviso: `Corré una sola vez "orca bot item link <n> <link>", con el número del ítem al que llegó
+  este aviso. No cambies su estado, su pregunta, su título ni su descripción, y no lo comentes. Si está cerrado
+  o Orca rechaza el enlace, no hagas nada más. No uses reply ni send.`
 
 - [ ] **Paso 1:** tests que fallan: los cuatro comandos en orden, sin `--inject`; el encargo lleva el
   `dispatch:` devuelto; con `terminal: null` no hay comandos; con `dispatch` rechazado la pregunta sale
   y el log no tiene su texto; en Python, un run con ese objetivo no aparece en el recuento.
+  Del traspaso, en `worker.test.ts`: la pregunta pasa de `term_a` a `term_b` y sale un despacho a `term_b` y un
+  solo aviso; el ciclo siguiente no manda nada; el botón tocado después manda la opción exacta. Si el
+  despacho o el aviso fallan, la respuesta se manda igual y la marca solo cambia en `tab`. Con terminal
+  `null`, ítem cerrado o una respuesta leída en ese ciclo, no sale nada. Una marca vieja sin `tab` recibe una
+  fila. En `bot.test.ts`: un evento `linked` después de la pregunta no invalida la elección.
 - [ ] **Paso 2:** verlos fallar. **Paso 3:** implementar. **Paso 4:** todo verde.
 - [ ] **Paso 5:** commit `feat(supervisar-orca): link the asking tab from the bot item`.
 
@@ -214,8 +241,9 @@ terminal no se llama; si falla, se publica sin fila y se registra `bot.link` con
   contexto nuevo (6.4), concilio, `/code-review medium main...feat/bot-como-panel` y
   `pr-review-toolkit` (tests, errors, comments, types). Lo confirmado se arregla.
 - [ ] **Paso 4:** con un ítem de prueba armado por el código nuevo, Denis mira en el celular la tarjeta,
-  la explicación y la fila (a un orquestador real y a una pestaña dormida), lo contesta y comenta dos
-  veces el ítem cerrado. Es una sola `pregunta:` con los pasos. Cubre REQ-12, que depende del bot.
+  la explicación y la fila (a un orquestador real y a una pestaña dormida). Con la pregunta abierta, el
+  orquestador se traspasa: Denis ve la fila nueva primera, la toca, toca la vieja y contesta; después comenta
+  dos veces el ítem cerrado. Es una sola `pregunta:` con los pasos. Cubre REQ-12, que depende del bot.
 - [ ] **Paso 5:** fijar el release y commit `chore(supervisar-orca): pin the bot-como-panel release`.
 
 ## Riesgos
@@ -223,7 +251,9 @@ terminal no se llama; si falla, se publica sin fila y se registra `bot.link` con
   acepta respuestas si difiere; el comentario no se compara.
 - Cada pregunta suma una terminal temporal de unos segundos y un run chico. Orca lo guarda mientras el
   ítem lo enlace.
-- Si el orquestador se traspasa después de publicar, la fila sigue apuntando a la pestaña vieja.
+- Tras un traspaso, la fila nueva tarda hasta un minuto más un turno del bot; mientras, está solo la vieja.
+  Cada traspaso con una pregunta abierta suma una fila y un turno.
+- Si Orca se reinicia y cambia los ids de las terminales, puede sumarse una fila de más, que también sirve.
 - Un ítem que el bot ya había rechazado antes de instalar esto no se reabre solo.
 
 ## Entrega y vuelta atrás

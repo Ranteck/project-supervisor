@@ -61,3 +61,16 @@ celular se probó solo lo que lo dice.
 - **Comentario en un ítem cerrado** (leído): el correo le pide al bot que mire el ítem con `item show`
   antes de actuar (`bot-items-mail-text.ts`). Por eso el aviso va también en la descripción: sirve
   aunque el chat se haya reiniciado.
+- **La fila tras un traspaso** (2026-12-27):
+  - Probado: después de un traspaso real, `estado` da para la pregunta abierta la pestaña nueva, no la que
+    la mandó.
+  - Leído: no hay comando para sacar un enlace ni para cambiar la pestaña de un despacho. Orca junta en
+    una fila los despachos de una cadena y abre el último, pero la cadena solo se arma con un
+    seguimiento, que le escribe al agente; `dispatch` no la arma (`worker-follow-up-plan.ts`,
+    `dispatch-row-writer.ts`). Queda sumar un segundo enlace.
+  - Leído: solo escribe en un ítem el chat de un bot (`bots-items-write-support.ts`, `writerOf`), así que el
+    enlace lo hace el bot. Con una pregunta abierta, el ítem sigue en «Te necesita» y no se manda correo
+    (`bot-items-writes.ts`, `link`; lo cubre `bot-items-waiting.test.ts` para `worker-start`). Un ítem
+    cerrado rechaza el enlace.
+  - Probado con el código de Orca: con las dos filas terminadas, el celular pone primero la más nueva
+    (`botItemLinksByImportance`) y la PC, última (`botItemLinkRows`). Falta verlo en el celular.
