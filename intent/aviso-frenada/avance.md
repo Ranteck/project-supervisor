@@ -63,3 +63,11 @@ Denis como `pregunta:`, con la salvedad primero: si toca el aviso y no contesta,
   están en `hallazgo` (`r_a50d69a5c120` y `r_d3a99a1a18d8`). Los arreglos al plan de la segunda pasada no tuvieron otra revisión.
 - **Van en dos preguntas, no juntas** (lo pidió el supervisor, `msg_e109022257ad`): el spec es `msg_7060ebc4b72c`; con su aprobación, la del plan.
 - **Lo próximo:** con `a)`, marcar el spec aceptado y mandar la pregunta del plan. Sin tocar código hasta ese OK.
+
+## 2026-12-27 · plan a aprobación
+
+- **Spec aceptado** por Denis (`msg_518ea1853cb4`, canal panel). La pregunta del plan es `msg_30be4e875ca6`; con `a)`, marcarlo aceptado, crear los cuatro pasos y traspasar en
+  medium antes de lanzar workers.
+- **Para el encargo de la tarea 1** (supervisor, `msg_b8c608c37496`): el riesgo «dar por caído a uno que despierta» no lo frena siempre el OK de Denis, como dice el plan. Desde el
+  2026-12-26 el supervisor retoma sin preguntar a los orquestadores de este proyecto que Orca no logra despertar, después de mirar que no haya un proceso con esa sesión.
+  Probar bien el caso «despertando» y, ante la duda, no marcar caído.
