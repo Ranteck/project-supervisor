@@ -1,5 +1,5 @@
 # Spec: guardia-celular (desde intent.md 2026-12-27)
-Estado: borrador
+Estado: aceptado
 
 ## Requisitos
 - REQ-1 MUST: cuando la guardia abre un episodio de caída (orquestador caído o reinicio de la PC),

@@ -42,3 +42,13 @@ celular. Sin un cambio de comportamiento no hay arreglo en el repo → `intent.m
 perfil personal usa el canal `stable`; el enlace `~/.local/bin/claude` cambió a 2.1.352 a las
 17:34 y a las 18:08, y a 2.1.358 a las 17:59. Cada aviso puede cambiar la versión de todas las
 sesiones nuevas.
+
+## 2026-12-27 · intent y spec aceptados · run run_ebb645020610
+- Intent aceptado (`msg_365544876218`, «a) Apruebo el intent»); spec aceptado (`msg_29fb805176c9`,
+  «a) Apruebo el spec»).
+- **Envío desde systemd, comprobado:** con Orca 1.4.323, `orca orchestration send` desde una unidad
+  de `systemd-run --user` lo acepta Orca sin `--from` (lo atribuye a una pestaña cualquiera) y con
+  `--from` de una pestaña viva, una `exited` o un handle inexistente (`msg_5e110600ee77`,
+  `msg_4875d39b7664`, `msg_be21829b3b6a`, `msg_e25a21a810a6`, todos a este run). El supervisor
+  había avisado (`msg_eebbd740e57d`) que falla sin pestaña; con esta versión no se repite. El plan
+  reusa `_enviar_al_supervisor` con el handle del supervisor.
