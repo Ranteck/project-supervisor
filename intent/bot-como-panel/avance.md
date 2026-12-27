@@ -127,3 +127,22 @@ disco `/tmp/orca-src-dcWv/orca` (código de Orca, para consultar).
   vez con su motivo.
 - En el storage del plugin hay una sola marca vieja, ya rechazada antes de este cambio y con su
   pregunta todavía abierta. No se reabre sola: se contesta desde el panel.
+
+## 2026-12-27 · traspaso · sesión 3fe9f51a-3aba-412d-ae86-5b06a77de719
+
+**Hecho:** `plan.md` en borrador, mandado a aprobar (`msg_898b0c19db04`, a) aprobar, b) cambiar algo).
+Ya le aclara a Denis que el botón a la pestaña todavía no existe. Sin código, pasos ni workers.
+
+**Límites del encargo:** los del traspaso anterior siguen vigentes, enteros.
+
+**Lo próximo:** con «a» sola, marcar `Estado: aceptado` en `plan.md`, commitearlo, crear un paso por
+tarea (`paso <n>: <título>`, texto textual del plan) y traspasar en medium. Con otra respuesta, corregir
+el plan y repreguntar con `reemplaza a msg_898b0c19db04`. Orden: tarea 1; después la 2 y la 4 en paralelo,
+cada una en su worktree; después la 3 y la 5.
+
+**Sin revisar:** el plan lo revisó solo quien lo escribió. Los comandos y tests que nombra están
+comprobados en el código; las suites no se corrieron en esta sesión.
+
+**Abierto:** `msg_898b0c19db04`. Sin workers, despertadores ni procesos de fondo. Las dos pestañas de la
+prueba de la fila están cerradas; el run descartable `run_6a05c17f2742` lo borra Orca solo. Sigue en disco
+`/tmp/orca-src-dcWv/orca` (código de Orca, para consultar; se borra al cerrar el intent).
