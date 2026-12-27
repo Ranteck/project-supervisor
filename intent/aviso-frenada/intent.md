@@ -1,5 +1,5 @@
 # Intención: el aviso de una pestaña frenada se va al tocarlo
-Autor: Denis · Estado: borrador · Fecha: 2026-12-26
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-26 · Firmó: Denis (`msg_73294e243707`)
 
 ## Problema
 Denis (2026-12-26): «Me viene apareciendo esa pregunta que dice frenada por tal cosa, el puntito con el signo de interrogación, que la
