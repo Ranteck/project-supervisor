@@ -110,3 +110,13 @@ integrados. Desde las 20:30, cuando se renueva la cuota, seguir la tanda «antes
 - Denis contestó `msg_300a2fd7c7d2` por el bot «No estoy en la PC»: no es una opción, la pregunta sigue abierta y no se
   repregunta. Antes de la prueba final, si sigue sin correrse, se avisa al supervisor.
 - Tanda «antes» relanzada para las 20:33 (`tanda-antes-2.log`).
+
+## 2026-12-27 · paso 3 terminado y paso 5 en curso · sesión 9db044aa-8d67-415a-ab8d-da233a24f57b
+- Corridas «antes»: las 65 en `salidas/antes/`, sin errores. Paso 3 (`task_9bfed344c13f`) completado.
+- Cuota medida en la tanda de 53 corridas (Opus, medium salvo E104 y E107 en high): de 98 % a 77 % libre en la ventana de
+  5 h y de 59 % a 57 % en la semana. Unos 0,4 puntos de la ventana y 0,04 de la semana por corrida: las 175 del paso 5
+  caben en dos ventanas y unos 7 puntos de la semana.
+- `despues/` es `git archive` de `cccafe3d` (`.commit` dentro). El corredor `grupos` corre resumen (E148 y E149, 5 cada uno)
+  y arranque (100, según la decisión 2) en uso real, pasa cada registro por `lecturas` con el rol que le toca (E5 a y E108:
+  ninguno; E63: `--por-reglas`) y frena en la primera que no cumpla. Esfuerzo del rol: supervisor y orquestador ejecutando
+  en medium; arrancar un intent, spec o plan en high.
