@@ -1,4 +1,5 @@
 """El corredor de chequeos, sobre árboles temporales, y el workflow que lo llama."""
+import json
 import os
 from pathlib import Path
 import re
@@ -6,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +30,39 @@ SALTEA = PASA + """
     def test_salteada(self):
         pass
 """
+# Commitea sin definir autor: solo pasa si la corrida le deja una identidad de git.
+COMMITEA = """
+import subprocess, tempfile, unittest
+
+class Caso(unittest.TestCase):
+    def test_commit(self):
+        with tempfile.TemporaryDirectory() as repo:
+            subprocess.run(["git", "init", "-q", repo], check=True)
+            subprocess.run(["git", "-C", repo, "commit", "-q", "--allow-empty", "-m", "x"],
+                           check=True)
+"""
+AJENAS = ("ORCA_TERMINAL_HANDLE", "ORCA_CLI_COMMAND", "CLAUDECODE", "CLAUDE_CONFIG_DIR",
+          "ANTHROPIC_API_KEY", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME",
+          "XDG_CACHE_HOME", "CODEX_HOME", "ZDOTDIR", "SUPERVISAR_CONTROL_DIR", "EMAIL",
+          "GIT_AUTHOR_NAME", "GH_CONFIG_DIR", "APAGADO_ESTADO_DIR", "BASH_ENV", "ENV",
+          "OTEL_EXPORTER_OTLP_ENDPOINT", "GH_TOKEN", "GITHUB_TOKEN", "SSH_AUTH_SOCK")
+# Con espacio, comilla y salto de línea: la anotación no puede quedar muda ni partirse.
+ARGS = ["prueba-ci", "con espacio", 'com"illa', "dos\nlíneas"]
+ANOTADA = json.dumps(["orca", *ARGS])
+LLAMA = f"""
+import os, subprocess, unittest
+
+def llamar(*args):
+    # Con entorno propio, como hacen varios tests del repo.
+    subprocess.run(["orca", *(args or {ARGS!r})], env={{"PATH": os.environ["PATH"]}})
+
+class Caso(unittest.TestCase):
+    def test_llama(self):
+        llamar()
+
+    def test_no_llama(self):
+        pass
+"""
 
 
 class CorredorTest(unittest.TestCase):
@@ -45,11 +80,18 @@ class CorredorTest(unittest.TestCase):
     def exclude(self, *lines):
         self.write("tests/ci-exclusiones.txt", "".join(line + "\n" for line in lines))
 
-    def run_ci(self, *args, env=None):
+    def run_ci(self, *args, env=None, python=sys.executable):
         clean = {k: v for k, v in os.environ.items() if not k.startswith("GITHUB_")}
         return subprocess.run(
-            [sys.executable, str(CI), "--raiz", str(self.root), *args],
+            [python, str(CI), "--raiz", str(self.root), *args],
             env={**clean, **(env or {})}, capture_output=True, text=True, timeout=120)
+
+    def testigo(self):
+        """Un `orca` más atrás en el PATH, en el lugar del real: deja una marca si lo llaman."""
+        marca = self.root / "marca"
+        self.write("testigo/orca", f"#!/bin/sh\ntouch '{marca}'\n")
+        (self.root / "testigo/orca").chmod(0o755)
+        return marca, {"PATH": f"{self.root / 'testigo'}{os.pathsep}{os.environ['PATH']}"}
 
     def assert_green(self, result):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -271,6 +313,141 @@ class CorredorTest(unittest.TestCase):
                                   "GITHUB_STEP_SUMMARY": str(summary)})
         self.assertIn("Caso.test_mal", summary.read_text())
         self.assertRegex(result.stdout, r"(?m)^::error .*Caso\.test_mal")
+
+    def test_sin_identidad_de_git_aunque_quien_corre_la_tenga(self):
+        self.write("uno/tests/test_commit.py", COMMITEA)
+        casa = self.root / "casa"
+        self.write("casa/.gitconfig", "[user]\n\tname = Ana\n\temail = a@example.test\n")
+        variables = {f"GIT_{rol}_{campo}": "a@example.test"
+                     for rol in ("AUTHOR", "COMMITTER") for campo in ("NAME", "EMAIL")}
+        for env in (variables, {"HOME": str(casa)}, {"GIT_CONFIG_GLOBAL": str(casa / ".gitconfig")}):
+            with self.subTest(list(env)):
+                self.assert_red(self.run_ci(env=env), "test_commit.py Caso.test_commit")
+
+    def test_carpeta_personal_vacia_y_sin_variables_de_la_pc(self):
+        mira = f"""
+            import os, pathlib, subprocess, unittest
+
+            class Caso(unittest.TestCase):
+                def test_entorno(self):
+                    home = pathlib.Path(os.environ["HOME"])
+                    self.assertEqual(list(home.iterdir()), [])
+                    (home / "rastro").touch()
+                    self.assertNotIn({str(self.root)!r}, str(home.resolve()))
+                    self.assertEqual([v for v in {AJENAS!r} if v in os.environ], [])
+                    self.assertEqual(os.environ["GIT_CONFIG_GLOBAL"], "/dev/null")
+                    self.assertEqual(os.environ["GIT_CONFIG_SYSTEM"], "/dev/null")
+                    self.assertEqual(os.environ["SE_CONSERVA"], "si")
+                    git = subprocess.run(["git", "config", "user.useConfigOnly"],
+                                         capture_output=True, text=True)
+                    self.assertEqual(git.stdout, "true\\n")
+        """
+        self.write("uno/tests/test_mira.py", mira)
+        self.write("dos/tests/test_mira.py", mira)
+        script = 'test -z "$(ls -A "$HOME")" && test -z "${CLAUDECODE-}" && touch "$HOME/rastro"\n'
+        self.write("uno/tests/a.sh", script)
+        self.write("uno/tests/b.sh", script)
+        self.assert_green(self.run_ci(env={**dict.fromkeys(AJENAS, "x"), "SE_CONSERVA": "si"}))
+
+    def test_llamada_a_orca_da_rojo_aunque_el_test_pase(self):
+        self.write("uno/tests/test_llama.py", LLAMA)
+        result = self.run_ci(env={"GITHUB_ACTIONS": "true"})
+        self.assert_red(result, "fallas: 1\n",
+                        f"- uno/tests/test_llama.py Caso.test_llama: llamó a orca: {ANOTADA}\n")
+        self.assertRegex(result.stdout, r"(?m)^::error .*Caso\.test_llama: llamó a orca.*l\\u00edneas\"\]$")
+
+    def test_llamada_a_orca_ide_tambien_se_anota(self):
+        self.write("uno/tests/a.sh", "orca-ide prueba-ci\nexit 0\n")
+        self.assert_red(self.run_ci(), '- uno/tests/a.sh: llamó a orca: ["orca-ide", "prueba-ci"]')
+
+    def test_llamada_a_orca_en_shell_da_rojo(self):
+        self.write("uno/tests/a.sh", "env -i \"$(command -v orca)\" prueba-ci 'a b' || true\n")
+        self.write("uno/tests/b.sh", "exit 0\n")
+        self.assert_red(self.run_ci(), "fallas: 1\n",
+                        '- uno/tests/a.sh: llamó a orca: ["orca", "prueba-ci", "a b"]')
+
+    def test_llamada_a_orca_fuera_de_un_test_da_rojo(self):
+        self.write("uno/tests/test_fuera.py", LLAMA.replace("llamar()\n", "pass\n") + """
+    @classmethod
+    def setUpClass(cls):
+        llamar("prueba-ci", "clase")
+
+    @classmethod
+    def tearDownClass(cls):
+        llamar("prueba-ci", "cierre")
+
+llamar("prueba-ci", "importar")
+""")
+        self.assert_red(
+            self.run_ci(), "fallas: 3\n",
+            '- uno/tests/test_fuera.py: llamó a orca al importar: ["orca", "prueba-ci", "importar"]',
+            '- uno/tests: llamó a orca fuera de un test, antes de uno/tests/test_fuera.py '
+            'Caso.test_llama: ["orca", "prueba-ci", "clase"]',
+            '- uno/tests: llamó a orca fuera de un test, entre uno/tests/test_fuera.py '
+            'Caso.test_no_llama y uno/tests/test_uno.py Caso.test_bien: ["orca", "prueba-ci", "cierre"]')
+
+    def test_llamada_a_orca_al_cerrar_la_carpeta_da_rojo(self):
+        self.write("uno/tests/test_uno.py", PASA + """
+    @classmethod
+    def tearDownClass(cls):
+        import subprocess
+        subprocess.run(["orca", "prueba-ci"])
+""")
+        self.assert_red(self.run_ci(), '- uno/tests: llamó a orca después del último test: '
+                                       '["orca", "prueba-ci"]')
+
+    def test_llamadas_a_orca_no_se_pierden_sin_resultado(self):
+        self.write("uno/tests/test_llama.py", LLAMA.replace("llamar()\n", "llamar(); os._exit(0)\n"))
+        self.write("dos/a.test.sh", "orca prueba-ci\nsleep 60\n")
+        self.assert_red(self.run_ci("--tope", "5"), f"- uno/tests: llamó a orca: {ANOTADA}",
+                        "terminó sin resultado", "tiempo agotado",
+                        '- dos/a.test.sh: llamó a orca: ["orca", "prueba-ci"]')
+
+    def test_lo_que_queda_en_segundo_plano_no_llega_a_otro_orca(self):
+        fondo = "(sleep 1; orca prueba-ci) &"
+        casos = {"uno/tests/fondo.sh": fondo + "\n",
+                 "uno/tests/test_uno.py": PASA + f"""
+    def test_fondo(self):
+        import subprocess
+        subprocess.run(["sh", "-c", {fondo!r}])
+"""}
+        marca, env = self.testigo()
+        for path, text in casos.items():
+            with self.subTest(path):
+                marca.unlink(missing_ok=True)
+                self.write("uno/tests/test_uno.py", PASA)
+                (self.root / "uno/tests/fondo.sh").unlink(missing_ok=True)
+                self.write(path, text)
+                self.run_ci(env=env)
+                time.sleep(2)
+                self.assertFalse(marca.exists())
+
+    def test_python_en_una_ruta_con_espacios(self):
+        python = self.root / "con espacio" / "python3"
+        python.parent.mkdir()
+        python.symlink_to(sys.executable)
+        self.write("uno/tests/a.sh", "orca-ide prueba-ci\nexit 0\n")
+        self.write("uno/tests/b.sh", "orca prueba-ci\nexit 0\n")
+        marca, env = self.testigo()
+        self.assert_red(self.run_ci(env=env, python=str(python)),
+                        '- uno/tests/a.sh: llamó a orca: ["orca-ide", "prueba-ci"]',
+                        '- uno/tests/b.sh: llamó a orca: ["orca", "prueba-ci"]')
+        self.assertFalse(marca.exists())
+
+    def test_orca_propio_no_se_marca(self):
+        self.write("uno/tests/test_propio.py", """
+            import os, pathlib, subprocess, tempfile, unittest
+
+            class Caso(unittest.TestCase):
+                def test_con_su_orca(self):
+                    with tempfile.TemporaryDirectory() as temp:
+                        orca = pathlib.Path(temp, "orca")
+                        orca.write_text("#!/bin/sh\\nexit 0\\n")
+                        orca.chmod(0o755)
+                        path = f"{temp}:{os.environ['PATH']}"
+                        subprocess.run(["orca"], env={"PATH": path}, check=True)
+        """)
+        self.assert_green(self.run_ci())
 
 
 def jobs(text):
