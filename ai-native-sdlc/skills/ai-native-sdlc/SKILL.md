@@ -171,6 +171,8 @@ slug y decilo.
   revisión de cierre (o, si archivás sin revisión, en el mismo commit del archivo). Mové la
   carpeta entera a `intent/archivo/<slug>/`, incluidos intent, spec, plan, `avance.md` y anexos,
   sin borrar nada. El `intent/intent.md` raíz nunca se archiva; borrar requiere otro OK.
+- Con el archivo commiteado y antes del push, corré otra vez todas las pruebas del repo, como en
+  la prueba final: hay tests que leen `intent/`. Si algo falla, arreglalo antes de pushear.
 - Después del merge y antes de archivar (en el intent raíz, antes de avisar que terminaste), hacé
   los pasos de `Después del merge:` del plan y su `Comprobación:`, y
   anotalos en `avance.md`. Ante la `Señal para volver atrás:`, deshacé según el plan, anotalo y
