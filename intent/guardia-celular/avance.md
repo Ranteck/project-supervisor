@@ -15,7 +15,7 @@ de `guardia enviar-push` de las 17:35 figuró como enviada y no llegó al celula
   `remoteControlAtStartup` y `agentPushNotifEnabled`.
 - El 20/12 y el 22/12 este camino llegó al celular (`intent/archivo/segundo-plano/pruebas.md` y
   `avance.md`, `msg_94b69dce8ac4`).
-- 27/12, todas con «Mobile push requested» y ninguna recibida:
+- 27/12, todas con «Mobile push requested»; llegó solo E:
   - 10:29, aviso real de reinicio (cuenta principal).
   - 17:35, prueba desde otro proyecto (cuenta personal).
   - 17:59, A (personal) y B (principal): captura de Denis de las 18:02 solo con notificaciones
