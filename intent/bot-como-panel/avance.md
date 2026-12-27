@@ -41,3 +41,14 @@ propio le dio `consumer_fenced`; sin probar con una sin run), y que `estado` no 
 pestañas «PRUEBA llegaste» (`term_ce81e055-773e-4577-9f49-a6219ad45009`) y «prueba-coord»
 (`term_2a667054-3ac0-468e-8f66-dc50c824cd5f`), runs descartables `run_275091f8686d` y
 `run_e790ddbffac2`, y la copia del código de Orca en `/tmp/orca-src-dcWv/orca`.
+
+## 2026-12-27 · retomado · sesión 6a2e3c24-5504-46e4-bfcc-f311eec22408
+
+- Caso nuevo (`msg_c8fdb1417c88`): lo que pasa con un comentario en un ítem cerrado depende hoy de lo
+  que decida el bot, y Denis no sabe a quién le escribe. REQ-12 pide siempre el mismo aviso y REQ-13,
+  nuevo, que el ítem diga quién recibe la respuesta. No obliga a enmendar el intent.
+- El motivo de que el bot siga cerrando el ítem al recibir la respuesta, que salió del spec al
+  recortarlo: cerrarlo recién al confirmar gastaría un turno más del bot por pregunta.
+- Enfoques descartados, que también salieron del spec: poner todo en la descripción (Orca la pliega y
+  no marca la recomendada) y poner la explicación en la pregunta (alarga mucho la tarjeta).
+- El spec se recortó a 650 palabras o menos. Sigue abierto REQ-10, a la espera de `msg_90538eb6f663`.
