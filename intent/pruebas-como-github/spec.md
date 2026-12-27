@@ -52,5 +52,4 @@ Estado: borrador
   ve recién en GitHub. Bloquear el push obliga a cambiar `freno`, que protege `main` en todos los
   repos, por un rojo menor que GitHub ya avisa. Si se repite, se hace el bloqueo.
 - **REQ-5 suma unos minutos** a cada archivo: la parte más lenta tarda unos seis.
-- Quedan sin cubrir las diferencias de sistema (Ubuntu, versiones) y las pruebas que GitHub ya
-  excluye por falta de herramientas.
+- Quedan sin cubrir las diferencias de sistema (Ubuntu, versiones) y las pruebas que GitHub excluye.
