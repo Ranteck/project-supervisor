@@ -21,6 +21,11 @@ Estado: borrador
 - REQ-10 MUST (pendiente de la prueba en el celular): el ítem tiene una fila que abre la pestaña que
   pregunta, sin escribir en ella ni cambiar su correo. Sin pestaña, se publica sin la fila.
   Origen: Resultado 6.
+- REQ-11 MUST: lo que hoy anda sigue igual: la pregunta llega al bot, se contesta con el botón, el
+  ítem se cierra, y el panel no cambia. Origen: Denis, ítem 93, 2026-12-27: «También revisa que siga
+  funcionando las preguntas como está ahora, sino voy por telegram» (`msg_e37684fc81e5`).
+- REQ-12 MUST: si Denis comenta un ítem ya cerrado, el ítem le dice que no llegó al orquestador y
+  dónde escribirlo. Origen: Resultado 5.
 
 ## Capacidades y escenarios
 ### Publicar (REQ-1, REQ-2, REQ-3, REQ-4, REQ-9, REQ-10)
@@ -29,8 +34,7 @@ Estado: borrador
 - THEN la tarjeta muestra el proyecto y la pregunta entera, con la recomendada primero; el ítem
   abierto muestra el resumen, la marca y la fila de la pestaña
 - GIVEN una pregunta de freno, o una sin resumen
-- WHEN se publica
-- THEN sale con sus opciones, sin JSON ni un comentario vacío
+- THEN se publica con sus opciones, sin JSON ni comentario vacío
 
 ### Contestar con texto (REQ-5, REQ-6, REQ-8)
 - GIVEN un ítem con opciones, nuevo o anterior al cambio
@@ -44,21 +48,25 @@ Estado: borrador
 - GIVEN una respuesta de más de 500 caracteres
 - WHEN el plugin la rechaza
 - THEN el ítem vuelve a «Te necesita», dice «más de 500 caracteres» y acepta otra respuesta
-- GIVEN una pregunta ya cerrada desde la PC
-- WHEN Denis la contesta en el bot
-- THEN el ítem se cierra y dice que ya estaba respondida
+- GIVEN una pregunta ya contestada
+- WHEN Denis la contesta en el bot o comenta el ítem cerrado
+- THEN el ítem dice que ese texto no llegó, y por qué
+
+### Lo de siempre (REQ-11)
+- GIVEN una pregunta con opciones, publicada con el formato nuevo o el viejo
+- WHEN Denis toca un botón
+- THEN el orquestador recibe esa opción exacta, el ítem se cierra y el panel la saca de la lista
 
 ## Enfoques
 1. **Usar los campos de Orca** (comentario, recomendada, enlace). Elegido: la app ya los muestra.
-2. Poner todo en la descripción: Orca la pliega y no marca la recomendada.
-3. Poner la explicación en la pregunta: se ve en la tarjeta, pero la alarga hasta 500 caracteres.
+2. Todo en la descripción: Orca la pliega y no marca la recomendada.
+3. La explicación en la pregunta: se ve en la tarjeta, pero la alarga mucho.
 
 Para REQ-7, el bot sigue cerrando el ítem al recibir la respuesta y el plugin lo hace reabrir si
-falla. Cerrarlo recién al confirmar la entrega despertaría al bot una vez más por pregunta.
+falla. Cerrarlo recién al confirmar gastaría un turno más del bot por pregunta.
 
 ## Concerns
 - La explicación se lee al abrir el ítem: la tarjeta de Orca no la muestra.
 - Entre la respuesta y su rechazo, el ítem puede verse terminado hasta un minuto.
 - Con el bot pausado no se puede reabrir un ítem: el rechazo se ve solo en el panel.
-- La fila de la pestaña usa un despacho de Orca ya cerrado; una versión nueva podría cambiarlo. Si
-  falla, la pregunta se publica sin la fila.
+- La fila de la pestaña usa un despacho de Orca ya cerrado; una versión nueva podría cambiarlo.
