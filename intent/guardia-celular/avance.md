@@ -1,0 +1,44 @@
+# Avance: guardia-celular
+
+## 2026-12-27 · diagnóstico · run run_ebb645020610
+
+Pedido del supervisor (`msg_8300297df470`, con OK de Denis en `msg_5548baecdf37`, a): una prueba
+de `guardia enviar-push` de las 17:35 figuró como enviada y no llegó al celular.
+
+**Qué hace hoy:** `guardia` lanza con `systemd-run` una sesión temporal de `claude` con
+`PushNotification` y toma «Mobile push requested» como entregado (`_enviar_push`).
+
+**Evidencia:**
+- En el binario de Claude Code (2.1.352 y 2.1.358) hay dos resultados: «Mobile push not sent
+  (Remote Control inactive)» y «Mobile push requested». El segundo dice solo que la sesión tenía
+  Remote Control y pidió el envío; no confirma la recepción. Los dos perfiles tienen
+  `remoteControlAtStartup` y `agentPushNotifEnabled`.
+- El 20/12 y el 22/12 este camino llegó al celular (`intent/archivo/segundo-plano/pruebas.md` y
+  `avance.md`, `msg_94b69dce8ac4`).
+- 27/12, todas con «Mobile push requested» y ninguna recibida:
+  - 10:29, aviso real de reinicio (cuenta principal).
+  - 17:35, prueba desde otro proyecto (cuenta personal).
+  - 17:59, A (personal) y B (principal): captura de Denis de las 18:02 solo con notificaciones
+    de Orca.
+  - 18:07, D (personal, sesión abierta 30 s después del pedido): «d) Ninguna» (`msg_a0304bbde5c3`),
+    con Denis atento a la app de Claude.
+  - 18:09, E (personal, como la guardia): salió después de su respuesta. Después Denis escribió
+    «Llego E» y «Solo llego 1», en conflicto con «d) Ninguna»; repreguntado, «a) Solo E»
+    (`msg_9702b01b67da`). Llegó una de siete.
+- Versión que corrió cada sesión (transcripciones): 10:29, 17:35 y D en 2.1.358; A, B y E en
+  2.1.352. La versión no separa las que llegaron de las que no.
+- Denis: app de Claude con la cuenta personal y notificaciones prendidas (`msg_7a02965422c2`, a);
+  tiene las dos cuentas abiertas en la app y cree que la app no recibe.
+
+**Descartado:** cuenta equivocada (fallan las dos), cierre rápido de la sesión (D, abierta 30 s,
+no llegó; E, cerrada enseguida, sí), versión de Claude Code (ver arriba), permisos del teléfono
+(a). Hipótesis de Denis «el error fue mío»: no se sostiene con D, que miró sabiendo qué buscar.
+
+**Causa:** el push de Claude llega a veces (1 de 7) aunque la PC lo pide bien; la falla está
+después de la PC, fuera del repo, y la PC no puede verla. La de la guardia: toma un pedido como entrega y no tiene otro camino al
+celular. Sin un cambio de comportamiento no hay arreglo en el repo → `intent.md`.
+
+**Hallazgo aparte:** las sesiones de la guardia corren `claude` sin `DISABLE_AUTOUPDATER` y el
+perfil personal usa el canal `stable`; el enlace `~/.local/bin/claude` cambió a 2.1.352 a las
+17:34 y a las 18:08, y a 2.1.358 a las 17:59. Cada aviso puede cambiar la versión de todas las
+sesiones nuevas.
