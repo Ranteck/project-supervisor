@@ -152,3 +152,13 @@ Flujo · repetir los dos rojos y la llamada a orca → cumple · escenarios de a
 - **Comprobación:** `espejos` 52127461947 en verde. `chequeos` 52127461897 en `main`: en curso al escribir esto.
 - **Al archivar**, antes del push, `test_parser_avance_real_en_intent_archivo` dio rojo en la PC con este mismo archivo: había una nota
   entre el título de la prueba final y su primera línea. Se movió la nota; el test no cambió.
+
+## 2026-12-27 · traspaso · sesión 53d4d4ff-becd-4f81-81e5-dbd19cfc3bea
+- **Hecho:** `main` publicado en `8e47bdf8`, plugin actualizado, workers parados, sus worktrees y ramas borrados. La carpeta ya está en
+  `intent/archivo/`, commiteada en `feat/pruebas-como-github` (`29fed1f4` y este registro) y sin pushear.
+- **Decidido:** los textos de las skills no se tocan; las sugerencias menores de la última revisión no se aplican. `CHANGELOG`, deuda y
+  release de `supervisar-orca`: nada que hacer.
+- **Falta, en este orden:** `chequeos` 52127461897 en verde y anotado en «entrega»; corrida completa sobre ese commit; llevar `main` por
+  fast-forward y push; devolver el turno de `main`; mirar los `chequeos` del archivo; borrar la rama remota y el worktree; `cierre:`.
+- **Señal para volver atrás:** si `chequeos` falla en `main` por el entorno nuevo, deshacer según el plan y preguntar, sin archivar.
+- **Preguntas abiertas:** ninguna. Turno de `main`: lo tiene este intent (`msg_c6b888ac9f73`); `aviso-frenada` lo espera.
