@@ -241,3 +241,8 @@ para todas las tareas.
 - Pedido de la estrella en la recomendada (supervisor, `msg_d4eec459aa4d`): Orca no admite un ícono en una opción del bot, solo
   una línea de detalle. Pregunté si sumarla como tarea 7 (`msg_ae950b552911`); Denis lo retiró antes de contestar, porque el celular
   ya marca «Recomendado» (`msg_75432a0730c9`). Pregunta anulada, gate resuelto, sin cambios en spec ni plan.
+- Arreglo 2 entregado (`ctx_69b9bd62a687`) y revisado: bien. Le sumé `Severity: menor`, ahora `a0f4096e`. Mis checks del plugin
+  quedaron corriendo en segundo plano (`/tmp/bcp-t2-mytest.json`): mirarlos antes de integrar.
+- Arreglo 4 entregado (`ctx_8d15431d2371`, `477efe28`), sin aceptar: `close_task` deja a `task-update` 2 s aunque sobre plazo, y con
+  carga pierde el enlace. Brief listo en `~/.cache/bot-como-panel/arreglo4b.md`, sin despachar: `repartir despachar --tipo arreglo
+  --sonnet-alcanza --worktree path:…/bcp-t4 --titulo "arreglo paso 4: conservar el plazo del cierre" --parent task_672775e52632`.
