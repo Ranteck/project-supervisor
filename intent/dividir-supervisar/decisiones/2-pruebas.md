@@ -2,10 +2,12 @@
 Estado: propuesta · Fecha: 2026-12-27 · Firmó: orquestador
 
 ## Contexto
-El intent exige las pruebas que propuso Fable, sin recortes. Al revisarlas aparecieron tres huecos:
+El intent exige las pruebas que propuso Fable, sin recortes. Al revisarlas aparecieron cuatro huecos:
 - E5, propuesto como arranque del supervisor, arranca un orquestador. El del supervisor es E13.
 - `correr-escenario` manda leer los archivos de la skill, lo que taparía que un agente no abra su parte, y solo
   devuelve la respuesta final, sin las lecturas ni su orden.
+- `correr-escenario` antepone «Contexto común para los orquestadores» a todos los casos, usa modelos más chicos y no
+  fija el esfuerzo. En los arranques eso le dice al agente qué rol tiene.
 - Ningún caso cubre retomar un traspaso, que es como arranca la mayoría de las sesiones.
 
 ## Opciones
@@ -23,7 +25,8 @@ La segunda. Todo corre en Opus, con el esfuerzo real de cada rol.
 
 Sumados a los de Fable: E13, E54 (usa el chequeo de rama que se muda), traspaso, segundo plano y turno-noche. Los
 grupos de arranque y resumen cargan la skill con la herramienta `Skill` desde el worktree, sin nombrar las
-partes, y se miden en el registro de la sesión. Sin modelo: la comparación de líneas, los tests y
+partes, y se miden en el registro de la sesión: qué leyó, si fue entero y en qué orden. E5 corre una
+variante por sesión, y los arranques van sin el contexto común. Sin modelo: la comparación de líneas, los tests y
 `claude plugin validate`.
 Sin verificar: cuánta cuota gastan.
 
@@ -34,4 +37,4 @@ Las corridas se reparten entre ventanas de cuota. Una falla se lee antes de repe
 No aplica: son pruebas.
 
 ## Quién decidió
-Fable 5.2 (consulta del 2026-12-25), con lo que sumó el orquestador tras la revisión de Codex.
+Fable 5.2 (consulta del 2026-12-25), con lo que sumó el orquestador tras la revisión de Codex y Antigravity.

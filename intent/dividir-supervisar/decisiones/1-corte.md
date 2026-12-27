@@ -19,13 +19,18 @@ Dos archivos, `supervisor.md` y `orquestador.md`, como propuso Fable. En `SKILL.
 - El formato de `pregunta:` y el de los links y comandos para Denis (paso 2 del orquestador) pasan a `SKILL.md`: el
   supervisor hace preguntas propias (230 en su run, del 1 al 27/12, salieron de pestañas sin alta).
 - El chequeo de rama del paso 5 del supervisor, que también usa la mudanza del orquestador, pasa a `SKILL.md`.
-- Antes de contestar por reglas, el supervisor lee `orquestador.md`.
+- Antes de decidir si una pregunta se contesta por reglas o va a Denis, el supervisor lee `orquestador.md`: ahí
+  están las condiciones que lo impiden, como los cambios pendientes.
 - El paso 9, que explica los gates, queda en `orquestador.md`: el supervisor nunca usó uno (0 en su run).
-- `assets/segundo-plano.md`, que cita el paso 3 de `SKILL.md`, pasa a citar `supervisor.md`.
+- Referencias que cambian: `assets/segundo-plano.md:90` cita `supervisor.md` y `:104`, `orquestador.md`; «paso 5» en
+  «Contexto» y el chequeo de rama en la mudanza y en el paso 5 del supervisor dicen dónde está cada uno.
 
-La relectura tras un resumen la pide una línea fija en un hook `SessionStart` de `compact`, porque «recargá
-`supervisar`» solo se cumplió 1 vez de 6. No hay tope de tamaño por archivo: Denis eligió dejarlo sin tope.
-Sin verificar: que el agente obedezca esa línea; lo mide REQ-5.
+La relectura tras un resumen la pide «Tu rol» y una línea fija en un hook `SessionStart` de `compact` propio de
+`supervisar`, que habla solo a quien cargó la skill. Hace falta porque «recargá
+`supervisar`» solo se cumplió 1 vez de 6 y, aun
+cumplido, no trae la parte del rol. No hay tope de tamaño por archivo: Denis eligió dejarlo sin tope.
+Sin verificar: que el agente obedezca esa línea; lo mide REQ-5. Una instalación suelta, sin plugin, no tiene el
+hook: riesgo aceptado, porque los dos perfiles de Denis usan el plugin.
 
 ## Consecuencias
 Cambian los tests que buscan texto en `SKILL.md`. Si una corrida no abre su parte y el texto no lo arregla, no se
@@ -36,4 +41,4 @@ Revertir el cambio neto del rango mergeado y actualizar el plugin en los dos per
 
 ## Quién decidió
 Fable 5.2 propuso el corte (consulta del 2026-12-25) y el orquestador lo aplica; Codex encontró el cruce de
-`pregunta:`. Denis lo aprueba con el spec.
+`pregunta:` y Antigravity, las referencias y la excepción. Denis lo aprueba con el spec.

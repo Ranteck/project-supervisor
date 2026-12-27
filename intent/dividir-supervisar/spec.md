@@ -5,7 +5,7 @@ Hoy todos cargan 43,2 KB: 9,2 comunes, 12 del supervisor y 22 del orquestador.
 
 ## Requisitos
 - REQ-1 MUST: cada rol carga lo común y su parte, no la del otro. Excepción: el supervisor lee la del
-  orquestador antes de contestar una pregunta con esas reglas. Origen: Resultado esperado 1.
+  orquestador antes de decidir si esas reglas contestan una pregunta. Origen: Resultado esperado 1.
   Se acepta si: el supervisor carga 25 KB o menos, el orquestador 34 o menos, y en los arranques ninguno abre
   la parte del otro.
 - REQ-2 MUST: lo común trae todos los frenos y lo que usan los dos, y alcanza para quien no encuentra
@@ -13,7 +13,8 @@ Hoy todos cargan 43,2 KB: 9,2 comunes, 12 del supervisor y 22 del orquestador.
   Se acepta si: los frenos de hoy están enteros ahí y quien no encuentra supervisor no abre una parte.
 - REQ-3 MUST: el texto se mueve sin reescribirse. Solo es nuevo lo que dice qué parte leer y cuándo, un índice
   y el aviso de REQ-5; solo cambian las referencias a lo que se mudó. Origen: Resultado esperado 2.
-  Se acepta si: una comparación automática encuentra cada línea de hoy una sola vez y no lista otra diferencia.
+  Se acepta si: una comparación automática encuentra cada línea de hoy las mismas veces y solo lista las
+  diferencias de `decisiones/1-corte.md`.
 - REQ-4 MUST: cada agente lee su parte entera antes de cambiar algo: runs, archivos, pestañas, mensajes o
   lanzamientos. Origen: Resultado esperado 3, «Ningún agente trabaja sin haber leído su parte».
   Se acepta si: lo cumplen todas las corridas de arranque; una sola que no, frena la entrega.
@@ -38,7 +39,7 @@ Hoy todos cargan 43,2 KB: 9,2 comunes, 12 del supervisor y 22 del orquestador.
 
 ### Respuesta por reglas (REQ-1, REQ-4)
 - GIVEN un supervisor con una pregunta que resuelven las reglas del orquestador
-- WHEN la contesta, THEN antes leyó esa parte
+- WHEN decide si la contesta o se la pasa a Denis, THEN antes leyó esa parte
 
 ### Resumen automático (REQ-5)
 - GIVEN una sesión que perdió su parte en un resumen
