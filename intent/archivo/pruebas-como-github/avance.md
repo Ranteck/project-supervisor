@@ -42,11 +42,11 @@ seis sugerencias menores y ningún arreglo. Dos quedan como riesgo aceptado: una
 esperarla puede morir antes de anotarse (no llega al Orca real); con una carpeta temporal que no permite ejecutar, el `orca` falso no
 arranca y la llamada sigue hasta el real.
 
-## 2026-12-27 · prueba final · run run_fe44c63bf05e · task_fbfcd3c554bc
+Sobre la prueba final de abajo: Sonnet (`ctx_080c02b7ad85`). Comprobado por el orquestador: otra corrida completa sobre `f002349c` (67 archivos, 1822 pruebas, verde),
+los tres ensayos, y `chequeos` 52121412763 en verde. El punto «no verificable» queda resuelto: la revisión que no encontró es
+esta, hecha antes de la prueba y sin arreglos, pero anotada después.
 
-Sonnet (`ctx_080c02b7ad85`). Comprobado por el orquestador: otra corrida completa sobre `f002349c` (67 archivos, 1822 pruebas, verde),
-los tres ensayos, y `chequeos` 52121412763 en verde. El punto «no verificable» queda resuelto: la revisión que no encontró es la de
-arriba, hecha antes de la prueba y sin arreglos, pero anotada después.
+## 2026-12-27 · prueba final · run run_fe44c63bf05e · task_fbfcd3c554bc
 
 prueba final: aprueba · commit a96f2454c7eb33b3edbf76bc358fd7f7e11ed215
 git rev-parse HEAD + git status --porcelain (antes de probar) → exit 0, SHA esperado y estado vacío
@@ -144,3 +144,11 @@ Preguntas abiertas · "Ninguna" → cumple · intent.md
 Finalización · intent, spec y plan aceptados, pasos 1 a 3 hechos, nada sin commitear → cumple · cabeceras y git status vacío
 Finalización · paso 4, /pr-review-toolkit:review-pr antes de la prueba final → no verificable · no encontré registro en avance.md, en las transcripciones del orquestador ni como tarea completada; si no se corrió y trae arreglos, esta prueba vale solo para a96f2454
 Flujo · repetir los dos rojos y la llamada a orca → cumple · escenarios de arriba
+
+## 2026-12-27 · entrega
+- **Integrado y publicado** con OK de Denis (`msg_05ca59fa15d6`, `msg_4d7b85fb10af`): previo `c1b18fdd`, nuevo `8e47bdf8`.
+- **Después del merge:** plugin actualizado a `8e47bdf8603b`, que usan los dos perfiles, con los cuatro textos adentro; avisados los
+  orquestadores vivos (`aviso-frenada`, `preguntas-al-panel`).
+- **Comprobación:** `espejos` 52127461947 en verde. `chequeos` 52127461897 en `main`: en curso al escribir esto.
+- **Al archivar**, antes del push, `test_parser_avance_real_en_intent_archivo` dio rojo en la PC con este mismo archivo: había una nota
+  entre el título de la prueba final y su primera línea. Se movió la nota; el test no cambió.
