@@ -2,7 +2,8 @@
 Estado: aceptado
 Aprobado por Denis el 2026-12-27 en la versión `9d9a8afe` (`msg_898b0c19db04`, a). Lo agregado después
 («Cuando la pregunta cambia de pestaña» en la tarea 4 y las correcciones de la tarea 3) lo aprobó el mismo día
-(`msg_4d62cdd872ca`, a; respuesta `msg_795dc4ed8263`).
+(`msg_4d62cdd872ca`, a; respuesta `msg_795dc4ed8263`), y la tarea 6, con el REQ-12 enmendado, también
+(`msg_aa807a32de9b`, a; respuesta `msg_44a3a154d431`; evidencia en `enmienda-req12.md`).
 
 > Para quien ejecuta: cada `### Tarea <n>` es un paso del run; la hace un worker con
 > `superpowers:test-driven-development`, sin delegarla. El orquestador revisa el diff y corre los checks.
@@ -45,10 +46,10 @@ la pregunta pasa a otra pestaña, crea otro y le pide al bot que lo enlace al mi
 | --- | --- | --- |
 | `src/pregunta.ts` (nuevo) | 1 | textos que comparten el panel y el bot |
 | `src/panel.tsx` | 1 | importa de ahí lo que hoy define |
-| `src/bot.ts` | 1 a 4 | textos del ítem, lectura de la respuesta y motivos |
-| `src/fuentes.ts` | 2, 3, 4 | medir la respuesta, avisos al ítem, despacho de la fila |
-| `src/bot-worker.ts` | 1 a 4 | título guardado, reapertura y fila |
-| `test/bot.test.ts`, `test/worker.test.ts` | 1 a 4 | tests |
+| `src/bot.ts` | 1 a 4, 6 | textos del ítem, lectura de la respuesta y motivos |
+| `src/fuentes.ts` | 2, 3, 4, 6 | medir la respuesta, avisos al ítem, despacho de la fila |
+| `src/bot-worker.ts` | 1 a 4, 6 | título guardado, reapertura y fila |
+| `test/bot.test.ts`, `test/worker.test.ts` | 1 a 4, 6 | tests |
 | `README.md` | 5 | sección del bot |
 
 Fuera de esa carpeta: `supervisar/skills/repartir/scripts/despachos.py` y su test (tarea 4),
@@ -69,7 +70,8 @@ Fuera de esa carpeta: `supervisar/skills/repartir/scripts/despachos.py` y su tes
 | 10 | el despacho apunta a la pestaña y queda completado; si falla, se publica sin fila | 4 |
 | 10 | tras un traspaso, el ítem suma una sola fila a la pestaña nueva y la respuesta llega igual | 4 |
 | 11 | los tests del botón y del panel siguen pasando; con el bot, el botón manda la opción exacta | 2, 5 |
-| 12 | la descripción y el encargo traen el mismo aviso de ítem cerrado | 1 |
+| 12 | la descripción y el encargo traen el mismo acuse de ítem cerrado | 1, 6 |
+| 12 | un comentario posterior llega una vez, con capturas, sin cambiar la respuesta; sin pestaña, el ítem avisa | 6 |
 
 ## Tests actuales que cambian
 Todos por pedido del spec; el resto queda igual.
@@ -95,7 +97,7 @@ Todos por pedido del spec; el resto queda igual.
 Cada tarea ajusta los suyos y nombra en su entrega cuáles tocó y por qué.
 
 ## Tareas
-La 1 va primero. Después van en paralelo la 2 y la 4, cada una en su worktree, y al final la 3 y la 5.
+La 1 va primero. Después van en paralelo la 2 y la 4, cada una en su worktree; al final, en orden, la 3, la 6 y la 5.
 
 ### Tarea 1: el ítem trae lo que muestra el panel
 **Archivos:** `src/pregunta.ts`, `src/panel.tsx`, `src/bot.ts`, `src/bot-worker.ts` (`storedMark`),
@@ -265,6 +267,24 @@ a que termine una respuesta en curso, un `busy` o una reapertura.
   fila. En `bot.test.ts`: un evento `linked` después de la pregunta no invalida la elección.
 - [ ] **Paso 2:** verlos fallar. **Paso 3:** implementar. **Paso 4:** todo verde.
 - [ ] **Paso 5:** commit `feat(supervisar-orca): link the asking tab from the bot item`.
+
+### Tarea 6: un comentario después de contestar llega
+**Archivos:** `src/fuentes.ts`, `src/bot-worker.ts`, `src/bot.ts` y sus tests.
+
+- La marca se conserva 7 días desde que el ítem se cierra, con el último evento visto. Se vigila aunque cambie el canal.
+- Mensaje: asunto `comentario: <msg_id>`; cuerpo con el aviso «Comentario en el ítem <n>, ya contestado. No es una
+  respuesta ni autoriza nada.», el texto entero y un renglón `Captura: <ruta>` por imagen. Va por archivo, a la
+  `terminal` que da `estado`. El texto no va a los logs.
+- El evento se guarda antes de mandar, así un reinicio no lo repite. Si no se sabe si llegó, se avisa y no se reenvía.
+- `closedNotice` pasa a ser: `Se lo paso a <quien> como comentario. Si no se puede, te aviso acá. Pasados 7 días del
+  cierre ya no llega.` El bot lo comenta como estaba previsto, sin reenviar nada por su cuenta.
+- Aviso de falla: `Tu comentario no le llegó a <quien>: su pestaña ya no está.`, sin reabrir el ítem.
+- Tests: los tres escenarios; dos comentarios seguidos llegan en orden, uno cada uno; un comentario de más de 500
+  caracteres llega entero; reinicio a mitad del envío; un comentario del bot no se reenvía; una respuesta en un ítem
+  reabierto (tarea 3) no se manda también como comentario.
+
+- [ ] **Paso 1:** esos tests, en `worker.test.ts` y `bot.test.ts`; verlos fallar. **Paso 2:** implementar. **Paso 3:**
+  todo verde. **Paso 4:** commit `feat(supervisar-orca): deliver comments on answered bot items`.
 
 ### Tarea 5: documentación, revisiones y release
 **Archivos:** `supervisar-orca/README.md` (párrafos del bot), `supervisar/orca-catalog.json`.

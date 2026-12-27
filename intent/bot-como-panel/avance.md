@@ -201,3 +201,5 @@ Sin workers activos (el revisor terminó y se cierra solo), despertadores ni pro
   spec y al plan como tarea 6 y crear su paso. Con «b»: queda el REQ-12 aprobado.
 - Para la prueba en el celular (`msg_35971363de86`): sumar un texto propio en una pregunta con opciones, que hoy se
   pierde.
+- Denis aprobó la enmienda de REQ-12 (`msg_aa807a32de9b`, a; respuesta `msg_44a3a154d431`, canal `bot`). Está en el spec y
+  en el plan como tarea 6, después de la 3 y antes de la 5.

@@ -22,8 +22,10 @@ Estado: aceptado
 - REQ-11 MUST: la pregunta llega al bot, se contesta con el botón, el ítem se cierra y el panel no
   cambia. Origen: Denis, «También revisa que siga funcionando las preguntas como está ahora»
   (`msg_e37684fc81e5`).
-- REQ-12 MUST: un comentario en un ítem cerrado recibe siempre el mismo aviso: no llegó al
-  orquestador, y dónde escribirlo. Origen: Resultado 5.
+- REQ-12 MUST: un comentario en un ítem cerrado o ya contestado le llega a quien preguntó, con la
+  ruta de cada captura, marcado como comentario. No cuenta como respuesta ni autoriza. Si no hay
+  pestaña o no se sabe si llegó, el ítem lo dice. Origen: Resultado 5 (enmendado el 2026-12-27,
+  `msg_aa807a32de9b`).
 - REQ-13 MUST: el ítem dice qué orquestador, de qué proyecto, recibe la respuesta. Origen: Resultado
   5 y `msg_c8fdb1417c88`.
 
@@ -48,9 +50,15 @@ Estado: aceptado
 - GIVEN una respuesta de más de 500 caracteres
 - WHEN el plugin la rechaza
 - THEN el ítem vuelve a «Te necesita», dice por qué y acepta otra
-- GIVEN un ítem cerrado
-- WHEN Denis lo comenta, varias veces
-- THEN cada vez dice que no llegó y dónde escribirlo
+- GIVEN un ítem contestado y la pestaña abierta
+- WHEN Denis comenta con una captura
+- THEN el orquestador recibe el texto y la ruta una sola vez, y la respuesta anterior sigue valiendo
+- GIVEN un freno rechazado
+- WHEN Denis comenta «a) Autorizar»
+- THEN el comentario llega y el freno sigue rechazado
+- GIVEN la pestaña cerrada
+- WHEN Denis comenta
+- THEN el ítem dice que no llegó
 
 ### Lo de siempre (REQ-11)
 - GIVEN una pregunta con opciones, nueva o vieja
@@ -60,7 +68,8 @@ Estado: aceptado
 ## Concerns
 - La explicación se lee al abrir el ítem, no en la tarjeta.
 - Un rechazo tarda hasta un minuto en verse; con el bot pausado, solo en el panel.
-- El aviso de REQ-12 lo escribe un agente: se prueba, no se garantiza.
+- El acuse de un comentario lo escribe un agente: se prueba, no se garantiza. La entrega la hace el plugin.
+- Un comentario llega hasta 7 días después del cierre; con la pestaña dormida, no llega y el ítem lo dice.
 - La fila abre la pestaña en vista de terminal. En «⋯», «Cambiar al chat» la
   muestra como conversación. En las dos podés escribirle.
 - Si la pestaña está dormida o cerrada, la fila no la abre ni la despierta: la app avisa. Falta

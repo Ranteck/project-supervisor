@@ -1,5 +1,6 @@
-# Enmienda propuesta: el comentario en un ítem ya contestado llega
-Estado: borrador · 2026-12-27 · pedido del supervisor (`msg_acd2411548b2`)
+# Enmienda: el comentario en un ítem ya contestado llega
+Estado: aceptado · 2026-12-27 · pedido del supervisor (`msg_acd2411548b2`), aprobado por Denis (`msg_aa807a32de9b`, a;
+respuesta `msg_44a3a154d431`, canal `bot`). Ya está en `spec.md` y `plan.md`.
 
 Denis usa los comentarios después de elegir una opción: 6 en los ítems 79 a 112, uno con captura (medido por el
 supervisor). El REQ-12 aprobado solo le avisa que no llegó.
