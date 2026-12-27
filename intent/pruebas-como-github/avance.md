@@ -22,3 +22,16 @@
 - **Cruce:** `fix/tope-skill` pone 43.000 bytes de tope a `supervisar/SKILL.md`, no está en `main` y la skill ya pesa 43.137.
 - **Al correr tests sueltos** con `python3 -m unittest` queda un `__pycache__` en `supervisar/skills/supervisar/scripts/`: borrarlo.
 - **Lo próximo:** lanzar a la vez los workers de los pasos 1 y 2. Pedirle al supervisor el turno de `main` antes de `freno pedir`.
+
+## 2026-12-27 · pasos 1 a 3
+- **Hecho:** paso 1 `e88903d2`, paso 2 `f2b6b330`, arreglos del paso 3 `f002349c`.
+- **Los dos rojos, repetidos en la PC** con el `tests/ci.py` nuevo (de `631c5bab`): en `cb6de2c3` fallan los cinco tests (uno de
+  `test_traza.py`, cuatro de `test_adversarial.py`); en `6465c1f5`, `test_parser_avance_real_en_intent_archivo`. En `c1b18fdd`, los
+  dos tests que llamaban a `orca` dan rojo con el archivo y la llamada.
+- **Revisión** (`r_5ebd990b43ad`, `r_22daccae5e34`): Codex rechazó, Antigravity aprobó con cambios. Arreglado: procesos que quedaban
+  vivos y llegaban al Orca real, identidad que git arma con el nombre de la máquina, ruta de Python con espacios, `BASH_ENV`,
+  `OTEL_*`, tokens de GitHub y agente de SSH.
+- **Riesgos aceptados:** no se anota una llamada hecha en un sandbox sin `/tmp` escribible (tampoco llega al Orca real) ni la de un
+  test que reemplaza el `PATH` entero o abre otra sesión con `setsid`; una llamada asíncrona o de un caso importado puede quedar a
+  nombre de otro test.
+- **Costo:** `test_uv_runs_offline_from_the_host_cache_without_modifying_it` se saltea también en la PC: necesita la caché de `uv`.
