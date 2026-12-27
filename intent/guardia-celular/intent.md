@@ -1,5 +1,5 @@
 # Intención: guardia-celular (que el aviso de caída llegue al celular)
-Autor: Denis · Estado: borrador · Fecha: 2026-12-27
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-27
 
 ## Problema
 La guardia avisa las caídas (orquestador caído, reinicio de la PC) con una notificación en la PC
