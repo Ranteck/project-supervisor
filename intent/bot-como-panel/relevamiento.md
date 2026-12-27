@@ -31,9 +31,10 @@ esto se probó todavía en un celular.
 - **No sirve un enlace:** el texto del ítem solo abre `http(s)`, correo, archivos e ítems
   (`markdown-href-routing.ts`); `item link` guarda como archivo todo lo que no sea `http(s)`, y rechaza
   `term_…`. Los `orca://bot` llevan al bot o al ítem, no a una pestaña.
-- **Candidato, sin probar:** un ítem con `dispatch:<id>` enlazado muestra una fila que, al tocarla,
-  abre la pestaña de ese despacho (`bot-item-worker-open.ts`). `orca orchestration dispatch` sin
-  `--inject` parece crear un despacho hacia una pestaña que ya existe sin escribirle nada.
-- **A comprobar con pestañas descartables y otro bot:** si abre también con el despacho ya cerrado, y
-  si un despacho cambia a quién llega el correo del orquestador, su cierre automático o lo que cuenta
-  `estado`. Si altera el trabajo del orquestador, se descarta.
+- **Candidato:** un ítem con `dispatch:<id>` enlazado muestra una fila que, al tocarla, abre la
+  pestaña de ese despacho (`bot-item-worker-open.ts`). Orca la ubica por el panel guardado en el
+  despacho, aunque ya esté cerrado (`orchestration-party-location.ts`, `locateDispatchAssignee`).
+- **Probado el 2026-12-27 con pestañas descartables:** `orca orchestration dispatch` sin `--inject` no
+  escribe en la pestaña; cerrar el despacho enseguida no la cierra; el correo a la pestaña y a su run
+  llega igual con el despacho abierto o cerrado. El ítem 97 aceptó el enlace.
+- **Falta:** tocar la fila en el celular (`msg_90538eb6f663`).
