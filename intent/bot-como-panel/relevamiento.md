@@ -1,6 +1,6 @@
 # Relevamiento: qué deja hacer Orca con los ítems de un bot
-2026-12-27 · Orca 1.4.323, leído en el código público (`stablyai/orca`, etiqueta `v1.4.323`). Nada de
-esto se probó todavía en un celular.
+2026-12-27 · Orca 1.4.323, leído en el código público (`stablyai/orca`, etiqueta `v1.4.323`). En el
+celular se probó solo lo que lo dice.
 
 ## Qué se ve en el celular
 - **Tarjeta del chat:** la pregunta (`--ask`) y un botón por opción, hasta 5. No muestra el
@@ -37,4 +37,17 @@ esto se probó todavía en un celular.
 - **Probado el 2026-12-27 con pestañas descartables:** `orca orchestration dispatch` sin `--inject` no
   escribe en la pestaña; cerrar el despacho enseguida no la cierra; el correo a la pestaña y a su run
   llega igual con el despacho abierto o cerrado. El ítem 97 aceptó el enlace.
-- **Falta:** tocar la fila en el celular (`msg_90538eb6f663`).
+- **Probado en el celular el 2026-12-27** (ítem 97, `msg_90538eb6f663`, a): la fila abrió la pestaña de
+  prueba. En el ítem se vieron la explicación entera, el proyecto, «Recomendado» y «Otra opción…». La
+  tarjeta del chat no se vio.
+- **Terminal o conversación** (leído, sin probar con un orquestador real): la app abre las pestañas en
+  vista de terminal salvo que se cambie «Vista predeterminada del agente» en sus ajustes
+  (`session-view-preferences.ts:14-15`). Con un agente que la app reconoce, el menú «⋯» ofrece «Cambiar
+  al chat» y recuerda la elección en esa pestaña (`mobile-native-chat-toggle-action.ts`). La pestaña de
+  prueba no tenía agente. En las dos vistas se puede escribir.
+- **Dormida** (leído): sin proceso vivo, la lista de pestañas la da con `terminal: null`
+  (`runtime-mobile-session-projection.ts:249,310`), la app no la encuentra
+  (`mobile-agent-message-terminal.ts:59-61`) y avisa que «aún no está disponible». No la abre ni la
+  despierta.
+- **Cerrada** (leído): avisa «El panel del agente ya no está disponible». Orca reabre solo las de
+  workers que cerró él (`closed-worker-terminal.ts:25-33`).

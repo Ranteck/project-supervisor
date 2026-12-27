@@ -17,8 +17,8 @@ Estado: borrador
   Restricciones.
 - REQ-9 MUST: sin explicación se publica igual, y el texto técnico de un freno no se muestra.
   Origen: Restricciones.
-- REQ-10 MUST (pendiente): una fila del ítem abre la pestaña que pregunta,
-  sin escribir en ella ni cambiar su correo. Sin pestaña, no hay fila. Origen: Resultado 6.
+- REQ-10 MUST: una fila del ítem abre la pestaña que pregunta, sin escribir en ella ni
+  cambiar su correo. Sin pestaña, no hay fila. Origen: Resultado 6.
 - REQ-11 MUST: la pregunta llega al bot, se contesta con el botón, el ítem se cierra y el panel no
   cambia. Origen: Denis, «También revisa que siga funcionando las preguntas como está ahora»
   (`msg_e37684fc81e5`).
@@ -49,17 +49,19 @@ Estado: borrador
 - WHEN el plugin la rechaza
 - THEN el ítem vuelve a «Te necesita», dice por qué y acepta otra
 - GIVEN un ítem cerrado
-- WHEN Denis lo comenta, dos veces y en ítems distintos
+- WHEN Denis lo comenta, varias veces
 - THEN cada vez dice que no llegó y dónde escribirlo
 
 ### Lo de siempre (REQ-11)
-- GIVEN una pregunta con opciones, en formato nuevo o viejo
+- GIVEN una pregunta con opciones, nueva o vieja
 - WHEN Denis toca un botón
-- THEN el orquestador recibe esa opción exacta, el ítem se cierra y el panel la saca de la lista
+- THEN el orquestador recibe esa opción exacta, el ítem se cierra y sale del panel
 
 ## Concerns
 - La explicación se lee al abrir el ítem, no en la tarjeta.
-- Entre la respuesta y su rechazo, el ítem puede verse terminado hasta un minuto.
-- Con el bot pausado no se reabre un ítem: el rechazo se ve solo en el panel.
-- El aviso de REQ-12 lo escribe el bot, un agente: se prueba repetido, no se garantiza.
-- La fila de la pestaña usa un despacho de Orca ya cerrado; una versión nueva podría cambiarlo.
+- Un rechazo tarda hasta un minuto en verse; con el bot pausado, solo en el panel.
+- El aviso de REQ-12 lo escribe un agente: se prueba, no se garantiza.
+- La fila abre la pestaña en vista de terminal. En «⋯», «Cambiar al chat» la
+  muestra como conversación. En las dos podés escribirle.
+- Si la pestaña está dormida o cerrada, la fila no la abre ni la despierta: la app avisa. Falta
+  probarlo en el celular.

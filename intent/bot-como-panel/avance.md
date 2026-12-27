@@ -51,4 +51,13 @@ pestañas «PRUEBA llegaste» (`term_ce81e055-773e-4577-9f49-a6219ad45009`) y «
   recortarlo: cerrarlo recién al confirmar gastaría un turno más del bot por pregunta.
 - Enfoques descartados, que también salieron del spec: poner todo en la descripción (Orca la pliega y
   no marca la recomendada) y poner la explicación en la pregunta (alarga mucho la tarjeta).
-- El spec se recortó a 650 palabras o menos. Sigue abierto REQ-10, a la espera de `msg_90538eb6f663`.
+- El spec se recortó a 650 palabras o menos.
+- Respuesta a `msg_90538eb6f663`: «a) Esto pasó. […] me mandó a la terminal. No sé si eso está bien o
+  no». La fila sirve y REQ-10 queda cerrado. Caer en la terminal es lo normal; el detalle está en
+  `relevamiento.md` y en los Concerns del spec.
+- Concern que salió del spec al recortarlo: la fila usa un despacho de Orca ya cerrado, y una versión
+  nueva podría cambiarlo.
+- Para la prueba en el celular con Denis: tarjeta del chat, fila hacia un orquestador real (terminal y
+  «Cambiar al chat») y fila hacia una pestaña dormida.
+- Limpieza de la prueba: ítem 97 terminado y las dos pestañas cerradas. Los runs descartables quedan
+  sin trabajo pendiente (Orca no los borra). La copia del código de Orca se borra al cerrar el intent.
