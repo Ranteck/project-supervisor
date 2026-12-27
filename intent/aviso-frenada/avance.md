@@ -98,3 +98,10 @@ pestaña con una shell sin agente, Orca ya avisa `recipient_delivery_held`).
 - Medidas la sesión nueva y la de `aislado` (final de `relevamiento.md`): la regla de la caída queda como dice el plan.
 - Paso 1: `ctx_95cdcc812ab1`, rama `feat/aviso-frenada-p1`. Paso 2: `ctx_d546532a7d8a`, rama `feat/aviso-frenada-p2`. Los dos en Sonnet medium.
 - **Lo próximo:** revisar cada entrega (8.2), integrarla acá, borrar su worktree y lanzar el paso 3.
+
+## 2026-12-27 · paso 1 integrado
+
+- Paso 1 aceptado (`59f74d8d`, integrado en `e5b31752`). Diff leído, 181 tests de `test_estado.py` en verde y salida idéntica a la del `estado` anterior con los datos reales.
+  En la suite de `supervisar` queda en rojo solo `test_catalogo`, hasta fijar el release en el paso 4.
+- **Turno de `main` otorgado** por el supervisor (`msg_bf0fea95771e`): `main` está en `53698071`. Traerlo antes de la prueba final y avisarle el SHA antes de `freno pedir`.
+- **Para el adversario:** una pestaña que Orca restaura tras reiniciar la PC y tarda en mostrar `agentIdentity` saldría caída en ese momento (sin medir).
