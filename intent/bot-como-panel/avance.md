@@ -146,3 +146,13 @@ comprobados en el código; las suites no se corrieron en esta sesión.
 **Abierto:** `msg_898b0c19db04`. Sin workers, despertadores ni procesos de fondo. Las dos pestañas de la
 prueba de la fila están cerradas; el run descartable `run_6a05c17f2742` lo borra Orca solo. Sigue en disco
 `/tmp/orca-src-dcWv/orca` (código de Orca, para consultar; se borra al cerrar el intent).
+
+## 2026-12-27 · retomado · sesión 8854ee20-33af-4056-98f9-e38413d75386
+
+- Pedido del supervisor (`msg_7fdd50035644`): que la fila siga a la pestaña tras un traspaso, y una revisión
+  fresca del plan. Se puede con una segunda fila; la evidencia está en `relevamiento.md`.
+- Plan aprobado por Denis en el bot (`msg_898b0c19db04`, a; respuesta `msg_74e53e86e4e9`, canal `bot`), en la
+  versión `9d9a8afe`. El agregado de la tarea 4 es posterior a la pregunta: se le pregunta aparte, y la
+  tarea 4 no arranca sin su OK.
+- Revisión fresca del plan en curso (Codex, `ctx_3b65a33bb1dc`, solo lectura). Los pasos se crean después,
+  porque copian el texto del plan.

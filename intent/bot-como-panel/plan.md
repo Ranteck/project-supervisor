@@ -1,5 +1,7 @@
 # Plan: el bot explica cada pregunta como el panel (desde spec.md e intent.md, 2026-12-27)
-Estado: borrador
+Estado: aceptado
+Aprobado por Denis el 2026-12-27 en la versión `9d9a8afe` (`msg_898b0c19db04`, a). Falta su OK para lo
+agregado después: en la tarea 4, «Cuando la pregunta cambia de pestaña». La tarea 4 no arranca sin él.
 
 > Para quien ejecuta: cada `### Tarea <n>` es un paso del run; la hace un worker con
 > `superpowers:test-driven-development`, sin delegarla. El orquestador revisa el diff y corre los checks.
