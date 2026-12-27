@@ -1,5 +1,5 @@
 # Plan: que cada rol cargue solo su parte de `supervisar` (desde spec.md e intent.md 2026-12-27)
-Estado: borrador
+Estado: aceptado
 
 > Para quien ejecuta: cada tarea la hace un worker nuevo con `repartir despachar`; las corridas las lanza el
 > orquestador. Los pasos `- [ ]` se marcan al cerrarlos.
