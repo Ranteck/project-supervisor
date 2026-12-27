@@ -65,3 +65,54 @@ pestañas «PRUEBA llegaste» (`term_ce81e055-773e-4577-9f49-a6219ad45009`) y «
   ítem 99, evento e537). Después comentó el ítem ya cerrado (e540): «Igual no estoy viendo la pestaña ni
   el botón para ir». No cambia la aprobación: el botón todavía no existe, y hay que aclarárselo al
   pedirle el plan. Es otro caso de REQ-12.
+
+## 2026-12-27 · traspaso · sesión 6a2e3c24-5504-46e4-bfcc-f311eec22408
+
+**Hecho:** spec aceptado. Del plan no hay nada escrito: se leyó el código (sin CodeGraph, que no
+respondió) y el hook de contexto pidió traspasar.
+
+**Límites del encargo, siguen vigentes:**
+- Todo lo de Claude va con `claude-personal`. Todas las pruebas, sin recortes. Lo técnico se decide con
+  evidencia y no se le pregunta a Denis.
+- El bot está en uso: no pausarlo, no reiniciar su chat ni contestar ítems de Denis.
+- Sin código hasta el plan aceptado. El repo es público: no copiar preguntas ajenas ni fallas de otros
+  proyectos, y las capturas no se commitean.
+- Por tocar `supervisar-orca/`: los tres audits, release en el catálogo y captura real. La del celular
+  la saca Denis.
+- `orq-aviso-frenada` archivaba en `main`: traer `main` antes de la prueba final y pedirle el turno al
+  supervisor antes de `freno pedir`.
+- Denis contesta por el bot, que hoy muestra solo el asunto y las opciones: el asunto se entiende solo
+  (hasta 138 caracteres), `contexto:` lleva la ruta y `resumen:` la explicación.
+
+**Leído en `supervisar-orca/src` para el plan** (hechos, sin decidir cómo resolverlos):
+- `bot.ts:136` `botBrief` arma título y pregunta con el mismo texto y corta en 138 caracteres más «?».
+  `matchesPublication` (75-84) exige que el título del ítem sea igual a la pregunta. La marca guarda
+  `publication`, pero una marca vieja sin ella se compara con un `botBrief` nuevo (`bot-worker.ts:480`):
+  ahí se rompería REQ-8.
+- `ownerChoice` (100-119) rechaza el texto propio con `opcion_invalida` y los saltos de línea con
+  `multilinea`. `botRead` (`fuentes.ts`) mide los 500 caracteres antes de normalizar.
+- Un rechazo queda en la marca como `answer: 'rechazada'` con `noted` y `choiceEventId`, y `noteBotItem`
+  cierra el ítem con el motivo como código. Las respuestas posteriores exigen `!mark.answer`: para
+  REQ-7 hay que limpiar esos campos al reabrir. La pregunta republicada es la que cuenta, porque
+  `ownerEvent` mira la última.
+- `bot-worker.ts:508`: si la pregunta quedó contestada con texto libre (`free_text`), una respuesta en
+  curso pasa a `respuesta_sin_confirmar`. Con texto desde el bot, ese caso pasa a ser normal.
+- `bot-worker.ts:594-597` borra la marca cuando la pregunta y el ítem están cerrados: después nadie lee
+  los comentarios. REQ-12 necesita seguir mirándolos un tiempo o que lo resuelva el encargo al bot.
+- El comando de la terminal temporal tiene tope de 4096 caracteres (`runBotCommand`): medirlo antes de
+  agrandar `botRead`. El texto del encargo va por archivo y no cuenta.
+- El panel ya decide si el contexto es una ruta (`PATH`) y cómo nombrar al orquestador (`jobLabel`),
+  los dos en `panel.tsx`: reusarlos, no copiarlos.
+- Tests que cambian por el pedido, a explicar en el plan: en `bot.test.ts`, «a handwritten label or
+  changed option blocks…» (REQ-5) y «the brief quotes only allowed fields…», que hoy prohíbe el contexto
+  y el orquestador (REQ-1 y REQ-13), además de los casos `multilinea`.
+
+**Sin mirar todavía:** cómo reconocer una pregunta de freno para no mostrar su texto técnico (REQ-9),
+y cómo enlaza el plugin el despacho de la fila (ver `consumer_fenced` arriba).
+
+**Lo próximo:** escribir `intent/bot-como-panel/plan.md` con `superpowers:writing-plans`, cada REQ con su
+test, `## Entrega y vuelta atrás`, y mandarlo a aprobar. En el `resumen:` de esa pregunta, aclararle a
+Denis que el botón a la pestaña todavía no está y que aparece cuando esto se instale (comentario e540).
+
+**Abierto:** ninguna pregunta sin respuesta, ni workers, despertadores o procesos de fondo. Sigue en
+disco `/tmp/orca-src-dcWv/orca` (código de Orca, para consultar).
