@@ -1,5 +1,5 @@
 # Intención: que el bot de Orca explique cada pregunta como el panel
-Autor: Denis · Estado: borrador · Fecha: 2026-12-27
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-27
 
 ## Problema
 Denis, desde el celular: «En el panel tengo una sección que explica de que va la pregunta. Me
@@ -45,5 +45,6 @@ Las responde el orquestador con pruebas, para el spec:
 - Qué se ve en la tarjeta de la lista y qué al abrir el ítem.
 
 ## Cambios
-- Al aceptarse, el punto 5 reemplaza lo aceptado el 2026-12-13 en `bot-supervisor`: contestar solo
+- 2026-12-27: Denis lo aceptó (`msg_a9bd9021c679`, a).
+- El punto 5 reemplaza lo aceptado el 2026-12-13 en `bot-supervisor`: contestar solo
   con el botón de la opción.
