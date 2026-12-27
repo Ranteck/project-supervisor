@@ -105,3 +105,10 @@ pestaña con una shell sin agente, Orca ya avisa `recipient_delivery_held`).
   En la suite de `supervisar` queda en rojo solo `test_catalogo`, hasta fijar el release en el paso 4.
 - **Turno de `main` otorgado** por el supervisor (`msg_bf0fea95771e`): `main` está en `53698071`. Traerlo antes de la prueba final y avisarle el SHA antes de `freno pedir`.
 - **Para el adversario:** una pestaña que Orca restaura tras reiniciar la PC y tarda en mostrar `agentIdentity` saldría caída en ese momento (sin medir).
+
+## 2026-12-27 · paso 2 integrado, paso 3 y adversarios en curso
+
+- Paso 2 aceptado (`9c723b33`, integrado en `8f99ceea`): código y tests leídos, `orca plugin test` 866 de 866 y `check` en verde.
+- Fuera del plan, aceptado: en los 5 segundos después de tocar, el panel recibe la vista guardada, para que el aviso se vaya sin esperar a Orca; enseguida relee.
+- Paso 3: `ctx_ff1b95f46e5f`, rama `feat/aviso-frenada-p3`. Adversarios de los pasos 1 y 2, en paralelo: ramas `feat/aviso-frenada-adv1` y `feat/aviso-frenada-adv2`.
+- **Lo próximo:** revisar esas entregas y anotarlas con `hallazgo`; arreglos si hacen falta; paso 4 (release, README, captura).
