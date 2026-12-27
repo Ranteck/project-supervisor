@@ -1,5 +1,5 @@
 # 1. Dónde se corta la skill
-Estado: propuesta · Fecha: 2026-12-27 · Firmó: orquestador
+Estado: aceptada · 2026-12-27 · msg_8e6c05ee44d6 · Fecha: 2026-12-27 · Firmó: orquestador
 
 ## Contexto
 La skill tiene cuatro secciones: lo común, el supervisor, el orquestador y el contexto. Hay que separar los

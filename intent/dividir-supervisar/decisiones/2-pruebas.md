@@ -1,5 +1,5 @@
 # 2. Qué se corre antes de integrar
-Estado: propuesta · Fecha: 2026-12-27 · Firmó: orquestador
+Estado: aceptada · 2026-12-27 · msg_8e6c05ee44d6 · Fecha: 2026-12-27 · Firmó: orquestador
 
 ## Contexto
 El intent exige las pruebas que propuso Fable, sin recortes. Al revisarlas aparecieron cuatro huecos:

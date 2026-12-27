@@ -1,5 +1,5 @@
 # Spec: que cada rol cargue solo su parte de `supervisar` (desde intent.md 2026-12-27)
-Estado: borrador
+Estado: aceptado
 
 Hoy todos cargan 43,2 KB: 9,2 comunes, 12 del supervisor y 22 del orquestador.
 
