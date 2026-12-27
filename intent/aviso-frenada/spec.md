@@ -1,5 +1,5 @@
 # Spec: el aviso de una pestaña frenada se va al tocarlo (desde intent.md 2026-12-26)
-Estado: borrador
+Estado: aceptado · Firmó: Denis (`msg_518ea1853cb4`)
 
 «Aviso»: la fila de una pestaña que espera a Denis por un permiso, el cartel de modo automático o una pregunta sin mandar.
 

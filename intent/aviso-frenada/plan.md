@@ -1,4 +1,4 @@
-# Plan: aviso-frenada (desde spec.md e intent.md 2026-12-26)
+# Plan: aviso-frenada (desde spec.md 2026-12-27 e intent.md 2026-12-26)
 Estado: borrador
 
 **Contrato entre `estado`, worker y panel**
@@ -12,7 +12,7 @@ cerrada de `git`, `gh`, `orca` o `claude` (`claude palabra` es un prompt). Si no
 «editar un archivo»; Read, «leer un archivo»; WebFetch, «abrir una página web»; otra, «usar <nombre>» si es simple.
 
 ## Archivos que cambian (existen)
-- `estado`, en `supervisar/skills/supervisar/scripts/` y `supervisar-orca/scripts/` (copias iguales).
+- `estado`, en `supervisar/skills/supervisar/scripts/` y `supervisar-orca/scripts/`, iguales.
 - `supervisar-orca/`: `src/fuentes.ts`, `src/protocol.ts`, `src/worker.ts`, `src/vigia-worker.ts`, `src/panel.tsx`, `src/linea-panel.tsx`,
   `src/panel.check.ts`, `README.md`.
 - `supervisar/orca-catalog.json`.
@@ -41,7 +41,7 @@ Test primero. La 1 y la 2, en paralelo; después la 3.
 ### Tarea 1: `estado` dice qué pide y no da por viva una sesión caída (REQ-1, REQ-2, REQ-11)
 Un run está caído si la pestaña de su alta tiene `ptyId`, no trae `agentIdentity` y no figura en `agents[]`, aunque haya otra sesión en la carpeta y salvo
 alta más nueva. Si ninguna fila trae ese campo, como hoy. `is_live_terminal` no cambia: cuenta temporales y protege cierres. Antes, medir `aislado` y una
-sesión recién abierta.
+sesión nueva.
 ### Tarea 2: tocar esconde el aviso y vuelve a los 3 minutos (REQ-1, REQ-3 a REQ-6)
 Temporizador propio: no pisa la relectura pendiente. Al vencer relee (o usa una lectura de menos de un minuto) y publica. Si la última
 lectura falló, el panel ignora `tocado`. Sin su fila, la pista va sobre los grupos; el test que la conserva al
@@ -53,7 +53,7 @@ cambiar `since` cambia por REQ-6.
 ## Riesgos
 - Dar por caído a uno que despierta abriría dos sesiones de una conversación. Tras un reinicio (sin medir) el panel espera antes de dar caídos; retomar
   pide el OK de Denis.
-- Si falla la lectura de un proyecto, sus avisos no se ven, como hoy: dice «No pude leer todo».
+- Si falla la lectura de un proyecto, sus avisos no se ven, como hoy.
 - Un cartel sin hora reaparece en cada lectura; de dos en el mismo segundo, el segundo vuelve a los 3 minutos.
 - `toolName` y `toolInput` no están documentados: sin ellos, el texto de hoy.
 
