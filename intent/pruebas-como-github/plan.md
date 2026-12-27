@@ -1,5 +1,5 @@
 # Plan: que las pruebas en la PC vean lo que falla en GitHub (desde spec.md 2026-12-27 e intent.md 2026-12-26)
-Estado: borrador
+Estado: aceptado
 
 ## Textos exactos de las instrucciones
 1. `supervisar/skills/supervisar/assets/prueba-final.md`, al final de la viñeta «Suites completas»:
