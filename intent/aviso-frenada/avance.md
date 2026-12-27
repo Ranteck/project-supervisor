@@ -152,3 +152,14 @@ locales); después, «Entrega y vuelta atrás» del plan. `test_catalogo` queda 
   hay que mirar también el resaltado de las filas, que ahora tiene el aire solo abajo.
 - `main` integrado hasta `53698071`.
 - **Lo próximo:** revisar e integrar el arreglo; release en el catálogo; las revisiones y audits de «Antes de la prueba final» del plan.
+
+## 2026-12-27 · arreglo del paso 2 integrado, revisiones hechas, arreglos en curso
+
+- Arreglo del paso 2 aceptado (`5528a22b`, integrado en `0c0393f6`): diff leído; `orca plugin test` y `check` en verde sobre la rama integrada.
+- `/code-review medium` (`r_795e86bfc2ba`) y `pr-review-toolkit` más los tres audits (`r_71ea9dded03f`), sobre `53698071..0c0393f6`. Los importantes del código, comprobados: un trabajo con alta de
+  más de 7 días y la pestaña en una shell desaparecía con sus preguntas; y otro cartel con la misma hora podía quedar escondido (no se pudo confirmar en Orca; se arregla igual).
+- Arreglos: `ctx_69ad5005d5f8`, rama `feat/aviso-frenada-arr3`; encargo en las notas locales (`brief-arreglos-revision.md`).
+- **A mirar en la captura de después del merge:** el ícono con la primera línea, el corte a 76, la insignia «?» con dos líneas, si el resaltado queda descentrado y si la pista sin su fila se
+  entiende sola.
+- **Para la limpieza:** `feat/aviso-frenada-adv2` tiene tests descartados y no se integra.
+- **Lo próximo:** revisar e integrar los arreglos; repetir los audits sobre el commit final si cambió el panel; release; prueba final.
