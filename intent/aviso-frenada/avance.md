@@ -163,3 +163,12 @@ locales); después, «Entrega y vuelta atrás» del plan. `test_catalogo` queda 
   entiende sola.
 - **Para la limpieza:** `feat/aviso-frenada-adv2` tiene tests descartados y no se integra.
 - **Lo próximo:** revisar e integrar los arreglos; repetir los audits sobre el commit final si cambió el panel; release; prueba final.
+
+## 2026-12-27 · arreglos integrados, release fijado y prueba final lanzada
+
+- Arreglos de las revisiones aceptados (`08471389`, integrado en `a4c674ee`): diff leído. Los audits se repitieron sobre lo que cambió: Unslop Anything e Impeccable sin hallazgos; Unslop, una frase
+  del README, corregida. Release fijado en `9883ac54`; después no cambió `supervisar-orca/`.
+- Sobre `9883ac54`, en verde: `tests/ci.py` en todas sus carpetas, los cuatro `tests/*.sh`, `orca plugin test` 880 de 880 y `check`.
+- El plan dice ahora que el aviso tocado se anota también con su tipo y su pedido.
+- Paso 4: README y release hechos. La captura «después» queda para después del merge.
+- **Lo próximo:** con la prueba final aprobada, avisarle el SHA al supervisor, `freno pedir`, integrar y hacer «Después del merge».

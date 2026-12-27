@@ -5,7 +5,8 @@ Estado: aceptado · Firmó: Denis (`msg_3fee7368fa8d`)
 - `estado` suma `pide`, opcional, al aviso `permiso`: el texto ya armado, desde `toolName` y `toolInput`, no desde `message`.
 - El worker suma `tocado: true`, opcional, a cada aviso tocado hace menos de 3 minutos. Sigue en la vista, pero `tabNoticesOf` y
   `updateQuestionsStatus` lo saltean: así la pista, atada a `terminal + since`, distingue «tocado» de «destrabado».
-- `ir-a-pestana` acepta además `since`; el worker lo anota solo si Orca respondió `focused: true`.
+- `ir-a-pestana` acepta además `since`; el worker lo anota solo si Orca respondió `focused: true`. Lo anota junto con el tipo de aviso y su
+  `pide`, que busca en su última vista: otro cartel con la misma hora se ve enseguida.
 
 **`pide`:** Bash, «correr <programa> [subcomando]»: se saltean un `cd …` inicial y `rtk`; el programa es un nombre simple; subcomando solo si está en la lista
 cerrada de `git`, `gh`, `orca` o `claude` (`claude palabra` es un prompt). Si no encaja: «correr un comando». Edit, Write y NotebookEdit,
@@ -54,7 +55,7 @@ cambiar `since` cambia por REQ-6.
 - Dar por caído a uno que despierta abriría dos sesiones de una conversación. Tras un reinicio (sin medir) el panel espera antes de dar caídos; retomar
   pide el OK de Denis.
 - Si falla la lectura de un proyecto, sus avisos no se ven, como hoy.
-- Un cartel sin hora reaparece en cada lectura; de dos en el mismo segundo, el segundo vuelve a los 3 minutos.
+- Un cartel sin hora reaparece en cada lectura; de dos con la misma hora y el mismo pedido, el segundo vuelve a los 3 minutos.
 - `toolName` y `toolInput` no están documentados: sin ellos, el texto de hoy.
 
 ## Entrega y vuelta atrás
