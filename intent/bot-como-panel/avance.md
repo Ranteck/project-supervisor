@@ -233,3 +233,8 @@ para todas las tareas.
 
 **Para tener a mano:** `~/.cache/bot-como-panel/partes.sh <repo> <carpeta de logs>` corre la CI completa en partes simultáneas
 (unos 8 minutos). Sigue en disco `/tmp/orca-src-dcWv/orca` (se borra al cerrar el intent).
+
+## 2026-12-27 · retomado · sesión 012ea4bb-15d0-49ec-880f-77d077c44162
+
+- Arreglos despachados en paralelo con Antigravity (gemini-helium-medium): tarea 2 `ctx_69b9bd62a687` (`bcp-t2`) y tarea 4
+  `ctx_8d15431d2371` (`bcp-t4`). Los briefs suman `flock /tmp/bcp-suites.lock` para que sus suites no se pisen.
