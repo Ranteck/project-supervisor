@@ -8,7 +8,7 @@ Estado: borrador
 - `ir-a-pestana` acepta además `since`; el worker lo anota solo si Orca respondió `focused: true`.
 
 **`pide`:** Bash, «correr <programa> [subcomando]»: se saltean un `cd …` inicial y `rtk`; el programa es un nombre simple; subcomando solo si está en la lista
-cerrada de `git`, `gh`, `orca` o `claude` (`claude palabra` es un prompt). Palabras del shell, asignaciones, rutas o comillas: «correr un comando». Edit, Write y NotebookEdit,
+cerrada de `git`, `gh`, `orca` o `claude` (`claude palabra` es un prompt). Si no encaja: «correr un comando». Edit, Write y NotebookEdit,
 «editar un archivo»; Read, «leer un archivo»; WebFetch, «abrir una página web»; otra, «usar <nombre>» si es simple.
 
 ## Archivos que cambian (existen)
@@ -22,9 +22,9 @@ cerrada de `git`, `gh`, `orca` o `claude` (`claude palabra` es un prompt). Palab
 ## Tests a escribir
 | Test | REQ |
 | --- | --- |
-| Comandos y herramientas → `pide`, con `cd`, `rtk`, asignación, ruta, comillas, palabra del shell y `claude palabra` | REQ-1, REQ-2 |
+| Comandos y herramientas → `pide`, con `cd`, `rtk`, asignación, ruta, comillas, `export` y `claude palabra` | REQ-1, REQ-2 |
 | Un secreto en cada lugar del comando no sale en JSON ni registros | REQ-2 |
-| `pide` llega al panel; sin él, el texto de hoy; uno inválido no tira el aviso | REQ-1 |
+| `pide` llega al panel; si falta o es inválido, el texto de hoy | REQ-1 |
 | Tocar: sale de lista, cuenta y barra, también al releer o responder; si Orca no abre, queda con el error | REQ-3 |
 | A los 3 minutos vuelve sin otro evento; con lectura fallida, se ve; destrabada, no vuelve; dos plazos distintos | REQ-4 |
 | Otro `since` o worker nuevo: se ve; un evento pendiente no se pierde al tocar | REQ-5 |
@@ -36,7 +36,7 @@ cerrada de `git`, `gh`, `orca` o `claude` (`claude palabra` es un prompt). Palab
 | No reanudada, caída, también con otra sesión en la carpeta; dormida, despertando, sin foco o traspasada, no; sin el campo, como hoy | REQ-11 |
 
 ## Orden de trabajo
-Test primero. La 1 y la 2, en paralelo; la 3, después: comparte archivos con la 2.
+Test primero. La 1 y la 2, en paralelo; después la 3.
 
 ### Tarea 1: `estado` dice qué pide y no da por viva una sesión caída (REQ-1, REQ-2, REQ-11)
 Un run está caído si la pestaña de su alta tiene `ptyId`, no trae `agentIdentity` y no figura en `agents[]`, aunque haya otra sesión en la carpeta y salvo
@@ -51,8 +51,8 @@ cambiar `since` cambia por REQ-6.
 ### Tarea 4: release, README y captura antes y después
 
 ## Riesgos
-- Dar por caído a uno que despierta abriría dos sesiones de una conversación. Tras un reinicio (sin medir) el panel espera antes de dar caídos, y
-  retomar pide el OK de Denis.
+- Dar por caído a uno que despierta abriría dos sesiones de una conversación. Tras un reinicio (sin medir) el panel espera antes de dar caídos; retomar
+  pide el OK de Denis.
 - Si falla la lectura de un proyecto, sus avisos no se ven, como hoy: dice «No pude leer todo».
 - Un cartel sin hora reaparece en cada lectura; de dos en el mismo segundo, el segundo vuelve a los 3 minutos.
 - `toolName` y `toolInput` no están documentados: sin ellos, el texto de hoy.
