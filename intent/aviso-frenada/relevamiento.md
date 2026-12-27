@@ -60,3 +60,21 @@ y lo que diría `estado`. Después, devolver la transcripción, cerrar la pesta�
 - **Corte:** medido con la letra Geist a 14 px y las 925 preguntas del buzón, contra 297 px de texto útil (panel de 371; el modelo da 1 a 2 px de diferencia con la
   captura). Preguntas que dejan una palabra sola en la tercera línea: 198 con 90, 29 con 80, 17 con 78, 10 con 76, 10 con 74. Va 76. A 320 px
   la mayoría ocupa tres líneas con cualquier corte útil.
+
+## Medición de la sesión caída, 2026-12-27 (punto 5)
+Dos pestañas de Claude dormidas por Orca; a una se le apartó la transcripción. Se despertaron con Ctrl+U y se guardó la fila de `terminal list` y la de
+`worktree ps`: cada 1 a 3 segundos al despertar y otra vez a los 5 minutos.
+
+| | `ptyId` | `connected` | `verdict` | `agentIdentity` | en `agents[]` |
+| --- | --- | --- | --- | --- | --- |
+| Dormida | no | true | exited | claude | no |
+| Despertando, antes de fallar (6 s) | sí | false | unverifiable | claude | a veces |
+| **No reanudada** (desde los 6 s hasta los 5 minutos) | sí | false | unverifiable | **falta** | no |
+| Despierta sin foco (control) | sí | false | unverifiable | claude | sí |
+
+- **La señal es `agentIdentity`**: con `ptyId` y sin ese campo, en la pestaña quedó una shell sin agente. Corrige la hipótesis de `ptyId` nulo.
+- Leído en Orca 1.4.323: el campo sale del hook del agente, del proceso, del comando de arranque o del título; Orca lo omite si no hay ninguno.
+- En las 52 pestañas de ese momento, las 9 con un agente andando lo traen; las 2 con `ptyId` que no lo traen son shells sin agente.
+- Hoy `estado` da por viva a la no reanudada: su regla solo mira `verdict` y `connected`.
+- `terminal send` a la que no reanudó tardó 1 minuto y dio `runtime_timeout`.
+- Sin medir: el instante en que despierta la de control (cayó entre dos muestras) y el arranque de Orca tras un reinicio de la PC.

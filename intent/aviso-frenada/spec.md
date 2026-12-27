@@ -1,8 +1,7 @@
 # Spec: el aviso de una pestaña frenada se va al tocarlo (desde intent.md 2026-12-26)
 Estado: borrador
 
-«Aviso»: la fila de una pestaña que espera a Denis por un permiso, el cartel de modo automático o una pregunta sin mandar. Los tres
-funcionan igual.
+«Aviso»: la fila de una pestaña que espera a Denis por un permiso, el cartel de modo automático o una pregunta sin mandar.
 
 ## Requisitos
 - REQ-1 MUST: el aviso de un permiso dice qué pide: «Pide permiso para correr git push», «… para editar un archivo». Si no se sabe,
@@ -27,12 +26,12 @@ funcionan igual.
 - REQ-8 MUST: en el ancho de hoy (371 px), una pregunta larga se corta para no dejar una palabra sola en una tercera línea. De las
   925 del buzón, hoy pasa en 198; se aceptan hasta 10.
   Origen: Resultado, "no deja una palabra sola en una tercera línea".
-- REQ-9 MUST: una pregunta sin trabajo anotado lo dice con palabras en la lista, el detalle y los mensajes de envío; nunca «?» ni «orq-?».
+- REQ-9 MUST: una pregunta sin trabajo anotado lo dice con palabras en lista, detalle y mensajes de envío; nunca «?» ni «orq-?».
   Origen: Resultado, "no muestra «?» donde va el nombre".
 - REQ-10 MUST: «Actualizado» y «calculado» nunca dan una hora futura.
   Origen: Resultado, "no dice «Actualizado dentro de 0 s»".
-- REQ-11 MUST: un orquestador que Orca no pudo reanudar figura caído en `estado` y en el panel. Uno dormido, despierto sin foco o
-  despertando, no.
+- REQ-11 MUST: un orquestador que Orca no pudo reanudar figura caído. Uno dormido, despertando o sin foco, no. Si Orca no da el dato,
+  queda como hoy.
   Origen: Resultado, "no figura «vivo»".
 
 ## Escenarios
@@ -42,20 +41,20 @@ funcionan igual.
 - THEN Orca la abre y el aviso se va; si aprueba, no vuelve; si no contesta, vuelve a los 3 minutos
 
 ### Otro cartel (REQ-5)
-- GIVEN un aviso tocado hace un minuto
+- GIVEN un aviso recién tocado
 - WHEN la pestaña abre otro cartel
 - THEN aparece el aviso nuevo
 
 ### Un secreto en el comando (REQ-2)
 - GIVEN un cartel por `CLAVE=abc123 curl https://sitio/?token=x`
 - WHEN Denis mira el panel
-- THEN lee «Pide permiso para correr un comando», sin nada más en el panel ni en los registros
+- THEN lee «Pide permiso para correr un comando», sin nada más, tampoco en los registros
 
 ### Sesión caída (REQ-11)
 - GIVEN un orquestador dormido cuya conversación no se puede reanudar
-- WHEN Orca intenta despertarlo y falla
-- THEN figura caído; otro que despertó bien sigue «vivo»
+- WHEN Orca no logra despertarlo
+- THEN figura caído; otro que despertó bien, no
 
 ## Concerns
 - **Si Denis toca el aviso y no contesta, durante 3 minutos nada muestra que la pestaña sigue frenada**.
-- Orca no deja limitar un texto a dos líneas: 1 de cada 100 preguntas sigue dejando una palabra sola, y a 320 px muchas ocupan tres.
+- Orca no deja limitar un texto a dos líneas: 1 de cada 100 preguntas deja una palabra sola, y a 320 px muchas ocupan tres.
