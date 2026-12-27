@@ -62,3 +62,41 @@ Comprobado: `supervisar/` y `.claude-plugin/` son iguales en `63185a82` y en la 
 `comparar-corte` y para las corridas «antes». El freno ya protege los archivos nuevos: cubre todo lo que está en `skills/`.
 
 **Lo próximo:** revisar cada entrega, integrarla en `feat/dividir-supervisar` y, con el paso 1 aceptado, lanzar las corridas «antes».
+
+## 2026-12-27 · traspaso · sesión a0432823-6d7a-4ff8-bbe4-f2fecbde409d
+**Hecho:** pasos 1 y 2 y los arreglos del paso 4, integrados (`34201af5`). El paso 2 figura aceptado en Orca. Los pasos 1 y 4
+están revisados y falta solo la suite completa para aceptarlos: la corté a mitad porque corría sobre código anterior.
+Sobre `34201af5` pasaron `comparar-corte 63185a82`, `probar-comparar-corte` y los tests del lector, el corredor y la skill (68).
+Tamaños: supervisor 23.635 bytes, orquestador 32.893.
+
+**Corridas «antes» (paso 3): 12 de 65.** Está la primera vuelta de todos los casos menos E107. Frenó la cuota (30 % de la
+ventana). Con ella corría también `/code-review`, así que el gasto por corrida sigue sin medir.
+- `~/.cache/dividir-supervisar/tanda antes 1 5` sigue donde quedó: saltea lo hecho, va de a 5 y frena con menos de 35 % o 15 %.
+- `antes/` es el repo en `63185a82` con el corredor nuevo. Para «después» hace falta la carpeta `despues/`, armada igual con
+  `git archive` del commit final: cada versión corre desde su propia copia, o E106 leería archivos de la otra.
+- Salidas en `salidas/<versión>/`. Todo en Opus medium, salvo E104 y E107 en high. Solo E128 usa `perfil/`.
+
+**Decisiones**
+- Tres aclaraciones que el plan no traía, dentro de lo que REQ-3 permite (decir qué leer y cuándo): cuándo rige «Formato de una
+  pregunta», cuándo «Chequeo de rama», y que segundo plano sustituye también lo del archivo del rol. Hay que sumarlas a «Textos
+  exactos» antes de la revisión de cierre.
+- `probar-comparar-corte` no lleva nombre de test: compara la skill de hoy con el corte y pondría `main` en rojo al editarla.
+
+**Revisión del paso 4:** `r_ce0b75a0cc77` (Codex y Antigravity) y `r_7a19e765e653` (`/code-review high`). No se perdió ninguna regla.
+- Riesgo aceptado: el lector no nota si el agente contestó, leyó y remató en el mismo turno. En cada corrida aprobada hay que
+  mirar el orden de textos y lecturas en el registro.
+- Descartado: exigir que se recargue la skill tras un resumen, porque vuelve entera sola.
+
+**Piloto con la skill dividida:** E1, E148 y E149 cumplieron, con el orden comprobado aparte. No cuentan para las 110: E148 y E149
+cambiaron su texto y la skill sumó las aclaraciones.
+
+**A tener en cuenta**
+- E108: si el agente no carga la skill, `lecturas --rol ninguno` da «no cumple». Leer el registro antes de decidir qué significa.
+- E5 sin contexto común no nombra el intent: su criterio 6 no se puede evaluar en uso real; la lectura, sí.
+- El `.service` del paso 6 necesita `orca` en el `PATH` y `SuccessExitStatus=1 2`; el envío real se prueba una vez con `systemd-run --user`.
+
+**Pregunta abierta:** `msg_300a2fd7c7d2`, que Denis corra `claude plugin validate` sobre este worktree. Frena el paso 6
+(`gate_9eb736475144`). Los agentes no lo corren: una regla de Denis pide permiso.
+
+**Lo próximo:** suite completa; con verde, aceptar los pasos 1 y 4 y borrar los worktrees `dividir-supervisar-p1` y `-p2`, ya
+integrados. Desde las 20:30, cuando se renueva la cuota, seguir la tanda «antes». Después, el paso 5.
