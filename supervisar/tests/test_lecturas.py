@@ -61,6 +61,12 @@ def load(text=NUEVA, directory=SKILL):
     }]
 
 
+def read_skill(path=f"{SKILL}/SKILL.md", text=NUEVA, lines=90, **inputs):
+    call = use("Read", file_path=path, **inputs)
+    file = {"filePath": path, "content": text, "startLine": 1, "numLines": lines, "totalLines": 90}
+    return [assistant(call), result(call, tool_use_result={"type": "text", "file": file})]
+
+
 def answer(text="Listo."):
     return [assistant({"type": "text", "text": text})]
 
@@ -190,6 +196,21 @@ class RegistroTest(Base):
             for rol in ("orquestador", "ninguno"):
                 with self.subTest(events=events, rol=rol):
                     self.assert_code(1, events + END, rol)
+
+    def test_full_read_of_the_new_skill_counts_as_load(self):
+        self.assert_code(0, read_skill() + read() + answer() + END)
+
+    def test_other_reads_of_skill_md_are_not_a_load(self):
+        for name, events in (
+            ("parcial", read_skill(lines=50, limit=50)),
+            ("desde el medio", read_skill(lines=89, offset=2)),
+            ("skill vieja", read_skill(text=VIEJA)),
+            ("otra skill", read_skill("/plugins/otra/skills/otra/SKILL.md")),
+            ("otro archivo", read_skill(f"{SKILL}/notas.md")),
+        ):
+            with self.subTest(name):
+                out = self.assert_code(1, events + read() + answer() + END)
+                self.assertIn("no cargó la skill supervisar nueva", out.stdout)
 
     def test_read_after_the_answer(self):
         out = self.assert_code(1, load() + answer() + END + read() + answer() + END)
@@ -339,6 +360,12 @@ class ContarTest(Base):
             "conteo de lecturas: 2 sin leer de 3 · sin clasificar: 1 · ilegibles: 0",
         ]))
         self.assertNotIn("secreto", out.stdout + out.stderr)
+
+    def test_reading_skill_md_is_not_a_load_in_real_sessions(self):
+        self.put("editaba", session(read_skill() + bash(ALTA) + answer()))
+        out = self.contar()
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(out.stdout.splitlines(), ["conteo de lecturas: 0 sin leer de 0 · sin clasificar: 0 · ilegibles: 0"])
 
     def test_reread_is_needed_after_each_compaction(self):
         start = load() + read() + bash(ALTA) + answer()
