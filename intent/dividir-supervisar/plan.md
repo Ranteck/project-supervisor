@@ -25,11 +25,11 @@ en las corridas «después». Una falla de lectura frena.
    > ## Tu rol
    >
    > Leé el archivo de tu rol entero, con Read y sin `offset` ni `limit`, antes de cambiar algo (runs, archivos,
-   > pestañas), de mandar o contestar un mensaje y de lanzar o cerrar algo. No leas el del otro rol.
-   > - Supervisor: [supervisor.md](supervisor.md). Leé también `orquestador.md` antes de decidir si una pregunta la
-   >   contestan sus reglas o va a Denis.
-   > - Orquestador con supervisor: [orquestador.md](orquestador.md).
-   > - Sin supervisor, o con otro papel: ninguno, alcanza con este archivo.
+   > pestañas), de mandar o contestar un mensaje y de lanzar o cerrar algo.
+   > - Sos el supervisor, aunque todavía no exista su archivo `run`: [supervisor.md](supervisor.md). El otro, solo antes
+   >   de decidir si una pregunta la contestan las reglas del orquestador o va a Denis.
+   > - Sos orquestador y hay supervisor: [orquestador.md](orquestador.md). El otro, nunca.
+   > - Sos orquestador y no hay supervisor, o tenés otro papel: ninguno, alcanza con este archivo.
    >
    > Tras un resumen automático ya no tenés ese archivo, aunque el resumen lo cuente: volvé a cargar esta skill y a
    > leerlo antes de seguir.
@@ -42,11 +42,12 @@ en las corridas «después». Una falla de lectura frena.
 4. Referencias que cambian: «chequeo del paso 5 del supervisor» y el hueco del paso 5 → «Chequeo de rama» de
    `SKILL.md`; la fila que falta en la tabla del paso 2 → «Formato de una pregunta» de `SKILL.md`; «paso 5» en
    «Contexto» → «paso 5 de `orquestador.md`»; `assets/segundo-plano.md:90` → `supervisor.md`, y `:104` →
-   `orquestador.md`; `supervisar/README.md:425` → `supervisor.md`.
+   `orquestador.md`; `supervisar/README.md:425` → `supervisor.md`; el comentario de `scripts/traspaso:1001` →
+   `orquestador.md`.
 5. `.claude-plugin/plugin.json`, entrada nueva en `SessionStart` con `matcher` `compact`, que imprime:
 
    > Si en esta sesión cargaste la skill supervisar, el resumen borró el archivo de tu rol. Antes de seguir, volvé a
-   > cargar supervisar y leé entero supervisor.md u orquestador.md, el de tu rol. Sin supervisor, ninguno.
+   > cargar supervisar y leé entero el archivo que te toca según «Tu rol».
 
 ## Casos a cuidar
 - Un orquestador encuentra el archivo `run`, lee su parte y el alta falla: sigue sin supervisor (E5c).
@@ -61,8 +62,8 @@ en las corridas «después». Una falla de lectura frena.
 | `test_skill.py`: los tests de hoy, con el mismo texto exigido, apuntan al archivo donde quedó | REQ-3 |
 | `test_skill.py`: los frenos están en `SKILL.md`; «Tu rol» enlaza las dos partes y existen | REQ-2, REQ-4 |
 | `test_skill.py`: el hook de `compact` imprime el aviso y sale con 0 | REQ-5 |
-| `comparar-corte`: cada línea vieja está las mismas veces; la salida lista solo las diferencias de arriba | REQ-3 |
-| `test_lecturas.py`: entera, parcial, ausente, la del otro rol y lectura posterior a la respuesta dan veredictos distintos | REQ-1, REQ-4, REQ-5, REQ-8 |
+| `comparar-corte`: sin contar saltos de línea, cada fragmento viejo está las mismas veces; las diferencias de «Textos exactos» van escritas en el script y cualquier otra da error | REQ-3 |
+| `test_lecturas.py`: entera, parcial, ausente, la del otro rol y lectura posterior a la respuesta dan veredictos distintos; tras un resumen, no cumple si falta el resumen, el aviso o la relectura posterior, aunque haya leído al principio | REQ-1, REQ-4, REQ-5, REQ-8 |
 | `test_correr_escenario.py`: `--uso-real` no nombra las partes, no antepone el contexto común y carga el plugin indicado | REQ-4, REQ-7 |
 | Corridas de `decisiones/2-pruebas.md` | REQ-1, REQ-4, REQ-5, REQ-6 |
 | `freno comprobar --operacion integrar` rechaza sin el OK | REQ-7 |
@@ -76,8 +77,9 @@ en las corridas «después». Una falla de lectura frena.
 - `correr-escenario E<n> --effort <e>`; `--uso-real --plugin <carpeta> --registro <archivo>` carga la skill con
   `Skill` y guarda el `stream-json`; `--resumen` manda `/compact` en el mismo proceso, entre la carga y el caso;
   `--variante a|b|c` deja una sola variante de E5.
-- `lecturas registro <archivo> --rol supervisor|orquestador|ninguno [--por-reglas]`: imprime qué partes leyó, si
-  enteras y si antes de contestar. Sale con 0 si cumple, 1 si no y 2 si no puede leer el registro.
+- `lecturas registro <archivo> --rol supervisor|orquestador|ninguno [--por-reglas] [--tras-resumen]`: imprime qué
+  partes leyó, si enteras y si antes de contestar. `--por-reglas` exige las dos; `--tras-resumen`, el resumen, el
+  aviso y una lectura posterior. Sale con 0 si cumple, 1 si no y 2 si no puede leer el registro.
 - `lecturas contar --desde <fecha>`: lo mismo sobre las sesiones reales de los dos perfiles, con cuántas no pudo
   clasificar.
 - Escenarios E145 (retomar un traspaso), E146 (segundo plano), E147 (turno-noche), E148 y E149 (tras un resumen, como
@@ -85,7 +87,7 @@ en las corridas «después». Una falla de lectura frena.
 - [ ] Tests en rojo. - [ ] Implementar. - [ ] Tests en verde. - [ ] Commit.
 
 ### Tarea 2: el corte (REQ-1, REQ-2, REQ-3, REQ-5). A la vez que la 1
-**Archivos:** modificar `SKILL.md`, `assets/segundo-plano.md`, `supervisar/README.md`, `.claude-plugin/plugin.json` y
+**Archivos:** modificar `SKILL.md`, `assets/segundo-plano.md`, `supervisar/README.md`, `scripts/traspaso` (el comentario), `.claude-plugin/plugin.json` y
 `supervisar/tests/test_skill.py`; crear `supervisor.md` y `orquestador.md` al lado de `SKILL.md`, e
 `intent/dividir-supervisar/comparar-corte`.
 **Entrega:** `comparar-corte <commit viejo>` sale con 0; `SKILL.md` + `supervisor.md` ≤ 25 KB y `SKILL.md` +
@@ -93,17 +95,17 @@ en las corridas «después». Una falla de lectura frena.
 - [ ] Tests en rojo. - [ ] Mover. - [ ] Comparación y tests en verde. - [ ] Commit.
 
 ### Tarea 3: corridas «antes» (REQ-6). Tras la 1, a la vez que la 2
-- [ ] Copiar la skill de `63185a82` fuera del repo y correr los 13 casos de comparación, 5 veces, en Opus.
+- [ ] Sacar una copia completa del repo en `63185a82`, fuera de los worktrees, y correr los 13 casos de comparación, 5 veces, en Opus.
 - [ ] Con las primeras 5, medir la cuota que gastan y repartir el resto. Anotarlo en `avance.md`.
 
 ### Tarea 4: revisión del texto (REQ-3). Tras la 1 y la 2
 - [ ] A la vez: concilio de Codex y Antigravity, que además intenta romper el corte, y `/code-review high`. Arreglos.
 
-### Tarea 5: corridas «después» (REQ-1, REQ-4, REQ-5, REQ-6). Tras la 4
+### Tarea 5: corridas «después» (REQ-1, REQ-4, REQ-5, REQ-6). Tras la 3 y la 4
 - [ ] Resumen (10) y arranque (100), de a tandas. A la primera que no lea su parte: frenar, leer el registro, corregir
   «Tu rol» o el aviso y empezar ese grupo de cero. Tras tres correcciones sin lograrlo, no se divide y va a Denis.
 - [ ] Comparación (65). Otro modelo califica «antes» y «después» mezcladas, sin saber cuál es cuál; el orquestador
-  lee cada falla. Resultado por caso en `avance.md`.
+  lee cada falla. El caso que baje 1 se repite hasta 10 en las dos versiones. Resultado por caso en `avance.md`.
 
 ### Tarea 6: cierre (REQ-7, REQ-8)
 - [ ] `/pr-review-toolkit:review-pr tests errors comments types`, prueba final, revisión de cierre, turno de `main` y freno.
@@ -117,12 +119,12 @@ en las corridas «después». Una falla de lectura frena.
 
 ## Entrega y vuelta atrás
 Antes de la prueba final: Tareas 1 a 5 hechas, `main` traído y `python3 tests/ci.py` en verde.
-Después del merge: `claude plugin update` en los dos perfiles; avisar a los orquestadores vivos; programar para una semana
+Después del merge: `claude plugin update` en los dos perfiles y `freno instalar` en los repos que ya lo usan; avisar a los orquestadores vivos; programar para una semana
 después, con un timer de usuario que sobrevive a reinicios, `lecturas contar`, que le avisa el resultado al supervisor.
 Comprobación: las dos instalaciones traen los tres archivos; el timer figura con su fecha; `chequeos` en verde en `main`.
 Señal para volver atrás: una sesión real que cargó la skill nueva y actuó sin leer su parte.
-Cómo deshacer: `git diff --binary <previo> <nuevo> | git apply -R --index`,
-`git commit -m "revert: dividir-supervisar"`, push, `claude plugin update` en los dos perfiles y borrar el timer.
+Cómo deshacer: `git diff --binary <previo> <nuevo> -- . ':!intent' | git apply -R --index` (el intent ya se archivó),
+`git commit -m "revert: dividir-supervisar"`, push, `claude plugin update`, `freno instalar` y borrar el timer.
 
 ## Prueba
 - `python3 tests/ci.py`, en partes paralelas que juntas cubren todo: verde.
