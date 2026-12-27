@@ -101,6 +101,8 @@ Each folder (`supervisar/`, `orquestar/`, `handoff-clear/`, `ai-native-sdlc/`, `
 
 [`tests/ci.py`](tests/ci.py) finds `test_*.py`, `*test.sh` and `tests/*.sh` anywhere in the repository, so new tests run without registering them. Tests that do not run are listed with a reason in [`tests/ci-exclusiones.txt`](tests/ci-exclusiones.txt), and every run prints what it excluded or skipped.
 
+Each folder and script runs, locally and on GitHub, with an empty `HOME`, no git identity or configuration, and none of the machine's Orca, Claude or personal configuration variables. A stand-in `orca` comes first on `PATH`: any test that reaches it turns the run red, even if the test passes.
+
 ```sh
 python3 tests/ci.py                    # everything
 python3 tests/ci.py supervisar/tests   # one folder or file
