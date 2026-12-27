@@ -1200,3 +1200,6 @@ causa: sin confirmar, `ListItem` alinea el ícono con el borde de la fila y el `
 - **Limpieza:** borrados los worktrees y ramas `observabilidad-panel/preguntas-w`, `fix/chequeos-traza`, `Ranteck/observabilidad-panel-final` y, con el OK de Denis (`msg_4769f3aaf419`, a), `observabilidad-panel/orq`
   (`dd363ba4`, sin integrar). Workers del run, todos terminados.
 - **`main`** en `60374b79`: ya trae el arreglo de la exportación a Langfuse, que lleva el supervisor. Esta rama quedó encima, solo con registro.
+- **Chequeos de GitHub:** `52028668986` (`144f2aea`), en verde.
+- **Archivo:** al mover la carpeta, `test_cierre.py` no leía la última prueba final. La nota previa al veredicto pasó a «lista de preguntas en `main` e instalada» y las cuatro líneas del informe con otro formato quedaron
+  fijadas en el test, como en los demás intents cerrados en foco.
