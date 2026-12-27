@@ -1155,3 +1155,27 @@ Finalización · intent, spec y plan aceptados → cumple · cabeceras
 Finalización · "plan hecho y nada sin commitear" → cumple · tareas en avance.md y árbol limpio salvo __pycache__ de las suites; las 20 casillas de plan.md siguen sin marcar
 Flujo · traza → panel → cumple en datos reales hasta el JSON y en el arnés del panel; en Orca real, no verificable
 deuda · documentación · impacto 1 · riesgo 1 · esfuerzo 1 · marcar las casillas de plan.md
+
+## 2026-12-26 · lista de preguntas en `main` e instalada
+
+- **Permisos de Denis:** integrar (`msg_c79411a41e23`, a) y publicar (`msg_192046661555`, a).
+- **Merge** por fast-forward: previo `2bc8f408`, nuevo `144f2aea`, pusheado. Turno de `main` devuelto al supervisor (`msg_19c6997c82ba`).
+- **Después del merge:** `orca plugin update` y `restart`; `contentHash` instalado `5223e0aa…`, igual al catálogo. Los dos perfiles de Claude, en `144f2aea8504`, alcances `user` y `project`.
+- **Chequeos de GitHub:** `2bc8f408` (`52018714702`), en verde: queda confirmado el arreglo de los cinco tests. `144f2aea` (`52028668986`), corriendo.
+
+## 2026-12-26 · traspaso · sesión 679dfb48-a7c3-45fe-82b0-038625c0e91c
+
+Perfil `claude-personal`, por contexto. Nivel foco. Las tres entregas del intent están en `main` e instaladas; falta comprobar lo que se ve y cerrar el intent.
+
+**Lo próximo.**
+1. Mirar los chequeos `52028668986` y avisarle el resultado al supervisor. Si salen en rojo, frenar el cierre y arreglar en una rama desde `main`.
+2. Recibir la captura real de Fable a 371 px (pedida en `msg_55524e7b5f20`, a `term_345c3a7b-78ec-4454-b748-3073de69f5ed`), comparada con `notas/comparacion-preguntas.png`. Si el ícono queda unos 4 px arriba y se nota, el
+   arreglo es sacar `paddingY` de esas filas y poner el aire entre filas; todo cambio del plugin repite suite, audits, release, prueba final y permisos.
+3. Con eso, llevarle a Denis en una sola `pregunta:` lo que siga sin comprobar (tema claro, la exportación a Langfuse que mira el supervisor) para que acepte cerrar así.
+4. Cierre: este registro va a `main` (commits de esta rama desde `144f2aea`; pedir el turno). Limpieza: parar los workers sin `released` y borrar los worktrees `chequeos-traza`, `preguntas-w`, `observabilidad-panel-final` y
+   `observabilidad-panel` con su rama, si están integrados y limpios. Después archivar, correr `test_cierre.py` antes del push (una línea de revisión sin cita entre comillas ya puso `main` en rojo, `msg_34b0e7bc055b`) y mandar `cierre:`.
+
+**Decisiones.** El rótulo acorta con «…» solo los tramos de más de 24 caracteres sin espacios ni guiones. Los seis menores de `r_07732a4176bb` quedan como riesgo. En las pruebas finales, las suites de Python van sin `orca` ni
+identidad de git: así se habrían visto los cinco tests que pusieron `main` en rojo.
+**Propuesto a Denis en el chat, sin respuesta ni permiso:** corregir aparte un test de `canal` y otro de `responder` (`test_req2_otros_errores_orca_siguen_saliendo_con_1`) que pueden llamar al `orca` real de la PC.
+**Pendientes.** Sin preguntas abiertas, gates, workers activos, despertadores ni procesos de fondo. Pestaña de esta sesión: `term_4142cfa0-4b8b-4363-a731-c6903d8ddc8d`.
