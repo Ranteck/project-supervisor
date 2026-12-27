@@ -30,3 +30,22 @@ busque si ya hizo algo así antrhropic. Quiero decisión basado en evidencia». 
 
 **Lo próximo:** con el plan aceptado, marcarlo, crear los pasos 1 a 6 y traspasar en medium antes de lanzar. Las Tareas 1 y 2
 van a la vez.
+
+## 2026-12-27 · traspaso · sesión a857860e-ecaf-479f-a840-b5d5c3cb999a
+**Hecho:** Denis aprobó el plan con a) (`msg_c0cade5befc2`, respuesta `msg_144571f11227`). Plan marcado y commiteado
+(`7b4321e0`). Pasos creados en el run, con el texto del plan; ninguno se lanzó:
+
+| Paso | Tarea de Orca | Espera a |
+| --- | --- | --- |
+| 1 corredor y lector de registros | `task_b1cc1884e9e9` | nada |
+| 2 el corte | `task_3b85be01b1ce` | nada |
+| 3 corridas «antes» | `task_9bfed344c13f` | 1 |
+| 4 revisión del texto | `task_30f7b2c2b673` | 1 y 2 |
+| 5 corridas «después» | `task_1470921e8b55` | 3 y 4 |
+| 6 cierre | `task_30f14433bc53` | 5 |
+
+Orca los muestra todos como `ready`: el orden lo da esta tabla, no Orca.
+
+**Decisiones y descartes nuevos:** ninguno. **Hallazgos abiertos:** ninguno. **Preguntas abiertas:** ninguna.
+
+**Lo próximo:** lanzar los workers de los pasos 1 y 2 a la vez, cada uno en su worktree con base en `feat/dividir-supervisar`.
