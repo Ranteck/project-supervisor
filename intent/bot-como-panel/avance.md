@@ -238,3 +238,6 @@ para todas las tareas.
 
 - Arreglos despachados en paralelo con Antigravity (gemini-helium-medium): tarea 2 `ctx_69b9bd62a687` (`bcp-t2`) y tarea 4
   `ctx_8d15431d2371` (`bcp-t4`). Los briefs suman `flock /tmp/bcp-suites.lock` para que sus suites no se pisen.
+- Pedido de la estrella en la recomendada (supervisor, `msg_d4eec459aa4d`): Orca no admite un ícono en una opción del bot, solo
+  una línea de detalle. Pregunté si sumarla como tarea 7 (`msg_ae950b552911`); Denis lo retiró antes de contestar, porque el celular
+  ya marca «Recomendado» (`msg_75432a0730c9`). Pregunta anulada, gate resuelto, sin cambios en spec ni plan.
