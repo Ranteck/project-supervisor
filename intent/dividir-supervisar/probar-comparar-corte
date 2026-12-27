@@ -1,4 +1,7 @@
-"""Corre comparar-corte sobre copias alteradas de la skill. Vive al lado del script y se archiva con él."""
+"""Corre comparar-corte sobre copias alteradas de la skill: python3 probar-comparar-corte.
+
+Sin nombre de test a propósito: compara la skill de hoy con el corte, y fallaría al editarla después.
+"""
 
 from pathlib import Path
 import shutil
