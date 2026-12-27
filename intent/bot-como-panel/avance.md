@@ -161,3 +161,27 @@ prueba de la fila están cerradas; el run descartable `run_6a05c17f2742` lo borr
   arreglo, `tab` en `save`, la condición para enlazar, el corte de una opción sin espacios, los tests actuales
   que cambian y `replyBodyError` sin tocar. Riesgo aceptado: Orca rechaza el enlace al crear el ítem y la
   pregunta sale sin fila.
+
+## 2026-12-27 · traspaso · sesión 8854ee20-33af-4056-98f9-e38413d75386
+
+**Hecho:** plan aceptado y corregido con la revisión fresca (`40c75e76`). Pasos creados, uno por tarea:
+1 `task_b4835fb901e6`, 2 `task_fd63d619d8d4`, 3 `task_85d94fb09a7c`, 4 `task_672775e52632`,
+5 `task_a5b7bbf2bdeb`. Sin código. Revisión registrada como `r_baea66ef9962`.
+
+**Límites del encargo:** los de «Límites del encargo» del traspaso de la sesión 6a2e3c24, enteros. «Sin código
+hasta el plan aceptado» ya se cumplió para las tareas 1 y 2.
+
+**Lo próximo:** despachar la tarea 1 con `repartir despachar … --parent task_b4835fb901e6`, revisarla (8.2) e
+integrarla. Después la 2, y la 4 en paralelo si ya está aprobada, cada una en su worktree con
+`--base-branch` de esta rama; luego la 3 y la 5. Todo brief dice que el bot está en uso y no se toca.
+
+**Abierto:** `msg_4d62cdd872ca` (la fila tras un traspaso y lo corregido en la tarea 3), con gate en la 3
+(`gate_7f56f8fc33e2`) y en la 4 (`gate_d4dcdf6e72d1`).
+- Con «a» sola: resolver los dos gates y sacar del encabezado de `plan.md` que falta el OK.
+- Con «b»: sacar de la tarea 4 «Cuando la pregunta cambia de pestaña», sus tests y su parte de la prueba en el
+  celular; cancelar el paso 4 y crearlo de nuevo con el texto corregido. Lo mismo con el 5.
+- Con «c»: corregir y repreguntar.
+La pregunta no lleva «reemplaza a `msg_898b0c19db04`» para no anular esa aprobación.
+
+Sin workers activos (el revisor terminó y se cierra solo), despertadores ni procesos de fondo. Sigue en disco
+`/tmp/orca-src-dcWv/orca` (código de Orca, para consultar; se borra al cerrar el intent).
