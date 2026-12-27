@@ -142,3 +142,13 @@ la lectura lenta al vencer (segundos).
 **Lo próximo:** revisar e integrar el paso 3; lanzar el arreglo del paso 2; paso 4 (release en el catálogo, README, captura antes y después a 371 y 320 px; el «antes» está en las notas
 locales); después, «Entrega y vuelta atrás» del plan. `test_catalogo` queda en rojo hasta el paso 4. El turno de `main` ya es nuestro (`msg_bf0fea95771e`): traer `main`, recargar
 `supervisar` y `ai-native-sdlc` antes de la prueba final, y avisarle el SHA al supervisor antes de `freno pedir`.
+
+## 2026-12-27 · paso 3 integrado, arreglo del paso 2 en curso · sesión 51cd4257-4d0c-454d-a04e-77acb1d0b431
+
+- Paso 3 aceptado (`c58b45d4`, integrado en `d20185cb`): diff leído, `orca plugin test` 872 de 872 y `check` en verde. Fuera del encargo, aceptado: el nombre con palabras también en
+  los avisos de pestaña y en los avisos cerrados ya guardados, y la `key` en la antigüedad de las filas y en «Avisado».
+- Arreglo del paso 2: `ctx_a92f48954863`, rama `feat/aviso-frenada-arr2`; encargo en las notas locales (`brief-arreglo-paso-2.md`).
+- Paso 4: README hecho (`e44a1499`) y capturas «antes» en las notas locales. La captura «después» va tras el merge: `orca plugin shot --scenario` pide la ventana de Orca oculta. Ahí
+  hay que mirar también el resaltado de las filas, que ahora tiene el aire solo abajo.
+- `main` integrado hasta `53698071`.
+- **Lo próximo:** revisar e integrar el arreglo; release en el catálogo; las revisiones y audits de «Antes de la prueba final» del plan.
