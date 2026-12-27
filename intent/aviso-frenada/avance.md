@@ -54,3 +54,12 @@ quieta desde las 10:37) se duermen tras unos 30 minutos sin foco. Con las dos do
 
 **Lo próximo:** la medición; ajustar REQ-11, la tarea 1 y sus archivos; una revisión fresca de solo lectura de spec y plan (`repartir`, tipo revisión); y mandarlos juntos a
 Denis como `pregunta:`, con la salvedad primero: si toca el aviso y no contesta, durante 3 minutos nada le muestra que la pestaña sigue frenada. Sin tocar código hasta su OK.
+
+## 2026-12-27 · spec a aprobación · sesión 7c6a9f4c-0019-43d7-8de7-388ce24969e1
+
+- **Medición hecha:** la señal de una sesión caída es que la fila pierde `agentIdentity`, no `ptyId` nulo. Está al final de `relevamiento.md`. Pestañas de prueba cerradas,
+  transcripción devuelta y temporales borrados; las muestras, en las notas locales.
+- **Dos revisiones frescas (Codex, solo lectura):** la primera rechazó, la segunda dio el spec por aprobado y el plan por aprobado con cambios. Los hallazgos y su desenlace
+  están en `hallazgo` (`r_a50d69a5c120` y `r_d3a99a1a18d8`). Los arreglos al plan de la segunda pasada no tuvieron otra revisión.
+- **Van en dos preguntas, no juntas** (lo pidió el supervisor, `msg_e109022257ad`): el spec es `msg_7060ebc4b72c`; con su aprobación, la del plan.
+- **Lo próximo:** con `a)`, marcar el spec aceptado y mandar la pregunta del plan. Sin tocar código hasta ese OK.
