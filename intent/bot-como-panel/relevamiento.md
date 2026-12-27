@@ -51,3 +51,13 @@ celular se probó solo lo que lo dice.
   despierta.
 - **Cerrada** (leído): avisa «El panel del agente ya no está disponible». Orca reabre solo las de
   workers que cerró él (`closed-worker-terminal.ts:25-33`).
+- **La fila, desde el plugin** (probado el 2026-12-27 con dos pestañas descartables, ya cerradas): una
+  terminal temporal sin run crea el suyo, la tarea y el despacho a otra pestaña, y lo completa. No dio
+  `consumer_fenced`, que sale al usar un run ajeno. Un despacho completado no limita a su pestaña
+  (`worker-run-binding.ts`: solo cuentan los activos).
+- **Cuánto dura** (leído): Orca borra los runs terminados a las 24 horas, salvo que un ítem enlace su
+  despacho (`settled-run-retirement-holds.ts`).
+- **Efecto en `repartir`:** `worker-list` muestra ese despacho, y `despachos.py` recorre todos los runs.
+- **Comentario en un ítem cerrado** (leído): el correo le pide al bot que mire el ítem con `item show`
+  antes de actuar (`bot-items-mail-text.ts`). Por eso el aviso va también en la descripción: sirve
+  aunque el chat se haya reiniciado.

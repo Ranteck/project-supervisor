@@ -116,3 +116,14 @@ Denis que el botón a la pestaña todavía no está y que aparece cuando esto se
 
 **Abierto:** ninguna pregunta sin respuesta, ni workers, despertadores o procesos de fondo. Sigue en
 disco `/tmp/orca-src-dcWv/orca` (código de Orca, para consultar).
+
+## 2026-12-27 · retomado · sesión 3fe9f51a-3aba-412d-ae86-5b06a77de719
+
+- `plan.md` en borrador, cinco tareas. Resuelve lo que faltaba mirar: el pedido de un freno llega a
+  `estado` sin contexto y con el JSON en otro campo, así que no hace falta reconocerlo (REQ-9), y la
+  fila usa un run propio por pregunta (detalle en `relevamiento.md`).
+- Decisiones técnicas: las publicaciones viejas se reconocen porque no tienen título aparte; la opción
+  se busca por su lugar, no recalculando el botón; el ítem que no coincide con lo pedido se reabre una
+  vez con su motivo.
+- En el storage del plugin hay una sola marca vieja, ya rechazada antes de este cambio y con su
+  pregunta todavía abierta. No se reabre sola: se contesta desde el panel.
