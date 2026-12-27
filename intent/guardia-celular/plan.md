@@ -1,5 +1,5 @@
 # Plan: guardia-celular (desde spec.md 2026-12-27 e intent.md 2026-12-27)
-Estado: borrador
+Estado: aceptado
 
 ## Archivos que cambian
 - `supervisar/skills/supervisar/scripts/guardia` (existe): aviso por Orca de cada episodio, push

@@ -52,3 +52,6 @@ sesiones nuevas.
   `msg_4875d39b7664`, `msg_be21829b3b6a`, `msg_e25a21a810a6`, todos a este run). El supervisor
   había avisado (`msg_eebbd740e57d`) que falla sin pestaña; con esta versión no se repite. El plan
   reusa `_enviar_al_supervisor` con el handle del supervisor.
+- Plan aceptado (`msg_011e514a946d`, «a) Apruebo el plan»), después de dos correcciones del
+  supervisor: `estado` oculta preguntas sin pestaña (`msg_0152964648c7`, decisión 1) y el panel y
+  el bot usan la copia del plugin (`msg_c567f21073a2`).
