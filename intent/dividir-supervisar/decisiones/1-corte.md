@@ -13,6 +13,21 @@ un archivo leído vuelve solo la ruta (medido por Fable el 2026-12-25).
   usan la carpeta de la skill, y el corredor de escenarios no prueba la carga encadenada.
 - **Un solo archivo.** Pros: nadie puede saltearse su parte. Contras: es el problema del intent.
 
+## Evidencia
+Denis pidió decidir con pruebas o con lo que ya hizo Anthropic (2026-12-27, después de aprobar el spec).
+- **Anthropic divide así.** `skill-creator`, en `anthropics/skills`: «When a skill supports multiple domains/frameworks,
+  organize by variant […] Claude reads only the relevant reference file». Su skill `claude-api` está partida por
+  lenguaje, con lo común en `shared/`. Su blog de ingeniería: «If certain contexts are mutually exclusive or rarely
+  used together, keeping the paths separate will reduce the token usage».
+- **Cómo:** archivos a un nivel de `SKILL.md`, decir cuándo leer cada uno e índice arriba si pasan de 100 líneas
+  (*Skill authoring best practices*). También pide comparar contra una línea de base, como hace `2-pruebas.md`.
+- **Resumen automático, documentado:** vuelven los primeros 5.000 tokens de cada skill. Hoy `SKILL.md` pesa más del
+  doble; dividida, lo común con todos los frenos entra entero.
+- **Resumen automático, medido hoy en 2.1.358:** la skill vuelve entera y el archivo leído, solo como ruta. Si la
+  sesión se había retomado en otro proceso antes de resumir, no vuelve ninguno de los dos.
+- **No encontrado:** cada cuánto un agente no abre el archivo que le corresponde. Acá, 40 de 41 abrieron
+  `segundo-plano.md`; lo demás lo miden las pruebas.
+
 ## Elegida y por qué
 Dos archivos, `supervisor.md` y `orquestador.md`, como propuso Fable. En `SKILL.md` quedan el preámbulo, un bloque
 «Tu rol» arriba de todo, «Con cualquier nivel» y «Contexto». Los cruces se resuelven así:
