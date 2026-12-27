@@ -112,3 +112,33 @@ pestaña con una shell sin agente, Orca ya avisa `recipient_delivery_held`).
 - Fuera del plan, aceptado: en los 5 segundos después de tocar, el panel recibe la vista guardada, para que el aviso se vaya sin esperar a Orca; enseguida relee.
 - Paso 3: `ctx_ff1b95f46e5f`, rama `feat/aviso-frenada-p3`. Adversarios de los pasos 1 y 2, en paralelo: ramas `feat/aviso-frenada-adv1` y `feat/aviso-frenada-adv2`.
 - **Lo próximo:** revisar esas entregas y anotarlas con `hallazgo`; arreglos si hacen falta; paso 4 (release, README, captura).
+
+## 2026-12-27 · traspaso · sesión ee7ef73d-ab30-443a-8d3c-a0468292d75a
+
+Motivo: contexto sobre el umbral. Nivel foco. Rama sin pushear. Sin preguntas ni gates abiertos.
+
+**Hecho:** pasos 1 y 2 integrados y aceptados. Los dos adversarios revisados y anotados (`r_469640112696`, paso 1; `r_0b33473c1835`, paso 2). El arreglo del paso 1 está integrado
+(`3b7fa9df`): 5 tests del adversario y 181 de `test_estado.py` en verde.
+
+**En curso:** paso 3, worker `ctx_ff1b95f46e5f`, rama `feat/aviso-frenada-p3`. Al traspasar no había commiteado ni entregado.
+
+**Arreglo del paso 2, decidido y sin lanzar** (hija de `task_7ee935f31947`; va después de integrar el paso 3, porque los dos tocan `panel.tsx`). Los tests en rojo están en
+`feat/aviso-frenada-adv2` (`be11bade`), que conserva su worktree. Se arreglan tres:
+- `h_13ea21126421`: si la lectura falla al vencer los 3 minutos, la barra queda sin el aviso hasta 4 minutos. Al fallar, `showAgain` escribe la barra con la última vista buena, ya
+  sin `tocado` e incompleta. El test del adversario espera la recuperación de Orca; pedir además que la barra lo muestre apenas falla.
+- `h_aef818fd2a26`: «Actualizar» en los 5 segundos después de tocar devuelve la vista vieja. Con `refresh: true` no vale el atajo.
+- `h_6bfd3546f9f7`: la pista tapa el cartel «Te toca algo más abajo». La pista solo tiene que callar «Nadie te necesita».
+
+Los otros siete tests del adversario se borran: riesgo aceptado o descartado. En especial, la PC suspendida (el plazo cuenta solo el tiempo despierto, a lo sumo 3 minutos más) y
+la lectura lenta al vencer (segundos).
+
+**Riesgos aceptados, para contárselos a Denis en el cierre:**
+- Reabrir desde el panel a un caído cuya pestaña quedó abierta con una shell espera 30 segundos y pide cerrarla; cerrada, se reabre. Que el README lo diga.
+- Una pestaña que Orca restaura tras reiniciar la PC y tarda en traer `agentIdentity` puede figurar caída un momento (ya estaba en el plan). La sesión que despierta lo trae siempre.
+- Una palabra corta en minúsculas pegada en lugar del programa se ve en el aviso.
+
+**Para revisar el paso 3:** el encargo no le decía que no commitee `graphify-out/`: mirarlo en el diff.
+
+**Lo próximo:** revisar e integrar el paso 3; lanzar el arreglo del paso 2; paso 4 (release en el catálogo, README, captura antes y después a 371 y 320 px; el «antes» está en las notas
+locales); después, «Entrega y vuelta atrás» del plan. `test_catalogo` queda en rojo hasta el paso 4. El turno de `main` ya es nuestro (`msg_bf0fea95771e`): traer `main`, recargar
+`supervisar` y `ai-native-sdlc` antes de la prueba final, y avisarle el SHA al supervisor antes de `freno pedir`.
