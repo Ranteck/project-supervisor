@@ -1,5 +1,5 @@
 # Intención: que las pruebas en la PC vean lo que falla en GitHub
-Autor: Denis · Estado: borrador · Fecha: 2026-12-26
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-26
 
 ## Problema
 Denis aceptó abrir este trabajo con estos puntos (`msg_a2fd03d68cb7`, a; `msg_3abac38d97d7`, a):
@@ -40,3 +40,5 @@ las skills `supervisar` y `ai-native-sdlc`, que se usan también en otros repos;
 Ninguna.
 
 ## Cambios
+- 2026-12-27: Denis lo aceptó como está, en la pestaña del orquestador («a) Sí, aprobado»,
+  `msg_c55e55ac41d8`).
