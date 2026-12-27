@@ -185,3 +185,13 @@ La pregunta no lleva «reemplaza a `msg_898b0c19db04`» para no anular esa aprob
 
 Sin workers activos (el revisor terminó y se cierra solo), despertadores ni procesos de fondo. Sigue en disco
 `/tmp/orca-src-dcWv/orca` (código de Orca, para consultar; se borra al cerrar el intent).
+
+## 2026-12-27 · retomado · sesión 5a7234c0-fea7-4abe-a920-a42f22274a70
+
+- Denis aprobó en el bot la fila tras un traspaso y lo corregido en la tarea 3 (`msg_4d62cdd872ca`, a; respuesta
+  `msg_795dc4ed8263`, canal `bot`). Gates de los pasos 3 y 4 resueltos.
+- Tarea 1 entregada en `a8c52243` (Codex, gpt-6.2-sol, `ctx_bee9ef7f6b86`) y diff revisado. `test_catalogo.py`
+  queda en rojo desde ese commit hasta la tarea 5, que fija el release: es lo esperado.
+- Pedido del supervisor (`msg_acd2411548b2`): que un comentario en un ítem ya contestado le llegue a quien
+  preguntó, también con capturas. Cambia REQ-12, así que necesita el OK de Denis. En evaluación; no frena
+  las tareas 2 a 4.
