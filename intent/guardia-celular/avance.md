@@ -55,3 +55,19 @@ sesiones nuevas.
 - Plan aceptado (`msg_011e514a946d`, «a) Apruebo el plan»), después de dos correcciones del
   supervisor: `estado` oculta preguntas sin pestaña (`msg_0152964648c7`, decisión 1) y el panel y
   el bot usan la copia del plugin (`msg_c567f21073a2`).
+
+## 2026-12-27 · traspaso · sesión 79a36db4-d680-4a3f-83e3-e1b20c5127a5
+Motivo: plan recién aceptado; la ejecución sigue en medium.
+- Paso en Orca: `task_e7dc139e0593` («paso 1: aviso de caída por Orca, visible sin pestaña»), sin
+  workers lanzados.
+- Decisiones: envío con `_enviar_al_supervisor` y `--from` = handle del archivo `terminal` del
+  supervisor (sin `--from`, Orca lo atribuye a una pestaña cualquiera); visibilidad por la decisión
+  1; sin cambios en `fuentes.ts` (no oculta por su cuenta, acepta `terminal: null`).
+- Descartados: pestaña corta que manda y se cierra (queda oculta al cerrarse); mandar directo al bot
+  (saltea `estado` y depende del canal bot); excepción por remitente = supervisor (deja abiertas
+  preguntas propias de un supervisor muerto).
+- Hallazgo abierto, fuera de alcance: las sesiones de la guardia actualizan Claude Code (sin
+  `DISABLE_AUTOUPDATER`, canal `stable` en el perfil personal) y cambian la versión de todas.
+- Lo próximo: despachar el paso 1 con `repartir`, revisar la entrega (8.2), prueba final, pedir al
+  supervisor el turno de `main` (bot-como-panel también cambia el plugin), `/code-review` y
+  `review-pr`, merge, entrega del plan y prueba real con Denis.
