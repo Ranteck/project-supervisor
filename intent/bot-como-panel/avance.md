@@ -61,3 +61,7 @@ pestañas «PRUEBA llegaste» (`term_ce81e055-773e-4577-9f49-a6219ad45009`) y «
   «Cambiar al chat») y fila hacia una pestaña dormida.
 - Limpieza de la prueba: ítem 97 terminado y las dos pestañas cerradas. Los runs descartables quedan
   sin trabajo pendiente (Orca no los borra). La copia del código de Orca se borra al cerrar el intent.
+- Spec aceptado por Denis en el bot (`msg_9d5d094b71df`, a; respuesta `msg_404b40e27b8c`, canal `bot`,
+  ítem 99, evento e537). Después comentó el ítem ya cerrado (e540): «Igual no estoy viendo la pestaña ni
+  el botón para ir». No cambia la aprobación: el botón todavía no existe, y hay que aclarárselo al
+  pedirle el plan. Es otro caso de REQ-12.

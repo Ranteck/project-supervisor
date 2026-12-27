@@ -1,5 +1,5 @@
 # Spec: el bot explica cada pregunta como el panel (desde intent.md 2026-12-27)
-Estado: borrador
+Estado: aceptado
 
 ## Requisitos
 - REQ-1 MUST: el ítem trae la explicación (`resumen:`) y el contexto, si no es una ruta.
