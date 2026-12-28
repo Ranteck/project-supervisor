@@ -25,6 +25,8 @@
 | 20 | responder --tanda con la pestaña del orquestador ya cerrada no manda nada y sale 0 con results: []; debería decir que no contestó ninguna | código | 2 | 2 | 1 | intent/deuda.md | — |
 | 20 | traspaso: si abrir la pestaña nueva tarda más de 5 minutos (p. ej. esperando un permiso), pasa a «esperando» ya vencido y sale un aviso falso de traspaso no completado; arreglo de una línea probado: en _a_esperando, contar el plazo desde que llega el resultado si ya venció | código | 2 | 2 | 1 | intent/archivo/hook-handoff/ | — |
 | 20 | traspaso: en el primer Stop de una sesión nueva o tras /clear, sin turnos medibles todavía, manda al panel «el traspaso de … no se completó» y la anula a los segundos; despierta al supervisor de más (_manejar_sin_medida_stop con sin_turnos; visto el 2026-12-26 en sesiones reales) | código | 2 | 2 | 1 | intent/hook-handoff/ | — |
+| 20 | un texto libre en un aviso de solo a) Visto lo saca del panel pero estado lo deja abierto; que cualquier respuesta lo cierre | código | 2 | 2 | 1 | intent/guardia-celular/ | — |
+| 20 | supervisar-orca/test/starve.test.ts falla de a ratos (1 lectura, espera 2 o 3): confirmar si depende de la carga de la PC | pruebas | 2 | 2 | 1 | intent/guardia-celular/ | — |
 | 16 | traza --exportar no borra de Langfuse los spans que ya no genera: hay que borrar la traza antes | código | 2 | 2 | 2 | intent/ | — |
 | 16 | el resumen de metricas no muestra el balde ajeno (US$ 51), y el consumo de worktrees ya borrados de este proyecto cae ahí (Fable, msg_f347e0b92c83) | código | 2 | 2 | 2 | intent/ | — |
 | 16 | metricas --desde no tiene subtotal de Antigravity por run y por modelo: para comparar el gasto de agy entre intents hay que correr metricas por cada uno (Denis, msg_9fa528d38b6d, a; para decidir la tabla de reparto) | código | 3 | 1 | 2 | intent/ | — |
@@ -44,6 +46,7 @@
 | 16 | CronCreate deja .claude/scheduled_tasks.lock y aislado lo toma como regla cambiada (activation_required): no arranca en ese worktree hasta tener permiso | código | 2 | 2 | 2 | intent/telemetria-aislado/ | — |
 | 16 | guardia: cambiar el workflow vigilado sin apagar supervisar.chequeos puede callar un rojo con id menor (riesgo aceptado, r_b1f120acb361) | código | 2 | 2 | 2 | intent/revision-por-riesgo/ | — |
 | 16 | los títulos de tarea llegan al panel sin filtro de secretos, solo sin caracteres de control y recortados | código | 2 | 2 | 2 | intent/observabilidad-panel/ | — |
+| 16 | test_estado falla al cruzar las 00:00 UTC: EstadoTest.DAY se calcula al importar; calcularlo al usarlo | pruebas | 2 | 2 | 2 | intent/guardia-celular/ | — |
 | 15 | «Modelo y effort por rol» de metricas lista modelos y efforts por separado; que el orquestador corrió en Fable xhigh solo se ve emparejado en Turnos (los 20 más caros), así que una sesión Fable xhigh barata no aparece | código | 2 | 1 | 1 | intent/ | — |
 | 15 | README de supervisar-orca: la barra de estado también cuenta conflictos; la tabla de permisos no dice todos los usos de settings:own, storage:own y terminal:send; y al tocar una opción con otra pregunta en cola el panel avanza antes de confirmar y no avisa (REQ-13) | documentación | 2 | 1 | 1 | intent/panel-auditoria/ | — |
 | 15 | supervisar: en foco, cada pregunta: que elige entre alternativas marca una opción con (recomendada); las de aprobación y los frenos no. Después del merge de segundo-plano y con OK de Denis | documentación | 2 | 1 | 1 | intent/archivo/supervisor-a-pedido/ | — |
@@ -51,6 +54,8 @@
 | 15 | reabrir desde el panel un trabajo caído de un proyecto en segundo plano: hoy se bloquea y lo retoma el supervisor; falta lanzarlo con aislado | código | 3 | 2 | 3 | intent/segundo-plano/ | — |
 | 15 | aislado registra como denied/INFO y sale 4 también cuando falla el disco o git (object_store_unavailable, git_validation): corresponde error/ERROR | código | 1 | 2 | 1 | intent/segundo-plano/ | — |
 | 15 | intent/aprender-de-fallas/intent.md cita msg_0607da370d36 como aceptación, y avance.md dice que se anuló; vale la de las 13:59:46Z (cambiar el intent pide el OK de Denis) | documentación | 1 | 2 | 1 | intent/aprender-de-fallas/ | — |
+| 15 | panel: con un aviso de la guardia, los textos hablan de quien preguntó y de abrir o reabrir su pestaña, que no existe (panel.tsx:371-379, 966-971, 1065, 1138) | código | 2 | 1 | 1 | intent/guardia-celular/ | — |
+| 15 | Con already_closed el panel dice «La pregunta ya se marcó como resuelta» aunque la haya retirado quien preguntó (decisión: anulada); además la siguió mostrando unos 20 s después de cerrada (2026-12-27) | código | 2 | 1 | 1 | intent/canales/ | — |
 | 12 | traza no muestra qué agente hizo una tarea si su terminal ya se cerró; metricas sí | código | 2 | 1 | 2 | intent/ | — |
 | 12 | metricas no cuenta el costo que informan los hooks de plugins sin tokens (US$ 13,7, probablemente una revisión) (Fable, msg_f347e0b92c83) | código | 2 | 1 | 2 | intent/ | — |
 | 12 | Los 30 conectores de claude.ai de la cuenta de ~/.claude siguen prendidos en todos los proyectos: relevar por cuenta y apagar los que no se usan | infraestructura | 2 | 1 | 2 | intent/menos-tokens/ | — |
@@ -62,6 +67,7 @@
 | 12 | reconocer.py:97 shortcut para preguntas partidas en dos líneas (se compara solo por la segunda) | código | 2 | 1 | 2 | intent/preguntas-al-panel/ | — |
 | 12 | medir.py:67 shortcut para sesiones abiertas en subcarpetas o worktrees fuera de ~/orca/workspaces | código | 2 | 1 | 2 | intent/preguntas-al-panel/ | — |
 | 12 | cada ronda de la línea de tiempo recalcula los trabajos abiertos y crece con proyectos y trabajos (unos 30 s la primera lectura) | arquitectura | 2 | 2 | 3 | intent/observabilidad-panel/ | — |
+| 12 | El interruptor de canales del panel tarda 4 a 10 s en mostrar el cambio: espera una lectura completa de estado (medido el 2026-12-27); que cambie en el acto y la lectura llegue después | código | 2 | 1 | 2 | intent/canales/ | — |
 | 10 | La plantilla de prueba final no dice desde dónde se corre orca plugin check (va en supervisar-orca, no en la raíz) | documentación | 1 | 1 | 1 | intent/ | — |
 | 10 | README.md:58 de la raíz dice Orca >=1.4.260 y el manifiesto de supervisar-orca pide 1.4.306 | documentación | 1 | 1 | 1 | intent/panel-auditoria/ | — |
 | 10 | Antigravity no puede certificarse dentro de aislado (necesita D-Bus y Secret Service): queda fuera como ejecutor en segundo plano | infraestructura | 3 | 2 | 4 | intent/segundo-plano/ | — |
