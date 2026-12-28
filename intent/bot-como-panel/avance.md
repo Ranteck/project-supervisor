@@ -326,3 +326,7 @@ antes del apagado (`91deb810`, `ctx_fb47749168b6`, worktree `bcp-t6` limpio): di
 - Concilio: Codex rechazado, Antigravity aprobado con cambios. Hallazgos confirmados en el código y riesgos aceptados, con su motivo, en
   `~/.cache/bot-como-panel/hallazgos5.md`. El más grave: tras contestar con texto propio, un comentario posterior no llega y el ítem dice en falso que
   la pestaña ya no está. Brief del arreglo listo en `~/.cache/bot-como-panel/arreglo5.md`; espera lo que encuentre el adversario.
+- Adversario (`359e32a3` verdes, `687d0d5f` con 3 rojos) revisado: sus tres fallas ya estaban en el brief. Revisiones registradas: `r_bba8715cb537`
+  (concilio), `r_cb7655768e86` (adversario) y `r_162f796742a5` (code-review y pr-review-toolkit). `bcp-con1` y `bcp-con2`, borrados.
+- Arreglo de la 5 despachado (Codex gpt-6.2-sol medium, `ctx_dfab8f3322e4`, worktree `bcp-adv`, rama `bot-como-panel/arreglo5` sobre `687d0d5f`).
+  Después: revisarlo, integrarlo, borrar `bcp-adv` y las ramas `bot-como-panel/adv` y `arreglo5`, los tres audits, la prueba en el celular y el release.
