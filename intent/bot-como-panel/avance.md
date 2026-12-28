@@ -336,3 +336,30 @@ antes del apagado (`91deb810`, `ctx_fb47749168b6`, worktree `bcp-t6` limpio): di
   nombre del orquestador, porque ahora la marca lo conoce (REQ-13). Ningún otro cambio de aserciones.
 - Arreglo de las revisiones (`ac460fd6`, `8889419a`) revisado: bien, integrado; `bcp-adv` y sus ramas, borrados. Corren las suites (`/tmp/bcp-t5b-*`), los
   tres audits y una pasada más de `/code-review medium` sobre el arreglo, porque tocó la lógica de entrega.
+
+## 2026-12-28 · traspaso · sesión 399825d8-f216-4fac-9f2f-032c50604a47
+
+**Hecho:** tarea 6 aceptada. De la 5: `main` integrado una vez (`100beacc`), README, revisiones y arreglos (código hasta `cc3b9e49`). Sin pushear.
+- Segunda pasada de `/code-review` y los tres audits (sin render) sobre `d8b7eb71`: sin críticos. Lo confirmado está aplicado: un comentario que no pudo
+  escribir su archivo temporal se reintenta, «Aviso de cerrado:» pasa a «Si comentás después de cerrado:», y tres textos.
+- Checks sobre `cc3b9e49`: `plugin test` 964 de 964 y `plugin check` `ok: true`. La CI completa corrió sobre `d8b7eb71` (60 partes, 1873 corridas, solo el rojo del
+  catálogo); no sobre los dos commits posteriores. En esa tanda «REQ-14: property-based…» venció a los 5 s por la carga; sola, pasa.
+- Riesgos aceptados y descartes, con motivo: `~/.cache/bot-como-panel/hallazgos5.md`.
+
+**Turno de `main`:** lo tiene `dividir-supervisar` (`msg_69eb996fedc9`). No pedir el freno: el supervisor avisa el SHA para traer `main` y fijar el release.
+
+**Lo próximo:** la prueba en el celular (tarea 5, paso 4), que no espera el turno. Sin empezar; diseño decidido:
+- El plugin nuevo no se instala ni se carga con `plugin dev load`: habría dos versiones publicando en el mismo bot.
+- Un script aparte (no se commitea) corre `botRelay` del código nuevo con un host simulado, como `relayFixture` de
+  `adversario-bot-como-panel.test.ts`: una pregunta de prueba fija, `readState` y `answerQuestion` simulados y storage en un archivo.
+- `terminal.create/read/close` van a terminales temporales reales con `orca terminal …`. **Nunca correr esos comandos en la pestaña del orquestador:** la
+  fila crea un run y le quitaría el suyo.
+- `bot:chat` se carga antes con el Inicio actual (`{id, count: 0}`) y el script rechaza todo comando con `new-chat`: sin eso, reinicia el chat del bot.
+- Un ítem apunta a un orquestador real y otro a una pestaña dormida; el traspaso se simula cambiando la terminal de la pregunta. `orca terminal` no tiene un
+  comando para dormir una pestaña.
+- A Denis le llega una sola `pregunta:` con los pasos: tarjeta, explicación, fila, fila nueva primera, contestar con texto propio y dos comentarios.
+Después: con el SHA, traer `main`, todas las suites, los audits si cambió `supervisar-orca/`, fijar el release, prueba final, freno y merge.
+
+**Límites del encargo:** los del traspaso de la sesión 6a2e3c24, enteros, salvo «sin código hasta el plan aceptado», ya cumplido.
+
+**Abierto:** ninguna pregunta sin respuesta, gate, worker, worktree propio, despertador ni proceso de fondo.
