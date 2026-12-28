@@ -227,3 +227,5 @@ Denis para sumar al plan cuatro textos que ya están en la rama y que las prueba
 4. En lo de segundo plano, «sustituyen los de acá» pasa a «sustituyen los de esta skill, también los del archivo de tu rol».
 
 Ninguno suma ni saca reglas: aclaran cuándo rige un texto que quedó en otro archivo.
+- Denis contestó `msg_10154938f148` con «si, sumalas pero asegurate que lo revisen por las dudas». Codex (`ctx_702abd251559`) y
+  Antigravity (`ctx_d0d48c15f9a7`) compararon las cuatro con `63185a82` y las aprobaron sin cambios. Repreguntado en `msg_a3a8b749f847`.
