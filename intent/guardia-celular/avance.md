@@ -230,3 +230,10 @@ causa: sin confirmar, `test/starve.test.ts` espera 20 `setImmediate` por paso y 
 - La primera corrida del plugin en la prueba final anterior salió con 1 sin detalle guardado; puede ser esta misma prueba, sin confirmar.
 - `test_guardia` son 79 pruebas; el 186 de la prueba final anterior es un error de ese reporte.
 - «le llega al celular» queda `no verificable` hasta instalar: el plan aceptado (`msg_011e514a946d`) pone esa prueba con Denis después del update.
+
+## 2026-12-27 · entrega · run run_ebb645020610
+- Turno de `main` dado por el supervisor (`msg_8363f4b32b66`); integración autorizada por Denis desde el panel (`msg_74e5741fe14a`, «a) Autorizar»).
+- Merge en `main`: previo `39e727fb`, nuevo `f441f55d`, pusheado. Plugin actualizado y reiniciado: `contentHash` `63f32c3e…`, igual al del release.
+- Primera pasada de la guardia instalada (22:32): `success`, sin episodios nuevos y sin `orca_avisos`, porque no había caídas que avisar.
+- El episodio de reinicio de las 10:29, abierto por la versión anterior, sigue activo hasta que se recuperen los runs que agrupa, como antes; no manda aviso por Orca.
+- Pendiente: la prueba real. El canal `bot` está apagado desde las 22:07; con solo `panel`, el aviso no llega al celular.
