@@ -265,3 +265,6 @@ para todas las tareas.
 - Pregunta del worker de la 3 (`msg_0fbfb159934d`), decidida: `adversario.test.ts:451` pasa a exigir la reapertura y los cierres
   del ítem distinto (lo pide el plan; el motivo del válido sigue siendo «respondida»). `worker.test.ts:2344` no cambia: un ítem que
   ya tomó otra marca no recibe avisos de esta, para no reabrir el ítem de otra pregunta contestada.
+- Codex se quedó sin cuota en la 3 (`ctx_75215471d24d`, renueva 2026-12-28 05:27 UTC) con trabajo sin commitear en `bcp-t3`. Parado y
+  relanzado en el mismo worktree con Antigravity gemini-helium-high (`ctx_bacf894254e7`); le mandé seguir desde ese diff y las tres
+  decisiones de tests (la de `msg_cd2eee8443d7`: solo `send: sendOk` y un assert del aviso nuevo en dos dobles de `adversario.test.ts`).
