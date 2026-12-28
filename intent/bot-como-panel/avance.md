@@ -334,3 +334,5 @@ antes del apagado (`91deb810`, `ctx_fb47749168b6`, worktree `bcp-t6` limpio): di
   mismo worktree con Antigravity gemini-helium-high (`ctx_d714254fad65`), avisado de seguir desde ese diff.
 - Pregunta del worker del arreglo (`msg_20826912cb13`), decidida: el assert de texto de «review 2.1» en `worker.test.ts` pasa de «quien preguntó» al
   nombre del orquestador, porque ahora la marca lo conoce (REQ-13). Ningún otro cambio de aserciones.
+- Arreglo de las revisiones (`ac460fd6`, `8889419a`) revisado: bien, integrado; `bcp-adv` y sus ramas, borrados. Corren las suites (`/tmp/bcp-t5b-*`), los
+  tres audits y una pasada más de `/code-review medium` sobre el arreglo, porque tocó la lógica de entrega.
