@@ -345,3 +345,11 @@ instala el timer, no se limpia, no se archiva ni se manda `cierre:`.
   (Resultado esperado, punto 1). La misma página recomienda lo que ya hacemos: archivos aparte y decir en `SKILL.md` cuándo leerlos.
   Sin probar: cómo expande `@` esta versión.
 - La respuesta trae una condición y no elige opción, así que se repregunta una vez más.
+
+### Denis eligió «a) Cerrarla y dejarla en seguimiento» (`msg_7e261d57f4d8`, respuesta a `msg_1596fe4e2aeb`)
+- **Conteo:** `supervisar-lecturas.service` y `.timer` en `~/.config/systemd/user/`; una vez, el 2027-01-04 a las 15:30, con
+  `Persistent=true` y reintento cada 30 minutos si el aviso no sale. Corre `lecturas contar --desde 2026-12-28 --avisar`.
+- **Prueba del envío:** la misma unidad, con `systemctl --user start` (en lugar de `systemd-run`, para probar lo instalado): salida 0 y el
+  mensaje «conteo de lecturas: 2 sin leer de 11» en la bandeja del supervisor, avisado antes de que era una prueba.
+- **Al leer el conteo:** revisar uno por uno los casos marcados; el contador da falsas alarmas con comandos que no conoce, como `awk`.
+- **Riesgo aceptado:** si Orca está cerrado a esa hora y la PC se reinicia antes del próximo reintento, el aviso se pierde.
