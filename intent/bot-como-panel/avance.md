@@ -363,3 +363,15 @@ Después: con el SHA, traer `main`, todas las suites, los audits si cambió `sup
 **Límites del encargo:** los del traspaso de la sesión 6a2e3c24, enteros, salvo «sin código hasta el plan aceptado», ya cumplido.
 
 **Abierto:** ninguna pregunta sin respuesta, gate, worker, worktree propio, despertador ni proceso de fondo.
+
+## 2026-12-28 · retomado · sesión dd979858-cd8a-4d2d-945e-df3846d21ae4
+
+- Prueba en el celular armada con `~/.cache/bot-como-panel/celular/prueba.ts` (el `botRelay` nuevo, sin instalar el plugin). Publicó los ítems 162
+  (pestaña vieja, después la de este orquestador) y 163 (pestaña dormida `term_5503af79-a900-4bfd-8100-88a8b34747c8`).
+- Falla encontrada antes de avisarle a Denis: el bot no enlazó la segunda fila porque el correo con `--item` no le muestra a qué ítem llegó, y los
+  avisos «Enlazar pestaña» y «Avisar en ítem» no lo nombraban. Arreglado: todo aviso nombra su ítem. Repetido con el bot real, la fila quedó puesta.
+  causa: se dio por hecho que Orca le muestra al bot el número del ítem · capa: test · cambio: `worker.test.ts` «every notice names its item…», que falla antes del arreglo y pasa después
+- Pasos mandados a Denis en `msg_17b9bc01f662`, con gate en el paso 5 (`gate_7bc6dad1ebd9`). Con «a»: comprobar en `prueba.log` las dos respuestas y los dos
+  comentarios, y seguir con el turno de `main`. Con «b»: leer su comentario del 162 y arreglar.
+- El relé corre de fondo hasta 10 horas y termina solo al completarse los pasos; si se corta, se relanza con el mismo comando y retoma de `estado.json`.
+  Al terminar, cerrar la pestaña «PRUEBA pestaña vieja» (su id está en `celular/vieja`).
