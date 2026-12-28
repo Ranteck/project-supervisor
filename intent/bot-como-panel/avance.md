@@ -318,3 +318,7 @@ antes del apagado (`91deb810`, `ctx_fb47749168b6`, worktree `bcp-t6` limpio): di
 - Arreglo de la 6 (`b8c98420`) revisado: bien. Integrada en `ae599666`. Checks míos sobre la unión: `plugin test` y `plugin check` con salida 0; CI
   58 partes y 1838 corridas, solo el rojo esperado del catálogo. Paso 6 aceptado; `bcp-t6` y su rama, borrados. Hallazgo `h_d27cc8371913`.
 - Riesgo aceptado: si el proceso muere justo entre guardar un comentario rechazado y avisarlo, el aviso no sale.
+- Tarea 5 en curso. `main` integrado (`100beacc`, sin conflictos) y README al día (`fc84fdd2`). Sobre `fc84fdd2` corren las suites
+  (`/tmp/bcp-t5-*`), el concilio (Codex `ctx_9722dde1ddce`, `bcp-con1`; Antigravity `ctx_b60f2dd05604`, `bcp-con2`), el adversario (Codex
+  `ctx_6c86651b0bdd`, `bcp-adv`), `/code-review medium` y los cuatro agentes de `pr-review-toolkit` (Sonnet). Briefs en
+  `~/.cache/bot-como-panel/*5.md`. Los tres audits van después de los arreglos, sobre el commit que se instala.
