@@ -382,3 +382,9 @@ Después: con el SHA, traer `main`, todas las suites, los audits si cambió `sup
   en ese ítem no llega hasta que la pregunta se cierra, y REQ-12 lo pide. Arreglo despachado (Claude personal, Sonnet 5.6 low, `ctx_49902d203db9`,
   worktree `bcp-can`, rama `bot-como-panel/cancelado`, brief `~/.cache/bot-como-panel/cancelado.md`).
   causa: la vigilancia de comentarios supuso que un ítem solo se cierra cuando se cierra la pregunta · capa: test · cambio: tests del ítem cancelado con la pregunta abierta, en el arreglo despachado
+- Denis contestó «a) Hice los pasos y todo anduvo» a `msg_17b9bc01f662`, pero los eventos de los ítems 162 y 163 no tienen respuesta ni comentarios, solo
+  su cancelación. No se da por hecha: repreguntado en `msg_f17f9b90684b` (gate en el paso 5). Con «a», republicar cuando el supervisor avise que el bot está
+  prendido. Con «b», seguir sin la prueba y dejarlo dicho en el cierre.
+- CI sobre `f96b64c9`: 60 partes, 1873 corridas, solo el rojo del catálogo. `main` (`88689424`) integrado en `871d6835`; no tocó `supervisar-orca/`.
+- Arreglo del ítem cancelado (`f317b88f`) revisado: bien, integrado en `1ef22af7`; `bcp-can` y su rama, borrados. Sobre `1ef22af7` corren las suites
+  (`/tmp/bcp-t5e`), los tres audits (subagente) y el adversario (Claude personal, `ctx_7e9b000efb49`, worktree `bcp-adv2`).
