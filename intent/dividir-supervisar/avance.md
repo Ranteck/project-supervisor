@@ -321,7 +321,18 @@ el SHA (`msg_0f63e01e59a2`). Este registro quedó en la rama, después de `<nuev
     `supervisor.md` entero (132 de 132 líneas). Las dos acciones se las pedía el prompt de su traspaso, en el mismo renglón que cargar
     la skill. No mandó mensajes ni lanzó nada antes de leer.
 
-causa: sin confirmar, el prompt del traspaso pide `run-use` y guardar la terminal junto a la carga de la skill, y el agente siguió ese orden · capa: pendiente · cambio: correr un traspaso de supervisor con ese prompt y otro que pida leer la parte primero, y comparar el orden
+causa: sin confirmar, variación del modelo al ordenar los primeros pasos (una redacción del prompt se probó y no lo reproduce, ver abajo) · capa: pendiente · cambio: mirar en el conteo de los 7 días si se repite y, si pasa, comparar los casos
 
 Cumple la letra de «Señal para volver atrás» («actuó sin leer su parte»), así que se le pregunta a Denis. Hasta que conteste no se
 instala el timer, no se limpia, no se archiva ni se manda `cierre:`.
+
+### Denis: «revisar si es un caso aislado o que paso» (`msg_258e8870597a`, respuesta a `msg_ce522917e92b`)
+- **Sesiones reales con la skill nueva, hasta las 15:20:** 10 (4 supervisores, 6 orquestadores). Nueve no cambiaron nada antes de leer
+  su parte; `2d6e64c2` es la única.
+- **Qué tenía de distinto:** su prompt ordenaba `run-use` y guardar la terminal pegado a «cargá `supervisar`». En los otros tres supervisores
+  `run-use` venía más abajo, y uno pedía además leer el archivo del rol.
+- **Prueba:** 16 corridas aisladas (Opus 5.6, medium, `orca` falso, carpetas temporales, sin permiso para ejecutar cambios): 8 con ese
+  renglón y 8 que piden leer la parte primero. Las 16 leyeron `supervisor.md` antes de actuar. El orden del prompt no alcanza para explicarlo.
+- **Límite de la prueba:** el prompt era más corto que el real y sin las instrucciones de usuario de Denis.
+- **Por qué no se vio antes de integrar:** `correr-escenario --uso-real` no le da Bash al agente, así que no puede mostrar un comando
+  corrido antes de leer.
