@@ -104,3 +104,13 @@ Motivo: umbral de contexto. Paso 1 aceptado; sin workers activos ni preguntas ab
   mergear refija el release); (5) merge, update y restart del plugin, comprobación y prueba real con Denis.
 - Limpieza al cerrar: worktree y rama `Ranteck/guardia-celular-adversario` (`85a7ccda`). Sus tests entraron renombrados y
   recortados en `1dcfcfb0`, así que git no la ve integrada.
+
+## 2026-12-27 · listo para la prueba final · run run_ebb645020610
+- `__pycache__` (`7070a263`): lo dejaba `test_aislado.py`, porque `systemd-socket-activate` arranca el `freno` de prueba sin el
+  entorno de la corrida; ahora le pasa `PYTHONDONTWRITEBYTECODE=1`. Comprobado en un clon limpio. Ya pasaba antes de esta rama.
+- Release refijado (`3865c02e`): `95299db1`, `contentHash` `63f32c3e…`; `test_catalogo` en verde. `supervisar-orca/` no cambió
+  desde `67890bcd`, así que valen los audits de ese commit.
+- Suite Python por archivo, cada uno en su clon: 1720 tests sin fallas.
+- Caída simulada con Orca real, un proyecto descartable y `--from` de una pestaña inexistente: dos episodios (supervisor y
+  orquestador), un `send` aceptado por episodio y ninguno en la segunda pasada; abiertas según las dos copias de `estado` y
+  cerradas en las dos al contestar `a` con `responder`.
