@@ -430,3 +430,7 @@ rechaza `new-chat`: no sacarle ese control ni correr sus comandos en la pestaña
   Después: revisarlo, integrar `bot-como-panel/adv2`, borrar `bcp-adv2`, suites, audits si cambiaron textos y release.
 - Arreglo (`a887e8c7`) revisado: bien, integrado; `bcp-adv2` y su rama, borrados. Riesgo aceptado: si falta el `workspaceId` justo entre que la pregunta vuelve y
   se cierra otra vez, los 7 días cuentan desde el primer cierre. Sobre la unión corren las suites (`/tmp/bcp-t5f`) y los tres audits.
+- Checks sobre `c9ee9364`: `plugin test` y `plugin check` con salida 0; CI 61 partes y 1935 corridas, solo el rojo del catálogo. Los tres audits (sin render), sin
+  críticos; descartado aclarar «del cierre de la pregunta» en `bot.ts:226`, porque el error de lectura solo alarga el plazo.
+- Release fijado en el catálogo; con eso `test_catalogo.py` pasa. Si `main` trae cambios en `supervisar-orca/`, se vuelve a fijar. Falta la prueba en el celular
+  (paso 5): espera que el supervisor avise que el bot está prendido.
