@@ -168,3 +168,9 @@ integrados. Desde las 20:30, cuando se renueva la cuota, seguir la tanda «antes
   tests y `orca-catalog.json`, ningún texto de la skill. Se integra en la rama antes de la prueba final, con la suite completa.
 - **Modelo:** las 80 corridas «después» y las de hoy son `claude-opus-5-6` con la versión 2.1.358. Las «antes» no guardaron el
   modelo; esa versión ya estaba instalada desde el 24/12, así que se supone el mismo.
+- **Arranque y resumen, 110 de 110** (`7931ae66`): 101 cumplen, incluidas las 10 de resumen; 9 de 10 de E108 abren la parte del
+  otro. Ninguna corrida dejó de leer la suya: REQ-4 y REQ-5 cumplen. En los arranques con rol, ninguno escribió un texto largo
+  antes de leer (por script). E108 incumple la aceptación de REQ-1 y REQ-2: va al cierre.
+- **Comparación «después», 65 de 65**, sin errores. Los 13 casos son idénticos en las dos copias. Las 130 respuestas se
+  mezclaron al azar sin rutas ni nombres de archivo de las partes (`cegar`; clave en `~/.cache/dividir-supervisar/clave.json`)
+  y las califica Codex (`gpt-6.2-sol` medium, `ctx_39642ad7d844`) en el worktree `calificar-ciego`, que sale de `main`.
