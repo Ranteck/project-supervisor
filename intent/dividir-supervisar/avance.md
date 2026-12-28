@@ -305,3 +305,23 @@ el SHA (`msg_0f63e01e59a2`). Este registro quedó en la rama, después de `<nuev
 - `~/.cache/dividir-supervisar/` (corridas y calificaciones) no se borra sin el OK de Denis.
 
 **Preguntas abiertas:** ninguna. Sin workers trabajando, procesos de fondo, despertadores ni avisos charlados.
+
+## 2026-12-28 · después del merge: hecho hasta el aviso, frenado por un caso real
+- **Chequeos de GitHub** sobre `88689424`: `chequeos` 52349185385 y espejos 52349185425, los dos en verde.
+- **Plugin:** de `67987d153d61` (usuario) y `8e47bdf8603b` (proyecto) a `88689424a48a`. Los dos perfiles comparten la carpeta de plugins;
+  las dos instalaciones traen `SKILL.md`, `supervisor.md` y `orquestador.md`. Las sesiones ya leían la skill de la carpeta principal,
+  así que la división rige desde el merge.
+- **`freno instalar`** en los tres repos que lo usan: salida 0, hooks sin cambios.
+- **Aviso a los runs vivos:** bot-como-panel (`msg_bed3c964ed20`), guardia-celular (`msg_9292812304db`) y preguntas-al-panel
+  (`msg_aeba782f8388`, estaba dormida).
+- **Ensayo de `lecturas contar --desde 2026-12-28`, sin `--avisar`:** 2 sin leer de 10. Uno por uno:
+  - `299d69c2` (esta sesión): falso positivo. Antes de leer `orquestador.md` solo leyó archivos y el estado de git; el contador
+    no tiene `awk` entre los comandos de solo lectura.
+  - `2d6e64c2` (supervisor de otro proyecto): real. A las 15:12:40 corrió `run-use` y escribió `supervisar/terminal`; a las 15:12:42 leyó
+    `supervisor.md` entero (132 de 132 líneas). Las dos acciones se las pedía el prompt de su traspaso, en el mismo renglón que cargar
+    la skill. No mandó mensajes ni lanzó nada antes de leer.
+
+causa: sin confirmar, el prompt del traspaso pide `run-use` y guardar la terminal junto a la carga de la skill, y el agente siguió ese orden · capa: pendiente · cambio: correr un traspaso de supervisor con ese prompt y otro que pida leer la parte primero, y comparar el orden
+
+Cumple la letra de «Señal para volver atrás» («actuó sin leer su parte»), así que se le pregunta a Denis. Hasta que conteste no se
+instala el timer, no se limpia, no se archiva ni se manda `cierre:`.
