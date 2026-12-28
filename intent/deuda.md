@@ -51,6 +51,7 @@
 | 15 | reabrir desde el panel un trabajo caído de un proyecto en segundo plano: hoy se bloquea y lo retoma el supervisor; falta lanzarlo con aislado | código | 3 | 2 | 3 | intent/segundo-plano/ | — |
 | 15 | aislado registra como denied/INFO y sale 4 también cuando falla el disco o git (object_store_unavailable, git_validation): corresponde error/ERROR | código | 1 | 2 | 1 | intent/segundo-plano/ | — |
 | 15 | intent/aprender-de-fallas/intent.md cita msg_0607da370d36 como aceptación, y avance.md dice que se anuló; vale la de las 13:59:46Z (cambiar el intent pide el OK de Denis) | documentación | 1 | 2 | 1 | intent/aprender-de-fallas/ | — |
+| 15 | Con already_closed el panel dice «La pregunta ya se marcó como resuelta» aunque la haya retirado quien preguntó (decisión: anulada); además la siguió mostrando unos 20 s después de cerrada (2026-12-27) | código | 2 | 1 | 1 | intent/canales/ | — |
 | 12 | traza no muestra qué agente hizo una tarea si su terminal ya se cerró; metricas sí | código | 2 | 1 | 2 | intent/ | — |
 | 12 | metricas no cuenta el costo que informan los hooks de plugins sin tokens (US$ 13,7, probablemente una revisión) (Fable, msg_f347e0b92c83) | código | 2 | 1 | 2 | intent/ | — |
 | 12 | Los 30 conectores de claude.ai de la cuenta de ~/.claude siguen prendidos en todos los proyectos: relevar por cuenta y apagar los que no se usan | infraestructura | 2 | 1 | 2 | intent/menos-tokens/ | — |
