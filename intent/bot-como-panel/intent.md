@@ -48,3 +48,5 @@ Las responde el orquestador con pruebas, para el spec:
 - 2026-12-27: Denis lo aceptó (`msg_a9bd9021c679`, a).
 - El punto 5 reemplaza lo aceptado el 2026-12-13 en `bot-supervisor`: contestar solo
   con el botón de la opción.
+- 2026-12-27: entra el arreglo del texto del panel «¿Mandar la anterior al bot de Orca?», que Denis marcó como mal
+  redactado; es la única excepción a «Cambiar el panel» (`msg_7e75040cf323`, a).
