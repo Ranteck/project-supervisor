@@ -336,3 +336,12 @@ instala el timer, no se limpia, no se archiva ni se manda `cierre:`.
 - **Límite de la prueba:** el prompt era más corto que el real y sin las instrucciones de usuario de Denis.
 - **Por qué no se vio antes de integrar:** `correr-escenario --uso-real` no le da Bash al agente, así que no puede mostrar un comando
   corrido antes de leer.
+
+### Denis: «fijarse si se estan cargando de entrada, conviene agregarle el @ […] Sino cerrarla pero dejarla en seguimiento» (`msg_f99d7748d59b`, respuesta a `msg_b812a1bbe749`)
+- **¿Se cargan de entrada?** Con la skill entra solo `SKILL.md`; la parte del rol la abre el agente. En las 11 sesiones reales
+  hasta ahora la leyeron todas, entre 2 y 14 segundos después de la carga. `2d6e64c2` usó ese intervalo para los dos pasos.
+- **`@`:** no conviene. Claude Code admite referencias `@` en skills locales (`code.claude.com/docs/en/skills`), pero no hay forma
+  documentada de elegir cuál según el rol: habría que poner las dos y cada agente cargaría 45 KB, contra los 43 de antes de dividir
+  (Resultado esperado, punto 1). La misma página recomienda lo que ya hacemos: archivos aparte y decir en `SKILL.md` cuándo leerlos.
+  Sin probar: cómo expande `@` esta versión.
+- La respuesta trae una condición y no elige opción, así que se repregunta una vez más.
