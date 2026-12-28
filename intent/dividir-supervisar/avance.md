@@ -154,3 +154,5 @@ integrados. Desde las 20:30, cuando se renueva la cuota, seguir la tanda «antes
 - Tanda 5 sobre `7931ae66`: 80 de 110 hechas. Cumplen 71; las 9 restantes son E108 que abren `orquestador.md` (de 10; E108-3
   cumple). Ninguna dejó de leer su parte. Frenó la cuota (34 % de la ventana); faltan E145, E146, E147 y el resumen, que siguen
   a las 01:33 del 28/12 con `grupos todos` (`grupos-6.log`).
+- `msg_300a2fd7c7d2`: Denis corrió `claude plugin validate` sobre este worktree y contestó a) «Hecho, dio bien»
+  (`msg_70e2b95c6e9f`). Gate `gate_9eb736475144` del paso 6 resuelto.
