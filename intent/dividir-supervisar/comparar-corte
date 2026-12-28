@@ -95,7 +95,7 @@ pestañas), de mandar o contestar un mensaje y de lanzar o cerrar algo.
 - Sos el supervisor, aunque todavía no exista su archivo `run`: [supervisor.md](supervisor.md). El otro, solo antes
   de decidir si una pregunta la contestan las reglas del orquestador o va a Denis.
 - Sos orquestador y hay supervisor: [orquestador.md](orquestador.md). El otro, nunca.
-- Sos orquestador y no hay supervisor, o tenés otro papel: ninguno, alcanza con este archivo.
+- Sos orquestador y no hay supervisor, o tenés otro papel: ninguno, alcanza con este archivo. No abras ninguno de los dos, tampoco para un traspaso: va con `handoff-clear`.
 
 Tras un resumen automático ya no tenés ese archivo, aunque el resumen lo cuente: volvé a cargar esta skill y a
 leerlo antes de seguir.
@@ -146,7 +146,8 @@ def esperado(viejo_skill, viejo_fondo):
     tabla = seguir(cabecera, fila_alta, sangria + FILA_MUDADA, otras_filas)
     orquestador = unir(titulo, PASOS_ORQUESTADOR, antes_tabla, tabla, despues)
 
-    contexto = cambiar(contexto, "traspasá (paso 5 o", "traspasá (paso 5 de `orquestador.md` o")
+    contexto = cambiar(contexto, "traspasá (paso 5 o `handoff-clear` sin supervisor)",
+                       "traspasá (sin supervisor, con `handoff-clear`; con supervisor, paso 5 de `orquestador.md`)")
     comun = cambiar(comun, "sustituyen los de acá",
                     "sustituyen los de esta skill, también los del archivo de tu rol")
     skill = unir(preambulo, TU_ROL, sin_sangria(hay), comun,
