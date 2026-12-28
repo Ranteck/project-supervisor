@@ -353,3 +353,7 @@ instala el timer, no se limpia, no se archiva ni se manda `cierre:`.
   mensaje «conteo de lecturas: 2 sin leer de 11» en la bandeja del supervisor, avisado antes de que era una prueba.
 - **Al leer el conteo:** revisar uno por uno los casos marcados; el contador da falsas alarmas con comandos que no conoce, como `awk`.
 - **Riesgo aceptado:** si Orca está cerrado a esa hora y la PC se reinicia antes del próximo reintento, el aviso se pierde.
+
+### Limpieza y archivo
+- Soltados los cuatro workers que seguían abiertos; borrados el worktree `dividir-supervisar-final` y su rama, ya integrada.
+- `comparar-corte` y `probar-comparar-corte` calculan la raíz del repo desde `intent/<slug>/`: archivados, para correrlos hay que copiarlos ahí.
