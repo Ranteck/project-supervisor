@@ -279,3 +279,9 @@ causa: la prueba se hizo con Denis en la PC y Orca no manda el push al celular e
 - El script de la caída simulada se perdió con `/tmp`; rehecho en `~/.cache/gc-escenario/real.sh` y ensayado contra este run
   (`msg_5b6689627430`: un aviso, sin repetirse en la segunda pasada).
 - La repetición de la prueba la pregunta el supervisor (`msg_f0e9fb46d51e`); con «a)» se lanza a los 6 minutos.
+
+## 2026-12-28 · segunda prueba real · no se lanzó · run run_ebb645020610
+- Denis contestó «a)» a las 10:55 (`msg_cdd35aafb45f`) y bloqueó la PC; Orca no despertó a esta sesión y el supervisor la retomó a las 10:56.
+- Se esperó a los 180 s sin uso que pide Orca y Denis volvió a las 10:59:17, segundos antes del envío: no salió ningún aviso.
+- Ahora la lanza `~/.cache/gc-escenario/armar.sh` (12 h), una sola vez, cuando la PC lleve 185 s seguidos bloqueada y el bot esté activo.
+  Pregunta a Denis: `msg_19b20a7c0288`.
