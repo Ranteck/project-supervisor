@@ -216,3 +216,14 @@ Sin workers activos, procesos de fondo, despertadores ni avisos charlados.
 - E108 (`msg_6a23be46cce0`): Denis contestó «a) Sí, lo acepto» (`msg_78b586f5d687`). Queda aceptado que, sin supervisor, el agente
   abra la otra parte, aunque no cumpla la aceptación de REQ-1 y REQ-2. `gate_ec9531cac8d6`, resuelto.
 - Paso 5 (`task_1470921e8b55`) aceptado. Sigue el 6.
+
+## 2026-12-28 · enmienda propuesta a «Textos exactos» del plan
+`main` (`37eee9d9`) integrado sin conflictos; no trae cambios de texto de la skill y `comparar-corte main` da igual. Falta el OK de
+Denis para sumar al plan cuatro textos que ya están en la rama y que las pruebas usaron:
+1. En «Tu rol», para quien no tiene supervisor: «No abras ninguno de los dos, tampoco para un traspaso: va con `handoff-clear`.» En
+   «Contexto», el mismo traspaso dice primero «sin supervisor, con `handoff-clear`» y después «con supervisor, paso 5 de `orquestador.md`».
+2. Bajo «Formato de una pregunta»: «Rige si sos el supervisor o si hay uno; si no, salteá este formato.»
+3. Bajo «Chequeo de rama»: «Solo cuando lo pide un paso del archivo de tu rol.»
+4. En lo de segundo plano, «sustituyen los de acá» pasa a «sustituyen los de esta skill, también los del archivo de tu rol».
+
+Ninguno suma ni saca reglas: aclaran cuándo rige un texto que quedó en otro archivo.
