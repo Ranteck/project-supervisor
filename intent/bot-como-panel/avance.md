@@ -406,7 +406,8 @@ cancelado con la pregunta abierta) y audits. Sin pushear.
 2. `plugin test`, `plugin check` y la CI (`bash ~/.cache/bot-como-panel/partes.sh "$PWD" <logs>`, unos 9 minutos) sobre lo unido. Solo puede fallar el catálogo.
    Si el arreglo cambió textos, repetir los audits.
 3. Fijar el release: `chore(supervisar-orca): pin the bot-como-panel release`; con eso `test_catalogo.py` pasa.
-4. Prueba en el celular: espera `msg_f17f9b90684b` (gate `gate_d6e4e33d6a42`) y que el supervisor avise que el bot está prendido. No prenderlo. Después:
+4. Prueba en el celular: Denis contestó «a) Sí, mandame ítems nuevos cuando el bot esté prendido» (`msg_f17f9b90684b`, gate resuelto) y deja el bot apagado
+   por ahora (`msg_d6f8f814ef2c`). No prenderlo; el paso 5 no se acepta ni se integra sin esta prueba. Cuando el supervisor avise que está prendido:
    - Borrar `estado.json` y `prueba.log` de `~/.cache/bot-como-panel/celular/` y sacar de nuevo el id del Inicio con `orca bot chats --bot Supervisor --json`.
    - De fondo: `bun ~/.cache/bot-como-panel/celular/prueba.ts <Inicio> $(cat ~/.cache/bot-como-panel/celular/vieja) $ORCA_TERMINAL_HANDLE term_5503af79-a900-4bfd-8100-88a8b34747c8 --ciclos 600`.
    - Comprobar con `orca bot item show` que el primer ítem tiene las dos filas, y recién ahí mandar los pasos, con los números nuevos, como en `msg_17b9bc01f662`.
@@ -416,5 +417,5 @@ cancelado con la pregunta abierta) y audits. Sin pushear.
 **Límites del encargo:** los del traspaso de la sesión 6a2e3c24, enteros, salvo «sin código hasta el plan aceptado», ya cumplido. El script de la prueba
 rechaza `new-chat`: no sacarle ese control ni correr sus comandos en la pestaña del orquestador.
 
-**Abierto:** `msg_f17f9b90684b` y el worker de arriba. Sin despertadores ni procesos de fondo. La pestaña «PRUEBA pestaña vieja»
+**Abierto:** el worker de arriba; ninguna pregunta sin respuesta. Sin despertadores ni procesos de fondo. La pestaña «PRUEBA pestaña vieja»
 (`term_030bf194-d441-46cd-949f-44fa41a45d75`) se cierra al terminar la prueba.
