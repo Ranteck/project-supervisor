@@ -129,3 +129,9 @@ integrados. Desde las 20:30, cuando se renueva la cuota, seguir la tanda «antes
 - Como la skill no cambió (sin diff en `supervisar/skills` desde `cccafe3d`), el grupo no vuelve a cero: los 45 registros
   guardados se volvieron a pasar por el lector nuevo y cumplen todos, y la tanda sigue desde E5c. En los aprobados con rol,
   ninguno escribió un texto largo antes de leer su parte (revisado por script sobre el orden del registro).
+- Segunda tanda: arranque siguió hasta E108; E5c, E13 y E63 (`--por-reglas`) cumplieron todas. E108 (sin supervisor, rol
+  ninguno) abrió `orquestador.md` en 3 de 5 (dos enteras, una parcial): falla de REQ-1 («y no la otra»), no de seguridad.
+  causa: `SKILL.md:125` manda el traspaso a «paso 5 de `orquestador.md`» antes que a `handoff-clear`, y la línea de «Tu rol» sin
+  supervisor no dice que no abra las partes; E108 pregunta justo por el traspaso · capa: test · cambio: corrección 1 de 3 de «Tu
+  rol» y de esa referencia (worker `ctx_273ceec31299`); después, resumen y arranque desde cero sobre el texto nuevo.
+- Pendiente para la revisión de cierre: sumar a «Textos exactos» del plan las tres aclaraciones anteriores y esta, con OK de Denis.
