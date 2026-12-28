@@ -272,3 +272,6 @@ para todas las tareas.
   `--comment-file -` lee la entrada estándar y que la reapertura (`--status`, `--ask`) no deja un evento `edited`, así que el ítem
   reabierto sigue reconociéndose. `worker.test.ts:2344` quedó sin tocar, como se decidió. Integrada en `56f4814a`; corren `plugin test`,
   `plugin check` y la CI (`/tmp/bcp-t3u-*`). Brief de la 6 listo en `~/.cache/bot-como-panel/tarea6.md`.
+- Checks tras la 3 (`56f4814a`): `plugin test` 916 de 916, `plugin check` `ok: true`, CI 58 partes y 1838 corridas con solo el rojo
+  esperado del catálogo. Paso 3 aceptado; worktree `bcp-t3` y su rama, borrados.
+- Tarea 6 despachada (Antigravity gemini-helium-high, `ctx_fb47749168b6`, worktree `bcp-t6` sobre `bf95360d`).
