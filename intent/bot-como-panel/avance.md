@@ -332,3 +332,5 @@ antes del apagado (`91deb810`, `ctx_fb47749168b6`, worktree `bcp-t6` limpio): di
   Después: revisarlo, integrarlo, borrar `bcp-adv` y las ramas `bot-como-panel/adv` y `arreglo5`, los tres audits, la prueba en el celular y el release.
 - Codex se quedó sin cuota en ese arreglo (renueva 2026-12-28 17:40 UTC): dejó el README en `ac460fd6` y, sin commitear, `bot.ts` y tests. Relanzado en el
   mismo worktree con Antigravity gemini-helium-high (`ctx_d714254fad65`), avisado de seguir desde ese diff.
+- Pregunta del worker del arreglo (`msg_20826912cb13`), decidida: el assert de texto de «review 2.1» en `worker.test.ts` pasa de «quien preguntó» al
+  nombre del orquestador, porque ahora la marca lo conoce (REQ-13). Ningún otro cambio de aserciones.
