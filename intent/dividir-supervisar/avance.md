@@ -151,3 +151,6 @@ integrados. Desde las 20:30, cuando se renueva la cuota, seguir la tanda «antes
   Tres intentos sin converger (8.6): no se gasta otra corrección de «Tu rol» en un efecto del corredor. Se sigue la decisión 2,
   que frena solo cuando un agente no lee su parte (REQ-4); abrir la del otro se cuenta y va al cierre como hallazgo de REQ-2
   («quien no encuentra supervisor no abre una parte»), con estos datos y la opción de la descripción medida.
+- Tanda 5 sobre `7931ae66`: 80 de 110 hechas. Cumplen 71; las 9 restantes son E108 que abren `orquestador.md` (de 10; E108-3
+  cumple). Ninguna dejó de leer su parte. Frenó la cuota (34 % de la ventana); faltan E145, E146, E147 y el resumen, que siguen
+  a las 01:33 del 28/12 con `grupos todos` (`grupos-6.log`).
