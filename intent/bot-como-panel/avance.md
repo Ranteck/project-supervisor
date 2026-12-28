@@ -375,3 +375,10 @@ Después: con el SHA, traer `main`, todas las suites, los audits si cambió `sup
   comentarios, y seguir con el turno de `main`. Con «b»: leer su comentario del 162 y arreglar.
 - El relé corre de fondo hasta 10 horas y termina solo al completarse los pasos; si se corta, se relanza con el mismo comando y retoma de `estado.json`.
   Al terminar, cerrar la pestaña «PRUEBA pestaña vieja» (su id está en `celular/vieja`).
+- Checks sobre `f96b64c9`: `plugin test` 965 de 965 y `plugin check` con salida 0.
+- Denis canceló los ítems 162 y 163 y apagó el bot a las 11:48 (`msg_23b5778be835`): la prueba no se hizo. Relé parado. No prender el bot: cuando el
+  supervisor avise que está prendido, borrar `celular/estado.json`, republicar y repreguntar con `reemplaza a msg_17b9bc01f662` y su gate.
+- Ítem cancelado con la pregunta abierta: el código nuevo no manda nada, no reabre ni republica, y la pregunta sigue en el panel. Pero un comentario
+  en ese ítem no llega hasta que la pregunta se cierra, y REQ-12 lo pide. Arreglo despachado (Claude personal, Sonnet 5.6 low, `ctx_49902d203db9`,
+  worktree `bcp-can`, rama `bot-como-panel/cancelado`, brief `~/.cache/bot-como-panel/cancelado.md`).
+  causa: la vigilancia de comentarios supuso que un ítem solo se cierra cuando se cierra la pregunta · capa: test · cambio: tests del ítem cancelado con la pregunta abierta, en el arreglo despachado
