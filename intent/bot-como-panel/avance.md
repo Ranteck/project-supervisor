@@ -268,3 +268,7 @@ para todas las tareas.
 - Codex se quedó sin cuota en la 3 (`ctx_75215471d24d`, renueva 2026-12-28 05:27 UTC) con trabajo sin commitear en `bcp-t3`. Parado y
   relanzado en el mismo worktree con Antigravity gemini-helium-high (`ctx_bacf894254e7`); le mandé seguir desde ese diff y las tres
   decisiones de tests (la de `msg_cd2eee8443d7`: solo `send: sendOk` y un assert del aviso nuevo en dos dobles de `adversario.test.ts`).
+- Tarea 3 entregada (Antigravity `ctx_bacf894254e7`, `e4ef944e`) y diff revisado: bien. Comprobado en el código de Orca que
+  `--comment-file -` lee la entrada estándar y que la reapertura (`--status`, `--ask`) no deja un evento `edited`, así que el ítem
+  reabierto sigue reconociéndose. `worker.test.ts:2344` quedó sin tocar, como se decidió. Integrada en `56f4814a`; corren `plugin test`,
+  `plugin check` y la CI (`/tmp/bcp-t3u-*`). Brief de la 6 listo en `~/.cache/bot-como-panel/tarea6.md`.
