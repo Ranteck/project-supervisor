@@ -330,3 +330,5 @@ antes del apagado (`91deb810`, `ctx_fb47749168b6`, worktree `bcp-t6` limpio): di
   (concilio), `r_cb7655768e86` (adversario) y `r_162f796742a5` (code-review y pr-review-toolkit). `bcp-con1` y `bcp-con2`, borrados.
 - Arreglo de la 5 despachado (Codex gpt-6.2-sol medium, `ctx_dfab8f3322e4`, worktree `bcp-adv`, rama `bot-como-panel/arreglo5` sobre `687d0d5f`).
   Después: revisarlo, integrarlo, borrar `bcp-adv` y las ramas `bot-como-panel/adv` y `arreglo5`, los tres audits, la prueba en el celular y el release.
+- Codex se quedó sin cuota en ese arreglo (renueva 2026-12-28 17:40 UTC): dejó el README en `ac460fd6` y, sin commitear, `bot.ts` y tests. Relanzado en el
+  mismo worktree con Antigravity gemini-helium-high (`ctx_d714254fad65`), avisado de seguir desde ese diff.
