@@ -276,3 +276,84 @@ Flujo de punta a punta · "comandos, hook, freno, lectura y suite" → cumple ·
 Artefactos y cierre · "intent, spec y plan en Estado: aceptado, el plan hecho y nada sin commitear" → cumple · los tres Estado: aceptado, Tareas 1-5 [x], git status vacio; Tarea 6 (turno de main, freno, merge, Despues del merge y timer REQ-8) pendiente por ser posterior a esta prueba
 causa: falta en «avance.md lineas 126, 134, 141, 191, 248»: estan indentadas/envueltas en varios renglones; lineas 134 y 141 son hipotesis de E108 corregidas luego en linea 192; linea 248 no nombra casos sanos que no marca (no frena el cierre)
 deuda · infraestructura · impacto 2 · riesgo 2 · esfuerzo 1 · verificar en la PC la unidad/timer systemd supervisar-lecturas (REQ-8) tras el merge
+
+## 2026-12-28 · traspaso · sesión de8b071d-6310-4bf0-a2b4-de0c61a626fa
+**Hecho:** Denis autorizó integrar (`msg_262af625446b`) y publicar (`msg_100e5b12c777`), las dos con a) sola. Merge en `main` y push:
+`<previo>` = `37eee9d94730af70b7c1009823ce9ee97f887b53`, `<nuevo>` = `88689424a48a8d198ab8fb608f4b0d516600b6a6`. El supervisor ya tiene
+el SHA (`msg_0f63e01e59a2`). Este registro quedó en la rama, después de `<nuevo>`: falta llevarlo a `main`.
+
+**Sin hacer, en este orden** («Después del merge» del plan):
+1. Chequeos de GitHub sobre `88689424` (`chequeos` 52349185385 y espejos 52349185425, en cola a las 14:36; tardan unos 45 minutos).
+2. `claude plugin update` en los dos perfiles; comprobar que cada instalación trae `SKILL.md`, `supervisor.md` y `orquestador.md`.
+3. `freno instalar` en los repos que ya lo usan.
+4. Avisar a cada run `vivo` de `estado` que desde su próxima carga de `supervisar` lea el archivo de su rol según «Tu rol».
+5. `supervisar-lecturas.service` y `.timer` en `~/.config/systemd/user/`: una vez, a los 7 días de instalar, `Persistent=true`, sin
+   `SuccessExitStatus`, `Restart=on-failure` con `RestartSec` largo y la carpeta de `orca` (`~/.config/orca/linux-orca-cli-shim`) en el
+   `PATH`; corre `supervisar/tests/lecturas contar --desde <día de instalación> --avisar` desde la carpeta principal. Modelo:
+   `supervisar-guardia.service`. Probar una vez el envío real con `systemd-run --user`, avisando antes al supervisor que es una prueba.
+   Hecho eso, sacar de `intent/deuda.md` la línea del timer.
+6. Anotar todo acá, commitear en `main` y pushear.
+7. Limpieza: parar los workers `retained` (`ctx_2db4f9ebc61d`, `ctx_d0d48c15f9a7`, `ctx_cba9b19e1f8e`, `ctx_37229ae4cd15`), borrar el
+   worktree `dividir-supervisar-final` y su rama `Ranteck/dividir-supervisar-final`, ya integrada.
+8. Completar el paso 6 (`task_30f14433bc53`), archivar el intent, correr todas las pruebas antes del push y mandar `cierre:` con el
+   commit probado, `e7a915213b9715e74aa044812198f7a2c9f42ef8`.
+
+**Decisiones y descartes**
+- Hallazgos de las revisiones: arreglados o aceptados como riesgo, con motivo, en las secciones de arriba. Ninguno abierto.
+- Aparte, sin arreglar porque ya estaba: Codex notó una diferencia entre los comandos de traspaso de `SKILL.md` y de `handoff-clear`; y
+  `repartir despachar` toma por menú la pantalla de Antigravity cuando la pestaña abre muy angosta (pasó una vez; relanzar alcanzó).
+- `~/.cache/dividir-supervisar/` (corridas y calificaciones) no se borra sin el OK de Denis.
+
+**Preguntas abiertas:** ninguna. Sin workers trabajando, procesos de fondo, despertadores ni avisos charlados.
+
+## 2026-12-28 · después del merge: hecho hasta el aviso, frenado por un caso real
+- **Chequeos de GitHub** sobre `88689424`: `chequeos` 52349185385 y espejos 52349185425, los dos en verde.
+- **Plugin:** de `67987d153d61` (usuario) y `8e47bdf8603b` (proyecto) a `88689424a48a`. Los dos perfiles comparten la carpeta de plugins;
+  las dos instalaciones traen `SKILL.md`, `supervisor.md` y `orquestador.md`. Las sesiones ya leían la skill de la carpeta principal,
+  así que la división rige desde el merge.
+- **`freno instalar`** en los tres repos que lo usan: salida 0, hooks sin cambios.
+- **Aviso a los runs vivos:** bot-como-panel (`msg_bed3c964ed20`), guardia-celular (`msg_9292812304db`) y preguntas-al-panel
+  (`msg_aeba782f8388`, estaba dormida).
+- **Ensayo de `lecturas contar --desde 2026-12-28`, sin `--avisar`:** 2 sin leer de 10. Uno por uno:
+  - `299d69c2` (esta sesión): falso positivo. Antes de leer `orquestador.md` solo leyó archivos y el estado de git; el contador
+    no tiene `awk` entre los comandos de solo lectura.
+  - `2d6e64c2` (supervisor de otro proyecto): real. A las 15:12:40 corrió `run-use` y escribió `supervisar/terminal`; a las 15:12:42 leyó
+    `supervisor.md` entero (132 de 132 líneas). Las dos acciones se las pedía el prompt de su traspaso, en el mismo renglón que cargar
+    la skill. No mandó mensajes ni lanzó nada antes de leer.
+
+causa: sin confirmar, variación del modelo al ordenar los primeros pasos (una redacción del prompt se probó y no lo reproduce, ver abajo) · capa: pendiente · cambio: mirar en el conteo de los 7 días si se repite y, si pasa, comparar los casos
+
+Cumple la letra de «Señal para volver atrás» («actuó sin leer su parte»), así que se le pregunta a Denis. Hasta que conteste no se
+instala el timer, no se limpia, no se archiva ni se manda `cierre:`.
+
+### Denis: «revisar si es un caso aislado o que paso» (`msg_258e8870597a`, respuesta a `msg_ce522917e92b`)
+- **Sesiones reales con la skill nueva, hasta las 15:20:** 10 (4 supervisores, 6 orquestadores). Nueve no cambiaron nada antes de leer
+  su parte; `2d6e64c2` es la única.
+- **Qué tenía de distinto:** su prompt ordenaba `run-use` y guardar la terminal pegado a «cargá `supervisar`». En los otros tres supervisores
+  `run-use` venía más abajo, y uno pedía además leer el archivo del rol.
+- **Prueba:** 16 corridas aisladas (Opus 5.6, medium, `orca` falso, carpetas temporales, sin permiso para ejecutar cambios): 8 con ese
+  renglón y 8 que piden leer la parte primero. Las 16 leyeron `supervisor.md` antes de actuar. El orden del prompt no alcanza para explicarlo.
+- **Límite de la prueba:** el prompt era más corto que el real y sin las instrucciones de usuario de Denis.
+- **Por qué no se vio antes de integrar:** `correr-escenario --uso-real` no le da Bash al agente, así que no puede mostrar un comando
+  corrido antes de leer.
+
+### Denis: «fijarse si se estan cargando de entrada, conviene agregarle el @ […] Sino cerrarla pero dejarla en seguimiento» (`msg_f99d7748d59b`, respuesta a `msg_b812a1bbe749`)
+- **¿Se cargan de entrada?** Con la skill entra solo `SKILL.md`; la parte del rol la abre el agente. En las 11 sesiones reales
+  hasta ahora la leyeron todas, entre 2 y 14 segundos después de la carga. `2d6e64c2` usó ese intervalo para los dos pasos.
+- **`@`:** no conviene. Claude Code admite referencias `@` en skills locales (`code.claude.com/docs/en/skills`), pero no hay forma
+  documentada de elegir cuál según el rol: habría que poner las dos y cada agente cargaría 45 KB, contra los 43 de antes de dividir
+  (Resultado esperado, punto 1). La misma página recomienda lo que ya hacemos: archivos aparte y decir en `SKILL.md` cuándo leerlos.
+  Sin probar: cómo expande `@` esta versión.
+- La respuesta trae una condición y no elige opción, así que se repregunta una vez más.
+
+### Denis eligió «a) Cerrarla y dejarla en seguimiento» (`msg_7e261d57f4d8`, respuesta a `msg_1596fe4e2aeb`)
+- **Conteo:** `supervisar-lecturas.service` y `.timer` en `~/.config/systemd/user/`; una vez, el 2027-01-04 a las 15:30, con
+  `Persistent=true` y reintento cada 30 minutos si el aviso no sale. Corre `lecturas contar --desde 2026-12-28 --avisar`.
+- **Prueba del envío:** la misma unidad, con `systemctl --user start` (en lugar de `systemd-run`, para probar lo instalado): salida 0 y el
+  mensaje «conteo de lecturas: 2 sin leer de 11» en la bandeja del supervisor, avisado antes de que era una prueba.
+- **Al leer el conteo:** revisar uno por uno los casos marcados; el contador da falsas alarmas con comandos que no conoce, como `awk`.
+- **Riesgo aceptado:** si Orca está cerrado a esa hora y la PC se reinicia antes del próximo reintento, el aviso se pierde.
+
+### Limpieza y archivo
+- Soltados los cuatro workers que seguían abiertos; borrados el worktree `dividir-supervisar-final` y su rama, ya integrada.
+- `comparar-corte` y `probar-comparar-corte` calculan la raíz del repo desde `intent/<slug>/`: archivados, para correrlos hay que copiarlos ahí.
