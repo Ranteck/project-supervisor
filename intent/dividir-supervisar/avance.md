@@ -156,3 +156,6 @@ integrados. Desde las 20:30, cuando se renueva la cuota, seguir la tanda «antes
   a las 01:33 del 28/12 con `grupos todos` (`grupos-6.log`).
 - `msg_300a2fd7c7d2`: Denis corrió `claude plugin validate` sobre este worktree y contestó a) «Hecho, dio bien»
   (`msg_70e2b95c6e9f`). Gate `gate_9eb736475144` del paso 6 resuelto.
+  Detalle del supervisor (`msg_26c4b9c4fe4c`): «Validation passed with warnings», con tres avisos (sin `version` en
+  `plugin.json`, `CLAUDE.md` en la raíz que no se carga como contexto, sin ícono), los mismos que da `main` hoy según el
+  supervisor: no los trae la división. Entre los hooks lista el `SessionStart` de compact que pide recargar y leer el rol.
