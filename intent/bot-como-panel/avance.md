@@ -275,3 +275,39 @@ para todas las tareas.
 - Checks tras la 3 (`56f4814a`): `plugin test` 916 de 916, `plugin check` `ok: true`, CI 58 partes y 1838 corridas con solo el rojo
   esperado del catálogo. Paso 3 aceptado; worktree `bcp-t3` y su rama, borrados.
 - Tarea 6 despachada (Antigravity gemini-helium-high, `ctx_fb47749168b6`, worktree `bcp-t6` sobre `bf95360d`).
+- Preguntas del worker de la 6, decididas (`msg_36536b3c6d38`, `msg_7d213c1cea18`): `worker.test.ts:2320` pasa a exigir la marca guardada
+  7 días; se vigilan solo las marcas con el ítem cerrado o contestadas desde el bot; puede completar dobles sin tocar asserts.
+
+## 2026-12-28 · traspaso · sesión 012ea4bb-15d0-49ec-880f-77d077c44162
+
+La PC se apagó a las 00:31 y volvió a las 09:16; Denis aprobó retomar (`msg_5ac4f2f3e543`, a, según el supervisor). Alta mandada otra vez.
+
+**Hecho:** pasos 1 a 4 aceptados e integrados. El texto del panel, con su enmienda del intent, está en `311189fa`. La tarea 6 se entregó
+antes del apagado (`91deb810`, `ctx_fb47749168b6`, worktree `bcp-t6` limpio): diff revisado, sin aceptar ni integrar.
+
+**Revisión de la 6:**
+- Hallazgo (importante): si falla el envío del comentario y Orca rechaza también el aviso, el comentario se pierde sin que el ítem lo diga
+  (REQ-12). Faltan tests del envío fallido. Brief listo, sin despachar: `~/.cache/bot-como-panel/arreglo6.md`.
+- Comprobado: `estado` da `terminal` en toda pregunta cerrada, y en cuatro ítems reales (solo lectura) un comentario posterior al cierre
+  deja el ítem en `done`, así que la vigilancia lo ve.
+- Los checks de la 6 son los que informó su worker (928 de 928, `check` bien, CI con solo el catálogo en rojo). Falta correrlos yo.
+
+**Lo próximo:**
+1. `repartir despachar --tipo arreglo --sonnet-alcanza --worktree path:/home/denis/orca/workspaces/project-supervisor/bcp-t6
+   --titulo "arreglo paso 6: avisar siempre que un comentario no llega" --spec-file ~/.cache/bot-como-panel/arreglo6.md
+   --parent task_95a322936fce`.
+2. Revisarlo, integrar `bot-como-panel/t6`, correr `plugin test`, `plugin check` y la CI sobre la unión, aceptar el paso 6 y borrar `bcp-t6`.
+3. Tarea 5 (`task_a5b7bbf2bdeb`, sin gates): traer `main` primero. Avanzó a `37eee9d9`: `guardia-celular` cambió `supervisar-orca/scripts` y
+   el catálogo, y este intent entra segundo, así que el release se vuelve a fijar. Pedirle el turno de `main` al supervisor al llegar.
+
+**A tener en cuenta:**
+- En los textos del panel para los audits de la 5: el cambio de `311189fa` es la única excepción a «Cambiar el panel».
+- «REQ-14: property-based…» (`adversario-panel.test.tsx`) vence a veces a los 5 s con la suite entera; solo tarda 1,4 s, igual en la base.
+- La estrella en la recomendada quedó descartada por Denis (`msg_75432a0730c9`).
+- Las revisiones de las entregas 2, 3, 4 y 6 no se registraron con `hallazgo revision`.
+- El código de Orca que estaba en `/tmp/orca-src-dcWv` se perdió con el apagado; se puede leer otra vez del AppImage montado.
+- Sin probar con el bot real: reabrir un ítem, la fila a la pestaña y el aviso de un comentario. Va en la prueba en el celular (5, paso 4).
+
+**Límites del encargo:** los del traspaso de la sesión 6a2e3c24, enteros, salvo «sin código hasta el plan aceptado», ya cumplido.
+
+**Abierto:** ninguna pregunta sin respuesta, gate, worker activo, despertador ni proceso de fondo.
