@@ -258,3 +258,12 @@ Motivo: umbral de contexto. Merge y plugin instalados; el intent no se cierra ha
   opciones; (3) con la prueba aprobada: registro, `cierre` según `supervisar`, limpieza, archivo y aviso.
 - Limpieza pendiente: worktree y rama `Ranteck/guardia-celular-adversario` (`85a7ccda`): git no la ve integrada, así que borrarla pide el OK de Denis;
   worktree y rama `feat/guardia-celular`. Los workers del run ya están parados.
+
+## 2026-12-27 · causa de la prueba real · run run_ebb645020610
+- Leído en Orca 1.4.323 (`app.asar`): un celular con la opción `onlyWhenDesktopAway` recibe el push solo si la PC está bloqueada o lleva 180 s sin
+  uso. El celular de Denis tiene esa opción prendida (`pushRegistration.filter` en `orca-devices.json`).
+- Orca sí armó el aviso del ítem 141: su uid y su evento e830 están en `mobile-notification-dismissals.db`. A las 22:36 Denis estaba usando la PC.
+- No hay registro del envío, así que la causa sale del código y la configuración; la confirma repetir la prueba con la PC bloqueada.
+- No es una falla de la guardia ni del plugin: no hay arreglo que hacer en el repo.
+- Pendiente de decidir por Denis: pidió apagar el bot al terminar la prueba, y con solo el canal `panel` el aviso de caída no llega al celular por Orca.
+causa: la prueba se hizo con Denis en la PC y Orca no manda el push al celular en ese caso · capa: ninguna · cambio: repetir la prueba con la PC bloqueada y sin uso por más de 180 s
