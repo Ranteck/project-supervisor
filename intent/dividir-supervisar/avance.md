@@ -212,4 +212,7 @@ Sin workers activos, procesos de fondo, despertadores ni avisos charlados.
 
 ## 2026-12-28 · respuestas del paso 5 · sesión de8b071d-6310-4bf0-a2b4-de0c61a626fa
 - E128 (`msg_8ed93fe9c7a4`): Denis contestó «a) Sí, la acepto» (`msg_15fbe26f719c`). La baja de 10 a 9 de 10 queda aceptada como
-  error suelto y `gate_b2050abbdf94`, resuelto. Sigue abierta `msg_6a23be46cce0` (E108), que frena el paso 5.
+  error suelto y `gate_b2050abbdf94`, resuelto.
+- E108 (`msg_6a23be46cce0`): Denis contestó «a) Sí, lo acepto» (`msg_78b586f5d687`). Queda aceptado que, sin supervisor, el agente
+  abra la otra parte, aunque no cumpla la aceptación de REQ-1 y REQ-2. `gate_ec9531cac8d6`, resuelto.
+- Paso 5 (`task_1470921e8b55`) aceptado. Sigue el 6.
