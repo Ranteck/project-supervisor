@@ -27,7 +27,6 @@
 | 20 | traspaso: en el primer Stop de una sesión nueva o tras /clear, sin turnos medibles todavía, manda al panel «el traspaso de … no se completó» y la anula a los segundos; despierta al supervisor de más (_manejar_sin_medida_stop con sin_turnos; visto el 2026-12-26 en sesiones reales) | código | 2 | 2 | 1 | intent/hook-handoff/ | — |
 | 20 | un texto libre en un aviso de solo a) Visto lo saca del panel pero estado lo deja abierto; que cualquier respuesta lo cierre | código | 2 | 2 | 1 | intent/guardia-celular/ | — |
 | 20 | supervisar-orca/test/starve.test.ts falla de a ratos (1 lectura, espera 2 o 3): confirmar si depende de la carga de la PC | pruebas | 2 | 2 | 1 | intent/guardia-celular/ | — |
-| 20 | verificar en la PC la unidad y el timer systemd supervisar-lecturas (REQ-8) tras el merge | infraestructura | 2 | 2 | 1 | intent/dividir-supervisar/ | — |
 | 16 | traza --exportar no borra de Langfuse los spans que ya no genera: hay que borrar la traza antes | código | 2 | 2 | 2 | intent/ | — |
 | 16 | el resumen de metricas no muestra el balde ajeno (US$ 51), y el consumo de worktrees ya borrados de este proyecto cae ahí (Fable, msg_f347e0b92c83) | código | 2 | 2 | 2 | intent/ | — |
 | 16 | metricas --desde no tiene subtotal de Antigravity por run y por modelo: para comparar el gasto de agy entre intents hay que correr metricas por cada uno (Denis, msg_9fa528d38b6d, a; para decidir la tabla de reparto) | código | 3 | 1 | 2 | intent/ | — |
@@ -69,6 +68,7 @@
 | 12 | medir.py:67 shortcut para sesiones abiertas en subcarpetas o worktrees fuera de ~/orca/workspaces | código | 2 | 1 | 2 | intent/preguntas-al-panel/ | — |
 | 12 | cada ronda de la línea de tiempo recalcula los trabajos abiertos y crece con proyectos y trabajos (unos 30 s la primera lectura) | arquitectura | 2 | 2 | 3 | intent/observabilidad-panel/ | — |
 | 12 | El interruptor de canales del panel tarda 4 a 10 s en mostrar el cambio: espera una lectura completa de estado (medido el 2026-12-27); que cambie en el acto y la lectura llegue después | código | 2 | 1 | 2 | intent/canales/ | — |
+| 12 | Orca despierta al supervisor con cada pregunta: o decisión: que él mismo manda a su run: un turno de más por envío, sin opción de send que lo evite (visto el 2026-12-28 en dos proyectos) | código | 2 | 1 | 2 | intent/ | — |
 | 10 | La plantilla de prueba final no dice desde dónde se corre orca plugin check (va en supervisar-orca, no en la raíz) | documentación | 1 | 1 | 1 | intent/ | — |
 | 10 | README.md:58 de la raíz dice Orca >=1.4.260 y el manifiesto de supervisar-orca pide 1.4.306 | documentación | 1 | 1 | 1 | intent/panel-auditoria/ | — |
 | 10 | Antigravity no puede certificarse dentro de aislado (necesita D-Bus y Secret Service): queda fuera como ejecutor en segundo plano | infraestructura | 3 | 2 | 4 | intent/segundo-plano/ | — |
