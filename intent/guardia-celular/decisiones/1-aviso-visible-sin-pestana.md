@@ -35,3 +35,8 @@ Revertir el commit que cambia la condición en `estado` y su test.
 
 ## Quién decidió
 Orquestador de guardia-celular; el supervisor estuvo de acuerdo (`msg_4cf526e78ce6`) y pidió los tests de criterio exacto y de remitente inexistente. Denis la aprueba con el plan.
+
+## Cambios
+- 2026-12-27: la revisión mostró que un aviso visible sin run ni pestaña no se podía contestar: Orca rechaza el `reply` a
+  un remitente que nunca tomó un run (`terminal_not_found`, comprobado). Se suma `responder` (las dos copias): la respuesta a
+  una pregunta de solo `a) Visto` sin run ni pestaña va al run del supervisor. Al revertir, va junto con `estado`.

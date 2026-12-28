@@ -71,3 +71,36 @@ Motivo: plan recién aceptado; la ejecución sigue en medium.
 - Lo próximo: despachar el paso 1 con `repartir`, revisar la entrega (8.2), prueba final, pedir al
   supervisor el turno de `main` (bot-como-panel también cambia el plugin), `/code-review` y
   `review-pr`, merge, entrega del plan y prueba real con Denis.
+
+## 2026-12-27 · paso 1 aceptado · run run_ebb645020610
+- Commits `77ce6df1` (implementación), `1dcfcfb0` (arreglos) y `67890bcd` (lectura simple del run en `responder`).
+- **Cambios frente al plan, sin tocar el alcance:** entran las dos copias de `responder` y `test_responder.py` (decisión 1,
+  Cambios); el evento suma `push_avisos` (REQ-6); el run del supervisor se lee del disco y no de la lista de Orca, para
+  avisar también a un proyecto que Orca todavía no lista tras un reinicio; sin archivo `terminal` válido, el remitente es
+  un handle fijo inexistente, porque sin `--from` Orca atribuye el mensaje a una pestaña cualquiera y podía quedar oculto.
+- **Comprobado con Orca real:** contestar a un remitente que coordinó un run llega a ese run aunque su pestaña esté cerrada
+  (`msg_c069ade8a572`); a uno inexistente o que nunca tomó un run da `terminal_not_found`.
+- **Revisiones** sobre `833ce376..77ce6df1`: `/code-review medium` y `review-pr` (`r_119a553dd9da`), adversario
+  (`r_0d805da6401e`: 625 pasadas al azar y 30 mutaciones). Los importantes están arreglados, salvo los dos riesgos
+  aceptados de abajo. Los arreglos (`77ce6df1..67890bcd`) los revisó el orquestador.
+- **Pruebas en `67890bcd`:** Python, 1720 tests con una sola falla, `test_catalogo` (release sin refijar); plugin, 880 sin
+  fallas. `test_estado` falló 8 tests en una corrida que cruzó las 00:00 UTC y pasó al repetirla: causa sin confirmar.
+- **Audits sobre `67890bcd`:** `supervisar-orca/src` no cambia respecto de `main`. Impeccable `detect`: sin hallazgos.
+  `unslop-anything`: dos menores previos (puntos medios en `panel.tsx:943` y en un fixture). `unslop` sobre el texto del aviso: sin
+  hallazgos. Si cambia `supervisar-orca/`, se repiten.
+- **Riesgos aceptados:** un envío que vence por tiempo puede duplicar la pregunta; dos reinicios seguidos descartan el aviso
+  pendiente de un proyecto que ya no tiene trabajo abierto; unos 96 envíos vencidos pasarían los 90 s de la unidad; al
+  volver a la versión anterior, un reinicio guardado como `requested` queda sin retirar hasta el próximo.
+- **Previo a este cambio, sin tocar:** si tras un reinicio Orca pasa a listar otro worktree del mismo repo, la supresión por
+  ruta se pierde y puede haber avisos repetidos.
+- Al instalarse se reabre una pregunta vieja de prueba de otro proyecto (`msg_bcff3120d4e7`): es lo esperado.
+
+## 2026-12-27 · traspaso · sesión 4085ccd0-85ee-40b2-9b47-b1a36f48b8ee
+Motivo: umbral de contexto. Paso 1 aceptado; sin workers activos ni preguntas abiertas.
+- Lo próximo: (1) una corrida por archivo deja `supervisar/skills/supervisar/scripts/__pycache__/` sin versionar: ubicar el
+  test que lo crea y evitarlo; (2) refijar el release en `supervisar/orca-catalog.json` y ver `test_catalogo` en verde;
+  (3) prueba final con caída simulada y `--estado-dir` descartable, que además conteste `a) Visto` con `responder` y vea la
+  pregunta cerrada; (4) turno de `main` al supervisor antes del freno (bot-como-panel cambia el plugin; el segundo en
+  mergear refija el release); (5) merge, update y restart del plugin, comprobación y prueba real con Denis.
+- Limpieza al cerrar: worktree y rama `Ranteck/guardia-celular-adversario` (`85a7ccda`). Sus tests entraron renombrados y
+  recortados en `1dcfcfb0`, así que git no la ve integrada.
