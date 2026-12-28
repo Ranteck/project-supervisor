@@ -270,3 +270,12 @@ causa: la prueba se hizo con Denis en la PC y Orca no manda el push al celular e
 - 22:47: Denis dejó la repetición de la prueba para más tarde (`msg_9f3b5cc12d10`, «b)»). El bot queda prendido hasta entonces; después lo apaga el
   supervisor, por decisión de Denis, que ya sabe que sin el bot el aviso no le llega al celular por Orca (`msg_e892175188a0`).
 - Para retomar: con Denis lejos y la PC bloqueada por más de 180 s, `real.sh` (sección de traspaso) hacia el run del supervisor.
+
+## 2026-12-28 · aviso real tras un apagado · run run_ebb645020610
+- La PC se apagó a las 00:31 y volvió a las 09:16. La primera pasada de la guardia dejó el aviso por Orca pendiente y la siguiente lo mandó
+  (`accepted`): `msg_acdab63011be`, 09:21, una sola `pregunta:` con `a) Visto`.
+- Salió con el `--from` de la pestaña vieja del supervisor, ya cerrada. El supervisor informó que se vio igual en el panel; «a) Visto» llegó a las 09:23.
+- Prueba REQ-2 y REQ-3 con un reinicio real. No prueba que llegue al celular: eso sigue pendiente.
+- El script de la caída simulada se perdió con `/tmp`; rehecho en `~/.cache/gc-escenario/real.sh` y ensayado contra este run
+  (`msg_5b6689627430`: un aviso, sin repetirse en la segunda pasada).
+- La repetición de la prueba la pregunta el supervisor (`msg_f0e9fb46d51e`); con «a)» se lanza a los 6 minutos.
