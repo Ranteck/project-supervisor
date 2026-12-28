@@ -182,3 +182,51 @@ causa: sin confirmar, carga de la PC con las suites en paralelo · capa: pendien
   rendimiento 3, temas 4, ancho 3, integridad 3. `src/` no cambia en esta rama. Sin correr: contraste, foco y vista en el
   celular, que dibuja Orca. Dos P2 y uno P3 que el aviso vuelve alcanzables quedan en la deuda: un texto libre en vez de `a) Visto` saca
   el aviso del panel pero `estado` lo sigue dando por abierto; y los textos del panel suponen que hay una pestaña o alguien que preguntó.
+
+## 2026-12-27 · prueba final · run run_ebb645020610 · task_d2ed925e8988
+prueba final: aprueba · commit 65e80e398ec9314fd31f863e061f252c4637eede
+git rev-parse HEAD → exit 0
+git status --porcelain → exit 0 (inicial vacío)
+python3 supervisar/skills/supervisar/scripts/nivel → exit 0 (foco)
+python3 supervisar/skills/supervisar/scripts/grafos → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_guardia.py → exit 0 (79)
+python3 -m unittest discover -s supervisar/tests -p test_estado.py → exit 0 (186)
+python3 -m unittest discover -s supervisar/tests -p test_responder.py → exit 0 (55)
+python3 -m unittest discover -s supervisar/tests -p test_catalogo.py → exit 0 (2)
+cmp supervisar/skills/supervisar/scripts/estado supervisar-orca/scripts/estado → exit 0
+cmp supervisar/skills/supervisar/scripts/responder supervisar-orca/scripts/responder → exit 0
+/tmp/gc-escenario/caida.sh "$PWD" run_ebb645020610 → exit 0
+Caída simulada → pasa · 2 pasadas success, accepted en ambos episodios, 2 sends, 2 notify-send y 2 pushes totales. Ambas copias de estado mostraron 2 abiertas con terminal nula y 0 tras contestar a.
+supervisar-orca/ orca plugin test . --json → exit 1 (879/880, test/starve.test.ts:30, agent events every 3 s cannot postpone the read forever, 1 lectura en 3 min simulados, esperaba 2 o 3. Salida completa en /tmp/gc-final2.637LMU/plugin.err y /tmp/gc-final2.637LMU/plugin.json)
+supervisar-orca/ orca plugin test . --json → exit 0 (880/880, mismo aislamiento y HOME nueva, /tmp/gc-final2.637LMU/plugin2.err y /tmp/gc-final2.637LMU/plugin2.json)
+Entrega y vuelta atrás → pasa · plan.md:45-59 contiene los cinco campos.
+Audits previos → pasa · avance.md:88-90 y 181-184 acreditan ambos Unslop y el audit completo de Impeccable, 16/20. git diff 67890bcd HEAD -- supervisar-orca vacío.
+orca plugin release-entry supervisar-orca --json → exit 0
+Release → pasa · contentHash idéntico a orca-catalog.json:17, test_catalogo verifica el subtree split y git rev-parse HEAD:supervisar-orca 95299db1^{tree} da el mismo árbol.
+python3 tests/ci.py (5 grupos de 14, 70/70 archivos, 1872 corridas en total) → exit 0 (0,0,0,0,0)
+python3 tests/ci.py → exit 0 (sin reparto, 1872 corridas, 7 carpetas de Python, 0 fallas, 13 exclusiones del pipeline, 1 salto automático en test_aislado por falta de pytest en caché de uv)
+git status --porcelain → exit 0 (final vacío)
+Worktree limpio después de las suites → pasa · .gitignore:2 ignora __pycache__/.
+Resultado esperado · "con Orca andando" → cumple · guardia:883-925 y caída con Orca real, dos preguntas aceptadas y abiertas aunque faltaba la pestaña.
+Resultado esperado · "le llega al celular" → no verificable · plan.md:66-67 reserva la confirmación de Denis para después de instalar el plugin.
+Resultado esperado · "sin Orca" → cumple · guardia:753-756,831-838,1047-1074,1464-1482 y test_guardia.py:2091 confirman aviso local, push requested y reintento pendiente.
+Restricciones · "sigue avisando aun sin Orca" → cumple · guardia:1053-1074 y test_guardia.py:526,2091 ejercitan los dos canales alternativos.
+Restricciones · "Un aviso por episodio" → cumple · guardia:895,920,1237-1246 y segunda pasada con cero envíos nuevos. test_guardia.py:2052 cubre reintentar solo Orca.
+Restricciones · "avisos y registros" → cumple · guardia:113-117,900,1192,1296-1314, test_guardia.py:2014 y evento simulado con resultados sin cuerpo de la pregunta.
+Restricciones · "archivos del bot y división" → cumple · git diff 68582f25 HEAD -- supervisar-orca/src supervisar/skills/supervisar/SKILL.md vacío.
+Fuera de alcance · "Arreglar el push" → cumple · guardia:1464-1482 registra la solicitud, el transporte queda delegado.
+Fuera de alcance · "Configurar Telegram u otro canal" → cumple · git diff --name-only 68582f25 HEAD sin cambios de bot ni canales.
+Fuera de alcance · "sesiones temporales" → cumple · el diff de guardia conserva el lanzamiento y la versión de Claude Code.
+Preguntas abiertas · "sin Orca" → cumple · spec.md:48-51 decide aviso local, push sin confirmar y reintento por Orca.
+Preguntas abiertas · "aunque esté dormido" → cumple · spec.md:48-51 y escenario con terminal inexistente.
+Cambios · "Cambios" → cumple · intent.md:44 sin enmiendas.
+Flujo · "caída simulada" → cumple · responder:380-405 registró las dos respuestas en el run con exit 0, estado:446 mostró 2 → 0 en ambas copias.
+Finalización · "intent, spec y plan" → cumple · aceptados los tres en línea 2 de cada documento y avance.md:47-48,55.
+Finalización · "plan hecho" → cumple · plan.md:25-59 verificado hasta esta puerta. Instalación y recepción real pendientes de posmerge.
+Finalización · "nada sin commitear" → cumple · git status --porcelain vacío.
+causa: falta en «test/starve.test.ts:30 de esta corrida»: registrar como pendiente la causa de la lectura única. El detalle de la corrida anterior se perdió y la segunda corrida actual pasó.
+
+causa: sin confirmar, `test/starve.test.ts` espera 20 `setImmediate` por paso y con la PC cargada una lectura del plugin puede no terminar a tiempo; falló en la primera corrida de esta prueba (879 de 880) y pasó en la segunda, y ni el test ni `src/` cambian en la rama · capa: pendiente · cambio: correrlo en bucle con y sin carga y ver si el fallo sigue a la carga
+- La primera corrida del plugin en la prueba final anterior salió con 1 sin detalle guardado; puede ser esta misma prueba, sin confirmar.
+- `test_guardia` son 79 pruebas; el 186 de la prueba final anterior es un error de ese reporte.
+- «le llega al celular» queda `no verificable` hasta instalar: el plan aceptado (`msg_011e514a946d`) pone esa prueba con Denis después del update.
