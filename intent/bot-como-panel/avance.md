@@ -262,3 +262,6 @@ para todas las tareas.
 - Paso 4 aceptado (`e874275a`). Workers de las tareas 2 y 4 parados; worktrees `bcp-t2` y `bcp-t4` y sus ramas, borrados.
 - Tarea 3 despachada (Codex gpt-6.2-sol medium, `ctx_75215471d24d`, worktree `bcp-t3` sobre `c02a4a22`, brief
   `~/.cache/bot-como-panel/tarea3.md`).
+- Pregunta del worker de la 3 (`msg_0fbfb159934d`), decidida: `adversario.test.ts:451` pasa a exigir la reapertura y los cierres
+  del ítem distinto (lo pide el plan; el motivo del válido sigue siendo «respondida»). `worker.test.ts:2344` no cambia: un ítem que
+  ya tomó otra marca no recibe avisos de esta, para no reabrir el ítem de otra pregunta contestada.
