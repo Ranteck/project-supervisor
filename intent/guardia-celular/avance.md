@@ -267,3 +267,6 @@ Motivo: umbral de contexto. Merge y plugin instalados; el intent no se cierra ha
 - No es una falla de la guardia ni del plugin: no hay arreglo que hacer en el repo.
 - Pendiente de decidir por Denis: pidió apagar el bot al terminar la prueba, y con solo el canal `panel` el aviso de caída no llega al celular por Orca.
 causa: la prueba se hizo con Denis en la PC y Orca no manda el push al celular en ese caso · capa: ninguna · cambio: repetir la prueba con la PC bloqueada y sin uso por más de 180 s
+- 22:47: Denis dejó la repetición de la prueba para más tarde (`msg_9f3b5cc12d10`, «b)»). El bot queda prendido hasta entonces; después lo apaga el
+  supervisor, por decisión de Denis, que ya sabe que sin el bot el aviso no le llega al celular por Orca (`msg_e892175188a0`).
+- Para retomar: con Denis lejos y la PC bloqueada por más de 180 s, `real.sh` (sección de traspaso) hacia el run del supervisor.
