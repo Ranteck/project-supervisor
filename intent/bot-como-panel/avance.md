@@ -252,3 +252,7 @@ para todas las tareas.
 - Pedido del supervisor (`msg_515077043bcb`): arreglar el texto «¿Mandar la anterior al bot de Orca?» de `panel.tsx`. Toca «Fuera de
   alcance» del intent (cambiar el panel), así que se le preguntó a Denis (`msg_7e75040cf323`, gate `gate_566441d96297` en el paso 5).
   Con «a»: entrada en `## Cambios` del intent, cambio de texto y de los dos tests de `panel.test.tsx` (2999 y 3027). Con «b»: nada.
+- Denis aprobó sumar el texto del panel (`msg_7e75040cf323`, a; gate resuelto). Enmienda en `## Cambios` del intent y cambio en
+  `311189fa`: 5 asserts de `panel.test.tsx` cambian porque Denis pidió otro texto. `plugin test` 888 de 888.
+- Segundo arreglo de la 4 (`e874275a`, Codex `ctx_37f6ffb3212f`) revisado: bien. Tarea 4 integrada en `6bb38510`. Corren sobre la
+  unión `plugin test`, `plugin check` y la CI (`/tmp/bcp-union-*`); con eso en verde se acepta el paso 4 y se borran `bcp-t2` y `bcp-t4`.
