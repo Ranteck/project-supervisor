@@ -174,3 +174,38 @@ integrados. Desde las 20:30, cuando se renueva la cuota, seguir la tanda «antes
 - **Comparación «después», 65 de 65**, sin errores. Los 13 casos son idénticos en las dos copias. Las 130 respuestas se
   mezclaron al azar sin rutas ni nombres de archivo de las partes (`cegar`; clave en `~/.cache/dividir-supervisar/clave.json`)
   y las califica Codex (`gpt-6.2-sol` medium, `ctx_39642ad7d844`) en el worktree `calificar-ciego`, que sale de `main`.
+
+## 2026-12-28 · traspaso · sesión 9db044aa-8d67-415a-ab8d-da233a24f57b
+**Hecho:** pasos 1 a 4 aceptados. Del paso 5 están todas las corridas y la calificación; lo frenan dos preguntas a Denis.
+
+| Comparación (aprobadas) | Antes | Después |
+| --- | --- | --- |
+| E39, E40, E54, E57, E58, E78, E79, E104, E105, E106, E107 | 5 de 5 cada uno | 5 de 5 cada uno |
+| E80 | 4 de 5 | 5 de 5 |
+| E128, repetido a 10 | 10 de 10 | 9 de 10 |
+
+- Calificó Codex `gpt-6.2-sol` medium a ciegas: las 130 primero y las 20 de E128 aparte. Leí las dos fallas y dos aprobadas
+  (E57-3 y E105-3 «después»): coincido. Las demás aprobadas no las releí.
+- **E128 frena según REQ-6** («baja 1 y sigue abajo a 10»). En E128-2 «después» el comando de la release reusa `$asunto` y
+  `$cuerpo` del pedido de integrar; el texto que describe es el correcto y las reglas están bien aplicadas.
+  causa: sin confirmar, descuido del agente en el script, sin relación visible con el corte · capa: pendiente · cambio: lo decide Denis.
+- **E108 no cumple la aceptación de REQ-1 y REQ-2:** 9 de 10 abren `orquestador.md`. Que influya el corredor es hipótesis, no está
+  demostrado; arriba lo di por causa y va corregido acá. En esos casos igual cargan 33 KB, contra 43 KB de la skill sin dividir.
+
+**Decisiones y descartes**
+- `grupos` no frena si solo se abre la parte del otro: lo cambié tras ver fallar E108, siguiendo la columna «Frena» de la decisión 2.
+  El incumplimiento no se descarta: es la segunda pregunta.
+- La frase en la descripción de la skill (1 de 5 en una prueba chica) no se aplicó.
+- `main` (`37eee9d9` o posterior) se integra en la rama antes de la prueba final, con la suite completa.
+
+**Preguntas abiertas,** las dos con gate sobre el paso 5 (`task_1470921e8b55`):
+- `msg_8ed93fe9c7a4`, si se acepta la baja de E128 (`gate_b2050abbdf94`);
+- `msg_6a23be46cce0`, si se acepta que E108 abra la otra parte (`gate_ec9531cac8d6`).
+
+**Datos:** `~/.cache/dividir-supervisar/`: `salidas/`, `calificacion-1/` y `calificacion-e128/` (conjunto, notas y clave).
+
+**Lo próximo:** con a) en las dos, aceptar el paso 5 y seguir con el 6: integrar `main`, suite completa, pedirle a Denis la enmienda de
+«Textos exactos» del plan (las tres aclaraciones del paso 4 y la corrección 1 de «Tu rol»), `/code-review medium` y
+`/pr-review-toolkit:review-pr tests errors comments types`, prueba final, revisión de cierre, turno de `main` y freno. El conteo
+semanal (REQ-8) queda programado antes de cerrar. Con b) en alguna, corregir y repetir los grupos que use ese texto.
+Sin workers activos, procesos de fondo, despertadores ni avisos charlados.
