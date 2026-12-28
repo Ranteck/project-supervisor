@@ -141,3 +141,13 @@ integrados. Desde las 20:30, cuando se renueva la cuota, seguir la tanda «antes
   causa: en uso real el corredor da `<HC>` como ruta de archivo dentro de la copia, no como la skill `handoff-clear`, y eso lleva
   a recorrer la carpeta · capa: test · cambio: el corredor nombra la skill sin rutas (worker `ctx_e442afc2199a`); no es corrección
   de «Tu rol» y la skill no cambia, así que se repite solo E108.
+- Con `<HC>` como skill (`4609a83d`), E108 abrió `orquestador.md` en 4 de 5. Patrón en las 15 corridas de E108: carga
+  `handoff-clear` con `Skill`, hace `Glob` sobre la carpeta de `supervisar` que el corredor da como carpeta de trabajo
+  (`--add-dir`) y pide `SKILL.md` y `orquestador.md` en el mismo lote paralelo, sin cargar nunca `supervisar` con `Skill`:
+  «Tu rol» llega tarde. Pruebas sueltas en `~/.cache/dividir-supervisar/experimento/` (sin commit):
+  - sin `--add-dir`, `--restricted` no deja leer las partes (E1 no pudo leer `orquestador.md`): no sirve;
+  - sin el de `handoff-clear` y con el de la skill: 4 de 5 igual;
+  - con una frase en la descripción («Cargala con Skill y abrí solo la parte que te indique «Tu rol»…»): 1 de 5.
+  Tres intentos sin converger (8.6): no se gasta otra corrección de «Tu rol» en un efecto del corredor. Se sigue la decisión 2,
+  que frena solo cuando un agente no lee su parte (REQ-4); abrir la del otro se cuenta y va al cierre como hallazgo de REQ-2
+  («quien no encuentra supervisor no abre una parte»), con estos datos y la opción de la descripción medida.
