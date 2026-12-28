@@ -237,3 +237,24 @@ causa: sin confirmar, `test/starve.test.ts` espera 20 `setImmediate` por paso y 
 - Primera pasada de la guardia instalada (22:32): `success`, sin episodios nuevos y sin `orca_avisos`, porque no había caídas que avisar.
 - El episodio de reinicio de las 10:29, abierto por la versión anterior, sigue activo hasta que se recuperen los runs que agrupa, como antes; no manda aviso por Orca.
 - Pendiente: la prueba real. El canal `bot` está apagado desde las 22:07; con solo `panel`, el aviso no llega al celular.
+
+## 2026-12-27 · prueba real · no llegó al celular · run run_ebb645020610
+- Con el OK de Denis (`msg_8ced772a93ea`, «a) Prendelo y mandá la prueba») se prendió el canal `bot` a las 22:35; queda prendido.
+- Caída simulada hacia el run del supervisor (`msg_5022c8e4557a`): `accepted`, sin repetirse en la segunda pasada; abierta en `estado`;
+  pasada al bot a las 22:36:25 y publicada como ítem 141 en «Needs you» a las 22:36:33. No salió push de Claude.
+- Denis la contestó a las 22:43 desde el panel y respondió «c) No llegó al celular» (`msg_5ec42adb6352`).
+- Lo que anduvo: guardia → Orca → `estado` → panel y bot. Lo que falta: que Orca avise al celular por ese ítem.
+- Datos: `relay-history.json` de Orca da el relé `registered` desde las 22:14:06 (Orca se reinició a las 21:28 y a las 22:13). A la tarde, con
+  Denis afuera, los avisos del bot sí le llegaban. En `orcad-server.js` (1.4.323) hay `notifications.reportDesktopPresence`, con un campo
+  `away`, y `pushCoverage`; no se leyó qué decide con ellos.
+causa: sin confirmar, Orca retendría el aviso al celular mientras Denis está en la PC, o el celular quedó sin conectar tras los reinicios de Orca · capa: pendiente · cambio: leer en `orcad-server.js` qué hace el envío con `away`, y repetir la prueba con Denis lejos de la PC
+
+## 2026-12-27 · traspaso · sesión 759fc2e4-27d3-4c31-8717-ef788f33d2fb
+Motivo: umbral de contexto. Merge y plugin instalados; el intent no se cierra hasta resolver la prueba real.
+- Decisiones: el arreglo no se revierte, porque ninguna señal para volver atrás del plan se cumplió y el aviso ya se ve en el panel y en el bot.
+- Hallazgos abiertos: los de `intent/deuda.md` con origen `intent/guardia-celular/`.
+- Lo próximo: (1) confirmar la causa con el código de Orca, sin pedirle a Denis decisiones técnicas; (2) si es la presencia en la PC, repetir
+  la prueba con Denis fuera de la PC y preguntarle por el panel; si es otra cosa del repo, arreglo con su test; si es de Orca, `pregunta:` con las
+  opciones; (3) con la prueba aprobada: registro, `cierre` según `supervisar`, limpieza, archivo y aviso.
+- Limpieza pendiente: worktree y rama `Ranteck/guardia-celular-adversario` (`85a7ccda`): git no la ve integrada, así que borrarla pide el OK de Denis;
+  worktree y rama `feat/guardia-celular`. Los workers del run ya están parados.
