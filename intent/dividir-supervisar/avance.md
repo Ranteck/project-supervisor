@@ -135,3 +135,9 @@ integrados. Desde las 20:30, cuando se renueva la cuota, seguir la tanda «antes
   supervisor no dice que no abra las partes; E108 pregunta justo por el traspaso · capa: test · cambio: corrección 1 de 3 de «Tu
   rol» y de esa referencia (worker `ctx_273ceec31299`); después, resumen y arranque desde cero sobre el texto nuevo.
 - Pendiente para la revisión de cierre: sumar a «Textos exactos» del plan las tres aclaraciones anteriores y esta, con OK de Denis.
+- Con la corrección 1 (`7931ae66`), E108 abrió `orquestador.md` en 2 de 5. Las 10 corridas de E108 (antes y después de la
+  corrección) leyeron `<HC>` como ruta y recorrieron la copia con `Glob`, sin usar nunca `Skill`; una leyó `orquestador.md` antes
+  que `SKILL.md`, en paralelo. REQ-2 pide que quien no encuentra supervisor no abra una parte, así que no se descarta.
+  causa: en uso real el corredor da `<HC>` como ruta de archivo dentro de la copia, no como la skill `handoff-clear`, y eso lleva
+  a recorrer la carpeta · capa: test · cambio: el corredor nombra la skill sin rutas (worker `ctx_e442afc2199a`); no es corrección
+  de «Tu rol» y la skill no cambia, así que se repite solo E108.
