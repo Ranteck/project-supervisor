@@ -285,3 +285,5 @@ causa: la prueba se hizo con Denis en la PC y Orca no manda el push al celular e
 - Se esperó a los 180 s sin uso que pide Orca y Denis volvió a las 10:59:17, segundos antes del envío: no salió ningún aviso.
 - Ahora la lanza `~/.cache/gc-escenario/armar.sh` (12 h), una sola vez, cuando la PC lleve 185 s seguidos bloqueada y el bot esté activo.
   Pregunta a Denis: `msg_19b20a7c0288`.
+- 13:27: la PC quedó bloqueada desde las 13:24:28, pero el canal `bot` estaba apagado y el lanzador cortó sin mandar nada. Se le pidió al supervisor
+  prenderlo; el lanzador, rearmado por 12 h, ahora espera al bot en vez de cortar.
