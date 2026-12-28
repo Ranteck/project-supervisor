@@ -159,3 +159,12 @@ integrados. Desde las 20:30, cuando se renueva la cuota, seguir la tanda «antes
   Detalle del supervisor (`msg_26c4b9c4fe4c`): «Validation passed with warnings», con tres avisos (sin `version` en
   `plugin.json`, `CLAUDE.md` en la raíz que no se carga como contexto, sin ícono), los mismos que da `main` hoy según el
   supervisor: no los trae la división. Entre los hooks lista el `SessionStart` de compact que pide recargar y leer el rol.
+
+## 2026-12-28 · retomada tras el apagado · sesión 9db044aa-8d67-415a-ab8d-da233a24f57b
+- La PC se apagó a las 00:31, así que la tanda de la 01:33 no corrió. Sin pérdidas: están las 80 corridas y la copia.
+- Denis aprobó seguir (`msg_57a65b801560`). Las 30 que faltan se lanzaron a las 09:25 sobre la misma copia (`7931ae66`), cuyos
+  textos de skill, lector y corredor son idénticos a los de la rama.
+- **Base:** se sigue probando sobre la base de siempre. `main` avanzó a `37eee9d9`, que toca `estado`, `guardia`, `responder`, sus
+  tests y `orca-catalog.json`, ningún texto de la skill. Se integra en la rama antes de la prueba final, con la suite completa.
+- **Modelo:** las 80 corridas «después» y las de hoy son `claude-opus-5-6` con la versión 2.1.358. Las «antes» no guardaron el
+  modelo; esa versión ya estaba instalada desde el 24/12, así que se supone el mismo.
