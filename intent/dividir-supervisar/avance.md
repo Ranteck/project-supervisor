@@ -229,3 +229,12 @@ Denis para sumar al plan cuatro textos que ya están en la rama y que las prueba
 Ninguno suma ni saca reglas: aclaran cuándo rige un texto que quedó en otro archivo.
 - Denis contestó `msg_10154938f148` con «si, sumalas pero asegurate que lo revisen por las dudas». Codex (`ctx_702abd251559`) y
   Antigravity (`ctx_d0d48c15f9a7`) compararon las cuatro con `63185a82` y las aprobaron sin cambios. Repreguntado en `msg_a3a8b749f847`.
+- Denis contestó «a) Sí, sumalas» (`msg_f1b5f74b8ce0`): las cuatro están en «Textos exactos», punto 6, del plan.
+
+## 2026-12-28 · revisiones de cierre (`r_f9e539034eeb`)
+`/code-review medium` y `review-pr tests errors comments types` sobre `37eee9d9..f6f90a70`: ninguna regla perdida ni referencia rota.
+Seis hallazgos importantes, todos del conteo semanal (`lecturas contar` y su timer); los arregla `ctx_ff052ccec01c` en el worktree
+`dividir-supervisar-p6`.
+- **Para la unidad del timer, después del merge:** sin `SuccessExitStatus` (con `--avisar`, 0 es «enviado» y 3, «no enviado»),
+  `Restart=on-failure` con `RestartSec` largo y `orca` en el `PATH`. Reemplaza lo anotado antes sobre `SuccessExitStatus=1 2`.
+- Riesgo aceptado: `correr-escenario --uso-real` imprime un resultado vacío como éxito; `lecturas registro` igual lo mide.

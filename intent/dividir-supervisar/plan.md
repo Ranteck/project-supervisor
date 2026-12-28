@@ -50,6 +50,13 @@ en las corridas «después». Una falla de lectura frena.
 
    > Si en esta sesión cargaste la skill supervisar, el resumen borró el archivo de tu rol. Antes de seguir, volvé a
    > cargar supervisar y leé entero el archivo que te toca según «Tu rol».
+6. Aclaraciones sumadas el 2026-12-28 (Denis, `msg_a3a8b749f847`, a), revisadas por Codex y Antigravity):
+   - «Tu rol», al final de la línea sin supervisor: «No abras ninguno de los dos, tampoco para un traspaso: va con
+     `handoff-clear`.»; en «Contexto», el traspaso nombra primero «sin supervisor, con `handoff-clear`» y después «con supervisor,
+     paso 5 de `orquestador.md`».
+   - Bajo «Formato de una pregunta»: «Rige si sos el supervisor o si hay uno; si no, salteá este formato.»
+   - Bajo «Chequeo de rama»: «Solo cuando lo pide un paso del archivo de tu rol.»
+   - En segundo plano, «sustituyen los de acá» → «sustituyen los de esta skill, también los del archivo de tu rol».
 
 ## Casos a cuidar
 - Un orquestador encuentra el archivo `run`, lee su parte y el alta falla: sigue sin supervisor (E5c).
