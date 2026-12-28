@@ -428,3 +428,5 @@ rechaza `new-chat`: no sacarle ese control ni correr sus comandos en la pestaña
   causa: al volver a abrirse la pregunta, el relé borra la marca sin distinguir si el ítem lo cerró el plugin o lo canceló el dueño · capa: test · cambio: `adversario-cancelado.test.ts`, en rojo sobre `6ebdf2b3`; pasa con el arreglo despachado
 - Arreglo despachado (Claude personal, Sonnet 5.6 low, `ctx_a6ce4f0aeaf2`, mismo worktree `bcp-adv2`, brief `~/.cache/bot-como-panel/arreglo-adv2.md`).
   Después: revisarlo, integrar `bot-como-panel/adv2`, borrar `bcp-adv2`, suites, audits si cambiaron textos y release.
+- Arreglo (`a887e8c7`) revisado: bien, integrado; `bcp-adv2` y su rama, borrados. Riesgo aceptado: si falta el `workspaceId` justo entre que la pregunta vuelve y
+  se cierra otra vez, los 7 días cuentan desde el primer cierre. Sobre la unión corren las suites (`/tmp/bcp-t5f`) y los tres audits.
