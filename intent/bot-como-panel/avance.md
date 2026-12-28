@@ -388,3 +388,33 @@ Después: con el SHA, traer `main`, todas las suites, los audits si cambió `sup
 - CI sobre `f96b64c9`: 60 partes, 1873 corridas, solo el rojo del catálogo. `main` (`88689424`) integrado en `871d6835`; no tocó `supervisar-orca/`.
 - Arreglo del ítem cancelado (`f317b88f`) revisado: bien, integrado en `1ef22af7`; `bcp-can` y su rama, borrados. Sobre `1ef22af7` corren las suites
   (`/tmp/bcp-t5e`), los tres audits (subagente) y el adversario (Claude personal, `ctx_7e9b000efb49`, worktree `bcp-adv2`).
+- Audits de Unslop, Unslop-anything e Impeccable sobre `1ef22af7` (sin render): sin críticos. Aplicado lo único confirmado, una ambigüedad del README.
+
+## 2026-12-28 · traspaso · sesión dd979858-cd8a-4d2d-945e-df3846d21ae4
+
+**Hecho:** `main` (`88689424`) integrado, dos fallas halladas por la prueba en el celular arregladas (avisos sin número de ítem y comentarios en un ítem
+cancelado con la pregunta abierta) y audits. Sin pushear.
+
+**En curso:** el adversario de esos dos arreglos (Claude personal, `ctx_7e9b000efb49`, worktree `bcp-adv2`, rama `bot-como-panel/adv2`, brief
+`~/.cache/bot-como-panel/adversario-cancelado.md`). No relanzarlo: su entrega llega a la bandeja del run.
+
+**Checks sin hacer sobre el código actual:** corté las suites porque el README cambió y el adversario puede pedir otro arreglo. Lo último verde es
+`f96b64c9` (CI y plugin) y `f317b88f` (`plugin test` 970 de 970, según su worker). La revisión de seguridad automática de `f96b64c9` no se completó (HTTP 429).
+
+**Lo próximo:**
+1. Revisar el adversario, registrarlo con `hallazgo revision`, arreglar lo confirmado, integrar sus tests y borrar `bcp-adv2` y su rama.
+2. `plugin test`, `plugin check` y la CI (`bash ~/.cache/bot-como-panel/partes.sh "$PWD" <logs>`, unos 9 minutos) sobre lo unido. Solo puede fallar el catálogo.
+   Si el arreglo cambió textos, repetir los audits.
+3. Fijar el release: `chore(supervisar-orca): pin the bot-como-panel release`; con eso `test_catalogo.py` pasa.
+4. Prueba en el celular: espera `msg_f17f9b90684b` (gate `gate_d6e4e33d6a42`) y que el supervisor avise que el bot está prendido. No prenderlo. Después:
+   - Borrar `estado.json` y `prueba.log` de `~/.cache/bot-como-panel/celular/` y sacar de nuevo el id del Inicio con `orca bot chats --bot Supervisor --json`.
+   - De fondo: `bun ~/.cache/bot-como-panel/celular/prueba.ts <Inicio> $(cat ~/.cache/bot-como-panel/celular/vieja) $ORCA_TERMINAL_HANDLE term_5503af79-a900-4bfd-8100-88a8b34747c8 --ciclos 600`.
+   - Comprobar con `orca bot item show` que el primer ítem tiene las dos filas, y recién ahí mandar los pasos, con los números nuevos, como en `msg_17b9bc01f662`.
+   - Dar la prueba por buena solo si `prueba.log` muestra las dos respuestas y los dos comentarios.
+5. Con todo listo, pedirle el turno de `main` al supervisor, y seguir con prueba final, freno y merge.
+
+**Límites del encargo:** los del traspaso de la sesión 6a2e3c24, enteros, salvo «sin código hasta el plan aceptado», ya cumplido. El script de la prueba
+rechaza `new-chat`: no sacarle ese control ni correr sus comandos en la pestaña del orquestador.
+
+**Abierto:** `msg_f17f9b90684b` y el worker de arriba. Sin despertadores ni procesos de fondo. La pestaña «PRUEBA pestaña vieja»
+(`term_030bf194-d441-46cd-949f-44fa41a45d75`) se cierra al terminar la prueba.
