@@ -436,3 +436,5 @@ rechaza `new-chat`: no sacarle ese control ni correr sus comandos en la pestaña
   (paso 5): espera que el supervisor avise que el bot está prendido.
 - El supervisor pasó el turno de `main` (`msg_25445416416f`): `main` (`e2b8d65e`) integrado en `71c5a8ff`, sin cambios en `supervisar-orca/`; el release fijado sigue
   valiendo. Antes de pedirle a Denis integrar y publicar, avisarle al supervisor, que lee el diff primero.
+- Checks sobre `0da51052` (con `main` integrado): `plugin test` y `plugin check` con salida 0; CI completa en verde, 71 partes y 1935 corridas, catálogo incluido. La corre
+  `~/.cache/bot-como-panel/partes2.sh <repo> <logs>`, un proceso por archivo. Solo falta la prueba en el celular para lanzar la prueba final.
