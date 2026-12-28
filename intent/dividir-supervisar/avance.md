@@ -238,3 +238,14 @@ Seis hallazgos importantes, todos del conteo semanal (`lecturas contar` y su tim
 - **Para la unidad del timer, después del merge:** sin `SuccessExitStatus` (con `--avisar`, 0 es «enviado» y 3, «no enviado»),
   `Restart=on-failure` con `RestartSec` largo y `orca` en el `PATH`. Reemplaza lo anotado antes sobre `SuccessExitStatus=1 2`.
 - Riesgo aceptado: `correr-escenario --uso-real` imprime un resultado vacío como éxito; `lecturas registro` igual lo mide.
+
+## 2026-12-28 · antes de la prueba final
+- `python3 tests/ci.py` sobre `f6f90a70` (`main` ya integrado): salida 0, 1919 corridas. Después solo cambiaron `lecturas`, su test,
+  una línea de `intent/deuda.md` y este intent; los 86 tests de lecturas, skill y corredor pasan sobre lo integrado.
+- Conteo semanal arreglado en `f4323681` y `107cc2fc` (merge `0e89c04c`). Codex intentó romperlo (`r_43d962f2a013`): dos falsas
+  alarmas y un envío fallido que pasaba por bueno, arreglados. Riesgo aceptado: lo que un agente hace antes de cargar la skill no
+  cuenta, porque no depende de la división.
+  causa: `contar` se escribió y probó con sesiones inventadas, sin medirlo sobre las reales · capa: test · cambio: 15 tests nuevos con
+  las formas vistas en sesiones reales (los de cada defecto, en rojo antes según sus workers); en 277 sesiones, las sin clasificar bajan de 104 a 10.
+- Las 110 corridas de lectura, juzgadas otra vez con el `lecturas` nuevo (`~/.cache/dividir-supervisar/revisar-registros`): 101
+  cumplen y 9 de E108 abren la otra, igual que antes. El texto de la skill no cambió desde `7931ae66`, el que se probó.

@@ -2,7 +2,7 @@
 Estado: aceptado
 
 > Para quien ejecuta: cada tarea la hace un worker nuevo con `repartir despachar`; las corridas las lanza el
-> orquestador. Los pasos `- [ ]` se marcan al cerrarlos.
+> orquestador. Los pasos `- [x]` se marcan al cerrarlos.
 
 **Objetivo:** partir `supervisar/SKILL.md` en lo común, `supervisor.md` y `orquestador.md` sin cambiar reglas, y
 probar que cada agente lee su parte y se comporta igual.
@@ -94,7 +94,7 @@ en las corridas «después». Una falla de lectura frena.
   `conteo de lecturas: <n> sin leer de <m>` como asunto; si hay alguna, el cuerpo pide proponerle a Denis la vuelta atrás.
 - Escenarios E145 (retomar un traspaso), E146 (segundo plano), E147 (turno-noche), E148 y E149 (tras un resumen, como
   orquestador y como supervisor).
-- [ ] Tests en rojo. - [ ] Implementar. - [ ] Tests en verde. - [ ] Commit.
+- [x] Tests en rojo. - [x] Implementar. - [x] Tests en verde. - [x] Commit.
 
 ### Tarea 2: el corte (REQ-1, REQ-2, REQ-3, REQ-5). A la vez que la 1
 **Archivos:** modificar `SKILL.md`, `assets/segundo-plano.md`, `supervisar/README.md`, `scripts/traspaso` (el comentario), `.claude-plugin/plugin.json` y
@@ -102,19 +102,19 @@ en las corridas «después». Una falla de lectura frena.
 `intent/dividir-supervisar/comparar-corte`.
 **Entrega:** `comparar-corte <commit viejo>` sale con 0; `SKILL.md` + `supervisor.md` ≤ 25 KB y `SKILL.md` +
 `orquestador.md` ≤ 34 KB; `claude plugin validate .` en verde.
-- [ ] Tests en rojo. - [ ] Mover. - [ ] Comparación y tests en verde. - [ ] Commit.
+- [x] Tests en rojo. - [x] Mover. - [x] Comparación y tests en verde. - [x] Commit.
 
 ### Tarea 3: corridas «antes» (REQ-6). Tras la 1, a la vez que la 2
-- [ ] Sacar una copia completa del repo en `63185a82`, fuera de los worktrees, y correr los 13 casos de comparación, 5 veces, en Opus.
-- [ ] Con las primeras 5, medir la cuota que gastan y repartir el resto. Anotarlo en `avance.md`.
+- [x] Sacar una copia completa del repo en `63185a82`, fuera de los worktrees, y correr los 13 casos de comparación, 5 veces, en Opus.
+- [x] Con las primeras 5, medir la cuota que gastan y repartir el resto. Anotarlo en `avance.md`.
 
 ### Tarea 4: revisión del texto (REQ-3). Tras la 1 y la 2
-- [ ] A la vez: concilio de Codex y Antigravity, que además intenta romper el corte, y `/code-review high`. Arreglos.
+- [x] A la vez: concilio de Codex y Antigravity, que además intenta romper el corte, y `/code-review high`. Arreglos.
 
 ### Tarea 5: corridas «después» (REQ-1, REQ-4, REQ-5, REQ-6). Tras la 3 y la 4
-- [ ] Resumen (10) y arranque (100), de a tandas. A la primera que no lea su parte: frenar, leer el registro, corregir
+- [x] Resumen (10) y arranque (100), de a tandas. A la primera que no lea su parte: frenar, leer el registro, corregir
   «Tu rol» o el aviso y empezar ese grupo de cero. Tras tres correcciones sin lograrlo, no se divide y va a Denis.
-- [ ] Comparación (65). Otro modelo califica «antes» y «después» mezcladas, sin saber cuál es cuál; el orquestador
+- [x] Comparación (65). Otro modelo califica «antes» y «después» mezcladas, sin saber cuál es cuál; el orquestador
   lee cada falla. El caso que baje 1 se repite hasta 10 en las dos versiones. Resultado por caso en `avance.md`.
 
 ### Tarea 6: cierre (REQ-7, REQ-8)
