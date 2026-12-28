@@ -315,3 +315,6 @@ antes del apagado (`91deb810`, `ctx_fb47749168b6`, worktree `bcp-t6` limpio): di
 ## 2026-12-28 · retomado · sesión 399825d8-f216-4fac-9f2f-032c50604a47
 
 - Arreglo de la 6 despachado (Claude personal, Sonnet 5.6 low, `ctx_b79553890edb`, worktree `bcp-t6` sobre `91deb810`).
+- Arreglo de la 6 (`b8c98420`) revisado: bien. Integrada en `ae599666`. Checks míos sobre la unión: `plugin test` y `plugin check` con salida 0; CI
+  58 partes y 1838 corridas, solo el rojo esperado del catálogo. Paso 6 aceptado; `bcp-t6` y su rama, borrados. Hallazgo `h_d27cc8371913`.
+- Riesgo aceptado: si el proceso muere justo entre guardar un comentario rechazado y avisarlo, el aviso no sale.
