@@ -419,3 +419,12 @@ rechaza `new-chat`: no sacarle ese control ni correr sus comandos en la pestaña
 
 **Abierto:** el worker de arriba; ninguna pregunta sin respuesta. Sin despertadores ni procesos de fondo. La pestaña «PRUEBA pestaña vieja»
 (`term_030bf194-d441-46cd-949f-44fa41a45d75`) se cierra al terminar la prueba.
+
+## 2026-12-28 · retomado · sesión 24254c15-ff44-44c0-a943-b77b2b45e1a5
+
+- Adversario del ítem cancelado (`6ebdf2b3`, `ctx_7e9b000efb49`) revisado, `r_6cc95328345e`: 976 de 982 en verde y seis fallas nuevas. Cinco se arreglan. Se
+  descarta la quinta (un comentario anterior a la respuesta sale después de contestar): llega una sola vez y no autoriza. `estado` arma la
+  pregunta con el mismo `msg_id` cuando el orquestador se retoma, así que las fallas 1 y 2 pasan en el uso normal.
+  causa: al volver a abrirse la pregunta, el relé borra la marca sin distinguir si el ítem lo cerró el plugin o lo canceló el dueño · capa: test · cambio: `adversario-cancelado.test.ts`, en rojo sobre `6ebdf2b3`; pasa con el arreglo despachado
+- Arreglo despachado (Claude personal, Sonnet 5.6 low, `ctx_a6ce4f0aeaf2`, mismo worktree `bcp-adv2`, brief `~/.cache/bot-como-panel/arreglo-adv2.md`).
+  Después: revisarlo, integrar `bot-como-panel/adv2`, borrar `bcp-adv2`, suites, audits si cambiaron textos y release.
