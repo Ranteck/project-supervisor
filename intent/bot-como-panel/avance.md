@@ -246,3 +246,9 @@ para todas las tareas.
 - Arreglo 4 entregado (`ctx_8d15431d2371`, `477efe28`), sin aceptar: `close_task` deja a `task-update` 2 s aunque sobre plazo, y con
   carga pierde el enlace. Brief listo en `~/.cache/bot-como-panel/arreglo4b.md`, sin despachar: `repartir despachar --tipo arreglo
   --sonnet-alcanza --worktree path:…/bcp-t4 --titulo "arreglo paso 4: conservar el plazo del cierre" --parent task_672775e52632`.
+- Paso 2 aceptado e integrado (`a0f4096e`): `plugin test` 888 de 888 y `plugin check` `ok: true`, corridos por mí. Su worktree
+  `bcp-t2` se borra después de la CI sobre la unión con la 4.
+- Segundo arreglo de la 4 despachado (Codex, `ctx_37f6ffb3212f`).
+- Pedido del supervisor (`msg_515077043bcb`): arreglar el texto «¿Mandar la anterior al bot de Orca?» de `panel.tsx`. Toca «Fuera de
+  alcance» del intent (cambiar el panel), así que se le preguntó a Denis (`msg_7e75040cf323`, gate `gate_566441d96297` en el paso 5).
+  Con «a»: entrada en `## Cambios` del intent, cambio de texto y de los dos tests de `panel.test.tsx` (2999 y 3027). Con «b»: nada.
