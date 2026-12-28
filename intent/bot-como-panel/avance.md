@@ -256,3 +256,9 @@ para todas las tareas.
   `311189fa`: 5 asserts de `panel.test.tsx` cambian porque Denis pidió otro texto. `plugin test` 888 de 888.
 - Segundo arreglo de la 4 (`e874275a`, Codex `ctx_37f6ffb3212f`) revisado: bien. Tarea 4 integrada en `6bb38510`. Corren sobre la
   unión `plugin test`, `plugin check` y la CI (`/tmp/bcp-union-*`); con eso en verde se acepta el paso 4 y se borran `bcp-t2` y `bcp-t4`.
+- Checks sobre la unión (`6bb38510`): `plugin check` `ok: true`; CI 58 partes, 1838 corridas, solo el rojo esperado del catálogo;
+  `plugin test` 909 de 910, con «REQ-14: property-based…» (`adversario-panel.test.tsx`, tope de 5 s) vencido. Solo, ese archivo
+  tarda 1,4 s igual en la rama que en la base `67987d15`: es la carga de la suite entera, no una regresión.
+- Paso 4 aceptado (`e874275a`). Workers de las tareas 2 y 4 parados; worktrees `bcp-t2` y `bcp-t4` y sus ramas, borrados.
+- Tarea 3 despachada (Codex gpt-6.2-sol medium, `ctx_75215471d24d`, worktree `bcp-t3` sobre `c02a4a22`, brief
+  `~/.cache/bot-como-panel/tarea3.md`).
