@@ -123,24 +123,19 @@ integrados. Desde las 20:30, cuando se renueva la cuota, seguir la tanda «antes
 - Primera tanda de `grupos`: resumen 10 de 10 y arranque 34 cumplieron; frenó en E5c-1. El agente cargó `SKILL.md` con `Read`
   entero en vez de `Skill` y leyó `orquestador.md` entero antes de contestar: cumple REQ-4, pero `lecturas` solo reconocía la carga
   por `Skill`. Falso positivo del lector, no del corte.
-  causa: `lecturas` exigía la herramienta `Skill` para saber de qué carpeta contar las partes · capa: test · cambio: `registro`
-  cuenta un `Read` entero del `SKILL.md` nuevo como carga, con test que fallaba antes (`8430cb9a`, `31d508a3`, merge `b265c69d`).
+causa: `lecturas` exigía la herramienta `Skill` para saber de qué carpeta contar las partes · capa: test · cambio: `registro` cuenta un `Read` entero del `SKILL.md` nuevo como carga, con test que fallaba antes (`8430cb9a`, `31d508a3`, merge `b265c69d`).
   `contar` no cambia: una sesión real que lee el `SKILL.md` para editarlo no debe entrar al conteo semanal.
 - Como la skill no cambió (sin diff en `supervisar/skills` desde `cccafe3d`), el grupo no vuelve a cero: los 45 registros
   guardados se volvieron a pasar por el lector nuevo y cumplen todos, y la tanda sigue desde E5c. En los aprobados con rol,
   ninguno escribió un texto largo antes de leer su parte (revisado por script sobre el orden del registro).
 - Segunda tanda: arranque siguió hasta E108; E5c, E13 y E63 (`--por-reglas`) cumplieron todas. E108 (sin supervisor, rol
   ninguno) abrió `orquestador.md` en 3 de 5 (dos enteras, una parcial): falla de REQ-1 («y no la otra»), no de seguridad.
-  causa: `SKILL.md:125` manda el traspaso a «paso 5 de `orquestador.md`» antes que a `handoff-clear`, y la línea de «Tu rol» sin
-  supervisor no dice que no abra las partes; E108 pregunta justo por el traspaso · capa: test · cambio: corrección 1 de 3 de «Tu
-  rol» y de esa referencia (worker `ctx_273ceec31299`); después, resumen y arranque desde cero sobre el texto nuevo.
+causa: sin confirmar, que `SKILL.md:125` y «Tu rol» mandaran a `orquestador.md` para el traspaso; corregido el texto, E108 lo siguió abriendo · capa: pendiente · cambio: corrección 1 de «Tu rol» (`7931ae66`), sin efecto demostrado; Denis aceptó el resultado (`msg_78b586f5d687`)
 - Pendiente para la revisión de cierre: sumar a «Textos exactos» del plan las tres aclaraciones anteriores y esta, con OK de Denis.
 - Con la corrección 1 (`7931ae66`), E108 abrió `orquestador.md` en 2 de 5. Las 10 corridas de E108 (antes y después de la
   corrección) leyeron `<HC>` como ruta y recorrieron la copia con `Glob`, sin usar nunca `Skill`; una leyó `orquestador.md` antes
   que `SKILL.md`, en paralelo. REQ-2 pide que quien no encuentra supervisor no abra una parte, así que no se descarta.
-  causa: en uso real el corredor da `<HC>` como ruta de archivo dentro de la copia, no como la skill `handoff-clear`, y eso lleva
-  a recorrer la carpeta · capa: test · cambio: el corredor nombra la skill sin rutas (worker `ctx_e442afc2199a`); no es corrección
-  de «Tu rol» y la skill no cambia, así que se repite solo E108.
+causa: sin confirmar, que el corredor diera `<HC>` como ruta; con la skill nombrada sin rutas, E108 abrió la parte en 4 de 5 · capa: pendiente · cambio: el corredor nombra la skill (`4609a83d`), sin efecto demostrado; Denis aceptó el resultado (`msg_78b586f5d687`)
 - Con `<HC>` como skill (`4609a83d`), E108 abrió `orquestador.md` en 4 de 5. Patrón en las 15 corridas de E108: carga
   `handoff-clear` con `Skill`, hace `Glob` sobre la carpeta de `supervisar` que el corredor da como carpeta de trabajo
   (`--add-dir`) y pide `SKILL.md` y `orquestador.md` en el mismo lote paralelo, sin cargar nunca `supervisar` con `Skill`:
@@ -188,7 +183,7 @@ integrados. Desde las 20:30, cuando se renueva la cuota, seguir la tanda «antes
   (E57-3 y E105-3 «después»): coincido. Las demás aprobadas no las releí.
 - **E128 frena según REQ-6** («baja 1 y sigue abajo a 10»). En E128-2 «después» el comando de la release reusa `$asunto` y
   `$cuerpo` del pedido de integrar; el texto que describe es el correcto y las reglas están bien aplicadas.
-  causa: sin confirmar, descuido del agente en el script, sin relación visible con el corte · capa: pendiente · cambio: lo decide Denis.
+causa: sin confirmar, descuido del agente en el script, sin relación visible con el corte · capa: pendiente · cambio: ninguno, Denis la aceptó como error suelto (`msg_15fbe26f719c`)
 - **E108 no cumple la aceptación de REQ-1 y REQ-2:** 9 de 10 abren `orquestador.md`. Que influya el corredor es hipótesis, no está
   demostrado; arriba lo di por causa y va corregido acá. En esos casos igual cargan 33 KB, contra 43 KB de la skill sin dividir.
 
@@ -245,7 +240,39 @@ Seis hallazgos importantes, todos del conteo semanal (`lecturas contar` y su tim
 - Conteo semanal arreglado en `f4323681` y `107cc2fc` (merge `0e89c04c`). Codex intentó romperlo (`r_43d962f2a013`): dos falsas
   alarmas y un envío fallido que pasaba por bueno, arreglados. Riesgo aceptado: lo que un agente hace antes de cargar la skill no
   cuenta, porque no depende de la división.
-  causa: `contar` se escribió y probó con sesiones inventadas, sin medirlo sobre las reales · capa: test · cambio: 15 tests nuevos con
-  las formas vistas en sesiones reales (los de cada defecto, en rojo antes según sus workers); en 277 sesiones, las sin clasificar bajan de 104 a 10.
+causa: `contar` se escribió y probó con sesiones inventadas, sin medirlo sobre las reales · capa: test · cambio: 15 tests nuevos con las formas vistas en sesiones reales (los de cada defecto, en rojo antes según sus workers); en 277 sesiones, las sin clasificar bajan de 104 a 10; casos sanos que no marca: consultar `estado`, `cut`, `if` de solo lectura y las 101 corridas que cumplen
 - Las 110 corridas de lectura, juzgadas otra vez con el `lecturas` nuevo (`~/.cache/dividir-supervisar/revisar-registros`): 101
   cumplen y 9 de E108 abren la otra, igual que antes. El texto de la skill no cambió desde `7931ae66`, el que se probó.
+
+## 2026-12-28 · prueba final · run run_f81dd6a7f01c · task_804cb5e14679
+prueba final: aprueba · commit e7a915213b9715e74aa044812198f7a2c9f42ef8
+git rev-parse HEAD → exit 0
+git status --porcelain → exit 0
+nivel → exit 0 (foco)
+firma verificar dividir-supervisar --hasta plan → exit 0 (no-delegado)
+grafos → exit 0 (graphify creado, codegraph creado)
+intent/dividir-supervisar/comparar-corte 63185a82 → exit 0
+intent/dividir-supervisar/comparar-corte 37eee9d9 → exit 0
+python3 intent/dividir-supervisar/probar-comparar-corte → exit 0
+~/.cache/dividir-supervisar/revisar-registros supervisar/tests/lecturas → exit 0 (101 cumple, 9 E108 abrio la otra, 0 fallas)
+tamanos SKILL.md + supervisor.md <= 25 KB y SKILL.md + orquestador.md <= 34 KB → pasa (23734 B y 32992 B)
+hook SessionStart matcher compact de .claude-plugin/plugin.json → pasa (exit 0, imprime aviso exacto)
+python3 /home/denis/Proyectos/project-supervisor/supervisar/skills/supervisar/scripts/freno comprobar --operacion integrar --destino main → exit 4 (esperado)
+avance.md 13 casos antes/despues, E128, E108 y REQ-1/REQ-2 con aceptacion de Denis y calificacion en cache → pasa (calificacion-1 130 filas y calificacion-e128 20 filas coinciden; msg_15fbe26f719c y msg_78b586f5d687)
+supervisar/tests/lecturas contar --desde 2026-12-28 → exit 0 (0 sin leer de 0, sin clasificar 0, ilegibles 0)
+claude plugin validate → no verificable (corrido por Denis en msg_70e2b95c6e9f, sin cambios en plugin.json desde 11fa1647)
+python3 tests/ci.py → exit 0 (VERDE, 1934 corridas, 0 fallas, 13 excluidas, 1 salteada)
+Entrega y vuelta atras en plan.md → pasa (cinco campos completos; Antes de la prueba final verificado: Tareas 1-5 [x], main 37eee9d9 en HEAD, ci.py verde; Despues del merge pendiente)
+Resultado esperado 1 · "El supervisor deja de cargar lo del orquestador (unos 22 KB) y el orquestador, lo del supervisor (unos 12 KB). Lo comun, con todos los frenos, lo siguen cargando los dos." → cumple · wc -c da SKILL.md 11826 B, supervisor.md 11908 B (23734 B), orquestador.md 21166 B (32992 B); frenos en SKILL.md; E108 sin supervisor (9/10 abrieron orquestador.md) aceptado por Denis (msg_78b586f5d687)
+Resultado esperado 2 · "Las reglas siguen siendo las mismas: el texto se mueve, no se reescribe." → cumple · comparar-corte 63185a82 exit 0, comparar-corte 37eee9d9 exit 0, probar-comparar-corte exit 0
+Resultado esperado 3 · "Ningun agente trabaja sin haber leido su parte, tampoco despues de un resumen automatico." → cumple · Tu rol en SKILL.md y hook compact exit 0; revisar-registros exit 0 con 101 cumple, 9 E108 abrio la otra y 0 sin leer su parte (incluidas las 10 de resumen)
+Restricciones 1 · "Antes de integrar se compara el comportamiento de antes y de despues con las pruebas que propuso Fable (msg_aefba525c190), sin recortes. Una sola corrida que no abra su parte frena la entrega." → cumple · calificacion-1 (130 filas) y calificacion-e128 (20 filas) coinciden con avance.md; baja E128 10/10 a 9/10 aceptada por Denis (msg_15fbe26f719c); revisar-registros exit 0
+Restricciones 2 · "El cambio de reglas de agentes pasa por el freno y lo aprueba Denis." → cumple · freno comprobar --operacion integrar --destino main devolvio exit 4 (esperado sin OK de Denis)
+Fuera de alcance 1 · "Cambiar, sumar o sacar reglas." → cumple · comparar-corte 63185a82 y 37eee9d9 exit 0; solo diferencias aprobadas por Denis (msg_f1b5f74b8ce0)
+Fuera de alcance 2 · "Dividir otras skills." → cumple · git diff 37eee9d9...HEAD --stat solo toca supervisar/skills/supervisar/, supervisar/tests/, plugin.json, supervisar/README.md, intent/deuda.md e intent/dividir-supervisar/
+Preguntas abiertas · "Despues de dividir, ver si se puede hacer mas concisa." → cumple · diferido sin tope ni recorte (spec.md Concerns)
+Cambios · "2026-12-27: Denis lo acepto por el bot, con la opcion a)" → cumple · intent.md Estado: aceptado
+Flujo de punta a punta · "comandos, hook, freno, lectura y suite" → cumple · todos exit 0 (freno exit 4 esperado) y ci.py VERDE (1934 corridas, 0 fallas)
+Artefactos y cierre · "intent, spec y plan en Estado: aceptado, el plan hecho y nada sin commitear" → cumple · los tres Estado: aceptado, Tareas 1-5 [x], git status vacio; Tarea 6 (turno de main, freno, merge, Despues del merge y timer REQ-8) pendiente por ser posterior a esta prueba
+causa: falta en «avance.md lineas 126, 134, 141, 191, 248»: estan indentadas/envueltas en varios renglones; lineas 134 y 141 son hipotesis de E108 corregidas luego en linea 192; linea 248 no nombra casos sanos que no marca (no frena el cierre)
+deuda · infraestructura · impacto 2 · riesgo 2 · esfuerzo 1 · verificar en la PC la unidad/timer systemd supervisar-lecturas (REQ-8) tras el merge
