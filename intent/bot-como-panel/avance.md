@@ -434,3 +434,5 @@ rechaza `new-chat`: no sacarle ese control ni correr sus comandos en la pestaña
   críticos; descartado aclarar «del cierre de la pregunta» en `bot.ts:226`, porque el error de lectura solo alarga el plazo.
 - Release fijado en el catálogo; con eso `test_catalogo.py` pasa. Si `main` trae cambios en `supervisar-orca/`, se vuelve a fijar. Falta la prueba en el celular
   (paso 5): espera que el supervisor avise que el bot está prendido.
+- El supervisor pasó el turno de `main` (`msg_25445416416f`): `main` (`e2b8d65e`) integrado en `71c5a8ff`, sin cambios en `supervisar-orca/`; el release fijado sigue
+  valiendo. Antes de pedirle a Denis integrar y publicar, avisarle al supervisor, que lee el diff primero.
