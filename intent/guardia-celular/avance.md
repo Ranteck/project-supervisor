@@ -114,3 +114,71 @@ Motivo: umbral de contexto. Paso 1 aceptado; sin workers activos ni preguntas ab
 - Caída simulada con Orca real, un proyecto descartable y `--from` de una pestaña inexistente: dos episodios (supervisor y
   orquestador), un `send` aceptado por episodio y ninguno en la segunda pasada; abiertas según las dos copias de `estado` y
   cerradas en las dos al contestar `a` con `responder`.
+
+## 2026-12-27 · prueba final · run run_ebb645020610 · task_0d2042bebf9f
+prueba final: falla · commit c557d83975c10a5733a2a0fe2d9935cf21a45a4a
+git rev-parse HEAD → exit 0
+git status --porcelain → exit 0 (inicial vacío)
+python3 supervisar/skills/supervisar/scripts/nivel → exit 0 (foco)
+python3 supervisar/skills/supervisar/scripts/grafos → exit 0
+python3 -m unittest discover -s supervisar/tests -p test_guardia.py → exit 0 (186)
+python3 -m unittest discover -s supervisar/tests -p test_estado.py → exit 0 (186)
+python3 -m unittest discover -s supervisar/tests -p test_responder.py → exit 0 (55)
+python3 -m unittest discover -s supervisar/tests -p test_catalogo.py → exit 0 (2)
+cmp supervisar/skills/supervisar/scripts/estado supervisar-orca/scripts/estado → exit 0
+cmp supervisar/skills/supervisar/scripts/responder supervisar-orca/scripts/responder → exit 0
+/tmp/gc-escenario/caida.sh "$PWD" run_ebb645020610 → exit 0
+Caída simulada → pasa · Dos pasadas success con accepted para ambos episodios, 2 sends, 2 notify-send y 2 pushes totales, cero nuevos en la segunda. Ambas copias muestran 2 abiertas con terminal nula y 0 tras responder a.
+Control global de tests/ci.py sin reparto → pasa · 70 archivos, 7 carpetas, 28 pruebas externas cubiertas por las exclusiones, sin errores de descubrimiento.
+python3 tests/ci.py (6 grupos de 12, 12, 12, 12, 11 y 11 archivos) → exit 0 (70/70, 1872 corridas, 0 fallas, 12 exclusiones del pipeline y 1 salto automático de test_aislado por falta de pytest en la caché aislada de uv)
+supervisar-orca/ orca plugin test . --json → exit 1 (primera corrida aislada, causa sin confirmar)
+supervisar-orca/ orca plugin test . --json → exit 0 (segunda corrida con HOME vacía, git aislado, PATH mínimo y LANG=C.UTF-8, 880/880)
+Entrega y vuelta atrás → pasa · plan.md:45-59 contiene los cinco campos.
+Release → pasa · test_catalogo confirma el subtree split, el árbol de 95299db1 coincide con HEAD:supervisar-orca y orca plugin release-entry ./supervisar-orca --json da el contentHash completo del catálogo.
+Audits previos → falla · plan.md:47 pide Impeccable audit. avance.md:88-90 registra detect y ambos Unslop sobre 67890bcd. git diff 67890bcd HEAD -- supervisar-orca sale vacío. Falta acreditar audit.
+git status --porcelain → exit 0
+Worktree limpio tras las suites → falla · ?? supervisar-orca/scripts/__pycache__/canales.cpython-314.pyc. worker.test.ts:4835 ejecuta scripts/canal, que importa canales en canal:22. Reproduje el .pyc con canal --help en una copia temporal aislada. Lo dejé visible en el worktree.
+Resultado esperado · "con Orca andando" → cumple · guardia:883-925 y caída simulada con Orca real, preguntas aceptadas y visibles aun con remitente inexistente.
+Resultado esperado · "le llega al celular aunque el push de Claude no funcione" → no verificable · plan.md:66-67 reserva la recepción y confirmación del canal para Denis después de instalar.
+Resultado esperado · "sin Orca" → cumple · guardia:720-756,1464-1482 y test_guardia.py:2091-2159 muestran aviso local, push requested y reintento pendiente por Orca.
+Restricciones · "La guardia sigue avisando aun sin Orca" → cumple · test_guardia.py:526,2091 comprueba los dos avisos alternativos ante indisponibilidad.
+Restricciones · "Un aviso por episodio" → cumple · guardia:895,920 y escenario real sin repetición en la segunda pasada. test_guardia.py:2052 comprueba el reintento selectivo.
+Restricciones · "los avisos y registros no llevan detalles de fallas de otros proyectos ni de seguridad" → cumple · guardia:113-117,900,1192,1215,1296-1314 y textos observados en la simulación.
+Restricciones · "No toca los archivos del bot ni la división" → cumple · git diff 68582f25 HEAD vacío para supervisar-orca/src y supervisar/skills/supervisar/SKILL.md.
+Fuera de alcance · "Arreglar el push" → cumple · guardia:1464 registra el pedido, el transporte sigue delegado.
+Fuera de alcance · "Configurar Telegram u otro canal" → cumple · git diff --name-only 68582f25 HEAD sin cambios de configuración o bot.
+Fuera de alcance · "sesiones temporales" → cumple · el diff de guardia conserva el lanzamiento de la sesión.
+Preguntas abiertas · "sin Orca" → cumple · spec.md:48-51 decide PC, push sin confirmar y reintento por Orca.
+Preguntas abiertas · "aunque esté dormido" → cumple · spec.md:48-51 y prueba con pestaña inexistente.
+Cambios · "Cambios" → cumple · intent.md:44 sin enmiendas.
+Flujo · "caída simulada" → cumple · paso de dos preguntas abiertas a cero con a) Visto en las dos copias de estado, responder exit 0 en ambas respuestas.
+Finalización · "intent, spec y plan" → cumple · los tres aceptados en línea 2, avance.md:47-48,55.
+Finalización · "plan hecho" → no cumple · falta evidencia del audit exigido en plan.md:47 y queda un .pyc al cerrar. La instalación y la recepción real corresponden al posmerge.
+Finalización · "nada sin commitear" → no cumple · git status --porcelain muestra ?? supervisar-orca/scripts/__pycache__/.
+causa: falta en «push pedido sin recepción»: avance.md:37-39 explica el diagnóstico, falta la línea con capa y cambio.
+causa: falta en «test_catalogo»: avance.md:86,111 indica el refijado, falta línea con capa y verificación antes/después.
+causa: falta en «test_estado al cruzar medianoche»: avance.md:87, falta hipótesis con capa pendiente y cómo confirmarla.
+causa: falta en «__pycache__ de test_aislado»: avance.md:109-110, falta línea con capa y cambio.
+deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 1 · Evitar que el plugin deje bytecode en el árbol al ejecutar scripts/canal con HOME aislada.
+deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · Confirmar la causa de las ocho fallas de test_estado al cruzar medianoche UTC.
+
+causa: la suite del plugin corre `scripts/canal` con un entorno sin PYTHONPYCACHEPREFIX y nada ignoraba la caché de Python · capa: control · cambio: `__pycache__/` en el `.gitignore` de la raíz; con un `.pyc` de prueba, `git status` lo listaba antes y no después, y no hay ninguno versionado que quede oculto
+causa: el registro de audits anotó `detect` como si fuera el audit de Impeccable que pide el plan · capa: regla · cambio: sin regla, primer caso; se corrió el audit completo, abajo
+
+### Causas que faltaban (fallas de más arriba)
+- Push pedido sin recepción:
+causa: la guardia anotaba el pedido del push como entrega y no tenía otro camino al celular · capa: test · cambio: el push queda `requested` y el aviso va también por Orca; lo cubren las pruebas de `test_guardia.py`, que fallaban antes de `77ce6df1`
+- `test_catalogo` en rojo en `67890bcd`:
+causa: cambió `supervisar-orca/scripts` y el release se refija recién al final · capa: test · cambio: ninguno nuevo, `test_catalogo` ya lo atrapó; falla en `67890bcd` y pasa en `3865c02e`
+- `test_estado` al cruzar las 00:00 UTC:
+causa: `EstadoTest.DAY` (`test_estado.py:2721`) se calcula al importar y el inbox falso fecha al correr; con `DAY` un día atrás fallan 11 casos de los tests de espera, en hora normal ninguno · capa: test · cambio: calcular el día al usarlo; ya pasaba en `main`, va a la deuda
+- `__pycache__` de `test_aislado.py`:
+causa: `systemd-socket-activate` arranca el `freno` de prueba sin el entorno de la corrida · capa: control · cambio: `7070a263` le pasa `PYTHONDONTWRITEBYTECODE=1` (en un clon limpio la dejaba antes y no después) y el `.gitignore` cubre el resto
+
+### Lo demás de la entrega
+- Primera corrida de `orca plugin test` con exit 1: no se repitió en dos corridas con el mismo aislamiento, con y sin `LANG`.
+causa: sin confirmar, carga de la PC con las suites en paralelo · capa: pendiente · cambio: guardar la salida completa si vuelve a fallar
+- **Audit completo de Impeccable** sobre `supervisar-orca/` (código igual al de `67890bcd`): 16/20, sin P0 ni P1. Accesibilidad 3,
+  rendimiento 3, temas 4, ancho 3, integridad 3. `src/` no cambia en esta rama. Sin correr: contraste, foco y vista en el
+  celular, que dibuja Orca. Dos P2 y uno P3 que el aviso vuelve alcanzables quedan en la deuda: un texto libre en vez de `a) Visto` saca
+  el aviso del panel pero `estado` lo sigue dando por abierto; y los textos del panel suponen que hay una pestaña o alguien que preguntó.
