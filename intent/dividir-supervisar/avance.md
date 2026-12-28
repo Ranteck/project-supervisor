@@ -276,3 +276,32 @@ Flujo de punta a punta · "comandos, hook, freno, lectura y suite" → cumple ·
 Artefactos y cierre · "intent, spec y plan en Estado: aceptado, el plan hecho y nada sin commitear" → cumple · los tres Estado: aceptado, Tareas 1-5 [x], git status vacio; Tarea 6 (turno de main, freno, merge, Despues del merge y timer REQ-8) pendiente por ser posterior a esta prueba
 causa: falta en «avance.md lineas 126, 134, 141, 191, 248»: estan indentadas/envueltas en varios renglones; lineas 134 y 141 son hipotesis de E108 corregidas luego en linea 192; linea 248 no nombra casos sanos que no marca (no frena el cierre)
 deuda · infraestructura · impacto 2 · riesgo 2 · esfuerzo 1 · verificar en la PC la unidad/timer systemd supervisar-lecturas (REQ-8) tras el merge
+
+## 2026-12-28 · traspaso · sesión de8b071d-6310-4bf0-a2b4-de0c61a626fa
+**Hecho:** Denis autorizó integrar (`msg_262af625446b`) y publicar (`msg_100e5b12c777`), las dos con a) sola. Merge en `main` y push:
+`<previo>` = `37eee9d94730af70b7c1009823ce9ee97f887b53`, `<nuevo>` = `88689424a48a8d198ab8fb608f4b0d516600b6a6`. El supervisor ya tiene
+el SHA (`msg_0f63e01e59a2`). Este registro quedó en la rama, después de `<nuevo>`: falta llevarlo a `main`.
+
+**Sin hacer, en este orden** («Después del merge» del plan):
+1. Chequeos de GitHub sobre `88689424` (`chequeos` 52349185385 y espejos 52349185425, en cola a las 14:36; tardan unos 45 minutos).
+2. `claude plugin update` en los dos perfiles; comprobar que cada instalación trae `SKILL.md`, `supervisor.md` y `orquestador.md`.
+3. `freno instalar` en los repos que ya lo usan.
+4. Avisar a cada run `vivo` de `estado` que desde su próxima carga de `supervisar` lea el archivo de su rol según «Tu rol».
+5. `supervisar-lecturas.service` y `.timer` en `~/.config/systemd/user/`: una vez, a los 7 días de instalar, `Persistent=true`, sin
+   `SuccessExitStatus`, `Restart=on-failure` con `RestartSec` largo y la carpeta de `orca` (`~/.config/orca/linux-orca-cli-shim`) en el
+   `PATH`; corre `supervisar/tests/lecturas contar --desde <día de instalación> --avisar` desde la carpeta principal. Modelo:
+   `supervisar-guardia.service`. Probar una vez el envío real con `systemd-run --user`, avisando antes al supervisor que es una prueba.
+   Hecho eso, sacar de `intent/deuda.md` la línea del timer.
+6. Anotar todo acá, commitear en `main` y pushear.
+7. Limpieza: parar los workers `retained` (`ctx_2db4f9ebc61d`, `ctx_d0d48c15f9a7`, `ctx_cba9b19e1f8e`, `ctx_37229ae4cd15`), borrar el
+   worktree `dividir-supervisar-final` y su rama `Ranteck/dividir-supervisar-final`, ya integrada.
+8. Completar el paso 6 (`task_30f14433bc53`), archivar el intent, correr todas las pruebas antes del push y mandar `cierre:` con el
+   commit probado, `e7a915213b9715e74aa044812198f7a2c9f42ef8`.
+
+**Decisiones y descartes**
+- Hallazgos de las revisiones: arreglados o aceptados como riesgo, con motivo, en las secciones de arriba. Ninguno abierto.
+- Aparte, sin arreglar porque ya estaba: Codex notó una diferencia entre los comandos de traspaso de `SKILL.md` y de `handoff-clear`; y
+  `repartir despachar` toma por menú la pantalla de Antigravity cuando la pestaña abre muy angosta (pasó una vez; relanzar alcanzó).
+- `~/.cache/dividir-supervisar/` (corridas y calificaciones) no se borra sin el OK de Denis.
+
+**Preguntas abiertas:** ninguna. Sin workers trabajando, procesos de fondo, despertadores ni avisos charlados.
