@@ -169,3 +169,9 @@ Ensayo real (`ctx_58158ef13c43`): 9 de 9 casos pasan; hallazgos en `r_89d26e5a08
 **Bajados de crítico a importante:** los dos sobre la referencia del revisor. Piden un revisor que cite mal a propósito o por error; se arreglan igual.
 **Riesgos aceptados:** los que piden saltear el control a propósito o usar rutas y merges muy raros. El detalle queda en el registro de hallazgos.
 **Deshacer esta feature** toca rutas protegidas: la receta del plan se corre en una rama y pide OK con `freno pedir`.
+
+## 2026-12-29 · paso 6 cerrado
+
+Arreglo (`ctx_8333fadf1882`, commit `5f780c5b`): diff leído entero y suite completa repetida en verde (2013, 0 fallas). Los seis pasos están cerrados.
+
+**Próximo:** `/code-review medium main...feat/tests-tocados`, `/pr-review-toolkit` (tests errors comments types), E150 a E153, y la prueba final.
