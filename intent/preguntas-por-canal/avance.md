@@ -158,3 +158,4 @@ Pestaña `term_892e5a67-8348-4f9c-92b3-38a5acd90848`.
     que lee ítems; un `reinicio` escrito por la versión nueva queda en la vieja hasta el próximo arranque; un proyecto que Orca omite una pasada repite su aviso.
   - **Descartados:** lo que exige datos que ni Orca ni el plugin escriben.
 - **Arreglos lanzados** (Gemini `gemini-helium-medium`), en los worktrees de los adversarios: paso 1 `ctx_7d226b39c548` (`ppc-adv-plugin`) y paso 4 `ctx_d64c4d2ed48d` (`ppc-adv-guardia`).
+- **Arreglo del paso 4 aceptado** (`4b10211b`). Leí el diff y corrí sus pruebas y las nuevas de `guardia`: 22 de 22. El worker corrió `supervisar/tests` entera: solo falla `test_catalogo.py`.
