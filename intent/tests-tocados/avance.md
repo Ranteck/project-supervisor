@@ -175,3 +175,25 @@ Ensayo real (`ctx_58158ef13c43`): 9 de 9 casos pasan; hallazgos en `r_89d26e5a08
 Arreglo (`ctx_8333fadf1882`, commit `5f780c5b`): diff leído entero y suite completa repetida en verde (2013, 0 fallas). Los seis pasos están cerrados.
 
 **Próximo:** `/code-review medium main...feat/tests-tocados`, `/pr-review-toolkit` (tests errors comments types), E150 a E153, y la prueba final.
+
+## 2026-12-29 · traspaso · sesión 83557f60-b6e2-49b9-8127-ea1c341b8bb3
+
+**Hecho:** los seis pasos cerrados y la suite completa verde (2013, 0 fallas) en el commit integrado `78f8019d`. E150 a E153 corridos en Sonnet: los cuatro
+pasan. Revisiones de la rama hechas (`/code-review medium` y tests, errores, comentarios y formas de datos), registradas en `r_ab676fd00fd2`: ningún
+crítico y ningún camino que deje entrar una prueba que debía frenar. Once importantes: diez se arreglan y uno queda como riesgo.
+
+**Decisiones**
+- Un solo arreglo para todo, ya escrito y sin lanzar: `material-tests-tocados/encargo-arreglo-revisiones.md`.
+- La ruta que no es UTF-8 pasa de riesgo a arreglo: frena el merge entero sin salida (`REVIEW.md`, «leaves no way out»).
+- Un pedido hecho por chat, sin REQ ni mensaje, se manda como mensaje de Orca al run propio antes de despachar al revisor, y se cita ese id.
+
+**Riesgo aceptado:** en foco, juntar commits hace valer lo agregado al plan después de aprobarlo. El spec ya dice que en foco evita solo descuidos; se
+documenta en el README.
+
+**Hallazgos abiertos:** los del encargo.
+
+**Próximo**
+1. Worktree nuevo desde `feat/tests-tocados` y lanzar ese encargo: `--tipo seguridad --sonnet-alcanza --parent task_3da889b8f95f`.
+2. Leer el diff, repetir la suite e integrar. Si el arreglo sale grande, otra pasada de `/code-review` solo sobre él.
+3. Traer `main` si avanzó y correr `pruebas.py mirar`: hoy solo `test_freno.py`, declarada.
+4. Prueba final con `assets/prueba-final.md` y, si aprueba, turno de `main` al supervisor, `freno pedir`, merge, «Después del merge» del plan y cierre.
