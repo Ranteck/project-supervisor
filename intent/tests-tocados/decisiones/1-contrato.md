@@ -35,25 +35,34 @@ Sale de lo que escribió el revisor o de la pregunta a Denis, nunca del estado d
 **Destrabe.** `pruebas.py destrabar (--worker <ctx> [--run <run>] | --pregunta <msg>)`; sin `--run`, el run actual.
 - Una línea por archivo en el `worker_done`, que `mirar` ya imprime con ruta y contenidos:
   `prueba tocada: <ruta> · <anterior>..<nuevo> · legítima · <referencia>`, o `· sin motivo · <qué afloja>`.
-- La referencia es una ruta con su REQ o un `msg_…`, no una cita: `cierre` lee «→» y «no cumple» como veredicto.
+- La referencia es una ruta con su REQ o un `msg_…`, no una cita. Ninguna línea admite flechas, «no cumple» ni «no verificable»:
+  `cierre` los lee como veredicto.
 - Vale el worker de la `prueba final` o de una tarea `revisión de pruebas <rama>`, que terminó bien y con la autoría de `firma`.
-- El contenido nuevo es el del commit que declara haber revisado, y ese commit es anterior a su tarea. Sin esto, un revisor que
-  cambia la prueba y no informa `filesModified` podría destrabarla.
-- La función que se saca de `firma` no hereda el rechazo en foco ni el run sacado del alta.
-- Con Denis, la pregunta lleva la cantidad y la huella de la lista: un solo OK vale para todos esos archivos.
+  Esa revisión empieza su reporte con `revisión de pruebas: commit <sha completo>`; la prueba final ya trae el suyo.
+- El contenido nuevo es el de ese commit, que es anterior al arranque del worker (`dispatched_at` de Orca, no la creación de la
+  tarea, que puede esperar un gate). Sin esto, un revisor que cambia la prueba y no informa `filesModified` podría destrabarla.
+- La función que se saca de `firma` no hereda el rechazo en foco ni el run sacado del alta. Desde `aislado` viajan por el servicio
+  el run y la terminal de quien pide.
+- Con Denis, `mirar` arma la pregunta: `opciones: a) Aceptar el cambio en esas pruebas · b) Restaurarlas`, con
+  `pruebas: <cantidad> · versión: <huella de la lista>` en el cuerpo. Vale solo la opción exacta, y un OK cubre toda la lista.
 
 **Cuenta.** El hook y `mirar --rama <rama>` anotan `frenado` con la misma función; `destrabar`, el desenlace. Todo va a
 `pruebas-tocadas.jsonl`, en la carpeta de control. `cuenta` agrupa por (ruta, contenido anterior), así un reintento no suma.
 Sin desenlace, es restaurada si la punta de la rama frenada ya entró a la principal, y pendiente si no. Si no se puede
 escribir, frena igual.
 
-**Mensaje.** Nombra hasta 20 archivos y el total, y dice qué correr para destrabar. El servicio de `freno` corta a los 16 KB.
+**Mensaje.** Nombra hasta 20 archivos y el total, y dice qué correr para destrabar. El servicio de `freno` corta a los 16 KB y
+tapa lo que escribe el hook («El merge fue denegado»), así que al integrar lo comprueba antes, como ya hace con los permisos.
+
+**PR.** Se comprueba solo si su base es la principal; hoy `freno` no lee esa base.
 
 Sin verificar: el costo del hook con todo el reflog (la tarea 4 lo mide) y cómo se ve en un clon nuevo, que no tiene reflog.
 
 ## Consecuencias
 Acotar los planes agrega frenos: unos 13 archivos en tres semanas, estimado por nombre de archivo. Un revert en un clon sin reflog
-frena y pide destrabe. Una rama rehecha con rebase o squash puede dejar una restaurada como pendiente.
+frena y pide destrabe. Una rama rehecha con rebase o squash puede dejar una restaurada como pendiente. Si el plan entró
+en un avance anterior y el código entra sin tocar la carpeta del intent, frena y pide destrabe. Dos ramas que tocan la misma prueba
+desde el mismo contenido cuentan como un solo freno. Cambiar `freno` vence los certificados de segundo plano.
 
 ## Cómo revertirla
 Revertir el merge de la feature. El registro queda y nadie más lo lee.

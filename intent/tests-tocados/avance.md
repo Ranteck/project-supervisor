@@ -55,3 +55,14 @@ cambiarlo. `cierre` toma como veredicto lo que traiga «→» o «no cumple», a
 Contestó los cinco puntos y se aplicaron todos; el contrato quedó en `decisiones/1-contrato.md`. Comprobado en el código: la
 exención de `firma` al revisor sin `filesModified`, el rechazo en foco, las pruebas bajo `intent/`, el archivo de exclusiones del CI
 y el tope de 16 KB del servicio. `main` traído hasta `c4e16517` (`interruptor-canales`).
+
+## 2026-12-29 · revisión independiente del plan · `ctx_445e12669098` (Gemini) · aprobado con cambios
+
+Aplicado: repetir `probar-frenos` tras el merge (cambiar `freno` vence los certificados), comprobar en el servicio antes del merge
+porque tapa el mensaje del hook, el formato del reporte del revisor y de la pregunta a Denis, la tarea 4 después de la 3, la frase en
+todo encargo, la fecha de arranque del worker en vez de la de la tarea, las palabras que `cierre` lee como veredicto, el caso de la
+firma vencida y no frenar un PR a otra rama. Riesgos aceptados, en Consecuencias: el plan que entra en un avance anterior y dos ramas
+con la misma prueba. No se tomó: el `worker_done` de otro run en una terminal reusada, porque es raro y ya pasa hoy en `firma`.
+
+**Medido:** en otro repo con `freno`, el control también frenaría avances, sin restar lo que un plan declararía.
+`freno` está instalado en un repo más, donde habría frenado 0 veces desde el 2026-12-02. El spec nombra solo dos repos.

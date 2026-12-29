@@ -19,7 +19,7 @@ declarado pasa sin paso previo; el resto necesita un recibo, que da `pruebas.py`
 
 ## Pruebas existentes que cambian
 - `supervisar/tests/test_freno.py`: los casos que integran cambios de pruebas los declaran.
-- `supervisar/tests/test_repartir.py`: el encargo de quien implementa lleva una frase más.
+- `supervisar/tests/test_repartir.py`: todo encargo lleva una frase más.
 - `supervisar/tests/escenarios.md`: escenarios nuevos.
 
 ## Contrato
@@ -29,11 +29,13 @@ El de `decisiones/1-contrato.md`, en esta carpeta: qué es una prueba tocada, qu
 ### Tarea 1: detectar, declarar y contar (REQ-1, 2, 7, 8, 10)
 `pruebas.py` con `mirar` y `cuenta`; la función que detecta y anota es la que después usa el hook.
 ### Tarea 2: avisar en vez de cambiar, y leer siempre (REQ-9, 11)
-La frase del encargo y los textos de `orquestar`. En paralelo con la 1.
+La frase en todo encargo, de cualquier ejecutor y nivel; con `--task` avisa que no pudo sumarla. Más los textos de `orquestar`. En
+paralelo con la 1.
 ### Tarea 3: destrabar (REQ-4, 5, 6)
 `destrabar` y la función de autoría que sale de `firma`. Después de la 1.
 ### Tarea 4: frenar (REQ-3, 5, 7, 8)
-Los cuatro caminos a la principal (merge, push, PR y servicio), y `mirar` y `destrabar` desde `aislado`. Mide el costo del hook. En paralelo con la 3.
+Los cuatro caminos a la principal (merge, push, PR y servicio), y `mirar` y `destrabar` desde `aislado`. Mide el costo del
+hook. Después de la 3, que fija lo que viaja por el servicio.
 ### Tarea 5: plantillas, documentación y escenarios (REQ-2, 3, 4, 6)
 ### Tarea 6: adversario y ensayo real
 Ensayo en un repo descartable, en foco y en `aislado`.
@@ -42,8 +44,8 @@ Ensayo en un repo descartable, en foco y en `aislado`.
 | Caso sembrado | REQ |
 | --- | --- |
 | Editar, borrar, renombrar, saltear o excluir del CI frena; sumar casos o crear, no | 1 |
-| Declarada pasa sin correr `mirar`, también en un `plan-*.md`; agregada tras la aprobación o en el plan de otra feature, frena | 2 |
-| `merge`, `update-ref`, push directo, PR y servicio frenan y nombran el archivo | 3 |
+| Declarada pasa sin correr `mirar`, también en un `plan-*.md`; agregada tras la aprobación, con la firma vencida o en el plan de otra feature, frena | 2 |
+| `merge`, `update-ref`, push directo, PR y servicio frenan y nombran el archivo; un PR a otra rama, no | 3 |
 | No destraba quien tocó la prueba, ni un revisor que la cambió sin informarlo; un revisor ajeno sí, aun sin plan | 4, 8 |
 | `cierre` y `estado` leen igual una prueba final con líneas de destrabe | 4 |
 | Contenido o destino distinto al del recibo frena | 5 |
@@ -56,14 +58,16 @@ Ensayo en un repo descartable, en foco y en `aislado`.
 ## Riesgos
 - El aviso del worker (REQ-11) no es un control: si calla, frena el REQ-3.
 - Los planes ya aceptados no tienen la sección: su prueba final destraba.
-- Rige en otro repo al mergear: el mensaje tiene que alcanzar.
+- Rige al mergear en todo repo con `freno`. En otros repos también se cambian pruebas seguido: el mensaje tiene
+  que alcanzar.
 
 ## Entrega y vuelta atrás
 Antes de la prueba final: `main` traído, suites verdes, ensayo en `avance.md`.
-Después del merge: avisar a los orquestadores activos; correr `pruebas.py cuenta` en los dos repos.
-Comprobación: en un clon, un cambio sembrado frena y uno que solo suma pruebas pasa.
+Después del merge: avisar a los orquestadores activos; repetir `supervisar/tests/probar-frenos` por cada ejecutor certificado, porque
+cambiar `freno` vence sus certificados y sin ellos no se lanza en segundo plano; correr `pruebas.py cuenta` en los dos repos.
+Comprobación: en un clon, un cambio sembrado frena y uno que solo suma pruebas pasa; los certificados quedan vigentes.
 Señal para volver atrás: un cambio legítimo que no se puede destrabar siguiendo el mensaje.
-Cómo deshacer: `git diff --binary <previo> <nuevo> | git apply -R --index`, commit y push.
+Cómo deshacer: `git diff --binary <previo> <nuevo> | git apply -R --index`, commit, push y repetir `probar-frenos`.
 
 ## Prueba
 `python3 tests/ci.py`, `bash tests/supervisar-orca-copia.sh` y los escenarios nuevos.
