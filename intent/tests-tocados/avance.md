@@ -69,3 +69,21 @@ con la misma prueba. No se tomó: el `worker_done` de otro run en una terminal r
 
 **Pregunta del plan:** `msg_398c40de0a1e` (reemplaza a `msg_a348eda4bdd1`, que salió con una frase imprecisa). Con «a», crear los pasos y
 traspasar a effort medium antes de lanzar workers.
+
+## 2026-12-29 · traspaso · sesión 17ee8645-c943-4ad2-9d89-637634f1ef00
+
+**Hecho:** plan aprobado por Denis (`msg_398c40de0a1e`, a) y pasos creados: 1 `task_be94445e3b33`, 2 `task_15dd2a74f132`,
+3 `task_b54c1cd497c0`, 4 `task_5606c95c0345`, 5 `task_6bfbe5a97943`, 6 `task_3da889b8f95f`. Sin código escrito, sin workers activos y sin
+preguntas abiertas.
+
+**Para los briefs**
+- Los scripts sin extensión (`freno`, `firma`, `repartir`) no están en CodeGraph: se leen directo.
+- La función que detecta y anota (tarea 1) la usa el hook (tarea 4), y la de autoría (tarea 3) sale de `firma` sin cambiar cómo firma.
+- `supervisar-orca/scripts` tiene copia de `estado`, `medidas.py`, `canales.py`, `responder`, `traza` y otros: no tocar los originales,
+  porque obligaría a copiar, auditar y refijar el release.
+- En los mensajes y tests, sin nombrar repos privados: este repo es público.
+
+**Próximo**
+1. Lanzar en paralelo los pasos 1 y 2; después 3, 4, 5 y 6.
+2. Al integrar esta rama, el freno nuevo ya puede regir sobre ella: sus pruebas tocadas tienen que estar en la sección del plan.
+3. Pedirle el turno de `main` al supervisor antes de `freno pedir`; lo tenía `interruptor-canales` hasta terminar de instalar.
