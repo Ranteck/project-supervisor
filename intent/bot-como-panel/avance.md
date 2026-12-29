@@ -549,3 +549,6 @@ deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 1 · probar con el bot rea
   `da26c37e` solo cambia `avance.md`.
 - Las dos causas que faltaban están completadas arriba. La del aviso rechazado la reproduje en una copia temporal de `91deb810`.
 - `main` avanzó a `62b3ee07`, solo con el registro de `guardia-celular`: integrado en `fff94f00`, sin conflictos. El release fijado sigue valiendo.
+- CI completa sobre `78cb9a39`, con `main` integrado: 71 partes y 1935 corridas, en verde. El supervisor leyó el diff entero, sin objeciones (`msg_f1ab8e597f1d`,
+  `msg_047a0b77314f`).
+- Denis aprobó actualizar la frase del intent sobre lo que hace el bot (`msg_72613164e83f`, a; respuesta `msg_9e9b16e4ae1a`). Sigue el freno.

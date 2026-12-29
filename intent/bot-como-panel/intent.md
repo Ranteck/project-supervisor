@@ -27,7 +27,7 @@ Denis, en la app de Orca; el bot Supervisor, el plugin `supervisar-orca` y los o
 
 ## Restricciones
 - Un texto libre nunca autoriza un freno ni un intent: solo la opción exacta.
-- El bot solo publica y cierra ítems; la respuesta la manda el plugin
+- El bot publica, cierra, reabre y comenta ítems y les enlaza la pestaña; la respuesta la manda el plugin
   (`intent/archivo/bot-supervisor/`).
 - Las preguntas ya publicadas se siguen pudiendo contestar.
 - El texto técnico de un freno no se muestra como explicación.
@@ -52,3 +52,5 @@ Las responde el orquestador con pruebas, para el spec:
   redactado; es la única excepción a «Cambiar el panel» (`msg_7e75040cf323`, a).
 - 2026-12-29: Denis da por buena la prueba hecha en la app de la PC, con el bot real, en lugar de «desde su celular»: «b) En la PC, y me
   alcanza así» (`msg_b87931db6719`, b).
+- 2026-12-29: la restricción «El bot solo publica y cierra ítems» quedó vieja con el spec aceptado (REQ-7, REQ-10 y REQ-12): el bot también
+  los reabre, los comenta y les enlaza la pestaña. Denis: «a) Sí, actualizala» (`msg_72613164e83f`, a).
