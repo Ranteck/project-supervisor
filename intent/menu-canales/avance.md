@@ -149,3 +149,17 @@ prueba final: aprueba · commit 02c3cbeff548f095a93b69f35efd564b2a1aefe6
   `plan-interruptor.md`: `contentHash` instalado `5d99b0a5…`, `panel.refresh` con `success`, captura del panel y `duration_ms` de `panel.channels` cuando Denis toque el interruptor.
 - Después: limpiar los worktrees `ic-adversario` y `ic-prueba-final`, con sus ramas `Ranteck/…`. El intent no se archiva: sigue abierto por la prueba manual de Telegram.
 - Workers: los cinco terminaron. Hallazgos abiertos: ninguno; los riesgos aceptados están arriba.
+
+## 2026-12-29 · entrega del interruptor
+
+Denis autorizó integrar en `main` desde el bot, con la opción a (`msg_66cb77f6ebe7`).
+
+- Antes del freno, sobre `c4e16517`: `python3 tests/ci.py intent` (48 corridas) y `supervisar/tests/test_catalogo.py` (2), sin fallas. El supervisor leyó el diff, sin objeciones.
+- Merge por avance rápido y push: previo `71bc4702dfd67cfe272460153392714d0362e260`, nuevo `c4e165177c215f9f057d0727fb8bcd5a12b2a26c`.
+- `orca plugin update` y `orca plugin restart` de `local.supervisar-orca` → hechos. El `contentHash` instalado es `5d99b0a5…406ac0`, igual al del catálogo.
+- Worker después del reinicio → `running`; `panel.refresh`, `vigia.refresh` y `bot.refresh` con `success`, y el bot publicó una pregunta nueva. `canales.json` no cambió.
+- Panel dibujado por Orca (`orca plugin shot`) → sin errores; «Avisos por: Bot de Orca». La captura no se sube porque muestra otros proyectos.
+- Sin comprobar: el menú abierto en el Orca instalado, porque `plugin shot --act` pide la ventana oculta, y el tiempo real del interruptor. Se lee en `duration_ms` de
+  `panel.channels` (`orca plugin logs local.supervisar-orca`) la próxima vez que Denis cambie un canal.
+- Limpieza: borrados los worktrees `ic-adversario` e `ic-prueba-final` con sus ramas, ya integradas.
+- El intent sigue abierto por la prueba manual de Telegram.
