@@ -42,3 +42,7 @@ planes»: así, sin correr `mirar`, frenaba también lo declarado, contra el REQ
 **Medido:** de 62 avances que cambiaron pruebas existentes, en 45 el plan aceptado venía en los mismos commits. De los archivos
 nombrados por algún plan, 105 están en planes que entran y 29 solo en uno activo que ya estaba en `main`. Es una estimación por
 nombre de archivo; el script es `material-tests-tocados/rango.py`.
+
+**`falso-terminado` ya está en `main` (`71bc4702`)** y se trajo a esta rama; diff final leído. La lectura de chequeos pasó a
+`estado.leer_chequeos`, y `estado` tiene copia en `supervisar-orca/`: por eso las líneas `prueba tocada:` tienen que pasar sin
+cambiarlo. `cierre` toma como veredicto lo que traiga «→» o «no cumple», así que esas líneas no los admiten.

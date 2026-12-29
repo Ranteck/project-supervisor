@@ -30,7 +30,8 @@ paso previo; el resto necesita un recibo de otro agente.
 - **Revert:** pasa si el cambio, sin `intent/`, es el inverso exacto de un avance del reflog de la principal.
 - **Recibo:** ruta, contenido anterior y contenido nuevo. Si cambia alguno, no vale.
 - **Destrabe:** `pruebas.py destrabar --rama <rama> (--worker <ctx> | --pregunta <msg>)`. Lee del `worker_done` una línea por archivo:
-  `prueba tocada: <ruta> · <anterior>..<nuevo> · legítima · <pedido citado>`, o `· sin motivo · <qué afloja>`. Vale el worker de
+  `prueba tocada: <ruta> · <anterior>..<nuevo> · legítima · <pedido citado>`, o `· sin motivo · <qué afloja>`, sin flechas ni
+  «no cumple»: `cierre` los lee como veredicto. Vale el worker de
   la prueba final o de una revisión lanzada para esto, en una terminal que no tocó esas pruebas.
 - **Cuenta:** `mirar --rama <rama>` anota cada freno por rama y ruta, con su último desenlace, en `pruebas-tocadas.jsonl` (carpeta
   de control); `cuenta` los suma.
@@ -41,7 +42,7 @@ paso previo; el resto necesita un recibo de otro agente.
 ### Tarea 2: avisar en vez de cambiar, y leer siempre (REQ-9, 11)
 La frase del encargo y los textos de `orquestar`. En paralelo con la 1.
 ### Tarea 3: destrabar (REQ-4, 5, 6)
-Después de la 1 y con `falso-terminado` en `main`.
+Después de la 1.
 ### Tarea 4: frenar (REQ-3, 5, 7, 8)
 Los cuatro caminos a la principal, y `mirar` y `destrabar` desde `aislado`. En paralelo con la 3.
 ### Tarea 5: plantillas, documentación y escenarios (REQ-2, 3, 4, 6)
@@ -56,6 +57,7 @@ Ensayo en un repo descartable, en foco y en `aislado`.
 | `merge`, `update-ref`, push directo, PR y servicio frenan y nombran el archivo | 3 |
 | Quien tocó la prueba no la destraba; un revisor ajeno sí, aun sin plan | 4, 8 |
 | Contenido distinto al del recibo frena | 5 |
+| `cierre` y `estado` leen igual una prueba final con esas líneas | 4 |
 | `sin motivo` no destraba; un «a» de Denis sí, con comentario no | 6 |
 | Revert y archivo de un intent pasan; borrar solo la prueba frena | 7 |
 | Registro o plan ilegible, o git que falla: frena y dice por qué | 8 |
