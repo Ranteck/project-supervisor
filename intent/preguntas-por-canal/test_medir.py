@@ -86,6 +86,12 @@ class Medir(unittest.TestCase):
         self.assertEqual(re.findall(r"no llegó: ítem (\d+) (msg_\d)", salida),
                          [("2", "msg_2"), ("3", "msg_3"), ("5", "msg_5")])
 
+    def test_una_description_de_solo_espacios_no_tapa_done_means(self):
+        dato = item(1, "msg_1", (0, "a) secreto"), campo="doneMeans")
+        dato["result"]["item"]["description"] = "  \n "
+        salida = self.bien([dato], [pregunta("msg_1"), reply("msg_1", "a) secreto")])
+        self.assertIn("revisadas=1 no_llegaron=0 ", salida)
+
     def test_el_boton_recortado_o_con_barra_reemplazada_cuenta_como_entregado(self):
         larga = "a) secreto " + "muy " * 60 + "larga | con barra"
         salida = self.bien(
