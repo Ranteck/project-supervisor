@@ -404,3 +404,23 @@ segunda lectura es la forma correcta y no hay nada más simple que evite el eco 
 Riesgo aceptado: con SIGKILL o una llamada cancelada, un correo ajeno que llegue en esa fracción de segundo queda leído sin mostrarse; lo detecta esa cuenta.
 Opcional sin hacer: receptor que solo mira y hook que anteponga `sin-eco`, los dos según lo que dé la cuenta; acortar la espera de 10 s cuando el comando no
 manda nada; ids en el encabezado.
+
+## 2026-12-29 · traspaso · sesión 233106c3-4757-441e-a1a5-a74a29119d97 · eco-propio
+
+**Hecho:** concilio (`r_359edfc4f75c`: Codex y Gemini, aprobado con cambios) y `/code-review medium` (`r_8be7154d7e95`, tres menores), aplicados en `9497ea3c`
+(worker `ctx_e6094555751e`). El orquestador leyó el diff entero, sin objeciones; 125 tests del worker en verde. Descartado: repetir `sin-eco` en el paso 1 de
+`supervisor.md` y en `segundo-plano.md` (lo cubre la regla general). Riesgo aceptado: el hook `traspaso` manda directo desde la pestaña del supervisor.
+
+**Abierto, frena la prueba final:** la tercera medición con Orca real (run descartable `run_7ba04a8dabb4`, sobre `9497ea3c`) no pasó cuando llega correo ajeno en
+el medio: volvieron 8 de los 15 casos que terminan en `segundo_check` (antes, 0 de 27). Los 32 envíos y respuestas sin correo ajeno siguen en cero y no se perdió ningún
+mensaje ajeno.
+- **No es una regresión del arreglo.** Intercalados con la carga de ese momento (`3/` y `ab.py`): `45ed9acc` volvió 5/9, `9497ea3c` 3/9 y un prototipo que vuelve a
+  escuchar apenas el receptor se va, sin esperar a que termine el comando, 0/8 (volvieron/casos; comparación cortada antes de los 12 por variante).
+- causa: sin confirmar, el receptor se va con el ajeno y, hasta la segunda lectura, nadie escucha; el propio llega en ese hueco, Orca arma el aviso y gana la carrera según la carga · capa: pendiente · cambio: repetir la comparación completa con el arreglo definitivo
+- **Corrige lo dicho antes:** «volver a leer enseguida alcanza» (primera medición y respuesta 3 de Fable) valía para esa carga, no siempre.
+
+**Lo próximo:** implementar en `sin-eco` el receptor que se vuelve a abrir (prototipo en `~/.cache/eco-propio/s/v/rearma`; tiene un defecto de prueba: deja un
+receptor abierto hasta 10 s), conservando las garantías del adversario y del concilio; medir de nuevo con las cantidades del plan y con carga; revisarlo; suites completas;
+prueba final (`.git/supervisar/consultas/prueba-final-eco-propio.md`: cambiar `@SHA@` y el `9497ea3c`); turno de main al supervisor; `freno pedir`. Si el receptor que
+se reabre tampoco da cero, parar y consultarlo (regla 8.6) en vez de sumar otro parche. El plan pide contarle a Denis antes de seguir si volver a leer no alcanzaba: va
+por el supervisor. Las suites completas sobre `9497ea3c` se cortaron con el traspaso: sin resultado.
