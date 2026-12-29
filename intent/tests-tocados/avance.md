@@ -49,3 +49,9 @@ cambiarlo. `cierre` toma como veredicto lo que traiga «→» o «no cumple», a
 
 **Turno de `main`** (supervisor, `msg_3087215175c5`): `falso-terminado` hasta su cierre, después `interruptor-canales` y luego
 `tests-tocados`. Pedírselo antes de `freno pedir`, y traer `main` de nuevo cuando entre `interruptor-canales`.
+
+## 2026-12-29 · consulta a Fable (8.3) · `ctx_0bf4992e2c69`
+
+Contestó los cinco puntos y se aplicaron todos; el contrato quedó en `decisiones/1-contrato.md`. Comprobado en el código: la
+exención de `firma` al revisor sin `filesModified`, el rechazo en foco, las pruebas bajo `intent/`, el archivo de exclusiones del CI
+y el tope de 16 KB del servicio. `main` traído hasta `c4e16517` (`interruptor-canales`).
