@@ -201,3 +201,15 @@ documenta en el README.
 ## 2026-12-29 · arreglo de las revisiones lanzado
 
 `ctx_5ae3c59824db` (Sonnet), worktree `tests-tocados-rev`, desde `ccd1fcc5`. `main` no avanzó respecto de esta rama.
+
+## 2026-12-29 · arreglo de las revisiones integrado · `271d6ba3`
+
+`ctx_5ae3c59824db` (`7de9cdf1`, los 19 puntos) y `ctx_e464bd5e7cd1` (`3d1bd994`, tres ajustes salidos de mi lectura: la frase suelta que nombra
+`prueba tocada:` ya no rechaza el informe, el total de «sin motivo» y un `return` muerto). Diffs leídos enteros; suite completa repetida en verde
+sobre `7de9cdf1`. `mirar`: solo `test_freno.py`, declarada.
+
+**Comprobado contra Orca real:** un pedido enviado al run propio queda en la bandeja con id, fecha y tipo que sirven como referencia.
+**Decidido:** un recibo sin freno anotado se guarda y avisa, no se rechaza, porque el freno pudo no anotarse.
+
+**Próximo:** pasada de `/code-review` sobre `ccd1fcc5..3d1bd994` y suite en `3d1bd994`, las dos en marcha; después, la prueba final, con E150 a E153
+otra vez porque cambiaron los textos de `orquestador.md`.
