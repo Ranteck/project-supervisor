@@ -438,3 +438,11 @@ rechaza `new-chat`: no sacarle ese control ni correr sus comandos en la pestaña
   valiendo. Antes de pedirle a Denis integrar y publicar, avisarle al supervisor, que lee el diff primero.
 - Checks sobre `0da51052` (con `main` integrado): `plugin test` y `plugin check` con salida 0; CI completa en verde, 71 partes y 1935 corridas, catálogo incluido. La corre
   `~/.cache/bot-como-panel/partes2.sh <repo> <logs>`, un proceso por archivo. Solo falta la prueba en el celular para lanzar la prueba final.
+
+## 2026-12-29 · prueba en el celular
+
+- Denis prendió el bot a las 09:2x (`msg_5eeb9c86f6f5`). La PC se había reiniciado: pestaña vieja recreada y la anterior, sin conexión, hace de dormida. Los ids de las preguntas de prueba
+  son nuevos, porque con los de ayer el relé las enlazaría a los ítems cancelados. Ítems 165 (dos filas puestas) y 166.
+- Ítem 166: Denis lo contestó con el botón, «a) Sí, avisa», y la respuesta llegó. La fila a una pestaña dormida avisa.
+- Pasos del 165 mandados en `msg_c97cafcdd2a9`, con gate en el paso 5. Se da por bueno solo si `celular/prueba.log` muestra la respuesta con texto propio y los dos comentarios.
+  El relé corre de fondo hasta 10 horas; si se corta, desde `~/.cache/bot-como-panel/celular`: `read H V N D < args; bun prueba.ts $H $V $N $D --ciclos 600`.
