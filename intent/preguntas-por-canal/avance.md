@@ -92,3 +92,20 @@ medium, para ejecutarlo. Sin workers activos, despertadores ni procesos de fondo
 - **Sin push de Claude en `guardia`** (`msg_453221fa4e3a`, del supervisor; decisión de Denis en `msg_89f15a6ffb3c`, comprobada en la bandeja): enmendados REQ-3 y su concern, y sumada la tarea 9 a la
   entrega 1. «Sin entregar» dependía del push; ahora lo define el envío por Orca (tarea 9). `SKILL.md` cambia una frase que nombra el celular: pasa por el freno al integrar.
 - **Lanzado el paso 9** (`task_ffdcbfcfb2b4`): `ctx_2091d7a161b7`, Codex `gpt-6.2-sol` medium, worktree `preguntas-por-canal-p9`. El paso 1 ya commiteó (`e1fac661`) y está terminando sus pruebas.
+
+## 2026-12-29 · traspaso · sesión 02eb69d7-4472-4fca-a5c6-336c376b2143
+Pestaña `term_2e5a6e6e-c828-4bb0-a7ac-062e926fded2`. Traspaso por contexto, a `claude-personal`, effort medium. Nada pusheado. Sin preguntas abiertas, despertadores ni procesos de fondo.
+- **Pasos:** 2 y 4 aceptados e integrados. 1 (`task_c8f3c6e81f69`) en revisión. 9 (`task_ffdcbfcfb2b4`) en curso: `ctx_2091d7a161b7`, Codex, `term_83a7c19d-be2b-4f02-b46b-852b1a450c31`, worktree
+  `preguntas-por-canal-p9`. 3 (`task_555d5f6be197`) sin lanzar: espera aceptar el 1.
+- **Paso 1, revisión de `e1fac661`** (`ctx_1b599a3e1a27`, hija `task_071cbb93964f`, `term_1fe9e033-5008-4bbd-bf83-2c5eb894dfe2`, worktree `preguntas-por-canal-p1`): leí el diff de `src` y de las pruebas y cumple las decisiones del
+  encargo. Los ítems reales 200 y 212 a 214 cumplen todas sus condiciones (contrastadas con un script; no corrí el código del plugin sobre ellos). Mandó `worker_done` pero sigue trabajando: arregla que un
+  reintento borraba `refused` y con eso podía aplicar una respuesta ya avisada como no aplicada. **Falta** su commit, leerlo y la suite en verde.
+- **Sin confirmar:** en mi corrida de `orca plugin test .` falló por tiempo (5 s) una prueba ajena del panel, `test/adversario-panel.test.tsx:671`, con la PC cargada; el worker vio otra distinta y dice que la primera pasó
+  al repetir. Hay que verla en verde con la PC tranquila. Falta `tsc`, si el repo lo tiene.
+- **`python3 tests/ci.py supervisar-orca` no corre las pruebas del plugin** (las excluye): los encargos de `supervisar-orca` van con `orca plugin test .` y `orca plugin check .` en esa carpeta.
+- **Riesgos aceptados del paso 1:** a las 24 h una pregunta cerrada sin ítem deja de contar para la ambigüedad; un ítem sin `msg_…` ya vinculado no se reevalúa si aparece un duplicado. El programa Python de lectura
+  está cerca del límite de 4096 de Orca, que `test/isolated-python.test.ts` controla.
+- **Para el paso 3:** el fixture `universo-bot.json` ya está en la rama. `reconocidas` son los `msg_…` de las marcas con `item` (`mark.item`), sea cual sea su activación.
+- **Cuota:** la personal estaba al 85 % de las 5 horas y renueva 19:10; Codex, cerca de 30 % y renueva 20:22; Antigravity, agotado hasta 20:10 aunque el medidor diga otra cosa. Si se corta, relanzar con `--retry-of`.
+- **Pruebas de `supervisar/tests`:** por archivo y en paralelo (`xargs -P 6`) tardan 3 minutos y medio; `test_catalogo.py` falla hasta refijar el release.
+- **Lo próximo:** aceptar el 1, lanzar el 3, revisar el 9 e integrarlo, y cerrar la entrega 1 como dice el plan. `SKILL.md` cambia en el paso 9, así que el freno puede pedir el OK de Denis.
