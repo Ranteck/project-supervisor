@@ -125,3 +125,5 @@ Pestaña `term_6eb6e331-294a-47c8-802e-1292602562c6`.
   Riesgo aceptado: al caerse un orquestador, el bot cierra el ítem de su pregunta y borra la marca; `guardia` cuenta esa pregunta y puede avisar que no aparece en el bot, además de avisar la caída. Es cierto, y el
   plan pide avisar por las de un orquestador caído.
 - **Paso 9:** se relanza a las 16:57 con Gemini (renueva 16:53) o, si no alcanza, a las 19:16.
+- **Paso 9 relanzado** (16:58): `ctx_398be62806f7`, Antigravity `gemini-helium-high`, `term_c0d9a3ab-1e84-4e04-8f98-dea7e04626fe`, mismo worktree. Sigue desde el trabajo a medias, con copia en
+  `.git/supervisar/briefs/ppc-paso9-a-medias.patch`.
