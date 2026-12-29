@@ -96,3 +96,20 @@ Paso 1 en `ctx_8ebebaae0c67` y paso 2 en `ctx_eced4bc826bb` (Sonnet), cada uno e
 - `tests/ci-exclusiones.txt` frena solo si gana una línea: perder una exclusión hace correr más pruebas, y el contrato no lo aclaraba.
 - El recibo es la línea `destrabe` de `pruebas-tocadas.jsonl`: la escribe el paso 3 y la leen el hook y `cuenta`.
 - La «Salida de emergencia» de `repartir/SKILL.md` también lleva la frase del REQ-11. El plan no nombra ese archivo: sumarlo antes del cierre.
+
+## 2026-12-29 · pasos 1 y 2 integrados, paso 3 lanzado · reenvío a Fable `ctx_e2e09a175bc0`
+
+Paso 2 en `d1bdb6ff` y paso 1 en `fed7143e`, con el diff leído entero y las pruebas de cada paso repetidas. Paso 3 en `ctx_d29c1494c1e4` (Codex),
+worktree `tests-tocados-p3`.
+
+**Hueco del contrato, hallado en el paso 1:** una rama podía crear un `plan-y.md` con `Estado: aceptado`, sin firma, y declarar ahí lo que
+tocaba. El orquestador proponía pedir que esa aceptación ya estuviera en la principal; Fable mostró que un avance previo alcanza para
+esquivarlo, porque `freno` protege solo un `intent.md` aceptado. Quedó: en segundo plano, un plan sin firma no declara nada.
+
+**Para el paso 4**
+- Llevar esa regla a `_declaradas` de `pruebas.py`, con su caso sembrado: en segundo plano no declara en su avance ni en el siguiente; en foco, sí.
+  Va ahí y no en el 3 porque los dos editan `pruebas.py`.
+- Medido en el paso 1 con el reflog de este repo: 63 de 264 avances habrían frenado (196 archivos), 0,33 s en el peor caso. Los planes viejos no
+  tienen la sección.
+
+**Aceptado:** un `plan-*.md` con `Firmó: orquestador` no declara, porque `firma` solo registra `plan.md`; frena de más y se destraba.

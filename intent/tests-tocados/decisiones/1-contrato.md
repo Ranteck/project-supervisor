@@ -22,8 +22,9 @@ una línea, porque saltea desde afuera. No lo está la que pasa igual a `intent/
 
 **Declarada.** Línea `` - `ruta`: motivo `` en `## Pruebas existentes que cambian` de un plan aprobado:
 - es un `plan*.md` de la carpeta de un intent que cambia en este avance; para el intent raíz cuentan solo sus propios artefactos;
-- con `Firmó: orquestador`, vale si la firma está vigente; si no, vale la sección del último commit que lo pasó a
-  `Estado: aceptado`, y de ella lo que sigue estando;
+- con `Firmó: orquestador`, vale si la firma está vigente;
+- sin esa firma, en foco vale la sección del último commit que lo pasó a `Estado: aceptado`, y de ella lo que sigue estando; en
+  segundo plano, o con el archivo de nivel inválido, no declara nada;
 - sin pruebas tocadas no se lee ningún plan; uno ilegible o sin la sección no declara nada.
 
 **Revert.** El cambio neto, sin `intent/`, es el inverso exacto del que hay entre dos estados del reflog de la principal: la
@@ -63,6 +64,8 @@ Acotar los planes agrega frenos: unos 13 archivos en tres semanas, estimado por 
 frena y pide destrabe. Una rama rehecha con rebase o squash puede dejar una restaurada como pendiente. Si el plan entró
 en un avance anterior y el código entra sin tocar la carpeta del intent, frena y pide destrabe. Dos ramas que tocan la misma prueba
 desde el mismo contenido cuentan como un solo freno. Cambiar `freno` vence los certificados de segundo plano.
+En segundo plano, la feature no delegada frena por cada prueba tocada aunque su plan la declare; la destraba su prueba final, sin
+pregunta a Denis.
 
 ## Cómo revertirla
 Revertir el merge de la feature. El registro queda y nadie más lo lee.
@@ -70,4 +73,5 @@ Revertir el merge de la feature. El registro queda y nadie más lo lee.
 ## Quién decidió
 Fable 5.2 (consulta 8.3, `ctx_0bf4992e2c69`) sobre la propuesta del orquestador. Del orquestador: los `plan*.md` (existe
 `intent/menu-canales/plan-interruptor.md`), los artefactos del intent raíz, y cómo se deduce una restaurada. Entró como contrato del plan que
-Denis aprobó (`msg_398c40de0a1e`, a).
+Denis aprobó (`msg_398c40de0a1e`, a). El 2026-12-29, después de esa aprobación, Fable cambió la regla del plan sin firma en segundo
+plano (reenvío 8.3, `ctx_e2e09a175bc0`): una rama podía crear su propio plan `Estado: aceptado` y declararse sola.
