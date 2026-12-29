@@ -87,3 +87,12 @@ preguntas abiertas.
 1. Lanzar en paralelo los pasos 1 y 2; después 3, 4, 5 y 6.
 2. Al integrar esta rama, el freno nuevo ya puede regir sobre ella: sus pruebas tocadas tienen que estar en la sección del plan.
 3. Pedirle el turno de `main` al supervisor antes de `freno pedir`; lo tenía `interruptor-canales` hasta terminar de instalar.
+
+## 2026-12-29 · pasos 1 y 2 lanzados
+
+Paso 1 en `ctx_8ebebaae0c67` y paso 2 en `ctx_eced4bc826bb` (Sonnet), cada uno en su worktree (`tests-tocados-p1` y `tests-tocados-p2`).
+
+**Precisado al escribir los encargos**
+- `tests/ci-exclusiones.txt` frena solo si gana una línea: perder una exclusión hace correr más pruebas, y el contrato no lo aclaraba.
+- El recibo es la línea `destrabe` de `pruebas-tocadas.jsonl`: la escribe el paso 3 y la leen el hook y `cuenta`.
+- La «Salida de emergencia» de `repartir/SKILL.md` también lleva la frase del REQ-11. El plan no nombra ese archivo: sumarlo antes del cierre.
