@@ -1,5 +1,5 @@
 # Plan: tests-tocados (desde spec.md 2026-12-29 e intent.md 2026-12-28, enmendado el 2026-12-29)
-Estado: borrador
+Estado: aceptado
 
 **Arquitectura:** el hook de `freno` calcula solo qué pruebas cambiaron y cuáles declara el plan aprobado de la feature que entra. Lo
 declarado pasa sin paso previo; el resto necesita un recibo, que da `pruebas.py` cuando otro agente leyó la diferencia.

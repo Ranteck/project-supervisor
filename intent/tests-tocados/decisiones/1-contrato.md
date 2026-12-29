@@ -1,5 +1,5 @@
 # 1. Contrato para frenar y destrabar pruebas tocadas
-Estado: propuesta · Fecha: 2026-12-29
+Estado: aceptada · Fecha: 2026-12-29 · Firmó: orquestador
 
 ## Contexto
 El hook de `freno` recibe solo el commit anterior y el nuevo de la principal. Tiene que saber qué pruebas cambiaron, cuáles
@@ -69,4 +69,5 @@ Revertir el merge de la feature. El registro queda y nadie más lo lee.
 
 ## Quién decidió
 Fable 5.2 (consulta 8.3, `ctx_0bf4992e2c69`) sobre la propuesta del orquestador. Del orquestador: los `plan*.md` (existe
-`intent/menu-canales/plan-interruptor.md`), los artefactos del intent raíz, y cómo se deduce una restaurada. Denis la acepta con el plan.
+`intent/menu-canales/plan-interruptor.md`), los artefactos del intent raíz, y cómo se deduce una restaurada. Entró como contrato del plan que
+Denis aprobó (`msg_398c40de0a1e`, a).
