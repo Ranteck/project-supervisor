@@ -76,3 +76,8 @@ medium, para ejecutarlo. Sin workers activos, despertadores ni procesos de fondo
   pregunta abierta caería en «no se aplica». Hay 14 títulos repetidos.
 - **Lanzados en paralelo desde `b02b8bc7`:** paso 1 `ctx_ad80a3cfb766` (Antigravity, Opus 5.5), paso 2 `ctx_7888c24d5991` y paso 4 `ctx_2a5e67e2bd12` (`claude-personal`, Sonnet 5.6),
   en los worktrees `preguntas-por-canal-p1`, `-p2` y `-p4`. Encargos en `.git/supervisar/briefs/ppc-paso<n>.md`.
+- **Paso 4, primera entrega** (`c71f05bb`): informó 9 respuestas sin llegar el 2026-12-29. Contrastadas con los ítems y el inbox: 213 y 214, las conocidas; 200, nueva; 167, 168, 171,
+  172 y 182, textos libres de la mañana (desde las 15:00 UTC llegaron 8 de 8; causa sin confirmar, puede ser la versión del plugin cargada); 169, falsa, contestada con la pregunta ya
+  reemplazada. No se acepta hasta separar ese último caso.
+- **Cambio en el plan, tarea 1:** el ítem 200 quedó sin texto al crearse, el bot lo corrigió a los 10 s y Denis contestó dos veces después; se rechazó por estar editado. Es 1 de 225. REQ-1
+  pide aplicarla, porque el ítem mostraba lo que se mandó, y la fila del plan lo impedía. Lo decidió el orquestador con esa evidencia.

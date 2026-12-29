@@ -39,7 +39,8 @@ Título, pregunta y botones se exigen iguales, como hoy. Del texto:
 | ningún `msg_…`, creado después de mandar la pregunta, sin otra marca que lo use, y una sola pregunta y un solo ítem posibles en ese chat | se aplica |
 | ningún `msg_…`, y más de una pregunta o ítem posible | no se aplica; el ítem dice que puede ser de dos preguntas |
 | pregunta o botón recortados al publicar, sin el texto completo | no se aplica; el ítem lo dice |
-| una edición posterior | no se aplica, como hoy: no se sabe qué mostraba al contestar |
+| una edición del bot anterior a la respuesta, que no toca el título | se decide con lo que mostraba al contestar, según las filas de arriba |
+| cualquier otra edición | no se aplica, como hoy: no se sabe qué mostraba al contestar |
 
 Para encontrar un ítem sin `msg_…`, el listado suma el título y el detalle suma la hora del evento `made`; solo se abren los que coinciden en título.
 
