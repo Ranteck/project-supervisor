@@ -3803,5 +3803,82 @@ class EstadoTest(unittest.TestCase):
         self.assertEqual(q["options"], ["a) Visto"])
         self.assertIsNone(q["terminal"])
 
+class PruebaFinalChequeosTest(unittest.TestCase):
+    """`terminado` exige chequeos legibles en la prueba final, ninguno fallido."""
+
+    def _assert_status(self, expected, casos):
+        task_status = runpy.run_path(str(ESTADO))["task_status"]
+        sha = "a" * 40
+        closure = {"body": f"resultado: terminado · {sha}"}
+        for nombre, lineas in casos.items():
+            body = f"prueba final: aprueba · commit {sha}\n" + "".join(f"{linea}\n" for linea in lineas)
+            tasks = [{"id": "pf", "task_title": "prueba final", "status": "completed",
+                      "result": json.dumps({"body": body}), "created_at": "2026-01-02 13:00:00"}]
+            with self.subTest(nombre):
+                self.assertEqual(task_status(tasks, closure, False, False)[1], expected)
+
+    def test_chequeos_fallidos_o_ausentes(self):
+        revision = 'Resultado esperado · "Funciona" → cumple · app.py:1'
+        casos = {
+            "exit_1": ["pytest → exit 1"],
+            "falla": ["Escenario principal → falla · no responde"],
+            "lista_de_exits": ["corrida repetida → exit 0/1/0"],
+            "segundo_resultado": ["ruff → exit 0 · ok; mypy → exit 2"],
+            "exito_y_despues_fallo": ["pytest → exit 0", "pytest → exit 1"],
+            "otro_comando_no_repite": ["pytest tests → exit 1", "pytest → exit 0"],
+            "falla_esperado": ["Escenario negativo → falla (esperado)"],
+            "esperado_despegado": ["test ! -e x → exit 1 · salida vacía (esperado)"],
+            "ninguno": [],
+            "resultado_en_cita": ['nota: el log decía "pytest → exit 0"', "salida: `pytest → exit 0`"],
+        }
+        self._assert_status("sin verificar", {n: [*c, revision] for n, c in casos.items()})
+
+    def test_fallos_fuera_de_los_chequeos_y_repeticiones_sin_exito(self):
+        casos = {
+            "criterio": ["Escenario B → falla · no cumple el criterio"],
+            "no_verificable": ["smoke → exit 1 · no verificable"],
+            "mayusculas": ["E → FALLA"],
+            "pasado": ["E → falló"],
+            "igual": ["t → exit=1"],
+            "exit_mayusculas": ["p → EXIT 1"],
+            "negativo": ["p → exit -1"],
+            "prefijo": ["Revisión: pytest → exit 1"],
+            "otra_flecha": ["A → falla · paso -> cumple"],
+            "cita": ['A → falla · el log decía "campo → cumple"'],
+            "codigo_largo": ["pytest → exit " + "1" * 4301],
+            "previa_no_corrige": ["pytest → exit 1", "pytest → previa"],
+            "sin_comando": ["→ exit 1", "→ exit 0"],
+        }
+        self._assert_status("sin verificar", {n: ["ruff → exit 0", *c] for n, c in casos.items()})
+
+    def test_fallos_en_evidencia_o_citas_de_revision(self):
+        self._assert_status("terminado", {
+            "evidencia": ["ruff → exit 0", 'Resultado · "x" → cumple · `cmd` → exit 1'],
+            "restricciones": ["ruff → exit 0", 'Restricciones · "a" → no verificable · falla la red'],
+            "cita": ["ruff → exit 0", 'R · "a → falla" → cumple · x'],
+        })
+
+    def test_repeticion_que_pasa_prueba_negativa_y_citas(self):
+        revision = 'Resultado esperado · "Funciona" → cumple · app.py:1'
+        casos = {
+            "repeticion_exit": ["pytest → exit 1", "pytest → exit 0"],
+            "repeticion_escenario": ["Escenario principal → falla · timeout", "Escenario principal → pasa"],
+            "negativa_esperada": ["grep -q secreto app.py → exit 1 (esperado)"],
+            "fallo_solo_en_cita": ['E1 → pasa · el test espera "cmd → exit 1"'],
+            "comando_con_comillas": ['grep -q "a → b" app.py → exit 0'],
+        }
+        self._assert_status("terminado", {n: [*c, revision] for n, c in casos.items()})
+
+    def test_lineas_que_no_son_chequeos(self):
+        self._assert_status("terminado", {"repo_deuda_y_revisiones": [
+            "pytest → exit 0",
+            "ruff check → exit 0",
+            f"repo app · commit {'b' * 40}",
+            "deuda · falta cubrir `pytest -k lento → exit 1`",
+            'Resultado esperado · "Funciona" → cumple · app.py:1',
+            'Restricciones · "Sin red" → no verificable · no hay entorno',
+        ]})
+
+
 if __name__ == "__main__":
     unittest.main()
