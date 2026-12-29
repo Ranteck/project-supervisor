@@ -341,3 +341,24 @@ Decisiones de Denis tras la prueba final (por el supervisor, 2026-12-17): se ace
 - Merge a `main`: `f488946f382ead16dbb2d2da7a994d49aae913c6` (previo) → `a95e3d165030d55011c0a5479c1d2b76764c4060` (nuevo), fast-forward, pusheado. El rango no toca `supervisar-orca/`: no hace falta volver a fijar el release.
 - Después del merge: ninguno (la skill se lee desde la carpeta principal).
 - Comprobación en la carpeta principal: `metricas panel-claridad --json` da 19 de 19 dispatches de agy unidos, 653 pedidos, 7103406 de entrada nueva, 94182465 de caché y 853742 de salida → cumple. El rango 2026-12-14 a 2026-12-16 mantiene los totales sin Antigravity (prueba final, task_11b9d13e15fd) → cumple. Sin señal para volver atrás.
+
+## 2026-12-29 · traspaso · sesión b0de00d9-8963-429f-ba07-85eeeed49f43 · eco-propio
+
+Arreglo chico en `fix/eco-propio` (desde `main` eba01e8a), sin intent propio. Run `run_fe0ea99a4f21`. Plan aceptado:
+`.git/supervisar/plan-eco-propio.md` de la carpeta principal, con la medición, lo descartado y sus motivos.
+
+- **Aprobación:** Denis contestó «Si, hacelo. Esto esta validado con fable?» (`msg_5af4027e7848`). La repregunta `msg_ea51115a9a9a` la contestó
+  el supervisor con a): implementar ya y que Fable lo revise antes de integrar. No se pide el freno hasta aplicar o contestar lo que objete
+  Fable, y hay que avisarle el resultado al supervisor, que se lo cuenta a Denis.
+- **Hecho:** `5221f81d` (worker `ctx_8fdfdff69c35`): script `sin-eco`, `sin-mandar`, `supervisor.md`, README y tests. El orquestador leyó el
+  diff entero, sin hallazgos que frenen.
+- **Sin comprobar:** `sin-eco` con Orca real. Mirar que `check --full` traiga `from_handle` y `body`, y que la salida de `orca orchestration send`
+  con y sin `--json` y la de `responder` traigan el `msg_…`, porque así reconoce lo propio.
+- **Falta, en orden:** medir en un run descartable (20 envíos, 10 respuestas, 10 con correo ajeno en el medio; las sondas están en
+  `~/.cache/eco-propio/k/`); adversario y concilio; Fable, con el diff y esa medición (encargo en
+  `.git/supervisar/consultas/fable-eco-propio.md`; el 2026-12-29 no se lanzó por cuota, que se renueva a las 19:10); `/code-review medium`;
+  fila de `intent/deuda.md`; prueba final; turno de main al supervisor; `freno pedir`.
+- **Acuerdos con preguntas-por-canal (`run_ba0c469e776a`):** esto entra primero. Avisarle el SHA de `main` y que `sin-mandar` ya dicta `sin-eco`
+  al supervisor, así su tarea 5 no lo repite. Puede haber un conflicto menor en `supervisar/README.md`.
+- **Después del merge:** los pasos del plan (avisar a Denis antes de `claude plugin update`) y, a los tres días, repetir la cuenta: del 26 al
+  29/12 fueron 113 envíos propios y 99 volvieron.
