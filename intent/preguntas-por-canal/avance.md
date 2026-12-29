@@ -36,3 +36,8 @@ de fondo. Nada pusheado.
 ## 2026-12-29 · spec aceptado · sesión 930f60d0-041c-4897-bb2d-c19f558ea7bf
 Pestaña `term_92de8684-f0a0-46ca-9779-faf3657863b3`. Denis aprobó el spec con «a) Sí, lo acepto como está» (`msg_4778906c5108`, por el bot).
 Sigue la consulta a Fable (8.3) por el contrato de los avisos de REQ-3 y REQ-6.
+- **Consulta a Fable** (8.3): `ctx_2494e9942284`, `term_88853688-b91c-4ba2-a727-699c500e079e`, `claude-fable-5-2` en xhigh. La pregunta y la respuesta quedan en
+  `.git/supervisar/consultas/preguntas-por-canal-fable.md` y `…-fable-respuesta.md`. Mi elección, para contrastar: el plugin escribe qué preguntas
+  reconoció, `guardia` avisa por las que faltan, y las sueltas llegan como un mensaje con «a) Visto».
+- **Comprobado en los ítems 212 a 214** (`orca bot item show`, solo lectura): `description` es null y `doneMeans` trae la descripción entera, con su renglón
+  `Mensaje original: msg_…`; el título está bien. El 212 sigue en `needs_you`.
