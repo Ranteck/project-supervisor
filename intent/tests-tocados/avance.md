@@ -197,3 +197,7 @@ documenta en el README.
 2. Leer el diff, repetir la suite e integrar. Si el arreglo sale grande, otra pasada de `/code-review` solo sobre él.
 3. Traer `main` si avanzó y correr `pruebas.py mirar`: hoy solo `test_freno.py`, declarada.
 4. Prueba final con `assets/prueba-final.md` y, si aprueba, turno de `main` al supervisor, `freno pedir`, merge, «Después del merge» del plan y cierre.
+
+## 2026-12-29 · arreglo de las revisiones lanzado
+
+`ctx_5ae3c59824db` (Sonnet), worktree `tests-tocados-rev`, desde `ccd1fcc5`. `main` no avanzó respecto de esta rama.
