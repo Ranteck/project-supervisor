@@ -100,3 +100,16 @@ Cambio: interruptor de canales con otro nombre y en el acto. Plan aceptado: `pla
   orquestador. `canales.json` real, intacto.
 - `main` (`71bc4702`, falso-terminado) ya está integrado en la rama: `e3a3c016`. El release se refija después de los arreglos del paso 2.
 - Paso 2 en curso: adversario (`ctx_a5cc6b41e5a4`, worktree `ic-adversario`) y audits (`ctx_8a14064efe8e`).
+
+## 2026-12-29 · paso 2 del interruptor · adversario y audits
+
+- Adversario (`r_2cdf8c1485f3`, `8b298a12`): un hallazgo importante, a arreglar: un cambio hecho por el chat queda pegado si la relectura empezó durante el
+  toque (`h_fb184ddf83a6`).
+  causa: `channelsLockedThrough` ignoraba también las lecturas pedidas durante el toque, no solo las anteriores · capa: test · cambio: `external chat disable between save and a reread started during the tap must not stay stuck` (`adversario-canales.test.tsx`) falla antes y pasa después; `a late menu reply must not overwrite a newer refresh after an external disable` sigue pasando
+- Riesgo aceptado: una lectura iniciada durante el toque, o la del toque anterior al tocar dos veces seguidas, puede mostrar el estado viejo hasta la relectura
+  siguiente. Es una coincidencia corta, se corrige sola y lo guardado siempre es lo que se tocó. Distinguirlas pide sumar una marca de orden al contrato entre worker y panel.
+- Riesgo aceptado: el comentario del bot pasa de 8000 caracteres solo si el nombre de quien pregunta tiene casi ese largo.
+- Las preguntas ya publicadas con el texto viejo se siguen reconociendo: las marcas no comparan el comentario.
+- Audits de Unslop, Unslop-anything e Impeccable (`r_53ac5f3f68d8`): dos correcciones del README. A 320 px, con los tres canales, «Avisos por:» ocupa dos renglones y se lee
+  entero: riesgo aceptado por el nombre que eligió Denis. Lo que ya estaba antes va en `intent/deuda.md`.
+- Sin verificar: el panel dibujado por Orca con este código. Los PNG de los audits son una aproximación en HTML.

@@ -58,6 +58,8 @@
 | 15 | intent/aprender-de-fallas/intent.md cita msg_0607da370d36 como aceptación, y avance.md dice que se anuló; vale la de las 13:59:46Z (cambiar el intent pide el OK de Denis) | documentación | 1 | 2 | 1 | intent/aprender-de-fallas/ | — |
 | 15 | panel: con un aviso de la guardia, los textos hablan de quien preguntó y de abrir o reabrir su pestaña, que no existe (panel.tsx:371-379, 966-971, 1065, 1138) | código | 2 | 1 | 1 | intent/guardia-celular/ | — |
 | 15 | Con already_closed el panel dice «La pregunta ya se marcó como resuelta» aunque la haya retirado quien preguntó (decisión: anulada); además la siguió mostrando unos 20 s después de cerrada (2026-12-27) | código | 2 | 1 | 1 | intent/canales/ | — |
+| 15 | Menú de canales: la línea «Entrega:» aparece al prender uno y corre los interruptores de abajo (panel.tsx, ChannelSettings); reservar su altura | código | 2 | 1 | 1 | intent/menu-canales/ | — |
+| 15 | Menú de canales: el error al guardar queda al final, lejos del interruptor, repite el título y no dice qué hacer; el de estado inválido tiene tres redacciones | código | 2 | 1 | 1 | intent/menu-canales/ | — |
 | 12 | traza no muestra qué agente hizo una tarea si su terminal ya se cerró; metricas sí | código | 2 | 1 | 2 | intent/ | — |
 | 12 | metricas no cuenta el costo que informan los hooks de plugins sin tokens (US$ 13,7, probablemente una revisión) (Fable, msg_f347e0b92c83) | código | 2 | 1 | 2 | intent/ | — |
 | 12 | Los 30 conectores de claude.ai de la cuenta de ~/.claude siguen prendidos en todos los proyectos: relevar por cuenta y apagar los que no se usan | infraestructura | 2 | 1 | 2 | intent/menos-tokens/ | — |
@@ -82,3 +84,4 @@
 | 10 | el README de supervisar no dice que, si no se puede comprobar el panel tras un freno, queda además un aviso | documentación | 1 | 1 | 1 | intent/preguntas-al-panel/ | — |
 | 10 | repartir/SKILL.md:101 cita intent/revision-por-riesgo/reparto-workers.md, que al archivar pasó a intent/archivo/; es una regla, su cambio pide OK | documentación | 1 | 1 | 1 | intent/revision-por-riesgo/ | — |
 | 10 | traza --exportar: un puerto mal escrito en la URL o un servidor que no contesta HTTP termina en traceback en vez del evento de error | código | 1 | 1 | 1 | intent/ | — |
+| 10 | Menú de canales: sin el CLI de Orca, el cambio tarda más de un segundo y no hay aviso de «Guardando…» | código | 1 | 1 | 1 | intent/menu-canales/ | — |
