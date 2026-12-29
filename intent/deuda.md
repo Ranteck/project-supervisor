@@ -69,7 +69,7 @@
 | 12 | reconocer.py:97 shortcut para preguntas partidas en dos líneas (se compara solo por la segunda) | código | 2 | 1 | 2 | intent/preguntas-al-panel/ | — |
 | 12 | medir.py:67 shortcut para sesiones abiertas en subcarpetas o worktrees fuera de ~/orca/workspaces | código | 2 | 1 | 2 | intent/preguntas-al-panel/ | — |
 | 12 | cada ronda de la línea de tiempo recalcula los trabajos abiertos y crece con proyectos y trabajos (unos 30 s la primera lectura) | arquitectura | 2 | 2 | 3 | intent/observabilidad-panel/ | — |
-| 12 | El interruptor de canales del panel tarda 4 a 10 s en mostrar el cambio: espera una lectura completa de estado (medido el 2026-12-27); que cambie en el acto y la lectura llegue después | código | 2 | 1 | 2 | intent/canales/ | — |
+| 12 | El interruptor de canales del panel tarda 4 a 10 s en mostrar el cambio: espera una lectura completa de estado (medido el 2026-12-27); que cambie en el acto y la lectura llegue después | código | 2 | 1 | 2 | intent/canales/ | intent/menu-canales/intent.md |
 | 12 | Orca despierta al supervisor con cada pregunta: o decisión: que él mismo manda a su run: un turno de más por envío, sin opción de send que lo evite (visto el 2026-12-28 en dos proyectos) | código | 2 | 1 | 2 | intent/ | — |
 | 10 | La plantilla de prueba final no dice desde dónde se corre orca plugin check (va en supervisar-orca, no en la raíz) | documentación | 1 | 1 | 1 | intent/ | — |
 | 10 | README.md:58 de la raíz dice Orca >=1.4.260 y el manifiesto de supervisar-orca pide 1.4.306 | documentación | 1 | 1 | 1 | intent/panel-auditoria/ | — |

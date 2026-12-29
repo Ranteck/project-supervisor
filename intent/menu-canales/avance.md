@@ -92,3 +92,11 @@ Cambio: interruptor de canales con otro nombre y en el acto. Plan aceptado: `pla
 - El bot es el único canal de avisos: ninguna prueba toca `~/.local/state/supervisar/canales.json`; se usa un HOME temporal.
 - Este intent sigue abierto por la prueba manual de Telegram (2026-12-18): al terminar este cambio no se archiva sin que Denis lo decida.
 - Próximo: despachar el paso 1.
+
+## 2026-12-29 · paso 1 del interruptor
+
+- Aceptado: `0159ca217df4bc3b35e90963bf83d04d0f05a96c` (`task_7efc1570fd3d`, Antigravity `gemini-helium-high`). Los cuatro tests nuevos fallaron antes
+  del cambio por la causa esperada; después, `orca plugin test` 986/986, `orca plugin check` y la comparación de copias, corridos también por el
+  orquestador. `canales.json` real, intacto.
+- `main` (`71bc4702`, falso-terminado) ya está integrado en la rama: `e3a3c016`. El release se refija después de los arreglos del paso 2.
+- Paso 2 en curso: adversario (`ctx_a5cc6b41e5a4`, worktree `ic-adversario`) y audits (`ctx_8a14064efe8e`).
