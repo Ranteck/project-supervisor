@@ -5,7 +5,7 @@ Estado: borrador
 paso previo; el resto necesita un recibo de otro agente.
 
 ## Restricciones para todas las tareas
-- Biblioteca estándar. Errores con el formato de `freno`: 0 permite, 4 frena, 1 no se pudo.
+- Biblioteca estándar; errores con el formato y las salidas de `freno`.
 - `supervisar-orca/` no se toca.
 - Cada regla, con su caso sembrado (`REVIEW.md`).
 
@@ -63,13 +63,14 @@ Ensayo en un repo descartable, en foco y en `aislado`.
 | Reintentar no suma; legítima, restaurada y pregunta dan 1, 1 y 1 | 10 |
 
 ## Riesgos
+- El aviso del worker (REQ-11) no es un control: si calla, frena el REQ-3.
 - Los planes ya aceptados no tienen la sección: su prueba final destraba.
 - Rige en otro repo al mergear: el mensaje tiene que alcanzar.
 
 ## Entrega y vuelta atrás
-Antes de la prueba final: `main` traído, suites en verde y ensayo anotado en `avance.md`.
+Antes de la prueba final: `main` traído, suites verdes, ensayo en `avance.md`.
 Después del merge: avisar a los orquestadores activos; correr `pruebas.py cuenta` en los dos repos.
-Comprobación: en un clon descartable, un cambio sembrado frena y uno que solo suma pruebas pasa.
+Comprobación: en un clon, un cambio sembrado frena y uno que solo suma pruebas pasa.
 Señal para volver atrás: un cambio legítimo que no se puede destrabar siguiendo el mensaje.
 Cómo deshacer: `git diff --binary <previo> <nuevo> | git apply -R --index`, commit y push.
 
