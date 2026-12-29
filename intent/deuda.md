@@ -58,6 +58,8 @@
 | 15 | intent/aprender-de-fallas/intent.md cita msg_0607da370d36 como aceptación, y avance.md dice que se anuló; vale la de las 13:59:46Z (cambiar el intent pide el OK de Denis) | documentación | 1 | 2 | 1 | intent/aprender-de-fallas/ | — |
 | 15 | panel: con un aviso de la guardia, los textos hablan de quien preguntó y de abrir o reabrir su pestaña, que no existe (panel.tsx:371-379, 966-971, 1065, 1138) | código | 2 | 1 | 1 | intent/guardia-celular/ | — |
 | 15 | Con already_closed el panel dice «La pregunta ya se marcó como resuelta» aunque la haya retirado quien preguntó (decisión: anulada); además la siguió mostrando unos 20 s después de cerrada (2026-12-27) | código | 2 | 1 | 1 | intent/canales/ | — |
+| 15 | Menú de canales: la línea «Entrega:» aparece al prender uno y corre los interruptores de abajo (panel.tsx, ChannelSettings); reservar su altura | código | 2 | 1 | 1 | intent/menu-canales/ | — |
+| 15 | Menú de canales: el error al guardar queda al final, lejos del interruptor, repite el título y no dice qué hacer; el de estado inválido tiene tres redacciones | código | 2 | 1 | 1 | intent/menu-canales/ | — |
 | 12 | traza no muestra qué agente hizo una tarea si su terminal ya se cerró; metricas sí | código | 2 | 1 | 2 | intent/ | — |
 | 12 | metricas no cuenta el costo que informan los hooks de plugins sin tokens (US$ 13,7, probablemente una revisión) (Fable, msg_f347e0b92c83) | código | 2 | 1 | 2 | intent/ | — |
 | 12 | Los 30 conectores de claude.ai de la cuenta de ~/.claude siguen prendidos en todos los proyectos: relevar por cuenta y apagar los que no se usan | infraestructura | 2 | 1 | 2 | intent/menos-tokens/ | — |
@@ -69,7 +71,7 @@
 | 12 | reconocer.py:97 shortcut para preguntas partidas en dos líneas (se compara solo por la segunda) | código | 2 | 1 | 2 | intent/preguntas-al-panel/ | — |
 | 12 | medir.py:67 shortcut para sesiones abiertas en subcarpetas o worktrees fuera de ~/orca/workspaces | código | 2 | 1 | 2 | intent/preguntas-al-panel/ | — |
 | 12 | cada ronda de la línea de tiempo recalcula los trabajos abiertos y crece con proyectos y trabajos (unos 30 s la primera lectura) | arquitectura | 2 | 2 | 3 | intent/observabilidad-panel/ | — |
-| 12 | El interruptor de canales del panel tarda 4 a 10 s en mostrar el cambio: espera una lectura completa de estado (medido el 2026-12-27); que cambie en el acto y la lectura llegue después | código | 2 | 1 | 2 | intent/canales/ | — |
+| 12 | El interruptor de canales del panel tarda 4 a 10 s en mostrar el cambio: espera una lectura completa de estado (medido el 2026-12-27); que cambie en el acto y la lectura llegue después | código | 2 | 1 | 2 | intent/canales/ | intent/menu-canales/intent.md |
 | 12 | Orca despierta al supervisor con cada pregunta: o decisión: que él mismo manda a su run: un turno de más por envío, sin opción de send que lo evite (visto el 2026-12-28 en dos proyectos) | código | 2 | 1 | 2 | intent/ | — |
 | 10 | La plantilla de prueba final no dice desde dónde se corre orca plugin check (va en supervisar-orca, no en la raíz) | documentación | 1 | 1 | 1 | intent/ | — |
 | 10 | README.md:58 de la raíz dice Orca >=1.4.260 y el manifiesto de supervisar-orca pide 1.4.306 | documentación | 1 | 1 | 1 | intent/panel-auditoria/ | — |
@@ -82,3 +84,5 @@
 | 10 | el README de supervisar no dice que, si no se puede comprobar el panel tras un freno, queda además un aviso | documentación | 1 | 1 | 1 | intent/preguntas-al-panel/ | — |
 | 10 | repartir/SKILL.md:101 cita intent/revision-por-riesgo/reparto-workers.md, que al archivar pasó a intent/archivo/; es una regla, su cambio pide OK | documentación | 1 | 1 | 1 | intent/revision-por-riesgo/ | — |
 | 10 | traza --exportar: un puerto mal escrito en la URL o un servidor que no contesta HTTP termina en traceback en vez del evento de error | código | 1 | 1 | 1 | intent/ | — |
+| 10 | Menú de canales: sin el CLI de Orca, el cambio tarda más de un segundo y no hay aviso de «Guardando…» | código | 1 | 1 | 1 | intent/menu-canales/ | — |
+| 10 | Menú de canales: si la última lectura de proyectos falló, el interruptor espera la siguiente lectura completa (worker.ts, handler canales) | código | 1 | 1 | 1 | intent/menu-canales/ | — |
