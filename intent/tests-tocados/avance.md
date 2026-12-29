@@ -46,3 +46,6 @@ nombre de archivo; el script es `material-tests-tocados/rango.py`.
 **`falso-terminado` ya está en `main` (`71bc4702`)** y se trajo a esta rama; diff final leído. La lectura de chequeos pasó a
 `estado.leer_chequeos`, y `estado` tiene copia en `supervisar-orca/`: por eso las líneas `prueba tocada:` tienen que pasar sin
 cambiarlo. `cierre` toma como veredicto lo que traiga «→» o «no cumple», así que esas líneas no los admiten.
+
+**Turno de `main`** (supervisor, `msg_3087215175c5`): `falso-terminado` hasta su cierre, después `interruptor-canales` y luego
+`tests-tocados`. Pedírselo antes de `freno pedir`, y traer `main` de nuevo cuando entre `interruptor-canales`.
