@@ -70,3 +70,9 @@ medium, para ejecutarlo. Sin workers activos, despertadores ni procesos de fondo
 - **Preguntas abiertas:** ninguna.
 - **Lo próximo:** lanzar los pasos 1, 2 y 4 en paralelo, cada worker en su worktree con base en esta rama; el 3, tras aceptar el 1 y el 2. Después, la entrega 1 como dice
   el plan. Los pasos 5 a 8 se escriben después de esa entrega. tests-tocados sigue en curso: si entra antes a `main`, ver si pide declarar las pruebas que cambian (el paso 1 cambia una).
+
+## 2026-12-29 · ejecución, parte 1 · sesión 02eb69d7-4472-4fca-a5c6-336c376b2143
+- **Medido en los 225 ítems del bot:** 219 llevan el `msg_…` en la descripción, 3 solo en `doneMeans` (212 a 214) y 3 no lo llevan, todos cerrados. Hoy ninguna
+  pregunta abierta caería en «no se aplica». Hay 14 títulos repetidos.
+- **Lanzados en paralelo desde `b02b8bc7`:** paso 1 `ctx_ad80a3cfb766` (Antigravity, Opus 5.5), paso 2 `ctx_7888c24d5991` y paso 4 `ctx_2a5e67e2bd12` (`claude-personal`, Sonnet 5.6),
+  en los worktrees `preguntas-por-canal-p1`, `-p2` y `-p4`. Encargos en `.git/supervisar/briefs/ppc-paso<n>.md`.
