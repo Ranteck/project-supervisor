@@ -130,3 +130,18 @@ Pestaña `term_6eb6e331-294a-47c8-802e-1292602562c6`.
 - **Paso 9 aceptado** (`90eb1e1b`). Leí el diff y corrí `supervisar/tests` por archivo, de a 6: solo falla `test_catalogo.py`, hasta refijar el release. El worker sacó además un bloque que retiraba el
   episodio de Orca caído; no hacía nada, porque el reinicio ya limpia esos episodios. `guardia-envios/` queda en disco, sin uso; no lo borra el código.
 - **Entrega 1:** los cinco pasos (1, 2, 3, 4 y 9) aceptados. Sigue la revisión.
+
+## 2026-12-29 · traspaso · sesión 48e3b518-c20d-405b-a1f2-5c61a843e951
+Pestaña `term_6eb6e331-294a-47c8-802e-1292602562c6`. Traspaso por contexto, a `claude-personal`, effort medium. Nada pusheado. Sin workers activos, preguntas abiertas, despertadores ni procesos de fondo.
+- **Pasos 1, 2, 3, 4 y 9 aceptados e integrados.** `origin/main` sigue en `eba01e8a`, ya integrado. Los pasos 5 a 8 son de la entrega 2.
+- **Lo próximo, adversarios (sin lanzar):** dos en paralelo, con encargo y worktree listos sobre `1ed8489e`: `.git/supervisar/briefs/ppc-adv-plugin.md` en el worktree
+  `ppc-adv-plugin`, y `ppc-adv-guardia.md` en `ppc-adv-guardia`. Van con `repartir despachar --tipo adversario --sonnet-alcanza --worktree branch:Ranteck/ppc-adv-<parte> --spec-file <encargo>`, sin `--parent`.
+  A las 17:16 solo alcanzaba Gemini (85 % de las 5 horas).
+- **Después de las 19:10,** cuando renueva la cuota personal (estaba al 6 %): `/code-review high origin/main...HEAD` y `/pr-review-toolkit:review-pr tests errors comments types`, con `model: sonnet`. No tocan dinero ni
+  seguridad, pero sí pérdida de respuestas: decidir si van en Opus según `repartir`.
+- **Audits** de Unslop, Unslop-anything e Impeccable sobre `supervisar-orca/`: el panel no cambió; cambian las notas del bot (`bot.ts`, `noteText`) y el README.
+- **Al final:** registrar los hallazgos con `hallazgo revision`, arreglar, refijar el release en `supervisar/orca-catalog.json`, prueba final, freno (cambia `SKILL.md`), turno de `main` con el SHA y merge.
+- **Descartado:** cambiar la retención de marcas a 24 h por los orquestadores caídos; el aviso es cierto y el plan lo pide.
+- **Sin verificar:** nada probado contra el bot real; que el arreglo recupere el ítem 212 se mira después del merge.
+- **Pruebas:** la suite del plugin tarda 4 a 5 minutos y no se puede correr por archivo (`ENOTDIR`); `supervisar/tests`, por archivo con `xargs -P 6`, 3 minutos y medio. Correr las dos a la vez si la carga lo permite: la
+  PC tiene 16 núcleos, pero con mucha carga fallan por el tope de 5 s pruebas del panel.
