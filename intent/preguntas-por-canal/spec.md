@@ -13,8 +13,8 @@ Parte 1, respuestas perdidas:
   de dos preguntas abiertas.
   Origen: «Denis se entera».
 - REQ-3 MUST: si a los 10 minutos, con el bot prendido, una pregunta sigue abierta y sin ítem reconocible, aunque no se
-  haya podido mandar, sale un aviso con el proyecto y la pestaña, sin el texto: en la PC, por Orca con «a) Visto», y con un
-  push de Claude, anotado como pedido. Uno por pregunta, juntas si coinciden; un aviso que falla no genera otro.
+  haya podido mandar, sale un aviso con el proyecto y la pestaña, sin el texto: en la PC y por Orca con «a) Visto».
+  Uno por pregunta, juntas si coinciden; un aviso que falla no genera otro.
   Origen: «sin mirar el panel».
 
 Parte 2, control de preguntas:
@@ -74,4 +74,7 @@ Entrega:
 
 ## Concerns
 - Unos 5 avisos por día; una pregunta retórica también avisa.
-- Con el bot caído, seguro es solo el aviso de la PC: el push de Claude llegó 1 de 7 veces el 27/12.
+- Con el bot caído, el aviso se ve en la PC y en la lista del panel; con Orca caído, solo en la PC. Denis lo aceptó el 2026-12-29.
+
+## Cambios
+2026-12-29: REQ-3 y el concern del bot caído, sin el push de Claude. Denis: «b) si, saca lo de haiku» (`msg_89f15a6ffb3c`, a `msg_9d6da5870127`).

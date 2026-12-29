@@ -72,6 +72,17 @@ Después de T1 y T2. **Files:** `bot-worker.ts`, `supervisar-orca/README.md`. Te
 **Files:** create `intent/preguntas-por-canal/medir.py` y `test_medir.py`. Usa `intent/preguntas-al-panel/medir.py` para las preguntas solo en un chat.
 - [ ] `medir.py --desde <fecha> --inbox <json> --items <json>`: cuántas respuestas del bot revisó y cuáles no llegaron. Sin datos no informa cero. Con los ítems del 2026-12-29 encuentra las perdidas. Commit.
 
+### Task 9: sacar el push de Claude de `guardia` (REQ-3)
+Después de T2; se suma a la entrega 1. Denis: «b) si, saca lo de haiku» (`msg_89f15a6ffb3c`).
+**Files:** `guardia`, `supervisar/README.md`, `SKILL.md` (la frase de la guardia), `escenarios.md`, y `estado` en sus dos copias solo si su texto nombra el celular. Tests: `test_guardia.py`,
+`test_adversario_guardia.py`, `test_estado.py`.
+- [ ] Sale de todos los avisos: `enviar-push`, su lanzador, sus reintentos y lo que quede sin uso. La notificación de la PC y el envío por Orca, con sus reintentos, siguen iguales.
+- [ ] «Sin entregar» pasa a ser: un aviso que sale por Orca y cuyo episodio termina sin que Orca lo haya aceptado en un proyecto con supervisor; y el de Orca caído, si falla la notificación de
+  la PC. Un reinicio resume lo anterior, como hoy. Las filas ya guardadas se conservan y se limpian igual.
+- [ ] Tests: un `guardia.json` con episodios que traen `push` en cada estado se lee sin error, sin repetir avisos y sin quedar trabado un `reinicio`; ningún aviso lanza `claude`; las dos
+  definiciones de arriba y sus casos sanos.
+- [ ] Implementar, correr `python3 tests/ci.py supervisar/tests`, commit.
+
 **Entrega 1:** adversario, `/code-review high`, `pr-review-toolkit`, audits de Unslop, Unslop-anything e Impeccable, release refijado, prueba final y merge.
 
 ## Parte 2: control de preguntas

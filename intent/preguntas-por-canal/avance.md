@@ -89,3 +89,5 @@ medium, para ejecutarlo. Sin workers activos, despertadores ni procesos de fondo
   Para la tarea 5: el comando que dicta `sin-mandar` tiene que nombrar su script si el supervisor pasa a usarlo. Los avisos de `guardia` tienen que seguir despertando al supervisor.
 - **Paso 2 aceptado** (`1e6bd031`). Probado además en seco con el `estado` real de cinco proyectos, sin mandar nada: deja afuera los «a) Visto» y los textos libres. Mientras vive `bot-relevo`, una
   pregunta nueva no suma otro aviso, como pide el contrato 1. Riesgo aceptado: una pregunta en conflicto de un orquestador caído entra al universo; solo avisaría si el bot nunca la mostró.
+- **Sin push de Claude en `guardia`** (`msg_453221fa4e3a`, del supervisor; decisión de Denis en `msg_89f15a6ffb3c`, comprobada en la bandeja): enmendados REQ-3 y su concern, y sumada la tarea 9 a la
+  entrega 1. «Sin entregar» dependía del push; ahora lo define el envío por Orca (tarea 9). `SKILL.md` cambia una frase que nombra el celular: pasa por el freno al integrar.
