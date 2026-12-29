@@ -166,3 +166,4 @@ Pestaña `term_892e5a67-8348-4f9c-92b3-38a5acd90848`.
     respuesta sin nota; una lectura fallida apagaba el emparejado en todos los chats; dos lecturas de `doneMeans`; un docstring. Se suman dos tests de casos normales que nada cubría.
   - **Riesgo aceptado:** una repregunta igual a otra ya cerrada que nunca tuvo ítem, si además el bot omite el `msg_…`, sale como ambigua. No se aplica, y el ítem lo dice.
 - **Arreglos lanzados:** paso 1 `ctx_4606ac52082f` (`ppc-rev-plugin`) y paso 2 `ctx_8998515e80f4` (`ppc-rev-guardia`).
+- **Arreglo del paso 2 aceptado** (`7c99bea3`). Leí el diff y corrí las pruebas de `guardia` y de `medir.py` sobre la rama integrada, en verde. El worker corrió `supervisar/tests` entera: solo falla `test_catalogo.py`.
