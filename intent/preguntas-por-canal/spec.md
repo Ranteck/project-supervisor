@@ -13,8 +13,9 @@ Parte 1, respuestas perdidas:
   de dos preguntas abiertas.
   Origen: «Denis se entera».
 - REQ-3 MUST: si a los 10 minutos, con el bot prendido, una pregunta sigue abierta y sin ítem reconocible, aunque no se
-  haya podido mandar, sale un aviso a la PC y al celular que no pasa por el bot, con el proyecto y la pestaña,
-  sin el texto. Una vez por pregunta; las juntas van en uno.
+  haya podido mandar, sale un aviso con el proyecto y la pestaña, sin el texto: en la PC, por Orca con «a) Visto», y un
+  pedido de push de Claude, que no se anota como entregado. Una vez por pregunta; las juntas van en uno. Un aviso que
+  falla no genera otro.
   Origen: «sin mirar el panel».
 
 Parte 2, control de preguntas:
@@ -50,7 +51,7 @@ Entrega:
 ### Distinto o ausente (REQ-2, REQ-3)
 - GIVEN un ítem con otra opción, o ninguno
 - WHEN Denis contesta, o pasan 10 minutos
-- THEN el ítem lo dice, o llega el aviso al celular
+- THEN el ítem lo dice, o sale el aviso en la PC y por Orca
 
 ### Ventana (REQ-4, REQ-5)
 - GIVEN solo el canal `bot`
@@ -70,8 +71,8 @@ Entrega:
 ## Enfoques
 - **Reconocer lo que Denis ve**, en vez de corregir la instrucción, que depende del modelo, o crear el ítem por código, que
   Orca rechaza.
-- **Avisar tarde en las sueltas**, en vez de frenarlas: de 90 preguntas desde el 22/12, 51 se contestaron en 10 minutos.
+- **Avisar tarde en las sueltas**, en vez de frenarlas: 51 de 90 preguntas se contestaron en 10 minutos.
 
 ## Concerns
-- Serían unos 5 avisos por día. Una pregunta retórica también avisa.
-- El aviso al celular gasta cuota de Claude; sin cuota, llega solo a la PC.
+- Unos 5 avisos por día; una pregunta retórica también avisa.
+- Con el bot caído, al celular solo queda el push de Claude, que el 27/12 llegó 1 de 7 veces: seguro, solo el de la PC.

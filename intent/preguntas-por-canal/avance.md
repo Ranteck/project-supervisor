@@ -13,3 +13,6 @@
   todos: dos preguntas con el mismo texto, las que no se pudieron mandar, la respuesta escrita en el aviso, la ventana con panel y bot
   prendidos, las ya contestadas, el alcance de la medida y los orígenes.
 - **Para el plan:** cómo se mandan los avisos de REQ-3 y REQ-6 es un contrato entre componentes; va a Fable (8.3) antes de los workers.
+- **Corrección del supervisor** (`msg_9a34763d45bf`): REQ-3 prometía un aviso al celular por el push de Claude, que el 2026-12-27 llegó 1 de 7
+  veces (`intent/archivo/guardia-celular/`). Ahora sale en la PC, por Orca con «a) Visto» y con un push que se anota como pedido. `estado` ya
+  reconoce esa opción única como aviso de la guardia. La pregunta `msg_b23cd948adf7` se reemplaza.
