@@ -84,7 +84,8 @@ def revisar(desde, ids, replies, retiradas, items):
     for dato in items:
         item, eventos = dato["item"], dato["events"]
         numero = int(item["number"])
-        primera = (item.get("description") or item.get("doneMeans") or "").split("\n", 1)[0]
+        descripcion = item.get("description") or ""
+        primera = (descripcion if descripcion.strip() else item.get("doneMeans") or "").split("\n", 1)[0]
         marca = re.fullmatch(r"Mensaje original: (msg_\w+)\s*", primera)
         msg = marca[1] if marca else "-"
         if item.get("lastEventId") and item["lastEventId"] not in {e["id"] for e in eventos}:
