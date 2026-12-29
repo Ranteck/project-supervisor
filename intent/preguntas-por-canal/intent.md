@@ -1,5 +1,5 @@
 # Intención: que toda pregunta salga por el canal elegido y ninguna respuesta se pierda
-Autor: Denis · Estado: borrador · Fecha: 2026-12-29
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-29
 
 ## Problema
 Denis (2026-12-29): «me estoy dando cuenta que algunos no usan el bot si no les decis y usan el panel. Algunos
@@ -16,7 +16,7 @@ supervisores?». Aprobó «Sí, las dos cosas» (`msg_b4a39f339324`):
   eligió, sin avisarle a cada supervisor.
 - Si una sesión suelta de un proyecto con supervisor pregunta y él no contesta ahí, le llega un aviso por su canal
   con la pestaña. No la frena.
-- Medida (propuesta): a los siete días de instalada cada parte, ninguna respuesta perdida y ninguna pregunta que quedó
+- Medida: a los siete días de instalada cada parte, ninguna respuesta perdida y ninguna pregunta que quedó
   solo en un chat.
 
 ## Usuarios y sistemas afectados
@@ -42,4 +42,5 @@ Las responde el orquestador en el spec:
 - Por dónde se avisa cuando lo que falla es el bot.
 
 ## Cambios
-Al aceptarlo, Denis amplía lo que eligió el 2026-12-24 (`msg_1cde5ae41e30`: solo supervisor y orquestadores).
+2026-12-29: Denis lo aceptó como está (`msg_8958233dec80`, a). Amplía lo que eligió el 2026-12-24 (`msg_1cde5ae41e30`:
+solo supervisor y orquestadores).
