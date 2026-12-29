@@ -107,11 +107,12 @@ archivos existentes. Conservá archivos, orden de trabajo, riesgos y prueba.
 La tabla "Tests a escribir" vincula cada test con los REQ que cubre: todo REQ MUST necesita al
 menos un test. En `## Pruebas existentes que cambian`, listá `` - `<ruta>`: <motivo> `` (una ruta
 por línea, exacta, sin llaves ni comodines) o `Ninguna.`: lo no declarado frena al integrar y lo
-agregado después de la aprobación no cuenta. En segundo plano declara solo un `plan.md` con la firma
+agregado después de la aprobación no cuenta. En un renombre se declara la ruta vieja. En segundo plano declara solo un `plan.md` con la firma
 vigente. `Señal para volver atrás:` se fija antes de entregar, y todo lo de `Antes de la prueba final:` tiene que poder
 comprobarse en el commit; lo que cambia la máquina va en `Después del merge:`.
 En foco, si writing-plans produce el plan, manda su formato, incluidos los detalles que
-pida, y se guarda acá; el plan igual debe llevar la trazabilidad REQ → test y la aprobación
+pida, y se guarda acá; el plan igual debe llevar la sección `## Pruebas existentes que cambian`, con ese
+encabezado exacto, la trazabilidad REQ → test y la aprobación
 explícita del usuario antes de implementar.
 
 ```markdown
