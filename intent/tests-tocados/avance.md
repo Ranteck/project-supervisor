@@ -138,3 +138,13 @@ fecha del commit si la cambió después de arrancar.
 
 Suite completa verde sobre la rama integrada (1990 pruebas, 0 fallas, 13 excluidas, 1 salteada). El paso 4 espera cuota: ninguna cuenta
 permitida alcanzaba a las 16:22; Gemini se renueva a las 16:53. Su worktree es `tests-tocados-p4`.
+
+## 2026-12-29 · paso 4 integrado, paso 5 lanzado
+
+Paso 4 (`ctx_02405c8f04e5`, Gemini, commit `b39777da`): diff leído entero y suite completa repetida en verde sobre el mismo árbol. Hook, medido por el
+worker: 0,10 s sin pruebas tocadas y 0,42 s en el peor caso, con 265 entradas de reflog. Cambió cuatro datos de `test_freno.py`: ahora el PR falso
+trae `baseRefName`, sin el cual no se integra. Paso 5 en `ctx_696b2bab0f33`, worktree `tests-tocados-p5`, con el encargo en
+`material-tests-tocados/encargo-paso5.md`.
+
+**A saber:** desde `aislado`, `mirar --rama` sin frenos no lista las declaradas; `mirar` sin `--rama` sí. Un PR frenado no se anota en la cuenta
+hasta correr `mirar --rama`.
