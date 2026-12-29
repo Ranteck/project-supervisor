@@ -138,3 +138,14 @@ prueba final: aprueba · commit 02c3cbeff548f095a93b69f35efd564b2a1aefe6
 - Revisión de cierre contra el intent: todo cumple, menos dos puntos no verificables: la prueba manual de Telegram, pendiente por decisión de Denis (2026-12-18), y el panel
   dibujado por Orca, que se mira después del merge.
 - causa: faltaba la capa en la falla del 2026-12-18 sobre Telegram; ya está completa.
+
+## 2026-12-29 · traspaso · sesión dcf8a570-75dd-45e4-9146-9619fa482ac9
+
+- Hecho: pasos 1 a 3 aceptados y prueba final aprobada en `02c3cbef`. Desde ahí solo cambió `intent/`. Rama sin push; `main` y `origin/main` en `71bc4702`.
+- El turno de `main` es de este run (`msg_f2dbbb3b1db4`). El supervisor pidió el SHA antes del freno para leer el diff: se le mandó al traspasar; falta su respuesta.
+- Sin correr: `python3 tests/ci.py intent` y `supervisar/tests/test_catalogo.py` después de los últimos commits de `intent/` (la corrida se cortó por el traspaso, sin fallas a la vista).
+- Decidido: no cargar la rama en el Orca en vivo para sacar la captura, porque podría sumar otro worker sobre el bot. La captura real va después de `orca plugin update`.
+- Lo próximo: esas dos pruebas; con la respuesta del supervisor, `freno pedir --operacion integrar --destino main`; con el OK de Denis, merge, push y los pasos de «Entrega y vuelta atrás» de
+  `plan-interruptor.md`: `contentHash` instalado `5d99b0a5…`, `panel.refresh` con `success`, captura del panel y `duration_ms` de `panel.channels` cuando Denis toque el interruptor.
+- Después: limpiar los worktrees `ic-adversario` y `ic-prueba-final`, con sus ramas `Ranteck/…`. El intent no se archiva: sigue abierto por la prueba manual de Telegram.
+- Workers: los cinco terminaron. Hallazgos abiertos: ninguno; los riesgos aceptados están arriba.
