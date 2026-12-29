@@ -83,3 +83,5 @@ medium, para ejecutarlo. Sin workers activos, despertadores ni procesos de fondo
   pide aplicarla, porque el ítem mostraba lo que se mandó, y la fila del plan lo impedía. Lo decidió el orquestador con esa evidencia.
 - **Corte por cuota** (15:16): Antigravity rechazó pedidos con el medidor en 24 %. Relanzados con `claude-personal`, Sonnet 5.6: paso 1 `ctx_1b599a3e1a27` (`task_071cbb93964f`, reemplaza a
   `task_d45aaf1520f2`, que no llegó a escribir código) y el arreglo del paso 4 `ctx_9625bc6fd2cc`. Las decisiones sobre el paso 1 están en su encargo, `.git/supervisar/briefs/ppc-paso1.md`.
+- **Paso 4 aceptado** (`c158278c`). Desde el 2026-12-29: 59 revisadas, 8 sin llegar (167, 168, 171, 172, 182, 200, 213, 214), 2 antes por otra vía, 1 retirada (169), 3 sin revisar.
+  Es la base contra la que se compara a los siete días de la entrega 1. La receta de `--help` se corre con bash: en zsh trae solo 100 ítems.
