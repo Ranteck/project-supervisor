@@ -127,3 +127,6 @@ Pestaña `term_6eb6e331-294a-47c8-802e-1292602562c6`.
 - **Paso 9:** se relanza a las 16:57 con Gemini (renueva 16:53) o, si no alcanza, a las 19:16.
 - **Paso 9 relanzado** (16:58): `ctx_398be62806f7`, Antigravity `gemini-helium-high`, `term_c0d9a3ab-1e84-4e04-8f98-dea7e04626fe`, mismo worktree. Sigue desde el trabajo a medias, con copia en
   `.git/supervisar/briefs/ppc-paso9-a-medias.patch`.
+- **Paso 9 aceptado** (`90eb1e1b`). Leí el diff y corrí `supervisar/tests` por archivo, de a 6: solo falla `test_catalogo.py`, hasta refijar el release. El worker sacó además un bloque que retiraba el
+  episodio de Orca caído; no hacía nada, porque el reinicio ya limpia esos episodios. `guardia-envios/` queda en disco, sin uso; no lo borra el código.
+- **Entrega 1:** los cinco pasos (1, 2, 3, 4 y 9) aceptados. Sigue la revisión.
