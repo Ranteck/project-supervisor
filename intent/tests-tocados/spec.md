@@ -1,5 +1,5 @@
 # Spec: tests-tocados (desde intent.md 2026-12-28, enmendado el 2026-12-29)
-Estado: borrador
+Estado: aceptado
 
 «Prueba»: archivo con ese nombre o en una carpeta de pruebas. Los documentos no, salvo los escenarios.
 
