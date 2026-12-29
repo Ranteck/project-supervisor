@@ -5,7 +5,7 @@ Autor: Denis · Estado: borrador · Fecha: 2026-12-29
 Denis (2026-12-29): «me estoy dando cuenta que algunos no usan el bot si no les decis y usan el panel. Algunos
 proyectos, hay forma de poner eso en codigo, asi es deterministico y no depende de andar avisandole a cada uno de los
 supervisores?». Aprobó «Sí, las dos cosas» (`msg_b4a39f339324`):
-1. El bot pierde respuestas. Ese día guardó mal tres preguntas de cuatro; dos respuestas no llegaron, sin aviso.
+1. El bot pierde respuestas. Ese día guardó mal 3 de 25 preguntas; dos respuestas no llegaron, sin aviso.
 2. El control de preguntas sueltas en el chat siempre nombra al panel y no cubre las ventanas de opciones ni las
    sesiones sueltas.
 
