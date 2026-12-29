@@ -148,3 +148,15 @@ trae `baseRefName`, sin el cual no se integra. Paso 5 en `ctx_696b2bab0f33`, wor
 
 **A saber:** desde `aislado`, `mirar --rama` sin frenos no lista las declaradas; `mirar` sin `--rama` sí. Un PR frenado no se anota en la cuenta
 hasta correr `mirar --rama`.
+
+## 2026-12-29 · paso 5 integrado, paso 6 lanzado
+
+Paso 5 (`ctx_696b2bab0f33`, commit `f2ca4f3d`): diff leído entero, 148 pruebas de skills, textos y `test_pruebas` repetidas en verde; el worker corrió la
+suite completa (2002, 0 fallas). Los escenarios E150 a E153 no se corrieron todavía. `mirar` sobre esta misma rama: solo `test_freno.py`,
+declarada, salida 0. El plan suma `repartir/SKILL.md`, que cambió en el paso 2.
+
+Paso 6 en dos encargos paralelos: adversario `ctx_e937e73dfc58` (`tests-tocados-p6a`) y ensayo real `ctx_58158ef13c43` (`tests-tocados-p6b`), los dos
+en Gemini. Informes en `material-tests-tocados/{adversario,ensayo}.md`.
+
+**Próximo:** verificar los hallazgos en el código y registrarlos con `hallazgo revision`; arreglar; E150 a E153; `/code-review`, `/pr-review-toolkit`, traer `main`,
+prueba final, turno de `main` al supervisor y `freno pedir`.

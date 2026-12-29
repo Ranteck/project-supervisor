@@ -12,7 +12,7 @@ declarado pasa sin paso previo; el resto necesita un recibo, que da `pruebas.py`
 ## Archivos que cambian
 - Crear `supervisar/skills/supervisar/scripts/pruebas.py` y `supervisar/tests/test_pruebas.py`.
 - En `supervisar/skills/supervisar/scripts/`: `freno` y `firma` (la comprobación de autoría pasa a una función).
-- `supervisar/skills/repartir/scripts/repartir` y `supervisar/skills/repartir/assets/reparto.json`.
+- `supervisar/skills/repartir/`: `SKILL.md`, `scripts/repartir` y `assets/reparto.json`.
 - Textos: `orquestar/skills/orquestar/SKILL.md`, `orquestar/agents/{ejecutor,mecanico}.md`,
   `ai-native-sdlc/skills/ai-native-sdlc/SKILL.md` (plantilla del plan), y en `supervisar/`: `README.md`,
   `skills/supervisar/orquestador.md`, `skills/supervisar/assets/{prueba-final,segundo-plano}.md`.
