@@ -290,3 +290,6 @@ causa: la prueba se hizo con Denis en la PC y Orca no manda el push al celular e
 - 14:40: Denis dejó el bot apagado por ahora («b) Más tarde, dejalo apagado», `msg_a6a2c4f751da`, informado en `msg_3a16477effb9`). No salió ningún
   aviso de prueba y se retiró la pregunta `msg_19b20a7c0288`. El lanzador vence solo cerca de la 01:28 del 29/12 y no se renueva.
 - Para retomar: cuando el supervisor avise que el bot está prendido, correr `armar.sh <repo> <run del supervisor>` y dejar la PC bloqueada 5 minutos.
+
+## 2026-12-29 · prueba real armada de nuevo · run run_ebb645020610
+- Denis prendió el bot (`msg_a9ea092561a4`). El lanzador quedó armado a las 09:20 por 12 h; la pregunta con los pasos es `msg_36b6bc1cda6d`.
