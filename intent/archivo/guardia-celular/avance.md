@@ -314,3 +314,7 @@ Motivo: umbral de contexto. La prueba real aprobó y el registro está en `main`
 - El `contentHash` instalado no se volvió a leer hoy; el último dato es el del 27/12, igual al del release de entonces.
 - Hallazgos abiertos: los de `intent/deuda.md` con origen `intent/guardia-celular/`.
 - Pestañas muertas de este intent: `term_72be476a` (orquestador viejo) y `term_4d53d8b2` (adversario).
+
+## 2026-12-29 · limpieza y archivo · run run_ebb645020610
+- Denis: «a) Sí, borralas» (`msg_569e734c68e1`, a `msg_5b58daa2ad75`). Se borraron el worktree, sin `--force`, y la rama `Ranteck/guardia-celular-adversario` (`85a7ccda`).
+- Comprobación de la entrega: el `contentHash` instalado es igual al del release de `supervisar/orca-catalog.json` (`63f32c3e…`).
