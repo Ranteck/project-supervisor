@@ -457,3 +457,29 @@ rechaza `new-chat`: no sacarle ese control ni correr sus comandos en la pestaña
 - Denis: «b) En la PC, y me alcanza así» (`msg_b87931db6719`, b; respuesta `msg_ba7c9790d804`). Queda en `## Cambios` del intent. Relé parado y pestañas de prueba cerradas. Plan al
   día con lo construido. Paso 5 aceptado. El celular en sí queda sin verificar; el bot sigue prendido por decisión de Denis.
 - Prueba final lanzada sobre este commit, en `bcp-final`. Con `aprueba`: registrar, avisarle al supervisor antes de pedir integrar, freno, merge y `Después del merge:`.
+
+## 2026-12-29 · traspaso · sesión 24254c15-ff44-44c0-a943-b77b2b45e1a5
+
+**Hecho:** pasos 1 a 6 aceptados, `main` (`e2b8d65e`) integrado, release fijado (`dae11d87`), prueba con el bot real aceptada por Denis. Sin pushear.
+
+**En curso:** la prueba final sobre `da26c37e` (Claude personal, Sonnet 5.6 medium, `ctx_9b60efdeeedf`, terminal `term_7e0abb61-52c1-4e0c-93b0-73febeeebb02`, worktree `bcp-final`, brief
+`~/.cache/bot-como-panel/prueba-final.md`). No relanzarla: su entrega llega a la bandeja del run. No correr nada en `bcp-final` mientras tanto.
+
+**Lo próximo:**
+1. Registrar su `body` acá con el título que pide el paso 8 de `orquestador.md`, sumar sus líneas `deuda · …` con `scripts/deuda agregar`, y anotarla con `hallazgo revision`. Si falla:
+   línea de causa, arreglo como hija de la prueba final y otra prueba final.
+2. Con `aprueba`, avisarle al supervisor antes de pedir integrar y publicar: quiere leer el diff antes de recomendarle a Denis (`msg_25445416416f`). El turno de `main` es nuestro; si `main`
+   avanzó, traerlo antes.
+3. `freno comprobar` y, si pide OK, `freno pedir` para integrar y publicar, con la salida exacta como `pregunta:` y su gate. Denis usa solo el bot, y el instalado rechaza el texto propio: contesta con el botón.
+4. Merge en `main` anotando el SHA previo, push, y `Después del merge:` con su `Comprobación:` del plan. El bot instalado cambia recién con `orca plugin update`: avisarle al supervisor antes.
+5. Limpieza (`bcp-final` y su rama, después de integrar), archivo, `cierre:`.
+
+**A tener en cuenta:**
+- El intent tiene una entrada nueva en `## Cambios`, con la respuesta textual de Denis: la prueba se dio por buena en la PC. El celular en sí quedó sin verificar.
+- El bot sigue prendido por decisión de Denis y es su único canal de avisos: no pausarlo, tampoco al terminar.
+- Los ítems 165, 166 y 170 ya no tienen relé: un comentario nuevo ahí no llega hasta que haya otro. El plugin instalado no los conoce.
+- La CI completa corre en unos 10 minutos con `bash ~/.cache/bot-como-panel/partes2.sh "$PWD" <logs>`.
+
+**Límites del encargo:** los del traspaso de la sesión 6a2e3c24, enteros, salvo «sin código hasta el plan aceptado», ya cumplido.
+
+**Abierto:** el worker de arriba. Ninguna pregunta sin respuesta, gate, despertador ni proceso de fondo.
