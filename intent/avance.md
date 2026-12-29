@@ -378,4 +378,16 @@ control y 8 ajenos).
 
 - El agregado de volver a leer enseguida, que faltaba medir, alcanza: 18 de 18 (`segundo_check`).
 - `check --full` trae `from_handle` y `body`, y las tres salidas (`send` con y sin `--json`, y `responder`) traen el `msg_…`.
-- Datos y scripts: `~/.cache/eco-propio/s/` (`med.py`, `ver.py`, `log.jsonl`).
+- Datos y scripts: `~/.cache/eco-propio/s/` (`med.py`, `ver.py`, y `1/` con los datos de esta corrida).
+
+### 2026-12-29 · adversario de `sin-eco` · run_fe0ea99a4f21 · task_3a5324b0141f
+
+Aprobado con cambios (Gemini, `r_06a66ab630e3`). Siete importantes, corregidos en `aa075186` (worker `ctx_f1f990733f59`) y `45ed9acc`: correo leído sin
+mostrar (id ajeno citado en la salida, comando que no arranca, corte a mitad, segunda lectura de más de 5 s), campos omitidos y receptor que quedaba vivo
+(SIGHUP, segunda señal). Riesgo aceptado, tres menores: stderr cerrado, stdout cerrado y receptor que devuelve solo un salto de línea.
+
+Segunda medición con Orca real sobre `45ed9acc` (run descartable `run_d154533ad20c`): 25 casos, ningún eco y ningún mensaje ajeno perdido (9 mostrados,
+4 avisados por Orca); los 2 controles volvieron.
+
+Falta: Fable (19:14), concilio (20:24, cuando se renueva Codex), `/code-review medium`, fila de `intent/deuda.md`, suites completas, prueba final, turno de
+main y `freno pedir`. Encargos en `.git/supervisar/consultas/` de la carpeta principal.
