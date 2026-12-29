@@ -160,4 +160,4 @@ Pestaña `term_892e5a67-8348-4f9c-92b3-38a5acd90848`.
 - **Arreglos lanzados** (Gemini `gemini-helium-medium`), en los worktrees de los adversarios: paso 1 `ctx_7d226b39c548` (`ppc-adv-plugin`) y paso 4 `ctx_d64c4d2ed48d` (`ppc-adv-guardia`).
 - **Arreglo del paso 4 aceptado** (`4b10211b`). Leí el diff y corrí sus pruebas y las nuevas de `guardia`: 22 de 22. El worker corrió `supervisar/tests` entera: solo falla `test_catalogo.py`.
 - **Arreglo del paso 1 integrado** (`c7b7a0f8`). Leí el diff. El worker vio 1039 de 1039 en el plugin. En mi corrida, con las pruebas de Python a la vez, solo falló por tiempo la del panel
-  (`adversario-panel.test.tsx:671`); la repito sola. Decisión: una pregunta ya respondida que sigue abierta conserva su ítem, aunque el bot lo haya reusado.
+  (`adversario-panel.test.tsx:671`). Repetida sola: 1039 de 1039. Decisión: una pregunta ya respondida que sigue abierta conserva su ítem, aunque el bot lo haya reusado.
