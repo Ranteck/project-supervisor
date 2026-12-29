@@ -109,3 +109,13 @@ Pestaña `term_2e5a6e6e-c828-4bb0-a7ac-062e926fded2`. Traspaso por contexto, a `
 - **Cuota:** la personal estaba al 85 % de las 5 horas y renueva 19:10; Codex, cerca de 30 % y renueva 20:22; Antigravity, agotado hasta 20:10 aunque el medidor diga otra cosa. Si se corta, relanzar con `--retry-of`.
 - **Pruebas de `supervisar/tests`:** por archivo y en paralelo (`xargs -P 6`) tardan 3 minutos y medio; `test_catalogo.py` falla hasta refijar el release.
 - **Lo próximo:** aceptar el 1, lanzar el 3, revisar el 9 e integrarlo, y cerrar la entrega 1 como dice el plan. `SKILL.md` cambia en el paso 9, así que el freno puede pedir el OK de Denis.
+
+## 2026-12-29 · ejecución, parte 1 · sesión 48e3b518-c20d-405b-a1f2-5c61a843e951
+Pestaña `term_6eb6e331-294a-47c8-802e-1292602562c6`.
+- **Paso 1 integrado** (`e1fac661`, `b8d727f1`), todavía sin aceptar. `b8d727f1` conserva en un reintento las respuestas ya rechazadas; el worker vio 1014 de 1014. En mi corrida, 1013 y una falla por tiempo
+  (5 s) en `test/adversario-panel.test.tsx:671`, que esta rama no toca; carga de la PC, 31. Falta verla en verde.
+- **Falta en el paso 1:** una pregunta sin botones, con las opciones solo en el texto, se aplicaba aunque el ítem las mostrara cambiadas. REQ-2 lo prohíbe: se exige el bloque completo, como en los recortados.
+  No rechaza nada que antes se aplicara. Lo arregla un subagente en `preguntas-por-canal-p1`.
+- **Paso 3 lanzado** con un subagente (`ejecutor`, Sonnet) en `preguntas-por-canal-p3`, porque ninguna bolsa habilitada alcanzaba. Encargo: `.git/supervisar/briefs/ppc-paso3.md`.
+- **Paso 9 cortado por cuota de Codex** (`ctx_2091d7a161b7`), con cambios sin commitear en `guardia`, `test_guardia.py` y `test_adversario_guardia.py` de `preguntas-por-canal-p9`; faltan README, `SKILL.md` y
+  `escenarios.md`. Se relanza con `--task task_8289776eb270 --retry-of ctx_2091d7a161b7` cuando renueve la personal (19:10) o Codex (20:22). No borrar ese worktree.
