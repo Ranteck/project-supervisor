@@ -258,3 +258,47 @@ Motivo: umbral de contexto. Merge y plugin instalados; el intent no se cierra ha
   opciones; (3) con la prueba aprobada: registro, `cierre` según `supervisar`, limpieza, archivo y aviso.
 - Limpieza pendiente: worktree y rama `Ranteck/guardia-celular-adversario` (`85a7ccda`): git no la ve integrada, así que borrarla pide el OK de Denis;
   worktree y rama `feat/guardia-celular`. Los workers del run ya están parados.
+
+## 2026-12-27 · causa de la prueba real · run run_ebb645020610
+- Leído en Orca 1.4.323 (`app.asar`): un celular con la opción `onlyWhenDesktopAway` recibe el push solo si la PC está bloqueada o lleva 180 s sin
+  uso. El celular de Denis tiene esa opción prendida (`pushRegistration.filter` en `orca-devices.json`).
+- Orca sí armó el aviso del ítem 141: su uid y su evento e830 están en `mobile-notification-dismissals.db`. A las 22:36 Denis estaba usando la PC.
+- No hay registro del envío, así que la causa sale del código y la configuración; la confirma repetir la prueba con la PC bloqueada.
+- No es una falla de la guardia ni del plugin: no hay arreglo que hacer en el repo.
+- Pendiente de decidir por Denis: pidió apagar el bot al terminar la prueba, y con solo el canal `panel` el aviso de caída no llega al celular por Orca.
+causa: la prueba se hizo con Denis en la PC y Orca no manda el push al celular en ese caso · capa: ninguna · cambio: repetir la prueba con la PC bloqueada y sin uso por más de 180 s
+- 22:47: Denis dejó la repetición de la prueba para más tarde (`msg_9f3b5cc12d10`, «b)»). El bot queda prendido hasta entonces; después lo apaga el
+  supervisor, por decisión de Denis, que ya sabe que sin el bot el aviso no le llega al celular por Orca (`msg_e892175188a0`).
+- Para retomar: con Denis lejos y la PC bloqueada por más de 180 s, `real.sh` (sección de traspaso) hacia el run del supervisor.
+
+## 2026-12-28 · aviso real tras un apagado · run run_ebb645020610
+- La PC se apagó a las 00:31 y volvió a las 09:16. La primera pasada de la guardia dejó el aviso por Orca pendiente y la siguiente lo mandó
+  (`accepted`): `msg_acdab63011be`, 09:21, una sola `pregunta:` con `a) Visto`.
+- Salió con el `--from` de la pestaña vieja del supervisor, ya cerrada. El supervisor informó que se vio igual en el panel; «a) Visto» llegó a las 09:23.
+- Prueba REQ-2 y REQ-3 con un reinicio real. No prueba que llegue al celular: eso sigue pendiente.
+- El script de la caída simulada se perdió con `/tmp`; rehecho en `~/.cache/gc-escenario/real.sh` y ensayado contra este run
+  (`msg_5b6689627430`: un aviso, sin repetirse en la segunda pasada).
+- La repetición de la prueba la pregunta el supervisor (`msg_f0e9fb46d51e`); con «a)» se lanza a los 6 minutos.
+
+## 2026-12-28 · segunda prueba real · no se lanzó · run run_ebb645020610
+- Denis contestó «a)» a las 10:55 (`msg_cdd35aafb45f`) y bloqueó la PC; Orca no despertó a esta sesión y el supervisor la retomó a las 10:56.
+- Se esperó a los 180 s sin uso que pide Orca y Denis volvió a las 10:59:17, segundos antes del envío: no salió ningún aviso.
+- Ahora la lanza `~/.cache/gc-escenario/armar.sh` (12 h), una sola vez, cuando la PC lleve 185 s seguidos bloqueada y el bot esté activo.
+  Pregunta a Denis: `msg_19b20a7c0288`.
+- 13:27: la PC quedó bloqueada desde las 13:24:28, pero el canal `bot` estaba apagado y el lanzador cortó sin mandar nada. Se le pidió al supervisor
+  prenderlo; el lanzador, rearmado por 12 h, ahora espera al bot en vez de cortar.
+- 14:40: Denis dejó el bot apagado por ahora («b) Más tarde, dejalo apagado», `msg_a6a2c4f751da`, informado en `msg_3a16477effb9`). No salió ningún
+  aviso de prueba y se retiró la pregunta `msg_19b20a7c0288`. El lanzador vence solo cerca de la 01:28 del 29/12 y no se renueva.
+- Para retomar: cuando el supervisor avise que el bot está prendido, correr `armar.sh <repo> <run del supervisor>` y dejar la PC bloqueada 5 minutos.
+
+## 2026-12-29 · prueba real armada de nuevo · run run_ebb645020610
+- Denis prendió el bot (`msg_a9ea092561a4`). El lanzador quedó armado a las 09:20 por 12 h; la pregunta con los pasos es `msg_36b6bc1cda6d`.
+
+## 2026-12-29 · prueba real aprobada · run run_ebb645020610
+- PC bloqueada a las 09:52:07 y bot activo. La caída simulada salió a las 09:55:15 (`msg_b2ec796c09e5`): `accepted`, una sola `pregunta:`, sin
+  repetirse en la segunda pasada. El bot la publicó como ítem 174 a las 09:55:48. La PC se desbloqueó a las 10:03:33.
+- Denis: «a) Sí, sonó o me apareció la notificación» (`msg_caec94186b65`, a `msg_aeee9486b664`). Contestó `a) Visto` a las 10:05 (`msg_4d0d226df0e5`).
+- El punto «le llega al celular», `no verificable` en la prueba final, pasa a cumple: llegó por el bot de Orca.
+- Confirma la causa de la prueba del 27/12: con el celular en «solo lejos de la PC», Orca avisa si la PC está bloqueada o sin uso.
+- Límite: el aviso llega al celular por Orca solo con el canal `bot` prendido. Denis lo deja prendido (`msg_ecb9d16b0976`).
+- Ninguna señal para volver atrás se cumplió.
