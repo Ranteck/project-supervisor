@@ -33,3 +33,12 @@ que propone revisar el diff y rechazar lo que toque una prueba.
 1. Consultar a Fable (8.3) el contrato de recibos del plan. A las 12:25 la cuota personal no alcanzaba; se renueva a las 14:10.
 2. Revisión independiente del plan, recortarlo (1087 palabras; el tope es 750) y mandar la `pregunta:` del plan.
 3. Traer `main` cuando entre `falso-terminado` y releer su diff final.
+
+## 2026-12-29 · contrato revisado antes de la consulta · sesión 17ee8645-c943-4ad2-9d89-637634f1ef00
+
+**Cambia:** el hook lee los planes y lo declarado ya no necesita recibo. Reemplaza «el hook comprueba un recibo por prueba y no lee
+planes»: así, sin correr `mirar`, frenaba también lo declarado, contra el REQ-2. Falta el visto de Fable.
+
+**Medido:** de 62 avances que cambiaron pruebas existentes, en 45 el plan aceptado venía en los mismos commits. De los archivos
+nombrados por algún plan, 105 están en planes que entran y 29 solo en uno activo que ya estaba en `main`. Es una estimación por
+nombre de archivo; el script es `material-tests-tocados/rango.py`.
