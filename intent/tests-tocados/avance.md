@@ -66,3 +66,6 @@ con la misma prueba. No se tomó: el `worker_done` de otro run en una terminal r
 
 **Medido:** en otro repo con `freno`, el control también frenaría avances, sin restar lo que un plan declararía.
 `freno` está instalado en un repo más, donde habría frenado 0 veces desde el 2026-12-02. El spec nombra solo dos repos.
+
+**Pregunta del plan:** `msg_398c40de0a1e` (reemplaza a `msg_a348eda4bdd1`, que salió con una frase imprecisa). Con «a», crear los pasos y
+traspasar a effort medium antes de lanzar workers.
