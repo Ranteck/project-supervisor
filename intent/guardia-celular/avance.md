@@ -293,3 +293,12 @@ causa: la prueba se hizo con Denis en la PC y Orca no manda el push al celular e
 
 ## 2026-12-29 · prueba real armada de nuevo · run run_ebb645020610
 - Denis prendió el bot (`msg_a9ea092561a4`). El lanzador quedó armado a las 09:20 por 12 h; la pregunta con los pasos es `msg_36b6bc1cda6d`.
+
+## 2026-12-29 · prueba real aprobada · run run_ebb645020610
+- PC bloqueada a las 09:52:07 y bot activo. La caída simulada salió a las 09:55:15 (`msg_b2ec796c09e5`): `accepted`, una sola `pregunta:`, sin
+  repetirse en la segunda pasada. El bot la publicó como ítem 174 a las 09:55:48. La PC se desbloqueó a las 10:03:33.
+- Denis: «a) Sí, sonó o me apareció la notificación» (`msg_caec94186b65`, a `msg_aeee9486b664`). Contestó `a) Visto` a las 10:05 (`msg_4d0d226df0e5`).
+- El punto «le llega al celular», `no verificable` en la prueba final, pasa a cumple: llegó por el bot de Orca.
+- Confirma la causa de la prueba del 27/12: con el celular en «solo lejos de la PC», Orca avisa si la PC está bloqueada o sin uso.
+- Límite: el aviso llega al celular por Orca solo con el canal `bot` prendido. Denis lo deja prendido (`msg_ecb9d16b0976`).
+- Ninguna señal para volver atrás se cumplió.
