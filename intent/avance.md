@@ -391,3 +391,16 @@ Segunda medición con Orca real sobre `45ed9acc` (run descartable `run_d154533ad
 
 Falta: Fable (19:14), concilio (20:24, cuando se renueva Codex), `/code-review medium`, fila de `intent/deuda.md`, suites completas, prueba final, turno de
 main y `freno pedir`. Encargos en `.git/supervisar/consultas/` de la carpeta principal.
+
+### 2026-12-29 · consulta a Fable sobre `sin-eco` · run_fe0ea99a4f21 · task_0a659a9ec8a1
+
+Aprobado con cambios que no tocan código; respuesta en `.git/supervisar/consultas/fable-eco-propio-respuesta.md`. Para este Orca, el receptor con la
+segunda lectura es la forma correcta y no hay nada más simple que evite el eco siempre. Aplicado:
+- **Dato del plan corregido:** el plan dice que `heartbeat` avisa igual, y no es así. Orca lo guarda ya leído y no avisa (código de 1.4.326, comprobado
+  por el orquestador; sin medir en una pestaña). Se descarta por otros motivos: es un tipo reservado a los workers que Orca puede rechazar, y `responder` no
+  puede elegir tipo.
+- **Cuenta de los tres días:** la fila de `intent/deuda.md` suma el correo ajeno que quedó leído sin que nadie lo viera.
+
+Riesgo aceptado: con SIGKILL o una llamada cancelada, un correo ajeno que llegue en esa fracción de segundo queda leído sin mostrarse; lo detecta esa cuenta.
+Opcional sin hacer: receptor que solo mira y hook que anteponga `sin-eco`, los dos según lo que dé la cuenta; acortar la espera de 10 s cuando el comando no
+manda nada; ids en el encabezado.
