@@ -41,3 +41,6 @@ Sigue la consulta a Fable (8.3) por el contrato de los avisos de REQ-3 y REQ-6.
   reconoció, `guardia` avisa por las que faltan, y las sueltas llegan como un mensaje con «a) Visto».
 - **Comprobado en los ítems 212 a 214** (`orca bot item show`, solo lectura): `description` es null y `doneMeans` trae la descripción entera, con su renglón
   `Mensaje original: msg_…`; el título está bien. El 212 sigue en `needs_you`.
+- **Respuesta de Fable:** C para REQ-3, A para REQ-6, el hook clasifica las sueltas y `guardia` manda los dos avisos. Contratos en `decisiones/1-quien-avisa.md`, con cinco
+  cambios comprobados en el código. El supuesto del que dependía C está resuelto: el plugin ya escribe archivos en disco (`fuentes.ts:1075-1077`).
+- **Plan en borrador:** 7 tareas en dos entregas. Falta la revisión en contexto nuevo y la aprobación de Denis.

@@ -1,0 +1,56 @@
+# 1. Quién detecta y quién manda los avisos
+Estado: propuesta · Fecha: 2026-12-29 · Firmó: pendiente (Denis, con el plan)
+
+## Contexto
+REQ-3 y REQ-6 piden avisos que hoy no manda nadie. El plugin sabe qué ítem corresponde a cada pregunta, pero vive dentro de Orca; `guardia` corre
+cada 3 minutos fuera de Orca y ya avisa en la PC, con push y con «a) Visto».
+
+## Opciones
+- **REQ-3.** A: todo en el plugin; con el plugin caído no avisa nadie. B: el plugin anota las preguntas sin ítem; caído, parece que está todo bien.
+  C: el plugin anota las que sí reconoció y `guardia` avisa por las que faltan.
+- **REQ-6.** A: mensaje con «a) Visto» al run del supervisor, que ya llega a los tres canales. B: una clase nueva de aviso de pestaña que el plugin
+  publique; pide otro camino de publicación y de respuesta, y Telegram no se entera.
+
+## Elegida y por qué
+C y A, con `guardia` para las dos: lo que falla, falla hacia avisar, y se usa lo que hay. Fable eligió lo mismo.
+
+### Contrato 1: `~/.local/state/supervisar/bot-reconocidas.json` (0600, atómico)
+`{"version": 1, "activacion": "<id de canales.json>", "at": <epoch s>, "reconocidas": ["msg_…"]}`
+- **Escribe** el plugin al final de cada `refresh` que cargó sus marcas: las preguntas abiertas cuyo ítem está enlazado, **sea cual sea la activación de la
+  marca**. Una lectura fallida no saca ninguna.
+- **Lee** `guardia`. Universo: `questions` de `estado` sin `free_text`, sin `["a) Visto"]`, y con `created_at >= desde_ms` o `anteriores == "si"`. Vencida:
+  600 s desde la más tardía entre su creación y `desde_ms`. Solo con el bot prendido.
+- Vencidas sin reconocer: un episodio por proyecto y pasada, `sin-item:<proyecto>:<msg más vieja>`, `kind: "sin_item"`, `msgs: [msg_…]`. Vive mientras
+  alguna siga abierta y una pregunta no entra en dos.
+- Archivo inválido, de otra activación o con `at` de más de 300 s, en dos pasadas seguidas y con alguna vencida: un solo episodio `bot-relevo`, sin
+  los otros. Sin archivo: plugin viejo, no se evalúa y la pasada sale `degraded` (`sin_archivo_bot`).
+
+### Contrato 2: el aviso de una sesión suelta
+- **Mensaje:** de la pestaña del supervisor a su run, nunca de la suelta: la respuesta vuelve a quien manda.
+  Asunto `pregunta: <proyecto>: la pestaña <título> espera tu respuesta`; cuerpo de `_CUERPO_AVISO_ORCA` más `pestaña: term_…` antes de `resumen:`.
+- **`estado`:** con única opción `a) Visto` y `pestaña:` válida, la fila lleva `"suelta": true` y esa pestaña como `terminal`. Los avisos de caída no cambian.
+- **Respuesta:** con `suelta`, solo vale `a) Visto`. Otro texto no se manda a nadie: `responder` sale con `aviso_sin_respuesta` y el ítem o Telegram dicen
+  que no llegó y que se contesta en la pestaña. Un comentario en el ítem cerrado, igual.
+- **Retiro:** `decisión: <msg_id>` con `anulada: contestada en la pestaña` o `anulada: pestaña cerrada`.
+
+### Contrato 3: `~/.local/state/supervisar/sueltas/<ORCA_TERMINAL_HANDLE>.json` (0600)
+`{"version": 1, "sesion": str, "at": <epoch s>, "tipo": "pregunta" | "ventana", "common_dir": str}`
+- **Escribe** `sin-mandar`, donde hoy sale porque la sesión no es supervisor ni orquestador, y antes de una ventana. Si ya existe, conserva `at`.
+- **Borran** un mensaje de Denis (`UserPromptSubmit`), la ventana contestada y `SessionEnd`. Un turno que abrió un subagente u otra sesión no lo borra.
+- **Lee** `guardia`, en una etapa final con estado propio, `~/.local/state/supervisar-control/sueltas.json`:
+  `{"version": 1, "avisos": {"<handle>": {"msg_id", "common_dir", "at"}}}`. Avisa a los 600 s si la pestaña vive y `worker-list`, leído entero, no la trae
+  como worker. Si no puede saberlo, no avisa y lo registra. Se saltea si la pasada lleva 60 s.
+
+**Cambios sobre la respuesta de Fable**, comprobados en el código: la activación de la marca no filtra, porque el plugin nunca la actualiza
+(`bot-worker.ts`, `dueForward` saltea lo ya marcado); `telegram` no pasa por `responder`; «dos pasadas» evita el aviso falso al despertar la PC; un `Stop`
+sin pregunta no borra el archivo, porque ese turno puede no ser de Denis; `suelta` deja igual los avisos de caída, que el spec no toca.
+Sin verificar: que `UserPromptSubmit` permita distinguir un turno que no abrió Denis (primer paso de la tarea 5).
+
+## Consecuencias
+`guardia` conoce el canal bot. Cada aviso despierta al supervisor: unos 5 por día, más su retiro.
+
+## Cómo revertirla
+Parte 1: revertir y borrar `bot-reconocidas.json`; una `guardia` vieja retira sola los episodios que no conoce. Parte 2: revertir y borrar `sueltas/` y `sueltas.json`.
+
+## Quién decidió
+El orquestador, `run_ba0c469e776a`, con la consulta a Fable 5.2 (xhigh, `ctx_2494e9942284`).
