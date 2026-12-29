@@ -362,3 +362,20 @@ Arreglo chico en `fix/eco-propio` (desde `main` eba01e8a), sin intent propio. Ru
   al supervisor, así su tarea 5 no lo repite. Puede haber un conflicto menor en `supervisar/README.md`.
 - **Después del merge:** los pasos del plan (avisar a Denis antes de `claude plugin update`) y, a los tres días, repetir la cuenta: del 26 al
   29/12 fueron 113 envíos propios y 99 volvieron.
+
+### 2026-12-29 · medición de `sin-eco` con Orca real (1.4.326), run descartable `run_c29169853acd`
+
+Una pestaña de Claude con `sin-eco` de `5221f81d`; «volvió» es `delivered_at` en el buzón, y coincide con los avisos que vio la pestaña (15: 7 de
+control y 8 ajenos).
+
+| Caso | Quieta | Ocupada | Volvió el propio | Correo ajeno |
+| --- | --- | --- | --- | --- |
+| Control, sin `sin-eco` | 4 | 3 | 7 de 7 | |
+| Envíos (10 con `--json` y 10 sin él; ocupada, con `--json`) | 20 | 3 | 0 | |
+| Respuestas propias con `responder` | 10 | 2 | 0 | |
+| Ajeno justo antes del propio | 10 | 3 | 0 | 13 mostrados enteros |
+| Ajeno en un momento al azar | 10 | 3 | 0 | 5 mostrados enteros, 8 avisados por Orca, 0 perdidos |
+
+- El agregado de volver a leer enseguida, que faltaba medir, alcanza: 18 de 18 (`segundo_check`).
+- `check --full` trae `from_handle` y `body`, y las tres salidas (`send` con y sin `--json`, y `responder`) traen el `msg_…`.
+- Datos y scripts: `~/.cache/eco-propio/s/` (`med.py`, `ver.py`, `log.jsonl`).
