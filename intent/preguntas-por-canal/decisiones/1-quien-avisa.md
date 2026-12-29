@@ -22,8 +22,8 @@ C y A, con `guardia` para las dos: lo que falla, falla hacia avisar, y se usa lo
   600 s desde la más tardía entre su creación y `desde_ms`. Solo con el bot prendido.
 - Vencidas sin reconocer: un episodio por proyecto y pasada, `sin-item:<proyecto>:<msg más vieja>`, `kind: "sin_item"`, `msgs: [msg_…]`. Vive mientras
   alguna siga abierta y una pregunta no entra en dos. Si `estado` falla en una pasada, el episodio se conserva, como los de caídas.
-- Archivo inválido, de otra activación o con `at` de más de 300 s, en dos pasadas seguidas y con alguna vencida: un solo episodio `bot-relevo`, sin
-  los otros. Sin archivo: plugin viejo, no se evalúa y la pasada sale `degraded` (`sin_archivo_bot`).
+- Archivo inválido, de otra activación o con `at` de más de 300 s, en dos pasadas seguidas y con alguna vencida sin avisar: un episodio
+  `bot-relevo:<msg más vieja>` con todas ellas, sin los otros. Vive como los `sin-item`: una pregunta ya avisada no entra en otro, y una nueva sí avisa. Sin archivo: plugin viejo, no se evalúa y la pasada sale `degraded` (`sin_archivo_bot`).
 
 ### Contrato 2: el aviso de una sesión suelta
 - **Mensaje:** de la pestaña del supervisor a su run, nunca de la suelta: la respuesta vuelve a quien manda.
@@ -49,6 +49,9 @@ C y A, con `guardia` para las dos: lo que falla, falla hacia avisar, y se usa lo
 (`bot-worker.ts`, `dueForward` saltea lo ya marcado); `telegram` no pasa por `responder`; «dos pasadas» evita el aviso falso al despertar la PC; un `Stop`
 sin pregunta no borra el archivo, porque ese turno puede no ser de Denis; `suelta` deja igual los avisos de caída, que el spec no toca.
 Sin verificar: esos comienzos de `prompt` en la entrada del hook; se midieron en las transcripciones (primer paso de la tarea 5).
+
+**Cambio del 2026-12-29, por la revisión de la entrega 1:** con un único `bot-relevo`, mientras siguiera abierta una de sus preguntas las nuevas quedaban sin
+aviso, también en otra caída. REQ-3 pide uno por pregunta.
 
 ## Consecuencias
 `guardia` conoce el canal bot. Cada aviso despierta al supervisor: unos 5 por día, más su retiro.
