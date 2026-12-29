@@ -119,3 +119,5 @@ Pestaña `term_6eb6e331-294a-47c8-802e-1292602562c6`.
 - **Paso 3 lanzado** con un subagente (`ejecutor`, Sonnet) en `preguntas-por-canal-p3`, porque ninguna bolsa habilitada alcanzaba. Encargo: `.git/supervisar/briefs/ppc-paso3.md`.
 - **Paso 9 cortado por cuota de Codex** (`ctx_2091d7a161b7`), con cambios sin commitear en `guardia`, `test_guardia.py` y `test_adversario_guardia.py` de `preguntas-por-canal-p9`; faltan README, `SKILL.md` y
   `escenarios.md`. Se relanza con `--task task_8289776eb270 --retry-of ctx_2091d7a161b7` cuando renueve la personal (19:10) o Codex (20:22). No borrar ese worktree.
+- **Paso 1 aceptado** (`f165057f`). Leí los diffs y corrí la suite del plugin con la PC tranquila: 1016 de 1016, y `orca plugin check .` pasa; la falla por tiempo del panel no se repitió. El repo no tiene
+  `tsconfig.json`, así que no hay `tsc` que correr. Riesgo aceptado: con las opciones cambiadas, la nota dice «cortada, sin su texto completo», que no describe del todo el caso, pero manda a la pestaña correcta.
