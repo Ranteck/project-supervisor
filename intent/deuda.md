@@ -14,6 +14,7 @@
 | 25 | desde el 2027-01-01 a las 19:40: medir si se escapó alguna pregunta a Denis (REQ-9): orca orchestration inbox --limit 30000 --full --json > inbox.json; python3 intent/preguntas-al-panel/medir.py --desde 2026-12-25 --inbox inbox.json; meta: ninguna fuera del panel, sin contar sesiones abiertas antes del 25/12 a las 19:40. Con el resultado se cierra y archiva el intent | pruebas | 3 | 2 | 1 | intent/preguntas-al-panel/ | — |
 | 25 | guardia: si orca repo list devuelve bytes inválidos, UnicodeDecodeError corta la pasada (_orca_json y _estado_json) | código | 3 | 2 | 1 | intent/revision-por-riesgo/ | — |
 | 25 | Comprobar con un aviso real del panel que se va al tocarlo y vuelve a los 3 minutos si la pestaña sigue frenada | pruebas | 3 | 2 | 1 | intent/aviso-frenada/ | — |
+| 25 | probar en el celular el ítem, la respuesta y la fila a una pestaña dormida | pruebas | 3 | 2 | 1 | intent/bot-como-panel/ | — |
 | 24 | las pruebas que tests/ci-exclusiones.txt saca del pipeline (incluido claude plugin validate) tampoco corren con tests/ci.py en la PC y ningún README dice cómo correrlas | pruebas | 3 | 3 | 2 | intent/revision-por-riesgo/ | — |
 | 20 | estado acepta una definitiva: sobre una pregunta ya anulada; supervisar dice que se ignora | código | 2 | 2 | 1 | intent/ | — |
 | 20 | metricas cuenta como construcción un arreglo cuyo padre no es un paso: 18 vueltas sin contar en 7 runs (Fable, msg_f347e0b92c83) | código | 3 | 2 | 2 | intent/ | intent/intent.md |
@@ -27,6 +28,7 @@
 | 20 | traspaso: en el primer Stop de una sesión nueva o tras /clear, sin turnos medibles todavía, manda al panel «el traspaso de … no se completó» y la anula a los segundos; despierta al supervisor de más (_manejar_sin_medida_stop con sin_turnos; visto el 2026-12-26 en sesiones reales) | código | 2 | 2 | 1 | intent/hook-handoff/ | — |
 | 20 | un texto libre en un aviso de solo a) Visto lo saca del panel pero estado lo deja abierto; que cualquier respuesta lo cierre | código | 2 | 2 | 1 | intent/guardia-celular/ | — |
 | 20 | supervisar-orca/test/starve.test.ts falla de a ratos (1 lectura, espera 2 o 3): confirmar si depende de la carga de la PC | pruebas | 2 | 2 | 1 | intent/guardia-celular/ | — |
+| 20 | probar con el bot real dos comentarios en un mismo ítem | pruebas | 2 | 2 | 1 | intent/bot-como-panel/ | — |
 | 16 | traza --exportar no borra de Langfuse los spans que ya no genera: hay que borrar la traza antes | código | 2 | 2 | 2 | intent/ | — |
 | 16 | el resumen de metricas no muestra el balde ajeno (US$ 51), y el consumo de worktrees ya borrados de este proyecto cae ahí (Fable, msg_f347e0b92c83) | código | 2 | 2 | 2 | intent/ | — |
 | 16 | metricas --desde no tiene subtotal de Antigravity por run y por modelo: para comparar el gasto de agy entre intents hay que correr metricas por cada uno (Denis, msg_9fa528d38b6d, a; para decidir la tabla de reparto) | código | 3 | 1 | 2 | intent/ | — |
