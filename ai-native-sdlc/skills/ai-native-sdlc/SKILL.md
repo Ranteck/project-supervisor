@@ -105,7 +105,10 @@ Sale de un spec aceptado, antes de tocar código. Usá como máximo 750 palabras
 Verificá qué archivos existen antes de nombrarlos; diferenciá los que vas a crear y nunca inventes
 archivos existentes. Conservá archivos, orden de trabajo, riesgos y prueba.
 La tabla "Tests a escribir" vincula cada test con los REQ que cubre: todo REQ MUST necesita al
-menos un test. `Señal para volver atrás:` se fija antes de entregar, y todo lo de `Antes de la prueba final:` tiene que poder
+menos un test. En `## Pruebas existentes que cambian`, listá `` - `<ruta>`: <motivo> `` (una ruta
+por línea, exacta, sin llaves ni comodines) o `Ninguna.`: lo no declarado frena al integrar y lo
+agregado después de la aprobación no cuenta. En segundo plano declara solo un `plan.md` con la firma
+vigente. `Señal para volver atrás:` se fija antes de entregar, y todo lo de `Antes de la prueba final:` tiene que poder
 comprobarse en el commit; lo que cambia la máquina va en `Después del merge:`.
 En foco, si writing-plans produce el plan, manda su formato, incluidos los detalles que
 pida, y se guarda acá; el plan igual debe llevar la trazabilidad REQ → test y la aprobación
@@ -117,6 +120,10 @@ Estado: borrador
 
 ## Archivos que cambian
 <archivos existentes verificados y archivos nuevos identificados como tales>
+
+## Pruebas existentes que cambian
+- `<ruta>`: <motivo>
+<una ruta por línea, exacta; si no cambia ninguna, solo `Ninguna.`>
 
 ## Tests a escribir
 | Test (comportamiento observable) | REQ que cubre |
