@@ -81,3 +81,5 @@ medium, para ejecutarlo. Sin workers activos, despertadores ni procesos de fondo
   reemplazada. No se acepta hasta separar ese último caso.
 - **Cambio en el plan, tarea 1:** el ítem 200 quedó sin texto al crearse, el bot lo corrigió a los 10 s y Denis contestó dos veces después; se rechazó por estar editado. Es 1 de 225. REQ-1
   pide aplicarla, porque el ítem mostraba lo que se mandó, y la fila del plan lo impedía. Lo decidió el orquestador con esa evidencia.
+- **Corte por cuota** (15:16): Antigravity rechazó pedidos con el medidor en 24 %. Relanzados con `claude-personal`, Sonnet 5.6: paso 1 `ctx_1b599a3e1a27` (`task_071cbb93964f`, reemplaza a
+  `task_d45aaf1520f2`, que no llegó a escribir código) y el arreglo del paso 4 `ctx_9625bc6fd2cc`. Las decisiones sobre el paso 1 están en su encargo, `.git/supervisar/briefs/ppc-paso1.md`.
