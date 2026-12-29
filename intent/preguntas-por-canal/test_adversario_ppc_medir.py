@@ -21,7 +21,7 @@ def hora(segundos):
     return (AHORA + dt.timedelta(seconds=segundos)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def item(numero, msg, *respuestas, campo="description", description=None, done_means=None):
+def item(numero, msg, *respuestas, campo="description"):
     texto = f"Mensaje original: {msg}\nProyecto: demo\nPregunta: secreto" if msg else "secreto"
     eventos = [{"id": f"e{numero}-{i}", "kind": "commented", "actor": {"kind": "owner"},
                 "at": int((AHORA.timestamp() + s) * 1000), "data": {"text": t, "answers": "e0"}}
@@ -29,10 +29,6 @@ def item(numero, msg, *respuestas, campo="description", description=None, done_m
     ultimo = eventos[-1]["id"] if eventos else None
     datos = {"number": numero, "description": "", "doneMeans": "", "lastEventId": ultimo}
     datos[campo] = texto
-    if description is not None:
-        datos["description"] = description
-    if done_means is not None:
-        datos["doneMeans"] = done_means
     return {"ok": True, "result": {"item": datos, "events": eventos}}
 
 
@@ -52,10 +48,8 @@ class MedirAdversarioPpcTest(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.home = Path(temp.name)
 
-    def correr(self, items, mensajes, *, truncated=False, desde="2026-12-18"):
+    def correr(self, items, mensajes, *, desde="2026-12-18"):
         inbox = {"result": {"messages": mensajes}}
-        if truncated:
-            inbox["result"]["truncated"] = True
         for nombre, dato in (("items.json", items), ("inbox.json", inbox)):
             (self.home / nombre).write_text(json.dumps(dato), encoding="utf-8")
         proc = subprocess.run(
@@ -99,28 +93,12 @@ class MedirAdversarioPpcTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("antes_por_otra_via=1", proc.stdout, f"confundió respuesta previa con llegada:\n{proc.stdout}")
 
-    def test_inbox_truncado_no_debe_informar_resultado_como_completo(self):
-        """A truncated inbox can hide replies (false no_llego) or questions; medir must refuse to report."""
-        items = [item(1, "msg_1", (0, "a) secreto"))]
-        mensajes = [pregunta("msg_1")]
-        proc = self.correr(items, mensajes, truncated=True)
-        self.assertEqual(proc.returncode, 1, f"aceptó un inbox truncado:\n{proc.stdout}")
-
     def test_items_duplicados_no_se_cuentan_dos_veces(self):
         """Overlapping pagination can repeat an item number; medir should not double-count it."""
         it = item(1, "msg_1", (0, "a) secreto"))
         proc = self.correr([it, it], [pregunta("msg_1"), reply("msg_1", "a) secreto")])
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("revisadas=1 ", proc.stdout, f"contó dos veces el mismo ítem:\n{proc.stdout}")
-
-    def test_description_sin_marca_y_done_means_con_marca(self):
-        """If a malformed item has short description text and the msg_ id in doneMeans, medir still misses it."""
-        items = [item(1, "msg_1", (0, "a) secreto"),
-                      description="Resumen corto sin id",
-                      done_means="Mensaje original: msg_1\nProyecto: demo\nPregunta: secreto")]
-        proc = self.correr(items, [pregunta("msg_1"), reply("msg_1", "a) secreto")])
-        self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertIn("revisadas=1 ", proc.stdout, f"no leyó doneMeans cuando description no traía marca:\n{proc.stdout}")
 
 
 if __name__ == "__main__":

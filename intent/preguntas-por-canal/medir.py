@@ -15,7 +15,7 @@ items.json, un `orca bot item show` por cada ítem del bot (correrlo con bash):
     while read -r n; do orca bot item show "$n" --json; done < numeros | jq -s . > items.json
 Los tres traen texto de las preguntas: van a una carpeta temporal, nunca al repo.
 
-Una respuesta llegó si el hilo de su pregunta tiene un reply con ese mismo texto. No imprime ningún texto.
+Una respuesta llegó si el hilo de su pregunta tiene un reply con el texto de la última elección y hora no anterior a ella. No imprime ningún texto.
 Si la pregunta ya estaba reemplazada o anulada al contestar, se informa como retirada y no como perdida.
 """
 import argparse
@@ -28,6 +28,8 @@ import sys
 
 REEMPLAZA = r"\breemplaza a\s+(msg_[\w-]+(?:[\s,]+(?:y\s+)?msg_[\w-]+)*)"
 PANEL = pathlib.Path(__file__).resolve().parents[1] / "preguntas-al-panel" / "medir.py"
+# `optionButton` recorta a 150 y `fit` (supervisar-orca/src/bot.ts) nunca baja de la mitad (`cutAtWord` en pregunta.ts).
+MIN_RECORTE = 75
 
 
 def texto_comun(texto):
@@ -38,7 +40,9 @@ def texto_comun(texto):
 def mismo_texto(elegido, mandado):
     elegido, mandado = texto_comun(elegido), texto_comun(mandado)
     # El bot muestra recortadas las opciones largas, y el plugin manda la opción entera.
-    return mandado == elegido or (elegido.endswith("…") and mandado.startswith(elegido[:-1]))
+    return mandado == elegido or (
+        elegido.endswith("…") and len(elegido[:-1]) >= MIN_RECORTE and mandado.startswith(elegido[:-1])
+    )
 
 
 def segundos(mensaje):
@@ -71,7 +75,8 @@ def leer(inbox, items):
     for m in mensajes:
         if m.get("thread_id") and str(m.get("subject")).startswith("Re: "):
             replies.setdefault(m["thread_id"], []).append((segundos(m), m["body"] or ""))
-    return {m["id"] for m in mensajes}, replies, retiros(mensajes), [v["result"] for v in vistos]
+    por_numero = {int(v["result"]["item"]["number"]): v["result"] for v in vistos}
+    return {m["id"] for m in mensajes}, replies, retiros(mensajes), list(por_numero.values())
 
 
 def revisar(desde, ids, replies, retiradas, items):
@@ -89,13 +94,15 @@ def revisar(desde, ids, replies, retiradas, items):
                     if e["actor"]["kind"] == "owner" and e["data"].get("answers") and e["at"] / 1000 >= desde]
         if not elegidas:
             continue
+        elegidas.sort(key=lambda e: e[0])
+        momento, elegido = elegidas[-1]
         if not marca:
             yield numero, msg, "sin_mensaje"
         elif msg not in ids:
             yield numero, msg, "pregunta_fuera_del_inbox"
-        elif any(mismo_texto(elegido, mandado) for _, elegido in elegidas for _, mandado in replies.get(msg, [])):
-            yield numero, msg, "llego"
         # El inbox corta la hora al segundo.
+        elif any(hora >= momento - 1 and mismo_texto(elegido, mandado) for hora, mandado in replies.get(msg, [])):
+            yield numero, msg, "llego"
         elif any(hora < elegidas[0][0] - 1 for hora, _ in replies.get(msg, [])):
             yield numero, msg, "antes"
         elif retiradas.get(msg.casefold(), float("inf")) < elegidas[0][0] - 1:
