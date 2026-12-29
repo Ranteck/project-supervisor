@@ -448,3 +448,4 @@ rechaza `new-chat`: no sacarle ese control ni correr sus comandos en la pestaña
 - Lo que falta, en `msg_663eaf00694b` (reemplaza a `msg_c97cafcdd2a9`), con gate en el paso 5: dos comentarios en el 170 ya cerrado, uno con captura, y las dos filas del 165. Los
   comentarios se dan por buenos solo si están en `celular/prueba.log` y en la bandeja de este run. El relé corre de fondo hasta 10 horas; si se corta, desde
   `~/.cache/bot-como-panel/celular`: `read H V N D < args; bun prueba.ts $H $V $N $D --ciclos 600`.
+- Primer comentario en el 170 ya cerrado, con captura (e987): llegó a la bandeja de este run, una sola vez, marcado como comentario y con la ruta de la imagen. Falta el segundo.
