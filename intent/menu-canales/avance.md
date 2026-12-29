@@ -113,3 +113,11 @@ Cambio: interruptor de canales con otro nombre y en el acto. Plan aceptado: `pla
 - Audits de Unslop, Unslop-anything e Impeccable (`r_53ac5f3f68d8`): dos correcciones del README. A 320 px, con los tres canales, «Avisos por:» ocupa dos renglones y se lee
   entero: riesgo aceptado por el nombre que eligió Denis. Lo que ya estaba antes va en `intent/deuda.md`.
 - Sin verificar: el panel dibujado por Orca con este código. Los PNG de los audits son una aproximación en HTML.
+- Arreglo integrado: `79e7f559` (`task_ca37a6d11a5c`). El test del cambio pegado falló antes y pasó después, sin editarlo.
+- `/code-review medium` contra `main` (`r_63143c2832f4`): sin hallazgos importantes. Se arregló un test que dependía del reloj (`7adf66e4`); ese test también fijaba la espera
+  tras una lectura fallida, que es un límite conocido y no algo a conservar.
+- Riesgo aceptado: `canal` comprueba la entrega después de guardar. Con el bot prendido, la consulta entera tarda 0,07 s (cinco medidas); solo pesa si Orca no contesta.
+- Riesgo aceptado: si la última lectura de proyectos falló, el toque espera la siguiente, como antes. Va a la deuda.
+- No corrió `/pr-review-toolkit:review-pr`: es para el cierre de un intent y este sigue abierto.
+- Suites sobre `889578f7`, todas en verde: `tests/ci.py` completo en seis partes (una prueba salteada: pytest no está en la caché de uv), `orca plugin test` 1003/1003 y
+  `orca plugin check` con 22 escenarios. Después solo cambió un test del plugin.

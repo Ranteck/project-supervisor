@@ -85,3 +85,4 @@
 | 10 | repartir/SKILL.md:101 cita intent/revision-por-riesgo/reparto-workers.md, que al archivar pasó a intent/archivo/; es una regla, su cambio pide OK | documentación | 1 | 1 | 1 | intent/revision-por-riesgo/ | — |
 | 10 | traza --exportar: un puerto mal escrito en la URL o un servidor que no contesta HTTP termina en traceback en vez del evento de error | código | 1 | 1 | 1 | intent/ | — |
 | 10 | Menú de canales: sin el CLI de Orca, el cambio tarda más de un segundo y no hay aviso de «Guardando…» | código | 1 | 1 | 1 | intent/menu-canales/ | — |
+| 10 | Menú de canales: si la última lectura de proyectos falló, el interruptor espera la siguiente lectura completa (worker.ts, handler canales) | código | 1 | 1 | 1 | intent/menu-canales/ | — |
