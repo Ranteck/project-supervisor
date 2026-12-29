@@ -302,3 +302,15 @@ causa: la prueba se hizo con Denis en la PC y Orca no manda el push al celular e
 - Confirma la causa de la prueba del 27/12: con el celular en «solo lejos de la PC», Orca avisa si la PC está bloqueada o sin uso.
 - Límite: el aviso llega al celular por Orca solo con el canal `bot` prendido. Denis lo deja prendido (`msg_ecb9d16b0976`).
 - Ninguna señal para volver atrás se cumplió.
+
+## 2026-12-29 · traspaso · sesión de2a9907-da77-496d-aede-33824b49205c
+Motivo: umbral de contexto. La prueba real aprobó y el registro está en `main` (`62b3ee07`, pusheado). Falta la limpieza, el archivo y el `cierre:`.
+- Hecho: workers del run parados; ningún proceso de fondo ni despertador activo.
+- Pregunta abierta: `msg_5b58daa2ad75` (gate `gate_700d88c656ef` en `task_2973cca99b2a`): borrar o no `Ranteck/guardia-celular-adversario`
+  (`85a7ccda`, solo local, carpeta limpia, dos archivos de tests; lo útil entró recortado en `1dcfcfb0`).
+- Lo próximo, con la respuesta: (1) a) borrar ese worktree sin `--force` y la rama, que necesita `git branch -D` y ese OK la cubre; b) dejarla.
+  (2) Archivar en `intent/archivo/guardia-celular/`, commitear, correr todas las pruebas del repo (`python3 tests/ci.py` y el plugin) y pushear `main`.
+  (3) `cierre:` terminado con el commit probado `65e80e39`. (4) Cerrar la pestaña; el worktree y la rama propios quedan para el supervisor.
+- El `contentHash` instalado no se volvió a leer hoy; el último dato es el del 27/12, igual al del release de entonces.
+- Hallazgos abiertos: los de `intent/deuda.md` con origen `intent/guardia-celular/`.
+- Pestañas muertas de este intent: `term_72be476a` (orquestador viejo) y `term_4d53d8b2` (adversario).
