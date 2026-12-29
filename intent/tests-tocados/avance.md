@@ -160,3 +160,12 @@ en Gemini. Informes en `material-tests-tocados/{adversario,ensayo}.md`.
 
 **Próximo:** verificar los hallazgos en el código y registrarlos con `hallazgo revision`; arreglar; E150 a E153; `/code-review`, `/pr-review-toolkit`, traer `main`,
 prueba final, turno de `main` al supervisor y `freno pedir`.
+
+## 2026-12-29 · paso 6 entregado, arreglo lanzado
+
+Ensayo real (`ctx_58158ef13c43`): 9 de 9 casos pasan; hallazgos en `r_89d26e5a0846`. Adversario (`ctx_e937e73dfc58`): veredicto rechazado; hallazgos en
+`r_898602abc534`, y sus pruebas nuevas en verde ya integradas. El encargo del arreglo es `material-tests-tocados/encargo-arreglo6.md`.
+
+**Bajados de crítico a importante:** los dos sobre la referencia del revisor. Piden un revisor que cite mal a propósito o por error; se arreglan igual.
+**Riesgos aceptados:** los que piden saltear el control a propósito o usar rutas y merges muy raros. El detalle queda en el registro de hallazgos.
+**Deshacer esta feature** toca rutas protegidas: la receta del plan se corre en una rama y pide OK con `freno pedir`.
