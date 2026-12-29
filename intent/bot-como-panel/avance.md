@@ -454,3 +454,6 @@ rechaza `new-chat`: no sacarle ese control ni correr sus comandos en la pestaña
 - Contestó `msg_663eaf00694b` con texto en el bot instalado, que lo rechazó («Elección rechazada»): es la falla que corrige esta rama. Lo que escribió se leyó en el ítem 172.
 - Sus capturas son de la PC y el intent pide verlo y contestar desde el celular: preguntado en `msg_b87931db6719` (reemplaza a `msg_663eaf00694b`), con gate en el paso 5. Con a o b, aceptar el paso 5,
   parar el relé, cerrar las dos pestañas «PRUEBA…» y lanzar la prueba final.
+- Denis: «b) En la PC, y me alcanza así» (`msg_b87931db6719`, b; respuesta `msg_ba7c9790d804`). Queda en `## Cambios` del intent. Relé parado y pestañas de prueba cerradas. Plan al
+  día con lo construido. Paso 5 aceptado. El celular en sí queda sin verificar; el bot sigue prendido por decisión de Denis.
+- Prueba final lanzada sobre este commit, en `bcp-final`. Con `aprueba`: registrar, avisarle al supervisor antes de pedir integrar, freno, merge y `Después del merge:`.

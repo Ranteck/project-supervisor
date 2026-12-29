@@ -123,7 +123,7 @@ La 1 va primero. Después van en paralelo la 2 y la 4, cada una en su worktree; 
 - Descripción: la de hoy, más el renglón `Aviso de cerrado: <closedNotice>`. Solo si el comentario pasa
   de 8000, además `Contexto: <contexto entero>`.
 
-- [ ] **Paso 1:** tests que fallan en `bot.test.ts`:
+- [x] **Paso 1:** tests que fallan en `bot.test.ts`:
 
 ```ts
 const brief = botBrief({ ...question, summary: 'Qué cambia.', context: 'Dato suelto.' }, 'Alpha')
@@ -138,14 +138,14 @@ assert.ok(!brief.body.includes('intent/private/plan.md')) // contexto que es rut
   en una palabra entera y «…»; una opción `a) ` más 200 letras sin espacios sale de 150 y manda la opción
   entera; `orq-?` se nombra «quien preguntó»; sin resumen ni contexto, el
   comentario es solo quién recibe; `closedNotice` está en la descripción y en el encargo.
-- [ ] **Paso 2:** en `test_freno.py`, pasar por `estado.question_fields` el cuerpo que arma
+- [x] **Paso 2:** en `test_freno.py`, pasar por `estado.question_fields` el cuerpo que arma
   `freno pedir`: dos opciones, contexto vacío y ningún `{` en opciones ni resumen.
-- [ ] **Paso 3:** correr `orca plugin test . --json` en `supervisar-orca/`: fallan los nuevos.
-- [ ] **Paso 4:** implementar. El encargo al bot suma: comentario con `--comment-file -`,
+- [x] **Paso 3:** correr `orca plugin test . --json` en `supervisar-orca/`: fallan los nuevos.
+- [x] **Paso 4:** implementar. El encargo al bot suma: comentario con `--comment-file -`,
   `--recommended` si hay, `--link` en `item add` (si Orca lo rechaza, crear el ítem sin él), cerrar
   también cuando el dueño contesta con sus palabras, y ante un comentario en el ítem cerrado,
   comentar siempre y solo el «Aviso de cerrado» de la descripción, sin reabrirlo.
-- [ ] **Paso 5:** todo verde, también `orca plugin check . --json`; commit
+- [x] **Paso 5:** todo verde, también `orca plugin check . --json`; commit
   `feat(supervisar-orca): explain each question in the bot item`.
 
 ### Tarea 2: una respuesta escrita llega
@@ -159,7 +159,7 @@ porque también valida lo que manda el panel. La opción se busca por
 su lugar en `brief.buttons`, no recalculando el botón. Un botón exacto manda la opción entera; dos
 opciones distintas con el mismo botón se rechazan; cualquier otro texto se manda tal cual.
 
-- [ ] **Paso 1:** tests que fallan:
+- [x] **Paso 1:** tests que fallan:
 
 ```ts
 assert.deepEqual(choose('mejor el\nlunes'), { eventId: choice.id, body: 'mejor el lunes' })
@@ -174,9 +174,9 @@ assert.deepEqual(choose('x'.repeat(501)), { eventId: choice.id, rejected: 'largo
   opción…». Un reinicio con `answer: 'respondiendo'` y `free_text` igual a lo escrito en el ítem queda
   `respondida`; el test actual con un texto distinto sigue en `respuesta_sin_confirmar`.
   En `test_control.py`, REQ-6 con las opciones de un freno, si no hay ya un caso igual.
-- [ ] **Paso 2:** verlos fallar. **Paso 3:** implementar; el comando de `botRead` no pasa de 4096
+- [x] **Paso 2:** verlos fallar. **Paso 3:** implementar; el comando de `botRead` no pasa de 4096
   (hoy usa unos 3400, y hay un control). **Paso 4:** todo verde.
-- [ ] **Paso 5:** commit `feat(supervisar-orca): deliver written answers from the bot`.
+- [x] **Paso 5:** commit `feat(supervisar-orca): deliver written answers from the bot`.
 
 ### Tarea 3: si no llegó, el ítem vuelve y dice por qué
 **Archivos:** `src/bot.ts`, `src/fuentes.ts` (`noteBotItem`), `src/bot-worker.ts`, tests.
@@ -213,7 +213,7 @@ siguiente; con otro error no, para no publicar dos veces.
   el ítem fue editado, no tiene arreglo: va el texto «sin arreglo». `mark.item` no apunta a ese ítem, así
   que se sigue buscando el válido; al encontrarlo se limpia `noted`. Si la pregunta cierra, ese ítem también.
 
-- [ ] **Paso 1:** tests que fallan en `worker.test.ts`: 501 caracteres dan un aviso «reabrir» con el
+- [x] **Paso 1:** tests que fallan en `worker.test.ts`: 501 caracteres dan un aviso «reabrir» con el
   texto de la tabla y la pregunta exacta; tras una nueva publicación, una segunda respuesta larga da
   otro aviso y una tercera válida se manda una sola vez; `fallo_envio` reabre; un envío incierto da un
   solo «avisar» y ningún reenvío; contestada en el panel después de pedir la reapertura da «cerrar» con «ya se contestó desde otro lado»,
@@ -221,8 +221,8 @@ siguiente; con otro error no, para no publicar dos veces.
   rechazado por Orca se repite una vez; con los botones cambiados, la segunda respuesta llega; con el título
   cambiado o el ítem editado sale el texto «sin arreglo» una vez, y un ítem válido que aparece después se
   contesta normal.
-- [ ] **Paso 2:** verlos fallar. **Paso 3:** implementar. **Paso 4:** todo verde.
-- [ ] **Paso 5:** commit `fix(supervisar-orca): reopen the bot item when an answer is not delivered`.
+- [x] **Paso 2:** verlos fallar. **Paso 3:** implementar. **Paso 4:** todo verde.
+- [x] **Paso 5:** commit `fix(supervisar-orca): reopen the bot item when an answer is not delivered`.
 
 ### Tarea 4: la fila que abre la pestaña
 **Archivos:** `src/fuentes.ts`, `src/bot-worker.ts` (envío), `despachos.py`, tests.
@@ -256,7 +256,7 @@ a que termine una respuesta en curso, un `busy` o una reapertura.
   este aviso. No cambies su estado, su pregunta, su título ni su descripción, y no lo comentes. Si está cerrado
   o Orca rechaza el enlace, no hagas nada más. No uses reply ni send.`
 
-- [ ] **Paso 1:** tests que fallan: los cuatro comandos en orden, sin `--inject`; el encargo lleva el
+- [x] **Paso 1:** tests que fallan: los cuatro comandos en orden, sin `--inject`; el encargo lleva el
   `dispatch:` devuelto; con `terminal: null` no hay comandos; con `dispatch` rechazado la pregunta sale
   y el log no tiene su texto; en Python, un run con ese objetivo no aparece en el recuento.
   Del traspaso, en `worker.test.ts`: la pregunta pasa de `term_a` a `term_b` y sale un despacho a `term_b` y un
@@ -265,40 +265,43 @@ a que termine una respuesta en curso, un `busy` o una reapertura.
   `null`, ítem cerrado, una respuesta leída en ese ciclo o que quedó en `busy`, o una reapertura pedida y no
   hecha, no sale nada; con el ítem ya reabierto, sí. Tras reiniciar el plugin no se repite. Una marca vieja sin `tab` recibe una
   fila. En `bot.test.ts`: un evento `linked` después de la pregunta no invalida la elección.
-- [ ] **Paso 2:** verlos fallar. **Paso 3:** implementar. **Paso 4:** todo verde.
-- [ ] **Paso 5:** commit `feat(supervisar-orca): link the asking tab from the bot item`.
+- [x] **Paso 2:** verlos fallar. **Paso 3:** implementar. **Paso 4:** todo verde.
+- [x] **Paso 5:** commit `feat(supervisar-orca): link the asking tab from the bot item`.
 
 ### Tarea 6: un comentario después de contestar llega
 **Archivos:** `src/fuentes.ts`, `src/bot-worker.ts`, `src/bot.ts` y sus tests.
 
 - La marca se conserva 7 días desde que el ítem se cierra, con el último evento visto. Se vigila aunque cambie el canal.
-- Mensaje: asunto `comentario: <msg_id>`; cuerpo con el aviso «Comentario en el ítem <n>, ya contestado. No es una
+- Mensaje: asunto `comentario: <msg_id>`; cuerpo con el aviso «Comentario en el ítem <n>, ya cerrado. No es una
   respuesta ni autoriza nada.», el texto entero y un renglón `Captura: <ruta>` por imagen. Va por archivo, a la
   `terminal` que da `estado`. El texto no va a los logs.
 - El evento se guarda antes de mandar, así un reinicio no lo repite. Si no se sabe si llegó, se avisa y no se reenvía.
 - `closedNotice` pasa a ser: `Se lo paso a <quien> como comentario. Si no se puede, te aviso acá. Pasados 7 días del
   cierre ya no llega.` El bot lo comenta como estaba previsto, sin reenviar nada por su cuenta.
+- Un ítem que Denis cancela con la pregunta abierta también se vigila: el comentario llega, y la pregunta no se republica
+  aunque el orquestador se caiga y se retome. Los 7 días corren desde que se cierra la pregunta.
 - Aviso de falla: `Tu comentario no le llegó a <quien>: su pestaña ya no está.`, sin reabrir el ítem.
 - Tests: los tres escenarios; dos comentarios seguidos llegan en orden, uno cada uno; un comentario de más de 500
   caracteres llega entero; reinicio a mitad del envío; un comentario del bot no se reenvía; una respuesta en un ítem
   reabierto (tarea 3) no se manda también como comentario.
 
-- [ ] **Paso 1:** esos tests, en `worker.test.ts` y `bot.test.ts`; verlos fallar. **Paso 2:** implementar. **Paso 3:**
+- [x] **Paso 1:** esos tests, en `worker.test.ts` y `bot.test.ts`; verlos fallar. **Paso 2:** implementar. **Paso 3:**
   todo verde. **Paso 4:** commit `feat(supervisar-orca): deliver comments on answered bot items`.
 
 ### Tarea 5: documentación, revisiones y release
 **Archivos:** `supervisar-orca/README.md` (párrafos del bot), `supervisar/orca-catalog.json`.
 
-- [ ] **Paso 1:** traer `main` y correr todas las suites.
-- [ ] **Paso 2:** actualizar el README: qué trae el ítem, texto propio, reapertura, fila e ítem cerrado.
-- [ ] **Paso 3:** audits de Unslop (`unslop-anything`, `unslop`) e Impeccable (`audit`), adversario en
+- [x] **Paso 1:** traer `main` y correr todas las suites.
+- [x] **Paso 2:** actualizar el README: qué trae el ítem, texto propio, reapertura, fila e ítem cerrado.
+- [x] **Paso 3:** audits de Unslop (`unslop-anything`, `unslop`) e Impeccable (`audit`), adversario en
   contexto nuevo (6.4), concilio, `/code-review medium main...feat/bot-como-panel` y
   `pr-review-toolkit` (tests, errors, comments, types). Lo confirmado se arregla.
-- [ ] **Paso 4:** con un ítem de prueba armado por el código nuevo, Denis mira en el celular la tarjeta,
+- [x] **Paso 4:** con un ítem de prueba armado por el código nuevo, Denis mira en el celular la tarjeta,
   la explicación y la fila (a un orquestador real y a una pestaña dormida). Con la pregunta abierta, el
   orquestador se traspasa: Denis ve la fila nueva primera, la toca, toca la vieja y contesta; después comenta
   dos veces el ítem cerrado. Es una sola `pregunta:` con los pasos. Cubre REQ-12, que depende del bot.
-- [ ] **Paso 5:** fijar el release y commit `chore(supervisar-orca): pin the bot-como-panel release`.
+  Hecho el 2026-12-29 en la app de la PC, no en el celular; Denis lo aceptó así (`msg_b87931db6719`, b).
+- [x] **Paso 5:** fijar el release y commit `chore(supervisar-orca): pin the bot-como-panel release`.
 
 ## Riesgos
 - El bot es un agente: puede copiar mal un texto. El plugin ya compara lo publicado con lo pedido y no

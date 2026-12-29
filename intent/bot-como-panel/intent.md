@@ -50,3 +50,5 @@ Las responde el orquestador con pruebas, para el spec:
   con el botón de la opción.
 - 2026-12-27: entra el arreglo del texto del panel «¿Mandar la anterior al bot de Orca?», que Denis marcó como mal
   redactado; es la única excepción a «Cambiar el panel» (`msg_7e75040cf323`, a).
+- 2026-12-29: Denis da por buena la prueba hecha en la app de la PC, con el bot real, en lugar de «desde su celular»: «b) En la PC, y me
+  alcanza así» (`msg_b87931db6719`, b).
