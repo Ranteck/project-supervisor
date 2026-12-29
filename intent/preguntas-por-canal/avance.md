@@ -47,3 +47,15 @@ Sigue la consulta a Fable (8.3) por el contrato de los avisos de REQ-3 y REQ-6.
 - **Revisión del plan** (subagente nuevo, Sonnet, solo lectura): aprobado con cambios, 1 crítico, 7 importantes y 3 menores. Aplicados 10. Del 3 vale la mitad: las preguntas de
   un orquestador caído salen de la lista común y se suman, pero las de uno dormido ya están ahí (`estado`, comentario de «Un intent pausado no está caído»).
 - **Medido:** en 60 sesiones del repo, los turnos que no abrió Denis empiezan con `<task-notification`, `Another Claude session` o `You have <n> orchestration message`.
+
+## 2026-12-29 · traspaso · sesión 930f60d0-041c-4897-bb2d-c19f558ea7bf
+Pestaña `term_92de8684-f0a0-46ca-9779-faf3657863b3`. Traspaso por contexto, a `claude-personal`, effort high. Sin workers activos, despertadores ni procesos de
+fondo. Nada pusheado; todavía no hay código.
+- **Pregunta abierta:** `msg_36b5c588b6dc`, la aprobación del plan. Solo vale `a` o `a)` con el texto de esa opción.
+- **Decisiones:** contratos en `decisiones/1-quien-avisa.md`; un ítem editado después no se aplica; un aviso de caída sigue como hoy.
+- **Descartado:** filtrar lo reconocido por la activación de la marca (avisos falsos); que un turno sin pregunta borre el archivo de la suelta (puede no ser de Denis).
+- **Sin verificar:** los tres comienzos de `prompt` en la entrada real del hook (primer paso de la tarea 5).
+- **Lo próximo:** con `a`, marcar `aceptado` en `plan.md` y firmar la decisión 1 con el `msg_…`, crear los 8 pasos en Orca, poner el gate de REQ-9 sobre la
+  integración de la parte 2, y traspasar en medium antes de lanzar workers. Las tareas 1, 2 y 4 van en paralelo; la 3 espera a la 1 y la 2. Antes, traer
+  `origin/main` (`eba01e8a` o posterior). tests-tocados sigue en curso: si entra antes, ver si pide declarar las pruebas que cambian.
+- **Con `b`:** el plan se recorta a la entrega 1 y la parte 2 se repregunta después de la medida.
