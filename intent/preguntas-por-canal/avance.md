@@ -91,3 +91,4 @@ medium, para ejecutarlo. Sin workers activos, despertadores ni procesos de fondo
   pregunta nueva no suma otro aviso, como pide el contrato 1. Riesgo aceptado: una pregunta en conflicto de un orquestador caído entra al universo; solo avisaría si el bot nunca la mostró.
 - **Sin push de Claude en `guardia`** (`msg_453221fa4e3a`, del supervisor; decisión de Denis en `msg_89f15a6ffb3c`, comprobada en la bandeja): enmendados REQ-3 y su concern, y sumada la tarea 9 a la
   entrega 1. «Sin entregar» dependía del push; ahora lo define el envío por Orca (tarea 9). `SKILL.md` cambia una frase que nombra el celular: pasa por el freno al integrar.
+- **Lanzado el paso 9** (`task_ffdcbfcfb2b4`): `ctx_2091d7a161b7`, Codex `gpt-6.2-sol` medium, worktree `preguntas-por-canal-p9`. El paso 1 ya commiteó (`e1fac661`) y está terminando sus pruebas.
