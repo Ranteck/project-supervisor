@@ -87,3 +87,5 @@ medium, para ejecutarlo. Sin workers activos, despertadores ni procesos de fondo
   Es la base contra la que se compara a los siete días de la entrega 1. La receta de `--help` se corre con bash: en zsh trae solo 100 ítems.
 - **Coordinación con `fix/eco-propio`** (`run_fe0ea99a4f21`, `msg_9d6b2ce21a47`): entra antes que la parte 2 y toca `responder` (las dos copias), el paso 3 de `supervisor.md` y el README.
   Para la tarea 5: el comando que dicta `sin-mandar` tiene que nombrar su script si el supervisor pasa a usarlo. Los avisos de `guardia` tienen que seguir despertando al supervisor.
+- **Paso 2 aceptado** (`1e6bd031`). Probado además en seco con el `estado` real de cinco proyectos, sin mandar nada: deja afuera los «a) Visto» y los textos libres. Mientras vive `bot-relevo`, una
+  pregunta nueva no suma otro aviso, como pide el contrato 1. Riesgo aceptado: una pregunta en conflicto de un orquestador caído entra al universo; solo avisaría si el bot nunca la mostró.
