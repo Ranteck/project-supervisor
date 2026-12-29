@@ -29,9 +29,23 @@ def pregunta(msg):
             "created_at": "2026-12-20T14:00:00Z"}
 
 
+def hora(segundos):
+    return (AHORA + dt.timedelta(seconds=segundos)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def reply(msg, texto, segundos=10):
-    hora = (AHORA + dt.timedelta(seconds=segundos)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    return {"id": msg + "_r", "thread_id": msg, "subject": "Re: pregunta: secreto", "body": texto, "created_at": hora}
+    return {"id": msg + "_r", "thread_id": msg, "subject": "Re: pregunta: secreto", "body": texto,
+            "created_at": hora(segundos)}
+
+
+def reemplazo(nueva, vieja, segundos):
+    return {"id": nueva, "thread_id": None, "subject": f"pregunta: secreto (Reemplaza a {vieja})",
+            "body": "secreto", "created_at": hora(segundos)}
+
+
+def anulacion(msg, segundos):
+    return {"id": msg + "_d", "thread_id": None, "subject": f"decisión: {msg}", "body": " Anulada: secreto",
+            "created_at": hora(segundos)}
 
 
 class Medir(unittest.TestCase):
@@ -67,7 +81,7 @@ class Medir(unittest.TestCase):
         ]
         salida = self.bien(items, [pregunta(f"msg_{n}") for n in range(1, 6)] + [
             reply("msg_2", "b) secreto", 600), reply("msg_3", "a"), reply("msg_4", "a) secreto tres")])
-        self.assertIn("Respuestas del bot: revisadas=4 no_llegaron=3 antes_por_otra_via=0 sin_revisar=0 (ítems: 5)",
+        self.assertIn("Respuestas del bot: revisadas=4 no_llegaron=3 antes_por_otra_via=0 retiradas=0 sin_revisar=0 (ítems: 5)",
                       salida)
         self.assertEqual(re.findall(r"no llegó: ítem (\d+) (msg_\d)", salida),
                          [("2", "msg_2"), ("3", "msg_3"), ("5", "msg_5")])
@@ -84,12 +98,21 @@ class Medir(unittest.TestCase):
         self.assertIn("no_llegaron=0 antes_por_otra_via=1 ", salida)
         self.assertIn("antes por otra vía: ítem 1 msg_1", salida)
 
+    def test_la_pregunta_ya_reemplazada_o_anulada_no_es_una_perdida(self):
+        items = [item(n, f"msg_{n}", (0, "a) secreto")) for n in range(1, 5)]
+        salida = self.bien(items, [pregunta(f"msg_{n}") for n in range(1, 5)] + [
+            reemplazo("msg_1b", "msg_1", -30), anulacion("msg_2", -30),
+            reemplazo("msg_3b", "msg_3", 30), anulacion("msg_4", 30)])
+        self.assertIn("Respuestas del bot: revisadas=4 no_llegaron=2 antes_por_otra_via=0 retiradas=2 ", salida)
+        self.assertEqual(re.findall(r"retirada antes: ítem (\d+) (msg_\d)", salida), [("1", "msg_1"), ("2", "msg_2")])
+        self.assertEqual(re.findall(r"no llegó: ítem (\d+) (msg_\d)", salida), [("3", "msg_3"), ("4", "msg_4")])
+
     def test_dice_que_quedo_sin_revisar_y_por_que(self):
         salida = self.bien(
             [item(1, "msg_1", (0, "a) secreto")), item(2, None, (0, "a")), item(3, "msg_3", (0, "a")),
              item(4, "msg_4", eventos_de_mas=True)],
             [pregunta("msg_1"), pregunta("msg_4"), reply("msg_1", "a) secreto")])
-        self.assertIn("revisadas=1 no_llegaron=0 antes_por_otra_via=0 sin_revisar=3 (ítems: 4)", salida)
+        self.assertIn("revisadas=1 no_llegaron=0 antes_por_otra_via=0 retiradas=0 sin_revisar=3 (ítems: 4)", salida)
         self.assertEqual(re.findall(r"sin revisar: ítem (\d+) (\w+)", salida),
                          [("2", "sin_mensaje"), ("3", "pregunta_fuera_del_inbox"), ("4", "eventos_incompletos")])
 

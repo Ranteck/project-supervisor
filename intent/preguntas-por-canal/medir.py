@@ -16,6 +16,7 @@ items.json, un `orca bot item show` por cada ítem del bot (correrlo con bash):
 Los tres traen texto de las preguntas: van a una carpeta temporal, nunca al repo.
 
 Una respuesta llegó si el hilo de su pregunta tiene un reply con ese mismo texto. No imprime ningún texto.
+Si la pregunta ya estaba reemplazada o anulada al contestar, se informa como retirada y no como perdida.
 """
 import argparse
 import datetime as dt
@@ -25,6 +26,7 @@ import re
 import subprocess
 import sys
 
+REEMPLAZA = r"\breemplaza a\s+(msg_[\w-]+(?:[\s,]+(?:y\s+)?msg_[\w-]+)*)"
 PANEL = pathlib.Path(__file__).resolve().parents[1] / "preguntas-al-panel" / "medir.py"
 
 
@@ -39,8 +41,28 @@ def mismo_texto(elegido, mandado):
     return mandado == elegido or (elegido.endswith("…") and mandado.startswith(elegido[:-1]))
 
 
+def segundos(mensaje):
+    return dt.datetime.fromisoformat(mensaje["created_at"].replace("Z", "+00:00")).timestamp()
+
+
+def retiros(mensajes):
+    """Cuándo se reemplazó o anuló cada pregunta, con el mismo criterio que `estado` de supervisar."""
+    cuando = {}
+    for m in mensajes:
+        asunto = str(m.get("subject"))
+        viejas = []
+        if asunto.startswith("pregunta: "):
+            for grupo in re.findall(REEMPLAZA, asunto.casefold()):
+                viejas += re.findall(r"msg_[\w-]+", grupo)
+        elif asunto.startswith("decisión: ") and re.match(r"anulada:", (m["body"] or "").strip(), re.IGNORECASE):
+            viejas = [asunto.removeprefix("decisión: ").casefold()]
+        for vieja in viejas:
+            cuando[vieja] = min(segundos(m), cuando.get(vieja, float("inf")))
+    return cuando
+
+
 def leer(inbox, items):
-    """Devuelve los ids del inbox, los replies por pregunta y los ítems; lanza si no alcanza para revisar."""
+    """Devuelve los ids del inbox, los replies y los retiros por pregunta y los ítems; lanza si no alcanza para revisar."""
     mensajes = json.loads(inbox.read_text(encoding="utf-8"))["result"]["messages"]
     vistos = json.loads(items.read_text(encoding="utf-8"))
     if not mensajes or not isinstance(vistos, list) or not vistos:
@@ -48,12 +70,11 @@ def leer(inbox, items):
     replies = {}
     for m in mensajes:
         if m.get("thread_id") and str(m.get("subject")).startswith("Re: "):
-            hora = dt.datetime.fromisoformat(m["created_at"].replace("Z", "+00:00")).timestamp()
-            replies.setdefault(m["thread_id"], []).append((hora, m["body"] or ""))
-    return {m["id"] for m in mensajes}, replies, [v["result"] for v in vistos]
+            replies.setdefault(m["thread_id"], []).append((segundos(m), m["body"] or ""))
+    return {m["id"] for m in mensajes}, replies, retiros(mensajes), [v["result"] for v in vistos]
 
 
-def revisar(desde, ids, replies, items):
+def revisar(desde, ids, replies, retiradas, items):
     """Clasifica cada ítem contestado desde `desde`: (número, pregunta, resultado)."""
     for dato in items:
         item, eventos = dato["item"], dato["events"]
@@ -77,6 +98,8 @@ def revisar(desde, ids, replies, items):
         # El inbox corta la hora al segundo.
         elif any(hora < elegidas[0][0] - 1 for hora, _ in replies.get(msg, [])):
             yield numero, msg, "antes"
+        elif retiradas.get(msg.casefold(), float("inf")) < elegidas[0][0] - 1:
+            yield numero, msg, "retirada"
         else:
             yield numero, msg, "no_llego"
 
@@ -110,20 +133,20 @@ def main():
     args = parser.parse_args()
     desde = dt.datetime.combine(args.desde, dt.time()).astimezone().timestamp()
     try:
-        ids, replies, items = leer(args.inbox, args.items)
-        filas = sorted(revisar(desde, ids, replies, items))
+        ids, replies, retiradas, items = leer(args.inbox, args.items)
+        filas = sorted(revisar(desde, ids, replies, retiradas, items))
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         # Solo el tipo: el mensaje de la excepción puede traer texto de una pregunta.
         print(f"no pude revisar: entrada ilegible o incompleta ({type(error).__name__}); ver --help", file=sys.stderr)
         return 1
 
-    cuenta = {r: sum(f[2] == r for f in filas) for r in ("llego", "no_llego", "antes")}
+    cuenta = {r: sum(f[2] == r for f in filas) for r in ("llego", "no_llego", "antes", "retirada")}
     revisadas = sum(cuenta.values())
     sin_revisar = len(filas) - revisadas
     print(f"Desde {args.desde}")
     if revisadas:
         print(f"Respuestas del bot: revisadas={revisadas} no_llegaron={cuenta['no_llego']} "
-              f"antes_por_otra_via={cuenta['antes']} sin_revisar={sin_revisar} (ítems: {len(items)})")
+              f"antes_por_otra_via={cuenta['antes']} retiradas={cuenta['retirada']} sin_revisar={sin_revisar} (ítems: {len(items)})")
     elif sin_revisar:
         print(f"Respuestas del bot: no pude revisar ninguna, sin_revisar={sin_revisar} (ítems: {len(items)})")
     else:
@@ -133,6 +156,8 @@ def main():
             print(f"no llegó: ítem {numero} {msg}")
         elif resultado == "antes":
             print(f"antes por otra vía: ítem {numero} {msg}")
+        elif resultado == "retirada":
+            print(f"retirada antes: ítem {numero} {msg}")
         elif resultado != "llego":
             print(f"sin revisar: ítem {numero} {resultado}")
     chats = medir_chats(args)
