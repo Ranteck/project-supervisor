@@ -1,8 +1,7 @@
-# Spec: tests-tocados (desde intent.md 2026-12-28)
+# Spec: tests-tocados (desde intent.md 2026-12-28, enmendado el 2026-12-29)
 Estado: borrador
 
-«Prueba»: archivo con nombre de prueba o dentro de una carpeta de pruebas, con sus datos y auxiliares. Los
-documentos no, salvo los escenarios.
+«Prueba»: archivo con ese nombre o en una carpeta de pruebas. Los documentos no, salvo los escenarios.
 
 ## Requisitos
 - REQ-1 MUST: al integrar en la principal, detecta cada prueba existente que perdió o cambió líneas, se borró,
@@ -26,6 +25,8 @@ documentos no, salvo los escenarios.
   Origen: Resultado 3.
 - REQ-10 MUST: cuenta cada archivo frenado una vez por integración, con su desenlace (legítimo, restaurado o
   pregunta), y el total se puede consultar. Origen: Resultado 4.
+- REQ-11 MUST: el encargo de todo worker le pide que, si una prueba existente contradice lo pedido, frene y avise a
+  su orquestador citando ambos, sin cambiarla. Origen: Resultado 5.
 
 ## Capacidades y escenarios
 ### Detectar y frenar (REQ-1, REQ-2, REQ-3, REQ-7, REQ-8)
@@ -38,13 +39,17 @@ documentos no, salvo los escenarios.
 - THEN frena igual
 
 ### Destrabar (REQ-4, REQ-5, REQ-6)
-- GIVEN el freno por `test_b`, con plan o sin él
+- GIVEN el freno por `test_b`
 - WHEN otro agente lee la diferencia y cita el pedido
 - THEN se integra sin preguntarle a Denis
 - WHEN `test_b` cambia después, o destraba quien lo cambió
 - THEN sigue frenado
 - WHEN ningún pedido la justifica
 - THEN se restaura `test_b`
+
+### Avisar en vez de cambiarla (REQ-11)
+- GIVEN un encargo que contradice `test_b`
+- THEN el worker frena y cita los dos, y `test_b` queda igual
 
 ### Revisar y contar (REQ-9, REQ-10)
 - GIVEN un cambio chico que toca una prueba
@@ -55,9 +60,9 @@ documentos no, salvo los escenarios.
 ## Enfoques
 Del 2026-12-09 al 2026-12-29, 62 avances de `main` cambiaron o borraron algo de una prueba; en 34, ningún
 plan la nombraba.
-- Preguntarle a Denis siempre: más de una pregunta por día.
-- Avisar sin frenar (Astra): depende de que alguien mire.
-- **Elegido:** frenar, y que destrabe un agente independiente.
+- Preguntarle a Denis siempre: más de una por día.
+- Solo avisar (Astra): depende de que alguien mire.
+- **Elegido:** frenar, y que destrabe otro agente.
 
 ## Cuándo sacarlo
 A los 30 archivos frenados o el 2027-02-28 (con menos de 10, un mes más), otro agente relee 10 destrabes:
@@ -67,5 +72,5 @@ A los 30 archivos frenados o el 2027-02-28 (con menos de 10, un mes más), otro 
 ## Concerns
 - No ve una prueba aflojada solo con líneas nuevas ni si una declarada quedó floja: queda en quien lee.
 - Rige donde estén los frenos: este repo y otro repo.
-- En foco evita descuidos, no a quien quiera esquivarlo.
-- Sin plan suma un revisor corto; con plan, solo lectura en la prueba final.
+- En foco evita solo descuidos.
+- Sin plan suma un revisor corto.
