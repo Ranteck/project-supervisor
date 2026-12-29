@@ -16,3 +16,19 @@
 - **Corrección del supervisor** (`msg_9a34763d45bf`): REQ-3 prometía un aviso al celular por el push de Claude, que el 2026-12-27 llegó 1 de 7
   veces (`intent/archivo/guardia-celular/`). Ahora sale en la PC, por Orca con «a) Visto» y con un push que se anota como pedido. `estado` ya
   reconoce esa opción única como aviso de la guardia. La pregunta `msg_b23cd948adf7` se reemplaza.
+
+## 2026-12-29 · traspaso · sesión 291e639b-e2b1-49a1-8144-336147c733dc
+Pestaña `term_a5607223-271d-4850-a1d5-750556b91f7b`. Traspaso por contexto, a `claude-personal`, effort high. Sin workers, despertadores ni procesos
+de fondo. Nada pusheado.
+- **Pregunta abierta:** `msg_974732e89f6f`, la aprobación del spec (reemplaza a `msg_b23cd948adf7`). Solo vale `a` o `a)` con el texto de esa opción.
+- **Decisiones:** reconocer el ítem por lo que Denis ve y, ante la duda entre dos preguntas, no aplicar; 10 minutos de espera; en las
+  sueltas, avisar y no frenar; la parte 1 se entrega primero y los hooks, después de registrar la medida del 2027-01-01.
+- **Descartado:** crear el ítem por código (Orca lo rechaza); corregir solo la instrucción al bot (depende del modelo); un aviso al
+  celular asegurado (no hay cómo con el bot caído).
+- **Hallazgos para el plan:** `traspaso` ya manda una `pregunta:` por código; `guardia` ya manda PC, push y un aviso con «a) Visto», que
+  `estado` reconoce como opción única; `readItems` no trae `doneMeans` (`fuentes.ts:305`, `:336`); `matchesItem` compara también el evento
+  `made`; el texto del bot no lleva `reemplaza a`, así que dos preguntas pueden verse iguales; `supervisor.md` (paso 3) manda abrir la
+  ventana con el panel prendido y habrá que alinearlo con REQ-5.
+- **Sin verificar:** que el arreglo recupere el ítem 212, que sigue abierto; cómo distinguir un worker de una sesión suelta desde el hook.
+- **Lo próximo:** con el spec aprobado, marcarlo `aceptado`, consultar a Fable (8.3) por el contrato de los avisos de REQ-3 y REQ-6, y
+  escribir el plan. `main` ya está integrado hasta `c4e16517`; tests-tocados sigue en curso.
