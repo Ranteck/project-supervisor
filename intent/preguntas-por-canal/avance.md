@@ -150,3 +150,11 @@ Pestaña `term_6eb6e331-294a-47c8-802e-1292602562c6`. Traspaso por contexto, a `
 Pestaña `term_892e5a67-8348-4f9c-92b3-38a5acd90848`.
 - **Adversarios lanzados** (17:20), los dos en Antigravity `gemini-helium-high`: plugin `ctx_1e9cceb25d6b` (`term_6cdf2a8c-644a-42f8-be3d-81eb38dbb26a`) y guardia `ctx_b29277222b15`
   (`term_a17ce39e-8fea-474d-b035-f858f7222c45`). A las 19:13, con la cuota personal renovada, van `/code-review high` y `pr-review-toolkit`.
+- **Adversarios entregados.** Plugin: rechazado (`f7171d53`); guardia y medición: aprobado con cambios (`0b87995e`). Contrasté cada hallazgo con el código; los desenlaces quedaron en `hallazgo`.
+  - **Se arreglan, plugin:** una descripción de solo espacios tapaba el `msg_…` (la respuesta podía ir a otra pregunta); un corte a mitad de un rechazo callaba el aviso y después aplicaba la respuesta; un ítem borrado o
+    reusado seguía como reconocido; saltos `\r\n` y opciones agregadas al final.
+  - **Se arreglan, `medir.py`:** decide la última elección y su hora; un `…` corto; ítems repetidos por el paginado.
+  - **Riesgos aceptados:** un ítem ya avisado como ambiguo pasa a reconocido (Denis ya se enteró ahí); el tope de lectura por chat (el chat más grande de hoy usa 5 KB de 24); 102 caracteres de margen en el programa
+    que lee ítems; un `reinicio` escrito por la versión nueva queda en la vieja hasta el próximo arranque; un proyecto que Orca omite una pasada repite su aviso.
+  - **Descartados:** lo que exige datos que ni Orca ni el plugin escriben.
+- **Arreglos lanzados** (Gemini `gemini-helium-medium`), en los worktrees de los adversarios: paso 1 `ctx_7d226b39c548` (`ppc-adv-plugin`) y paso 4 `ctx_d64c4d2ed48d` (`ppc-adv-guardia`).
