@@ -537,7 +537,7 @@ Cambios · aceptación, punto 5 y prueba en la PC → cumple · intent.md ## Cam
 Cambios · texto «¿Mandar la anterior…?» → cumple · panel.tsx:721 en el diff (no lo miré renderizado)
 Preguntas abiertas · pestaña desde el celular; tarjeta frente a ítem → cumple · relevamiento.md
 Flujo de punta a punta → cumple · mis 16 casos con dobles e ítems reales
-Finalización · intent, spec y plan aceptados, plan hecho, nada sin commitear → cumple
+Finalización · intent, spec y plan aceptados, plan hecho, nada sin commitear → cumple · los tres dicen aceptado (intent.md:2, spec.md:2, plan.md:2), plan.md sin casillas abiertas y git status vacío en da26c37e
 causa: falta en «comentario perdido si Orca rechaza envío y aviso (revisión de la 6)»: línea causa
 causa: falta en «tras texto propio, un comentario posterior no llega (concilio de la 5)»: línea causa
 deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 1 · probar en el celular el ítem, la respuesta y la fila a una pestaña dormida
@@ -552,3 +552,15 @@ deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 1 · probar con el bot rea
 - CI completa sobre `78cb9a39`, con `main` integrado: 71 partes y 1935 corridas, en verde. El supervisor leyó el diff entero, sin objeciones (`msg_f1ab8e597f1d`,
   `msg_047a0b77314f`).
 - Denis aprobó actualizar la frase del intent sobre lo que hace el bot (`msg_72613164e83f`, a; respuesta `msg_9e9b16e4ae1a`). Sigue el freno.
+
+## 2026-12-29 · entrega
+
+- Denis autorizó integrar y publicar (`msg_6370fd8dc436` y `msg_7cf0d19c3194`, a). `main` y `origin/main` pasaron de `62b3ee07` (`<previo>`) a `750012ce` (`<nuevo>`).
+- `Después del merge:` hecho. `orca plugin update` y `restart` de `local.supervisar-orca`: `contentHash` instalado `c34b514a…`, igual al del release (antes, `63f32c3e…`). El plugin
+  `project-supervisor` quedó en `750012cea5b7` en los dos perfiles; las sesiones abiertas lo toman al reiniciarse.
+- `Comprobación:` la primera pregunta de este run con el bot nuevo (`msg_022a0dd1bdef`, ítem 190) salió con el proyecto, la explicación, quién recibe la respuesta y la fila a
+  la pestaña. Denis contestó con el botón «a) Sí, se ve todo» y llegó una sola vez (`msg_ef17d4058a54`); el ítem se cerró solo. El registro del plugin no muestra errores desde la actualización.
+- Worktree `bcp-final` y su rama, borrados.
+- Falla al archivar: la CI completa sobre `fca29084` dio 70 de 71 partes en verde y `test_cierre.py` en rojo, porque la línea «Finalización» de la prueba final no traía su
+  evidencia. La completé yo en el informe, después de comprobarla sobre `da26c37e`; el veredicto no cambia y el test tampoco.
+  causa: guardé el informe sin revisar que cada línea de la revisión de cierre trajera su evidencia · capa: test · cambio: ninguno nuevo, `test_cierre.py` «test_parser_avance_real_en_intent_archivo» ya la atrapa antes del push: falla sobre `fca29084` y pasa con la línea completa
