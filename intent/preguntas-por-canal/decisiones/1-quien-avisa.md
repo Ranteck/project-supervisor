@@ -1,5 +1,5 @@
 # 1. Quién detecta y quién manda los avisos
-Estado: propuesta · Fecha: 2026-12-29 · Firmó: pendiente (Denis, con el plan)
+Estado: aceptada · 2026-12-29 · `msg_36b5c588b6dc` · Fecha: 2026-12-29 · Firmó: Denis, con el plan
 
 ## Contexto
 REQ-3 y REQ-6 piden avisos que hoy no manda nadie. El plugin sabe qué ítem corresponde a cada pregunta, pero vive dentro de Orca; `guardia` corre

@@ -1,5 +1,5 @@
 # Preguntas por el canal elegido: plan de implementación (desde spec.md 2026-12-29 e intent.md 2026-12-29)
-Estado: borrador
+Estado: aceptado · 2026-12-29 (`msg_36b5c588b6dc`, a)
 
 > Ejecución: Native, con un worker de Orca por tarea en su propio worktree y revisión del orquestador en cada una.
 

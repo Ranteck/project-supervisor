@@ -59,3 +59,14 @@ fondo. Nada pusheado; todavía no hay código.
   integración de la parte 2, y traspasar en medium antes de lanzar workers. Las tareas 1, 2 y 4 van en paralelo; la 3 espera a la 1 y la 2. Antes, traer
   `origin/main` (`eba01e8a` o posterior). tests-tocados sigue en curso: si entra antes, ver si pide declarar las pruebas que cambian.
 - **Con `b`:** el plan se recorta a la entrega 1 y la parte 2 se repregunta después de la medida.
+
+## 2026-12-29 · traspaso · sesión 7132a85f-dc43-4837-a338-47e25d3a2944
+Pestaña `term_524afb82-f9cf-473c-94d3-027cff871af4`. Plan aprobado por Denis con «a) Sí, lo apruebo como está» (`msg_becfdbd3846f`, por el bot). Traspaso a `claude-personal`, effort
+medium, para ejecutarlo. Sin workers activos, despertadores ni procesos de fondo. Nada pusheado; todavía no hay código.
+- **Hecho:** plan aceptado, decisión 1 firmada y `origin/main` (`eba01e8a`) integrado. Pasos en Orca: 1 `task_c8f3c6e81f69`, 2 `task_2c9f6bf58b63`, 3 `task_555d5f6be197`,
+  4 `task_351c4b919231`, 5 `task_d1928faafc4f`, 6 `task_153719c8ccd4`, 7 `task_3226aff14040`, 8 `task_83c7e113e5f7`.
+- **Gate de REQ-9:** `gate_cf3484a66178` sobre `task_3fabbac260a0` («integración de la entrega 2», no es un paso). Se resuelve con la medida del 2027-01-01 registrada, el
+  concilio y el OK de Denis.
+- **Preguntas abiertas:** ninguna.
+- **Lo próximo:** lanzar los pasos 1, 2 y 4 en paralelo, cada worker en su worktree con base en esta rama; el 3, tras aceptar el 1 y el 2. Después, la entrega 1 como dice
+  el plan. Los pasos 5 a 8 se escriben después de esa entrega. tests-tocados sigue en curso: si entra antes a `main`, ver si pide declarar las pruebas que cambian (el paso 1 cambia una).
