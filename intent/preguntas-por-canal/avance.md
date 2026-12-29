@@ -121,3 +121,7 @@ Pestaña `term_6eb6e331-294a-47c8-802e-1292602562c6`.
   `escenarios.md`. Se relanza con `--task task_8289776eb270 --retry-of ctx_2091d7a161b7` cuando renueve la personal (19:10) o Codex (20:22). No borrar ese worktree.
 - **Paso 1 aceptado** (`f165057f`). Leí los diffs y corrí la suite del plugin con la PC tranquila: 1016 de 1016, y `orca plugin check .` pasa; la falla por tiempo del panel no se repitió. El repo no tiene
   `tsconfig.json`, así que no hay `tsc` que correr. Riesgo aceptado: con las opciones cambiadas, la nota dice «cortada, sin su texto completo», que no describe del todo el caso, pero manda a la pestaña correcta.
+- **Paso 3 aceptado** (`d1d01e27`, integrado en `66ff53be`). Suite del plugin sobre la rama integrada, con el arreglo del paso 1: en verde, y `orca plugin check .` también.
+  Riesgo aceptado: al caerse un orquestador, el bot cierra el ítem de su pregunta y borra la marca; `guardia` cuenta esa pregunta y puede avisar que no aparece en el bot, además de avisar la caída. Es cierto, y el
+  plan pide avisar por las de un orquestador caído.
+- **Paso 9:** se relanza a las 16:57 con Gemini (renueva 16:53) o, si no alcanza, a las 19:16.
