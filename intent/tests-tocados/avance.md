@@ -113,3 +113,23 @@ esquivarlo, porque `freno` protege solo un `intent.md` aceptado. Quedó: en segu
   tienen la sección.
 
 **Aceptado:** un `plan-*.md` con `Firmó: orquestador` no declara, porque `firma` solo registra `plan.md`; frena de más y se destraba.
+
+## 2026-12-29 · traspaso · sesión 292572e4-2bdc-4b28-81bc-f38d4defd222
+
+**Hecho:** pasos 1 y 2 cerrados (suite completa verde, 1978 pruebas). Paso 3 integrado en `d400799d`, con el diff leído entero, `test_pruebas` y
+`test_firma` repetidos y el rechazo probado contra Orca real. Le falta solo la suite completa sobre la rama integrada; en su worktree dio verde (1990).
+
+**Decisiones**
+- La fecha de arranque del revisor sale de `worker-show --dispatch <ctx> --full` (`dispatchedAt`): `worker-list` y `task-list` no la traen.
+- `mirar --rama` también tiene que pasar por el servicio desde `aislado`: la carpeta de control está en solo lectura y, sin el grupo anotado, la
+  pregunta a Denis no se puede usar.
+
+**Riesgo aceptado:** la autoría se mira dentro del run; un revisor que cambió la prueba en otro run no se detecta por sus archivos, pero sí por la
+fecha del commit si la cambió después de arrancar.
+
+**Hallazgos abiertos:** ninguno en los pasos 1 a 3.
+
+**Próximo**
+1. Suite completa verde: cerrar el paso 3 (`task_b54c1cd497c0`, tarea hija `task_c5d49dbd00c9`, commit `ef3ab049`) y borrar su worktree `tests-tocados-p3`.
+2. Lanzar el paso 4 (`task_5606c95c0345`), con el encargo ya escrito en `<git-common-dir>/supervisar/material-tests-tocados/encargo-paso4.md`.
+3. Paso 5; después el 6 (adversario y ensayo real). Antes del cierre, sumar `supervisar/skills/repartir/SKILL.md` a los archivos del plan.
