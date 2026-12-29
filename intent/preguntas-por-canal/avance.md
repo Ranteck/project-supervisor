@@ -161,3 +161,8 @@ Pestaña `term_892e5a67-8348-4f9c-92b3-38a5acd90848`.
 - **Arreglo del paso 4 aceptado** (`4b10211b`). Leí el diff y corrí sus pruebas y las nuevas de `guardia`: 22 de 22. El worker corrió `supervisar/tests` entera: solo falla `test_catalogo.py`.
 - **Arreglo del paso 1 integrado** (`c7b7a0f8`). Leí el diff. El worker vio 1039 de 1039 en el plugin. En mi corrida, con las pruebas de Python a la vez, solo falló por tiempo la del panel
   (`adversario-panel.test.tsx:671`). Repetida sola: 1039 de 1039. Decisión: una pregunta ya respondida que sigue abierta conserva su ítem, aunque el bot lo haya reusado.
+- **Revisión de la entrega 1** (`/code-review high` y `pr-review-toolkit` en Sonnet, sobre `f937f1a1`): sin críticos en el código. Tipos, sin hallazgos. Desenlaces en `hallazgo` (`r_a764e3acd2d2`).
+  - **Se arreglan:** con un `bot-relevo` abierto, las preguntas nuevas quedaban sin aviso (cambié el contrato 1: uno por pregunta, como pide REQ-3); un ítem sin `msg_…` republicado con otros botones perdía la
+    respuesta sin nota; una lectura fallida apagaba el emparejado en todos los chats; dos lecturas de `doneMeans`; un docstring. Se suman dos tests de casos normales que nada cubría.
+  - **Riesgo aceptado:** una repregunta igual a otra ya cerrada que nunca tuvo ítem, si además el bot omite el `msg_…`, sale como ambigua. No se aplica, y el ítem lo dice.
+- **Arreglos lanzados:** paso 1 `ctx_4606ac52082f` (`ppc-rev-plugin`) y paso 2 `ctx_8998515e80f4` (`ppc-rev-guardia`).
