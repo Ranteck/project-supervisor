@@ -1,5 +1,5 @@
 # Spec: preguntas por el canal elegido (desde intent.md 2026-12-29)
-Estado: borrador
+Estado: aceptado · 2026-12-29 (`msg_974732e89f6f`, a)
 
 **Sesión suelta:** la de Claude en una pestaña de Orca, en un proyecto con supervisor, que no es supervisor, orquestador,
 worker ni chat del bot. Para ellas reemplaza el REQ-6 de `intent/preguntas-al-panel/spec.md`, que define qué es una pregunta.

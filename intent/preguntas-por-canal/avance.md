@@ -32,3 +32,7 @@ de fondo. Nada pusheado.
 - **Sin verificar:** que el arreglo recupere el ítem 212, que sigue abierto; cómo distinguir un worker de una sesión suelta desde el hook.
 - **Lo próximo:** con el spec aprobado, marcarlo `aceptado`, consultar a Fable (8.3) por el contrato de los avisos de REQ-3 y REQ-6, y
   escribir el plan. `main` ya está integrado hasta `c4e16517`; tests-tocados sigue en curso.
+
+## 2026-12-29 · spec aceptado · sesión 930f60d0-041c-4897-bb2d-c19f558ea7bf
+Pestaña `term_92de8684-f0a0-46ca-9779-faf3657863b3`. Denis aprobó el spec con «a) Sí, lo acepto como está» (`msg_4778906c5108`, por el bot).
+Sigue la consulta a Fable (8.3) por el contrato de los avisos de REQ-3 y REQ-6.
