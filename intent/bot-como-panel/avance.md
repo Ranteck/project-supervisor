@@ -288,6 +288,7 @@ antes del apagado (`91deb810`, `ctx_fb47749168b6`, worktree `bcp-t6` limpio): di
 **Revisión de la 6:**
 - Hallazgo (importante): si falla el envío del comentario y Orca rechaza también el aviso, el comentario se pierde sin que el ítem lo diga
   (REQ-12). Faltan tests del envío fallido. Brief listo, sin despachar: `~/.cache/bot-como-panel/arreglo6.md`.
+  causa: el cursor de comentarios se guardaba antes de mandar el aviso de la falla y, si Orca lo rechazaba, nadie lo reintentaba · capa: test · cambio: `worker.test.ts` «REQ-12: rejected send, notice rejected once» y «unconfirmed send, notice rejected once» (`b8c98420`), que fallan sobre `91deb810` y pasan con el arreglo; los mismos envíos con el aviso aceptado no fallan en ninguno de los dos
 - Comprobado: `estado` da `terminal` en toda pregunta cerrada, y en cuatro ítems reales (solo lectura) un comentario posterior al cierre
   deja el ítem en `done`, así que la vigilancia lo ve.
 - Los checks de la 6 son los que informó su worker (928 de 928, `check` bien, CI con solo el catálogo en rojo). Falta correrlos yo.
@@ -326,6 +327,7 @@ antes del apagado (`91deb810`, `ctx_fb47749168b6`, worktree `bcp-t6` limpio): di
 - Concilio: Codex rechazado, Antigravity aprobado con cambios. Hallazgos confirmados en el código y riesgos aceptados, con su motivo, en
   `~/.cache/bot-como-panel/hallazgos5.md`. El más grave: tras contestar con texto propio, un comentario posterior no llega y el ítem dice en falso que
   la pestaña ya no está. Brief del arreglo listo en `~/.cache/bot-como-panel/arreglo5.md`; espera lo que encuentre el adversario.
+  causa: la pestaña del comentario se buscaba solo en las preguntas cerradas, y una contestada con texto propio sigue en `questions` con `free_text` · capa: test · cambio: `adversario-bot-como-panel.test.ts` «REQ-12: a free reply still has a live orchestrator…» (`687d0d5f`), en rojo antes de `8889419a` y verde después; las contestadas con el botón ya pasaban
 - Adversario (`359e32a3` verdes, `687d0d5f` con 3 rojos) revisado: sus tres fallas ya estaban en el brief. Revisiones registradas: `r_bba8715cb537`
   (concilio), `r_cb7655768e86` (adversario) y `r_162f796742a5` (code-review y pr-review-toolkit). `bcp-con1` y `bcp-con2`, borrados.
 - Arreglo de la 5 despachado (Codex gpt-6.2-sol medium, `ctx_dfab8f3322e4`, worktree `bcp-adv`, rama `bot-como-panel/arreglo5` sobre `687d0d5f`).
@@ -483,3 +485,67 @@ rechaza `new-chat`: no sacarle ese control ni correr sus comandos en la pestaña
 **Límites del encargo:** los del traspaso de la sesión 6a2e3c24, enteros, salvo «sin código hasta el plan aceptado», ya cumplido.
 
 **Abierto:** el worker de arriba. Ninguna pregunta sin respuesta, gate, despertador ni proceso de fondo.
+
+## 2026-12-29 · prueba final · run run_4ba268416d83 · task_8b5a35c4d095
+
+prueba final: aprueba · commit da26c37e7f4b9a0b588ed27fd8cc94b028796403
+
+git rev-parse HEAD → exit 0
+git status --porcelain → exit 0
+scripts/nivel --proyecto → exit 0
+scripts/grafos → exit 0
+orca plugin test . --json → exit 0
+orca plugin check . --json → exit 0
+bash ~/.cache/bot-como-panel/partes2.sh (tests/ci.py por archivo: 71 de 71 descubiertos, 1935 corridas, ninguna parte distinta de 0; 1 test salteado, test_aislado «uv offline»: pytest no está en la caché de uv) → exit 0
+git subtree split --quiet --prefix=supervisar-orca HEAD (c103cde3, igual al catálogo) → exit 0
+orca plugin release-entry supervisar-orca --json (contentHash c34b514a…, igual al catálogo) → exit 0
+orca bot item show 165 → exit 0
+orca bot item show 166 → exit 0
+orca bot item show 170 → exit 0
+orca plugin test ./esc (mis escenarios, sobre una copia del plugin en mi scratchpad) → exit 1
+orca plugin test ./esc (mis escenarios, sobre una copia del plugin en mi scratchpad) → exit 0
+(El exit 1 fue un error de mi script: un caso previo dejaba la pregunta compartida sin pestaña. Corregido, 16 de 16.)
+
+Publicar: 300 caracteres con resumen, recomendada y pestaña → pasa
+Publicar: freno (generado con freno.compose) y pregunta sin resumen, sin JSON a la vista → pasa
+Contestar con texto: ítem nuevo y anterior al cambio → pasa
+Contestar con texto: freno con «dale», con opción más comentario en la misma respuesta → pasa (el texto llega; control._etiqueta_estricta no da etiqueta)
+No se pudo entregar: respuesta de más de 500 caracteres → pasa
+No se pudo entregar: comentario con captura en ítem contestado, una sola vez → pasa
+No se pudo entregar: «a) Autorizar» como comentario en freno rechazado → pasa
+No se pudo entregar: comentario con la pestaña cerrada → pasa
+Lo de siempre: botón manda la opción exacta, nuevo y viejo, y el panel deja de tener la pregunta abierta sin reenvíos → pasa
+Ítem cancelado con la pregunta abierta: llega, no se repite ni se republica al caer y retomar → pasa
+Bot real 165, 166, 170: proyecto, explicación, recomendada (165 y 170; 166 no tiene), filas, respuestas y comentarios → pasa
+Entrega: cinco campos completos y pasos previos (audits sobre c9ee9364 sin cambios posteriores en supervisar-orca; revisiones y turno de main según avance.md; release fijado; paso 4 contestado; main integrado) → pasa
+
+Revisión de cierre (la hice yo, sin agente nuevo, porque el encargo pide no delegar; para los pasos de entrega leí también plan y avance):
+Resultado 1 · «la misma explicación que en el panel» → cumple · bot.ts botBrief (resumen y contexto al comentario); ítems 165/166/170
+Resultado 2 · «de qué proyecto es sin abrirla» → cumple · títulos «project-supervisor: …»
+Resultado 3 · «se corta entre palabras» → cumple · título del 165; escenario de 300 caracteres
+Resultado 4 · «La opción recomendada está marcada» → cumple · recommended en 165 y 170
+Resultado 5 · «con sus palabras llega… no queda como terminado» → cumple · ítem 170 «a ver si llega»; escenarios de texto y de rechazo
+Resultado 6 · «que me lleve a la pestaña» → cumple · enlaces dispatch en 165/166/170; el toque lo observó Denis (avance.md), yo no puedo tocar la app
+Resultado · «Denis lo ve y contesta» (enmendado a la PC) → cumple · respuestas del dueño en 165/166/170
+Restricciones · «Un texto libre nunca autoriza» → cumple · escenarios de freno; control.respuesta_de_denis con estricta=True
+Restricciones · «El bot solo publica y cierra ítems; la respuesta la manda el plugin» → cumple · la respuesta la manda el plugin; a la letra, el bot ahora además reabre, avisa y enlaza en el ítem (spec aceptado, REQ-7/10/12), sin enmienda del intent sobre esa frase
+Restricciones · «Las preguntas ya publicadas se siguen pudiendo contestar» → cumple · escenarios con ítem anterior
+Restricciones · «El texto técnico de un freno no se muestra» → cumple · escenario de freno
+Restricciones · «Una pregunta sin explicación se publica igual» → cumple · escenario sin resumen
+Fuera de alcance · Telegram, panel, decidir por Denis → cumple · diff main...HEAD: sin Telegram; panel.tsx solo el texto enmendado y funciones movidas a pregunta.ts
+Cambios · aceptación, punto 5 y prueba en la PC → cumple · intent.md ## Cambios; escenarios; ítems reales
+Cambios · texto «¿Mandar la anterior…?» → cumple · panel.tsx:721 en el diff (no lo miré renderizado)
+Preguntas abiertas · pestaña desde el celular; tarjeta frente a ítem → cumple · relevamiento.md
+Flujo de punta a punta → cumple · mis 16 casos con dobles e ítems reales
+Finalización · intent, spec y plan aceptados, plan hecho, nada sin commitear → cumple
+causa: falta en «comentario perdido si Orca rechaza envío y aviso (revisión de la 6)»: línea causa
+causa: falta en «tras texto propio, un comentario posterior no llega (concilio de la 5)»: línea causa
+deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 1 · probar en el celular el ítem, la respuesta y la fila a una pestaña dormida
+deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 1 · probar con el bot real dos comentarios en un mismo ítem
+
+## 2026-12-29 · retomado · revisión de la prueba final
+
+- Comprobado por mí sobre `de899a48`: `plugin test` 982 de 982, `plugin check` con salida 0, y `commit` y `contentHash` del release iguales a los del catálogo. Desde
+  `da26c37e` solo cambia `avance.md`.
+- Las dos causas que faltaban están completadas arriba. La del aviso rechazado la reproduje en una copia temporal de `91deb810`.
+- `main` avanzó a `62b3ee07`, solo con el registro de `guardia-celular`: integrado en `fff94f00`, sin conflictos. El release fijado sigue valiendo.
