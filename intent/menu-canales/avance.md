@@ -77,3 +77,18 @@ Denis mantuvo la opción b y dejó este intent abierto en el backlog, sin pesta�
 - Hecho: código mergeado e instalado, prueba final aprobada.
 - Falta: configurar Telegram (`supervisar/README.md`, «Telegram questions», pasos 1 a 4), la prueba manual de «## Prueba» del plan, anotarla acá, archivar y mandar `cierre:`.
 - Se retoma con `orca orchestration run-use --id run_e92cedd7132d`; la tarea pendiente es `task_181eb5c33968`.
+
+## 2026-12-29 · traspaso · sesión 353f9547-c5d3-4e63-9e83-313c944a0760
+
+Cambio: interruptor de canales con otro nombre y en el acto. Plan aceptado: `plan-interruptor.md` (`msg_1130654a0c84`, b). Run `run_8332a6d64e8d`; supervisor `run_1da32e39e141`.
+
+- Pasos: 1 `task_634c55a941c0`, 2 `task_ad0f0367e651`, 3 `task_625e6caae1cd`. La tarea `task_a9273d140114` está cancelada: era solo para el gate, ya resuelto.
+- Causa medida, en el plan. El worker de esta PC ya tiene `ORCA_USER_DATA_PATH` y el comando de Orca, así que puede correr `canal` directo (`runProcess`, `fuentes.ts`).
+- Decidido: mostrar lo que devuelve el worker, no adelantar el cambio antes de guardarlo, porque REQ-1 pide lo guardado.
+- Decidido: el aviso del bot va como texto fijo en `botBrief`. Descartado un comentario al cerrar: cuesta un turno del bot por respuesta.
+- Descartado: leer cada 30 s. Denis eligió b) y no c).
+- Sin comprobar: el tiempo final con el plugin instalado, porque no se tocaron los canales reales. Se mide después del merge.
+- `main`: falso-terminado (`run_1ccf08825407`) refija el release y entra antes. El turno de `main` se le pide al supervisor antes de `freno pedir`.
+- El bot es el único canal de avisos: ninguna prueba toca `~/.local/state/supervisar/canales.json`; se usa un HOME temporal.
+- Este intent sigue abierto por la prueba manual de Telegram (2026-12-18): al terminar este cambio no se archiva sin que Denis lo decida.
+- Próximo: despachar el paso 1.

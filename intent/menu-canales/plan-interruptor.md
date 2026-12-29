@@ -1,5 +1,5 @@
 # Plan: interruptor de canales con otro nombre y en el acto (desde intent.md 2026-12-17)
-Estado: borrador
+Estado: aceptado (Denis, 2026-12-29, `msg_1130654a0c84`, b)
 
 Pedido de Denis (2026-12-29, `msg_31b9f00c406e`): «a) cambiarle el nombre y agregar el boton. Tiene que ser un
 prender y apagado de codigo, no un mensaje que llegue al llm. Para que no tarde tanto».
@@ -23,16 +23,16 @@ respuesta y pide una lectura completa; el interruptor queda bloqueado hasta que 
    Si el guardado falla, queda como estaba y lo dice, como hoy (REQ-1).
 3. `fuentes.ts`: `canal` corre como proceso directo, como ya hacen `estado` y el correo. La terminal temporal queda
    solo para un Orca sin ese comando.
-4. `supervisar-orca/README.md`, la fila de `intent/deuda.md` y el release del catálogo.
+4. `supervisar-orca/README.md` y la fila de `intent/deuda.md`.
 
 Esperado: de 4 a 10 s a menos de medio segundo.
 
-## Opcionales, no pedidos por Denis
-Son de `intent/archivo/bot-como-panel/`: si los elige, se anotan ahí en `## Cambios`.
-- **Aviso:** «Tu respuesta le llega a X, de Y.» suma «Si te contesta, llega en un ítem nuevo.» (`bot.ts`, `botBrief`).
-  Es texto fijo al publicar: ningún turno más del bot. Un comentario al cerrar costaría un turno por respuesta.
-- **Lectura cada 30 s:** hoy hay como máximo una por minuto (`worker.ts`, `schedule`). Ahorra hasta 30 s por tramo, sin
-  tokens, a cambio de duplicar los comandos en la PC: cada vuelta ocupa unos 9 s entre `estado` y el bot.
+## Aviso del bot, elegido por Denis
+Es de `intent/archivo/bot-como-panel/` y se anota ahí en `## Cambios`. «Tu respuesta le llega a X, de Y.» suma «Si te
+contesta, llega en un ítem nuevo.» (`bot.ts`, `botBrief`). Es texto fijo al publicar: ningún turno más del bot. Un
+comentario al cerrar costaría un turno por respuesta.
+
+Descartado: la lectura cada 30 s. Se ofreció como c) y Denis eligió b).
 
 ## Tests
 | Test, en rojo antes del cambio | REQ |
@@ -40,14 +40,17 @@ Son de `intent/archivo/bot-como-panel/`: si los elige, se anotan ahí en `## Cam
 | Con la relectura sin terminar, el interruptor ya muestra el cambio y se puede volver a tocar | REQ-1 |
 | Con el comando de Orca disponible, cambiar un canal no abre ninguna terminal | REQ-1 |
 | El interruptor y «Avisos por:» muestran el nombre nuevo | REQ-1 |
+| La pregunta publicada en el bot dice que, si te contestan, llega en un ítem nuevo | `bot-como-panel` |
 | Si falla el guardado, vuelve y lo dice (ya existe, sin tocar) | REQ-1 |
 
 Los tests que nombran «Diálogo en la PC» cambian solo ese texto, por el pedido.
 
 ## Orden de trabajo
-1. Tests en rojo y cambios 1 a 4 (más los opcionales elegidos).
-2. Adversario en contexto nuevo, y audits de Unslop y de Impeccable con captura.
-3. Traer `main` con falso-terminado, refijar el release y prueba final.
+1. Tests en rojo, cambios 1 a 4 y el aviso del bot.
+2. Adversario en contexto nuevo, y audits de Unslop y de Impeccable con captura; arreglar lo confirmado.
+3. Traer `main` con falso-terminado y refijar el release del catálogo.
+
+Después, la prueba final.
 
 ## Riesgos
 - Una lectura pedida antes del toque que llegue después y muestre el estado viejo: la cubre el adversario.

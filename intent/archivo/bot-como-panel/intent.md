@@ -54,3 +54,6 @@ Las responde el orquestador con pruebas, para el spec:
   alcanza así» (`msg_b87931db6719`, b).
 - 2026-12-29: la restricción «El bot solo publica y cierra ítems» quedó vieja con el spec aceptado (REQ-7, REQ-10 y REQ-12): el bot también
   los reabre, los comenta y les enlaza la pestaña. Denis: «a) Sí, actualizala» (`msg_72613164e83f`, a).
+- 2026-12-29: cada pregunta avisa que, si te contestan, llega en un ítem nuevo. Motivo: Denis contestó con sus palabras, el ítem se
+  cerró y no vio que la respuesta venía en otro. «b) Sí, y que cada pregunta del bot avise que, si te contestan, llega en un ítem
+  nuevo» (`msg_1130654a0c84`, b). Se hace en `intent/menu-canales/plan-interruptor.md`.
