@@ -133,3 +133,8 @@ fecha del commit si la cambió después de arrancar.
 1. Suite completa verde: cerrar el paso 3 (`task_b54c1cd497c0`, tarea hija `task_c5d49dbd00c9`, commit `ef3ab049`) y borrar su worktree `tests-tocados-p3`.
 2. Lanzar el paso 4 (`task_5606c95c0345`), con el encargo ya escrito en `<git-common-dir>/supervisar/material-tests-tocados/encargo-paso4.md`.
 3. Paso 5; después el 6 (adversario y ensayo real). Antes del cierre, sumar `supervisar/skills/repartir/SKILL.md` a los archivos del plan.
+
+## 2026-12-29 · paso 3 cerrado
+
+Suite completa verde sobre la rama integrada (1990 pruebas, 0 fallas, 13 excluidas, 1 salteada). El paso 4 espera cuota: ninguna cuenta
+permitida alcanzaba a las 16:22; Gemini se renueva a las 16:53. Su worktree es `tests-tocados-p4`.
