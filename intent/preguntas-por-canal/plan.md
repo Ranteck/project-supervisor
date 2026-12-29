@@ -36,12 +36,15 @@ Título, pregunta y botones se exigen iguales, como hoy. Del texto:
 | --- | --- |
 | el `msg_…` de esta pregunta, aunque el resto difiera | se aplica |
 | el `msg_…` de otra | no se aplica |
-| ningún `msg_…`, y en ese chat una sola pregunta abierta y un solo ítem con ese texto y botones | se aplica |
+| ningún `msg_…`, creado después de mandar la pregunta, sin otra marca que lo use, y una sola pregunta y un solo ítem posibles en ese chat | se aplica |
 | ningún `msg_…`, y más de una pregunta o ítem posible | no se aplica; el ítem dice que puede ser de dos preguntas |
 | pregunta o botón recortados al publicar, sin el texto completo | no se aplica; el ítem lo dice |
 | una edición posterior | no se aplica, como hoy: no se sabe qué mostraba al contestar |
 
-- [ ] Tests de la tabla, y uno de punta a punta: marca en `envio_sin_confirmar`, ítem `done` con el texto en `doneMeans` y `a)` elegida; quien preguntó recibe
+Para encontrar un ítem sin `msg_…`, el listado suma el título y el detalle suma la hora del evento `made`; solo se abren los que coinciden en título.
+
+- [ ] Tests de la tabla, con la forma real de los ítems 212 a 214 (`made` trae `doneMeans` y no `description`) y textos inventados. Una pregunta reemplazada y ya
+  contestada, con el mismo texto y sin `msg_…`, no contesta a la nueva. Y uno de punta a punta: marca en `envio_sin_confirmar`, ítem `done` con el texto en `doneMeans` y `a)` elegida; quien preguntó recibe
   `a)` una sola vez, también tras otro `refresh`.
 - [ ] Verlos fallar, implementar, correr `python3 tests/ci.py supervisar-orca`, commit.
 
@@ -51,22 +54,22 @@ Cambia una prueba existente: `bot.test.ts`, «rejects a made from another questi
 **Files:** `guardia`, `supervisar/README.md`. Create `supervisar-orca/test/fixtures/universo-bot.json`: preguntas, activación y los ids que entran.
 Test: `supervisar/tests/test_guardia.py`. **Consumes:** C1.
 - [ ] Tests: 599 s no avisa y 600 sí; reconocida, `a) Visto`, `free_text`, bot apagado y `anteriores` `no` o `pendiente` no avisan; dos del mismo proyecto,
-  un aviso; sigue abierta, no repite; archivo viejo en una pasada no y en dos sí, uno solo; sin archivo, `degraded`; el envío falla y no sale otro aviso
+  un aviso; la de un orquestador caído avisa; sigue abierta, no repite, tampoco si `estado` falla en el medio; archivo viejo en una pasada no y en dos sí, uno solo; sin archivo, `degraded`; el envío falla y no sale otro aviso
   por eso; el mensaje no trae la pregunta; un error propio no frena los avisos de caídas.
 - [ ] Textos: `<proyecto>: una pregunta de <orq-slug> no aparece en el bot` · `<proyecto>: <n> preguntas no aparecen en el bot (<orq-slug>, …)` ·
-  `El bot no confirma las preguntas de <proyectos>`.
+  `El bot no confirma preguntas de <proyecto> (<orq-slug>, …)`,
+  con cada proyecto. Si pregunta el supervisor, «del supervisor».
 - [ ] Implementar, correr `python3 tests/ci.py supervisar/tests`, commit.
 
 ### Task 3: el plugin anota lo reconocido (REQ-3)
 Después de T1 y T2. **Files:** `bot-worker.ts`, `supervisar-orca/README.md`. Test: `test/worker.test.ts`. **Consumes:** C1 y el fixture de T2.
-- [ ] Tests: el fixture da el mismo universo; una marca de otra activación con ítem entra; una lectura fallida no la saca; si falla la escritura,
+- [ ] Tests: el fixture da el mismo universo; una marca de otra activación con ítem entra; ni una lectura fallida ni un proyecto ilegible la sacan; si falla la escritura,
   el relevo sigue y queda en el registro.
 - [ ] Implementar, correr `python3 tests/ci.py supervisar-orca`, commit.
 
 ### Task 4: medir (REQ-10)
 **Files:** create `intent/preguntas-por-canal/medir.py` y `test_medir.py`. Usa `intent/preguntas-al-panel/medir.py` para las preguntas solo en un chat.
-- [ ] `medir.py --desde <fecha> --inbox <json> --items <json>`: cuántas respuestas del bot revisó y cuáles no llegaron; con `--sueltas`, las sin respuesta ni
-  aviso y los avisos que borró un turno que no era de Denis. Sin datos no informa cero. Con los ítems del 2026-12-29 encuentra las perdidas. Commit.
+- [ ] `medir.py --desde <fecha> --inbox <json> --items <json>`: cuántas respuestas del bot revisó y cuáles no llegaron. Sin datos no informa cero. Con los ítems del 2026-12-29 encuentra las perdidas. Commit.
 
 **Entrega 1:** adversario, `/code-review high`, `pr-review-toolkit`, audits de Unslop, Unslop-anything e Impeccable, release refijado, prueba final y merge.
 
@@ -76,7 +79,7 @@ El código se escribe después de la entrega 1. No se integra hasta registrar la
 ### Task 5: los hooks (REQ-4, REQ-5, REQ-6, REQ-7)
 **Files:** `sin-mandar`, `.claude-plugin/plugin.json` (`PreToolUse` y `PostToolUse` de `AskUserQuestion`, `UserPromptSubmit`, `SessionEnd`), `supervisor.md` (paso 3).
 Tests: `test_sin_mandar.py`. **Consumes:** C3.
-- [ ] Primero, en una sesión real descartable: qué trae cada evento, y si `UserPromptSubmit` distingue un turno que no abrió Denis. Si no, avisar antes de seguir.
+- [ ] Primero, en una sesión real descartable: que los tres comienzos de C3 llegan así en `prompt`. Si no, avisar antes de seguir.
 - [ ] Tests, una fila cada uno:
 
 | Caso | Sale |
@@ -85,9 +88,9 @@ Tests: `test_sin_mandar.py`. **Consumes:** C3.
 | Ventana en un orquestador | no se abre; recibe el comando de `pregunta:` |
 | Ventana en el supervisor | se abre con el panel activo y esa pregunta abierta; si no, no |
 | Suelta que pregunta o abre una ventana | nunca se frena; queda el archivo |
-| Vuelve un subagente y el turno termina sin preguntar | el archivo sigue, con su `at` |
+| Vuelve un subagente, o llega un mensaje de otra sesión o de Orca | el archivo sigue, con su `at` |
 | Denis escribe, contesta la ventana o cierra la sesión | se borra |
-| Worker, sin supervisor, `turno-noche`, subagente, SDK | como hoy |
+| Worker, chat del bot, sin supervisor, `turno-noche`, subagente, SDK | como hoy |
 | Error u Orca caído | el turno termina y la ventana se abre |
 
 - [ ] Implementar, correr `python3 tests/ci.py supervisar/tests`, commit. En la semana medida, REQ-5 habría frenado hasta 7 ventanas, todas del supervisor.
@@ -96,14 +99,18 @@ Tests: `test_sin_mandar.py`. **Consumes:** C3.
 **Files:** `estado`, `responder`, `medidas.py`, `traza` (las dos copias), `telegram`, y en el plugin `fuentes.ts`, `protocol.ts`, `bot.ts`, `bot-worker.ts`.
 Tests: los de cada uno. **Produces:** C2, `estado.es_aviso_suelta(mensaje) -> str | None`, que devuelve la pestaña.
 - [ ] Tests: `a) Visto` lo cierra; otro texto no llega a nadie y lo dice en el ítem, en el panel y en Telegram; un comentario en el ítem cerrado, igual;
-  `metricas` y `traza` no lo cuentan; `freno` y `firma` no lo aceptan; un aviso de caída sigue como hoy.
+  la marca del plugin guarda y relee `suelta`; `metricas` y `traza` no lo cuentan; `freno` y `firma` no lo aceptan; un aviso de caída sigue como hoy.
 - [ ] Implementar, correr `python3 tests/ci.py`, commit.
 
 ### Task 7: `guardia` manda y retira el aviso (REQ-6)
 Después de T6. **Files:** `guardia`, `supervisar/README.md`. Test: `test_guardia.py`. **Consumes:** C2 y C3.
-- [ ] Tests: 599 s no y 600 sí; uno por pestaña; se retira al borrarse el archivo o cerrarse la pestaña; un worker no avisa; `worker-list` cortado o ilegible, no
+- [ ] Tests: 599 s no y 600 sí; uno por pestaña; se retira al borrarse el archivo, al cambiar su `at` o al cerrarse la pestaña; un worker no avisa; `worker-list` cortado o ilegible, no
   avisa y lo registra; sin supervisor, nada; con la pasada en 60 s se saltea; un error no toca `guardia.json`.
 - [ ] Implementar, correr `python3 tests/ci.py supervisar/tests`, commit.
+
+### Task 8: medir las sueltas (REQ-10)
+Después de T5 y T7. **Files:** `intent/preguntas-por-canal/medir.py` y `test_medir.py`. Lee los registros de C3.
+- [ ] `--sueltas`: cuántas revisó, cuáles quedaron sin respuesta ni aviso, y cuántos turnos del supervisor abrió un aviso. Sin registro no informa cero. Commit.
 
 **Entrega 2:** como la 1, más concilio y OK de Denis.
 
@@ -117,7 +124,7 @@ Después de T6. **Files:** `guardia`, `supervisar/README.md`. Test: `test_guardi
 | T5: filas «como hoy» y error | 7 |
 | T6: métricas y autorizaciones | 8 |
 | fecha y OK: gate sobre la integración de la parte 2 | 9 |
-| T4: `test_medir.py` | 10 |
+| T4 y T8: `test_medir.py` | 10 |
 
 ## Riesgos
 - `guardia` y el plugin calculan el mismo universo en dos lenguajes: los une el fixture.

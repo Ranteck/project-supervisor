@@ -44,3 +44,6 @@ Sigue la consulta a Fable (8.3) por el contrato de los avisos de REQ-3 y REQ-6.
 - **Respuesta de Fable:** C para REQ-3, A para REQ-6, el hook clasifica las sueltas y `guardia` manda los dos avisos. Contratos en `decisiones/1-quien-avisa.md`, con cinco
   cambios comprobados en el código. El supuesto del que dependía C está resuelto: el plugin ya escribe archivos en disco (`fuentes.ts:1075-1077`).
 - **Plan en borrador:** 7 tareas en dos entregas. Falta la revisión en contexto nuevo y la aprobación de Denis.
+- **Revisión del plan** (subagente nuevo, Sonnet, solo lectura): aprobado con cambios, 1 crítico, 7 importantes y 3 menores. Aplicados 10. Del 3 vale la mitad: las preguntas de
+  un orquestador caído salen de la lista común y se suman, pero las de uno dormido ya están ahí (`estado`, comentario de «Un intent pausado no está caído»).
+- **Medido:** en 60 sesiones del repo, los turnos que no abrió Denis empiezan con `<task-notification`, `Another Claude session` o `You have <n> orchestration message`.

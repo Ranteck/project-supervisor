@@ -16,35 +16,39 @@ C y A, con `guardia` para las dos: lo que falla, falla hacia avisar, y se usa lo
 
 ### Contrato 1: `~/.local/state/supervisar/bot-reconocidas.json` (0600, atómico)
 `{"version": 1, "activacion": "<id de canales.json>", "at": <epoch s>, "reconocidas": ["msg_…"]}`
-- **Escribe** el plugin al final de cada `refresh` que cargó sus marcas: las preguntas abiertas cuyo ítem está enlazado, **sea cual sea la activación de la
-  marca**. Una lectura fallida no saca ninguna.
-- **Lee** `guardia`. Universo: `questions` de `estado` sin `free_text`, sin `["a) Visto"]`, y con `created_at >= desde_ms` o `anteriores == "si"`. Vencida:
+- **Escribe** el plugin al final de cada `refresh` que cargó sus marcas: los `msg_…` de todas las marcas guardadas con ítem enlazado, **sea cual sea la
+  activación de la marca** y aunque la pregunta ya no esté en la lectura. Una lectura fallida no saca ninguna.
+- **Lee** `guardia`. Universo: `questions` y las de cada fila de `caidos` de `estado`, sin `free_text`, sin `["a) Visto"]`, y con `created_at >= desde_ms` o `anteriores == "si"`. Vencida:
   600 s desde la más tardía entre su creación y `desde_ms`. Solo con el bot prendido.
 - Vencidas sin reconocer: un episodio por proyecto y pasada, `sin-item:<proyecto>:<msg más vieja>`, `kind: "sin_item"`, `msgs: [msg_…]`. Vive mientras
-  alguna siga abierta y una pregunta no entra en dos.
+  alguna siga abierta y una pregunta no entra en dos. Si `estado` falla en una pasada, el episodio se conserva, como los de caídas.
 - Archivo inválido, de otra activación o con `at` de más de 300 s, en dos pasadas seguidas y con alguna vencida: un solo episodio `bot-relevo`, sin
   los otros. Sin archivo: plugin viejo, no se evalúa y la pasada sale `degraded` (`sin_archivo_bot`).
 
 ### Contrato 2: el aviso de una sesión suelta
 - **Mensaje:** de la pestaña del supervisor a su run, nunca de la suelta: la respuesta vuelve a quien manda.
   Asunto `pregunta: <proyecto>: la pestaña <título> espera tu respuesta`; cuerpo de `_CUERPO_AVISO_ORCA` más `pestaña: term_…` antes de `resumen:`.
-- **`estado`:** con única opción `a) Visto` y `pestaña:` válida, la fila lleva `"suelta": true` y esa pestaña como `terminal`. Los avisos de caída no cambian.
-- **Respuesta:** con `suelta`, solo vale `a) Visto`. Otro texto no se manda a nadie: `responder` sale con `aviso_sin_respuesta` y el ítem o Telegram dicen
-  que no llegó y que se contesta en la pestaña. Un comentario en el ítem cerrado, igual.
+- **`estado`:** con única opción `a) Visto` y `pestaña:` válida, la fila lleva `"suelta": true` y esa pestaña como `terminal`,
+  también en `closed_questions`. El plugin guarda `suelta` en su marca. Los avisos de caída no cambian.
+- **Respuesta:** con `suelta`, solo vale `a) Visto`. Otro texto no se manda a nadie: `responder` sale con `aviso_sin_respuesta`, que en el
+  plugin es un rechazo y no un «sin confirmar», y el ítem o Telegram dicen que no llegó y que se contesta en la pestaña. Un comentario en el ítem cerrado, igual:
+  no va a ninguna pestaña.
 - **Retiro:** `decisión: <msg_id>` con `anulada: contestada en la pestaña` o `anulada: pestaña cerrada`.
 
 ### Contrato 3: `~/.local/state/supervisar/sueltas/<ORCA_TERMINAL_HANDLE>.json` (0600)
 `{"version": 1, "sesion": str, "at": <epoch s>, "tipo": "pregunta" | "ventana", "common_dir": str}`
 - **Escribe** `sin-mandar`, donde hoy sale porque la sesión no es supervisor ni orquestador, y antes de una ventana. Si ya existe, conserva `at`.
-- **Borran** un mensaje de Denis (`UserPromptSubmit`), la ventana contestada y `SessionEnd`. Un turno que abrió un subagente u otra sesión no lo borra.
+- **Borran** `UserPromptSubmit`, la ventana contestada y `SessionEnd`. No lo borra un `prompt` que empieza con `<task-notification`, `Another Claude session` o
+  `You have <n> orchestration message`: así empiezan los turnos que no abrió Denis en las últimas 60 sesiones del repo. El hook no trae otro dato del origen.
+- **Registro:** `sin-mandar.log` y el evento de `guardia` anotan, sin texto, cada suelta que preguntó, qué borró su archivo, y cada aviso y retiro.
 - **Lee** `guardia`, en una etapa final con estado propio, `~/.local/state/supervisar-control/sueltas.json`:
   `{"version": 1, "avisos": {"<handle>": {"msg_id", "common_dir", "at"}}}`. Avisa a los 600 s si la pestaña vive y `worker-list`, leído entero, no la trae
-  como worker. Si no puede saberlo, no avisa y lo registra. Se saltea si la pasada lleva 60 s.
+  como worker. Si `at` cambió, retira el aviso anterior. Los chats del bot no corren en un repo y no llegan acá. Si no puede saberlo, no avisa y lo registra. Se saltea si la pasada lleva 60 s.
 
 **Cambios sobre la respuesta de Fable**, comprobados en el código: la activación de la marca no filtra, porque el plugin nunca la actualiza
 (`bot-worker.ts`, `dueForward` saltea lo ya marcado); `telegram` no pasa por `responder`; «dos pasadas» evita el aviso falso al despertar la PC; un `Stop`
 sin pregunta no borra el archivo, porque ese turno puede no ser de Denis; `suelta` deja igual los avisos de caída, que el spec no toca.
-Sin verificar: que `UserPromptSubmit` permita distinguir un turno que no abrió Denis (primer paso de la tarea 5).
+Sin verificar: esos comienzos de `prompt` en la entrada del hook; se midieron en las transcripciones (primer paso de la tarea 5).
 
 ## Consecuencias
 `guardia` conoce el canal bot. Cada aviso despierta al supervisor: unos 5 por día, más su retiro.
