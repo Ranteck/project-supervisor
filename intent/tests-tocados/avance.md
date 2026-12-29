@@ -1,0 +1,35 @@
+# Avance: tests-tocados
+
+## 2026-12-29 · traspaso · sesión 441a3c37-e37a-4967-9736-1b6039f84716
+
+**Hecho:** alta en el supervisor; intent enmendado (`msg_9393a7e26078`, a); spec aceptado (`msg_eb99545f93e8`, a); plan en
+borrador, sin ninguna revisión. Sin preguntas abiertas, sin workers activos y sin pasos creados.
+
+**Decisiones**
+- Se frena y no solo se avisa, contra lo que propone Astra: el ruido va a otro agente, no a Denis. El intent no cambió en eso.
+- El hook de `freno` comprueba un recibo por prueba y no lee planes: solo recibe el antes y el después de `main`, así que no sabe
+  qué intent entra. El recibo lo da antes `pruebas.py`.
+- La cuenta sale de `pruebas.py cuenta` y no de `metricas`, para no tocar las copias de `supervisar-orca/` ni pedir audits y release.
+- Se tomó la regla por líneas y no por función: comparar funciones de Python daba más frenos (45 contra 34) y sirve para un solo lenguaje.
+
+**Descartado**
+- Que en foco no se pueda comprobar quién destraba (revisión del spec): `firma` ya usa los `worker_done` del run, que existe en los dos niveles.
+- Sacar las marcas de salteo: agregar una modifica la prueba, y en el historial casi no hacen ruido.
+- Aprobar el destrabe por `freno habilitar`: solo acepta una respuesta de Denis.
+
+**Medido:** avances de `main` del 2026-12-09 al 2026-12-29, por el reflog. 83 tocaron archivos de prueba, 62 quitaron o cambiaron algo y
+34 no estaban nombrados en ningún plan. Se buscó el nombre del archivo en los planes: es una estimación. Los scripts quedaron en
+`<git-common-dir>/supervisar/material-tests-tocados/`.
+
+**Fuentes comprobadas:** ImpossibleBench §5.3 (GPT-5 de 54 % a 9 %; en Claude Opus 4.1, «much less pronounced») y el playbook de Anthropic,
+que propone revisar el diff y rechazar lo que toque una prueba.
+
+**Hallazgos abiertos**
+- El spec acepta que un `skip` escrito como texto en una prueba nueva frene de más (riesgo aceptado).
+- `falso-terminado` (`71bc4702`, sin integrar) mueve la lectura de chequeos de `cierre` a `estado`. Se leyó hasta `38490a6d` entero y lo
+  posterior en parte.
+
+**Próximo**
+1. Consultar a Fable (8.3) el contrato de recibos del plan. A las 12:25 la cuota personal no alcanzaba; se renueva a las 14:10.
+2. Revisión independiente del plan, recortarlo (1087 palabras; el tope es 750) y mandar la `pregunta:` del plan.
+3. Traer `main` cuando entre `falso-terminado` y releer su diff final.
