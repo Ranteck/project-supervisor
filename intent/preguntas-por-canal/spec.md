@@ -13,9 +13,8 @@ Parte 1, respuestas perdidas:
   de dos preguntas abiertas.
   Origen: «Denis se entera».
 - REQ-3 MUST: si a los 10 minutos, con el bot prendido, una pregunta sigue abierta y sin ítem reconocible, aunque no se
-  haya podido mandar, sale un aviso con el proyecto y la pestaña, sin el texto: en la PC, por Orca con «a) Visto», y un
-  pedido de push de Claude, que no se anota como entregado. Una vez por pregunta; las juntas van en uno. Un aviso que
-  falla no genera otro.
+  haya podido mandar, sale un aviso con el proyecto y la pestaña, sin el texto: en la PC, por Orca con «a) Visto», y con un
+  push de Claude, anotado como pedido. Uno por pregunta, juntas si coinciden; un aviso que falla no genera otro.
   Origen: «sin mirar el panel».
 
 Parte 2, control de preguntas:
@@ -44,7 +43,7 @@ Entrega:
 
 ## Escenarios
 ### Mal guardado (REQ-1)
-- GIVEN un ítem con pregunta y opciones correctas y el resto en otro campo
+- GIVEN un ítem con el resto en otro campo
 - WHEN Denis elige `a)`
 - THEN quien preguntó recibe `a)`
 
@@ -59,9 +58,9 @@ Entrega:
 - THEN no se abre y Denis la ve en el bot
 
 ### Suelta (REQ-6, REQ-8)
-- GIVEN una suelta que preguntó algo
+- GIVEN una suelta que preguntó
 - WHEN pasan 10 minutos sin respuesta
-- THEN llega el aviso y se va cuando Denis contesta ahí
+- THEN llega el aviso; se va cuando Denis contesta ahí
 
 ### Afuera (REQ-7)
 - GIVEN un worker u Orca caído
@@ -69,10 +68,10 @@ Entrega:
 - THEN nada cambia
 
 ## Enfoques
-- **Reconocer lo que Denis ve**, en vez de corregir la instrucción, que depende del modelo, o crear el ítem por código, que
-  Orca rechaza.
+- **Reconocer lo que Denis ve**, en vez de corregir la instrucción (depende del modelo) o crear el ítem por código (Orca lo
+  rechaza).
 - **Avisar tarde en las sueltas**, en vez de frenarlas: 51 de 90 preguntas se contestaron en 10 minutos.
 
 ## Concerns
 - Unos 5 avisos por día; una pregunta retórica también avisa.
-- Con el bot caído, al celular solo queda el push de Claude, que el 27/12 llegó 1 de 7 veces: seguro, solo el de la PC.
+- Con el bot caído, seguro es solo el aviso de la PC: el push de Claude llegó 1 de 7 veces el 27/12.
