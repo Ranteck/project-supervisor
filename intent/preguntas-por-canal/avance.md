@@ -145,3 +145,8 @@ Pestaña `term_6eb6e331-294a-47c8-802e-1292602562c6`. Traspaso por contexto, a `
 - **Sin verificar:** nada probado contra el bot real; que el arreglo recupere el ítem 212 se mira después del merge.
 - **Pruebas:** la suite del plugin tarda 4 a 5 minutos y no se puede correr por archivo (`ENOTDIR`); `supervisar/tests`, por archivo con `xargs -P 6`, 3 minutos y medio. Correr las dos a la vez si la carga lo permite: la
   PC tiene 16 núcleos, pero con mucha carga fallan por el tope de 5 s pruebas del panel.
+
+## 2026-12-29 · revisión de la entrega 1 · sesión b980c9a7-c022-4844-9262-4ec39116c922
+Pestaña `term_892e5a67-8348-4f9c-92b3-38a5acd90848`.
+- **Adversarios lanzados** (17:20), los dos en Antigravity `gemini-helium-high`: plugin `ctx_1e9cceb25d6b` (`term_6cdf2a8c-644a-42f8-be3d-81eb38dbb26a`) y guardia `ctx_b29277222b15`
+  (`term_a17ce39e-8fea-474d-b035-f858f7222c45`). A las 19:13, con la cuota personal renovada, van `/code-review high` y `pr-review-toolkit`.
