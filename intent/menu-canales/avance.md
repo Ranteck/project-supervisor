@@ -66,7 +66,7 @@ Denis aprobó el merge con la opción a (`msg_f4f496f25ac2`): mergear y actualiz
 - `systemctl --user try-restart supervisar-telegram` → sin efecto, el servicio está `inactive`. No es por el reinicio de la PC: no existe `~/.config/supervisar/` ni el estado del servicio, y el journal no tiene entradas. Telegram nunca se configuró en esta PC, así que no se arrancó.
 
 Pendiente: que Denis abra el menú en el Orca instalado. La parte de Telegram de la prueba manual necesita antes los pasos 1 a 4 de «Telegram questions» (`supervisar/README.md`).
-causa: el plan supuso que el servicio de Telegram ya estaba configurado y corriendo · cambio: antes de pedir una prueba manual, comprobar en la máquina que lo que usa está configurado
+causa: el plan supuso que el servicio de Telegram ya estaba configurado y corriendo · capa: regla · cambio: sin regla, primer caso; en este plan, antes de pedir una prueba manual, comprobar en la máquina que lo que usa está configurado
 
 2026-12-18: Denis decidió no cerrar hasta configurar Telegram y hacer la prueba completa (`msg_c2294bce238c`, b). El intent sigue abierto; no queda trabajo de código.
 
@@ -121,3 +121,20 @@ Cambio: interruptor de canales con otro nombre y en el acto. Plan aceptado: `pla
 - No corrió `/pr-review-toolkit:review-pr`: es para el cierre de un intent y este sigue abierto.
 - Suites sobre `889578f7`, todas en verde: `tests/ci.py` completo en seis partes (una prueba salteada: pytest no está en la caché de uv), `orca plugin test` 1003/1003 y
   `orca plugin check` con 22 escenarios. Después solo cambió un test del plugin.
+
+## 2026-12-29 · prueba final · run run_8332a6d64e8d · task_7ff38201b29f
+
+prueba final: aprueba · commit 02c3cbeff548f095a93b69f35efd564b2a1aefe6
+
+- Entorno: HEAD correcto, carpeta limpia y `canales.json` real sin cambios. Nivel foco.
+- `python3 tests/ci.py`, repartido por carpetas y lotes → exit 0 (1940 corridas, 0 fallas, 12 excluidas, 1 salteada: pytest no está en la caché de uv)
+- `cd supervisar-orca && orca plugin test . --json` → exit 0 (1003/1003)
+- `cd supervisar-orca && orca plugin check . --json` → exit 0
+- `bash tests/supervisar-orca-copia.sh` → exit 0
+- Prender y apagar con el CLI, HOME temporal y una lectura en curso → pasa: 58,7 a 78,2 ms, sin terminales
+- Relectura sin terminar, fallo al guardar, nombre nuevo y aviso del bot → pasan
+- Catálogo: `commit` `34a2bad62db76d9660d1fb552654692f10416fe7` y `contentHash` `5d99b0a510dd4e26614bbd403c56cfc4d675b29ba384959c3087027088406ac0` → pasa
+- Entrega y vuelta atrás, con sus cinco campos → pasa
+- Revisión de cierre contra el intent: todo cumple, menos dos puntos no verificables: la prueba manual de Telegram, pendiente por decisión de Denis (2026-12-18), y el panel
+  dibujado por Orca, que se mira después del merge.
+- causa: faltaba la capa en la falla del 2026-12-18 sobre Telegram; ya está completa.
