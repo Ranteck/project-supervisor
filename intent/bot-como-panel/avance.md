@@ -449,3 +449,8 @@ rechaza `new-chat`: no sacarle ese control ni correr sus comandos en la pestaña
   comentarios se dan por buenos solo si están en `celular/prueba.log` y en la bandeja de este run. El relé corre de fondo hasta 10 horas; si se corta, desde
   `~/.cache/bot-como-panel/celular`: `read H V N D < args; bun prueba.ts $H $V $N $D --ciclos 600`.
 - Primer comentario en el 170 ya cerrado, con captura (e987): llegó a la bandeja de este run, una sola vez, marcado como comentario y con la ruta de la imagen. Falta el segundo.
+- Segundo comentario, en el 165 ya cerrado, también con captura (e991): «ok, funciono entonces». Llegó una sola vez. La captura muestra que «Ir a la pestaña» lo llevó a la pestaña vieja; de los pasos
+  1 y 2 dijo «1 y 2 bien». Los dos comentarios fueron a ítems distintos: dos en el mismo ítem quedan cubiertos solo por los tests.
+- Contestó `msg_663eaf00694b` con texto en el bot instalado, que lo rechazó («Elección rechazada»): es la falla que corrige esta rama. Lo que escribió se leyó en el ítem 172.
+- Sus capturas son de la PC y el intent pide verlo y contestar desde el celular: preguntado en `msg_b87931db6719` (reemplaza a `msg_663eaf00694b`), con gate en el paso 5. Con a o b, aceptar el paso 5,
+  parar el relé, cerrar las dos pestañas «PRUEBA…» y lanzar la prueba final.
