@@ -444,5 +444,7 @@ rechaza `new-chat`: no sacarle ese control ni correr sus comandos en la pestaña
 - Denis prendió el bot a las 09:2x (`msg_5eeb9c86f6f5`). La PC se había reiniciado: pestaña vieja recreada y la anterior, sin conexión, hace de dormida. Los ids de las preguntas de prueba
   son nuevos, porque con los de ayer el relé las enlazaría a los ítems cancelados. Ítems 165 (dos filas puestas) y 166.
 - Ítem 166: Denis lo contestó con el botón, «a) Sí, avisa», y la respuesta llegó. La fila a una pestaña dormida avisa.
-- Pasos del 165 mandados en `msg_c97cafcdd2a9`, con gate en el paso 5. Se da por bueno solo si `celular/prueba.log` muestra la respuesta con texto propio y los dos comentarios.
-  El relé corre de fondo hasta 10 horas; si se corta, desde `~/.cache/bot-como-panel/celular`: `read H V N D < args; bun prueba.ts $H $V $N $D --ciclos 600`.
+- Ítem 165: lo contestó con un botón antes de leer los pasos; llegó. Para probar el texto propio se sumó el ítem 170, que se explica solo: contestó «a ver si llega» y llegó entero.
+- Lo que falta, en `msg_663eaf00694b` (reemplaza a `msg_c97cafcdd2a9`), con gate en el paso 5: dos comentarios en el 170 ya cerrado, uno con captura, y las dos filas del 165. Los
+  comentarios se dan por buenos solo si están en `celular/prueba.log` y en la bandeja de este run. El relé corre de fondo hasta 10 horas; si se corta, desde
+  `~/.cache/bot-como-panel/celular`: `read H V N D < args; bun prueba.ts $H $V $N $D --ciclos 600`.
