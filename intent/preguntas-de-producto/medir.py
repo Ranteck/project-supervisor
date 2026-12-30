@@ -693,6 +693,7 @@ def _una_linea(texto: str) -> str:
 
 
 def _leer_fallo_state(fallo_path: Path) -> dict | None:
+    """Ausente o ilegible da `None`: el plazo de 24 horas arranca de nuevo y el aviso igual sale."""
     crudo, err = control._leer_archivo_regular(fallo_path, MAX_BYTES_FALLO)
     if err is not None:
         return None
@@ -709,14 +710,16 @@ def _leer_fallo_state(fallo_path: Path) -> dict | None:
     return dato
 
 
-def _limpiar_fallo_avisar(sup_dir: Path) -> None:
+def _limpiar_fallo_avisar(sup_dir: Path) -> dict:
+    """Devuelve los campos para el evento: no poder borrarlo no anula una corrida buena."""
     fallo_path = sup_dir / "producto-fallo.json"
     if not fallo_path.exists():
-        return
+        return {}
     try:
         _con_lock(sup_dir, lambda: fallo_path.unlink(missing_ok=True))
-    except (MedirError, OSError):
-        pass
+    except (MedirError, OSError) as error:
+        return {"fallo_borrar_error": getattr(error, "code", type(error).__name__)}
+    return {}
 
 
 def _registrar_fallo_avisar(
@@ -944,7 +947,7 @@ def _ejecutar_avisar(
 
     rc, level_name, code, info = _con_lock(sup_dir, _pasada)
     if rc == 0:
-        _limpiar_fallo_avisar(sup_dir)
+        info["extra"].update(_limpiar_fallo_avisar(sup_dir))
     else:
         fallo_extra = _registrar_fallo_avisar(
             sup_dir, now_dt, "avisar", code, "no se pudo completar el envío del resultado",
