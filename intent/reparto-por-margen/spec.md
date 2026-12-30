@@ -1,5 +1,5 @@
 # Spec: reparto-por-margen (desde intent.md 2026-12-30, con la enmienda aceptada)
-Estado: borrador
+Estado: aceptado (Denis, 2026-12-30, `msg_4281d3563284`, a)
 
 **Cruzada:** revisión cruzada de arquitectura, dos lanzamientos por cuenta. **Consulta:** otra pregunta a Fable. **Rutina:** lo
 demás que lanza `repartir`.

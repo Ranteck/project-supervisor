@@ -1,5 +1,5 @@
 # 1. Reserva de cuota para la revisión de integridad
-Estado: propuesta · Fecha: 2026-12-30 · Firmó: pendiente
+Estado: aceptada · 2026-12-30 · `msg_4281d3563284` · Fecha: 2026-12-30 · Firmó: orquestador
 
 ## Contexto
 La revisión de integridad corre `codex exec` sin pasar por `despachar`, y no puede usar la reserva del Concilio. Los
@@ -39,5 +39,5 @@ Los workers y el Concilio ven esa reserva como un gasto más. Una corrida que mu
 Quitar los dos comandos y sus líneas del registro; `despachar` ignora los eventos que no conoce.
 
 ## Quién decidió
-El orquestador, con el orquestador de la revisión de integridad. No fue a los arquitectos (House Rules 8.3 y 8.4): los dos
+El orquestador, con el orquestador de la revisión de integridad; Denis aceptó el spec que la cita (`msg_4281d3563284`, a). No fue a los arquitectos (House Rules 8.3 y 8.4): los dos
 lados están en este repo, todavía no hay código que lo use y cambiarlo cuesta poco.
