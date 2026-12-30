@@ -47,6 +47,31 @@ pasa los argumentos.
 - **Crítico abierto:** frena si entra código o se archiva el intent. Un avance de solo documentos pasa.
 - **Módulos:** `freno`, `_comprobando`, `_causa` y la carga de scripts se toman de `pruebas.py`, para que haya una sola clase `Denied`.
 
+## Pasos 3 y 5, en paralelo
+Cada paso tiene su módulo, para no escribir los dos en `integridad.py`. Los comandos siguen siendo de `integridad.py`, que importa el
+módulo recién al usarlos, como `correr`.
+
+| Paso | Módulo propio | También cambia |
+| --- | --- | --- |
+| 3 | `integridad_permisos.py`: `refutar`, `pedir`, `habilitar` | `integridad.py` |
+| 5 | `integridad_medir.py`: `ensayo`, `cuenta`, `evaluar` | `integridad_correr.py`, `hallazgo`, `medidas.py`; de `integridad.py`, solo sus líneas en `main` |
+
+El 5 expone lo que el 3 lee para armar las preguntas del modo:
+
+| Función de `integridad_medir.py` | Qué da |
+| --- | --- |
+| `resumen_ensayo(eventos, desde=None) -> dict` | `corridas` (casos distintos, vale el último evento de cada uno), `sembradas`, `detectadas`, `criticos_falsos` (enteros) y `aprobado` |
+| `consumo_medio(eventos) -> dict` | `corridas` con cuota medida antes y después, y puntos medios de `5h` y `semana`, o null si no hay ninguna |
+
+- **Ensayo aprobado:** seis casos, las cuatro fallas sembradas entre lo esperado, tres o más detectadas y ningún crítico falso. Las
+  fallas de los rangos viejos se informan y no cuentan para el 3 de 4.
+- **Evento `ensayo`:** `esperadas`, `detectadas` y `criticos_falsos` son listas de textos. Las sembradas se llaman `funcion_quitada`,
+  `requisito_omitido`, `resultado_simulado` y `error_ocultado`.
+- **La salida en tres grupos** (REQ-10) la hace el 5, porque está en `integridad_correr.py`.
+- **Saltear con aplazos:** `habilitar` anota un `permiso` `saltear` por la huella de lo que entra y otro por la de los aplazos
+  pendientes del intent, con la misma `referencia`. Un aplazo deja de estar pendiente también con un `saltear` posterior cuya huella
+  es la de todos los pendientes hasta ahí. Uno nuevo vuelve a contar. Así, archivar después del merge no le pregunta dos veces a Denis.
+
 ## Descartada
 Que `correr` calcule su propio alcance: la puerta y la corrida podrían no coincidir y ningún recibo valdría.
 
