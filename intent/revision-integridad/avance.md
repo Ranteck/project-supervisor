@@ -30,7 +30,7 @@ con `preguntas-de-producto` adentro.
 - Resuelto: las fallas sembradas se repiten en cada evaluación (`msg_41b9a85aebde`, a); ya está en el intent y en REQ-17.
 
 **Lo próximo**
-1. Esperar la aceptación del spec.
+1. Esperar la aceptación del spec (`msg_678dd0628e01`).
 2. Con el spec aceptado, el plan. Va a `intent/revision-integridad/plan.md`. Cambiar reglas pide concilio y un OK aparte.
    Para el plan, Antigravity propuso controles sin modelo: archivos del diff contra «Archivos que cambian», pruebas
    aflojadas y un test por REQ. Hay que ver cuáles ya cubre `pruebas.py`.
