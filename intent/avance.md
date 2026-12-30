@@ -668,6 +668,15 @@ Run `run_d428262c3856`, paso 4 (`task_acf4bea462bc`) en curso. Código en `f8613
 - **No prueba el arreglo:** `msg_7969e578f5a2`, la pregunta que esperaba, salió a las 14:18:08, 82 segundos después de creada y antes del update: la mandó la versión vieja, sin renovar el chat.
 - **Falta comprobar:** la primera renovación real con esta versión, con menos de 2 minutos entre `created_at` y el envío. Se ve en `orca plugin logs`, evento `bot.chat` con `restarted`.
 
+### 2026-12-30 · primera renovación real
+
+- A las 14:21:34 el bot renovó su chat por llegar a 12 (`bot.chat`, `restarted`, `count`), 3 minutos y 23 segundos después del último envío: con la regla vieja habría esperado.
+- `msg_251dca728934` salió en esa misma lectura, 83 segundos después de creada (14:20:18 → 14:21:41). Cumple los 2 minutos del plan. Ninguna quedó pendiente.
+- **Chequeos de GitHub:** `chequeos` y `Sincronizar espejos` terminaron en `success` sobre `5f083711` y `3273fa89`.
+- **Limpieza:** borrados `bot-espera-adversario`, `bot-espera-concilio-a` y `bot-espera-concilio-b`, con sus ramas; los dos primeros tenían pruebas sin integrar y Denis lo aprobó
+  (`msg_244609544d62`, a).
+- **Queda sin comprobar:** el aviso nuevo del panel dibujado, y el traspaso de avisos sin leer en versiones de Orca anteriores a la 1.4.326.
+
 ## 2026-12-30 · paso 1 · sesión 65274409-72cc-44bc-a98e-60b4e85b2e16 · bot-mismo-item
 
 `main` traído a la rama con `fix/bot-espera` adentro. El diseño del plan sigue valiendo y no cambia nada de lo que Denis aprobó. Lo que sale del contraste, para el worker:
