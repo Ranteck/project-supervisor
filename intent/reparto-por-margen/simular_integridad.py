@@ -1,5 +1,8 @@
 # Variante de simular.py: suma 26 corridas semanales de integridad y prueba pasar revision y adversario a otra familia. Correr desde la raíz.
-import json,os,glob,collections,bisect
+import json,os,glob,collections,bisect,sys
+sys.path.insert(0,'intent/reparto-por-margen')
+from medir_familias import F,padres
+PADRE=padres()
 from datetime import datetime,timedelta
 H=os.path.expanduser('~'); P=lambda s:datetime.fromisoformat(s.replace('Z','+00:00'))
 HASTA=P('2026-12-30T16:43:53Z')  # último despacho medido
@@ -44,10 +47,15 @@ def corre(regla,g,reserva,conc=False,propio=None):
                 r.append(libre(b,v,t)/f)
         return min(r) if r else 0
     rev=collections.Counter();integ=collections.Counter();cuenta=collections.Counter();espera=0;igual=0;elegibles=0;minimo={b:{'5h':101,'semana':101} for b in B}
+    frenadas=[];hecho=[];pares=collections.Counter()
+    def autores(d):
+        """familias que implementaron el mismo paso en esta simulación; sin autor conocido, claude"""
+        p=PADRE.get(d['tarea']); return {f for q,f in hecho if p and q==p} or {'claude'}
     for d in sorted(D+INT,key=lambda d:d['t']):
         t=d['t']
         if d['tipo']=='integridad':
             ok=all((l:=libre('codex',v,t)) is None or l>={'5h':59,'semana':9}[v] for v in W); integ['si' if ok else 'no']+=1
+            if not ok: frenadas.append(t)
             if ok:
                 for v in W: delta['codex'][v].append((t,-{'5h':14,'semana':2}[v],vence('codex',v,t)))
             continue
@@ -66,8 +74,10 @@ def corre(regla,g,reserva,conc=False,propio=None):
                     if b=='claude-personal': m={v:max(m[v],MP[v]) if propio is None else MP[v] for v in m}
                     if b=='codex' and reserva: r=reserva.get(n,reserva); m={v:max(m[v],r[v]) for v in m}
                     if all((l:=libre(b,v,t)) is None or l>=m[v] for v in m): ok.append(b)
+                if ok and d['tipo'] in OTRA:
+                    au=autores(d); ok=[b for b in ok if F[b] not in au] or ok
                 if ok:
-                    el=ok[0] if regla=='orden' else max([b for b in ok if b!='claude-personal'] if OTRA and d['tipo'] in OTRA and len(ok)>1 else ok,key=lambda b:PUNT[regla](b,t,libre,margen,ritmo,hist))
+                    el=ok[0] if regla=='orden' else max(ok,key=lambda b:PUNT[regla](b,t,libre,margen,ritmo,hist))
                     break
             if el is None: espera+=1; el='espera'
             igual+=el==act
@@ -78,11 +88,18 @@ def corre(regla,g,reserva,conc=False,propio=None):
                 el='claude-personal' if d['sonnet_alcanza'] and all((l:=libre('claude-personal',v,t)) is None or l>=max(p[v],C['niveles'][n]['minimo'][v]) for v in W) else 'espera'
                 cuenta['conc->'+el]+=1
         cuenta[el]+=1
+        if el in F:
+            if d['tipo'] in('revision','adversario'):
+                p=PADRE.get(d['tarea']); con=any(p and q==p for q,_ in hecho)
+                pares[d['tipo'],('misma' if F[el] in autores(d) else 'otra')+('' if con else ' (autor supuesto claude)')]+=1
+            if C['tipos'][d['tipo']]['implementa']: hecho.append((PADRE.get(d['tarea']),F[el]))
         if d['tipo'] in('revision','adversario','prueba-final','seguridad'): rev[d['tipo'],el]+=1
         if el!=act:
             for v in W:
                 delta[act][v].append((t,g[act][v],vence(act,v,t)))
                 if el in g: delta[el][v].append((t,-g[el][v],vence(el,v,t)))
+    # horas hasta la primera lectura con lugar para integridad; None: no hubo antes del último despacho
+    horas=[next((round((a-t)/timedelta(hours=1),1) for a in T['codex'] if a>t and all((l:=libre('codex',v,a)) is None or l>={'5h':59,'semana':9}[v] for v in W)),None) for t in frenadas]
     # estado simulado durante todo el periodo
     out={}
     for b in B:
@@ -91,8 +108,8 @@ def corre(regla,g,reserva,conc=False,propio=None):
         h=[100 if x is None else x for x in h]; s=[100 if x is None else x for x in s]
         out[b]=(min(s),round(100*sum(x<10 for x in s)/len(s)),round(100*sum(x<35 for x in h)/len(h)),round(100*sum(x<=1 for x in h)/len(h)))
     n=len(D); x=out
-    print(f"{regla:8} {str(reserva and ('por nivel' if 'medio' in reserva else tuple(reserva.values()))):9} conc={int(conc)} codex {cuenta['codex']:3} ({100*cuenta['codex']/n:.0f}%) claude {cuenta['claude-personal']:3} gem {cuenta['gemini']:3} agy {cuenta['agy-claude-gpt']} esp {cuenta['espera']:2} | cx5h<35 {x['codex'][2]:2}% cxsem {smin(libre):.0f} gemsem {x['gemini'][0]:.0f} gem5h<35 {x['gemini'][2]}% cl5h<35 {x['claude-personal'][2]}% cl5h<21 {bajo(libre)}%",{k:v for k,v in cuenta.items() if 'conc' in k},dict(integ));
-    print('      revisiones:',{k:sum(v for (a,b),v in rev.items() if b==k) for k in {b for _,b in rev}}, 'revision+adversario claude', rev['revision','claude-personal']+rev['adversario','claude-personal'])
+    print(f"{regla:8} {str(reserva and ('por nivel' if 'medio' in reserva else tuple(reserva.values()))):9} conc={int(conc)} codex {cuenta['codex']:3} ({100*cuenta['codex']/n:.0f}%) claude {cuenta['claude-personal']:3} gem {cuenta['gemini']:3} agy {cuenta['agy-claude-gpt']} esp {cuenta['espera']:2} | cx5h<35 {x['codex'][2]:2}% cxsem {smin(libre):.0f} gemsem {x['gemini'][0]:.0f} gem5h<35 {x['gemini'][2]}% cl5h<35 {x['claude-personal'][2]}% cl5h<21 {bajo(libre)}%",{k:v for k,v in cuenta.items() if 'conc' in k},dict(integ),'esperan horas:' if horas else '',sorted(horas,key=lambda x:(x is None,x)) if horas else '');
+    print('      revision y adversario:',dict(sorted(pares.items())),{b:sum(v for (a,x),v in rev.items() if x==b and a in('revision','adversario')) for b in B})
 def bajo(libre):
     z=[a for a in T['claude-personal'] if a>=D[0]['t']]; return round(100*sum((libre('claude-personal','5h',a) or 0)<21 for a in z)/len(z))
 def smin(libre):
@@ -123,7 +140,7 @@ def var(t):
     fin=D[-1]['t']; a=max(D[0]['t'],ini) ; dias=(fin-a)/timedelta(days=1); n=round(26/7*dias)
     # corridas de integridad en momentos de trabajo real: repartidas entre los despachos
     E=[d['t'] for d in D if d['t']>=a]; I=[{'t':E[int((k+.5)*len(E)/n)],'tipo':'integridad'} for k in range(n)]
-    for nom,ii,o in (('hoy',[],()),('spec',[],()),('spec + integridad',I,()),('spec, revision y adversario a otra familia',I,('revision','adversario'))):
+    for nom,ii,o in (('hoy',[],()),('spec',[],()),('spec + integridad',I,()),('spec, adversario a otra familia',I,('adversario',)),('spec, revision y adversario a otra familia',I,('revision','adversario'))):
         INT=ii;OTRA=o; print(nom,len(ii)); corre('orden' if nom=='hoy' else 'claude1',g,None if nom=='hoy' else cx,nom!='hoy',None if nom=='hoy' else {'5h':24,'semana':10})
 var('reales')
 print('=== SIN RENOVACIONES SEMANALES ADELANTADAS (solo en su fecha)')
