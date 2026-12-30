@@ -1,0 +1,10 @@
+[Unit]
+Description=Corre cada hora la medición de preguntas de producto
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target
