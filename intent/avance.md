@@ -445,3 +445,26 @@ Cuarta medición con Orca real (1.4.326), run descartable `run_e8fe78f0aab0`, co
 - causa: con el receptor ocupado por un mensaje ajeno, nadie escuchaba hasta que terminaba el comando · capa: test · cambio: `test_reabre_y_recibe_el_propio` falla en `9497ea3c` y pasa en `89a581c2`; `test_propio_una_sola_vez_sin_eco` sigue con un solo receptor
 - Riesgo aceptado: si lo que llega justo antes es un aviso de la guardia, que usa la identidad del supervisor, no se reabre y queda la segunda lectura, con la que
   el propio a veces vuelve.
+
+### 2026-12-29 · revisiones de la reapertura y arreglo de señales · run_fe0ea99a4f21 · task_95715bba9ce1 y task_3fd0a6461c8e
+
+`/code-review medium` (`r_c3d559fd4ed2`, seis hallazgos) y adversario (`r_edf7b3631586`, aprobado con cambios), sobre `0117c689..89a581c2`. Aplicado en `aff0e744`: una señal entre
+abrir, leer o imprimir y anotarlo ya no pierde ni repite correo; el evento cuenta las `reaperturas`; un test por cada guarda de la reapertura.
+- causa: el manejador de señales cortaba entre leer el correo y anotarlo · capa: test · cambio: los cuatro `test_senal_…` fallan si se quita la protección y pasan en `aff0e744`
+- El worker (`ctx_754845aef25e`) se cortó con el reinicio de las 21:24, sin commitear ni entregar. El orquestador leyó el diff entero y corrió él la comprobación: 143 tests, `test_sin_eco` diez
+  veces, los scripts del adversario sin correo perdido ni procesos vivos (310 corridas con señales al azar) y 21 mutantes, ninguno sobrevive.
+- Descartado: que el remitente propio no coincida con el handle de la pestaña; en los cuatro primeros runs de medición coincide en envíos y respuestas.
+- Riesgo aceptado: si el comando tarda más de 10 s, se deja de escuchar (ya era así; los medidos tardan menos de 4 s).
+
+Quinta medición con Orca real (1.4.326), run descartable `run_53412edff0d5`, sobre `aff0e744` y con las suites corriendo a la vez:
+
+| Caso | Casos | Volvió el propio | Correo ajeno |
+| --- | --- | --- | --- |
+| Control, sin `sin-eco` | 3 | 3 | |
+| Envíos con y sin `--json`, y respuestas con `responder` | 32 | 0 | |
+| Ajeno justo antes del propio | 15 | 0 | 15 mostrados enteros |
+| Ajeno en un momento al azar | 8 | 0 | 4 mostrados enteros, 4 avisados por Orca |
+| Intercalados, ajeno justo antes: `9497ea3c` | 10 | 10 | 10 mostrados enteros |
+| Intercalados, ajeno justo antes: `aff0e744` | 10 | 0 | 10 mostrados enteros |
+
+`89a581c2` y `aff0e744` son posteriores a la revisión de Fable: no los revisó. Los cubren el adversario, el code-review, la lectura del orquestador y las dos últimas mediciones.
