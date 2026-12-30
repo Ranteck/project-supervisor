@@ -188,7 +188,8 @@ Notas, sin efecto en el veredicto: desde mi pestaña de worker el primer envío 
 - **Publicado** en `origin/main` sin otro permiso: el freno deja pasar lo ya integrado. Antes se buscaron nombres de repos privados y claves en los
   47 commits que salían, sin resultados.
 - **Timer activo**, cada hora. Primera corrida: sale 0, «0 enviadas de 20».
-- **Certificados:** `aislado` cambió y vencieron los dos. `claude-personal`, renovándose; `codex`, desde las 15:57 por cuota.
+- **Certificados:** `aislado` cambió y vencieron los dos. `claude-personal`, renovado (52 de 52 ataques frenados por el arnés; el
+  agente no corrió ninguno por su cuenta); `codex`, pendiente desde las 15:57 por cuota.
 
 **Queda abierto hasta el resultado** (20 contestadas o 2027-02-15); no se archiva antes.
 1. Con la primera pregunta de producto real: que llegue sin marca y figure en `producto.jsonl`.
