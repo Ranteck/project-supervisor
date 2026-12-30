@@ -549,3 +549,113 @@ Arreglo chico en `fix/bot-mismo-item`, sin intent propio. Run `run_b133b5dda5f9`
   punta a punta en el bot real.
 - Renovar el chat puede descartar un aviso sin leer, incluida una reapertura (`msg_0a12b5e44b0c`, `msg_a8e5f5fe0796`), y el encargo al ítem
   viaja por ese correo. Contrastarlo en el paso 1 y sumar un test al paso 2: la repregunta espera sin leer, el chat se renueva y no se pierde.
+
+## 2026-12-30 · traspaso · sesión 47afe909-c5bc-4e42-a678-95863e6b1bfb · bot-espera
+
+Arreglo chico en `fix/bot-espera`, sin intent propio. Run `run_d428262c3856`. Plan aceptado por Denis (`msg_e7e07f2c32e9`, a):
+`.git/supervisar/plan-bot-espera.md` de la carpeta principal, con la causa, el cambio, los tests y lo que queda afuera.
+
+- **Decisiones:** la espera depende de si el bot está respondiendo (`lastTurn.state` de `orca bot chats`), con el tope de 5 minutos de hoy. No se deja
+  un tiempo de silencio después de la respuesta: Denis aceptó que una charla ya contestada se pueda cortar (`msg_a7dcf41c8059`).
+- **Comprobado con el bot real (Orca 1.4.326):** al entrarle una pregunta, el turno pasó a `open` y a los 6 segundos a `settled`. El plan decía que faltaba verlo.
+- **Descartado:** quitar el tope de 5 minutos (un bot trabado retendría todo) y cambiar lo que dice `canal` (contesta por el bot, no por pregunta).
+- **Hallazgo que el plan cubre:** renovar el chat descarta el correo sin leer, y ahí puede ir un aviso que el worker mandó en la misma pasada.
+- **Pasos creados:** 1 `task_395d66cf49d6` (completo: `msg_b0e32755fe6a`), 2 `task_9de34a496ee7`, 3 `task_689ed80fcc71`, 4 `task_acf4bea462bc`,
+  5 `task_44f9a8873e2a`, 6 `task_a6346c6cb331`. Sin código ni workers todavía.
+- **Pregunta abierta:** `msg_e1dee22f6f07`, si la repregunta debe volver al mismo ítem del bot. Es otro trabajo y no frena este: con a) se le propone al
+  supervisor; con b) no se hace nada.
+- **Lo próximo:** paso 2 con un worker, tests primero.
+
+## 2026-12-30 · traspaso · sesión b259654b-7bdb-42cd-ae14-24d537bf53c0 · eco-propio
+
+**Hecho:** Denis autorizó por el bot integrar (`msg_cd8ba44aa0f0`) y publicar (`msg_97d6f5453839`). Merge a `main`: `eba01e8a9fec29c0211aeb6720c882d9925b37ad` (previo) →
+`4d5995c319917bda984b3ef6b92a59c919c05b5e` (nuevo), fast-forward, pusheado; los dos permisos se gastaron. SHA avisado al supervisor (`msg_755820b60d37`) y a preguntas-por-canal
+(`msg_97bb27c53c1c`), y turno de main suelto. No toca `supervisar-orca/`: no hay release.
+
+**Lo próximo, en orden:**
+1. Chequeos de GitHub sobre `4d5995c3`: `chequeos` (52749190268) y `Sincronizar espejos` (52749190326) seguían corriendo.
+2. Avisarle a Denis y actualizar el plugin en los dos perfiles y los dos alcances, desde `~`; los cuatro estaban en `750012cea5b7`. Comprobar con `claude plugin list --json` que la versión
+   sea la del merge y que `scripts/sin-eco` esté en la carpeta instalada. Las sesiones abiertas usan el cambio cuando recargan la skill.
+3. Anotar 1 y 2 acá y llevar este registro a `main`: pedir antes el turno al supervisor y correr `freno comprobar`.
+4. Limpieza: workers sin `released` de `run_fe0ea99a4f21`; worktree `eco-propio-pf` (rama `Ranteck/eco-propio-pf`), y este worktree al final.
+5. `cierre: intent/intent.md` con `284f3df5`, el commit de la prueba final. El intent raíz no se archiva.
+
+**Queda para después:** la cuenta de los tres días (`intent/deuda.md`), a partir de la actualización del plugin. Las líneas `no verificable` de la prueba final son tres y se contaron en la pestaña
+antes de pedir el OK. Sin preguntas abiertas, workers activos, despertadores ni procesos de fondo.
+
+### 2026-12-30 · chequeos de GitHub y cambio de orden · run_fe0ea99a4f21
+
+- Paso 1 hecho: `chequeos` (52749190268) y `Sincronizar espejos` (52749190326) sobre `4d5995c3` terminaron en `success`.
+- Pestañas de workers terminados: cerradas. Los worktrees quedan para la limpieza.
+- El supervisor cambió el orden (`msg_723c38f2d853`): los pasos 2 (plugin, una sola vez para los tres cambios) y 3 (registro a `main`) esperan a que entren en `main`
+  preguntas-por-canal y tests-tocados. Avisa él; no hacerlos antes.
+
+### 2026-12-30 · plugin actualizado · run_fe0ea99a4f21
+
+- Paso 2 hecho, con los tres cambios en `main` (`msg_631356058475`): `claude plugin update` en los dos perfiles y los dos alcances, 750012cea5b7 → ac0377d82b5f, los cuatro con exit 0.
+- Comprobado: `claude plugin list --json` da `ac0377d82b5f` en los cuatro; `scripts/sin-eco` está instalado y las skills y los hooks son idénticos a los de `ac0377d8`.
+- En `claude-personal` el comando avisó que el plugin se lee de la carpeta principal: ahí los cambios de `main` rigen al abrir una sesión o con `/reload-plugins`, sin esperar la actualización.
+- La cuenta de los tres días (`intent/deuda.md`) corre desde hoy: se mira a partir del 2027-01-02.
+
+## 2026-12-30 · traspaso · sesión 19870c71-22e2-4001-a430-26d1a23ac8bb · bot-espera
+
+Run `run_d428262c3856`, rama `fix/bot-espera`. Pasos 1 a 3 completos (código hasta `ab365c30`, con `origin/main` en `eaf3ef09` integrado); paso 4 empezado: corrió
+`/code-review medium`, faltan su arreglo y los audits. Pasan las 1099 pruebas del plugin (corridas antes de cambiar el tono del aviso en `ab365c30`; después solo `plugin check`).
+
+- **Decisiones:** el reinicio automático espera a que el bot termine un turno posterior al último correo que se le mandó (`lastTurn.at`), hasta 5 minutos; sin ese dato, solo
+  la misma pasada, porque el plan dice «sin `lastTurn`: reinicia». La hora del correo se guarda en `bot:mail`. `retenida` no pisa otro estado.
+- **Dependencia:** `fix/bot-mismo-item` va a mandar repreguntas por el mismo correo y necesita que no se pierda ningún aviso al renovar (`msg_ad5de996d09c`).
+- **Abierto, se arregla:** `bot:mail` se guarda después de marcar el aviso como mandado, así que una falla de storage en el medio lo pierde (`bot-worker.ts:838`; igual en 602,
+  964 y 1147). Al renovar, consumir primero `bot:restart` y `bot:chat` (1088). Borrar un `bot:mail` dañado (435).
+- **Abierto, sin verificar:** si el bot ya estaba en un turno al salir el aviso, ese turno cuenta como atendido. Lo di por riesgo porque la ventana parece mínima, pero nadie
+  miró cómo entrega Orca el correo en cola. Mirarlo en su código antes de confirmar el riesgo y contárselo al supervisor.
+- **Tercera revisión con fallas en la misma parte:** antes de otro arreglo, repensar el enfoque (regla 8.6). Opción a evaluar: anotar el correo antes de todo y no deshacerlo
+  nunca; saca `undoMail` a cambio de una espera de más cuando un envío es rechazado. Hay tests que fijan que un rechazo no frena.
+- **Riesgos aceptados:** avisos nuevos en cada pasada demoran la renovación; `retenida` desaparece si falla la lectura; el texto del panel dice «cuando el bot termine» también
+  al esperar un ítem sin publicar.
+- **Fuera de este arreglo, a proponer aparte:** el reinicio manual descarta el correo sin leer; ya pasaba antes.
+- **Pruebas tocadas:** `pruebas.py mirar` frena por cuatro archivos: los tres del plan y `adversario-bot-como-panel.test.ts` (solo el storage simulado, `fc059015`; lo autoricé yo,
+  no está en el plan). Las lee un revisor nuevo, con el plan y `msg_ad5de996d09c` como referencia.
+- **Falta también:** mirar el aviso dibujado en el panel, fijar el release y correr `tests/ci.py`.
+- **Limpieza al cerrar:** worktrees `bot-espera-adversario`, `bot-espera-concilio-a` y `bot-espera-concilio-b`. La rama del adversario tiene `3e66c421` (tests rojos de los riesgos
+  aceptados), que a propósito no se integra. Los siete workers terminaron.
+
+## 2026-12-30 · enfoque nuevo para el aviso sin leer · sesión 5ecc1f68-4b4a-48d7-8df9-d271b9f2a82b · bot-espera
+
+- **La premisa del plan no vale en Orca 1.4.326.** Al renovar el chat, `orcad-server.js` corre primero `handOverRuns`, que pasa al Inicio nuevo los `handoff` y `question` sin cerrar y
+  vuelve a entregar los no leídos, y recién después `dropUnreadMail`, que descarta solo lo que quedó en el viejo.
+- **Visto en renovaciones reales:** `msg_0287d3893150` y `msg_157b89e166f7` se mandaron cuando el Inicio era otro y hoy figuran en el siguiente. Los dos estaban leídos;
+  el traspaso de uno sin leer está solo leído en el código. En las versiones anteriores de Orca no se comprobó.
+- **Decisión:** se saca `bot:mail` con su espera por turno, que falló en tres revisiones. Queda lo que pide el plan: si en esa pasada salió algo hacia el bot, el reinicio
+  automático espera a la siguiente. Es una marca en memoria (`ec88f5f0`). Un envío rechazado no la pone (`f8613597`): se reintenta en cada lectura y, si contara, un rechazo
+  permanente retendría las preguntas sin límite.
+- **Cierra:** los tres puntos abiertos de `bot:mail` y la duda del aviso que sale con un turno abierto.
+- **Pruebas tocadas:** quedan las tres del plan; `adversario-bot-como-panel.test.ts` volvió a la versión de `main`.
+
+## 2026-12-30 · traspaso · sesión 5ecc1f68-4b4a-48d7-8df9-d271b9f2a82b · bot-espera
+
+Run `run_d428262c3856`, paso 4 (`task_acf4bea462bc`) en curso. Código en `f8613597`; `origin/main` sin commits nuevos al 30/12 13:43. Sin pushear.
+
+- **Hecho:** los dos arreglos de la sección anterior, con el diff leído. El worker informó 1090 de 1090 pruebas en verde.
+- **Audits del aviso nuevo del panel:** `unslop-anything`, `unslop` e `impeccable` sin hallazgos en lo que cambia esta rama. El detector de `unslop-anything` marca dos «·» en líneas que ya
+  estaban en `main` (`panel.tsx:937`, `panel.check.ts:40`): no se tocan. **No se vio dibujado:** `orca plugin shot --scenario` pide la ventana de Orca oculta o minimizada, y no se le pide a Denis.
+- **Workers activos, sobre `dd5b276d` (no relanzar):** revisor de las tres pruebas tocadas, `ctx_5bff818a0d2d`, en `bot-espera-concilio-b`; adversario, `ctx_f7d5f9f7418b`, en `bot-espera-concilio-a`.
+- **Sin confirmar por el orquestador:** la suite completa sobre `f8613597`; mi corrida no había terminado al traspasar. Correr `orca plugin test supervisar-orca` antes de dar por aceptado el arreglo.
+- **Lo próximo:**
+  1. Con la entrega del revisor: `pruebas.py destrabar --worker ctx_5bff818a0d2d`.
+  2. Con la del adversario: verificar cada falla en el código, registrar con `hallazgo revision` y arreglar las `importante`. Riesgos ya aceptados: en la sección del traspaso anterior.
+  3. Paso 5: traer `main` si avanzó, fijar el release en `supervisar/orca-catalog.json` (después del último commit que toque `supervisar-orca/`), `tests/ci.py` completo y `pruebas.py mirar`.
+  4. Paso 6: turno de `main` al supervisor, `freno comprobar` y merge; después, lo de «Entrega» del plan.
+- **Riesgo para contar al cerrar:** en versiones de Orca anteriores a la 1.4.326 no se comprobó el traspaso de avisos; el plugin admite desde la 1.4.306.
+- **Limpieza al cerrar:** `bot-espera-adversario`, `bot-espera-concilio-a` y `bot-espera-concilio-b`; los dos últimos están con HEAD suelto.
+
+## 2026-12-30 · cierre del paso 4 · sesión 084cbb1d-8471-435f-8fd9-b74b015f6f40 · bot-espera
+
+- **Suite del plugin:** 1090 de 1090 en verde, corrida por el orquestador sobre el código de `f8613597`.
+- **Pruebas tocadas:** los tres cambios son los del plan (`r_d6344372a552`); destrabadas con `ctx_5bff818a0d2d`.
+- **Adversario** (`ctx_f7d5f9f7418b`, `r_cdc03b81294c`): tres fallas reproducidas y verificadas en el código. Las dos que marcó importantes bajan a menor: ninguna pierde preguntas ni pasa en el uso
+  normal. Quedan como riesgo aceptado, sin arreglo:
+  - `h_c7eba6e8a906`: Orca rechaza el envío y además falla el cierre de la terminal: la renovación espera una lectura de más. Que ese aviso no se reintente ya pasaba en `main`.
+  - `h_3e9ddd405e9e`: en el primer uso, si el Inicio cambia entre las dos lecturas, la pregunta sale en el Inicio nuevo sin renovarlo.
+  - `h_b8d81fffe574`: apagar el canal mientras falla la relectura deja un pendiente viejo hasta la lectura siguiente.
+- Sus tests rojos (`ba0ba571`) quedan fuera de la rama a propósito.
