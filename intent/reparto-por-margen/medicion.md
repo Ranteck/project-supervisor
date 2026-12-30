@@ -148,3 +148,32 @@ paréntesis, sin las renovaciones adelantadas.
 - **Fijados.** La simulación no los mueve. De los 12 que salieron por Codex sin ser de arquitectura, 4 estaban bajo el mínimo
   nuevo.
 - **Segundo plano.** Los 527 despachos son de foco; sin Gemini, las esperas no están medidas.
+
+## Base para comparar
+Comando corrido el 2026-12-30 desde la raíz del repo:
+
+```sh
+python3 intent/reparto-por-margen/medir_resultado.py --desde 2026-12-24T21:31:00Z --hasta 2026-12-30T16:43:53Z
+```
+
+```text
+Período (UTC): 2026-12-24T21:31:00Z a 2026-12-30T16:43:53Z
+
+| Medida | Valor | Umbral | Cumple |
+| --- | --- | --- | --- |
+| Despachos a Codex / todos | 91 de 527 (17,3 %) | <= 14,0 % | no |
+| Tiempo con 5 h de Codex bajo 35 % | 29,5 h de 71,8 h (41,0 %) | <= 32,0 % | no |
+| Esperas sin arquitectura / despachos | 6 de 527 (1,1 %) | <= 3,0 % | sí |
+| Entregas de implementar y arreglo con arreglo | 79 de 237 (33,3 %) | <= 43,0 % | sí |
+| Commits con Fixes: en main | 45 (de 866 sin merge) | sin umbral | - |
+
+Primeros 100 despachos (hasta 2026-12-26T01:37:22Z): 2 esperas sin arquitectura (señal de vuelta atrás: > 3; cumple: sí)
+- Esperas agrupadas con despachos._esperas; eventos crudos sin arquitectura: 8 (arquitectura excluidas: 6).
+- Codex 5 h: 861 lecturas, 8 huecos (> 15 min) descontados.
+- Runs no legibles en Orca: 4 de 40.
+```
+
+Diferencias con los números citados arriba (no se ajustó la definición para forzar coincidencia):
+- **Codex 5 h bajo 35 % (41,0 % vs 46 %):** entre el 24/12 a las 21:31 y el 25/12 a las 22:52 hubo 88 lecturas con 5 h en 100 % y semana en 0 %. El 46 % de arriba parte del 25/12 a las 22:52 (45,6 % con el mismo cálculo); sobre todo el período coincide con `simular.py` (41 %).
+- **Esperas sin arquitectura (6 vs 8):** `despachos._esperas` agrupa las esperas consecutivas de un mismo run hasta su próximo despacho (dos pares: dos `implementar` en `claude-personal` el 26/12 y `arreglo` + `prueba-final` en `gemini` el 29/12). Crudos siguen siendo 8 eventos.
+- **Entregas con arreglo (79 de 237 vs 79 de 236):** una entrega más de `implementar` en `claude-personal` (22 de 57 en vez de 22 de 56; las otras cinco celdas coinciden). Cuatro de los 40 runs del período ya no los devuelve Orca.
