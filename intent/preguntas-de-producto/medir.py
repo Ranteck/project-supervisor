@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import fcntl
 import json
 import logging
@@ -47,7 +47,9 @@ REMITENTE_SIN_PESTANIA = "term_00000000-0000-0000-0000-000000000000"
 SEND_TIMEOUT_S = 15
 MAX_BYTES_PRODUCTO = 16 * 1024 * 1024
 MAX_BYTES_AVISO = 256 * 1024
+MAX_BYTES_FALLO = 64 * 1024
 MAX_BYTES_RUN = 256
+FALLO_AVISO_DELAY = timedelta(hours=24)
 
 _PID_RE = re.compile(r"p_[0-9a-f]{12}")
 _MSG_RE = re.compile(r"msg_[\w-]+")
@@ -77,25 +79,20 @@ class _MedirParser(argparse.ArgumentParser):
 
 @dataclass(frozen=True)
 class Declarada:
-    id: str
-    ts_dt: datetime
     preferida: str
     opciones: list[str]
 
 
 @dataclass(frozen=True)
 class Enviada:
-    id: str
     ts_dt: datetime
     msg_id: str
-    reemplaza: str | None
 
 
 @dataclass(frozen=True)
 class Respuesta:
     order_key: tuple
     ts_dt: datetime
-    msg_id: str
     label: str | None
 
 
@@ -250,8 +247,6 @@ def _leer_producto(path: Path) -> tuple[dict[str, Declarada], dict[str, list[Env
                 salteadas.append((n, "invalid_preferida"))
                 continue
             declaradas[pid] = Declarada(
-                id=pid,
-                ts_dt=ts_dt,
                 preferida=preferida_raw.strip().casefold(),
                 opciones=opciones,
             )
@@ -276,7 +271,7 @@ def _leer_producto(path: Path) -> tuple[dict[str, Declarada], dict[str, list[Env
                     continue
             msg_a_id[msg_id] = pid
             enviadas_por_id.setdefault(pid, []).append(
-                Enviada(id=pid, ts_dt=ts_dt, msg_id=msg_id, reemplaza=reemplaza)
+                Enviada(ts_dt=ts_dt, msg_id=msg_id)
             )
         else:
             salteadas.append((n, "invalid_event"))
@@ -326,6 +321,11 @@ def _leer_aviso_state(aviso_path: Path) -> dict | None:
             "lineas_omitidas" in dato
             and (not isinstance(dato["lineas_omitidas"], int) or isinstance(dato["lineas_omitidas"], bool)
                  or dato["lineas_omitidas"] < 0)
+        )
+        or (
+            "faltantes" in dato
+            and (not isinstance(dato["faltantes"], int) or isinstance(dato["faltantes"], bool)
+                 or dato["faltantes"] < 0)
         )
     ):
         raise MedirError("leer producto-aviso.json", "invalid_aviso_state",
@@ -442,7 +442,6 @@ def _evaluar_preguntas(
                 respuestas.append(Respuesta(
                     order_key=estado_mod.order(msg),
                     ts_dt=_parse_ts(msg["created_at"], campo="created_at", operation="leer buzón de Orca"),
-                    msg_id=msg["id"],
                     label=label.casefold() if isinstance(label, str) else None,
                 ))
 
@@ -454,7 +453,6 @@ def _evaluar_preguntas(
                 respuestas.append(Respuesta(
                     order_key=estado_mod.order(msg),
                     ts_dt=_parse_ts(msg["created_at"], campo="created_at", operation="leer buzón de Orca"),
-                    msg_id=msg["id"],
                     label=label.casefold() if isinstance(label, str) else None,
                 ))
 
@@ -498,12 +496,21 @@ def _nota_lineas_omitidas(cantidad: int) -> str:
     return f"No se pudieron leer {cantidad} líneas de producto.jsonl."
 
 
+def _nota_faltantes(cantidad: int) -> str:
+    if cantidad <= 0:
+        return ""
+    if cantidad == 1:
+        return "No aparece 1 pregunta enviada en el buzón de Orca."
+    return f"No aparecen {cantidad} preguntas enviadas en el buzón de Orca."
+
+
 def _resumen_medidas(
     evaluadas: list[Evaluada],
     total_enviadas: int,
     *,
     fecha_limite: bool,
     lineas_omitidas: int = 0,
+    faltantes: int = 0,
 ) -> dict:
     muestra = evaluadas[:LIMITE_MUESTRA]
     n = len(muestra)
@@ -535,6 +542,8 @@ def _resumen_medidas(
     }
     if lineas_omitidas > 0:
         resumen["lineas_omitidas"] = lineas_omitidas
+    if faltantes > 0:
+        resumen["faltantes"] = faltantes
     return resumen
 
 
@@ -546,6 +555,7 @@ def _texto_resultado(resumen: dict) -> str:
     decision = resumen["decision"]
     razones = resumen["razones"]
     nota_omitidas = _nota_lineas_omitidas(resumen.get("lineas_omitidas", 0))
+    nota_faltantes = _nota_faltantes(resumen.get("faltantes", 0))
 
     if decision in ("se queda", "se saca"):
         lineas = [
@@ -578,6 +588,8 @@ def _texto_resultado(resumen: dict) -> str:
         ]
     if nota_omitidas:
         lineas.append(nota_omitidas)
+    if nota_faltantes:
+        lineas.append(nota_faltantes)
     return "\n".join(lineas)
 
 
@@ -590,6 +602,7 @@ def _mensajes_aviso(resumen: dict) -> tuple[str, str, str, str]:
     decision = resumen["decision"]
     razones = resumen["razones"]
     nota_omitidas = _nota_lineas_omitidas(resumen.get("lineas_omitidas", 0))
+    nota_faltantes = _nota_faltantes(resumen.get("faltantes", 0))
 
     if decision == "se queda":
         etiqueta = "se queda"
@@ -611,17 +624,25 @@ def _mensajes_aviso(resumen: dict) -> tuple[str, str, str, str]:
         f"preferida {pref} de {n}, primera {prim} de {n}, "
         f"texto o repregunta o cambio {vueltas} de {n}"
     )
-    extra_sup = f" {nota_omitidas}" if nota_omitidas else ""
+    notas_sup = " ".join(nota for nota in (nota_omitidas, nota_faltantes) if nota)
+    extra_sup = f" {notas_sup}" if notas_sup else ""
     sup_subject = f"pregunta: resultado de preguntas de producto ({etiqueta})"
     sup_body = (
         f"opciones: a) Visto · "
         f"contexto: Prueba de preguntas de producto ({medidas_txt}). Decisión: {detalle_sup}.{extra_sup} · "
         f"resumen: {medidas_txt}. Resultado: {detalle_sup}.{extra_sup} Elegir a) Visto lo cierra."
     )
+    avisos_orq: list[str] = []
+    if nota_omitidas:
+        avisos_orq.append(nota_omitidas)
+    if nota_faltantes:
+        avisos_orq.append(
+            f"{nota_faltantes} Revisarlas antes de aplicar la tabla porque la muestra puede estar corrida."
+        )
     orq_subject = f"aviso: resultado de preguntas de producto ({etiqueta})"
     orq_body = (
         f"resultado: {detalle_orq}; medidas: {medidas_txt}; siguiente paso: {accion}."
-        + (f" aviso: {nota_omitidas}" if nota_omitidas else "")
+        + (f" aviso: {' '.join(avisos_orq)}" if avisos_orq else "")
     )
     return sup_subject, sup_body, orq_subject, orq_body
 
@@ -653,6 +674,132 @@ def _enviar_orca(run_id: str, asunto: str, cuerpo: str) -> str | None:
     return code if isinstance(code, str) and _ORCA_CODE_RE.fullmatch(code) else "orca_failed"
 
 
+def _enviar_notify_send(title: str, body: str) -> bool:
+    try:
+        proc = subprocess.run(
+            ["notify-send", "-u", "critical", title, body],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        return proc.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def _una_linea(texto: str) -> str:
+    return " ".join(texto.replace(" · ", ", ").split())
+
+
+def _leer_fallo_state(fallo_path: Path) -> dict | None:
+    crudo, err = control._leer_archivo_regular(fallo_path, MAX_BYTES_FALLO)
+    if err is not None:
+        return None
+    try:
+        dato = json.loads(crudo.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return None
+    if not isinstance(dato, dict) or dato.get("version") != CONTRACT_VERSION:
+        return None
+    try:
+        _parse_ts(dato.get("desde"), campo="desde", operation="leer producto-fallo.json")
+    except MedirError:
+        return None
+    return dato
+
+
+def _limpiar_fallo_avisar(sup_dir: Path) -> None:
+    fallo_path = sup_dir / "producto-fallo.json"
+    if not fallo_path.exists():
+        return
+    try:
+        _con_lock(sup_dir, lambda: fallo_path.unlink(missing_ok=True))
+    except (MedirError, OSError):
+        pass
+
+
+def _registrar_fallo_avisar(
+    sup_dir: Path,
+    now_dt: datetime,
+    operation: str,
+    code: str,
+    message: str,
+) -> dict:
+    fallo_path = sup_dir / "producto-fallo.json"
+    now_iso = _iso_utc(now_dt)
+
+    def _actualizar() -> dict:
+        previo = _leer_fallo_state(fallo_path)
+        if previo is None:
+            desde_dt = now_dt
+            intentos = 1
+            avisado = False
+            avisado_at = None
+            canal = None
+        else:
+            desde_dt = _parse_ts(previo["desde"], campo="desde", operation="leer producto-fallo.json")
+            intentos_prev = previo.get("intentos")
+            intentos = (intentos_prev if isinstance(intentos_prev, int) and not isinstance(intentos_prev, bool) else 0) + 1
+            avisado = bool(previo.get("avisado"))
+            avisado_at = previo.get("avisado_at")
+            canal = previo.get("canal")
+
+        op_limpio = _una_linea(operation)
+        code_limpio = _una_linea(code)
+        msg_limpio = _una_linea(message)
+        estado = {
+            "version": CONTRACT_VERSION,
+            "desde": _iso_utc(desde_dt),
+            "ultimo": now_iso,
+            "intentos": intentos,
+            "operation": op_limpio,
+            "code": code_limpio,
+            "mensaje": msg_limpio,
+            "avisado": avisado,
+            "avisado_at": avisado_at,
+            "canal": canal,
+        }
+        extra: dict = {}
+        if not avisado and (now_dt - desde_dt) >= FALLO_AVISO_DELAY:
+            horas = int((now_dt - desde_dt).total_seconds() // 3600)
+            detalle = (
+                f"La medición de preguntas de producto lleva {horas} h fallando "
+                f"en {op_limpio}: {msg_limpio} (código: {code_limpio})."
+            )
+            subject = f"pregunta: falló la medición de preguntas de producto ({code_limpio})"
+            body = (
+                f"opciones: a) Visto · "
+                f"contexto: {detalle} · "
+                f"resumen: {detalle} Elegir a) Visto lo cierra."
+            )
+            enviado_por: str | None = None
+            try:
+                sup_run = _leer_supervisor_run(sup_dir)
+            except MedirError:
+                sup_run = None
+            if sup_run is not None and _enviar_orca(sup_run, subject, body) is None:
+                enviado_por = "orca"
+            elif _enviar_notify_send("Medición de preguntas de producto fallando", detalle):
+                enviado_por = "notify-send"
+
+            if enviado_por is not None:
+                estado["avisado"] = True
+                estado["avisado_at"] = now_iso
+                estado["canal"] = enviado_por
+                extra["fallo_aviso"] = enviado_por
+            else:
+                extra["fallo_aviso"] = "failed"
+
+        _escribir_atomico(fallo_path, estado)
+        return extra
+
+    try:
+        return _con_lock(sup_dir, _actualizar)
+    except MedirError as error:
+        return {"fallo_aviso_error": error.code}
+
+
 def _ejecutar_avisar(
     sup_dir: Path,
     common_dir: Path,
@@ -661,7 +808,7 @@ def _ejecutar_avisar(
     unit_id: str,
 ) -> int:
     aviso_path = sup_dir / "producto-aviso.json"
-    now_date = now_dt.astimezone(timezone.utc).date()
+    now_date = now_dt.astimezone().date()
     fecha_limite = now_date >= FECHA_CORTE
 
     def _pasada() -> tuple[int, str, str, dict]:
@@ -710,7 +857,11 @@ def _ejecutar_avisar(
             sup_messages = [m for m in mail if m["to_handle"] == f"run:{sup_run}"]
             orq_run = _buscar_orquestador_run(estado_mod, sup_messages, common_dir)
             resumen = _resumen_medidas(
-                evaluadas, total_enviadas, fecha_limite=fecha_limite, lineas_omitidas=len(salteadas),
+                evaluadas,
+                total_enviadas,
+                fecha_limite=fecha_limite,
+                lineas_omitidas=len(salteadas),
+                faltantes=faltantes,
             )
             estado_aviso = {
                 "version": CONTRACT_VERSION,
@@ -726,12 +877,26 @@ def _ejecutar_avisar(
             envios = estado_aviso["envios"]
             sup_entry = envios.get("supervisor") or {}
             orq_entry = envios.get("orquestador") or {}
-            sup_run = sup_entry.get("run") or _leer_supervisor_run(sup_dir)
-            orq_run = orq_entry.get("run")
-            if orq_entry.get("status") != "accepted" and not orq_run:
+            sup_accepted = sup_entry.get("status") == "accepted"
+            orq_accepted = orq_entry.get("status") == "accepted"
+
+            if not sup_accepted:
+                sup_run = _leer_supervisor_run(sup_dir)
+            else:
+                sup_run = sup_entry.get("run")
+
+            if not orq_accepted:
                 mail = _leer_buzon(estado_mod)
-                sup_messages = [m for m in mail if m["to_handle"] == f"run:{sup_run}"]
+                sup_run_para_alta = sup_run
+                if sup_accepted:
+                    try:
+                        sup_run_para_alta = _leer_supervisor_run(sup_dir)
+                    except MedirError:
+                        sup_run_para_alta = sup_entry.get("run")
+                sup_messages = [m for m in mail if m["to_handle"] == f"run:{sup_run_para_alta}"]
                 orq_run = _buscar_orquestador_run(estado_mod, sup_messages, common_dir)
+            else:
+                orq_run = orq_entry.get("run")
 
         sup_subject, sup_body, orq_subject, orq_body = _mensajes_aviso(estado_aviso)
         envios = estado_aviso["envios"]
@@ -778,6 +943,13 @@ def _ejecutar_avisar(
         }
 
     rc, level_name, code, info = _con_lock(sup_dir, _pasada)
+    if rc == 0:
+        _limpiar_fallo_avisar(sup_dir)
+    else:
+        fallo_extra = _registrar_fallo_avisar(
+            sup_dir, now_dt, "avisar", code, "no se pudo completar el envío del resultado",
+        )
+        info["extra"].update(fallo_extra)
     level = logging.ERROR if level_name == "error" else logging.INFO
     outcome = "error" if rc != 0 else "success"
     _log(level, unit_id, "avisar", outcome, code, **info["extra"])
@@ -799,8 +971,12 @@ def _parser() -> _MedirParser:
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(format="%(message)s", level=logging.INFO)
     unit_id = uuid.uuid4().hex
+    sup_dir: Path | None = None
+    now_dt: datetime | None = None
+    avisar = False
     try:
         args = _parser().parse_args(argv)
+        avisar = args.avisar
         now_dt = _ahora_dt(args.ahora)
         try:
             sup_dir = control.carpeta(args.proyecto)
@@ -815,7 +991,7 @@ def main(argv: list[str] | None = None) -> int:
         declaradas, enviadas_por_id, salteadas = _leer_producto(sup_dir / "producto.jsonl")
         _avisar_lineas_salteadas(unit_id, salteadas)
         if not enviadas_por_id:
-            fecha_limite = now_dt.astimezone(timezone.utc).date() >= FECHA_CORTE
+            fecha_limite = now_dt.astimezone().date() >= FECHA_CORTE
             resumen = _resumen_medidas([], 0, fecha_limite=fecha_limite, lineas_omitidas=len(salteadas))
             print(_texto_resultado(resumen))
             _log(logging.INFO, unit_id, "medir", "success", "ok", enviadas=0, contestadas=0)
@@ -830,9 +1006,13 @@ def main(argv: list[str] | None = None) -> int:
         if faltantes > 0:
             _log(logging.WARNING, unit_id, "cruzar producto.jsonl con buzón", "warning",
                  "questions_partially_missing", faltantes=faltantes)
-        fecha_limite = now_dt.astimezone(timezone.utc).date() >= FECHA_CORTE
+        fecha_limite = now_dt.astimezone().date() >= FECHA_CORTE
         resumen = _resumen_medidas(
-            evaluadas, len(enviadas_por_id), fecha_limite=fecha_limite, lineas_omitidas=len(salteadas),
+            evaluadas,
+            len(enviadas_por_id),
+            fecha_limite=fecha_limite,
+            lineas_omitidas=len(salteadas),
+            faltantes=faltantes,
         )
         print(_texto_resultado(resumen))
         _log(
@@ -843,7 +1023,11 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
     except MedirError as error:
-        _log(logging.ERROR, unit_id, error.operation, "error", error.code, detail=str(error), **error.extra)
+        extra = dict(error.extra)
+        if avisar and sup_dir is not None and now_dt is not None:
+            fallo_extra = _registrar_fallo_avisar(sup_dir, now_dt, error.operation, error.code, str(error))
+            extra.update(fallo_extra)
+        _log(logging.ERROR, unit_id, error.operation, "error", error.code, detail=str(error), **extra)
         return 1
 
 
