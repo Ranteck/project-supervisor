@@ -99,7 +99,7 @@
 
 - **Gemini:** aprobado con cambios. **Opus 5.5** (en lugar de Codex, sin cuota) se cortó por cuota sin veredicto, pero dejó un caso que se
   reprodujo: si Denis pide la preferida en la pestaña y después la elige, contaba como elección limpia. Todo en `r_841c1512b80f`.
-- **Arreglos despachados** desde 622399ee: `ctx_de7212bfbd00`, worktree `pdp-arreglo-concilio`.
+- **Arreglos aceptados** e integrados (47b5a9c2). La repregunta que dice la preferida se reconoce por su resumen en el buzón; el contrato no cambia.
 - **Falta el segundo veredicto:** Codex, sobre el diff ya arreglado, a las 16:02 (despertador de esta sesión). Después, la prueba final.
 - `pruebas.py mirar` no frena.
 - **Riesgo aceptado:** otro texto libre en la pestaña («no entiendo») que termina en un reenvío no se cuenta como vuelta: no deja rastro en el buzón.
