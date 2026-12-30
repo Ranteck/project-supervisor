@@ -179,3 +179,18 @@ Flujo · "mandar, pedir la preferida, repreguntar y medir" → cumple · ensayo 
 Después del merge · "timer activado y primera pregunta real" → no verificable · todavía no hay merge
 
 Notas, sin efecto en el veredicto: desde mi pestaña de worker el primer envío lo rechazó Orca (dispatch_run_mismatch: un worker con despacho no escribe a otro run), así que el ensayo mandó desde una segunda terminal shell; quedó una declarada sin enviada, que medir.py no contó, y el programa pidió revisar el buzón. No me pasaron líneas de pruebas.py mirar. Nivel del proyecto: foco.
+
+## 2026-12-30 · integrado, publicado y midiendo
+
+- **Permisos de Denis:** integrar con dos puntos sin verificar todavía (`msg_58354f709bbe`, a) y freno de integración (`msg_4da2882e80f2`, a).
+  `<previo>` = `3273fa89`, `<nuevo>` = `8b2a8d05`. Suite completa sobre `<nuevo>`: seis partes en verde, 2176 corridas, 0 fallas, una salteada.
+- **Después de la prueba final** solo entró `main` (plugin de Orca, sin archivos en común), por eso no se repitió.
+- **Publicado** en `origin/main` sin otro permiso: el freno deja pasar lo ya integrado. Antes se buscaron nombres de repos privados y claves en los
+  47 commits que salían, sin resultados.
+- **Timer activo**, cada hora. Primera corrida: sale 0, «0 enviadas de 20».
+- **Certificados:** `aislado` cambió y vencieron los dos. `claude-personal`, renovándose; `codex`, desde las 15:57 por cuota.
+
+**Queda abierto hasta el resultado** (20 contestadas o 2027-02-15); no se archiva antes.
+1. Con la primera pregunta de producto real: que llegue sin marca y figure en `producto.jsonl`.
+2. Al llegar el aviso: dos lectores cuentan las de producto que salieron con marca, se aplica la tabla del spec y se anota el resultado. Si dice
+   que se saca, va por «Cómo deshacer» del plan.
