@@ -198,7 +198,7 @@ flowchart TB
 
 *From the official docs of both, read on 30 December 2026. project-supervisor has not been tested on Herdr.*
 
-If you mainly want to see which agent needs you and answer in its terminal, Herdr does that with less setup. If one Claude Code session with helpers is enough, look at [agent teams](https://code.claude.com/docs/en/agent-teams), which are built in and experimental. [Gas Town](https://github.com/gastownhall/gastown) also has a coordinator, mailboxes and handoffs, and is built for 20 to 30 agents.
+If you mainly want to see which agent needs you and answer in its terminal, Herdr does that on its own. If one Claude Code session with helpers is enough, look at [agent teams](https://code.claude.com/docs/en/agent-teams), which are built in and experimental. [Gas Town](https://github.com/gastownhall/gastown) also has a coordinator, mailboxes and handoffs, and says it scales to 20 to 30 agents; its authors now recommend running it as part of [Gas City](https://github.com/gastownhall/gascity).
 
 ## See where the time and the tokens went
 
@@ -226,18 +226,26 @@ Antigravity sends no telemetry, so totals that include it are marked "parcial".
 
 ## Status
 
-| Works on `main` | Still missing |
-| --- | --- |
-| Supervisor, orchestrators, handoffs and closing test | Panel, skills and most folder docs in English |
-| Questions in the panel and in the Orca bot | A Telegram test with a real account; so far it ran only against a simulated server |
-| Timeline, traces, metrics and Langfuse export | Usage data from Antigravity |
-| Quota-based choice of provider, model and effort | |
-| Git-hook brakes and the check on edited tests | |
-| Background mode, as a pilot | The review of that pilot; support for Antigravity in it; not having to certify Claude Code again after each update |
-| Blocking a turn that ends with an unsent question | Notices for questions asked in sessions outside the flow |
-| CI on every push | The Orca plugin's own tests in CI; they need the Orca app |
+### Works on `main`
 
-An experiment is also running: 20 product questions go out without a recommended option, to see whether the recommendation was steering the answers.
+- Supervisor, orchestrators, handoffs and the final test
+- Questions in the panel and in the Orca bot
+- Blocking a turn that ends with an unsent question
+- Quota-based choice of provider, model and effort
+- Git-hook brakes and the check on edited tests
+- Timeline, traces, metrics and Langfuse export
+- CI on every push
+- Background mode, as a pilot
+
+### Still missing
+
+- An English version of the panel, the skills and most folder docs
+- A Telegram test with a real account; so far it ran only against a simulated server
+- Notices for questions asked in sessions outside the flow
+- Usage data from Antigravity, which sends no telemetry
+- The Orca plugin's own tests in CI; they need the Orca app
+- In background mode: the review of the pilot, support for Antigravity, and a way to update Claude Code without certifying it again
+- An experiment that has not sent its first question yet: 20 product questions without a recommended option, to see whether the recommendation steers the answers
 
 ## Install
 
