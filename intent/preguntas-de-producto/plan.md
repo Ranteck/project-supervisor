@@ -1,5 +1,5 @@
 # Plan: preguntas de producto sin opción recomendada (desde spec.md 2026-12-30 e intent.md 2026-12-30)
-Estado: borrador
+Estado: aceptado (Denis, 2026-12-30, `msg_f4609c2bbacc`, a)
 
 > **Para quien ejecuta:** cada tarea va a un worker con `repartir despachar`; seguí los pasos con TDD y marcá cada `- [ ]`.
 
