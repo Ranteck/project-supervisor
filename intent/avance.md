@@ -520,3 +520,20 @@ prueba final: aprueba · commit 284f3df54c75ac023113074c6859dd716af0b483
 - Flujo · "ajeno justo antes del propio" → cumple · envío retenido hasta dos receptores, un ajeno visible y el propio capturado en el reabierto
 - Finalización · "Estado: aceptado" → cumple · intent/intent.md:2 y plan-eco-propio.md:2, arreglo sin intent propio, worktree limpio en 284f3df54c75ac023113074c6859dd716af0b483
 - deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 1 · Recuento a los tres días ya registrado en intent/deuda.md:18
+
+## 2026-12-30 · traspaso · sesión b259654b-7bdb-42cd-ae14-24d537bf53c0 · eco-propio
+
+**Hecho:** Denis autorizó por el bot integrar (`msg_cd8ba44aa0f0`) y publicar (`msg_97d6f5453839`). Merge a `main`: `eba01e8a9fec29c0211aeb6720c882d9925b37ad` (previo) →
+`4d5995c319917bda984b3ef6b92a59c919c05b5e` (nuevo), fast-forward, pusheado; los dos permisos se gastaron. SHA avisado al supervisor (`msg_755820b60d37`) y a preguntas-por-canal
+(`msg_97bb27c53c1c`), y turno de main suelto. No toca `supervisar-orca/`: no hay release.
+
+**Lo próximo, en orden:**
+1. Chequeos de GitHub sobre `4d5995c3`: `chequeos` (52749190268) y `Sincronizar espejos` (52749190326) seguían corriendo.
+2. Avisarle a Denis y actualizar el plugin en los dos perfiles y los dos alcances, desde `~`; los cuatro estaban en `750012cea5b7`. Comprobar con `claude plugin list --json` que la versión
+   sea la del merge y que `scripts/sin-eco` esté en la carpeta instalada. Las sesiones abiertas usan el cambio cuando recargan la skill.
+3. Anotar 1 y 2 acá y llevar este registro a `main`: pedir antes el turno al supervisor y correr `freno comprobar`.
+4. Limpieza: workers sin `released` de `run_fe0ea99a4f21`; worktree `eco-propio-pf` (rama `Ranteck/eco-propio-pf`), y este worktree al final.
+5. `cierre: intent/intent.md` con `284f3df5`, el commit de la prueba final. El intent raíz no se archiva.
+
+**Queda para después:** la cuenta de los tres días (`intent/deuda.md`), a partir de la actualización del plugin. Las líneas `no verificable` de la prueba final son tres y se contaron en la pestaña
+antes de pedir el OK. Sin preguntas abiertas, workers activos, despertadores ni procesos de fondo.
