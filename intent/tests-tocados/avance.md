@@ -213,3 +213,13 @@ sobre `7de9cdf1`. `mirar`: solo `test_freno.py`, declarada.
 
 **Próximo:** pasada de `/code-review` sobre `ccd1fcc5..3d1bd994` y suite en `3d1bd994`, las dos en marcha; después, la prueba final, con E150 a E153
 otra vez porque cambiaron los textos de `orquestador.md`.
+
+## 2026-12-29 · revisión del arreglo y último ajuste integrados
+
+`/code-review` sobre `ccd1fcc5..3d1bd994`: cuatro hallazgos en `r_049e85a9aac4`, tres arreglados en `5fb82047` (`ctx_09404641b182`) y uno como riesgo.
+Un reinicio de la PC cortó al worker antes de entregar, con el commit ya hecho: leí el diff entero y corrí la suite completa después del
+reinicio, verde (2036, 0 fallas).
+
+**Riesgo aceptado:** una viñeta del revisor que empieza nombrando `prueba tocada:` invalida su informe; el error muestra la línea.
+
+**Próximo:** prueba final, con E150 a E153 otra vez porque cambiaron los textos de `orquestador.md`.
