@@ -194,3 +194,7 @@ Codex (`ctx_0d99125b9f13`) rechazó y Gemini (`ctx_31fcd38ff111`) aprobó. Vered
     de que haya pasos. Si se queda sin cuota a mitad, la reemplaza Neon.
   - Descartado: relanzar en otra bolsa con la clase anterior (Gemini no tiene costo de cruzada y Fable y Astra no se reemplazan entre sí) y correr en CI la autoprueba
     de una medición que se usa una vez.
+- **Arreglo de las revisiones aceptado e integrado** (`068e1d8d`, de `ctx_892b3eadc67c`). Leí el diff; ninguna prueba existente cambió. Sobre el árbol integrado: 2027 tests en
+  verde (11 clases base sin tests), `--probar`, `readme.sh` y la consulta del padre contra Orca real. El paso 4 queda aceptado.
+- `pruebas.py mirar`: `test_repartir.py`, declarada en el plan; `correr-escenario`, sin declarar, solo da de alta `E157` y `E158` (REQ-11): la mira la prueba final.
+- `freno comprobar --operacion integrar --destino main`: falta el OK de Denis. Se pide después de la prueba final, con el diff definitivo.
