@@ -190,19 +190,11 @@ def _calcular_tiempo_bajo(lecturas, umbral=UMBRAL_CODEX_5H, max_hueco_s=MAX_HUEC
     return bajo_s, total_s, huecos
 
 
-def _contar_esperas(esperas, despachos_todos, desde, hasta):
-    """Separa esperas de arquitectura y agrupa las demás con despachos._esperas."""
+def _contar_esperas(esperas, desde, hasta):
+    """Cuenta cada espera, como la base de intent.md, y aparta las de arquitectura."""
     en_rango = [e for e in esperas if desde <= e["hora"] <= hasta]
-    arq_eventos = sum(1 for e in en_rango if e.get("tipo") == "arquitectura")
-    sin_arq = [e for e in esperas if e.get("tipo") != "arquitectura"]
-    sin_arq_eventos = sum(1 for e in en_rango if e.get("tipo") != "arquitectura")
-    agrupadas = despachos._esperas(sin_arq, despachos_todos, desde, hasta)
-    sin_arq_agrupadas = sum(v["cantidad"] for v in agrupadas.values())
-    return {
-        "agrupadas": sin_arq_agrupadas,
-        "eventos": sin_arq_eventos,
-        "arquitectura_eventos": arq_eventos,
-    }
+    arquitectura = sum(1 for e in en_rango if e["tipo"] == "arquitectura")
+    return {"cantidad": len(en_rango) - arquitectura, "arquitectura": arquitectura}
 
 
 def _medir_entregas(despachos_rango, desde, hasta):
@@ -307,12 +299,12 @@ def medir(
     bajo_s, total_s, huecos = _calcular_tiempo_bajo(lecturas_codex)
     pct_bajo = bajo_s / total_s
 
-    esperas = _contar_esperas(esperas_todas, despachos_todos, desde, hasta)
-    pct_esperas = esperas["agrupadas"] / total_despachos
+    esperas = _contar_esperas(esperas_todas, desde, hasta)
+    pct_esperas = esperas["cantidad"] / total_despachos
 
     primeros = despachos_rango[:PRIMEROS_N]
     corte_primeros = primeros[-1]["hora"]
-    esperas_100 = _contar_esperas(esperas_todas, despachos_todos, desde, corte_primeros)
+    esperas_100 = _contar_esperas(esperas_todas, desde, corte_primeros)
 
     entregas = (entregas_fn or _medir_entregas)(despachos_rango, desde, hasta)
     pct_arreglo = entregas["con_arreglo"] / entregas["total"]
@@ -340,11 +332,10 @@ def medir(
             "cumple": pct_bajo <= UMBRALES["codex_5h_bajo_35"],
         },
         "esperas_sin_arq": {
-            "numerador": esperas["agrupadas"],
+            "numerador": esperas["cantidad"],
             "denominador": total_despachos,
             "proporcion": pct_esperas,
-            "eventos_crudos": esperas["eventos"],
-            "arquitectura_excluidas": esperas["arquitectura_eventos"],
+            "arquitectura_excluidas": esperas["arquitectura"],
             "umbral": UMBRALES["esperas_sin_arq"],
             "cumple": pct_esperas <= UMBRALES["esperas_sin_arq"],
         },
@@ -365,13 +356,12 @@ def medir(
             "umbral": None,
         },
         "esperas_primeros_100": {
-            "cantidad": esperas_100["agrupadas"],
-            "eventos_crudos": esperas_100["eventos"],
-            "arquitectura_excluidas": esperas_100["arquitectura_eventos"],
+            "cantidad": esperas_100["cantidad"],
+            "arquitectura_excluidas": esperas_100["arquitectura"],
             "despachos_evaluados": len(primeros),
             "hasta": _fmt_utc(corte_primeros),
             "umbral_maximo": UMBRALES["esperas_primeros_100"],
-            "cumple": esperas_100["agrupadas"] <= UMBRALES["esperas_primeros_100"],
+            "cumple": esperas_100["cantidad"] <= UMBRALES["esperas_primeros_100"],
         },
         "lineas_invalidas": {
             "registro": inv_reg,
@@ -410,8 +400,7 @@ def formatear_texto(r):
         ),
     ]
     notas = [
-        f"Esperas agrupadas con despachos._esperas; eventos crudos sin arquitectura: {es['eventos_crudos']} "
-        f"(arquitectura excluidas: {es['arquitectura_excluidas']}).",
+        f"Esperas de arquitectura, sin contar: {es['arquitectura_excluidas']}.",
         f"Codex 5 h: {c5['lecturas']} lecturas, {c5['huecos_descartados']} huecos (> {c5['max_hueco_s'] // 60} min) descontados.",
     ]
     if p100["despachos_evaluados"] < PRIMEROS_N:
@@ -503,7 +492,7 @@ def _probar():
             "anterior",
         )
 
-        # 4. Hueco en cuotas, espera de arquitectura, agrupación y líneas de integridad.
+        # 4. Hueco en cuotas, espera de arquitectura y líneas de integridad.
         escribir_jsonl(reg, [
             {"evento": "reserva", "id": "r1", "bolsa": "codex", "clase": "integridad", "hora": "2026-12-25T09:50:00Z"},
             {"evento": "terminada", "id": "r1", "clase": "integridad", "hora": "2026-12-25T09:55:00Z"},
@@ -531,10 +520,9 @@ def _probar():
         assert res["codex_5h_bajo_35"]["bajo_s"] == 300
         assert res["codex_5h_bajo_35"]["total_s"] == 600
         assert res["codex_5h_bajo_35"]["huecos_descartados"] == 1
-        assert res["esperas_sin_arq"]["numerador"] == 1, res["esperas_sin_arq"]
-        assert res["esperas_sin_arq"]["eventos_crudos"] == 2
+        assert res["esperas_sin_arq"]["numerador"] == 2
         assert res["esperas_sin_arq"]["arquitectura_excluidas"] == 1
-        assert res["esperas_primeros_100"]["cantidad"] == 1
+        assert res["esperas_primeros_100"]["cantidad"] == 2
         assert res["esperas_primeros_100"]["despachos_evaluados"] == 2
         assert res["commits_fixes"]["cantidad"] == 2
         assert res["commits_fixes"]["commits_no_merge"] == 3

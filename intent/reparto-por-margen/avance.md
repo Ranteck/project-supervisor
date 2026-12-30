@@ -123,3 +123,6 @@
 - Paso 4: briefs del adversario y de `medir_resultado.py` en `encargos/`. Concilio, `/code-review` y `pr-review-toolkit` van después, sobre el código ya arreglado.
 - Lanzados en paralelo: adversario `ctx_3008faf9ca47` (Codex, elegido por la regla vigente: tiene que ser de otra familia que Gemini, autor de los pasos 1 y 2;
   con los mínimos nuevos Codex no llegaba y habría que esperar) y `medir_resultado.py` `ctx_71b8ada98aac` (Gemini). Worktrees `reparto-margen-p4-adv` y `-p4-medir`.
+- **`medir_resultado.py` aceptado e integrado.** Leí el script y lo corrí: da la base salvo la ventana de Codex (41 % sobre todo el período; el 46 % del intent
+  arranca el 25 a las 22:52, cuando volvió a tener cuota) y una entrega más. Le cambié una cosa: contaba juntas las esperas seguidas de un run (6) y el umbral
+  del intent sale de contarlas de a una (8 de 527). A las dos semanas se compara contra 41 %, que es el mismo cálculo. Sigue el adversario.
