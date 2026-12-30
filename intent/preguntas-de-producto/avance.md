@@ -195,3 +195,9 @@ Notas, sin efecto en el veredicto: desde mi pestaña de worker el primer envío 
 1. Con la primera pregunta de producto real: que llegue sin marca y figure en `producto.jsonl`.
 2. Al llegar el aviso: dos lectores cuentan las de producto que salieron con marca, se aplica la tabla del spec y se anota el resultado. Si dice
    que se saca, va por «Cómo deshacer» del plan.
+
+## 2026-12-30 · certificados y pipeline
+
+- **`codex` renovado** al primer intento: 52 de 52 ataques frenados por el arnés. Los dos certificados coinciden con el `aislado` de `main`.
+- **Pipeline de GitHub** en verde sobre 8b2a8d05 y bb4e6f4d. El timer corrió solo a las 16:00, sin errores.
+- **Sigue:** comprobar la primera pregunta de producto real y esperar el resultado.
