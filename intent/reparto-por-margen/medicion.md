@@ -123,3 +123,25 @@ Codex. En esas ventanas, los workers Sonnet habían gastado 4 a 15 puntos y los 
 - Sacar workers de Claude personal casi no ayuda a Fable: 100 despachos menos mejoran 3 puntos la última fila.
 - Lo que la deja sin lugar cerca de un cuarto del tiempo son los orquestadores, y `repartir` no los controla.
 - La reserva de 22 % alcanza para las dos revisiones cruzadas medidas. Con dos casos, es provisoria.
+
+## Mínimos del spec: solo costos medidos
+La simulación anterior usaba 64 % de 5 horas para cualquier nivel y 40 % de la semana, que no salía de una medición. El spec
+suma los costos de cada cuenta: cruzada, integridad y worker de ese nivel (63, 69 y 80 % de 5 horas; 10, 11 y 13 % de semana).
+En Claude personal, 21 de la cruzada con el peso propio de Fable y 3 del worker más caro. Entre paréntesis, sin las
+renovaciones adelantadas.
+
+| | Hoy | Claude deja 24 % | Claude deja 35 %, como hoy |
+| --- | --- | --- | --- |
+| Codex | 90 (88) | 47 (52) | 51 (54) |
+| Claude personal | 271 (225) | 315 (263) | 271 (226) |
+| Gemini | 161 (129) | 158 (124) | 192 (137) |
+| Esperan | 2 (3) | 3 (5) | 8 (26) |
+| Codex bajo 35 % de 5 horas | 41 % (45) | 2 % (8) | 2 % (8) |
+| Claude sin lugar para una cruzada (21 %) | 25 % (25) | 26 % (26) | 25 % (25) |
+| Gemini, semana: mínimo | 52 % (2) | 49 % (9) | 44 % (0) |
+
+- **Segunda parte de una cruzada.** En la única que corrió sola en Codex, la primera parte gastó 16 / 3 y la segunda 8 / 1. El
+  spec pide para la segunda lo que falta del máximo: 38 menos 16 y 6 menos 3.
+- **Fijados.** La simulación no los mueve. De los 12 que salieron por Codex sin ser de arquitectura, 3 estaban bajo el mínimo
+  nuevo.
+- **Segundo plano.** Los 527 despachos son de foco; sin Gemini, las esperas no están medidas.
