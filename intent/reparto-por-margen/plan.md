@@ -1,5 +1,5 @@
 # Plan: reparto-por-margen (desde spec.md 2026-12-30 e intent.md 2026-12-30)
-Estado: borrador
+Estado: aceptado (Denis, 2026-12-30, `msg_e6f0eb12a38c`, a)
 
 ## Archivos que cambian
 - `supervisar/skills/repartir/assets/reparto.json`: costos por cuenta; `minimo_propio` queda solo con la semana.
