@@ -10,8 +10,8 @@ Estado: borrador
 
 ## Pruebas existentes que cambian
 - `supervisar/tests/test_repartir.py`: esperan los mínimos, el orden y el gasto único de hoy (REQ-1 a REQ-7).
-- `supervisar/tests/test_skill.py`: suma que «Sin cuota» separa una revisión crítica (REQ-11).
-- `supervisar/tests/escenarios.md`: suma un escenario de revisión crítica sin cuota (REQ-11).
+- `supervisar/tests/test_skill.py`: suma la revisión crítica en «Sin cuota» (REQ-11).
+- `supervisar/tests/escenarios.md`: suma su escenario (REQ-11).
 
 ## Tests a escribir
 | Test (comportamiento observable) | REQ que cubre |
@@ -30,7 +30,7 @@ Estado: borrador
 | `concilio` y `revision` en bajo agregan un aviso | REQ-10 |
 | `adversario` evita la familia de cada autor del paso, también al relanzarlo; sin otra con lugar sale igual y avisa; sin autor registrado evita Claude | REQ-12 |
 | Las líneas viejas del registro no rompen nada | REQ-1 |
-| «Sin cuota» y su escenario: informa, espera y no baja de modelo | REQ-11 |
+| «Sin cuota» y su escenario: usa Neon y lo registra; si no alcanza, informa y espera | REQ-11 |
 
 ## Orden de trabajo
 La 1 y la 3 van en paralelo; la 2 sigue a la 1 (mismo archivo). El test va primero.

@@ -1,5 +1,5 @@
 # Spec: reparto-por-margen (desde intent.md 2026-12-30, con la enmienda aceptada)
-Estado: aceptado (Denis, 2026-12-30, `msg_4281d3563284`, a; enmendado con `msg_7995e5ed7722`, a, y `msg_1811b7147041`, a)
+Estado: aceptado (Denis, 2026-12-30, `msg_4281d3563284`, a; enmendado con `msg_7995e5ed7722`, `msg_1811b7147041` y `msg_2421be98def9`, las tres a)
 
 **Cruzada:** revisión cruzada de arquitectura, dos lanzamientos por cuenta. **Consulta:** otra pregunta a Fable. **Rutina:** lo
 demás que lanza `repartir`.
@@ -31,7 +31,8 @@ La semana de Claude personal conserva el 10 % de Denis. Antigravity sigue con lo
 - REQ-5 MUST: un modelo fijado para rutina no se sustituye y espera si no llega. Origen: «Siguen igual».
 - REQ-6 MUST: una cruzada empieza si la cuenta tiene libre su costo entero; su segunda parte y una consulta, el suyo. Origen: «Prioridad».
 - REQ-7 MUST: si no alcanza, no se lanza ni cambia de modelo o esfuerzo: devuelve la pregunta para Denis, con lo que
-  queda. Origen: «Sin cuota para una revisión crítica».
+  queda. Quien lanza usa antes el respaldo Neon de la regla de Denis; la pregunta es para cuando no alcanza. Origen: «Sin
+  cuota para una revisión crítica».
 - REQ-8 MUST: la revisión de integridad reserva y cierra con un comando (`decisiones/1-interfaz-integridad.md`); dos a la
   vez no cuentan la misma cuota. Con lectura desconocida no arranca. Origen: «no arranca si usaría la reserva».
 - REQ-9 MUST: el motivo dice qué cuentas se descartaron y por qué mínimo. Origen: «registra el motivo».

@@ -1,5 +1,5 @@
 # Enmienda: Neon como respaldo del Concilio
-2026-12-30 · Estado: propuesta.
+2026-12-30 · Estado: aceptada por Denis (`msg_2421be98def9`, a) y pasada a `intent.md` y `spec.md`.
 
 **El choque.** Hoy a las 16:21 el `CLAUDE.md` global pasó a decir (`3b313fb` en los dotfiles): «Si Fable o Astra no tiene cuota o
 no está disponible, lo reemplaza Gemini 4 Neon con el mismo encargo […]. En la 8.4 reemplaza a uno solo; si faltan los dos, la

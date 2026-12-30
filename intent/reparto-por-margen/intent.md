@@ -15,7 +15,8 @@ Hoy `repartir` sigue un orden fijo, con umbrales medidos solo en Codex (`medicio
   que no arranca si usaría la reserva del Concilio.
 - **Elección:** Claude personal primero mientras quede esa reserva; si no, entre las demás según cuánto les queda y cuándo
   se renuevan. Lo decide el código y registra el motivo.
-- **Sin cuota para una revisión crítica:** se informa y se espera a Denis, sin bajar de modelo en silencio.
+- **Sin cuota para una revisión crítica:** la hace Neon y queda registrado; si tampoco alcanza, o en una cruzada faltan los
+  dos, se informa y se espera a Denis.
 
 A las dos semanas (umbrales provisorios del orquestador):
 - Codex recibe 14 % de los despachos o menos; hoy, 17 %.
@@ -39,9 +40,8 @@ Denis, todo proyecto que use `repartir` y la revisión de integridad.
 - Sumar la cuenta principal de Claude.
 
 ## Preguntas abiertas
-Para el spec: cuánto se reserva en cada ventana, cómo se comparan las bolsas y si rige para los concilios comunes.
+Ninguna: el spec resuelve la reserva, la comparación de bolsas y los concilios comunes.
 
 ## Cambios
-- 2026-12-30: Denis aceptó el intent (`msg_7969e578f5a2`, a).
-- 2026-12-30: Denis aceptó `enmienda-cuotas.md` (`msg_89d2b54d7c1b`, a).
-- 2026-12-30: y `enmienda-investigaciones.md` (`msg_7995e5ed7722`, a; `msg_1811b7147041`, a).
+2026-12-30, aceptados por Denis: el intent (`msg_7969e578f5a2`, a), `enmienda-cuotas.md` (`msg_89d2b54d7c1b`, a),
+`enmienda-investigaciones.md` (`msg_7995e5ed7722`, a; `msg_1811b7147041`, a) y `enmienda-respaldo.md` (`msg_2421be98def9`, a).
