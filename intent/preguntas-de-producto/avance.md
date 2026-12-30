@@ -90,4 +90,4 @@
   recibiría. «recomendada» y «preferido» en singular se siguen rechazando: cambiar la palabra cuesta menos que dejar pasar una marca.
 - **Pruebas del adversario:** integradas sin los casos descartados. Las del script fallan hasta que entre su arreglo.
 - **Arreglos despachados** desde 81512617: `ctx_01ccd5c0fc45` (script y textos, worktree `pdp-arreglo-script`) y `ctx_9fe052ecc998`
-  (medición, worktree `pdp-arreglo-medicion`).
+  (medición): este último **aceptado** e integrado, con 27 pruebas en verde.
