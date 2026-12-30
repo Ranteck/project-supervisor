@@ -188,3 +188,7 @@ Pestaña `term_644d03f4-3353-4c9b-9e97-71657a524aad`.
 - **Falta en ese arreglo:** si falla la lista de un chat, `allRead` sigue apagando el emparejado en todos. Lo avisó el worker y lo comprobé en el código. Lanzado `ctx_9521241ccd1a` en el mismo worktree
   (`ppc-rev-plugin`); encargo `.git/supervisar/briefs/ppc-allread.md`.
 - **Listos en `.git/supervisar/briefs/`:** `ppc-audits.md` y `ppc-prueba-final.md` (cambiar `__SHA__`), y `ppc-suites.sh <carpeta>`, que corre lo de `tests/ci.py` por archivo, de a 6.
+- **Arreglo de `allRead` aceptado** (`b9d288e6`, `ctx_9521241ccd1a`, Sonnet; integrado en `2c62c666`). Leí el diff; la prueba nueva falló antes del cambio. El worker vio 1046 de 1046 en la segunda corrida; en la
+  primera, con la PC cargada, venció por tiempo la prueba conocida del panel.
+- **Suites de Python y shell** sobre `13163d3d`: 73 de 74 partes en verde; falla solo `test_catalogo.py`, hasta refijar el release.
+- **Audits lanzados** sobre `2c62c666`: `ctx_c58923ad06a8`, worktree `ppc-audits`. La suite del plugin corre a la vez sobre el mismo commit.
