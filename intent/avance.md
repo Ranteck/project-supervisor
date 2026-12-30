@@ -667,3 +667,13 @@ Run `run_d428262c3856`, paso 4 (`task_acf4bea462bc`) en curso. Código en `f8613
 - **Plugin:** update y restart a las 14:18:44. El `contentHash` instalado es el del release (`3d5e82eb…`) y la primera lectura del worker nuevo salió sin errores ni pendientes.
 - **No prueba el arreglo:** `msg_7969e578f5a2`, la pregunta que esperaba, salió a las 14:18:08, 82 segundos después de creada y antes del update: la mandó la versión vieja, sin renovar el chat.
 - **Falta comprobar:** la primera renovación real con esta versión, con menos de 2 minutos entre `created_at` y el envío. Se ve en `orca plugin logs`, evento `bot.chat` con `restarted`.
+
+## 2026-12-30 · paso 1 · sesión 65274409-72cc-44bc-a98e-60b4e85b2e16 · bot-mismo-item
+
+`main` traído a la rama con `fix/bot-espera` adentro. El diseño del plan sigue valiendo y no cambia nada de lo que Denis aprobó. Lo que sale del contraste, para el worker:
+
+- **Renovar el chat:** el encargo de la repregunta es un `handoff`, como los avisos. En el código de Orca 1.4.328 (la instalada hoy) la renovación sigue corriendo
+  `handOverRuns` antes de `dropUnreadMail`. Solo leído, no probado con un aviso sin leer. Además, mientras la repregunta espera su ítem, el worker no renueva el chat.
+- **El ítem viejo casi nunca se lee en detalle:** uno contestado y sin novedades se saltea (`unchangedComments`), así que hay que pedir su lectura cuando una pregunta por mandar lo reemplaza.
+- **Comentarios:** `commentBaseline` parte de la última pregunta y se saltearía lo que Denis comentó antes de ella. La marca nueva hereda el punto desde el que faltan pasar.
+- **Reintentar a mitad de camino:** si el bot cambió la descripción y no llegó a publicar, el código actual da el ítem por existente y no reenvía. En una repregunta tiene que crear uno nuevo.
