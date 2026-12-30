@@ -183,3 +183,5 @@ Codex (`ctx_0d99125b9f13`) rechazó y Gemini (`ctx_31fcd38ff111`) aprobó. Vered
 - **Paso 3, con OK de Denis:** contestó `msg_5560e3cf2d4b` con `a` por el bot (`msg_83dc76d6c14e`, 18:02) y resolví `gate_79a86348bb55`. `reglas.md` nuevo y `E157` al día en
   `reparto-margen/reglas-aplicar` (`1c6be9c1`): la variante de (d) distingue a Astra ya con cuota y todavía sin cuota.
 - Concilio chico sobre 2a y 2b (`encargos/concilio-tercero.md`) lanzado con Codex y Gemini. Las muestras de `E157` van después de las 19:10, en Claude personal.
+- **Concilio chico sobre 2a y 2b: aprobado** (`r_36367cf2e304`), por Codex (`ctx_8e75daf1be03`) y Gemini (`ctx_a3f7fd7eac6b`), sin cambios al texto. Dos menores de Gemini sobre
+  `E157` (d), descartados: la rama de Astra hereda las condiciones del tercero y la regla vale igual si el reemplazado es Fable. Falta repetir las muestras.
