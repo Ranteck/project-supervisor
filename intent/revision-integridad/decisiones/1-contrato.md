@@ -1,5 +1,5 @@
 # 1. Contrato de la revisión de integridad
-Estado: propuesta, espera el spec aceptado · Fecha: 2026-12-30 · Firmó: orquestador
+Estado: aceptada con el spec · Fecha: 2026-12-30 · Firmó: orquestador
 
 ## Contexto
 `freno` exige una revisión de Codex antes de integrar. Hay que fijar qué integraciones, qué pasa si el diff no entra, dónde

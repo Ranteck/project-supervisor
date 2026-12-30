@@ -1,5 +1,5 @@
 # Spec: revision-integridad (desde intent.md 2026-12-30)
-Estado: borrador
+Estado: aceptado (Denis, 2026-12-30, `msg_678dd0628e01`, a)
 
 «Revisión»: Codex con Astra High. «Protegido»: ruta que `freno` ya protege.
 
