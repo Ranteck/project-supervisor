@@ -1,5 +1,5 @@
 # 2. Formato de `integridad.jsonl`
-Estado: borrador, se acepta con el plan · Fecha: 2026-12-30 · Firmó: orquestador
+Estado: aceptado con el plan (Denis, `msg_a0ca65af8b48`, a) · Fecha: 2026-12-30 · Firmó: orquestador
 
 ## Contexto
 La puerta, la corrida, los permisos y la cuenta comparten este registro. Vive en la carpeta de control del repo, que `aislado`

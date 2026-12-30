@@ -1,5 +1,5 @@
 # Plan: revision-integridad (desde spec.md 2026-12-30 e intent.md 2026-12-30)
-Estado: borrador
+Estado: aceptado (Denis, 2026-12-30, `msg_a0ca65af8b48`, a)
 
 **Objetivo:** Codex con Astra High revisa cada cierre y cada arreglo suelto protegido, y `freno` puede exigir ese resultado.
 
