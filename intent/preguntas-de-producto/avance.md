@@ -44,3 +44,12 @@
 2. Cuando el supervisor avise el turno en `main`: integrar `docs/relevamiento-articulos` por el freno y borrar su worktree y su rama.
 
 **Al cerrar la sesión:** sin preguntas abiertas, workers activos, despertadores ni procesos de fondo. Terminal term_cec6e709-00ce-4dc8-94aa-c204b9319641.
+
+## 2026-12-30 · ejecución del plan
+
+- **Paso 3 aceptado** (8b412689 y arreglo 463e8815). La primera entrega no contaba las preguntas mandadas a otro run (17 de 20 en
+  un ensayo) y una línea rota del registro la frenaba para siempre: ahora cuenta por el id del mensaje y saltea la línea avisando.
+- **Permiso nuevo, aprobado por Denis** (`msg_fcf534076ea5`, a): dentro de `aislado` se puede escribir `producto.jsonl`, y nada más.
+  Va en `task_76f08c7a238a`. Cambia la huella de `aislado`: después del merge hay que repetir `probar-frenos` para los ejecutores.
+- **Casos reales que el paso 1 rechazaría:** las 15 de producto de la base, porque todas llevan marca; una sola por largo.
+- **Al activar el timer:** `enable` con la ruta del `.timer` enlaza solo ese archivo; antes va `systemctl --user link` con la del `.service`.
