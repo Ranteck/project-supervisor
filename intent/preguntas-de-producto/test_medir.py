@@ -453,10 +453,18 @@ class MedirTest(unittest.TestCase):
         self._assert_sin_filtraciones(proc_dia)
         self.assertIn("7 de 7", proc_dia.stdout)
         self.assertIn("2027-02-15", proc_dia.stdout)
+        self.assertIn("decidís vos con lo que haya", proc_dia.stdout)
+        self.assertNotIn("decide Denis con lo que haya", proc_dia.stdout)
         self.assertNotIn("se queda", proc_dia.stdout.lower())
         self.assertNotIn("se saca", proc_dia.stdout.lower())
         sends = [c for c in self._orca_calls() if c[:2] == ["orchestration", "send"]]
         self.assertEqual(len(sends), 2)
+        por_destino = {c[c.index("--to") + 1]: c for c in sends}
+        sup_body = por_destino[f"run:{SUP_RUN}"][por_destino[f"run:{SUP_RUN}"].index("--body") + 1]
+        orq_body = por_destino[f"run:{ORQ_RUN}"][por_destino[f"run:{ORQ_RUN}"].index("--body") + 1]
+        self.assertIn("decidís vos con lo que haya", sup_body)
+        self.assertNotIn("decide Denis con lo que haya", sup_body)
+        self.assertIn("decide Denis con lo que haya", orq_body)
 
     def test_limites_exactos_de_la_tabla(self):
         casos = [
@@ -648,11 +656,74 @@ class MedirTest(unittest.TestCase):
                 self.assertEqual(sends, [])
 
     def test_registro_producto_corrupto_es_error(self):
-        (self.sup_dir / "producto.jsonl").write_text("{cortado\n", encoding="utf-8")
+        # Una línea rota se saltea con WARNING (número de línea y código) y no frena la medición.
+        eventos, messages, respuestas = self._escenario(20, preferidas=10, primeras=10, vueltas=2)
+        lineas = [json.dumps(ev, ensure_ascii=False, separators=(",", ":")) for ev in eventos]
+        lineas.insert(0, "{cortado")
+        lineas.append(json.dumps({"evento": "enviada", "id": _pid(999), "ts": _iso(999), "msg_id": "msg_huerf", "reemplaza": None}))
+        (self.sup_dir / "producto.jsonl").write_text("\n".join(lineas) + "\n", encoding="utf-8")
+        self._write_respuestas(respuestas)
+        self._set_orca(messages)
+
         proc = self._run("--avisar")
-        self.assertNotEqual(proc.returncode, 0)
-        err = json.loads(proc.stderr.strip())
-        self.assertEqual(err["outcome"], "error")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("20 contestadas", proc.stdout)
+        self.assertIn("No se pudieron leer 2 líneas de producto.jsonl.", proc.stdout)
+
+        err_events = [json.loads(l) for l in proc.stderr.splitlines() if l.strip()]
+        warnings = [ev for ev in err_events if ev.get("level") == "WARNING"]
+        self.assertEqual(len(warnings), 2, proc.stderr)
+        self.assertEqual(warnings[0]["linea"], 1)
+        self.assertEqual(warnings[0]["code"], "invalid_json")
+        self.assertEqual(warnings[1]["code"], "enviada_sin_declarada")
+        self.assertIn("linea", warnings[1])
+
+        sends = [c for c in self._orca_calls() if c[:2] == ["orchestration", "send"]]
+        self.assertEqual(len(sends), 2)
+        for cmd in sends:
+            body = cmd[cmd.index("--body") + 1]
+            self.assertIn("No se pudieron leer 2 líneas de producto.jsonl.", body)
+
+        # El archivo no UTF-8 o ilegible sigue siendo error.
+        (self.sup_dir / "producto.jsonl").write_bytes(b"\xff\xfe\x00")
+        proc_utf8 = self._run()
+        self.assertNotEqual(proc_utf8.returncode, 0)
+        err_utf8 = json.loads(proc_utf8.stderr.strip())
+        self.assertEqual(err_utf8["code"], "invalid_utf8")
+
+    def test_preguntas_en_otro_run_se_cuentan_y_faltantes_advierten(self):
+        # 20 contestadas: 3 mandadas y contestadas en un run anterior del supervisor.
+        eventos, messages, respuestas = self._escenario(20, preferidas=10, primeras=10, vueltas=2)
+        otro_run = "run_sup_anterior"
+        for msg in messages:
+            if msg.get("id") in ("msg_q_01", "msg_q_02", "msg_q_03"):
+                msg["to_handle"] = f"run:{otro_run}"
+        # También una respuesta por decisión de pestaña en otro run.
+        messages = [m for m in messages if m.get("id") != "msg_r_03"]
+        messages.append(_decision_msg("msg_d_03", "msg_q_03", "a)", created_at=_iso(320), to_run=otro_run))
+        respuestas = [r for r in respuestas if r["reply_id"] != "msg_r_03"]
+
+        self._write_producto(eventos)
+        self._write_respuestas(respuestas)
+        self._set_orca(messages)
+
+        proc = self._run("--avisar")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("20 contestadas", proc.stdout)
+        sends = [c for c in self._orca_calls() if c[:2] == ["orchestration", "send"]]
+        self.assertEqual(len(sends), 2)
+
+        # Si faltan solo algunas enviadas en el buzón, se mide igual y el log lleva WARNING con cuántas.
+        messages_sin_dos = [m for m in messages if m.get("id") not in ("msg_q_19", "msg_q_20")]
+        self._set_orca(messages_sin_dos)
+        proc_falt = self._run()
+        self.assertEqual(proc_falt.returncode, 0, proc_falt.stderr)
+        self.assertIn("20 contestadas", proc_falt.stdout)
+        err_events = [json.loads(l) for l in proc_falt.stderr.splitlines() if l.strip()]
+        warnings = [ev for ev in err_events if ev.get("level") == "WARNING"]
+        self.assertEqual(len(warnings), 1, proc_falt.stderr)
+        self.assertEqual(warnings[0]["code"], "questions_partially_missing")
+        self.assertEqual(warnings[0]["faltantes"], 2)
 
     def test_buzon_con_otros_mensajes_sin_las_preguntas_es_error(self):
         eventos, _, respuestas = self._escenario(20, preferidas=10, primeras=10, vueltas=1)

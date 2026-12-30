@@ -182,11 +182,14 @@ def _con_lock(sup_dir: Path, accion):
         return accion()
 
 
-def _leer_producto(path: Path) -> tuple[dict[str, Declarada], dict[str, list[Enviada]]]:
-    """Lee y valida `producto.jsonl`, devolviendo `declaradas` y `enviadas` agrupadas por `id`."""
+def _leer_producto(path: Path) -> tuple[dict[str, Declarada], dict[str, list[Enviada]], list[tuple[int, str]]]:
+    """Lee y valida `producto.jsonl`, salteando líneas inválidas.
+
+    Devuelve `(declaradas, enviadas_por_id, salteadas)` donde `salteadas` es la lista de `(linea, code)`.
+    """
     crudo, err = control._leer_archivo_regular(path, MAX_BYTES_PRODUCTO)
     if err == "missing":
-        return {}, {}
+        return {}, {}, []
     if err is not None:
         raise MedirError("leer producto.jsonl", err, "no se pudo leer producto.jsonl")
     try:
@@ -197,46 +200,55 @@ def _leer_producto(path: Path) -> tuple[dict[str, Declarada], dict[str, list[Env
     declaradas: dict[str, Declarada] = {}
     enviadas_por_id: dict[str, list[Enviada]] = {}
     msg_a_id: dict[str, str] = {}
+    salteadas: list[tuple[int, str]] = []
 
     for n, linea in enumerate(texto.splitlines(), 1):
         if not linea.strip():
             continue
         try:
             dato = json.loads(linea)
-        except ValueError as error:
-            raise MedirError("parsear producto.jsonl", "invalid_json",
-                             "línea con JSON inválido en producto.jsonl", linea=n) from error
+        except ValueError:
+            salteadas.append((n, "invalid_json"))
+            continue
         if not isinstance(dato, dict):
-            raise MedirError("validar producto.jsonl", "invalid_record",
-                             "registro inválido en producto.jsonl", linea=n)
+            salteadas.append((n, "invalid_record"))
+            continue
         evento = dato.get("evento")
         pid = dato.get("id")
         if not isinstance(pid, str) or not _PID_RE.fullmatch(pid):
-            raise MedirError("validar producto.jsonl", "invalid_id",
-                             "id inválido en producto.jsonl", linea=n, campo="id")
-        ts_dt = _parse_ts(dato.get("ts"), campo="ts", operation="validar producto.jsonl")
+            salteadas.append((n, "invalid_id"))
+            continue
+        try:
+            ts_dt = _parse_ts(dato.get("ts"), campo="ts", operation="validar producto.jsonl")
+        except MedirError as error:
+            salteadas.append((n, error.code))
+            continue
 
         if evento == "declarada":
             if pid in declaradas:
-                raise MedirError("validar producto.jsonl", "duplicate_declarada",
-                                 "declarada repetida en producto.jsonl", linea=n)
+                salteadas.append((n, "duplicate_declarada"))
+                continue
             opciones = dato.get("opciones")
             if not isinstance(opciones, list) or len(opciones) < 2 or not all(
                 isinstance(op, str) and op.strip() for op in opciones
             ):
-                raise MedirError("validar producto.jsonl", "invalid_options",
-                                 "opciones inválidas en producto.jsonl", linea=n, campo="opciones")
+                salteadas.append((n, "invalid_options"))
+                continue
             etiquetas = []
+            etiqueta_ok = True
             for op in opciones:
                 m = _LABEL_PREFIX_RE.match(op.strip())
                 if not m:
-                    raise MedirError("validar producto.jsonl", "invalid_options",
-                                     "opción sin etiqueta en producto.jsonl", linea=n, campo="opciones")
+                    etiqueta_ok = False
+                    break
                 etiquetas.append(m.group(1).casefold())
+            if not etiqueta_ok:
+                salteadas.append((n, "invalid_options"))
+                continue
             preferida_raw = dato.get("preferida")
             if not isinstance(preferida_raw, str) or preferida_raw.strip().casefold() not in etiquetas:
-                raise MedirError("validar producto.jsonl", "invalid_preferida",
-                                 "preferida inválida en producto.jsonl", linea=n, campo="preferida")
+                salteadas.append((n, "invalid_preferida"))
+                continue
             declaradas[pid] = Declarada(
                 id=pid,
                 ts_dt=ts_dt,
@@ -245,34 +257,38 @@ def _leer_producto(path: Path) -> tuple[dict[str, Declarada], dict[str, list[Env
             )
         elif evento == "enviada":
             if pid not in declaradas:
-                raise MedirError("validar producto.jsonl", "enviada_sin_declarada",
-                                 "evento enviada sin su declarada en producto.jsonl", linea=n)
+                salteadas.append((n, "enviada_sin_declarada"))
+                continue
             msg_id = dato.get("msg_id")
             if not isinstance(msg_id, str) or not _MSG_RE.fullmatch(msg_id):
-                raise MedirError("validar producto.jsonl", "invalid_msg_id",
-                                 "msg_id inválido en producto.jsonl", linea=n, campo="msg_id")
+                salteadas.append((n, "invalid_msg_id"))
+                continue
             if msg_id in msg_a_id:
-                raise MedirError("validar producto.jsonl", "duplicate_msg_id",
-                                 "msg_id repetido en producto.jsonl", linea=n)
+                salteadas.append((n, "duplicate_msg_id"))
+                continue
             reemplaza = dato.get("reemplaza")
             if reemplaza is not None:
                 if not isinstance(reemplaza, str) or not _MSG_RE.fullmatch(reemplaza):
-                    raise MedirError("validar producto.jsonl", "invalid_reemplaza",
-                                     "reemplaza inválido en producto.jsonl", linea=n, campo="reemplaza")
+                    salteadas.append((n, "invalid_reemplaza"))
+                    continue
                 if msg_a_id.get(reemplaza) not in (None, pid):
-                    raise MedirError("validar producto.jsonl", "reemplaza_otro_id",
-                                     "reemplaza apunta a otro id en producto.jsonl", linea=n)
+                    salteadas.append((n, "reemplaza_otro_id"))
+                    continue
             msg_a_id[msg_id] = pid
             enviadas_por_id.setdefault(pid, []).append(
                 Enviada(id=pid, ts_dt=ts_dt, msg_id=msg_id, reemplaza=reemplaza)
             )
         else:
-            raise MedirError("validar producto.jsonl", "invalid_event",
-                             "tipo de evento desconocido en producto.jsonl", linea=n, campo="evento")
+            salteadas.append((n, "invalid_event"))
 
     for lista in enviadas_por_id.values():
         lista.sort(key=lambda env: (env.ts_dt, env.msg_id))
-    return declaradas, enviadas_por_id
+    return declaradas, enviadas_por_id, salteadas
+
+
+def _avisar_lineas_salteadas(unit_id: str, salteadas: list[tuple[int, str]]) -> None:
+    for linea, code in salteadas:
+        _log(logging.WARNING, unit_id, "leer producto.jsonl", "warning", code, linea=linea)
 
 
 def _leer_supervisor_run(sup_dir: Path) -> str:
@@ -306,6 +322,11 @@ def _leer_aviso_state(aviso_path: Path) -> dict | None:
         or not isinstance(dato.get("envios"), dict)
         or not all(isinstance(dato.get(k), int) and not isinstance(dato.get(k), bool)
                    for k in ("contestadas", "enviadas", "preferidas", "primeras", "vueltas"))
+        or (
+            "lineas_omitidas" in dato
+            and (not isinstance(dato["lineas_omitidas"], int) or isinstance(dato["lineas_omitidas"], bool)
+                 or dato["lineas_omitidas"] < 0)
+        )
     ):
         raise MedirError("leer producto-aviso.json", "invalid_aviso_state",
                          "formato o versión inválida en producto-aviso.json")
@@ -372,19 +393,17 @@ def _evaluar_preguntas(
     declaradas: dict[str, Declarada],
     enviadas_por_id: dict[str, list[Enviada]],
     mail: list[dict],
-    sup_run: str,
     reg_canales: dict[str, str | None],
 ) -> tuple[list[Evaluada], int]:
-    """Devuelve `(evaluadas ordenadas por primera respuesta, enviadas encontradas en buzón)`."""
+    """Devuelve `(evaluadas ordenadas por primera respuesta, enviadas ausentes en buzón)`."""
     if not enviadas_por_id:
         return [], 0
 
-    sup_messages = [m for m in mail if m["to_handle"] == f"run:{sup_run}"]
-    preguntas_by_id = {
-        m["id"]: m for m in sup_messages if m["subject"].startswith("pregunta: ")
+    preguntas_en_buzon = {
+        m["id"] for m in mail if m["subject"].startswith("pregunta: ")
     }
     decisiones_by_target: dict[str, list[dict]] = {}
-    for m in sup_messages:
+    for m in mail:
         if m["subject"].startswith("decisión: "):
             target = m["subject"].removeprefix("decisión: ")
             body = m["body"].strip()
@@ -400,28 +419,20 @@ def _evaluar_preguntas(
                 replies_by_thread.setdefault(thread, []).append(m)
 
     encontradas = 0
+    faltantes = 0
     evaluadas: list[Evaluada] = []
 
     for pid, enviadas in enviadas_por_id.items():
         decl = declaradas[pid]
+        options = decl.opciones
+        first_option_label = options[0].partition(")")[0].strip().casefold()
         respuestas: list[Respuesta] = []
-        first_option_label: str | None = None
 
         for env in enviadas:
-            q_msg = preguntas_by_id.get(env.msg_id)
-            if q_msg is None:
-                continue
-            encontradas += 1
-            options, _, _, _, _ = estado_mod.question_fields(q_msg["body"])
-            if not options:
-                raise MedirError(
-                    "leer opciones de pregunta",
-                    "invalid_question_options",
-                    "una pregunta registrada no tiene opciones reconocibles en el buzón",
-                    msg_id=env.msg_id,
-                )
-            if first_option_label is None:
-                first_option_label = options[0].partition(")")[0].strip().casefold()
+            if env.msg_id in preguntas_en_buzon:
+                encontradas += 1
+            else:
+                faltantes += 1
 
             for msg in decisiones_by_target.get(env.msg_id, ()):
                 texto = _extraer_texto_respuesta(msg["body"])
@@ -476,10 +487,24 @@ def _evaluar_preguntas(
         )
 
     evaluadas.sort(key=lambda ev: (ev.first_ts, ev.first_order, ev.id))
-    return evaluadas, encontradas
+    return evaluadas, faltantes
 
 
-def _resumen_medidas(evaluadas: list[Evaluada], total_enviadas: int, *, fecha_limite: bool) -> dict:
+def _nota_lineas_omitidas(cantidad: int) -> str:
+    if cantidad <= 0:
+        return ""
+    if cantidad == 1:
+        return "No se pudo leer 1 línea de producto.jsonl."
+    return f"No se pudieron leer {cantidad} líneas de producto.jsonl."
+
+
+def _resumen_medidas(
+    evaluadas: list[Evaluada],
+    total_enviadas: int,
+    *,
+    fecha_limite: bool,
+    lineas_omitidas: int = 0,
+) -> dict:
     muestra = evaluadas[:LIMITE_MUESTRA]
     n = len(muestra)
     pref = sum(1 for e in muestra if e.preferida)
@@ -498,7 +523,7 @@ def _resumen_medidas(evaluadas: list[Evaluada], total_enviadas: int, *, fecha_li
     else:
         decision = "sin_tabla"
         motivo = "fecha_limite" if fecha_limite else "en_curso"
-    return {
+    resumen = {
         "motivo": motivo,
         "contestadas": n,
         "enviadas": total_enviadas,
@@ -508,6 +533,9 @@ def _resumen_medidas(evaluadas: list[Evaluada], total_enviadas: int, *, fecha_li
         "decision": decision,
         "razones": razones,
     }
+    if lineas_omitidas > 0:
+        resumen["lineas_omitidas"] = lineas_omitidas
+    return resumen
 
 
 def _texto_resultado(resumen: dict) -> str:
@@ -517,6 +545,7 @@ def _texto_resultado(resumen: dict) -> str:
     vueltas = resumen["vueltas"]
     decision = resumen["decision"]
     razones = resumen["razones"]
+    nota_omitidas = _nota_lineas_omitidas(resumen.get("lineas_omitidas", 0))
 
     if decision in ("se queda", "se saca"):
         lineas = [
@@ -532,23 +561,24 @@ def _texto_resultado(resumen: dict) -> str:
             lineas.append("Decisión: se queda (se cumplieron las tres).")
         else:
             lineas.append(f"Decisión: se saca ({'; '.join(razones)}).")
-        return "\n".join(lineas)
-
-    if resumen["motivo"] == "fecha_limite":
-        return "\n".join([
+    elif resumen["motivo"] == "fecha_limite":
+        lineas = [
             f"Resultado de la prueba de preguntas de producto ({n} contestadas de {LIMITE_MUESTRA} al {FECHA_CORTE.isoformat()}):",
             f"- Eligió la preferida: {pref} de {n}",
             f"- Eligió la primera: {prim} de {n}",
             f"- Contestó con texto, repreguntó o cambió la respuesta: {vueltas} de {n}",
-            f"Decisión: no se aplica la tabla porque no llegó a {LIMITE_MUESTRA} al {FECHA_CORTE.isoformat()}; decide Denis con lo que haya.",
-        ])
-
-    return "\n".join([
-        f"Prueba de preguntas de producto en curso ({n} contestadas de {LIMITE_MUESTRA}, {resumen['enviadas']} enviadas):",
-        f"- Eligió la preferida: {pref} de {n}",
-        f"- Eligió la primera: {prim} de {n}",
-        f"- Contestó con texto, repreguntó o cambió la respuesta: {vueltas} de {n}",
-    ])
+            f"Decisión: no se aplica la tabla porque no llegó a {LIMITE_MUESTRA} al {FECHA_CORTE.isoformat()}; decidís vos con lo que haya.",
+        ]
+    else:
+        lineas = [
+            f"Prueba de preguntas de producto en curso ({n} contestadas de {LIMITE_MUESTRA}, {resumen['enviadas']} enviadas):",
+            f"- Eligió la preferida: {pref} de {n}",
+            f"- Eligió la primera: {prim} de {n}",
+            f"- Contestó con texto, repreguntó o cambió la respuesta: {vueltas} de {n}",
+        ]
+    if nota_omitidas:
+        lineas.append(nota_omitidas)
+    return "\n".join(lineas)
 
 
 def _mensajes_aviso(resumen: dict) -> tuple[str, str, str, str]:
@@ -559,32 +589,40 @@ def _mensajes_aviso(resumen: dict) -> tuple[str, str, str, str]:
     vueltas = resumen["vueltas"]
     decision = resumen["decision"]
     razones = resumen["razones"]
+    nota_omitidas = _nota_lineas_omitidas(resumen.get("lineas_omitidas", 0))
 
     if decision == "se queda":
         etiqueta = "se queda"
-        detalle_decision = "se queda (se cumplieron las tres)"
+        detalle_sup = "se queda (se cumplieron las tres)"
+        detalle_orq = detalle_sup
         accion = "aplicar el resultado: se queda la regla y anotarlo en avance.md"
     elif decision == "se saca":
         etiqueta = "se saca"
-        detalle_decision = f"se saca ({'; '.join(razones)})"
+        detalle_sup = f"se saca ({'; '.join(razones)})"
+        detalle_orq = detalle_sup
         accion = "aplicar el resultado: sacar la regla y el programa según el spec y anotarlo en avance.md"
     else:
         etiqueta = f"sin llegar a {LIMITE_MUESTRA} al {FECHA_CORTE.isoformat()}"
-        detalle_decision = f"no se aplica la tabla porque no llegó a {LIMITE_MUESTRA} al {FECHA_CORTE.isoformat()}; decide Denis con lo que haya"
+        detalle_sup = f"no se aplica la tabla porque no llegó a {LIMITE_MUESTRA} al {FECHA_CORTE.isoformat()}; decidís vos con lo que haya"
+        detalle_orq = f"no se aplica la tabla porque no llegó a {LIMITE_MUESTRA} al {FECHA_CORTE.isoformat()}; decide Denis con lo que haya"
         accion = "consultarle a Denis con lo que haya, sin aplicar la tabla, y anotarlo en avance.md"
 
     medidas_txt = (
         f"preferida {pref} de {n}, primera {prim} de {n}, "
         f"texto o repregunta o cambio {vueltas} de {n}"
     )
+    extra_sup = f" {nota_omitidas}" if nota_omitidas else ""
     sup_subject = f"pregunta: resultado de preguntas de producto ({etiqueta})"
     sup_body = (
         f"opciones: a) Visto · "
-        f"contexto: Prueba de preguntas de producto ({medidas_txt}). Decisión: {detalle_decision}. · "
-        f"resumen: {medidas_txt}. Resultado: {detalle_decision}. Elegir a) Visto lo cierra."
+        f"contexto: Prueba de preguntas de producto ({medidas_txt}). Decisión: {detalle_sup}.{extra_sup} · "
+        f"resumen: {medidas_txt}. Resultado: {detalle_sup}.{extra_sup} Elegir a) Visto lo cierra."
     )
     orq_subject = f"aviso: resultado de preguntas de producto ({etiqueta})"
-    orq_body = f"resultado: {detalle_decision}; medidas: {medidas_txt}; siguiente paso: {accion}."
+    orq_body = (
+        f"resultado: {detalle_orq}; medidas: {medidas_txt}; siguiente paso: {accion}."
+        + (f" aviso: {nota_omitidas}" if nota_omitidas else "")
+    )
     return sup_subject, sup_body, orq_subject, orq_body
 
 
@@ -638,7 +676,8 @@ def _ejecutar_avisar(
         orq_run: str | None = None
 
         if estado_aviso is None:
-            declaradas, enviadas_por_id = _leer_producto(sup_dir / "producto.jsonl")
+            declaradas, enviadas_por_id, salteadas = _leer_producto(sup_dir / "producto.jsonl")
+            _avisar_lineas_salteadas(unit_id, salteadas)
             total_enviadas = len(enviadas_por_id)
             if total_enviadas < LIMITE_MUESTRA and not fecha_limite:
                 return 0, "info", "waiting_sent", {
@@ -655,7 +694,10 @@ def _ejecutar_avisar(
                 raise MedirError("leer respuestas.jsonl", "respuestas_read_failed",
                                  "no se pudo leer respuestas.jsonl")
             mail = _leer_buzon(estado_mod)
-            evaluadas, _ = _evaluar_preguntas(estado_mod, declaradas, enviadas_por_id, mail, sup_run, reg_canales)
+            evaluadas, faltantes = _evaluar_preguntas(estado_mod, declaradas, enviadas_por_id, mail, reg_canales)
+            if faltantes > 0:
+                _log(logging.WARNING, unit_id, "cruzar producto.jsonl con buzón", "warning",
+                     "questions_partially_missing", faltantes=faltantes)
             if len(evaluadas) < LIMITE_MUESTRA and not fecha_limite:
                 return 0, "info", "waiting_answers", {
                     "msg": (
@@ -667,7 +709,9 @@ def _ejecutar_avisar(
 
             sup_messages = [m for m in mail if m["to_handle"] == f"run:{sup_run}"]
             orq_run = _buscar_orquestador_run(estado_mod, sup_messages, common_dir)
-            resumen = _resumen_medidas(evaluadas, total_enviadas, fecha_limite=fecha_limite)
+            resumen = _resumen_medidas(
+                evaluadas, total_enviadas, fecha_limite=fecha_limite, lineas_omitidas=len(salteadas),
+            )
             estado_aviso = {
                 "version": CONTRACT_VERSION,
                 "fecha": _iso_utc(now_dt),
@@ -768,23 +812,28 @@ def main(argv: list[str] | None = None) -> int:
         if args.avisar:
             return _ejecutar_avisar(sup_dir, common_dir, estado_mod, now_dt, unit_id)
 
-        declaradas, enviadas_por_id = _leer_producto(sup_dir / "producto.jsonl")
+        declaradas, enviadas_por_id, salteadas = _leer_producto(sup_dir / "producto.jsonl")
+        _avisar_lineas_salteadas(unit_id, salteadas)
         if not enviadas_por_id:
             fecha_limite = now_dt.astimezone(timezone.utc).date() >= FECHA_CORTE
-            resumen = _resumen_medidas([], 0, fecha_limite=fecha_limite)
+            resumen = _resumen_medidas([], 0, fecha_limite=fecha_limite, lineas_omitidas=len(salteadas))
             print(_texto_resultado(resumen))
             _log(logging.INFO, unit_id, "medir", "success", "ok", enviadas=0, contestadas=0)
             return 0
 
-        sup_run = _leer_supervisor_run(sup_dir)
         reg_canales, reg_ok = control._leer_registro_canales(sup_dir / "respuestas.jsonl")
         if not reg_ok:
             raise MedirError("leer respuestas.jsonl", "respuestas_read_failed",
                              "no se pudo leer respuestas.jsonl")
         mail = _leer_buzon(estado_mod)
-        evaluadas, _ = _evaluar_preguntas(estado_mod, declaradas, enviadas_por_id, mail, sup_run, reg_canales)
+        evaluadas, faltantes = _evaluar_preguntas(estado_mod, declaradas, enviadas_por_id, mail, reg_canales)
+        if faltantes > 0:
+            _log(logging.WARNING, unit_id, "cruzar producto.jsonl con buzón", "warning",
+                 "questions_partially_missing", faltantes=faltantes)
         fecha_limite = now_dt.astimezone(timezone.utc).date() >= FECHA_CORTE
-        resumen = _resumen_medidas(evaluadas, len(enviadas_por_id), fecha_limite=fecha_limite)
+        resumen = _resumen_medidas(
+            evaluadas, len(enviadas_por_id), fecha_limite=fecha_limite, lineas_omitidas=len(salteadas),
+        )
         print(_texto_resultado(resumen))
         _log(
             logging.INFO, unit_id, "medir", "success", "ok",
