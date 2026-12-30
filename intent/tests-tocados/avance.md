@@ -298,3 +298,16 @@ contiene). `freno pedir` recién cuando el supervisor dé el turno.
 
 **Sin decidir:** si la unión pide otra prueba final. Depende de si cambia algo del comportamiento probado; el criterio es la diferencia de la unión en
 los archivos que toca este intent.
+
+## 2026-12-30 · unión con preguntas-por-canal · `7d23e771`
+
+`d5c74960` (contiene `eco-propio`) unido en local, sin conflictos. Los tres archivos en común (`intent/deuda.md`, `supervisar/README.md`,
+`supervisar/tests/escenarios.md`) suman en secciones distintas; textos leídos. `supervisar-orca/` y su catálogo, iguales a `d5c74960`.
+
+**Suites sobre `7d23e771`:** `tests/ci.py` verde (2118 corridas, 0 fallas, 13 excluidas, 1 salteada) y `tests/supervisar-orca-copia.sh` exit 0.
+**Pruebas tocadas:** contra `d5c74960`, solo `test_freno.py`, declarada. Contra `main` (`eba01e8a`), `mirar` frena seis de las otras dos ramas.
+**Decidido:** sin otra prueba final. Respecto de `5e1e1ab4`, la unión no cambia el código ni las reglas de este intent; de sus archivos solo cambian el
+README, `escenarios.md` (E114, ajeno) e `intent/`.
+
+**Próximo:** esperar el turno de `main`; con `preguntas-por-canal` adentro, traer `main` si trae algo más, repetir `mirar` y recién ahí `freno pedir`.
+`claude plugin update` va una sola vez, al final, con `orq-eco-propio`.
