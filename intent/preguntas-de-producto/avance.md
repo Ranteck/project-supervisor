@@ -89,5 +89,8 @@
 - **No aplicado, con motivo:** si faltan preguntas en el buzón, el resultado sale y lo dice, en vez de frenarse: frenado, Denis no lo
   recibiría. «recomendada» y «preferido» en singular se siguen rechazando: cambiar la palabra cuesta menos que dejar pasar una marca.
 - **Pruebas del adversario:** integradas sin los casos descartados. Las del script fallan hasta que entre su arreglo.
-- **Arreglos despachados** desde 81512617: `ctx_01ccd5c0fc45` (script y textos, worktree `pdp-arreglo-script`) y `ctx_9fe052ecc998`
-  (medición): este último **aceptado** e integrado, con 27 pruebas en verde.
+- **Arreglos aceptados** e integrados: medición (786f19c7) y script con textos (206270a9). Al integrar se sumó que un error de Orca con
+  resultado incierto (p. ej. `runtime_timeout`) mande a mirar el buzón en vez de decir que no salió.
+- **Pruebas que cambiaron por lo pedido:** la fecha de corte de `test_medir.py` (hora local) y dos asserts de `test_preguntar_producto.py`
+  (opciones por stderr y rechazo de Orca).
+- **E154 a E156** con la regla final: 6 de 6, dos rondas.
