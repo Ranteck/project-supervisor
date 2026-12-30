@@ -44,3 +44,5 @@ pasar, habrá más esperas.
 
 ## Cambios
 - 2026-12-30: Denis aceptó el intent por el bot (`msg_7969e578f5a2`, a).
+- 2026-12-30: enmienda propuesta, sin aceptar (`enmienda-cuotas.md`, pregunta `msg_89d2b54d7c1b`). Denis: «Gestionar las cuotas por
+  proveedor y cuenta, no como una bolsa común».

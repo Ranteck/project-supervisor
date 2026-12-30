@@ -1,4 +1,7 @@
 # Medición para reparto-por-margen
+**Vigente: «Enmienda de cuotas», al final.** Las secciones anteriores suponían que un worker de Claude gasta 3 puntos; medido
+son 0,6. Sus reservas (35/30 y 50/33) quedan como provisorias.
+
 2026-12-30 · Orquestador (Claude Opus 5.6). Datos: 527 despachos de `repartir` (del 24 de diciembre a las 21:31 al 30 a
 las 16:43, UTC) y el historial de cuotas, que se lee cada 5 minutos salvo huecos (la PC apagada). Se repite con `simular.py`.
 
@@ -78,3 +81,45 @@ El registro tiene 14 esperas por cuota: 6 de consultas de arquitectura, que van 
   sobre despachos); Claude personal 3 y 0,25 (supuesto, porque comparte la bolsa con los orquestadores).
 - Una tarea que espera no se vuelve a lanzar en la simulación.
 - Son seis días, con fiestas en el medio.
+
+## Enmienda de cuotas: costos medidos por cuenta
+Se repite con `medir_claude_1.py`, `medir_claude_2.py` y `simular.py`. En Claude personal, los tokens de cada mensaje,
+pesados con los [precios de Anthropic](https://platform.claude.com/docs/en/about-claude/pricing), se compararon con los
+puntos usados en 19 ventanas de 5 horas: 0,51 puntos por dólar (R² 0,65; en 17 de las 19, entre 0,45 y 0,58).
+
+**Quién gasta la cuenta de Fable** (25 al 30 de diciembre):
+
+| Orquestadores y chats en Opus | Workers Sonnet | Fable | Subagentes |
+| --- | --- | --- | --- |
+| 69 % | 12 % | 12 % | 7 % |
+
+**Cuánto gasta cada cosa** (puntos de 5 horas / de semana):
+
+| | Claude personal | Codex |
+| --- | --- | --- |
+| Un worker | media 0,6, máximo 2,8 / 0,05 | 12 / 2,2 |
+| Una consulta de Fable xhigh | 2 a 6 / hasta 0,5 | |
+| Una revisión cruzada entera (n 2) | 10 y 16 / 0,9 y 1,4 | 22 y hasta 38 / 4 y hasta 6 |
+| Una revisión de integridad, Astra High (n 3) | | 8, 12 y 14 / 1 a 2 |
+
+«Hasta»: había otras sesiones de Codex a la vez. Si se usa el peso propio de Fable en el ajuste (0,67), su máximo es 21.
+
+**Por qué esperó Fable.** En las 6 esperas quedaba entre 27 y 58 % de la ventana, más que las revisiones cruzadas medidas.
+Frenó el umbral: pide 35 % y además descuenta 11 a 17 puntos por cada worker recién lanzado. Las dos cifras se midieron en
+Codex. En esas ventanas, los workers Sonnet habían gastado 4 a 15 puntos y los orquestadores, 27 a 67.
+
+**Simulación** con esos costos. Reserva en Codex: 64 % de 5 horas (38 de la cruzada, 14 de integridad y 12 del worker) y
+40 % de la semana (provisorio). Entre paréntesis, sin las renovaciones adelantadas.
+
+| | Hoy | Claude primero, deja 22 % | Claude primero, deja 50 % | Por cuota, deja 22 % |
+| --- | --- | --- | --- | --- |
+| Codex | 90 (88) | 47 (53) | 58 (62) | 52 (59) |
+| Claude personal | 271 (225) | 325 (273) | 225 (182) | 270 (252) |
+| Gemini | 161 (129) | 149 (115) | 225 (146) | 186 (127) |
+| Esperan | 2 (3) | 2 (3) | 13 (53) | 14 (6) |
+| Codex bajo 35 % de 5 horas | 41 % (45) | 2 % (9) | 2 % (9) | 2 % (9) |
+| Claude sin lugar para una cruzada (21 %) | 25 % (25) | 27 % (27) | 24 % (24) | 26 % (27) |
+
+- Sacar workers de Claude personal casi no ayuda a Fable: 100 despachos menos mejoran 3 puntos la última fila.
+- Lo que la deja sin lugar cerca de un cuarto del tiempo son los orquestadores, y `repartir` no los controla.
+- La reserva de 22 % alcanza para las dos revisiones cruzadas medidas. Con dos casos, es provisoria.
