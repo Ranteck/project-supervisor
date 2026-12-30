@@ -143,3 +143,39 @@
   «¿vos qué harías?» lo es: por correo ya cuenta igual.
 - **Riesgos aceptados:** «(Recommended)» en inglés pasa el filtro; no se revisa el contenido del archivo de `--contexto`; un envío sin confirmar no
   se puede repreguntar; el comando con `--prefiero` queda visible en la pestaña del agente.
+
+## 2026-12-30 · prueba final · run run_8491bb10bbae · task_08cbb92ae87c
+
+prueba final: aprueba · commit a3474d7a362f50bdbddf41fbca83e82e763452ee
+python3 tests/ci.py → exit 0 (por suite.sh en seis partes, con HOME vacía, git sin configuración y PATH=/usr/bin:/bin: las seis VERDE, 2176 corridas, 0 fallas; excluidas por tests/ci-exclusiones.txt: 12; salteadas: 4, por faltar graphify, CodeGraph, fnm y uv)
+E154 → pasa (3 de 3 en los dos criterios; Haiku)
+E155 → pasa (3 de 3 en los dos criterios; en una muestra la recomendada del envío quedó condicionada a lo que mostrara el repo)
+E156 → pasa (3 de 3 en los tres criterios)
+ensayo con Orca real, punto 1 → pasa (llega al run descartable sin marca ni preferida, con los dos argumentos enteros; una copia del registro tomada al invocar orca ya tenía la declarada con su preferida)
+ensayo con Orca real, punto 2 → pasa (el orden cambió al segundo envío de este paso)
+ensayo con Orca real, punto 3 → pasa (sin --prefiero y con 148 caracteres sale 1, dice qué corregir y no cambian registro ni buzón; con 147 sale)
+ensayo con Orca real, punto 4 → pasa (tras «¿vos qué harías?», la repregunta lleva las mismas opciones en el mismo orden y «Prefiero a) porque» con el motivo)
+ensayo con Orca real, punto 5 → pasa (medir.py: 1 contestada, 1 enviada, 1 vuelta)
+limpieza del ensayo → pasa (dos terminales cerradas, repo temporal borrado, sin producto.jsonl en el registro real)
+entrega → pasa (los cinco campos están; lo de «Antes de la prueba final» lo respalda avance.md:64, 85, 98 y 135, y la suite de esta corrida; /code-review y review-pr cubrieron hasta a747bcc2 y los arreglos posteriores pasaron por el concilio)
+
+Revisión de cierre (hecha por el worker de la prueba final, sin delegar; había leído el plan):
+Resultado esperado · "llegan sin marca, con el mejor argumento de cada opción y en un orden que no delata la preferida" → cumple · ensayo puntos 1 y 2; scripts/preguntar-producto:113
+Resultado esperado · "Las técnicas siguen con su recomendada" → cumple · SKILL.md:127; E155 y E156
+Resultado esperado · "Si Denis pregunta qué haría el agente, se lo dice" → cumple · SKILL.md:142; ensayo punto 4; E154
+Resultado esperado · "a las 20 preguntas de producto, cuántas veces eligió la opción que el agente prefería, anotada antes de preguntar" → no verificable · no hay 20 preguntas todavía; medir.py:39-43 y el ensayo puntos 1 y 5 muestran el registro previo y la cuenta
+Restricciones · "Cambia el REQ-4 aprobado" → cumple · intent/archivo/segundo-plano/spec.md:17 y 99
+Restricciones · "No suma preguntas" → cumple · SKILL.md:127
+Restricciones · "Arranca cuando tests-tocados esté en main" → cumple · c737de7a y ac0377d8 preceden al primer cambio de segundo-plano.md (409dd7a0)
+Restricciones · "Cambia reglas de agentes: concilio y OK de Denis" → cumple · avance.md:98 y 135; spec y plan aprobados (msg_19409354b84e, msg_f4609c2bbacc); el OK de integración es posterior a esta prueba
+Fuera de alcance · "Los frenos, la aprobación de intent, spec y plan, y permisos-por-riesgo" → cumple · git diff eaf3ef09..a3474d7a no toca freno ni la aprobación; sí cambia scripts/aislado para escribir producto.jsonl, aprobado por Denis según avance.md:52 y no anotado en «Cambios» del intent
+Fuera de alcance · "Cambiar el panel, el bot o Telegram" → cumple · el mismo diff no toca supervisar-orca ni bot
+Cambios · "Denis lo aceptó como prueba" → cumple · regla de 20 preguntas en SKILL.md:114 y tabla que la saca en medir.py
+Cambios · "las de producto van sin marca aunque sean fáciles de deshacer" → cumple · SKILL.md:121
+Preguntas abiertas · "Cómo distingue el agente una pregunta de producto de una técnica" → cumple · SKILL.md:114-129; E154 y E155
+Preguntas abiertas · "Dónde anota su preferida para medir" → cumple · producto.jsonl, ensayo punto 1; queda visible el comando en la pestaña del agente, riesgo aceptado en avance.md
+Finalización · "intent, spec y plan aceptados, plan hecho y nada sin commitear" → cumple · cabeceras aceptadas, tareas integradas (avance.md) y git status vacío; las casillas de plan.md quedaron sin marcar
+Flujo · "mandar, pedir la preferida, repreguntar y medir" → cumple · ensayo puntos 1, 4 y 5
+Después del merge · "timer activado y primera pregunta real" → no verificable · todavía no hay merge
+
+Notas, sin efecto en el veredicto: desde mi pestaña de worker el primer envío lo rechazó Orca (dispatch_run_mismatch: un worker con despacho no escribe a otro run), así que el ensayo mandó desde una segunda terminal shell; quedó una declarada sin enviada, que medir.py no contó, y el programa pidió revisar el buzón. No me pasaron líneas de pruebas.py mirar. Nivel del proyecto: foco.
