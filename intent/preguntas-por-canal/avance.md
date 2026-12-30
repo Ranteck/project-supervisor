@@ -167,3 +167,16 @@ Pestaña `term_892e5a67-8348-4f9c-92b3-38a5acd90848`.
   - **Riesgo aceptado:** una repregunta igual a otra ya cerrada que nunca tuvo ítem, si además el bot omite el `msg_…`, sale como ambigua. No se aplica, y el ítem lo dice.
 - **Arreglos lanzados:** paso 1 `ctx_4606ac52082f` (`ppc-rev-plugin`) y paso 2 `ctx_8998515e80f4` (`ppc-rev-guardia`).
 - **Arreglo del paso 2 aceptado** (`7c99bea3`). Leí el diff y corrí las pruebas de `guardia` y de `medir.py` sobre la rama integrada, en verde. El worker corrió `supervisar/tests` entera: solo falla `test_catalogo.py`.
+
+## 2026-12-29 · traspaso · sesión b980c9a7-c022-4844-9262-4ec39116c922
+Pestaña `term_892e5a67-8348-4f9c-92b3-38a5acd90848`. Traspaso por contexto, a `claude-personal`, effort medium. Nada pusheado. Sin workers activos, preguntas abiertas, despertadores ni procesos de fondo. La PC se reinició a las 21:24.
+- **Entrega 1:** pasos 1, 2, 3, 4 y 9 integrados; adversarios, `/code-review high` y `pr-review-toolkit` hechos y registrados. Arreglos integrados, salvo el de abajo. `origin/main` sigue en `eba01e8a`.
+- **Lo próximo, a medias:** el arreglo de la revisión en el plugin. `ctx_4606ac52082f` se cortó con el reinicio (lo avisó Orca). Dejó las pruebas sin commitear en el worktree `ppc-rev-plugin` (no borrarlo; copia en
+  `.git/supervisar/briefs/ppc-rev-plugin-a-medias.patch`) y `src` sin tocar. El encargo `.git/supervisar/briefs/ppc-rev-plugin.md` ya lo cuenta, pero la tarea `task_bec210886156` guarda el texto viejo:
+  relanzar con `repartir despachar --tipo arreglo --sonnet-alcanza --worktree branch:Ranteck/ppc-rev-plugin --titulo "arreglo paso 1: hallazgos de la revisión (h_77616115d3ef)" --spec-file <encargo> --parent task_c8f3c6e81f69`.
+  La rama sale de `de7b0f6e`.
+- **Después:** leer el diff, integrarlo y, sobre ese commit, a la vez: suite del plugin, `supervisar/tests` por archivo y audits de Unslop, Unslop-anything e Impeccable (el panel no cambió; cambian las notas del bot,
+  `noteText` en `bot.ts`, y el README). Luego refijar el release, `python3 tests/ci.py`, prueba final, turno de `main` al supervisor con el SHA, freno (cambia `SKILL.md`) y merge.
+- **Suites a la vez:** con `supervisar/tests` en paralelo, `adversario-panel.test.tsx:671` pasa los 5 s y falla; sola da verde. Correr primero la del plugin o repetirla.
+- **Contarle a Denis al cerrar:** cambié el contrato 1 (`bot-relevo` avisa por cada pregunta nueva), porque el que venía con el plan no cumplía REQ-3.
+- **Sin verificar:** nada probado contra el bot real; que el arreglo recupere el ítem 212 se mira después del merge.
