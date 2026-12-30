@@ -638,3 +638,8 @@ Run `run_d428262c3856`, paso 4 (`task_acf4bea462bc`) en curso. Código en `f8613
 - **Plugin:** update y restart a las 14:18:44. El `contentHash` instalado es el del release (`3d5e82eb…`) y la primera lectura del worker nuevo salió sin errores ni pendientes.
 - **No prueba el arreglo:** `msg_7969e578f5a2`, la pregunta que esperaba, salió a las 14:18:08, 82 segundos después de creada y antes del update: la mandó la versión vieja, sin renovar el chat.
 - **Falta comprobar:** la primera renovación real con esta versión, con menos de 2 minutos entre `created_at` y el envío. Se ve en `orca plugin logs`, evento `bot.chat` con `restarted`.
+
+### 2026-12-30 · primera renovación real
+
+- A las 14:21:34 el bot renovó su chat por llegar a 12 (`bot.chat`, `restarted`, `count`), 3 minutos y 23 segundos después del último envío: con la regla vieja habría esperado.
+- `msg_251dca728934` salió en esa misma lectura, 83 segundos después de creada (14:20:18 → 14:21:41). Cumple los 2 minutos del plan. Ninguna quedó pendiente.
