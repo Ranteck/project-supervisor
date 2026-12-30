@@ -22,6 +22,9 @@ con `preguntas-de-producto` adentro.
 
 **Abierto**
 - `msg_833e0fe60879`: ¿todos los cierres o solo los que tocan rutas protegidas? Detalle en `alcance-investigaciones.md`.
+  Denis contestó «Pregúntale a neon, es el respaldo si no está astra» (`msg_22a409ba0aa6`): no elige opción. Consulta a Neon XHigh
+  en curso (`ctx_b2c20197f5d5`), también sobre si reemplaza a Astra sin cuota, que hoy el intent no permite. Con su respuesta,
+  repreguntar con `reemplaza a msg_833e0fe60879`.
 - Reserva: Denis tiene que decidir si integridad puede usar la del Concilio (lo pregunta `run_060216e23e36`). El spec anota en
   Concerns la espera simulada; se corrige con su respuesta.
 - Prueba de permisos de `codex exec`: corrida el 30/12 a las 15:59, resultado en `decisiones/1-contrato.md`. Queda ver en una
