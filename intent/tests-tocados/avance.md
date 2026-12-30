@@ -349,3 +349,11 @@ ese commit: verde (2118, 0 fallas).
 2. Este registro a `main`; limpieza; archivo del intent; las pruebas del repo antes del push; push y `cierre:`.
 3. Limpieza: el worktree y la rama de la prueba final están en `5e1e1ab4`, de la historia anterior a la reescritura. `git merge-base --is-ancestor` va a dar
    que no está integrada; su contenido equivale a `5d8936ba`. No forzar el borrado sin confirmarlo.
+
+## 2026-12-30 · chequeos, limpieza y archivo
+
+- Chequeos de GitHub sobre `ac0377d8`: en verde (corrida 52765270622), igual que la sincronización de espejos. El supervisor ya tiene el SHA, los
+  certificados y la cuenta.
+- `main` avanzó a `9535e923`, que solo suma el registro de `preguntas-por-canal`; traído acá.
+- Worktree de la prueba final: sin cambios pendientes. Su commit `5e1e1ab4` no es antecesor de `main` por la reescritura, pero `git diff` contra
+  `5d8936ba` (sí integrado) da solo una línea en cada uno de los tres documentos. Se borra el worktree sin forzar.
