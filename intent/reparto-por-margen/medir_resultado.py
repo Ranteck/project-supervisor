@@ -229,19 +229,22 @@ def _medir_entregas(despachos_rango, desde, hasta):
             con_arreglo += 1
             por_tipo[tipo]["con_arreglo"] += 1
 
+    esperadas = {d["despacho"] for d in despachos_rango if d["tipo"] in TIPOS_CALIDAD}
+    devueltas = {fila.get("despacho") for fila in datos.get("despachos", [])}
     if total == 0:
         raise MedirError("No hay entregas clasificadas de implementar o arreglo en el período.")
     return {
         "con_arreglo": con_arreglo,
         "total": total,
         "por_tipo": por_tipo,
+        "fuera_de_la_cuenta": len(esperadas - devueltas),
         "runs_consultados": len(runs_en_rango),
         "runs_sin_leer": len(datos.get("runs_sin_leer") or []),
     }
 
 
 def _contar_fixes_git(repo_dir, desde, hasta, rama="main"):
-    """Cuenta commits no-merge en la rama principal del período con un trailer Fixes:."""
+    """Cuenta commits no-merge en la rama principal del período con alguna línea Fixes:, sea o no un trailer."""
     try:
         check = subprocess.run(
             ["git", "-C", str(repo_dir), "rev-parse", "--verify", rama],
@@ -344,6 +347,7 @@ def medir(
             "denominador": entregas["total"],
             "proporcion": pct_arreglo,
             "por_tipo": entregas["por_tipo"],
+            "fuera_de_la_cuenta": entregas["fuera_de_la_cuenta"],
             "runs_consultados": entregas["runs_consultados"],
             "runs_sin_leer": entregas["runs_sin_leer"],
             "umbral": UMBRALES["entregas_con_arreglo"],
@@ -405,6 +409,8 @@ def formatear_texto(r):
     ]
     if p100["despachos_evaluados"] < PRIMEROS_N:
         notas.append(f"El período tiene menos de {PRIMEROS_N} despachos.")
+    if en["fuera_de_la_cuenta"]:
+        notas.append(f"Entregas fuera de la tasa (sin run o que Orca no devolvió): {en['fuera_de_la_cuenta']}.")
     if en["runs_sin_leer"]:
         notas.append(f"Runs no legibles en Orca: {en['runs_sin_leer']} de {en['runs_consultados']}.")
     inv = r["lineas_invalidas"]
@@ -458,7 +464,7 @@ def _probar():
         fake_entregas = lambda _d, _a, _b: {
             "con_arreglo": 1, "total": 2,
             "por_tipo": {"arreglo": {"con_arreglo": 0, "total": 1}, "implementar": {"con_arreglo": 1, "total": 1}},
-            "runs_consultados": 1, "runs_sin_leer": 0,
+            "runs_consultados": 1, "runs_sin_leer": 0, "fuera_de_la_cuenta": 0,
         }
 
         # 1. Archivos faltantes.
@@ -527,6 +533,10 @@ def _probar():
         assert res["commits_fixes"]["cantidad"] == 2
         assert res["commits_fixes"]["commits_no_merge"] == 3
 
+        cdir_ok = base / "cuotas_ok"
+        cdir_ok.mkdir()
+        (cdir_ok / "2026-12-25.jsonl").write_bytes((cdir / "2026-12-25.jsonl").read_bytes())
+
         # 5. Solo huecos en el historial -> error, no 0 %.
         escribir_jsonl(cdir / "2026-12-25.jsonl", [
             {"codigo": "ok", "bolsa": "codex", "hora": "2026-12-25T10:00:00Z", "ventanas": {"5h": {"libre": 20}}},
@@ -544,7 +554,28 @@ def _probar():
             assert prohibido not in salida_txt, f"Se filtró {prohibido!r} en texto"
             assert prohibido not in salida_json, f"Se filtró {prohibido!r} en JSON"
 
-    print("ok: 6 comprobaciones con datos inventados pasaron.")
+        # 7. Entregas fuera de la tasa: sin run, o que Orca no devolvió.
+        rango = [
+            {"despacho": "d1", "tipo": "implementar", "run": "run_secreto"},
+            {"despacho": "d2", "tipo": "arreglo", "run": "run_secreto"},
+            {"despacho": "d3", "tipo": "implementar", "run": None},
+            {"despacho": "d4", "tipo": "docs", "run": None},
+        ]
+        originales = despachos.estado.inbox, despachos.seccion
+        despachos.estado.inbox = lambda: []
+        despachos.seccion = lambda *_a: ("", {"cobertura": 1, "despachos": [
+            {"despacho": "d1", "tipo": "implementar", "resultado": "aceptado"}]})
+        try:
+            entregas = _medir_entregas(rango, desde, hasta)
+        finally:
+            despachos.estado.inbox, despachos.seccion = originales
+        assert (entregas["total"], entregas["fuera_de_la_cuenta"]) == (1, 2), entregas
+        res = medir(desde, hasta, registro_path=reg, cuotas_dir=cdir_ok, repo_dir=repo,
+                    entregas_fn=lambda *_a: entregas)
+        assert res["entregas_con_arreglo"]["fuera_de_la_cuenta"] == 2
+        assert "Entregas fuera de la tasa (sin run o que Orca no devolvió): 2." in formatear_texto(res)
+
+    print("ok: 7 comprobaciones con datos inventados pasaron.")
 
 
 def main(argv=None):

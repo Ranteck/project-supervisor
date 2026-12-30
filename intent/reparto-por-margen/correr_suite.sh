@@ -1,5 +1,5 @@
 #!/bin/bash
-# Corre supervisar/tests por clase, en paralelo. Uso: rm-suite.sh <carpeta del repo>
+# Corre supervisar/tests por clase, en paralelo. Uso: correr_suite.sh <carpeta del repo>
 cd "$1" || exit 1; D=$(mktemp -d /tmp/rm-suite.XXXX)
 for f in supervisar/tests/test_*.py; do m=$(basename $f .py); grep -oP '^class \K\w+(?=\()' $f | while read c; do echo "$m.$c"; done; done > $D/ids
 cd supervisar/tests
