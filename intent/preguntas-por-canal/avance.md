@@ -196,3 +196,6 @@ Pestaña `term_644d03f4-3353-4c9b-9e97-71657a524aad`.
   README y dos textos de `guardia`. Cambian con ellos tres textos esperados en las pruebas. Descartado: reponer dos comentarios de `fuentes.ts`; no entran en el programa que Orca limita a 4096.
 - **Suite del plugin** sobre `2c62c666`: 1046 de 1046, y `orca plugin check .` en verde.
 - **Release fijado:** `commit` `b45f0eea`, `contentHash` `9a34565f…`. En verde: `test_catalogo.py`, la copia de scripts y las pruebas de `guardia` y de `medir.py`. Sigue la prueba final.
+- **Segunda pasada de los audits** (`ctx_cb6c3ec79510`, sobre `97ef2c84`): Unslop-anything e Impeccable, aprobados; Unslop, cuatro textos menores. Corregidos tres, en los README. Riesgo aceptado: con una pregunta y dos ítems
+  posibles, la nota dice que no se sabe a qué pregunta corresponde el ítem; manda a la pestaña correcta.
+- **Prueba final frenada** (`ctx_d2fa9bc35108`) a los pocos minutos y sin resultado: esos textos cambian el release. Se vuelve a fijar y se relanza sobre el commit nuevo.
