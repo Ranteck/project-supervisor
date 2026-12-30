@@ -677,3 +677,30 @@ Run `run_d428262c3856`, paso 4 (`task_acf4bea462bc`) en curso. Código en `f8613
 - **El ítem viejo casi nunca se lee en detalle:** uno contestado y sin novedades se saltea (`unchangedComments`), así que hay que pedir su lectura cuando una pregunta por mandar lo reemplaza.
 - **Comentarios:** `commentBaseline` parte de la última pregunta y se saltearía lo que Denis comentó antes de ella. La marca nueva hereda el punto desde el que faltan pasar.
 - **Reintentar a mitad de camino:** si el bot cambió la descripción y no llegó a publicar, el código actual da el ítem por existente y no reenvía. En una repregunta tiene que crear uno nuevo.
+
+## 2026-12-30 · traspaso · sesión 65274409-72cc-44bc-a98e-60b4e85b2e16 · bot-mismo-item
+
+Run `run_b133b5dda5f9`. Pasos 1 y 2 completos: código en `89a64274` (diff leído, suite del plugin 1100 de 1100 corrida por el orquestador). Paso 3 (`task_0c132a836d11`) en curso.
+Rama con `main` hasta `3273fa89`. Sin pushear.
+
+- **Comprobado en el código de Orca 1.4.328** (`bots-db-worker-entry.js`): reabrir con otra descripción registra `status` y `edited` con `fields.description`, y después `commented` con la
+  pregunta. Es lo que `matchesItem` necesita. La renovación pasa los `handoff` al chat nuevo antes de descartar el resto. Nada de esto se probó en el bot real.
+- **Concilio** (`ctx_42bacfaf5860`, Sonnet; `ctx_7228ea2dac8a`, Gemini; `r_5c929dc1bb18`): los dos aprueban con cambios. Registrados con su desenlace, todavía **sin arreglar**. Causa común de los
+  importantes: `bot-worker.ts:1136` borra la marca vieja al mandar, y no cuando el ítem ya muestra la pregunta nueva.
+  - `h_dc5f2adb156a`: una respuesta dada antes de que aparezca la repregunta se pierde sin aviso.
+  - `h_ddd9ceea6658`: si el encargo falla o se reintenta, el ítem viejo queda abierto, sin cierre.
+  - `h_19cd5eea5f4e`: Reintentar pierde los comentarios no pasados. `h_0b889d9fb357`: tras Reintentar, una respuesta en el ítem anterior se ignora sin aviso.
+  - Menores que se arreglan: `h_4b6b6a64e5e7` (aviso de reemplazada si el ítem viejo no estaba enlazado), `h_484dcc9d8e19` (comentario cuya entrega falló en la misma pasada) y
+    `h_3b1e5b898643` (tests del envío fallido y del estado del ítem reabierto).
+  - Riesgo aceptado: `h_f421dfd76883` (segundo Reintentar tras renovar el chat, queda `sin_chat` en el panel). Descartado: `h_22bbd33c2965` (redundancias de estilo).
+- **Arreglo propuesto, a contrastar con lo que traiga el adversario:**
+  - Conservar la marca vieja hasta que el ítem muestre la pregunta nueva; mientras tanto no manda su aviso de cierre. Cambia «una sola marca por ítem» del diseño, no lo que ve Denis.
+  - Con un envío rechazado o con Reintentar, la marca vieja vuelve a su camino normal: cierra el ítem con «Otra pregunta reemplazó a esta» y pasa sus comentarios. Como el bot lee su correo en
+    orden, ese cierre también cubre un encargo viejo ejecutado tarde.
+  - Una respuesta a la pregunta anterior que llega después de `after` se avisa una vez en el ítem (`refused` ya guarda los eventos avisados). El bot, al atenderla, podría cerrar el ítem con la
+    pregunta nueva adentro (inferencia, sin verificar): que el encargo diga que solo se cierra por una respuesta a la última pregunta, y que el worker lo reabra si pasa.
+- **Worker activo, no relanzar:** adversario `ctx_155b35f468b1`, en `bot-mismo-item-adversario`.
+- **Lo próximo:** con la entrega del adversario, verificar cada falla en el código, registrarla con `hallazgo revision` (`--paso adversario`), y lanzar un solo arreglo hijo del paso 3 con los `h_…`
+  en el título. Después, revisión del arreglo y pasos 4 a 6.
+- **Informes del concilio:** `/tmp/concilio-xmZAYu/informe.md` (con repros en `supervisar-orca/test/repro.test.ts`) y el de Gemini, en la ruta de su `worker_done` (`msg_03999556037c`). Lo que importa está arriba.
+- **Limpieza al cerrar:** worktrees `bot-mismo-item-adversario`, `bot-mismo-item-concilio-a` y `bot-mismo-item-concilio-b`.
