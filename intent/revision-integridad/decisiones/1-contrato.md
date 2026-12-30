@@ -46,5 +46,5 @@ un checkout viejo cuenta esas líneas como corruptas.
 Poner el modo en apagado; para sacarla entera, revertir el merge. El registro queda y nadie más lo lee.
 
 ## Quién decidió
-Fable 5.2 (consulta 8.3, `ctx_1c2635c7dfea`) sobre la propuesta del orquestador. No hubo revisión cruzada (8.4): Denis ya había
+Cómo se cierra un crítico falso: Denis (`msg_4673b31aeb1a`, a). El resto: Fable 5.2 (consulta 8.3, `ctx_1c2635c7dfea`) sobre la propuesta del orquestador. No hubo revisión cruzada (8.4): Denis ya había
 elegido la integración (`msg_bbb11a1bcf0f`) y no cambia un contrato público ni migra datos.

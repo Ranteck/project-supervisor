@@ -12,8 +12,8 @@ resultados simulados, errores ocultados o pruebas aflojadas.
 - Contesta por separado si el código es correcto y si la solución sirve al objetivo original.
 - Cada hallazgo trae severidad, archivo y línea, esperado y observado, evidencia e impacto, y si es confirmado o
   sospecha. Si no hay, lo informa.
-- Un crítico confirmado no se integra sin el OK de Denis. Si una segunda pasada confirma el arreglo, solo
-  queda informado.
+- Un crítico confirmado no se integra sin el OK de Denis. Si una segunda pasada confirma el arreglo, o
+  si otro agente que no implementó demuestra que es falso y Codex lo retira, solo queda informado.
 - Fallida, sin cuota o incompleta no cuenta como aprobada: se reintenta o la autoriza Denis.
 - Registra confirmados, falsos positivos y consumo.
 - Ensayo sin frenar, seis corridas: detecta al menos 3 de 4 fallas sembradas y ningún crítico falso, o no sigue.
@@ -48,3 +48,5 @@ Para el spec:
 ## Cambios
 - 2026-12-30: Denis aprobó `propuesta.md` (`msg_bbb11a1bcf0f`, a); el resto lo sumó después (ahí, «sumado»).
 - 2026-12-30: Denis aceptó el intent («dale», en la sesión de consulta, `msg_f4750b717604`, a).
+- 2026-12-30: un crítico falso puede cerrarse sin su OK si otro agente «lo demuestra y Codex lo retira; si no, decido yo»
+  (Denis, `msg_4673b31aeb1a`, a). Contesta la tercera pregunta abierta.

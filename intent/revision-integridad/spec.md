@@ -17,7 +17,7 @@ Estado: borrador
 - REQ-8 MUST: un crítico confirmado frena hasta que la segunda pasada confirme el arreglo, Denis lo acepte o se demuestre
   falso. Origen: Resultado 4.
 - REQ-9 MUST: es falso solo si otro agente, que no implementó ni es de Codex, da una prueba repetible y Astra lo retira.
-  Si no, decide Denis. Origen: Pregunta 3; **se pregunta aparte**.
+  Si no, decide Denis. Origen: Resultado 4 y Cambios.
 - REQ-10 MUST: un importante confirmado se arregla antes, como hoy. Sospechas, dudas de enfoque y estilo no frenan.
   Origen: Restricciones.
 - REQ-11 MUST: fallida, sin cuota o incompleta frena: se reintenta o la autoriza Denis para ese contenido. No baja de
