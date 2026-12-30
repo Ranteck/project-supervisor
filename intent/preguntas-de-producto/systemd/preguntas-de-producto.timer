@@ -1,5 +1,3 @@
-# No instalar ni activar antes del merge.
-
 [Unit]
 Description=Corre cada hora la medición de preguntas de producto
 

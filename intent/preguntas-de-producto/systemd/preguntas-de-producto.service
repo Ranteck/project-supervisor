@@ -1,6 +1,6 @@
-# No instalar ni activar antes del merge.
-# Al activar: enlazar o copiar .service y .timer a ~/.config/systemd/user/
-# y correr systemctl --user enable --now preguntas-de-producto.timer.
+# Activar:
+# systemctl --user link <ruta del .service>
+# systemctl --user enable --now <ruta del .timer>
 
 [Unit]
 Description=Mide la prueba de preguntas de producto y avisa al llegar a 20 o al 2027-02-15

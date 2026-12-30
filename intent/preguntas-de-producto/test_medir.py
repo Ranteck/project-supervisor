@@ -218,14 +218,30 @@ class MedirTest(unittest.TestCase):
             encoding="utf-8",
         )
 
-    def _run(self, *args, ahora="2027-01-15T12:00:00Z"):
+    def _run(self, *args, ahora="2027-01-15T12:00:00Z", env_extra=None):
         env = dict(os.environ)
         env["PATH"] = f"{self.bin_dir}{os.pathsep}{env.get('PATH', '')}"
         env["FAKE_ORCA_LOG"] = str(self.orca_log)
         env["FAKE_ORCA_STATE"] = str(self.orca_state)
         env["PYTHONDONTWRITEBYTECODE"] = "1"
+        if env_extra:
+            env.update(env_extra)
         cmd = [sys.executable, str(SCRIPT), "--proyecto", str(self.repo), "--ahora", ahora, *args]
         return subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=30)
+
+    def _install_fake_notify(self, *, returncode: int = 0) -> Path:
+        log_path = self.base / "notify.log"
+        notify_bin = self.bin_dir / "notify-send"
+        notify_bin.write_text(
+            "#!/usr/bin/env python3\n"
+            "import json, sys\n"
+            "from pathlib import Path\n"
+            f"Path({str(log_path)!r}).open('a', encoding='utf-8').write(json.dumps(sys.argv[1:]) + '\\n')\n"
+            f"sys.exit({returncode})\n",
+            encoding="utf-8",
+        )
+        notify_bin.chmod(0o755)
+        return log_path
 
     def _escenario(
         self,
@@ -442,13 +458,19 @@ class MedirTest(unittest.TestCase):
         self._write_respuestas(respuestas)
         self._set_orca(messages)
 
+        tz_env = {"TZ": "America/Argentina/Buenos_Aires"}
         # Un día antes: no lee buzón ni avisa.
-        proc_antes = self._run("--avisar", ahora="2027-02-14T23:59:59Z")
+        proc_antes = self._run("--avisar", ahora="2027-02-14T23:59:59Z", env_extra=tz_env)
         self.assertEqual(proc_antes.returncode, 0, proc_antes.stderr)
         self.assertEqual(self._orca_calls(), [])
 
-        # El día límite: avisa con las 7 que haya, sin aplicar la tabla.
-        proc_dia = self._run("--avisar", ahora="2027-02-15T00:00:00Z")
+        # En hora local (-03:00), 02:59Z todavía es 14 de febrero 23:59: no avisa.
+        proc_vispera = self._run("--avisar", ahora="2027-02-15T02:59:00Z", env_extra=tz_env)
+        self.assertEqual(proc_vispera.returncode, 0, proc_vispera.stderr)
+        self.assertEqual(self._orca_calls(), [])
+
+        # El día límite (00:00 local = 03:00Z): avisa con las 7 que haya, sin aplicar la tabla.
+        proc_dia = self._run("--avisar", ahora="2027-02-15T03:00:00Z", env_extra=tz_env)
         self.assertEqual(proc_dia.returncode, 0, proc_dia.stderr)
         self._assert_sin_filtraciones(proc_dia)
         self.assertIn("7 de 7", proc_dia.stdout)
@@ -804,6 +826,234 @@ class MedirTest(unittest.TestCase):
         self.assertNotEqual(proc.returncode, 0)
         err = json.loads(proc.stderr.strip())
         self.assertEqual(err["code"], "respuestas_read_failed")
+
+    def test_fallo_repetido_24h_avisa_una_vez_y_se_borra_con_corrida_buena(self):
+        eventos, messages, respuestas = self._escenario(20, preferidas=10, primeras=10, vueltas=2)
+        self._write_producto(eventos)
+        self._write_respuestas(respuestas)
+        self._set_orca(messages, inbox_mode="empty")
+
+        proc1 = self._run("--avisar", ahora="2027-01-15T12:00:00Z")
+        self.assertNotEqual(proc1.returncode, 0)
+        sends = [c for c in self._orca_calls() if c[:2] == ["orchestration", "send"]]
+        self.assertEqual(sends, [])
+        self.assertTrue((self.sup_dir / "producto-fallo.json").is_file())
+
+        proc2 = self._run("--avisar", ahora="2027-01-16T11:59:59Z")
+        self.assertNotEqual(proc2.returncode, 0)
+        sends = [c for c in self._orca_calls() if c[:2] == ["orchestration", "send"]]
+        self.assertEqual(sends, [])
+
+        self.orca_log.unlink()
+        proc3 = self._run("--avisar", ahora="2027-01-16T12:00:00Z")
+        self.assertNotEqual(proc3.returncode, 0)
+        sends3 = [c for c in self._orca_calls() if c[:2] == ["orchestration", "send"]]
+        self.assertEqual(len(sends3), 1, sends3)
+        cmd = sends3[0]
+        self.assertEqual(cmd[cmd.index("--to") + 1], f"run:{SUP_RUN}")
+        self.assertEqual(cmd[cmd.index("--from") + 1], REMITENTE_GUARDIA)
+        self.assertTrue(cmd[cmd.index("--subject") + 1].startswith("pregunta: "))
+        body = cmd[cmd.index("--body") + 1]
+        self.assertIn("opciones: a) Visto", body)
+        self.assertIn("empty_inbox", body)
+        estado_mod = control._cargar_estado()
+        ops, _, _, ctx, summary = estado_mod.question_fields(body)
+        self.assertEqual(ops, ["a) Visto"])
+        self.assertTrue(ctx)
+        self.assertTrue(summary)
+
+        # No repite el aviso hasta que una corrida buena lo borre.
+        self.orca_log.unlink()
+        proc4 = self._run("--avisar", ahora="2027-01-16T13:00:00Z")
+        self.assertNotEqual(proc4.returncode, 0)
+        sends4 = [c for c in self._orca_calls() if c[:2] == ["orchestration", "send"]]
+        self.assertEqual(sends4, [])
+
+        # Corrida buena: borra el estado de fallo.
+        self._set_orca(messages)
+        proc_ok = self._run("--avisar", ahora="2027-01-16T14:00:00Z")
+        self.assertEqual(proc_ok.returncode, 0, proc_ok.stderr)
+        self.assertFalse((self.sup_dir / "producto-fallo.json").exists())
+
+        # Si vuelve a fallar más adelante, el reloj arranca de cero.
+        (self.sup_dir / "producto-aviso.json").unlink()
+        self.orca_log.unlink()
+        self._set_orca(messages, inbox_mode="empty")
+        proc5 = self._run("--avisar", ahora="2027-01-17T14:00:00Z")
+        self.assertNotEqual(proc5.returncode, 0)
+        sends5 = [c for c in self._orca_calls() if c[:2] == ["orchestration", "send"]]
+        self.assertEqual(sends5, [])
+
+    def test_fallo_repetido_24h_usa_notify_send_si_orca_falla(self):
+        notify_log = self._install_fake_notify()
+        eventos, messages, respuestas = self._escenario(20, preferidas=10, primeras=10, vueltas=2)
+        self._write_producto(eventos)
+        self._write_respuestas(respuestas)
+        self._set_orca(messages, inbox_mode="empty", send_fail_all=True)
+
+        self._run("--avisar", ahora="2027-01-15T12:00:00Z")
+        self.assertFalse(notify_log.exists())
+
+        proc = self._run("--avisar", ahora="2027-01-16T12:00:00Z")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertTrue(notify_log.exists())
+        calls = [json.loads(l) for l in notify_log.read_text(encoding="utf-8").splitlines() if l.strip()]
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][:2], ["-u", "critical"])
+        self.assertIn("empty_inbox", " ".join(calls[0]))
+
+        # No repite notify-send en la hora siguiente.
+        self._run("--avisar", ahora="2027-01-16T13:00:00Z")
+        calls2 = [json.loads(l) for l in notify_log.read_text(encoding="utf-8").splitlines() if l.strip()]
+        self.assertEqual(len(calls2), 1)
+
+    def test_reintento_relee_run_de_supervisor_y_alta_de_orquestador(self):
+        eventos, messages, respuestas = self._escenario(20, preferidas=10, primeras=10, vueltas=2)
+        self._write_producto(eventos)
+        self._write_respuestas(respuestas)
+        self._set_orca(messages, send_fail_all=True)
+
+        proc1 = self._run("--avisar")
+        self.assertNotEqual(proc1.returncode, 0)
+        aviso1 = json.loads((self.sup_dir / "producto-aviso.json").read_text(encoding="utf-8"))
+        medidas1 = {
+            k: aviso1[k]
+            for k in ("motivo", "contestadas", "enviadas", "preferidas", "primeras", "vueltas", "decision", "razones")
+        }
+
+        sup_nuevo = "run_sup_nuevo"
+        orq_nuevo = "run_orq_nuevo"
+        (self.sup_dir / "run").write_text(f"{sup_nuevo}\n", encoding="utf-8")
+        messages2 = [
+            *messages,
+            _alta_msg("msg_alta_nueva", self.repo, run_id=orq_nuevo, to_run=sup_nuevo, created_at=_iso(5000)),
+        ]
+        self.orca_log.unlink()
+        self._set_orca(messages2)
+
+        proc2 = self._run("--avisar")
+        self.assertEqual(proc2.returncode, 0, proc2.stderr)
+        sends = [c for c in self._orca_calls() if c[:2] == ["orchestration", "send"]]
+        destinos = {c[c.index("--to") + 1] for c in sends}
+        self.assertEqual(destinos, {f"run:{sup_nuevo}", f"run:{orq_nuevo}"})
+
+        aviso2 = json.loads((self.sup_dir / "producto-aviso.json").read_text(encoding="utf-8"))
+        medidas2 = {
+            k: aviso2[k]
+            for k in ("motivo", "contestadas", "enviadas", "preferidas", "primeras", "vueltas", "decision", "razones")
+        }
+        self.assertEqual(medidas2, medidas1)
+
+    def test_reintento_orquestador_relee_alta_sin_reenviar_al_supervisor(self):
+        eventos, messages, respuestas = self._escenario(20, preferidas=10, primeras=10, vueltas=2)
+        self._write_producto(eventos)
+        self._write_respuestas(respuestas)
+        self._set_orca(messages, send_fail_targets=[f"run:{ORQ_RUN}"])
+
+        proc1 = self._run("--avisar")
+        self.assertNotEqual(proc1.returncode, 0)
+
+        orq_nuevo = "run_orq_reemplazo"
+        messages2 = [
+            *messages,
+            _alta_msg("msg_alta_reemplazo", self.repo, run_id=orq_nuevo, to_run=SUP_RUN, created_at=_iso(5000)),
+        ]
+        self.orca_log.unlink()
+        self._set_orca(messages2)
+
+        proc2 = self._run("--avisar")
+        self.assertEqual(proc2.returncode, 0, proc2.stderr)
+        sends = [c for c in self._orca_calls() if c[:2] == ["orchestration", "send"]]
+        self.assertEqual(len(sends), 1, sends)
+        self.assertEqual(sends[0][sends[0].index("--to") + 1], f"run:{orq_nuevo}")
+
+    def test_faltantes_aparecen_en_resultado_y_avisos(self):
+        eventos, messages, respuestas = self._escenario(20, preferidas=10, primeras=10, vueltas=2)
+        messages_sin_dos = [m for m in messages if m.get("id") not in ("msg_q_19", "msg_q_20")]
+        self._write_producto(eventos)
+        self._write_respuestas(respuestas)
+        self._set_orca(messages_sin_dos)
+
+        proc = self._run("--avisar")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("2 preguntas enviadas", proc.stdout)
+        self.assertIn("buzón de Orca", proc.stdout)
+
+        sends = [c for c in self._orca_calls() if c[:2] == ["orchestration", "send"]]
+        self.assertEqual(len(sends), 2)
+        por_destino = {c[c.index("--to") + 1]: c[c.index("--body") + 1] for c in sends}
+        self.assertIn("2 preguntas enviadas", por_destino[f"run:{SUP_RUN}"])
+        self.assertIn("2 preguntas enviadas", por_destino[f"run:{ORQ_RUN}"])
+        self.assertIn("revisar", por_destino[f"run:{ORQ_RUN}"].lower())
+        self.assertIn("muestra puede estar corrida", por_destino[f"run:{ORQ_RUN}"].lower())
+
+    def test_envio_supervisor_falla_o_no_es_json_reintenta_despues(self):
+        for nombre, orca_opts in (
+            ("fail_sup", {"send_fail_targets": [f"run:{SUP_RUN}"]}),
+            ("invalid_json", {"send_invalid_json": True}),
+        ):
+            with self.subTest(nombre=nombre):
+                aviso_path = self.sup_dir / "producto-aviso.json"
+                if aviso_path.exists():
+                    aviso_path.unlink()
+                if self.orca_log.exists():
+                    self.orca_log.unlink()
+                eventos, messages, respuestas = self._escenario(20, preferidas=10, primeras=10, vueltas=2)
+                self._write_producto(eventos)
+                self._write_respuestas(respuestas)
+                self._set_orca(messages, **orca_opts)
+
+                proc1 = self._run("--avisar")
+                self.assertNotEqual(proc1.returncode, 0)
+                aviso = json.loads(aviso_path.read_text(encoding="utf-8"))
+                self.assertNotEqual(aviso["envios"]["supervisor"]["status"], "accepted")
+
+                self.orca_log.unlink()
+                self._set_orca(messages)
+                proc2 = self._run("--avisar")
+                self.assertEqual(proc2.returncode, 0, proc2.stderr)
+                sends2 = [c for c in self._orca_calls() if c[:2] == ["orchestration", "send"]]
+                destinos2 = {c[c.index("--to") + 1] for c in sends2}
+                self.assertIn(f"run:{SUP_RUN}", destinos2)
+                aviso2 = json.loads(aviso_path.read_text(encoding="utf-8"))
+                self.assertEqual(aviso2["envios"]["supervisor"]["status"], "accepted")
+
+    def test_reply_sin_registro_en_respuestas_jsonl_no_cuenta(self):
+        eventos, messages, _ = self._escenario(1, preferidas=1, primeras=1, vueltas=0)
+        self._write_producto(eventos)
+        self._write_respuestas([])
+        self._set_orca(messages)
+
+        proc = self._run()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("0 contestadas", proc.stdout)
+
+    def test_producto_aviso_corrupto_es_error_y_no_manda(self):
+        eventos, messages, respuestas = self._escenario(20, preferidas=10, primeras=10, vueltas=2)
+        self._write_producto(eventos)
+        self._write_respuestas(respuestas)
+        self._set_orca(messages)
+        (self.sup_dir / "producto-aviso.json").write_text("{corrupto", encoding="utf-8")
+
+        proc = self._run("--avisar")
+        self.assertNotEqual(proc.returncode, 0)
+        err = json.loads(proc.stderr.strip())
+        self.assertEqual(err["code"], "invalid_aviso_state")
+        sends = [c for c in self._orca_calls() if c[:2] == ["orchestration", "send"]]
+        self.assertEqual(sends, [])
+
+    def test_fecha_limite_con_0_enviadas_avisa(self):
+        self._write_producto([])
+        self._set_orca([_alta_msg("msg_alta_orq", self.repo)])
+
+        proc = self._run("--avisar", ahora="2027-02-15T12:00:00Z")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("0 contestadas de 20", proc.stdout)
+        self.assertNotIn("se queda", proc.stdout.lower())
+        self.assertNotIn("se saca", proc.stdout.lower())
+        sends = [c for c in self._orca_calls() if c[:2] == ["orchestration", "send"]]
+        destinos = {c[c.index("--to") + 1] for c in sends}
+        self.assertEqual(destinos, {f"run:{SUP_RUN}", f"run:{ORQ_RUN}"})
 
 
 class SystemdUnitsTest(unittest.TestCase):
