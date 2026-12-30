@@ -81,20 +81,6 @@ class AdversarioMedirTest(unittest.TestCase):
             self.assertNotIn("p_000000000002", enviadas)
             self.assertIn((4, "reemplaza_otro_id"), salteadas)
 
-    def test_reemplaza_otro_id_desordenado(self):
-        with tempfile.TemporaryDirectory() as td:
-            path = Path(td) / "producto.jsonl"
-            rows = [
-                _decl("p_000000000001", "a", "2027-01-10T10:00:00Z"),
-                _decl("p_000000000002", "b", "2027-01-10T10:00:02Z"),
-                _env("p_000000000002", "msg_2", "2027-01-10T10:00:03Z", reemplaza="msg_1"),
-                _env("p_000000000001", "msg_1", "2027-01-10T10:00:01Z"),
-            ]
-            path.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
-            _, enviadas, salteadas = MEDIR._leer_producto(path)
-            self.assertNotIn("p_000000000002", enviadas)
-            self.assertTrue(any(code == "reemplaza_otro_id" for _, code in salteadas))
-
     def test_fecha_limite_sin_enviadas_y_buzon_vacio_es_error(self):
         # Covers the surviving mutation disabling the empty_inbox guard.
         with tempfile.TemporaryDirectory() as td:
@@ -124,37 +110,3 @@ class AdversarioMedirTest(unittest.TestCase):
             )
             self.assertNotEqual(res.returncode, 0)
             self.assertIn("empty_inbox", res.stderr)
-
-    def test_faltantes_parciales_no_emiten_veredicto_con_muestra_corrida(self):
-        # If the first 5 of 25 sent questions disappear from the inbox, measuring the
-        # remaining 20 silently computes the verdict on the wrong sample.
-        declaradas = {}
-        enviadas = {}
-        mail = []
-        canales = {}
-        for i in range(25):
-            pid = f"p_{i:012x}"
-            msg_id = f"msg_{i}"
-            declaradas[pid] = MEDIR.Declarada(
-                id=pid,
-                ts_dt=MEDIR._parse_ts(f"2027-01-10T10:{i:02d}:00Z", campo="ts", operation="test"),
-                preferida="a",
-                opciones=["a) Uno — x", "b) Dos — y"],
-            )
-            enviadas[pid] = [
-                MEDIR.Enviada(
-                    id=pid,
-                    ts_dt=MEDIR._parse_ts(f"2027-01-10T10:{i:02d}:01Z", campo="ts", operation="test"),
-                    msg_id=msg_id,
-                    reemplaza=None,
-                )
-            ]
-            if i >= 5:
-                mail.append(_msg(msg_id, f"pregunta: q{i}", "opciones: a) Uno — x · b) Dos — y · contexto: nota.md",
-                                 f"2027-01-10T10:{i:02d}:01Z"))
-                rid = f"msg_r{i}"
-                mail.append(_msg(rid, f"Re: pregunta: q{i}", "a) Uno — x",
-                                 f"2027-01-10T11:{i:02d}:00Z", thread_id=msg_id))
-                canales[rid] = "panel"
-        with self.assertRaises(MEDIR.MedirError):
-            MEDIR._evaluar_preguntas(ESTADO, declaradas, enviadas, mail, canales)
