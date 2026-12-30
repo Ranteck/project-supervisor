@@ -180,3 +180,11 @@ Pestaña `term_892e5a67-8348-4f9c-92b3-38a5acd90848`. Traspaso por contexto, a `
 - **Suites a la vez:** con `supervisar/tests` en paralelo, `adversario-panel.test.tsx:671` pasa los 5 s y falla; sola da verde. Correr primero la del plugin o repetirla.
 - **Contarle a Denis al cerrar:** cambié el contrato 1 (`bot-relevo` avisa por cada pregunta nueva), porque el que venía con el plan no cumplía REQ-3.
 - **Sin verificar:** nada probado contra el bot real; que el arreglo recupere el ítem 212 se mira después del merge.
+
+## 2026-12-29 · cierre de la entrega 1 · sesión 152eedb2-2435-44ca-85f3-db0cc26ce478
+Pestaña `term_644d03f4-3353-4c9b-9e97-71657a524aad`.
+- **Arreglo de la revisión en el plugin aceptado** (`e4bfd8fc`, `ctx_8bbd0d2638cb`, Sonnet; integrado en `13163d3d`). Leí el diff. El worker vio 1045 de 1045 y `orca plugin check .` en verde; antes del arreglo fallaban solo las
+  tres pruebas de los defectos.
+- **Falta en ese arreglo:** si falla la lista de un chat, `allRead` sigue apagando el emparejado en todos. Lo avisó el worker y lo comprobé en el código. Lanzado `ctx_9521241ccd1a` en el mismo worktree
+  (`ppc-rev-plugin`); encargo `.git/supervisar/briefs/ppc-allread.md`.
+- **Listos en `.git/supervisar/briefs/`:** `ppc-audits.md` y `ppc-prueba-final.md` (cambiar `__SHA__`), y `ppc-suites.sh <carpeta>`, que corre lo de `tests/ci.py` por archivo, de a 6.
