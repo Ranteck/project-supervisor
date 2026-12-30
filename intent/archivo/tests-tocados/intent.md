@@ -16,6 +16,8 @@ Es preventivo: no se encontró ningún caso registrado en este proyecto.
 - En la revisión, las pruebas tocadas siempre se leen, aunque el cambio sea chico.
 - Queda contado cuántas veces frenó y cuántas eran cambios legítimos, para decidir con datos si se
   ajusta o se saca.
+- Si una prueba que ya existía contradice lo pedido, el agente frena y le avisa a su orquestador, en vez
+  de cambiarla (enmendado el 2026-12-29).
 
 ## Usuarios y sistemas afectados
 Los orquestadores y sus workers (Claude, Codex y Antigravity) y la skill `orquestar`. Denis, solo si
@@ -39,4 +41,6 @@ un freno termina en una pregunta.
 - Desde qué cantidad de frenos de más conviene sacarlo. Se resuelve en el spec.
 
 ## Cambios
-Ninguno.
+- 2026-12-29: se suma que el agente frene y avise cuando una prueba contradice lo que le pidieron. Antes quedaba
+  en «el resto del informe». Motivo: previene lo que el chequeo solo detecta después, y cuesta una línea en
+  el encargo. Denis, por el panel o el bot (`msg_9393a7e26078`, a).

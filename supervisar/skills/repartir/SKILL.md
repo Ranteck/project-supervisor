@@ -25,7 +25,8 @@ Todo lanzamiento va con:
 - **`--sonnet-alcanza` o `--sonnet-no-alcanza`, siempre uno:** decide la dificultad, no lo delicado de la tarea.
   No alcanza con decisiones de diseño abiertas o un problema sin causa clara. Una tarea que Sonnet resuelve no
   se reserva para un modelo más caro.
-- **Sin padre:** omití `--parent`. Con la tarea ya creada y sin despachar, `--task <id>`. Al relanzar un
+- **Sin padre:** omití `--parent`. Con la tarea ya creada y sin despachar, `--task <id>`; como así no se
+  agrega la `frase_pruebas` de `assets/reparto.json`, va en la `--spec` de su `task-create`. Al relanzar un
   despacho, `--task <tarea que falló> --retry-of <ctx_…>`, en lugar de `--spec-file` y `--parent`.
 - **Concilio** (`concilio` y `concilio-chico`): un `--worktree` por miembro. Claude personal reemplaza al que
   falte solo con `--sonnet-alcanza`. Si avisa que salió uno solo, decilo al presentar el resultado.
@@ -71,8 +72,8 @@ una vez da lo mismo. No vale si:
    - Codex en foco: `orca orchestration worker-start <encargo> --agent codex --model <m> --effort <e>
      --worktree <selector>`.
    - `<encargo>` es `--spec-file <brief> --task-title "<título>" --parent <id del paso>` o, si `despachar` iba con `--task`,
-     `--task <id> --task-title "<título>"` y el mismo `--retry-of`. Con Codex en segundo plano, copiá al final del brief la
-     `frase_codex` de `assets/reparto.json`.
+     `--task <id> --task-title "<título>"` y el mismo `--retry-of`. Copiá al final del brief la `frase_pruebas` de
+     `assets/reparto.json` y, con Codex en segundo plano, también la `frase_codex`.
 3. Avisale a Denis en tu pestaña el código del error, el `ctx_…` y la terminal que haya quedado abierta: ese despacho queda sin
    registro en `metricas`. Vale para ese lanzamiento; el próximo vuelve a `despachar`.
 
