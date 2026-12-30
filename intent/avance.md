@@ -778,3 +778,14 @@ Plan en borrador: `.git/supervisar/plan-bot-avisos-perdidos.md` de la carpeta pr
 - **El cuarto punto** se describe solo en la nota privada y en el plan: nada de eso va al repo, a los commits ni a los nombres de tests.
 - **Lo próximo:** con a), marcar el plan aceptado, crear los cuatro pasos y traspasar en medium antes de lanzar workers. Con b), corregir el plan y repreguntar.
 - Sin workers, despertadores ni procesos de fondo.
+
+## 2026-12-30 · traspaso · sesión ef0a857c-dffe-4ba1-9df5-eb651e2c5aff · bot-avisos-perdidos
+
+Run `run_9cf5e774de37`. **Plan aceptado por Denis:** `msg_4b736ad9d26b`, a (respuesta `msg_f47f68f4685a`, por el plugin).
+
+- **Pasos creados, sin lanzar:** 1 tests, código y README (`task_5aa24a6d805d`); 2 revisión y adversario (`task_c23f9c54b55c`); 3 audits, release y suites (`task_05d50a86b660`);
+  4 integración (`task_5cd12ab43725`). Van en orden: cada uno usa el resultado del anterior.
+- **Sin confirmar todavía:** `--retry-request` en el `send` de Orca 1.4.306. El worker del paso 1 empieza por ahí.
+- **Lo próximo:** despachar el paso 1 con `repartir despachar … --parent task_5aa24a6d805d`. El brief le da al worker la ruta del plan y de los tests que ya fallan, y le repite que el cuarto punto no se
+  describe en el repo, los commits ni los nombres de tests.
+- Sin preguntas abiertas, workers, despertadores ni procesos de fondo. Rama sin pushear.
