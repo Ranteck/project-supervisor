@@ -90,3 +90,22 @@
 - Fuera de alcance, sin tocar: en segundo plano Neon no puede salir (`sin_certificado`), así que ahí el respaldo termina en pregunta.
 - Reescribí los commits locales de los encargos para sacar el nombre de un repo privado; nada se había pusheado. `reparto-margen/paso-1` sale
   del commit viejo: al integrar va con cherry-pick, no con merge.
+
+## 2026-12-30 · traspaso · sesión 5d78deb0-82d3-42f3-928e-d7a2493e1433
+- **Paso 1 aceptado e integrado** (`6da3dc68`, por cherry-pick). Leí el código entero y la mayor parte del diff de pruebas; corrí las 1999 (`correr_suite.sh <carpeta>`,
+  2 min 40 s; las líneas «FALLA» de clases base son «NO TESTS RAN», no fallas) y `readme.sh`. Sin probar contra Orca real.
+- **Paso 3:** entregado, con gate `gate_8f90b71ee995` por la pregunta `msg_64987bd2f5da` (reemplaza a `msg_198bf82a890c`). Con `a`: resolver el gate, integrar
+  de `reparto-margen/reglas-aplicar` solo los cambios de `supervisar/` (`reglas.md` ya está acá) y dejar para después del merge los textos de House
+  Rules y del `CLAUDE.md` global, con `agent-sync`. Sin OK, el código se entrega igual. Worktree `reparto-margen-p3`: conservarlo hasta entonces.
+- **Paso 2, sin lanzar ni brief escrito.** Datos para el brief:
+  - `reservar` y `cerrar` según `decisiones/1-interfaz-integridad.md`; los tests, en las filas de REQ-8 del plan. Mismo candado y registro.
+  - Falta la clase `integridad` en `gasto_de` y `minimo_de`; hoy `tabla` la suma aparte y tiene que usar `minimo_de`.
+  - Una reserva de integridad abierta descuenta aunque la lectura sea nueva: `Cuotas.libre` solo cuenta las posteriores a la lectura. Con lectura
+    vieja o ausente, `reservar` sale 3 con `cuota_desconocida`.
+  - De paso, sin cambiar comportamiento: `max(mínimo, propio)` está repetido en `estado`, `comprobar_cuota` y `tabla`, y el aviso de adversario en
+    `elegir_fijado` y `plan_de_terminal`: un helper para cada uno. Acortar la introducción de `SKILL.md` a lo que `tabla` no dice.
+  - Elección del worker: por cuota restante, como en `encargos/`.
+- **Riesgo aceptado:** si la primera parte de una cruzada muere y la reemplaza otra cuenta, queda sin pareja; la próxima cruzada del mismo run en
+  esa cuenta se toma como segunda y pide menos. Sigue la definición del plan; que el adversario del paso 4 lo mida.
+- **Pendientes:** avisar a `run_4177a13af271` cuando `reservar` y `cerrar` estén en `main`. Sin workers activos ni despertadores. Sin push.
+- **Lo próximo:** escribir el brief del paso 2 y despacharlo con `--parent task_fe3342a24a70`; después, el paso 4.
