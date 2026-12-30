@@ -45,3 +45,30 @@
 - **Preguntas abiertas:** ninguna.
 - **Lo próximo:** terminar de contrastar spec y plan con las investigaciones; llevarle a Denis los hallazgos 1 y 2 en una `pregunta:` antes
   del plan, porque tocan el spec aceptado; avisar el 1 a `run_4177a13af271`; ajustar `plan.md` a 750 palabras y pedir su aceptación.
+
+## 2026-12-30 · traspaso · sesión f300972a-ed57-4e8b-bb62-2dc0af78f7ff
+- **Hecho:** las cinco investigaciones, contrastadas (`enmienda-investigaciones.md`). Denis aceptó: integridad espera
+  (`msg_7995e5ed7722`, a), adversario de otra familia (`msg_1811b7147041`, a), Neon como respaldo (`msg_2421be98def9`, a) y el plan
+  (`msg_e6f0eb12a38c`, a). Intent, spec y plan ya lo dicen. Pasos creados, sin lanzar: 1 `task_00c12590dfbe`, 2
+  `task_fe3342a24a70`, 3 `task_4d6de9dccd68`, 4 `task_95cbbf5ccc01`. Sin código ni push.
+- **Verificado:** `simular_integridad.py` y `medir_familias.py` dan los números de la enmienda; los 64 tests de `test_repartir.py`
+  pasan. Las demás suites, sin correr.
+- **Para los briefs:**
+  - Tarea 1: el autor sale del registro de `repartir`, sin preguntarle a Orca; el registro de hoy no guarda el paso, hay que sumarlo.
+    Hoy 36 de 65 adversarios no tienen autor conocido (cuelgan de otro paso), y ahí se supone Claude. `SKILL.md` tiene que decir
+    que el adversario va con el `--parent` del paso que ataca. Relanzar con `--task` no trae `--parent`: el paso sale de la línea
+    anterior de esa tarea.
+  - Tarea 1, casos reales que caerían (medidos): 4 de 12 modelos fijados en Codex estaban bajo el mínimo nuevo; las esperas pasan de
+    2 a 5 o 6 de 527.
+  - Tarea 3: el `CLAUDE.md` global cambió hoy (`3b313fb` en los dotfiles) y ya trae el respaldo Neon. Todavía dice «Sin cuota de Fable
+    ni de Neon, decidí vos el diseño», que choca con el intent: va en `reglas.md`. Falta también Neon como tercer criterio en
+    House Rules 8.4.
+  - Tarea 4: el 33 % de hoy es 79 de 236 entregas de `implementar` y `arreglo` (`medicion.md`).
+- **Descartado:** sumar `revision` a la otra familia (solo 10 con autor conocido y más esperas); reservar cuota para Neon (sin ningún
+  gasto medido); período en sombra (las investigaciones lo piden para el clasificador de riesgo).
+- **Riesgos abiertos:** Neon gasta la cuota de Gemini, la misma de workers y adversarios; el spec pasa su tope de palabras (761 de
+  650) porque se sumó lo aprobado sin recortar lo aceptado.
+- **Avisado a `run_4177a13af271`:** las esperas, la respuesta de Denis y la cita «Codex como segundo revisor solo en riesgo alto».
+  Falta avisarle cuando `reservar` y `cerrar` estén en `main`.
+- **Preguntas abiertas:** ninguna.
+- **Lo próximo:** traer `main` a la rama (tiene commits nuevos, ninguno en `repartir`) y lanzar en paralelo las tareas 1 y 3.
