@@ -1,5 +1,5 @@
 # Medición para reparto-por-margen
-**Vigente: «Enmienda de cuotas», al final.** Las secciones anteriores suponían que un worker de Claude gasta 3 puntos; medido
+**Vigente: «Enmienda de cuotas» y «Mínimos del spec», al final.** Las secciones anteriores suponían que un worker de Claude gasta 3 puntos; medido
 son 0,6. Sus reservas (35/30 y 50/33) quedan como provisorias.
 
 2026-12-30 · Orquestador (Claude Opus 5.6). Datos: 527 despachos de `repartir` (del 24 de diciembre a las 21:31 al 30 a
@@ -125,23 +125,26 @@ Codex. En esas ventanas, los workers Sonnet habían gastado 4 a 15 puntos y los 
 - La reserva de 22 % alcanza para las dos revisiones cruzadas medidas. Con dos casos, es provisoria.
 
 ## Mínimos del spec: solo costos medidos
-La simulación anterior usaba 64 % de 5 horas para cualquier nivel y 40 % de la semana, que no salía de una medición. El spec
-suma los costos de cada cuenta: cruzada, integridad y worker de ese nivel (63, 69 y 80 % de 5 horas; 10, 11 y 13 % de semana).
-En Claude personal, 21 de la cruzada con el peso propio de Fable y 3 del worker más caro. Entre paréntesis, sin las
-renovaciones adelantadas.
+**Vigente.** La simulación anterior usaba 64 % de 5 horas para cualquier nivel y 40 % de la semana, que no salía de una
+medición. El spec suma los costos de cada cuenta: cruzada, integridad y worker de ese nivel (70, 76 y 87 % de 5 horas; 11, 12
+y 14 % de semana). En Claude personal, 21 de la cruzada con el peso propio de Fable y 3 del worker más caro. Entre
+paréntesis, sin las renovaciones adelantadas.
 
 | | Hoy | Claude deja 24 % | Claude deja 35 %, como hoy |
 | --- | --- | --- | --- |
-| Codex | 90 (88) | 47 (52) | 51 (54) |
-| Claude personal | 271 (225) | 315 (263) | 271 (226) |
-| Gemini | 161 (129) | 158 (124) | 192 (137) |
-| Esperan | 2 (3) | 3 (5) | 8 (26) |
+| Codex | 90 (88) | 45 (48) | 46 (51) |
+| Claude personal | 271 (225) | 317 (264) | 273 (227) |
+| Gemini | 161 (129) | 157 (126) | 194 (137) |
+| Esperan | 2 (3) | 4 (6) | 9 (28) |
 | Codex bajo 35 % de 5 horas | 41 % (45) | 2 % (8) | 2 % (8) |
 | Claude sin lugar para una cruzada (21 %) | 25 % (25) | 26 % (26) | 25 % (25) |
-| Gemini, semana: mínimo | 52 % (2) | 49 % (9) | 44 % (0) |
+| Gemini, semana: mínimo | 52 % (2) | 49 % (7) | 43 % (0) |
 
-- **Segunda parte de una cruzada.** En la única que corrió sola en Codex, la primera parte gastó 16 / 3 y la segunda 8 / 1. El
-  spec pide para la segunda lo que falta del máximo: 38 menos 16 y 6 menos 3.
-- **Fijados.** La simulación no los mueve. De los 12 que salieron por Codex sin ser de arquitectura, 3 estaban bajo el mínimo
+- **Cruzada en Codex: 45 / 7, no 38 / 6.** Faltaba contar la de `canales`, que quedó sin segunda parte: su primera parte gastó
+  34 / 6 casi sola en la cuenta. Las otras dos gastaron 15 / 3 y hasta 27 / 5. La segunda parte, 7 / 1 y hasta 11 / 1.
+- **Integridad: 14 / 2.** De las tres sesiones, dos terminaron con el medidor en 100 %. La del 29 de diciembre llegó ahí en sus
+  dos últimas lecturas, así que gastó 14 o 15 puntos. La del 24 pudo gastar más de 2 de semana. Falta medir cambios grandes: se
+  corrige con el ensayo de la revisión de integridad.
+- **Fijados.** La simulación no los mueve. De los 12 que salieron por Codex sin ser de arquitectura, 4 estaban bajo el mínimo
   nuevo.
 - **Segundo plano.** Los 527 despachos son de foco; sin Gemini, las esperas no están medidas.

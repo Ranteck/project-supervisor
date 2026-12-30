@@ -10,13 +10,13 @@ quien sale. (p): provisorio.
 
 | | Claude personal | Codex |
 | --- | --- | --- |
-| Cruzada entera | 21 / 1,4 | 38 / 6 |
-| Su segunda parte | 6 / 0,5 (p) | 22 / 3 (p) |
+| Cruzada entera | 21 / 1,4 | 45 / 7 |
+| Su segunda parte | 6 / 0,5 | 11 / 1 |
 | Consulta | 6 / 0,5 | no aplica |
-| Integridad | no aplica | 14 / 2 |
+| Integridad | no aplica | 14 / 2 (p) |
 | Worker bajo, medio, alto | 3 / 0,1 | 11 / 2, 17 / 3, 28 / 5 |
-| **Mínimo para rutina** | **24 / 10** | **63 / 10, 69 / 11, 80 / 13** |
-| **Mínimo para integridad** | no aplica | **52 / 8** |
+| **Mínimo para rutina** | **24 / 10** | **70 / 11, 76 / 12, 87 / 14** |
+| **Mínimo para integridad** | no aplica | **59 / 9** |
 
 La semana de Claude personal conserva el 10 % de Denis. Antigravity sigue con los mínimos de hoy (p).
 
@@ -41,7 +41,7 @@ La semana de Claude personal conserva el 10 % de Denis. Antigravity sigue con lo
 
 ## Escenarios
 - Reserva (REQ-1, 2, 3, 9): GIVEN Claude personal con 20 %, Codex con 60 % y Gemini con 80 % · WHEN se pide implementar ·
-  THEN sale Gemini y el motivo nombra 24 y 69; con Claude en 30 %, Sonnet.
+  THEN sale Gemini y el motivo nombra 24 y 76; con Claude en 30 %, Sonnet.
 - Semana (REQ-3): GIVEN Claude personal sin lugar, Codex con 75 % a seis días de renovarse y Gemini con 50 % a uno ·
   WHEN se pide implementar · THEN sale Gemini.
 - Concilio común (REQ-4): GIVEN Codex con 50 % y Claude personal con 60 % · WHEN se pide `concilio` · THEN salen Claude
@@ -56,6 +56,6 @@ La semana de Claude personal conserva el 10 % de Denis. Antigravity sigue con lo
 ## Concerns
 - **Orquestadores:** gastan 69 % de la cuenta de Fable y nada de esto los frena: 26 % del tiempo no habría lugar para una
   cruzada (hoy, 25 %).
-- **Margen de Claude personal:** baja de 35 a 24 % en 5 horas. Con 35 hay 8 esperas, no 3, y Fable gana un punto.
-- **Semana de Codex:** se renovó cinco veces antes de fecha, sin causa; si no, Gemini baja a 9 %.
-- **Más esperas:** 3 de 12 fijados en Codex; en segundo plano, sin Gemini, no está medido.
+- **Margen de Claude personal:** baja de 35 a 24 % en 5 horas. Con 35 hay 9 esperas, no 4, y Fable gana un punto.
+- **Semana de Codex:** se renovó cinco veces antes de fecha, sin causa; si no, Gemini baja a 7 %.
+- **Más esperas:** 4 de 12 fijados en Codex; en segundo plano, sin Gemini, no está medido.
