@@ -520,3 +520,26 @@ prueba final: aprueba · commit 284f3df54c75ac023113074c6859dd716af0b483
 - Flujo · "ajeno justo antes del propio" → cumple · envío retenido hasta dos receptores, un ajeno visible y el propio capturado en el reabierto
 - Finalización · "Estado: aceptado" → cumple · intent/intent.md:2 y plan-eco-propio.md:2, arreglo sin intent propio, worktree limpio en 284f3df54c75ac023113074c6859dd716af0b483
 - deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 1 · Recuento a los tres días ya registrado en intent/deuda.md:18
+
+## 2026-12-30 · traspaso · sesión 61958722-d529-4a65-8147-879f40fda3fa · bot-mismo-item
+
+Arreglo chico en `fix/bot-mismo-item`, sin intent propio. Run `run_b133b5dda5f9`. Plan aceptado por Denis (`msg_22ceb5e06953`, a):
+`.git/supervisar/plan-bot-mismo-item.md` de la carpeta principal, con lo comprobado en Orca, el diseño, los tests y lo que queda afuera.
+
+- **Requisito explícito de Denis** (`msg_b64b1bf47e3f`): el ítem que se cerró al contestar se reabre con la repregunta y vuelve a contar como
+  pendiente. Lleva su propio test.
+- **Detalles para el worker que el plan no dice:**
+  - `after` se aplica en un solo lugar: una vista del ítem con el evento `made` y los posteriores a `after`. Así `ownerEvent`, `sameButtons`,
+    `matchesItem` y los comentarios miran solo la ronda nueva, sin tocar cada función.
+  - La marca nueva no lleva `item` hasta que aparezca la pregunta: `noteRecognized` daría por llegada una que no llegó. El ítem se encuentra por
+    la primera línea de la descripción, en la lista del chat original (`chatId` de la marca = el del ítem, no el Inicio actual).
+  - `publication.title` es el título que ya tiene el ítem, porque `matchesItem` rechaza un cambio de título.
+  - `tab` pasa de la marca vieja a la nueva, para no repetir el enlace «Ir a la pestaña».
+  - `replaces` trae todos los antecesores, del más viejo al más nuevo.
+- **Descartado:** cambiar el título del ítem (es la continuación de la pregunta original); pasar solo a un ítem nuevo si el bot no logra reabrir
+  (si el bot tarda, quedarían dos ítems y una respuesta podría perderse); esperar a que el ítem esté cerrado antes de repreguntar (el bot lee su
+  correo en orden).
+- **Sin verificar:** el recorrido completo en el bot real, y si el código de `fix/bot-espera` deja válido este diseño. El plan no lo revisó otro agente.
+- **Pasos creados:** 1 `task_6cc4dee4b194`, 2 `task_d5df655f46e8`, 3 `task_0c132a836d11`, 4 `task_91ecf9577a82`, 5 `task_5395dccf72e2`,
+  6 `task_aacc3604a83c`. Sin código ni workers todavía.
+- **Lo próximo:** paso 1, cuando `fix/bot-espera` (`run_d428262c3856`) esté en `main`.
