@@ -704,3 +704,14 @@ Rama con `main` hasta `3273fa89`. Sin pushear.
   en el título. Después, revisión del arreglo y pasos 4 a 6.
 - **Informes del concilio:** `/tmp/concilio-xmZAYu/informe.md` (con repros en `supervisar-orca/test/repro.test.ts`) y el de Gemini, en la ruta de su `worker_done` (`msg_03999556037c`). Lo que importa está arriba.
 - **Limpieza al cerrar:** worktrees `bot-mismo-item-adversario`, `bot-mismo-item-concilio-a` y `bot-mismo-item-concilio-b`.
+
+## 2026-12-30 · paso 3, arreglos · sesión 3f716150-cf0a-488b-bc01-cf457f1736ba · bot-mismo-item
+
+- **Adversario** (`ctx_155b35f468b1`, `r_00dc9c05d680`): 3 fallas importantes y 1 menor, confirmadas en el código y con sus tests. Misma causa que las del concilio.
+- **Primer arreglo** (`ctx_862f2c800f28`, Gemini, `32f29e9d`): la marca vieja vive hasta que el ítem muestra la pregunta nueva. Cambia el detalle interno «una sola marca por ítem» del plan, no
+  lo que ve Denis. Al revisarlo aparecieron tres huecos que ningún test cubría (`r_53e3ca3ff1ff`).
+- **Segundo arreglo** (`ctx_247ea6ee874c`, Codex, `cc9f87d6`): Reintentar cierra siempre el ítem viejo (`pendingClose` lo repite si falla), solo cuenta como vieja la respuesta a una pregunta
+  anterior a esta ronda, y el ítem se reabre solo si hubo una de esas.
+- **Riesgos aceptados:** un aviso que Orca corta por tiempo y en realidad no llegó no se repite (ya era así); el cierre de Reintentar sí se repite, y con un corte dudoso puede salir dos veces.
+- **Fallas previas, fuera de este arreglo** (reproducidas en `bf934751`): un comentario hecho antes de que el bot publique la pregunta no llega a quien preguntó; un envío a un ítem nuevo que
+  Orca corta por tiempo pero sí llega, más chat renovado y Reintentar, deja dos ítems, y lo que se contesta en el que sobra se ignora sin aviso. A proponer a Denis al cerrar.
