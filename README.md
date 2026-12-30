@@ -4,16 +4,16 @@
 
 <p align="center"><a href="https://github.com/Ranteck/project-supervisor/actions/workflows/chequeos.yml"><img src="https://github.com/Ranteck/project-supervisor/actions/workflows/chequeos.yml/badge.svg?branch=main" alt="CI status on main"></a></p>
 
-<p align="center"><a href="#quick-start">Quick start</a> · <a href="#a-feature-from-start-to-finish">Example</a> · <a href="#how-it-works">How it works</a> · <a href="#why-orca-and-not-herdr">Why Orca</a> · <a href="#status">Status</a></p>
+<p align="center"><a href="#quick-start">Quick start</a> · <a href="#a-feature-from-start-to-finish">Example</a> · <a href="#how-it-works">How it works</a> · <a href="#why-orca-and-not-herdr">Why&nbsp;Orca</a> · <a href="#status">Status</a></p>
 
 <p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/answer-dark.gif"><img src="docs/readme/answer-light.gif" width="400" align="top" alt="Orca panel: four things need you; opening a question, tapping an option, and three are left"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/panel-job-dark.png"><img src="docs/readme/panel-job-light.png" width="400" align="top" alt="Detail of one feature: time split, tokens, cost, phases and the agents that worked on it"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/panel-job-dark.png"><img src="docs/readme/panel-job-light.png" width="400" align="top" alt="Detail of one feature: time split, tokens, cost, phases and the first four of its six agents"></picture>
 </p>
 
 <p align="center"><em>The real Orca panel with sample data: answering an agent, and the time, tokens and cost of one feature.<br>The interface is in Spanish: "Te necesitan" is "they need you".</em></p>
 
-project-supervisor is a plugin for [Claude Code](https://code.claude.com/docs) and [Orca](https://orca.dev). Each feature gets an orchestrator that takes it from a written intent to a tested merge and hands the work to Codex, Antigravity or Claude, depending on the quota you have left.
+project-supervisor is two plugins, one for [Claude Code](https://code.claude.com/docs) and one for [Orca](https://orca.dev). Each feature gets an orchestrator that takes it from a written intent to a tested merge and hands the work to Codex, Antigravity or Claude, depending on the quota you have left.
 
 - **You stop checking tabs.** Open questions from every project land in one list, with options, and your answer goes back to the session that asked.
 - **Rule changes wait for you.** In each repository where you [install the Git hooks](docs/readme/install.md#git-hooks), a merge that touches skills, hooks or `CLAUDE.md` is refused until you approve that exact change.
@@ -21,7 +21,7 @@ project-supervisor is a plugin for [Claude Code](https://code.claude.com/docs) a
 
 ## Quick start
 
-You need Claude Code, Git, Python 3 and [Orca](https://orca.dev) 1.4.306 or later, with plugins turned on in **Settings → Plugins**.
+You need Claude Code, Git, Python 3 and [Orca](https://orca.dev) 1.4.306 or later, with plugins turned on in **Settings → Plugins**. The project is made on Linux; macOS and Windows are untested.
 
 1. Inside Claude Code, install the plugin:
 
@@ -30,7 +30,7 @@ You need Claude Code, Git, Python 3 and [Orca](https://orca.dev) 1.4.306 or late
    /plugin install project-supervisor@project-supervisor
    ```
 
-2. In a terminal, add the [rules](https://github.com/Ranteck/house-rules) the skills refer to and the Orca panel. Orca shows what the panel can do and asks you to approve it:
+2. In a terminal, add the [rules](https://github.com/Ranteck/house-rules) the skills refer to, which are written in `~/.claude`, and the Orca panel. Orca shows what the panel can do and asks you to approve it:
 
    ```sh
    curl -fsSL https://raw.githubusercontent.com/Ranteck/house-rules/main/install.sh | sh
@@ -46,24 +46,13 @@ You need Claude Code, Git, Python 3 and [Orca](https://orca.dev) 1.4.306 or late
 
    *("You are the supervisor; load `supervisar`.")* You need one supervisor per repository.
 
+   It has started when its tab is renamed to `sup-<repo>`. If that does not happen, see [Common problems](supervisar/README.md#common-problems). To see the panel, called "Preguntas pendientes" (pending questions), run `orca plugin open ranteck.supervisar-orca`.
+
 Git hooks, phone, background mode and requirements for each: [full installation](docs/readme/install.md).
 
 ## What changes for you
 
-```mermaid
-flowchart TB
-    subgraph After
-        direction TB
-        B1["10:40 The agent asks and stops"] --> B2["10:41 The question is on your phone"]:::you --> B3["10:46 You tap an answer"]:::you --> B4["Stopped for 6 minutes"]:::ok
-    end
-    subgraph Before
-        direction TB
-        A1["10:40 The agent asks and stops"] --> A2["You are working in another tab"]:::you --> A3["13:00 You open its tab and answer"]:::you --> A4["Stopped for 2 h 20 min"]:::no
-    end
-    classDef ok fill:#dafbe1,stroke:#1a7f37,color:#116329
-    classDef no fill:#ffebe9,stroke:#cf222e,color:#82071e
-    classDef you fill:#ddf4ff,stroke:#0969da,color:#0a3069
-```
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/before-after-dark.svg"><img src="docs/readme/before-after-light.svg" alt="Before: at 10:40 the agent asks and stops while you are working in another tab; at 13:00 you open its tab and answer, so it was stopped for 2 h 20 min. After: at 10:41 the question is on your phone and at 10:46 you tap an answer, so it was stopped for 6 minutes."></picture></p>
 
 *Example with made-up times. With several agents running, each one can be stopped like this without you knowing.*
 
@@ -102,80 +91,39 @@ The sample project is `acme-shop`, and the feature exports orders to CSV. The pr
 
 ## How it works
 
-```mermaid
-flowchart TB
-    U(["You"]):::you
-    S["Supervisor<br/>one per repository"]
-    A["Orchestrator<br/>checkout export"]
-    B["Orchestrator<br/>search filters"]
-    A1["Codex"]
-    A2["Claude Sonnet"]
-    B1["Antigravity"]
-    B2["Codex"]
-    U -->|answers| S
-    S -->|questions, results| U
-    S <--> A
-    S <--> B
-    A --> A1 & A2
-    B --> B1 & B2
-    classDef you fill:#ddf4ff,stroke:#0969da,color:#0a3069
-```
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/roles-dark.svg"><img src="docs/readme/roles-light.svg" alt="You answer the supervisor, one per repository, and it sends you questions and results. It talks to two orchestrators: checkout export, with a Codex and a Claude Sonnet worker, and search filters, with an Antigravity and a Codex worker."></picture></p>
 
 The supervisor and the orchestrators are Claude Code sessions. Workers build, review and test. An orchestrator only writes to the supervisor when it starts, has a question, records a decision you made in its tab, or finishes.
 
 <details>
 <summary><strong>When do you have to say yes?</strong> At the intent, the spec and the plan; in background mode, only at the intent.</summary>
 
-```mermaid
-flowchart TB
-    subgraph G["Background"]
-        direction TB
-        G1["Intent: you,<br/>questions in one batch"]:::you --> G2["Spec: orchestrator,<br/>after a fresh review"] --> G3["Plan: orchestrator,<br/>after a fresh review"] --> G4["Each step: orchestrator"] --> G5["Final test: fresh worker"]
-    end
-    subgraph F["Focus (default)"]
-        direction TB
-        F1["Intent: you"]:::you --> F2["Spec: you"]:::you --> F3["Plan: you"]:::you --> F4["Each step: orchestrator"] --> F5["Final test: fresh worker"]
-    end
-    classDef you fill:#ddf4ff,stroke:#0969da,color:#0a3069
-```
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/approvals-dark.svg"><img src="docs/readme/approvals-light.svg" alt="Focus, the default: you approve the intent, the spec and the plan. Background: you approve the intent, and the orchestrator approves the spec and the plan, each after a fresh review. In both, the orchestrator accepts each step and a fresh worker runs the final test."></picture></p>
 
-You set the level of each repository. In the background, the orchestrator still stops for real money, publishing, deleting, secrets, a change to the intent, or a change to the agents' rules and permissions. The chain follows Anthropic's [AI-Native SDLC Playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) with one deliberate exception: the playbook has a person approve the step from spec to build, and background mode moves that decision to the intent.
+You set the level of each repository. In the background, you get the questions about the intent in one batch, and the orchestrator still stops for real money, publishing, deleting, secrets, a change to the intent, or a change to the agents' rules and permissions. The chain follows Anthropic's [AI-Native SDLC Playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) with one deliberate exception: the playbook has a person approve the step from spec to build, and background mode moves that decision to the intent.
 
 </details>
 
 <details>
 <summary><strong>What happens to a question while you are out?</strong> With the bot turned on, it reaches your phone and a tap sends the answer.</summary>
 
-```mermaid
-flowchart TB
-    O["The orchestrator asks, with options, and stops"] --> M["The question waits in the supervisor's mailbox"]
-    M --> P["The Orca plugin shows it in the panel and gives it to the bot"]
-    P --> Y["Your phone lists it under Needs you: tap an option"]:::you
-    Y --> C["A script sends back your exact choice"]
-    C --> W["The orchestrator wakes up and goes on"]:::ok
-    classDef ok fill:#dafbe1,stroke:#1a7f37,color:#116329
-    classDef you fill:#ddf4ff,stroke:#0969da,color:#0a3069
-```
+1. The orchestrator asks, with options, and stops. The question waits in the supervisor's mailbox.
+2. The Orca plugin shows it in the panel and gives it to the bot.
+3. Your phone lists it under "Needs you", where you tap an option.
+4. A script sends back your exact choice, and the orchestrator wakes up and goes on.
 
-The bot exists because questions did not reach the phone when the project's author was away from the PC. It only publishes and closes items. The script that returns your choice exists [so that no model approves anything in your name](intent/archivo/bot-supervisor/intent.md). You can turn on the panel, the bot and Telegram separately.
+The bot exists because questions did not reach the phone when the project's author was away from the PC. It only publishes and closes items. The script that returns your choice exists [so that no model approves anything in your name](intent/archivo/bot-supervisor/intent.md). You can turn on the panel, the bot and Telegram separately. [Answering from the phone](docs/readme/install.md#phone) needs the Orca app, in beta, and your PC turned on.
 
 </details>
 
 <details>
 <summary><strong>Who gets each task?</strong> The first provider in the order with enough quota left.</summary>
 
-```mermaid
-flowchart TB
-    T["Medium task<br/>needs 20 % of a five-hour quota"] --> C{"Claude Sonnet<br/>12 % left"}
-    C -->|too low| X{"Codex<br/>64 % left"}
-    X -->|enough| W["Codex gets the task"]:::ok
-    X -.->|if it were too low| G{"Antigravity"}
-    classDef ok fill:#dafbe1,stroke:#1a7f37,color:#116329
-```
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/quota-dark.svg"><img src="docs/readme/quota-light.svg" alt="A medium task needs 20% of a five-hour quota. Claude Sonnet has 12% left, which is too low. Codex has 64% left, which is enough, so Codex gets the task. If Codex were too low, Antigravity would be next."></picture></p>
 
-*Example values. The real ones are read every five minutes.*
+*Example values. The real ones are read every five minutes once you turn on the [quota reader](docs/readme/install.md#quota-reader).*
 
-There are several providers because each one has its own quota. With a fixed table, the orchestrator [found out that a quota was gone when the worker was cut off](intent/archivo/reparto-por-cuota/intent.md). Harder tasks need more quota left and get more reasoning effort. The most expensive models never run unless you or a written rule asks for them.
+There are several providers because each one has its own quota. With a fixed table, the orchestrator [found out that a quota was gone when the worker was cut off](intent/archivo/reparto-por-cuota/intent.md). Harder tasks need more quota left and get more reasoning effort. The most expensive models never run as workers unless you or a written rule asks for them.
 
 Plan and code reviews usually go to one Codex and one Antigravity model. That mix is a judgment call: the [project's own research](docs/investigacion/articulos-agentes-y-supervision-2026-12-30.md) rates the evidence for it as mixed.
 
@@ -184,38 +132,17 @@ Plan and code reviews usually go to one Codex and one Antigravity model. That mi
 <details>
 <summary><strong>What gets stopped?</strong> Merges that change the agents' rules or existing tests, and deleting unmerged branches.</summary>
 
-```mermaid
-flowchart LR
-    A["Merging product code"] -->|Git hooks| P["Goes through"]:::ok
-    B["Merging a change to skills, hooks or CLAUDE.md"] -->|Git hooks| Q["Refused until you approve that exact change"]:::no
-    C["Merging a change that edits or deletes tests"] -->|Git hooks| R["Refused until the plan lists it or another agent clears it"]:::no
-    D["Deleting an unmerged remote branch"] -->|Git hooks| S["Refused"]:::no
-    classDef ok fill:#dafbe1,stroke:#1a7f37,color:#116329
-    classDef no fill:#ffebe9,stroke:#cf222e,color:#82071e
-```
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/brakes-dark.svg"><img src="docs/readme/brakes-light.svg" alt="Merging product code goes through. Merging a change to skills, hooks or CLAUDE.md is refused until you approve that exact change. Merging a change that edits or deletes tests is refused until the plan lists it or another agent clears it. Deleting an unmerged remote branch is refused."></picture></p>
 
-You install these hooks in each repository with `freno instalar`. They run in your clone, so a merge made on the GitHub website does not go through them, and in focus mode they catch mistakes but do not contain an agent. Background mode adds that: agents run inside a [bubblewrap](https://github.com/containers/bubblewrap) sandbox that hides the secret files you list, and only executors that pass a set of escape attempts can run there.
+You install these hooks in each repository with [`freno instalar`](docs/readme/install.md#git-hooks), from the plugin's `supervisar/skills/supervisar/scripts/` folder. They also cover the other [protected paths](supervisar/README.md#merging-by-hand). They run in your clone, so a merge made on the GitHub website does not go through them, and in focus mode they catch mistakes but do not contain an agent. Background mode adds containment: agents run inside a [bubblewrap](https://github.com/containers/bubblewrap) sandbox that hides the secret files you list, and only executors that pass a set of escape attempts can run there.
 
 </details>
 
 ## Why Orca, and not Herdr
 
-Long sessions get replaced on purpose: when an orchestrator reaches 30 % of its context, a hook orders a handoff to a fresh session. Your answer has to arrive even if the session that asked is gone, and that depends on what the address is.
+Long sessions get replaced on purpose: when the supervisor or an orchestrator reaches 30% of its context, a hook orders a handoff to a fresh session. Your answer has to arrive even if the session that asked is gone, and that depends on what the address is.
 
-```mermaid
-flowchart TB
-    subgraph R["The address is an Orca run"]
-        direction TB
-        R1["A session asks you"] --> R2["Handoff: a new session takes the run"] --> R3["You answer"]:::you --> R4["The new session reads it in the run's mailbox"]:::ok
-    end
-    subgraph T["The address is a terminal"]
-        direction TB
-        T1["A session asks you"] --> T2["Handoff: its terminal closes"] --> T3["You answer"]:::you --> T4["Nobody is there to read it"]:::no
-    end
-    classDef ok fill:#dafbe1,stroke:#1a7f37,color:#116329
-    classDef no fill:#ffebe9,stroke:#cf222e,color:#82071e
-    classDef you fill:#ddf4ff,stroke:#0969da,color:#0a3069
-```
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/address-dark.svg"><img src="docs/readme/address-light.svg" alt="If the address is a terminal: a session asks you, a handoff closes its terminal, you answer, and nobody is there to read it. If the address is an Orca run: a session asks you, a handoff gives the run to a new session, you answer, and the new session reads it in the run's mailbox."></picture></p>
 
 An Orca run is an address with its own mailbox, so the answer waits there for whoever takes over. In [Herdr](https://herdr.dev) the address is a live terminal, and its docs describe no stored mailbox. Herdr is better at showing the state of each agent, and its phone app connects over SSH without an account.
 
@@ -245,16 +172,16 @@ If you mainly want to see which agent needs you and answer in its terminal, Herd
 
 The timeline exists because [an orchestrator once sat idle for five hours](intent/archivo/observabilidad/intent.md) and nothing said so. *(Sample data. "Trabajando" is working, "espera respuesta" is waiting for an answer, "quieto" is idle, "sin causa" is time with no recorded cause.)*
 
-The [scripts](supervisar/skills/supervisar/scripts/) give the same data on the command line:
+The plugin's [`supervisar/skills/supervisar/scripts/`](supervisar/skills/supervisar/scripts/) folder has two commands for this:
 
 - `traza <feature>` prints the phases, sessions, questions, time split, tokens and cost of one feature.
 - `traza <feature> --exportar` sends it as an OpenTelemetry trace to a [local Langfuse](supervisar/langfuse/README.md) or another collector.
 - `metricas --desde <date>` reports waiting times, cost per closed feature, review findings and regressions.
 
-Antigravity sends no telemetry, so totals that include it are marked "parcial".
+Antigravity sends no telemetry, so totals that miss its usage are marked "parcial" (partial). `metricas` reads part of that usage from Antigravity's local databases, as a floor; `traza` and Langfuse do not.
 
-- **Tests:** every push and pull request runs the suites on GitHub from a clean copy. The run on `main` of 30 December 2026 had 2,176 tests and no failures. Exclusions are [listed with their reason](tests/ci-exclusiones.txt).
-- **Evals of the instructions:** [156 scenarios](supervisar/tests/escenarios.md) put a fresh agent in a situation and check what it decides. For example, one rule about writing task briefs took scenario E142 from 0 of 6 correct runs to 6 of 6. The samples are small: they show whether a rule works, not how two rates compare.
+- **Tests:** every push and pull request runs the suites on GitHub from a clean copy. [The run on `main` of 30 December 2026](https://github.com/Ranteck/project-supervisor/actions/runs/52839408569) had 2,176 tests and no failures. It skipped 4, which need `fnm`, `uv`, Graphify and CodeGraph, and left out 13 that are [listed with their reason](tests/ci-exclusiones.txt).
+- **Evals of the instructions:** [156 scenarios](supervisar/tests/escenarios.md) put a fresh agent in a situation and check what it decides. For example, one rule about writing task briefs took scenario E142 from 0 of 6 correct runs to 6 of 6 ([results](supervisar/tests/verde.md); each side is three runs on Sonnet and three on Opus). The samples are small: they show whether a rule works, not how two rates compare.
 
 ## Status
 
@@ -262,7 +189,7 @@ Antigravity sends no telemetry, so totals that include it are marked "parcial".
 
 - Supervisor, orchestrators, handoffs and the final test
 - Questions in the panel and in the Orca bot
-- Blocking a turn that ends with an unsent question
+- Holding a turn once when it ends with an unsent question
 - Quota-based choice of provider, model and effort
 - Git-hook brakes and the check on edited tests
 - Timeline, traces, metrics and Langfuse export
@@ -274,26 +201,29 @@ Antigravity sends no telemetry, so totals that include it are marked "parcial".
 - An English version of the panel, the skills and most folder docs
 - A Telegram test with a real account; so far it ran only against a simulated server
 - Notices for questions asked in sessions outside the flow
-- Usage data from Antigravity, which sends no telemetry
+- Full usage data from Antigravity: `metricas` has only a floor, and `traza` and Langfuse have none
 - The Orca plugin's own tests in CI; they need the Orca app
 - In background mode: the review of the pilot, support for Antigravity, and a way to update Claude Code without certifying it again
-- The result of an experiment that is under way: product questions go out without a recommended option, to see whether the recommendation steers the answers
+- The result of an experiment that is under way: [product questions](supervisar/README.md#product-questions) go out without a recommended option, to see whether the recommendation steers the answers
 
 ## Reference
 
 <details>
 <summary>Skills, with their folders and mirrors</summary>
 
-| Skill | What it does | Folder and mirror |
-| --- | --- | --- |
-| [`supervisar`](supervisar/skills/supervisar/SKILL.md) | Runs the supervisor and the orchestrators' protocol | [`supervisar/`](supervisar/) · [Ranteck/supervisor-orchestrator](https://github.com/Ranteck/supervisor-orchestrator) |
-| [`repartir`](supervisar/skills/repartir/SKILL.md) | Picks provider, model and effort from the quota left, and launches the worker | [`supervisar/`](supervisar/) · same mirror |
-| [`orquestar`](orquestar/skills/orquestar/SKILL.md) | Keeps planning and review in the main session and sends reading, edits and checks to cheaper subagents | [`orquestar/`](orquestar/) · [Ranteck/claude-orquestador](https://github.com/Ranteck/claude-orquestador) |
-| [`ai-native-sdlc`](ai-native-sdlc/skills/ai-native-sdlc/SKILL.md) | Templates and rules for `intent.md` → `spec.md` → `plan.md` | [`ai-native-sdlc/`](ai-native-sdlc/) · [Ranteck/ai-native-sdlc](https://github.com/Ranteck/ai-native-sdlc) |
-| [`handoff-clear`](handoff-clear/skills/handoff-clear/SKILL.md) | Writes a short prompt to continue in a fresh session, and opens it in Orca | [`handoff-clear/`](handoff-clear/) · [Ranteck/handoff-clear](https://github.com/Ranteck/handoff-clear) |
-| [`turno-noche`](jam-noctura/skills/turno-noche/SKILL.md) | Works unattended on approved tasks, with no push or merge | [`jam-noctura/`](jam-noctura/) · [Ranteck/jam-noctura](https://github.com/Ranteck/jam-noctura) |
-| [`apagado-seguro`](jam-noctura/skills/apagado-seguro/SKILL.md) | Shuts the PC down once no agent is working | [`jam-noctura/`](jam-noctura/) · same mirror |
-| [`despertador-limite`](jam-noctura/skills/despertador-limite/SKILL.md) | Wakes a session when its usage limit resets | [`jam-noctura/`](jam-noctura/) · same mirror |
+- [`supervisar/`](supervisar/) ([mirror](https://github.com/Ranteck/supervisor-orchestrator))
+  - [`supervisar`](supervisar/skills/supervisar/SKILL.md): runs the supervisor and the orchestrators' protocol.
+  - [`repartir`](supervisar/skills/repartir/SKILL.md): picks provider, model and effort from the quota left, and launches the worker.
+- [`orquestar/`](orquestar/) ([mirror](https://github.com/Ranteck/claude-orquestador))
+  - [`orquestar`](orquestar/skills/orquestar/SKILL.md): keeps planning and review in the main session and sends reading, edits and checks to cheaper subagents.
+- [`ai-native-sdlc/`](ai-native-sdlc/) ([mirror](https://github.com/Ranteck/ai-native-sdlc))
+  - [`ai-native-sdlc`](ai-native-sdlc/skills/ai-native-sdlc/SKILL.md): templates and rules for `intent.md` → `spec.md` → `plan.md`.
+- [`handoff-clear/`](handoff-clear/) ([mirror](https://github.com/Ranteck/handoff-clear))
+  - [`handoff-clear`](handoff-clear/skills/handoff-clear/SKILL.md): writes a short prompt to continue in a fresh session, and opens it in Orca.
+- [`jam-noctura/`](jam-noctura/) ([mirror](https://github.com/Ranteck/jam-noctura))
+  - [`turno-noche`](jam-noctura/skills/turno-noche/SKILL.md): works unattended on approved tasks, with no push or merge.
+  - [`apagado-seguro`](jam-noctura/skills/apagado-seguro/SKILL.md): shuts the PC down once no agent is working.
+  - [`despertador-limite`](jam-noctura/skills/despertador-limite/SKILL.md): wakes a session when its usage limit resets.
 
 </details>
 
@@ -302,20 +232,18 @@ Antigravity sends no telemetry, so totals that include it are marked "parcial".
 
 They come from [`orquestar/`](orquestar/) and are named `project-supervisor:<agent>`.
 
-| Agent | Model | Role |
-| --- | --- | --- |
-| [`explorador`](orquestar/agents/explorador.md) | Haiku, read-only | Finds code and summarizes files or web pages |
-| [`verificador`](orquestar/agents/verificador.md) | Haiku | Runs tests, lint or builds and reports the result |
-| [`mecanico`](orquestar/agents/mecanico.md) | Haiku | Applies fully specified mechanical edits |
-| [`ejecutor`](orquestar/agents/ejecutor.md) | Sonnet, medium effort | Implements a bounded change with its tests |
-| [`navegador`](orquestar/agents/navegador.md) | Sonnet, medium effort | Drives Chrome, and stops before submitting anything |
+- [`explorador`](orquestar/agents/explorador.md) (Haiku, read-only): finds code and summarizes files or web pages.
+- [`verificador`](orquestar/agents/verificador.md) (Haiku): runs tests, lint or builds and reports the result.
+- [`mecanico`](orquestar/agents/mecanico.md) (Haiku): applies fully specified mechanical edits.
+- [`ejecutor`](orquestar/agents/ejecutor.md) (Sonnet, medium effort): implements a bounded change with its tests.
+- [`navegador`](orquestar/agents/navegador.md) (Sonnet, medium effort): drives Chrome, and stops before submitting anything.
 
 </details>
 
 <details>
 <summary>Hooks and Orca plugin settings</summary>
 
-The Claude Code plugin installs hooks that load the project's intent when a session starts, copy the code indexes to a new worktree if you use them, order the handoff at 30 % of the context, and hold a turn that ends with a question you were not sent.
+The Claude Code plugin installs hooks that load the project's intent when a session starts, copy the code indexes to a new worktree if you use them, order the handoff at 30% of the context, and hold a turn once when it ends with a question you were not sent.
 
 [`supervisar-orca/`](supervisar-orca/README.md) is installed in Orca, not in Claude Code. It adds the questions panel, the timeline, a status bar counter, the bot relay and the stall watchdog. Its settings are `thresholdMinutes` (15), `dryRun` (on) and `botName` (`Supervisor`). Mirror: [Ranteck/supervisar-orca](https://github.com/Ranteck/supervisar-orca).
 
@@ -325,12 +253,16 @@ The Claude Code plugin installs hooks that load the project's intent when a sess
 
 Changes and pull requests go here. Each folder is published to its mirror from `main`, and a direct commit to a mirror breaks the sync.
 
+The tests use what [the workflow](.github/workflows/chequeos.yml) installs: `PyYAML` 6.0.3, `bubblewrap`, `ripgrep`, `systemd` and `zsh`.
+
 ```sh
 python3 tests/ci.py                    # everything CI runs
 python3 tests/ci.py supervisar/tests   # one folder or file
 ```
 
 A failed run is reported and does not block the merge.
+
+To change a diagram, edit its `.mmd` file in [`docs/readme/`](docs/readme/) and run `docs/readme/draw.sh`.
 
 ## License
 

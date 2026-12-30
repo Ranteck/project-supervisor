@@ -11,7 +11,7 @@ The [quick start](../../README.md#quick-start) installs the Claude Code plugin, 
 | Git hooks | Git and Python 3; approving a merge they refused also needs Linux with systemd |
 | Answers from the phone | The [Orca mobile app](https://orca.dev/docs/mobile) (beta) |
 | Quota reader and background mode | Linux with systemd |
-| Background mode | Also bubblewrap and the GitHub CLI |
+| Background mode | Also bubblewrap and the GitHub CLI (`gh`) |
 
 The project is developed on Linux. macOS and Windows are untested.
 
@@ -28,7 +28,7 @@ To edit the skills live, clone the repository and add the marketplace from that 
 
 ## Rules
 
-The rules live in [Ranteck/house-rules](https://github.com/Ranteck/house-rules) and not in the plugin, because `CLAUDE.md` imports them with `@`. The installer uses `~/.claude`; set `CLAUDE_CONFIG_DIR` for another profile.
+The rules live in [Ranteck/house-rules](https://github.com/Ranteck/house-rules) and not in the plugin, because `CLAUDE.md` imports them with `@`. The installer writes `HOUSE-RULES.md` and `AI-NATIVE-SDLC.md` in `~/.claude` and adds the two import lines to the `CLAUDE.md` there. Set `CLAUDE_CONFIG_DIR` for another profile.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Ranteck/house-rules/main/install.sh | sh
@@ -43,6 +43,12 @@ orca plugin install ranteck.supervisar-orca --json
 
 Orca answers each command with what it will allow and a fingerprint. Review it and run the command it gives you to approve.
 
+Then open the panel, "Preguntas pendientes" (pending questions), in Orca's right sidebar:
+
+```sh
+orca plugin open ranteck.supervisar-orca
+```
+
 The plugin also has a watchdog for stalled agents. It only writes to its log until you turn off `dryRun` in the plugin settings.
 
 ## Git hooks
@@ -53,13 +59,17 @@ These hooks refuse a merge that changes the agents' rules or existing tests, in 
 <scripts>/freno instalar
 ```
 
+To find `<scripts>`, run `claude plugin list --json`: the folder is inside the `installPath` of `project-supervisor`.
+
+The command also changes that repository's Git cleanup settings, so that Git keeps the history of the main branch that `metricas` reads.
+
 If it fails with `symbolic-ref`, the repository has no `origin/HEAD`. Name your main branch with `git config supervisar.principal <main branch>` and run it again.
 
 Run `freno instalar` again after every plugin update: the hooks hold the path of the scripts, and that path changes with each version.
 
-Normal merges and pushes work as before. A merge that changes protected files stops with «Falta OK vigente», and `git reset --merge` drops it. To approve it, follow [Merging by hand](../../supervisar/README.md#merging-by-hand), which needs the `supervisar-freno.socket` unit from [Setup](../../supervisar/README.md#setup).
+Normal merges and pushes work as before. A merge that changes protected files stops with "Falta OK vigente" (no current approval), and `git reset --merge` drops it. To approve it, follow [Merging by hand](../../supervisar/README.md#merging-by-hand), which needs the `supervisar-freno.socket` unit from [Setup](../../supervisar/README.md#setup). For a merge that edits or deletes tests, see [Touched tests](../../supervisar/README.md#touched-tests).
 
-Before you uninstall the plugin, run `<scripts>/freno desinstalar` in each repository. Without the script, the hooks refuse any commit on the main branch.
+Before you uninstall the plugin, run `<scripts>/freno desinstalar` in each repository, which also restores the cleanup settings. Without the script, the hooks refuse any commit on the main branch.
 
 ## Phone
 
@@ -69,10 +79,16 @@ Before you uninstall the plugin, run `<scripts>/freno desinstalar` in each repos
 
 The PC has to stay on. Each question the bot publishes uses some of your Claude quota.
 
+## Telegram
+
+Telegram can also carry the questions, but so far it has only been tested against a simulated server. Set it up with [Telegram questions](../../supervisar/README.md#telegram-questions).
+
 ## Quota reader
 
-A systemd timer reads the quota left in each provider every five minutes. Set it up with [Quota reader](../../supervisar/README.md#quota-reader-repartir).
+A systemd timer reads the quota left in each provider every five minutes. Without it, every quota counts as unknown and the first provider in the order gets the task. Set it up with [Quota reader](../../supervisar/README.md#quota-reader-repartir).
 
 ## Background mode
 
 Background mode is a pilot and takes manual setup: Git hooks, systemd units and a certification for each executor. Follow [Background projects](../../supervisar/README.md#background-projects).
+
+The sandbox does not start without `gh` installed, because it replaces it inside. You use `gh` yourself, logged in and outside the sandbox, to publish something an agent prepared, such as a release. The optional notice about a failed CI run on `main` uses it too.
