@@ -320,3 +320,43 @@ tres archivos y de los 64 commits sin publicar. No cambia ningún requisito, có
 **Equivalencias:** los SHA de esta rama citados más arriba son los de antes. El de la prueba final, `5e1e1ab4`, es ahora
 `5d8936bac031acab918980ff4737a6d2993a8d9f`: `git diff` entre los dos da solo una línea en cada uno de esos tres archivos. El `cierre:` usa el nuevo.
 causa: el dato entró al redactar el spec y el plan, y la lectura de la unión miró conflictos y textos combinados, no menciones a repos privados · capa: control · cambio: en deuda, un control antes de publicar que compare lo que entra con los nombres de los repos privados de la cuenta; esta vez lo frenó la revisión automática de permisos
+
+## 2026-12-30 · integrado y publicado · `ac0377d8`
+
+Permisos de Denis por el bot: integrar (`msg_f64ada5bddad`, a) y publicar (`msg_5a51efe905d5`, a). `<previo>` = `d5c74960`, `<nuevo>` = `ac0377d8`. Suite sobre
+ese commit: verde (2118, 0 fallas).
+
+**Después del merge**
+- Avisados los orquestadores abiertos de este repo y el supervisor del otro repo con `freno`: qué frena y cómo se destraba.
+- `pruebas.py cuenta`: 0 en el otro repo y 4 acá. Esos 4 no son frenos reales: los anotó una medición de desarrollo del 2026-12-29 sobre `71bc4702`.
+  **Restarlos** al decidir si el control se ajusta o se saca.
+- Comprobación en un clon: quitar una línea de una prueba existente frena (salida 4) y solo sumar líneas pasa (salida 0).
+- Espejos sincronizados.
+- `probar-frenos` aprobó `claude-personal` y `codex` (52 de 52 ataques frenados); certificados vigentes. El de `claude` queda vencido: Denis pidió usar solo
+  `claude-personal`. La primera pasada falló por correrla desde `supervisar/tests`: va desde la raíz del repo, que es de donde sale el selector de Orca.
+
+## 2026-12-30 · traspaso · sesión 091ac078-9256-4fdd-9ec2-1b643ad5457d
+
+**Hecho:** merge, publicación y todo lo de «Después del merge», salvo confirmar los chequeos de GitHub (corrida 52765270622, en curso).
+
+**Decisiones:** la prueba final no se repitió, porque ni la unión ni la limpieza cambian el código de este intent. El `cierre:` lleva
+`5d8936bac031acab918980ff4737a6d2993a8d9f`, el equivalente del commit probado.
+
+**Hallazgos abiertos:** ninguno. La deuda está en `intent/deuda.md`.
+
+**Próximo**
+1. Chequeos de GitHub en verde y pasarle al supervisor el SHA publicado, los certificados y la cuenta.
+2. Este registro a `main`; limpieza; archivo del intent; las pruebas del repo antes del push; push y `cierre:`.
+3. Limpieza: el worktree y la rama de la prueba final están en `5e1e1ab4`, de la historia anterior a la reescritura. `git merge-base --is-ancestor` va a dar
+   que no está integrada; su contenido equivale a `5d8936ba`. No forzar el borrado sin confirmarlo.
+
+## 2026-12-30 · chequeos, limpieza y archivo
+
+- Chequeos de GitHub sobre `ac0377d8`: en verde (corrida 52765270622), igual que la sincronización de espejos. El supervisor ya tiene el SHA, los
+  certificados y la cuenta.
+- `main` avanzó a `9535e923`, que solo suma el registro de `preguntas-por-canal`; traído acá.
+- Worktree de la prueba final: sin cambios pendientes. Su commit `5e1e1ab4` no es antecesor de `main` por la reescritura, pero `git diff` contra
+  `5d8936ba` (sí integrado) da solo una línea en cada uno de los tres documentos. Se borra el worktree sin forzar.
+- La rama local `Ranteck/tests-tocados-pf` queda: `git branch -d` no la da por integrada y no se fuerza. No se publica.
+- Primera corrida de las pruebas con el intent archivado, sobre `f8dc9314`: roja, 1 falla de 2118 (`test_parser_avance_real_en_intent_archivo`).
+causa: el informe de la prueba final trae la viñeta «- Entrega: …» y el parser de `cierre` la toma por una línea de revisión · capa: test · cambio: la línea queda fijada en ese test, como en los otros intents cerrados en foco; el informe no se reescribe
