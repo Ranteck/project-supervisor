@@ -590,3 +590,13 @@ Run `run_d428262c3856`, rama `fix/bot-espera`. Pasos 1 a 3 completos (código ha
 - **Falta también:** mirar el aviso dibujado en el panel, fijar el release y correr `tests/ci.py`.
 - **Limpieza al cerrar:** worktrees `bot-espera-adversario`, `bot-espera-concilio-a` y `bot-espera-concilio-b`. La rama del adversario tiene `3e66c421` (tests rojos de los riesgos
   aceptados), que a propósito no se integra. Los siete workers terminaron.
+
+## 2026-12-30 · enfoque nuevo para el aviso sin leer · sesión 5ecc1f68-4b4a-48d7-8df9-d271b9f2a82b · bot-espera
+
+- **La premisa del plan no vale en Orca 1.4.326.** Al renovar el chat, `orcad-server.js` corre primero `handOverRuns`, que pasa al Inicio nuevo los `handoff` y `question` sin cerrar y
+  vuelve a entregar los no leídos, y recién después `dropUnreadMail`, que descarta solo lo que quedó en el viejo.
+- **Visto en renovaciones reales:** `msg_0287d3893150` y `msg_157b89e166f7` se mandaron cuando el Inicio era otro y hoy figuran en el siguiente. Los dos estaban leídos;
+  el traspaso de uno sin leer está solo leído en el código. En las versiones anteriores de Orca no se comprobó.
+- **Decisión:** se saca `bot:mail` con su espera por turno, que falló en tres revisiones. Queda lo que pide el plan: si en esa pasada salió algo hacia el bot, el reinicio
+  automático espera a la siguiente. Es una marca en memoria que un envío rechazado no deshace; cuesta como mucho una lectura más.
+- **Cierra:** los tres puntos abiertos de `bot:mail` y la duda del aviso que sale con un turno abierto.
