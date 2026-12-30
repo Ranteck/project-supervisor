@@ -126,3 +126,12 @@
 - **`medir_resultado.py` aceptado e integrado.** Leí el script y lo corrí: da la base salvo la ventana de Codex (41 % sobre todo el período; el 46 % del intent
   arranca el 25 a las 22:52, cuando volvió a tener cuota) y una entrega más. Le cambié una cosa: contaba juntas las esperas seguidas de un run (6) y el umbral
   del intent sale de contarlas de a una (8 de 527). A las dos semanas se compara contra 41 %, que es el mismo cálculo. Sigue el adversario.
+- **Adversario** (`ctx_3008faf9ca47`, commit `39e0b126`): siete fallas y 22 mutantes, 5 sobrevivían. Verificado contra lo real: 1162 líneas del registro, ninguna
+  malformada; las lecturas con una sola ventana son solo de `agy-claude-gpt` con la semana en 0.
+  - Aplicado (`0d229562`): una lectura sin alguna de las dos ventanas es «desconocida». Quedan su test y los cinco que matan los mutantes.
+  - Riesgo aceptado: las cinco que piden una línea corrupta o escrita a mano (hora sin zona, id o tipo que no es texto, reserva duplicada). El
+    registro lo escribe solo `anotar`; se repara borrando la línea. Sus tests en rojo no entraron.
+  - Descartado: relanzar una segunda parte sin run conocido. El registro dice que era segunda y `encargos/paso-1.md` manda que siga siéndolo.
+  - Riesgo aceptado del traspaso, medido: una primera parte muerta y reemplazada en otra cuenta sin `--retry-of` deja que la próxima cruzada de ese run
+    salga con hasta 34 / 6 de menos en Codex y 15 / 0,9 en Claude. Con `--retry-of` no pasa.
+- Suite completa con `main` adentro: 2015 en verde.
