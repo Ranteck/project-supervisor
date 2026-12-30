@@ -16,9 +16,6 @@ REPO = BASE.parents[1]
 SCRIPTS_DIR = REPO / "supervisar" / "skills" / "supervisar" / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
-import control  # noqa: E402
-
-ESTADO = control._cargar_estado()
 
 
 def _cargar_medir():
@@ -48,21 +45,6 @@ def _decl(pid: str, pref: str = "a", ts: str = "2027-01-10T10:00:00Z") -> dict:
 
 def _env(pid: str, msg_id: str, ts: str = "2027-01-10T10:00:01Z", reemplaza: str | None = None) -> dict:
     return {"evento": "enviada", "id": pid, "ts": ts, "msg_id": msg_id, "reemplaza": reemplaza}
-
-
-def _msg(msg_id: str, subject: str, body: str, created_at: str, *, thread_id: str | None = None) -> dict:
-    row = {
-        "id": msg_id,
-        "created_at": created_at,
-        "subject": subject,
-        "body": body,
-        "from_handle": "term_orq",
-        "to_handle": "run:run_sup",
-        "sequence": 1,
-    }
-    if thread_id is not None:
-        row["thread_id"] = thread_id
-    return row
 
 
 class AdversarioMedirTest(unittest.TestCase):
