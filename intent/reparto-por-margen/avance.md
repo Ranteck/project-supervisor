@@ -109,3 +109,10 @@
   esa cuenta se toma como segunda y pide menos. Sigue la definición del plan; que el adversario del paso 4 lo mida.
 - **Pendientes:** avisar a `run_4177a13af271` cuando `reservar` y `cerrar` estén en `main`. Sin workers activos ni despertadores. Sin push.
 - **Lo próximo:** escribir el brief del paso 2 y despacharlo con `--parent task_fe3342a24a70`; después, el paso 4.
+
+## 2026-12-30 · ejecución · sesión 3c3857ef-c22d-4749-aca2-8f70c96758f2
+- Denis contestó `msg_64987bd2f5da` con texto libre: «1. Cualquiera de los 3 puede opinar, que haya pasado menos. Puedo apruebo todo». No es una
+  opción y cambia quién es el tercero, así que no autoriza: repregunté en `msg_ad0c529c8ce7`. Con `a`, sigue lo previsto para el paso 3; con `b`,
+  escribir el texto nuevo y volver a pedir el OK.
+- Brief del paso 2 en `encargos/paso-2.md`. Precisiones (criterio del orquestador): un rechazo de `reservar` no anota `espera`, que mide workers;
+  una ventana ausente o ya renovada también es `cuota_desconocida`; `cerrar` solo acepta reservas de integridad.
