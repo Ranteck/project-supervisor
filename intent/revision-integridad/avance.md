@@ -125,3 +125,11 @@ toca, y el paso 1 solo ya las había pasado (2200 en total, 0 fallas).
 **Sin verificar.** Una corrida real de `codex exec`, `repartir reservar` y `cerrar` reales, `gh` real y la corrida desde `aislado`.
 
 **Lo próximo.** Lanzar los pasos 3 (`task_925b39fb23f5`) y 5 (`task_f17f1f78e662`) en paralelo; después el 4.
+
+## 2026-12-30 · pasos 3 y 5 lanzados · sesión 65d88d3d-ae18-4749-aede-cc706c46c63d
+
+Interfaz entre los dos en `decisiones/3-interfaz-modulos.md` («Pasos 3 y 5, en paralelo»): un módulo propio para cada uno. Paso 3:
+`ctx_f6e1da273a86`, rama `Ranteck/ri-paso-3`, Gemini. Paso 5: `ctx_41830a21c6bf`, rama `Ranteck/ri-paso-5`, Sonnet en la cuenta
+personal. Así no salen los dos de la misma cuota: a Gemini le quedaba 27 % de la semana y a la personal, 57 %.
+
+La salida en tres grupos (REQ-10), que el plan pone en el paso 3, la hace el 5: está en `integridad_correr.py`.
