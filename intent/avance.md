@@ -602,3 +602,20 @@ Run `run_d428262c3856`, rama `fix/bot-espera`. Pasos 1 a 3 completos (código ha
   permanente retendría las preguntas sin límite.
 - **Cierra:** los tres puntos abiertos de `bot:mail` y la duda del aviso que sale con un turno abierto.
 - **Pruebas tocadas:** quedan las tres del plan; `adversario-bot-como-panel.test.ts` volvió a la versión de `main`.
+
+## 2026-12-30 · traspaso · sesión 5ecc1f68-4b4a-48d7-8df9-d271b9f2a82b · bot-espera
+
+Run `run_d428262c3856`, paso 4 (`task_acf4bea462bc`) en curso. Código en `f8613597`; `origin/main` sin commits nuevos al 30/12 13:43. Sin pushear.
+
+- **Hecho:** los dos arreglos de la sección anterior, con el diff leído. El worker informó 1090 de 1090 pruebas en verde.
+- **Audits del aviso nuevo del panel:** `unslop-anything`, `unslop` e `impeccable` sin hallazgos en lo que cambia esta rama. El detector de `unslop-anything` marca dos «·» en líneas que ya
+  estaban en `main` (`panel.tsx:937`, `panel.check.ts:40`): no se tocan. **No se vio dibujado:** `orca plugin shot --scenario` pide la ventana de Orca oculta o minimizada, y no se le pide a Denis.
+- **Workers activos, sobre `dd5b276d` (no relanzar):** revisor de las tres pruebas tocadas, `ctx_5bff818a0d2d`, en `bot-espera-concilio-b`; adversario, `ctx_f7d5f9f7418b`, en `bot-espera-concilio-a`.
+- **Sin confirmar por el orquestador:** la suite completa sobre `f8613597`; mi corrida no había terminado al traspasar. Correr `orca plugin test supervisar-orca` antes de dar por aceptado el arreglo.
+- **Lo próximo:**
+  1. Con la entrega del revisor: `pruebas.py destrabar --worker ctx_5bff818a0d2d`.
+  2. Con la del adversario: verificar cada falla en el código, registrar con `hallazgo revision` y arreglar las `importante`. Riesgos ya aceptados: en la sección del traspaso anterior.
+  3. Paso 5: traer `main` si avanzó, fijar el release en `supervisar/orca-catalog.json` (después del último commit que toque `supervisar-orca/`), `tests/ci.py` completo y `pruebas.py mirar`.
+  4. Paso 6: turno de `main` al supervisor, `freno comprobar` y merge; después, lo de «Entrega» del plan.
+- **Riesgo para contar al cerrar:** en versiones de Orca anteriores a la 1.4.326 no se comprobó el traspaso de avisos; el plugin admite desde la 1.4.306.
+- **Limpieza al cerrar:** `bot-espera-adversario`, `bot-espera-concilio-a` y `bot-espera-concilio-b`; los dos últimos están con HEAD suelto.
