@@ -1,0 +1,13 @@
+# Activar:
+# systemctl --user link <ruta del .service>
+# systemctl --user enable --now <ruta del .timer>
+
+[Unit]
+Description=Mide la prueba de preguntas de producto y avisa al llegar a 20 o al 2027-02-15
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Proyectos/project-supervisor
+Environment=PATH=%h/.config/orca/linux-orca-cli-shim:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/env python3 %h/Proyectos/project-supervisor/intent/preguntas-de-producto/medir.py --avisar
+TimeoutStartSec=90

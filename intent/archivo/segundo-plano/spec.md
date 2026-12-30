@@ -14,7 +14,7 @@ Salvo REQ-1, REQ-2, REQ-6 y REQ-10, todo vale solo en segundo plano.
   Si vuelve a foco, lo que falta aprobar lo firma él. Origen: `## Cambios`, «la decisión humana es el
   intent».
 - REQ-4 MUST: el intent llega con todas sus preguntas en una tanda cerrada, cada una con su
-  recomendada. «Todas las recomendadas» vale solo para las abiertas y sin conflicto de esa tanda, y no
+  recomendada.[^pdp-req4] «Todas las recomendadas» vale solo para las abiertas y sin conflicto de esa tanda, y no
   da el OK de un freno. Aprobar el intent es una respuesta aparte. Origen: Resultado, «una sola tanda».
 - REQ-5 MUST: el orquestador firma spec y plan, sin otra firma de Denis, solo con el veredicto
   positivo de un revisor con contexto fresco, ajeno al autor, sobre esa versión exacta. El artefacto
@@ -95,3 +95,5 @@ Salvo REQ-1, REQ-2, REQ-6 y REQ-10, todo vale solo en segundo plano.
   texto antes de tocarlos.
 - **Playbook:** se aparta de él en quién aprueba el spec (`## Cambios` del intent).
 - **Cuota:** cada spec y plan suma una revisión.
+
+[^pdp-req4]: Enmendado por `intent/preguntas-de-producto/spec.md` (REQ-8): las preguntas de producto de la tanda van sin marca recomendada, «todas las recomendadas» no las contesta y se indica cuántas faltan.
