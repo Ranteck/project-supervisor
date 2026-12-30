@@ -94,3 +94,12 @@
 - **Pruebas que cambiaron por lo pedido:** la fecha de corte de `test_medir.py` (hora local) y dos asserts de `test_preguntar_producto.py`
   (opciones por stderr y rechazo de Orca).
 - **E154 a E156** con la regla final: 6 de 6, dos rondas.
+
+## 2026-12-30 · concilio del diff final
+
+- **Gemini:** aprobado con cambios. **Opus 5.5** (en lugar de Codex, sin cuota) se cortó por cuota sin veredicto, pero dejó un caso que se
+  reprodujo: si Denis pide la preferida en la pestaña y después la elige, contaba como elección limpia. Todo en `r_841c1512b80f`.
+- **Arreglos despachados** desde 622399ee: `ctx_de7212bfbd00`, worktree `pdp-arreglo-concilio`.
+- **Falta el segundo veredicto:** Codex, sobre el diff ya arreglado, a las 16:02 (despertador de esta sesión). Después, la prueba final.
+- `pruebas.py mirar` no frena.
+- **Riesgo aceptado:** otro texto libre en la pestaña («no entiendo») que termina en un reenvío no se cuenta como vuelta: no deja rastro en el buzón.
