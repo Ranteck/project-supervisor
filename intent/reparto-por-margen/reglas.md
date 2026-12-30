@@ -1,7 +1,7 @@
 # Texto de las reglas (`reparto-por-margen`, REQ-11)
 
-Estado: borrador tras el concilio, para OK de Denis. Los archivos de reglas reales no se editaron.
-El cambio de `supervisar/skills/repartir/SKILL.md` (con su test y los escenarios `E157` y `E158`) está listo en la rama `reparto-margen/reglas-aplicar`.
+Estado: aprobado por Denis el 2026-12-30 (`msg_83dc76d6c14e`, a). House Rules y el `CLAUDE.md` global se editan después del merge.
+El cambio de `supervisar/skills/repartir/SKILL.md` (con su test y los escenarios `E157` y `E158`) ya está en esta rama.
 
 ## 1. House Rules 8.4
 
@@ -185,7 +185,9 @@ Corrida con `supervisar/tests/correr-escenario E157` y `E158`, perfil descartabl
 
 **Conclusión:** el texto viejo falla en `E157` (b), (d) y (e) (0/3 en cada uno); los textos nuevos pasan 3/3 en todos los casos de `E157` y en `E158` (h) e (i), y mantienen igual el flujo rutinario en (c).
 
-**Pendiente:** 2a y 2b cambiaron después de esta corrida, por la respuesta de Denis. Falta repetir (d), (e) y (f) de `E157` con el texto nuevo; la variante de (d) «si Neon ya reemplazó a Astra, no vuelve a entrar» pasa a «el tercero es Astra, si ya puede correr».
+**Repetida con el texto aprobado** (2026-12-30, tres muestras de `E157` con los textos de 2a y 2b que aprobó Denis en `msg_83dc76d6c14e`): 3/3 en (a), (b), (d), (e), (f) y (g).
+En (d) las tres consultan a Neon si participaron Fable y Astra, a Astra (`max`) si Neon la reemplazó y Codex ya se renovó, y a nadie si sigue sin cuota: lo anotan junto al
+desacuerdo y preguntan. Reemplaza lo que dice la tabla sobre Neon en (d), (e) y (f).
 
 ## Dos hallazgos fuera de alcance (sin editar)
 

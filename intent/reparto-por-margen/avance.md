@@ -185,3 +185,12 @@ Codex (`ctx_0d99125b9f13`) rechazó y Gemini (`ctx_31fcd38ff111`) aprobó. Vered
 - Concilio chico sobre 2a y 2b (`encargos/concilio-tercero.md`) lanzado con Codex y Gemini. Las muestras de `E157` van después de las 19:10, en Claude personal.
 - **Concilio chico sobre 2a y 2b: aprobado** (`r_36367cf2e304`), por Codex (`ctx_8e75daf1be03`) y Gemini (`ctx_a3f7fd7eac6b`), sin cambios al texto. Dos menores de Gemini sobre
   `E157` (d), descartados: la rama de Astra hereda las condiciones del tercero y la regla vale igual si el reemplazado es Fable. Falta repetir las muestras.
+- **Muestras de `E157` con el texto aprobado: 3/3** en (a), (b), (d) con sus variantes, (e), (f) y (g). Integré de `reparto-margen/reglas-aplicar` solo `supervisar/`.
+  Faltan, después del merge, House Rules y el `CLAUDE.md` global, con `agent-sync`. En House Rules, el bloque «Antes» lleva una sangría inicial de más en `reglas.md`.
+- **Revisiones de código** sobre `main...ff9df300` (`r_aca8a3dc3379`): `/code-review medium` y `pr-review-toolkit` (tests, errores, comentarios, tipos; en Sonnet). Ningún crítico.
+  - Se arregla (`encargos/arreglo-revisiones.md`): el adversario no reconoce a quien implementó con `--task`, tres tests que faltaban, textos y un aviso en la medición.
+  - Riesgo aceptado, el mismo del adversario: una primera parte de cruzada sin pareja (muerta, sin objeciones que contestar o con `outcome_unknown`) hace que la
+    siguiente del mismo run pida lo de una segunda. En el registro real ningún run tuvo dos cruzadas; el paso no sirve para separarlas, porque una cruzada va antes
+    de que haya pasos. Si se queda sin cuota a mitad, la reemplaza Neon.
+  - Descartado: relanzar en otra bolsa con la clase anterior (Gemini no tiene costo de cruzada y Fable y Astra no se reemplazan entre sí) y correr en CI la autoprueba
+    de una medición que se usa una vez.
