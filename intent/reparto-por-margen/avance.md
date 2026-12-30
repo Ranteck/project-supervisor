@@ -121,3 +121,5 @@
 - **Paso 2 aceptado e integrado** (`d5048e7b`, por cherry-pick) y `main` traída (`19640fca`). Leí el diff entero; 2009 tests en verde (`correr_suite.sh`) y
   `readme.sh`. Sin probar con una corrida real de integridad.
 - Paso 4: briefs del adversario y de `medir_resultado.py` en `encargos/`. Concilio, `/code-review` y `pr-review-toolkit` van después, sobre el código ya arreglado.
+- Lanzados en paralelo: adversario `ctx_3008faf9ca47` (Codex, elegido por la regla vigente: tiene que ser de otra familia que Gemini, autor de los pasos 1 y 2;
+  con los mínimos nuevos Codex no llegaba y habría que esperar) y `medir_resultado.py` `ctx_71b8ada98aac` (Gemini). Worktrees `reparto-margen-p4-adv` y `-p4-medir`.
