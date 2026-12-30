@@ -153,3 +153,8 @@ Codex (`ctx_0d99125b9f13`) rechazó y Gemini (`ctx_31fcd38ff111`) aprobó. Vered
 - **Riesgo aceptado:**
   - relanzar enseguida una primera parte fallida cuenta su costo dos veces, hasta la próxima lectura (5 minutos): pregunta de más, no gasta de más;
   - una copia vieja de `repartir` no ve las reservas de integridad. Al avisar a `run_4177a13af271`, pedirle que no reserve hasta que el merge esté en la carpeta principal.
+- **Arreglo del concilio aceptado e integrado** (`0ce0cc29`, de `ctx_61949225a58c`). Leí el diff. Cambió dos pruebas viejas de terminal reusada de `bajo` a `medio`:
+  reusan Sonnet medium (REQ-1 y REQ-2). El worker corrió 2018 tests en verde.
+- **Paso 3:** Denis contestó `msg_ad0c529c8ce7` con «Neon pero lo mismo aplica a los otros». Con la anterior, se entiende que el tercero es el que no participó, de
+  los tres. No es una opción exacta y cambia 2a y 2b de `reglas.md`: los reescribí y repregunto con el texto nuevo. Antes de aplicar falta, además del OK, repetir
+  E157 (d), (e) y (f) y un concilio chico sobre esas dos frases; corren en Claude personal, después de las 19:10.

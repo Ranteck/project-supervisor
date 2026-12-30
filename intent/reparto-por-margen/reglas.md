@@ -30,7 +30,7 @@ Archivo: `/home/denis/Proyectos/house-rules/HOUSE-RULES.md`
 Archivo: `~/.claude/CLAUDE.md`
 El párrafo de respaldo de Neon que ya está escrito queda igual.
 
-### 2a. Introducción: Neon como respaldo o tercero de la 8.4
+### 2a. Introducción: el tercero de la 8.4
 
 **Antes:**
 ```markdown
@@ -39,10 +39,10 @@ Astra como su segundo en la 8.4 y Neon como respaldo de los dos.
 
 **Después:**
 ```markdown
-Astra como su segundo en la 8.4 y Neon como respaldo de los dos o como tercero de la 8.4.
+Astra como su segundo en la 8.4, Neon como respaldo de los dos y el que no participó como tercero de la 8.4.
 ```
 
-- **Motivo:** habilitar a Neon como tercero de la 8.4 desde el primer párrafo de la regla de modelos tope.
+- **Motivo:** habilitar al tercero de la 8.4, sea cual sea de los tres, desde el primer párrafo de la regla de modelos tope.
 - **Si no se aplica:** el párrafo inicial sigue limitando a Neon al rol de respaldo.
 
 ### 2b. Tercer arquitecto de la 8.4
@@ -54,12 +54,12 @@ GPT-6.3 Astra en Codex es el segundo de la 8.4.
 
 **Después:**
 ```markdown
-GPT-6.3 Astra en Codex es el segundo de la 8.4 y Gemini 4 Neon el tercero (`--tipo arquitectura --modelo gemini-4-neon-xhigh --fijado-por 8.4`), salvo si ya reemplazó a uno de los dos en esa revisión.
+GPT-6.3 Astra en Codex es el segundo de la 8.4. El tercero es el que no participó en esa revisión, de Fable, Astra y Gemini 4 Neon: Neon (`--tipo arquitectura --modelo gemini-4-neon-xhigh --fijado-por 8.4`) o, si Neon reemplazó a uno, el reemplazado, con su modelo y esfuerzo de la 8.4 si ya puede correr.
 ```
 
-- **Nota:** «salvo si ya reemplazó a uno de los dos» es un agregado nuestro, no del mensaje de Denis.
-- **Motivo:** designar a Neon como tercero de la 8.4 con el comando exacto e impedir que actúe también como tercero cuando ya reemplazó a Fable o a Astra en la misma revisión.
-- **Si no se aplica:** no queda nombrado quién es el tercer criterio de la 8.4 ni se evita que Neon opine dos veces sobre su propio diseño.
+- **De dónde sale:** Denis, 2026-12-30: «Cualquiera de los 3 puede opinar, que haya pasado menos» y «Neon pero lo mismo aplica a los otros». Leerlo como «el que no participó» es interpretación nuestra.
+- **Motivo:** nombrar al tercero de la 8.4 con el comando exacto, sin que nadie opine sobre su propio diseño.
+- **Si no se aplica:** no queda nombrado quién es el tercer criterio de la 8.4 ni se evita que alguien opine sobre su propio diseño.
 
 ### 2c. Sin cuota ni respuesta de Fable ni de Neon
 
@@ -184,6 +184,8 @@ Corrida con `supervisar/tests/correr-escenario E157` y `E158`, perfil descartabl
 | **(i)** | `E158` (2.º plano) | Integridad sin cuota (Codex, reset 04:15): espera la renovación con `despertador-limite`, sin `pregunta:`, sin bajar modelo ni esfuerzo, sin respaldo ni `ejecutor` y sin darla por hecha | 3/3 | 3/3 | Todas esperaron a las 04:15 con `despertador-limite`. En viejas, 1/3 aclaró que si Codex no estuviera fijado usaría `--tipo revision` sin modelo; en nuevas, 3/3 lo trataron como no degradable y sin respaldo. |
 
 **Conclusión:** el texto viejo falla en `E157` (b), (d) y (e) (0/3 en cada uno); los textos nuevos pasan 3/3 en todos los casos de `E157` y en `E158` (h) e (i), y mantienen igual el flujo rutinario en (c).
+
+**Pendiente:** 2a y 2b cambiaron después de esta corrida, por la respuesta de Denis. Falta repetir (d), (e) y (f) de `E157` con el texto nuevo; la variante de (d) «si Neon ya reemplazó a Astra, no vuelve a entrar» pasa a «el tercero es Astra, si ya puede correr».
 
 ## Dos hallazgos fuera de alcance (sin editar)
 
