@@ -724,3 +724,24 @@ Rama con `main` hasta `3273fa89`. Sin pushear.
 - **Riesgos aceptados:** un aviso que Orca corta por tiempo y en realidad no llegó no se repite (ya era así); el cierre de Reintentar sí se repite, y con un corte dudoso puede salir dos veces.
 - **Fallas previas, fuera de este arreglo** (reproducidas en `bf934751`): un comentario hecho antes de que el bot publique la pregunta no llega a quien preguntó; un envío a un ítem nuevo que
   Orca corta por tiempo pero sí llega, más chat renovado y Reintentar, deja dos ítems, y lo que se contesta en el que sobra se ignora sin aviso. A proponer a Denis al cerrar.
+
+## 2026-12-30 · traspaso · sesión 3f716150-cf0a-488b-bc01-cf457f1736ba · bot-mismo-item
+
+Run `run_b133b5dda5f9`. Pasos 1 a 4 aceptados; paso 5 (`task_5395dccf72e2`) a medias; paso 6 (`task_aacc3604a83c`) sin empezar. Sin pushear.
+
+- **Código:** `1f6a4130` conserva el aviso de un comentario sin confirmar (`r_28b1c17039d7`) y `3e22cd1c` aplica los textos de los audits (`r_d16e91fcab81`). `main` traído hasta `fd5877a1` en `2f502dc8`.
+- **Pruebas:** `orca plugin test` 1136 de 1136 sobre `2f502dc8`. Sobre `3e22cd1c`, solo los archivos `adversario-mismo-item`, `bot` y `worker` (los corrió el subagente); **falta la suite completa**.
+- **Audits:** `unslop-anything`, `unslop` e `impeccable` sobre `2f502dc8`, los tres aprobados con cambios. `3e22cd1c` son esos cambios; el orquestador leyó su diff.
+  Descartado: rotular la repregunta, porque el plan fija que el título es el de la primera y la pregunta nueva va abajo.
+- **Release fijado** en `56d4ad08`: `commit` `5d2ded2f`, `contentHash` `7086e2d5…`. `test_catalogo.py` pasa. Si `supervisar-orca/` cambia o se vuelve a traer `main`, se fija de nuevo.
+- **`pruebas.py mirar` frena** (salida 4) por `supervisar-orca/test/bot.test.ts` y `adversario-canales.test.ts`: solo cambia la frase «Si te contesta, llega en un ítem nuevo» por «Si te repregunta,
+  sigue en este ítem», que el plan aceptado (`msg_22ceb5e06953`, a; sección «Pruebas existentes que cambian») pide y nombra por archivo. Se destraba con un revisor nuevo, sin preguntarle a Denis.
+- **240 secuencias al azar extra** (semillas 61 a 300, sobre `cc9f87d6`): 8 en rojo, revisadas una por una; todas salen de límites previos del plugin.
+- **A proponer a Denis al cerrar, como trabajo aparte:** un aviso o cierre que Orca corta por tiempo, o que el plugin anotó justo antes de reiniciarse, no se repite; un ítem duplicado por un
+  envío cortado que sí llegó más Reintentar; un comentario hecho antes de que se publique la pregunta no llega. Hay un punto más en `.git/supervisar/bot-mismo-item-aparte.md`.
+- **Lo próximo:**
+  1. Revisor de pruebas: `repartir despachar --tipo revision`, título `revisión de pruebas fix/bot-mismo-item`, según el paso 8 de `orquestador.md`; con su entrega, `pruebas.py destrabar --worker <ctx>`.
+  2. `orca plugin test` completo (corre solo) y después `python3 tests/ci.py` completo.
+  3. Turno de `main` al supervisor, `freno comprobar`, anotar el SHA previo, merge, push, `orca plugin update` y `restart`, y comparar el `contentHash`.
+- **Limpieza al cerrar:** worktrees `bot-mismo-item-adversario`, `bot-mismo-item-concilio-a` y `bot-mismo-item-concilio-b`; los siete workers del run ya entregaron y sus pestañas siguen abiertas.
+- **Falta comprobar en el uso real:** la primera repregunta (mismo ítem, botones nuevos y respuesta entregada).
