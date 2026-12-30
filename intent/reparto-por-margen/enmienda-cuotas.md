@@ -1,5 +1,5 @@
 # Enmienda de cuotas al intent
-2026-12-30 · Estado: propuesta; vale cuando Denis conteste `a` a la pregunta que figura en `intent.md`.
+2026-12-30 · Estado: aceptada por Denis (`msg_89d2b54d7c1b`, a) y pasada a `intent.md`.
 
 ## Texto de Denis (textual, recibido por el supervisor)
 > ENMIENDA: PRIORIDAD Y RESERVA DE CUOTAS

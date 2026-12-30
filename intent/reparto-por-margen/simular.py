@@ -58,7 +58,7 @@ def corre(regla,g,reserva,conc=False,propio=None):
                     if n not in bb or (b=='claude-personal' and not d['sonnet_alcanza']): continue
                     m=dict(C['niveles'][n]['minimo'])
                     if b=='claude-personal': m={v:max(m[v],MP[v]) if propio is None else MP[v] for v in m}
-                    if b=='codex' and reserva: m={v:max(m[v],reserva[v]) for v in m}
+                    if b=='codex' and reserva: r=reserva.get(n,reserva); m={v:max(m[v],r[v]) for v in m}
                     if all((l:=libre(b,v,t)) is None or l>=m[v] for v in m): ok.append(b)
                 if ok:
                     el=ok[0] if regla=='orden' else max(ok,key=lambda b:PUNT[regla](b,t,libre,margen,ritmo,hist))
@@ -66,7 +66,7 @@ def corre(regla,g,reserva,conc=False,propio=None):
             if el is None: espera+=1; el='espera'
             igual+=el==act
         if conc and act=='codex' and d['tipo'].startswith('concilio') and not d.get('fijado_por'):
-            n=tipo['nivel'];m={v:max(C['niveles'][n]['minimo'][v],reserva[v]) for v in W}
+            n=tipo['nivel'];r=reserva.get(n,reserva);m={v:max(C['niveles'][n]['minimo'][v],r[v]) for v in W}
             if any((l:=libre('codex',v,t)) is not None and l<m[v] for v in W):
                 p=MP
                 el='claude-personal' if d['sonnet_alcanza'] and all((l:=libre('claude-personal',v,t)) is None or l>=max(p[v],C['niveles'][n]['minimo'][v]) for v in W) else 'espera'
@@ -84,7 +84,7 @@ def corre(regla,g,reserva,conc=False,propio=None):
         h=[100 if x is None else x for x in h]; s=[100 if x is None else x for x in s]
         out[b]=(min(s),round(100*sum(x<10 for x in s)/len(s)),round(100*sum(x<35 for x in h)/len(h)),round(100*sum(x<=1 for x in h)/len(h)))
     n=len(D); x=out
-    print(f"{regla:8} {str(reserva and tuple(reserva.values())):9} conc={int(conc)} codex {cuenta['codex']:3} ({100*cuenta['codex']/n:.0f}%) claude {cuenta['claude-personal']:3} gem {cuenta['gemini']:3} agy {cuenta['agy-claude-gpt']} esp {cuenta['espera']:2} | cx5h<35 {x['codex'][2]:2}% cxsem {smin(libre):.0f} gemsem {x['gemini'][0]:.0f} gem5h<35 {x['gemini'][2]}% cl5h<35 {x['claude-personal'][2]}% cl5h<21 {bajo(libre)}%",{k:v for k,v in cuenta.items() if 'conc' in k})
+    print(f"{regla:8} {str(reserva and ('por nivel' if 'medio' in reserva else tuple(reserva.values()))):9} conc={int(conc)} codex {cuenta['codex']:3} ({100*cuenta['codex']/n:.0f}%) claude {cuenta['claude-personal']:3} gem {cuenta['gemini']:3} agy {cuenta['agy-claude-gpt']} esp {cuenta['espera']:2} | cx5h<35 {x['codex'][2]:2}% cxsem {smin(libre):.0f} gemsem {x['gemini'][0]:.0f} gem5h<35 {x['gemini'][2]}% cl5h<35 {x['claude-personal'][2]}% cl5h<21 {bajo(libre)}%",{k:v for k,v in cuenta.items() if 'conc' in k})
 def bajo(libre):
     z=[a for a in T['claude-personal'] if a>=D[0]['t']]; return round(100*sum((libre('claude-personal','5h',a) or 0)<21 for a in z)/len(z))
 def smin(libre):
@@ -116,7 +116,14 @@ def enmienda(t):
     for cx in (50,64):
         for r in ('claude1','margen'):
             for cl in (22,35,50): print('  margen propio de claude',cl,end=' '); corre(r,g,{'5h':cx,'semana':40},True,{'5h':cl,'semana':10})
+def spec(t):
+    """Mínimo de Codex = cruzada (38/6) + integridad (14/2) + gasto medido de ese nivel; Claude = cruzada (21) + worker (3)."""
+    print('== spec, mínimos por nivel:',t)
+    g={k:dict(v) for k,v in g1.items()}; g['claude-personal']={'5h':.6,'semana':.05}
+    cx={n:{v:{'5h':52,'semana':8}[v]+C['niveles'][n]['gasto'][v] for v in W} for n in ('bajo','medio','alto')}
+    for cl in (24,35): print('  mínimo de claude',cl,end=' '); corre('claude1',g,cx,True,{'5h':cl,'semana':10})
 enmienda('renovaciones reales')
+spec('renovaciones reales')
 tanda('renovaciones reales')
 print('=== SIN RENOVACIONES SEMANALES ADELANTADAS (solo en su fecha)')
 for b in B:
@@ -136,4 +143,5 @@ RES={b:{v:[c for (a,wa),(c,wc) in zip(Q[b],Q[b][1:]) if v in wa and v in wc and 
 D=[d for d in D if d['t']>=ini];print('despachos',len(D),collections.Counter(d['bolsa'] for d in D))
 
 enmienda('sin renovaciones adelantadas')
+spec('sin renovaciones adelantadas')
 tanda('sin renovaciones adelantadas')

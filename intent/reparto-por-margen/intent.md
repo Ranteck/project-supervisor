@@ -3,46 +3,43 @@ Autor: Denis · Estado: aceptado · Fecha: 2026-12-30
 
 ## Problema
 La revisión de integridad (`intent/revision-integridad/`) va a gastar la misma cuota de Codex que los workers. Denis:
-«al sumar esto, habría que bajar la carga de codecs en el uso de los workers. Refuerza el uso de los workers en función
-del contexto o cuota que le queda» («codecs» es Codex).
+«habría que bajar la carga de codecs en el uso de los workers. Refuerza el uso de los workers en función del contexto o
+cuota que le queda» («codecs» es Codex). Y que lo rutinario no agote la cuota del Concilio de arquitectura.
 
-Hoy `repartir` sigue un orden fijo, aunque a otra bolsa le sobre cuota. Del 25 al 30 de diciembre, la ventana de 5
-horas de Codex estuvo el 46 % del tiempo bajo el 35 % que esa revisión necesita (`medicion.md`).
+Hoy `repartir` sigue un orden fijo, con umbrales medidos solo en Codex (`medicion.md`).
 
 ## Resultado esperado
-- Los workers dejan cuota de Codex libre para la revisión de integridad, en la semana y en la ventana de 5 horas.
-- Entre las bolsas que pueden hacer la tarea, `repartir` elige según cuánto le queda a cada una y cuándo se renueva.
-- Lo decide el código, sin gastar tokens, y registra el motivo.
+- **Prioridad:** primero el Concilio de arquitectura (Fable en Claude personal, Astra Max en Codex), después la revisión
+  de integridad y al final lo rutinario, workers incluidos.
+- **Reserva por cuenta:** los workers dejan lugar para una revisión cruzada entera y, en Codex, para una de integridad,
+  que no arranca si usaría la reserva del Concilio.
+- **Elección:** Claude personal primero mientras quede esa reserva; si no, entre las demás según cuánto les queda y cuándo
+  se renuevan. Lo decide el código y registra el motivo.
+- **Sin cuota para una revisión crítica:** se informa y se espera a Denis, sin bajar de modelo en silencio.
 
-Se mira a las dos semanas (umbrales del orquestador):
+A las dos semanas (umbrales provisorios del orquestador):
 - Codex recibe 14 % de los despachos o menos; hoy, 17 %.
-- Su ventana de 5 horas está bajo 35 % hasta el 32 % del tiempo.
-- Las esperas por cuota, sin contar arquitectura, no pasan del 3 % de los despachos; hoy, 1,5 %.
+- Su ventana de 5 horas está bajo 35 % el 32 % del tiempo o menos.
+- Las esperas por cuota, sin arquitectura, no pasan del 3 %; hoy, 1,5 %.
 
 ## Usuarios y sistemas afectados
-Denis y todo proyecto que use `repartir`; la revisión de integridad.
+Denis, todo proyecto que use `repartir` y la revisión de integridad.
 
 ## Restricciones
-- Cambia el orden que Denis aceptó en `intent/archivo/reparto-por-cuota/` (REQ-5): Claude personal deja de ir siempre
-  primero. Conserva su margen propio.
+- Cada umbral sale de lo medido en esa cuenta o va como provisorio.
+- Claude personal conserva su margen propio.
 - Siguen igual: un modelo fijado no se sustituye, la dificultad decide si Sonnet alcanza y una lectura fallida es
   «desconocida».
 - Va a `main` antes de que la revisión de integridad empiece a frenar.
-- Cambia reglas de agentes: concilio y OK aparte de Denis.
+- Cambia cuatro reglas de agentes (`enmienda-cuotas.md`, punto 5): concilio y OK aparte de Denis, con el texto exacto.
 
 ## Fuera de alcance
-- Cambiar modelos, niveles o tipos de tarea.
+- Cambiar modelos, niveles o tipos de tarea, o la composición del Concilio.
 - Sumar la cuenta principal de Claude.
 
 ## Preguntas abiertas
-Para el spec:
-- Cuánto se reserva en cada ventana y cómo se combinan para comparar bolsas.
-- Si la reserva vale para los concilios, que hoy siempre incluyen a Codex.
-
-Sin frenar: la semana de Codex se renovó cinco veces en cinco días, antes de su fecha, y no se sabe por qué. Si deja de
-pasar, habrá más esperas.
+Para el spec: cuánto se reserva en cada ventana, cómo se comparan las bolsas y si rige para los concilios comunes.
 
 ## Cambios
-- 2026-12-30: Denis aceptó el intent por el bot (`msg_7969e578f5a2`, a).
-- 2026-12-30: enmienda propuesta, sin aceptar (`enmienda-cuotas.md`, pregunta `msg_89d2b54d7c1b`). Denis: «Gestionar las cuotas por
-  proveedor y cuenta, no como una bolsa común».
+- 2026-12-30: Denis aceptó el intent (`msg_7969e578f5a2`, a).
+- 2026-12-30: Denis aceptó `enmienda-cuotas.md` (`msg_89d2b54d7c1b`, a).
