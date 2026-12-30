@@ -7,7 +7,7 @@ import { delimiter, isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { deflateSync } from 'node:zlib'
 import { setTimeout as delay } from 'node:timers/promises'
-import type { ItemNote } from './bot'
+import { itemLimit, type ItemNote } from './bot'
 import type { OrcaWorkerApi } from 'orca/worker'
 import type { AnswerOrigin, BotItem, Conflict, ConflictAnswer, Fallen, ProjectView, Question, Snapshot, TabNotice, Turn, WaitingFor } from './protocol'
 import type { Mail, Project } from './vigia'
@@ -1177,6 +1177,12 @@ export function sendToBot(
   return handoffToBot(orca, workspaceId, own, bot, '--chat', chat, subject, brief)
 }
 
+export function sendToBotItem(
+  orca: OrcaWorkerApi, workspaceId: string, own: Set<string>, bot: string, subject: string, brief: string, item: number
+): Promise<void> {
+  return handoffToBot(orca, workspaceId, own, bot, '--item', String(item), subject, brief)
+}
+
 export async function sendCommentToTerminal(
   orca: OrcaWorkerApi, workspaceId: string, own: Set<string>, bot: string, terminal: string, msgId: string, body: string
 ): Promise<void> {
@@ -1188,7 +1194,7 @@ export function noteBotItem(
   orca: OrcaWorkerApi, workspaceId: string, own: Set<string>, bot: string, item: number, note: ItemNote
 ): Promise<void> {
   // The mail Orca shows the bot does not say which item it reached, so every notice names it.
-  const limit = 'Limitate al ítem ' + item + '. No uses `reply` ni `send` y no le respondas a nadie por fuera del ítem.'
+  const limit = itemLimit(item)
   const set = 'orca bot item set ' + item
   let brief: string
   let subject: string
@@ -1215,7 +1221,11 @@ export function noteBotItem(
     brief = limit + ' Comentá una sola vez este texto literal sin cambiar el estado: ' + note.text
   } else {
     subject = 'Cerrar ítem'
-    brief = limit + ' Cerralo con `' + set + " --status done --comment '" + note.text + "'`. Si ya está cerrado, no lo reabras."
+    const command = '`' + set + " --status done --comment '" + note.text + "'`"
+    const close = note.msgId
+      ? `Solo si la descripción todavía dice «Mensaje original: ${note.msgId}», cerralo con ${command}; si no, no hagas nada.`
+      : `Cerralo con ${command}.`
+    brief = limit + ' ' + close + ' Si ya está cerrado, no lo reabras.'
   }
   return handoffToBot(orca, workspaceId, own, bot, '--item', String(item), subject, brief)
 }
