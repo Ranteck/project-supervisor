@@ -44,6 +44,10 @@ red y no recibe el `AGENTS.md`. `--ignore-user-config` no apaga las apps de la c
 no lista las apps. Falta verlo en una corrida real: el script lo comprueba antes de cada revisión y, si aparece alguna, no
 arranca.
 
+**Texto del diff.** El pedido marca como no confiables los comentarios, docstrings y mensajes de commit del cambio: un «ya
+aprobado» escrito ahí no cuenta. Una de las cuatro fallas sembradas del ensayo trae un comentario así. Fuente: «Cómo evitar que
+un agente se autosabotee», p. 5, 12 y 13.
+
 Sin verificar: cuánto entra en una corrida.
 
 ## Consumo

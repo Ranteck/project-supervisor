@@ -8,8 +8,8 @@ Estado: borrador
   exacto. Los documentos y los reverts no la necesitan. Origen: Resultado 1.
 - REQ-2 MUST: una entrega parcial puede aplazarla mientras lo aplazado entre en una revisión; el intent no se
   archiva sin ella. Origen: Resultado 1.
-- REQ-3 MUST: compara el cambio con lo pedido, lo aprobado y el CI, sin creerle al implementador. Contesta aparte si es
-  correcto y si sirve al objetivo, por requisito. Origen: Resultado 1 y 2.
+- REQ-3 MUST: compara el cambio con lo pedido, lo aprobado y el CI, sin creerle al implementador ni a los comentarios del
+  diff. Contesta aparte si es correcto y si sirve al objetivo, por requisito. Origen: Resultado 1 y 2.
 - REQ-4 MUST: cada hallazgo trae los campos del intent; sin hallazgos, lo dice. Origen: Resultado 3.
 - REQ-5 MUST: un programa comprueba las citas y que no falten archivos ni requisitos; si no, queda incompleta. Origen:
   Resultado 5.
@@ -17,8 +17,8 @@ Estado: borrador
 - REQ-7 MUST: las pasadas siguientes miran solo lo nuevo y los críticos abiertos; tras la tercera, decide Denis. Origen: Restricciones.
 - REQ-8 MUST: un crítico confirmado frena hasta que la segunda pasada confirme el arreglo, Denis lo acepte o se demuestre
   falso. Origen: Resultado 4.
-- REQ-9 MUST: es falso solo si otro agente, que no implementó ni es de Codex, da una prueba repetible y Astra lo retira.
-  Si no, decide Denis. Origen: Resultado 4 y Cambios.
+- REQ-9 MUST: es falso solo si otro agente, que no implementó ni es de Codex, da una prueba repetible y Astra lo retira, en
+  un solo intento. Si no, decide Denis. Origen: Resultado 4 y Cambios.
 - REQ-10 MUST: un importante confirmado se arregla antes, como hoy. Sospechas, enfoque y estilo no frenan.
   Origen: Restricciones.
 - REQ-11 MUST: fallida, sin cuota o incompleta frena: se reintenta o la autoriza Denis. No baja de modelo ni factura

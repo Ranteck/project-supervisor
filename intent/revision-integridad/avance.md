@@ -26,6 +26,8 @@ con `preguntas-de-producto` adentro.
   Concerns la espera simulada; se corrige con su respuesta.
 - Prueba de permisos de `codex exec`: corrida el 30/12 a las 15:59, resultado en `decisiones/1-contrato.md`. Queda ver en una
   corrida real, la primera del ensayo, que apagar las apps y los plugins alcanza.
+- Fallas sembradas después del ensayo: `msg_41b9a85aebde`, sin respuesta. Si dice que sí, va a Resultado 8 y Cambios
+  del intent y a REQ-17. Sale del contraste de Antigravity (`msg_471f53d36b5f`), cuyos otros dos ajustes ya están en el spec y el contrato.
 
 **Lo próximo**
 1. Con la respuesta del alcance: pasarla al intent (Resultado 1 y Cambios) y al spec (REQ-1), borrar
