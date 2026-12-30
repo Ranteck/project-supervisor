@@ -256,7 +256,8 @@ Pestaña `term_67aea900-4023-4423-bc5b-cb4d54dbe87d`.
 - **Merge:** Denis autorizó los dos permisos con «a) Autorizar». `main` pasó de `4d5995c3` (previo, para deshacer) a `d5c74960` por fast-forward, y quedó publicado.
 - **Plugin:** `orca plugin update` y `restart` hechos; está corriendo y su `contentHash` instalado es `13cd3714…`, igual al catálogo.
 - **`bot-reconocidas.json`:** lo escribe el plugin nuevo y se renovó a los 48 s.
-- **Guardia:** en las dos pasadas siguientes, ningún aviso nuevo, así que no avisó por preguntas que sí están en el bot.
+- **GitHub** en `d5c74960`: `chequeos` y la sincronización de espejos, en verde.
+- **Guardia:** en las 11 pasadas de la primera media hora, ningún aviso nuevo, así que no avisó por preguntas que sí están en el bot.
 - **`medir.py` del 2026-12-30, a las 09:56:** 8 respuestas revisadas y ninguna sin llegar. La cuenta toma el día entero, también lo anterior al plugin nuevo, así que todavía no prueba el arreglo.
 - **Ítem 212:** el plugin nuevo reconoce su pregunta, que el bot guardó solo en `doneMeans`. No prueba que se recupere una respuesta: se contestó por otra vía y el ítem se canceló sin elegir opción.
 - **Falta:** ver llegar una respuesta real de un ítem mal guardado, y correr `medir.py` el 2027-01-06. Señal para volver atrás, hasta ahora: ninguna.
