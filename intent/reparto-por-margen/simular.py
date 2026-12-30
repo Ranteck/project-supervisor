@@ -19,7 +19,7 @@ RES={b:{v:[c for (a,wa),(c,wc) in zip(Q[b],Q[b][1:]) if v in wa and v in wc and 
 def hist(b,t):
     i=bisect.bisect_right(T[b],t)-1
     return Q[b][max(i,0)][1]
-def corre(regla,g,reserva):
+def corre(regla,g,reserva,conc=False):
     delta={b:{v:[] for v in W} for b in B}
     def libre(b,v,t):
         w=hist(b,t).get(v)
@@ -60,10 +60,16 @@ def corre(regla,g,reserva):
                     if b=='codex' and reserva: m={v:max(m[v],reserva[v]) for v in m}
                     if all((l:=libre(b,v,t)) is None or l>=m[v] for v in m): ok.append(b)
                 if ok:
-                    el=ok[0] if regla=='orden' else max(ok,key=lambda b:(margen(b,t) if regla=='margen' else ritmo(b,t)))
+                    el=ok[0] if regla=='orden' else max(ok,key=lambda b:PUNT[regla](b,t,libre,margen,ritmo,hist))
                     break
             if el is None: espera+=1; el='espera'
             igual+=el==act
+        if conc and act=='codex' and d['tipo'].startswith('concilio') and not d.get('fijado_por'):
+            n=tipo['nivel'];m={v:max(C['niveles'][n]['minimo'][v],reserva[v]) for v in W}
+            if any((l:=libre('codex',v,t)) is not None and l<m[v] for v in W):
+                p=C['bolsas']['claude-personal']['minimo_propio']
+                el='claude-personal' if d['sonnet_alcanza'] and all((l:=libre('claude-personal',v,t)) is None or l>=max(p[v],C['niveles'][n]['minimo'][v]) for v in W) else 'espera'
+                cuenta['conc->'+el]+=1
         cuenta[el]+=1
         if el!=act:
             for v in W:
@@ -76,20 +82,31 @@ def corre(regla,g,reserva):
         s=[libre(b,'semana',a) for a in xs]; h=[libre(b,'5h',a) for a in xs]
         h=[100 if x is None else x for x in h]; s=[100 if x is None else x for x in s]
         out[b]=(min(s),round(100*sum(x<10 for x in s)/len(s)),round(100*sum(x<35 for x in h)/len(h)),round(100*sum(x<=1 for x in h)/len(h)))
-    print(f'{regla:7} reserva={reserva}',dict(cuenta),'esperas',espera,f'igual al real {igual}/{elegibles}')
-    for b in B: print('     ',b,'semana min %d, semana<10: %d%%, 5h<35: %d%%, 5h<=1: %d%% del tiempo'%out[b])
+    n=len(D); x=out
+    print(f"{regla:8} {str(reserva and tuple(reserva.values())):9} conc={int(conc)} codex {cuenta['codex']:3} ({100*cuenta['codex']/n:.0f}%) claude {cuenta['claude-personal']:3} gem {cuenta['gemini']:3} agy {cuenta['agy-claude-gpt']} esp {cuenta['espera']:2} | cx5h<35 {x['codex'][2]:2}% cxsem {smin(libre):.0f} gemsem {x['gemini'][0]:.0f} gem5h<35 {x['gemini'][2]}% cl5h<35 {x['claude-personal'][2]}%",{k:v for k,v in cuenta.items() if 'conc' in k})
+def smin(libre):
+    return min(libre('codex','semana',a) for a in T['codex'] if a>=P('2026-12-25T22:55:00Z'))
+PUNT={
+ 'margen':lambda b,t,l,m,r,h:m(b,t),
+ 'ritmo':lambda b,t,l,m,r,h:r(b,t),
+ 'claude1':lambda b,t,l,m,r,h:(b=='claude-personal',m(b,t)),
+ 'min2':lambda b,t,l,m,r,h:min(m(b,t),(lambda w,x:(x if x is not None else 100)-100*(max(0,min(1,(P(w['renueva'])-t)/W['5h'])) if w and w['renueva'] else 1))(h(b,t).get('5h'),l(b,'5h',t))),
+}
+
 g1={'claude-personal':{'5h':3,'semana':.25},'codex':{'5h':12,'semana':2.24},'gemini':{'5h':3.4,'semana':1.05},'agy-claude-gpt':{'5h':29,'semana':17}}
 
-def causa(l): return ('fijado' if l.get('fijado_por') else 'reusa' if 'reusa' in l['motivo'] else 'concilio' if 'concilio' in l['tipo'] else 'sonnet no alcanza' if not l['sonnet_alcanza'] else 'claude sin margen')
-cx=[d for d in D if d['bolsa']=='codex']; print('codex por causa',collections.Counter(map(causa,cx)))
-ini=P('2026-12-25T22:52:00Z');dias=(D[-1]['t']-ini)/timedelta(days=1);print('dias con cuota de codex',round(dias,1),'gasto semanal por semana',round(204/dias*7),'despachos',len([d for d in cx if d['t']>=ini]))
-R={'5h':35,'semana':30}
-print('=== CON LAS RENOVACIONES REALES')
-for r,res in (('orden',None),('margen',R),('ritmo',None),('ritmo',R)): corre(r,g1,res)
 g2={k:dict(v) for k,v in g1.items()}; g2['claude-personal']={'5h':8,'semana':1}; g2['gemini']={'5h':6,'semana':2}
-print('--- gasto pesimista de claude y gemini')
-corre('margen',g2,R)
-corre('ritmo',g2,R)
+g3={k:dict(v) for k,v in g1.items()}; g3['claude-personal']={'5h':5.2,'semana':.43}
+ini=P('2026-12-25T22:52:00Z')
+def tanda(t):
+    print('==',t)
+    for g,n in ((g1,'base'),(g3,'claude gasta todo lo observado'),(g2,'claude y gemini ~doble')):
+        print(' ',n); corre('orden',g,None)
+        for r in ('claude1','margen','min2'): corre(r,g,{'5h':50,'semana':33},True)
+print('== tabla de «Cuánto bajaría»')
+corre('orden',g1,None)
+for r in ('margen','ritmo'): corre(r,g1,{'5h':35,'semana':30})
+tanda('renovaciones reales')
 print('=== SIN RENOVACIONES SEMANALES ADELANTADAS (solo en su fecha)')
 for b in B:
     L2=[];lib=None;prev=None;sig=None
@@ -106,4 +123,5 @@ for b in B:
     Q[b]=L2;print(b,'semana final',L2[-1][1].get('semana'))
 RES={b:{v:[c for (a,wa),(c,wc) in zip(Q[b],Q[b][1:]) if v in wa and v in wc and wc[v]['libre']>wa[v]['libre']+3] for v in W} for b in B}
 D=[d for d in D if d['t']>=ini];print('despachos',len(D),collections.Counter(d['bolsa'] for d in D))
-for r,res in (('orden',None),('orden',R),('margen',R),('ritmo',R)): corre(r,g1,res)
+
+tanda('sin renovaciones adelantadas')

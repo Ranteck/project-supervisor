@@ -36,6 +36,25 @@ las dos ventanas. Las dos, con una reserva en Codex de 35 % de 5 horas y 30 % de
   conserva cerca de 29 % de la semana. Las esperas suben de 6 a 14 con «margen» y a 31 con «ritmo». Gemini llega a 0 %
   con cualquier regla, también con la de hoy.
 
+## Una variante mejor: Claude primero mientras tenga margen
+Agregada después de que Denis aceptó el intent. Claude personal va primero si llega a su margen propio, como hoy; si no,
+se elige entre las demás por «margen». Reserva en Codex de 50 % de 5 horas y 33 % de la semana (lo que pide la revisión
+más lo que gasta el worker que sale), también para los concilios. Cada celda: despachos a Codex · esperas.
+
+| Escenario | Hoy | Claude primero | Margen entre todas | Dos ventanas entre todas |
+| --- | --- | --- | --- | --- |
+| Renovaciones reales | 90 · 2 | 60 · 6 | 62 · 13 | 65 · 10 |
+| Igual, Claude gasta 70 % más | 91 · 2 | 61 · 6 | 63 · 9 | 65 · 7 |
+| Igual, Claude y Gemini gastan cerca del doble o más | 91 · 3 | 62 · 8 | 64 · 8 | 65 · 8 |
+| Sin renovaciones adelantadas | 88 · 6 | 64 · 20 | 68 · 22 | 71 · 31 |
+| Igual, Claude gasta 70 % más | 88 · 4 | 65 · 19 | 69 · 20 | 71 · 26 |
+| Igual, Claude y Gemini gastan cerca del doble o más | 88 · 4 | 66 · 18 | 70 · 18 | 71 · 20 |
+
+- En los seis, «Claude primero» es la que menos usa Codex y ninguna espera menos. Con renovaciones reales, la ventana de
+  Codex está bajo 35 % el 20 % del tiempo (hoy, 41 %) y la semana de Gemini no baja de 41 % (con «margen», de 31 %).
+- Claude personal recibe lo mismo que hoy (264 contra 263), así que no se pierde velocidad en esas tareas.
+- En contra: no alivia a Claude personal. Su ventana sigue bajo 35 % el 40 % del tiempo, contra 31 a 37 % con las otras.
+
 ## Qué se pierde al usar menos Claude personal
 Mediana en minutos y despachos entregados que necesitaron un arreglo. No recibieron las mismas tareas.
 
