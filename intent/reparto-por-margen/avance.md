@@ -116,3 +116,5 @@
   escribir el texto nuevo y volver a pedir el OK.
 - Brief del paso 2 en `encargos/paso-2.md`. Precisiones (criterio del orquestador): un rechazo de `reservar` no anota `espera`, que mide workers;
   una ventana ausente o ya renovada también es `cuota_desconocida`; `cerrar` solo acepta reservas de integridad.
+- Paso 2 lanzado: `ctx_d9c4e6b9082d`, Gemini Helium High, rama y worktree `reparto-margen/paso-2` (`reparto-margen-p2`). Por cuota restante: Claude personal
+  14 % y Codex 48 % de 5 horas no llegan a sus mínimos nuevos.
