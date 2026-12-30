@@ -536,3 +536,34 @@ Arreglo chico en `fix/bot-espera`, sin intent propio. Run `run_d428262c3856`. Pl
 - **Pregunta abierta:** `msg_e1dee22f6f07`, si la repregunta debe volver al mismo ítem del bot. Es otro trabajo y no frena este: con a) se le propone al
   supervisor; con b) no se hace nada.
 - **Lo próximo:** paso 2 con un worker, tests primero.
+
+## 2026-12-30 · traspaso · sesión b259654b-7bdb-42cd-ae14-24d537bf53c0 · eco-propio
+
+**Hecho:** Denis autorizó por el bot integrar (`msg_cd8ba44aa0f0`) y publicar (`msg_97d6f5453839`). Merge a `main`: `eba01e8a9fec29c0211aeb6720c882d9925b37ad` (previo) →
+`4d5995c319917bda984b3ef6b92a59c919c05b5e` (nuevo), fast-forward, pusheado; los dos permisos se gastaron. SHA avisado al supervisor (`msg_755820b60d37`) y a preguntas-por-canal
+(`msg_97bb27c53c1c`), y turno de main suelto. No toca `supervisar-orca/`: no hay release.
+
+**Lo próximo, en orden:**
+1. Chequeos de GitHub sobre `4d5995c3`: `chequeos` (52749190268) y `Sincronizar espejos` (52749190326) seguían corriendo.
+2. Avisarle a Denis y actualizar el plugin en los dos perfiles y los dos alcances, desde `~`; los cuatro estaban en `750012cea5b7`. Comprobar con `claude plugin list --json` que la versión
+   sea la del merge y que `scripts/sin-eco` esté en la carpeta instalada. Las sesiones abiertas usan el cambio cuando recargan la skill.
+3. Anotar 1 y 2 acá y llevar este registro a `main`: pedir antes el turno al supervisor y correr `freno comprobar`.
+4. Limpieza: workers sin `released` de `run_fe0ea99a4f21`; worktree `eco-propio-pf` (rama `Ranteck/eco-propio-pf`), y este worktree al final.
+5. `cierre: intent/intent.md` con `284f3df5`, el commit de la prueba final. El intent raíz no se archiva.
+
+**Queda para después:** la cuenta de los tres días (`intent/deuda.md`), a partir de la actualización del plugin. Las líneas `no verificable` de la prueba final son tres y se contaron en la pestaña
+antes de pedir el OK. Sin preguntas abiertas, workers activos, despertadores ni procesos de fondo.
+
+### 2026-12-30 · chequeos de GitHub y cambio de orden · run_fe0ea99a4f21
+
+- Paso 1 hecho: `chequeos` (52749190268) y `Sincronizar espejos` (52749190326) sobre `4d5995c3` terminaron en `success`.
+- Pestañas de workers terminados: cerradas. Los worktrees quedan para la limpieza.
+- El supervisor cambió el orden (`msg_723c38f2d853`): los pasos 2 (plugin, una sola vez para los tres cambios) y 3 (registro a `main`) esperan a que entren en `main`
+  preguntas-por-canal y tests-tocados. Avisa él; no hacerlos antes.
+
+### 2026-12-30 · plugin actualizado · run_fe0ea99a4f21
+
+- Paso 2 hecho, con los tres cambios en `main` (`msg_631356058475`): `claude plugin update` en los dos perfiles y los dos alcances, 750012cea5b7 → ac0377d82b5f, los cuatro con exit 0.
+- Comprobado: `claude plugin list --json` da `ac0377d82b5f` en los cuatro; `scripts/sin-eco` está instalado y las skills y los hooks son idénticos a los de `ac0377d8`.
+- En `claude-personal` el comando avisó que el plugin se lee de la carpeta principal: ahí los cambios de `main` rigen al abrir una sesión o con `/reload-plugins`, sin esperar la actualización.
+- La cuenta de los tres días (`intent/deuda.md`) corre desde hoy: se mira a partir del 2027-01-02.
