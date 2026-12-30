@@ -63,3 +63,5 @@ Para el spec:
 - 2026-12-30: el costo es de al menos 23 a 52 % de la semana de Codex, no 22 a 28 %. Denis eligió «Cierres y arreglos
   sueltos protegidos; los sueltos frenan solo si el ensayo muestra que alcanza la cuota» (`msg_c35c7ea104c0`, a).
 - 2026-12-30: en cada evaluación, «Sí, repetir las cuatro fallas del ensayo en cada evaluación» (Denis, `msg_41b9a85aebde`, a).
+- 2026-12-30: el alcance sigue igual tras contrastarlo con sus investigaciones, que piden Codex solo en riesgo alto, y consultar a
+  Neon: «Todos los cierres, como aprobaste» (Denis, `msg_224433030cd0`, a). Otro alcance se decide al sumar otro repo.

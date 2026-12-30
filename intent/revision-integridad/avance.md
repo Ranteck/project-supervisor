@@ -21,9 +21,7 @@ con `preguntas-de-producto` adentro.
   de las otras cuatro no se sabe el origen.
 
 **Abierto**
-- `msg_224433030cd0` (reemplaza a `msg_833e0fe60879`): ¿todos los cierres (recomendada) o solo los que tocan rutas protegidas?
-  Denis había pedido consultar a Neon (`msg_22a409ba0aa6`); la consulta terminó (`ctx_b2c20197f5d5`, `r_2306440a04b1`). Detalle en
-  `alcance-investigaciones.md`. Neon no reemplaza a Astra en esta revisión.
+- Resuelto: revisa todos los cierres (`msg_224433030cd0`, a). Neon recomendó lo mismo (`r_2306440a04b1`) y no reemplaza a Astra acá.
 - Resuelto: integridad espera si lo que queda de Codex es del Concilio (`msg_7995e5ed7722`, a, según `run_060216e23e36`).
   `reservar` sale con 3 y la hora de renovación. No cambia el intent, REQ-12 ni el contrato. Falta su aviso de que `reservar` y
   `cerrar` están en `main`.
@@ -32,8 +30,7 @@ con `preguntas-de-producto` adentro.
 - Resuelto: las fallas sembradas se repiten en cada evaluación (`msg_41b9a85aebde`, a); ya está en el intent y en REQ-17.
 
 **Lo próximo**
-1. Con la respuesta del alcance (si es «todos», el intent y REQ-1 ya lo dicen: sumar solo el Cambio), borrar
-   `alcance-investigaciones.md` y volver a pedir la aceptación del spec con `reemplaza a msg_3bcd5509d16b`.
+1. Esperar la aceptación del spec.
 2. Con el spec aceptado, el plan. Va a `intent/revision-integridad/plan.md`. Cambiar reglas pide concilio y un OK aparte.
    Para el plan, Antigravity propuso controles sin modelo: archivos del diff contra «Archivos que cambian», pruebas
    aflojadas y un test por REQ. Hay que ver cuáles ya cubre `pruebas.py`.
