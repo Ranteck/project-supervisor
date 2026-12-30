@@ -28,6 +28,7 @@ Denis, todo proyecto que use `repartir` y la revisión de integridad.
 ## Restricciones
 - Cada umbral sale de lo medido en esa cuenta o va como provisorio.
 - Claude personal conserva su margen propio.
+- No contradice las investigaciones de Denis sobre agentes.
 - Siguen igual: un modelo fijado no se sustituye, la dificultad decide si Sonnet alcanza y una lectura fallida es
   «desconocida».
 - Va a `main` antes de que la revisión de integridad empiece a frenar.
@@ -43,3 +44,4 @@ Para el spec: cuánto se reserva en cada ventana, cómo se comparan las bolsas y
 ## Cambios
 - 2026-12-30: Denis aceptó el intent (`msg_7969e578f5a2`, a).
 - 2026-12-30: Denis aceptó `enmienda-cuotas.md` (`msg_89d2b54d7c1b`, a).
+- 2026-12-30: y `enmienda-investigaciones.md` (`msg_7995e5ed7722`, a; `msg_1811b7147041`, a).

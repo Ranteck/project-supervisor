@@ -1,5 +1,5 @@
 # Enmienda: contraste con las investigaciones de Denis
-2026-12-30 · Estado: propuesta. Pedido de Denis: el cambio «no puede contradecir nada de las investigaciones que hice»
+2026-12-30 · Estado: aceptada por Denis (punto 1, `msg_7995e5ed7722`, a; punto 2, `msg_1811b7147041`, a) y pasada a `intent.md` y `spec.md`. Pedido de Denis: el cambio «no puede contradecir nada de las investigaciones que hice»
 (`msg_3a93cb3af25c`). Son dos decisiones, una pregunta cada una.
 
 ## 1. La revisión de integridad va a esperar seguido
