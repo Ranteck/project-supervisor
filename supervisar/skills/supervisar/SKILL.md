@@ -111,6 +111,37 @@ qué hacer (con el link o comando); en el cuerpo, como en toda `pregunta:`, las 
 como `'\''`) para que tu shell no ejecute nada. Con `b)` no lo des por hecho: resolvé el
 impedimento o mandá otra `pregunta:` con el paso corregido.
 
+**Preguntas de producto** (prueba de 20 en foco y segundo plano; orquestadores y supervisor). Una
+pregunta es de producto solo si cumple las dos:
+1. Sus opciones son formas distintas de que el producto se comporte o se vea, o de a quién sirve:
+   algo que quien lo usa notaría.
+2. Ningún dato, medición o costo que el agente pueda conseguir la decide: depende de lo que Denis
+   prefiere.
+
+- **Lo son** (sin marca aunque sea fácil de deshacer): qué trabajos muestra el panel; si ante la
+  duda conviene avisar de más o que algo se escape.
+- **No lo son:** aprobar o enmendar un artefacto; un freno; si los agentes hacen algo ahora,
+  después o nunca; cómo se construye o se prueba; dejar o sacar una herramienta; cuota, limpieza o
+  confirmar una prueba.
+- **Ante la duda,** no lo es y sigue como hoy. Las demás siguen con su recomendada (marcada
+  `(recomendada)` en `opciones:`), y no se pregunta nada que hoy decida el agente.
+
+Las de producto no van con `orca orchestration send` sino con:
+```
+python3 <scripts>/preguntar-producto --a run:<supervisor> --pregunta '<una línea>' --opcion '<texto> — <argumento>' --opcion '<texto> — <argumento>' --prefiero <n> --motivo '<una línea>' --contexto <archivo> [--resumen '<texto>'] [--tanda '<slug>@<huella12> <k>/<n>']
+```
+De 2 a 8 opciones, cada una con su mejor argumento, sin rótulo (el programa pone las letras) y de hasta
+147 caracteres (un emoji cuenta 2). `--prefiero` es el número de opción en el orden en que las pasás. El motivo va
+solo en `--motivo`: no pongas ninguna frase que diga cuál preferís en la pregunta, las opciones, el contexto,
+el resumen ni tu pestaña. El programa sortea el orden y muestra por stderr las opciones con sus letras: tu pestaña, la
+respuesta de Denis y el `decisión:` usan esas letras. Para repreguntar o reenviar una de producto (lo es si su
+`<msg_id>` figura en `producto.jsonl`, en la carpeta de `run`), usá:
+```
+python3 <scripts>/preguntar-producto --a run:<supervisor> --reemplaza <msg_id> [--decir-preferida] [--resumen '<texto>']
+```
+Ante «¿vos qué harías?», va `--reemplaza <msg_id> --decir-preferida`. Así conserva opciones, orden e `id` (y dice tu preferida y el motivo).
+«todas las recomendadas» no contesta las de producto, y se le dice a Denis cuántas faltan.
+
 ### Chequeo de rama
 
 Solo cuando lo pide un paso del archivo de tu rol.
