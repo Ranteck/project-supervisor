@@ -357,3 +357,4 @@ ese commit: verde (2118, 0 fallas).
 - `main` avanzó a `9535e923`, que solo suma el registro de `preguntas-por-canal`; traído acá.
 - Worktree de la prueba final: sin cambios pendientes. Su commit `5e1e1ab4` no es antecesor de `main` por la reescritura, pero `git diff` contra
   `5d8936ba` (sí integrado) da solo una línea en cada uno de los tres documentos. Se borra el worktree sin forzar.
+- La rama local `Ranteck/tests-tocados-pf` queda: `git branch -d` no la da por integrada y no se fuerza. No se publica.
