@@ -192,3 +192,7 @@ Pestaña `term_644d03f4-3353-4c9b-9e97-71657a524aad`.
   primera, con la PC cargada, venció por tiempo la prueba conocida del panel.
 - **Suites de Python y shell** sobre `13163d3d`: 73 de 74 partes en verde; falla solo `test_catalogo.py`, hasta refijar el release.
 - **Audits lanzados** sobre `2c62c666`: `ctx_c58923ad06a8`, worktree `ppc-audits`. La suite del plugin corre a la vez sobre el mismo commit.
+- **Audits** (`ctx_c58923ad06a8`, Sonnet): Unslop-anything e Impeccable, aprobados sin hallazgos (no hay interfaz nueva); Unslop, 7 textos, comprobados en el código y corregidos: las notas de ítem ambiguo y cortado, los dos
+  README y dos textos de `guardia`. Cambian con ellos tres textos esperados en las pruebas. Descartado: reponer dos comentarios de `fuentes.ts`; no entran en el programa que Orca limita a 4096.
+- **Suite del plugin** sobre `2c62c666`: 1046 de 1046, y `orca plugin check .` en verde.
+- **Release fijado:** `commit` `b45f0eea`, `contentHash` `9a34565f…`. En verde: `test_catalogo.py`, la copia de scripts y las pruebas de `guardia` y de `medir.py`. Sigue la prueba final.
