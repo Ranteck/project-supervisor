@@ -39,6 +39,16 @@ de hoy corta a los 150 s. La copia entra como datos, sin las instrucciones del p
 
 Sin verificar: `project_doc_max_bytes=0` junto con `--ignore-user-config`, y cuánto entra en una corrida.
 
+## Consumo
+| | Por semana | Cuota semanal de Codex |
+| --- | --- | --- |
+| Cierres de intent | 11 a 14 | 11 a 28 % |
+| Sueltos protegidos | unos 12 | 12 a 24 % |
+| Total, sin segundas pasadas ni diffs partidos | 23 a 26 | 23 a 52 % |
+
+Es un piso: sale de tres sesiones de Astra High que no eran esta revisión, y dos se cortaron por el tope de la cuota. El ensayo
+incluye al menos dos sueltos y anota, por corrida, los puntos de 5 h y de semana, si se cortó y si había otra sesión de Codex.
+
 ## Consecuencias
 Un crítico de una entrega aplazada puede aparecer ya en `main`. Un intent abandonado con aplazos no lo frena nada: la cuenta los
 muestra con su edad. Cambiar `freno` vence los certificados de segundo plano. En `hallazgo`, el paso nuevo va en dos tuplas, y

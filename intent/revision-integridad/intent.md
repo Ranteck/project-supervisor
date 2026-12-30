@@ -27,6 +27,11 @@ Denis; orquestadores y workers; `freno`; `supervisar`; el `CLAUDE.md` global.
 ## Restricciones
 - GPT-6.3 Astra High, Standard. Max, solo con autorización previa de Denis.
 - ChatGPT Plus, sin otro plan ni facturación adicional sin su aprobación.
+- Es prioridad 2: no arranca si para correr usaría la cuota reservada al Concilio de arquitectura.
+- La reserva sale de «medir el consumo real», sin «porcentajes arbitrarios»: el «35 % de la ventana o 10 % de la semana» de
+  `propuesta.md` se reemplaza por lo que mida el ensayo.
+- Sin cuota, «informar el bloqueo y esperar una decisión humana». Si la cuota vuelve antes de que Denis conteste, corre con
+  la misma calidad. Nunca baja de modelo ni de esfuerzo, se saltea ni factura aparte sin su autorización.
 - «Bajar la carga» de Codex en los workers. El cambio de `repartir` va aparte y antes del freno.
 - Solo lectura: no modifica ni mergea.
 - No presupone intención ni culpa a un proveedor. Los desacuerdos se resuelven con evidencia.
@@ -50,3 +55,9 @@ Para el spec:
 - 2026-12-30: Denis aceptó el intent («dale», en la sesión de consulta, `msg_f4750b717604`, a).
 - 2026-12-30: un crítico falso puede cerrarse sin su OK si otro agente «lo demuestra y Codex lo retira; si no, decido yo»
   (Denis, `msg_4673b31aeb1a`, a). Contesta la tercera pregunta abierta.
+- 2026-12-30: enmienda de Denis, «PRIORIDAD Y RESERVA DE CUOTAS»: «Quiero evitar que las revisiones rutinarias del CI
+  agoten las cuotas de los modelos necesarios para el Concilio de arquitectura». Orden: «1. Concilio de arquitectura y
+  decisiones críticas […] 2. Revisión de integridad del código: Astra High como configuración habitual para cambios
+  relevantes. 3. Validaciones rutinarias: priorizar pruebas y controles deterministas» (`msg_f0cb29a32ede`, a).
+- 2026-12-30: el costo es de al menos 23 a 52 % de la semana de Codex, no 22 a 28 %. Denis eligió «Cierres y arreglos
+  sueltos protegidos; los sueltos frenan solo si el ensayo muestra que alcanza la cuota» (`msg_c35c7ea104c0`, a).
