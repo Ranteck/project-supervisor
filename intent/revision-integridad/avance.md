@@ -96,3 +96,32 @@ o corrida una línea tiraba la cuota gastada. `decisiones/3-interfaz-modulos.md`
   aplazadas da los 23 a 26 por semana del contrato. Los 134 del paso 1 cuentan también commits internos de ramas integradas sin merge.
 - **Apps:** `codex debug prompt-input` con los límites no lista ninguna (0.180.0); sin ellos, el detector encuentra un MCP.
 - **Al aceptar:** correr `tests/ci.py` sobre las dos ramas ya unidas.
+
+## 2026-12-30 · traspaso · sesión 44f39999-5d47-471e-b87b-d33f76ba2037
+
+**Estado.** Pasos 1 y 2 aceptados e integrados en `be31342f` (`task_21b4c8457b76` y `task_70525f99de21`, `completed`), con todos sus
+arreglos. Worktrees y ramas de los workers borrados. Sin workers activos ni nada pusheado.
+
+**Pruebas sobre `be31342f`.** `tests/ci.py` con los archivos de `supervisar/tests` en cuatro grupos: 2057 corridas, 0 fallas. Las otras
+carpetas (`ai-native-sdlc`, `handoff-clear`, `intent/*`, `jam-noctura`, `tests`) no habían terminado al traspasar: el cambio no las
+toca, y el paso 1 solo ya las había pasado (2200 en total, 0 fallas).
+
+**Decisiones**
+- Workers con `--fijado-por denis-workers-por-cuota-restante`: la bolsa con más cuota, sin Codex.
+- Un test del paso 1 montaba mal el doble de `integridad_correr.py` una vez unidas las ramas; lo ajusté yo en `be31342f`, sin cambiar lo
+  que afirma.
+- `pruebas.py` es la única fuente de `freno`, `_comprobando` y `_causa`; los pasos siguientes la usan igual.
+
+**Para los briefs que siguen**
+- Paso 3: `saltear` ya se lee con la huella de `a_revisar`; falta escribirlo. Si Denis saltea el cierre, los aplazos siguen pendientes y
+  archivar le volvería a preguntar: resolverlo ahí. `refutar` escribe `replica`; la corrida ya cierra como `refutado` un crítico con
+  réplica que Astra retira. Las respuestas quedan en `integridad/<id>.json`; `enfoque` es una severidad más.
+- Paso 4: `mensaje(faltas, rama)` usa `<rama>` si no se la pasan; el enganche tiene que darla.
+- Paso 5: el paso nuevo va en `PASOS` y `PREFIJOS_CLAVE` de `hallazgo` y en `_PASOS_VERIFICACION` de `medidas.py`. `consumo.despues`
+  puede venir null, porque no se sabe si `codex exec --json` informa la cuota: para medir los puntos, `repartir cuotas`.
+- Pasos 3 y 5 en paralelo: los dos suman comandos a la CLI de `integridad.py`. Fijar en los briefs quién toca qué, o dar al 5 su propio
+  archivo.
+
+**Sin verificar.** Una corrida real de `codex exec`, `repartir reservar` y `cerrar` reales, `gh` real y la corrida desde `aislado`.
+
+**Lo próximo.** Lanzar los pasos 3 (`task_925b39fb23f5`) y 5 (`task_f17f1f78e662`) en paralelo; después el 4.
