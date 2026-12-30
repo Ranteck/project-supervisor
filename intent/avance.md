@@ -468,3 +468,55 @@ Quinta medición con Orca real (1.4.326), run descartable `run_53412edff0d5`, so
 | Intercalados, ajeno justo antes: `aff0e744` | 10 | 0 | 10 mostrados enteros |
 
 `89a581c2` y `aff0e744` son posteriores a la revisión de Fable: no los revisó. Los cubren el adversario, el code-review, la lectura del orquestador y las dos últimas mediciones.
+
+## 2026-12-29 · prueba final · run run_fe0ea99a4f21 · task_4f3db8da9f9f
+
+prueba final: aprueba · commit 284f3df54c75ac023113074c6859dd716af0b483
+- git rev-parse HEAD → exit 0 · SHA solicitado
+- git status --porcelain → exit 0 · vacío al comienzo y al cierre
+- python3 supervisar/skills/supervisar/scripts/nivel (principal) → exit 0 · foco
+- python3 supervisar/skills/supervisar/scripts/grafos (principal) → exit 0 · ambos creados
+- graphify query → exit 0
+- codegraph explore → exit 0
+- git diff eba01e8a..284f3df54c75ac023113074c6859dd716af0b483 → exit 0 · 9 archivos
+- git diff --check eba01e8a..HEAD → exit 0
+- find supervisar/tests tests con los filtros del pipeline → exit 0 · 58 archivos distintos
+- xargs -P7 -I{} con python3 tests/ci.py {} → exit 0 · 58/58 exit 0, 1871 corridas, 0 fallas, 12 exclusiones del pipeline y 1 salteada por faltar pytest en la caché de uv (test_aislado.py), lista, logs y códigos en /var/tmp/eco-prueba-final/
+- 1. Envío propio → pasa · un send, salida exacta, código 0, sin eco
+- 2. Ajeno antes del propio → pasa · payload anidado y cuerpo de 11000 ñ completos, dos wait con el comando activo, una reapertura, sin lectura adicional
+- 3. Guardia con la identidad del supervisor → pasa · se imprime su aviso y se oculta el id propio
+- 4. Correo previo → pasa · peek y envío, sin lectura
+- 5. Receptor fallido o sin arrancar → pasa · receptor_error por stderr, envío único y salida y códigos preservados, incluidos 0 y 37
+- 6. SIGTERM en primera, segunda y reabierta → pasa · exit 143, cada id y cuerpo leído una vez, cero PID vivos de 4, 5 y 5 observados respectivamente
+- 7. sin-mandar → pasa · test_sin_mandar.py con orca falso, supervisor con sin-eco y orquestador directo
+- 8. Comandos a run:<tu run> → pasa · 1/1 envuelto en supervisor.md:61
+- python3 ~/.cache/eco-propio/s/ver.py → exit 0 · quinta medición coincide con intent/avance.md:459-468, 3/3 controles, 0/32 ecos, 15 ajenos enteros, 4 mostrados y 4 avisados al azar, intercalados 10/10 ecos viejos y 0/10 nuevos, 0 perdidos
+- git diff --stat aff0e744..284f3df54c75ac023113074c6859dd716af0b483 -- supervisar/ → exit 0 · vacío
+- Entrega y vuelta atrás → pasa · plan:51-57, aviso, actualización en dos perfiles y dos alcances, versión con plugin list, recarga de skill, señal y reversión
+- Cuenta a los tres días → pasa · intent/deuda.md:18, propios con delivered_at y ajenos leídos contrastados con la transcripción
+- Cambios · "deja el receptor escuchando, corre el comando y devuelve su salida y su código" → cumple · sin-eco:262-279 y escenarios 1 y 5
+- Cambios · "Si ya había correo sin leer, solo corre el comando" → cumple · sin-eco:147-149, escenario 4
+- Cambios · "lo muestra entero" → cumple · sin-eco:159-191, escenarios 2 y 3
+- Cambios · "el mensaje sale igual y lo dice por stderr" → cumple · sin-eco:216-217,290, escenario 5
+- Cambios · "pregunta:, decisión: propias y responder" → cumple · supervisor.md:61,73-75
+- Cambios · "le dicta el comando con sin-eco" → cumple · sin-mandar:319,333,495 y escenario 7
+- Cambios · "README de supervisar y la fila" → cumple · supervisar/README.md:81,321 e intent/deuda.md:18
+- Cambios · "No se tocan responder, guardia, plugin.json ni supervisar-orca/" → cumple · git diff --name-status eba01e8a..HEAD, nueve rutas de supervisar e intent
+- Tests · "primero, y fallan antes del cambio" → no verificable · el primer commit reúne script y tests, avance.md:445,453 acredita las regresiones posteriores
+- Tests · "el receptor arranca antes que el envío" → cumple · test_sin_eco.py:190 y escenario 1, wait antes de send
+- Tests · "el correo ajeno sale entero" → cumple · escenario 2, cuerpo y payload íntegros
+- Tests · "con correo previo no lee nada" → cumple · test_sin_eco.py:218, escenario 4
+- Tests · "un receptor que falla o vence no impide el envío ni cambia su código" → cumple · falso con fallo, sin arranque y espera vacía preservó 41 y stdout
+- Tests · "sin run propio corre directo" → cumple · run-current y send, sin check, exit 41
+- Tests · "al supervisor y el comando de hoy al orquestador" → cumple · test_sin_mandar.py:151,158, ambos ejecutados
+- Tests · "20 envíos, 10 respuestas y 10 con correo ajeno" → cumple · ver.py, 22 envíos, 10 respuestas, 15 ajenos justo antes
+- Tests · "antes de freno pedir" → no verificable · medición registrada, el pedido de freno queda fuera de esta prueba
+- Tests · "se lo cuento a Denis" → no verificable · avance.md:421-424 registra el aviso previsto vía supervisor, sin constancia de recepción
+- Restricciones · "siguen como espejos" → cumple · el diff conserva espejos y su configuración
+- Restricciones · "Renombrar, archivar, crear repos o cambiar su visibilidad" → cumple · ninguna operación de repos añadida en las nueve rutas
+- Restricciones · "house-rules y AI-NATIVE-SDLC.md viven fuera" → cumple · git diff --name-status eba01e8a..HEAD
+- Fuera de alcance · "Skills y plugins fuera del flujo" → cumple · cambios funcionales acotados a supervisar
+- Fuera de alcance · "Que cada espejo se instale y funcione solo, y detectar espejos desincronizados" → cumple · diff sin cambios de instalación ni detección
+- Flujo · "ajeno justo antes del propio" → cumple · envío retenido hasta dos receptores, un ajeno visible y el propio capturado en el reabierto
+- Finalización · "Estado: aceptado" → cumple · intent/intent.md:2 y plan-eco-propio.md:2, arreglo sin intent propio, worktree limpio en 284f3df54c75ac023113074c6859dd716af0b483
+- deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 1 · Recuento a los tres días ya registrado en intent/deuda.md:18
