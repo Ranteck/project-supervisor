@@ -1,0 +1,50 @@
+# 3. Interfaz entre `integridad.py` e `integridad_correr.py`
+Estado: aceptada · Fecha: 2026-12-30 · Firmó: orquestador
+
+## Contexto
+Las tareas 1 y 2 se escriben a la vez. El registro (decisión 2) no dice quién expone cada función, cómo se cruza un aplazo con un
+recibo ni cuándo una corrida es la segunda pasada de otra.
+
+## Elegida
+`integridad.py` es dueño del registro y del alcance. `integridad_correr.py` lo importa y nunca lee ni escribe `integridad.jsonl` por
+su cuenta. Un commit puede ser también un árbol.
+
+| Función de `integridad.py` | Qué da |
+| --- | --- |
+| `leer() -> list[dict]` | los eventos, en orden; una línea inválida es `freno.Failed` |
+| `anotar(evento: dict) -> None` | agrega `fecha`, valida los campos de la decisión 2 y usa `control.agregar` |
+| `huella(lista) -> str` | sha256 de la lista canónica |
+| `alcance(anterior, nuevo) -> dict` | `lista` `[[ruta, anterior, nuevo], …]` ordenada, `suelto` (bool), `intents` (carpetas, p. ej. `intent/x`) |
+| `a_revisar(anterior, nuevo, intent=None, eventos=None) -> list` | `alcance` fusionado con lo aplazado y pendiente de ese intent |
+| `requisitos(commit, intents) -> str` | huella de los blobs de `intent.md`, `spec.md`, `plan*.md` y `decisiones/**` |
+| `diff(fila) -> bytes` | diff unificado entre los dos blobs, sin driver externo; es lo que se mide y lo que lee Codex |
+| `tamano(lista) -> int` | suma de `diff`, contando una vez cada contenido nuevo repetido |
+| `criticos(eventos) -> dict` | el último `critico` de cada `id` |
+| `TOPE_BYTES` | 400_000 |
+
+`integridad_correr.correr(rama, intent=None, pedido=None) -> int` da 0, 4 o 1. `integridad.py correr` la importa recién ahí y le
+pasa los argumentos.
+
+- **Intent activo:** carpeta bajo `intent/`, fuera de `archivo/` y sin contar la raíz, con `intent.md` aceptado en el árbol anterior o
+  en el nuevo. Un borrador no cuenta: no hay nada aprobado contra qué comparar.
+- **Varios intents tocados:** `requisitos` los cubre a todos; `correr` pide `--intent` para saber cuál se cierra.
+- **Fusión:** por ruta, el `anterior` del aplazo más viejo y el `nuevo` de lo que entra (o del último aplazo). Si quedan iguales, la
+  ruta sale.
+- **Recibo:** una `revision` `completa` vale si su `lista` es igual a `a_revisar` calculado con los eventos anteriores a ella, y
+  `requisitos` no cambió. Un aplazo deja de estar pendiente con la primera `completa` posterior de su intent que trae la ruta.
+- **Rama al día:** `correr` rechaza si la principal no es ancestro de la rama. Así lo revisado, el CI y las citas son del mismo commit
+  que entra.
+- **Pasada:** es la siguiente de la última `completa` del mismo intent (en un suelto, de la que comparte alguna ruta) mientras algo de
+  esa lista no haya entrado en la principal. `fallida`, `sin_cuota` e `incompleta` no suman pasada. `lista` va siempre entera, aunque
+  Codex lea solo la diferencia.
+- **Respuesta:** la de Codex, ya comprobada, queda en `integridad/<id>.json` de la carpeta de control. El registro solo lleva los
+  críticos confirmados, como `critico` `abierto`.
+
+## Descartada
+Que `correr` calcule su propio alcance: la puerta y la corrida podrían no coincidir y ningún recibo valdría.
+
+## Cómo revertirla
+Son dos archivos nuevos del mismo cambio, sin otros lectores: se edita acá y en los dos.
+
+## Quién decidió
+El orquestador, dentro de los contratos 1 y 2. No fue a Fable (8.3): cambiarla cuesta poco.
