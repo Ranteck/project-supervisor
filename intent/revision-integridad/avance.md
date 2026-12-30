@@ -77,3 +77,10 @@ servicio de `freno`.
 
 **Lo próximo.** Lanzar los pasos 1 y 2 en paralelo, cada uno en su worktree. La interfaz entre los dos es
 `decisiones/2-registro.md`; lo que falte fijar va en los dos briefs. La 7 espera el aviso de `run_060216e23e36`.
+
+## 2026-12-30 · pasos 1 y 2 lanzados · sesión 44f39999-5d47-471e-b87b-d33f76ba2037
+
+Interfaz entre los dos en `decisiones/3-interfaz-modulos.md`. Paso 1: `ctx_d5fe864b48e2`, rama `ri-paso-1`. Paso 2:
+`ctx_aeb0f1d484fb`, rama `ri-paso-2`; trae de la 1 el commit `feat(integridad): add the shared registry functions`. Los dos con
+Gemini (54 % de 5 h libre contra 23 % de Codex), por la regla de Denis de repartir según la cuota que queda.
+De 232 avances de `main` con código desde el 16/12, 2 superan 400.000 bytes de diff y 1 no entra en tres partes.
