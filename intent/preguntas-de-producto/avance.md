@@ -56,3 +56,4 @@
 - **Paso 1 aceptado.** El worker se cortó por cuota con el trabajo completo y sin commitear; lo revisó y commiteó el orquestador. El hook
   de traspaso deja pasar el script. En las 357 preguntas reales, la detección de marca no rechaza ninguna de más.
 - **Permiso en `aislado` integrado** (b150a797): 147 pruebas en verde, una salteada porque falta pytest en la caché de uv.
+- **Paso 2 aceptado** (409dd7a0). Con la regla vieja E154 a E156 fallaban; con la nueva aprobaron dos veces seguidas (dato del worker).
