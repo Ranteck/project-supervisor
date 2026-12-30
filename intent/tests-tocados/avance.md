@@ -311,3 +311,12 @@ README, `escenarios.md` (E114, ajeno) e `intent/`.
 
 **Próximo:** esperar el turno de `main`; con `preguntas-por-canal` adentro, traer `main` si trae algo más, repetir `mirar` y recién ahí `freno pedir`.
 `claude plugin update` va una sola vez, al final, con `orq-eco-propio`.
+
+## 2026-12-30 · historia local reescrita antes de publicar
+
+Denis, por el bot (`msg_cabde533fbd2`, a): el spec, el plan y este registro mencionaban datos de un repo privado, y este repo es público. Se sacaron de los
+tres archivos y de los 64 commits sin publicar. No cambia ningún requisito, código ni prueba.
+
+**Equivalencias:** los SHA de esta rama citados más arriba son los de antes. El de la prueba final, `5e1e1ab4`, es ahora
+`5d8936bac031acab918980ff4737a6d2993a8d9f`: `git diff` entre los dos da solo una línea en cada uno de esos tres archivos. El `cierre:` usa el nuevo.
+causa: el dato entró al redactar el spec y el plan, y la lectura de la unión miró conflictos y textos combinados, no menciones a repos privados · capa: control · cambio: en deuda, un control antes de publicar que compare lo que entra con los nombres de los repos privados de la cuenta; esta vez lo frenó la revisión automática de permisos
