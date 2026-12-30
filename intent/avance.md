@@ -598,5 +598,7 @@ Run `run_d428262c3856`, rama `fix/bot-espera`. Pasos 1 a 3 completos (código ha
 - **Visto en renovaciones reales:** `msg_0287d3893150` y `msg_157b89e166f7` se mandaron cuando el Inicio era otro y hoy figuran en el siguiente. Los dos estaban leídos;
   el traspaso de uno sin leer está solo leído en el código. En las versiones anteriores de Orca no se comprobó.
 - **Decisión:** se saca `bot:mail` con su espera por turno, que falló en tres revisiones. Queda lo que pide el plan: si en esa pasada salió algo hacia el bot, el reinicio
-  automático espera a la siguiente. Es una marca en memoria que un envío rechazado no deshace; cuesta como mucho una lectura más.
+  automático espera a la siguiente. Es una marca en memoria (`ec88f5f0`). Un envío rechazado no la pone (`f8613597`): se reintenta en cada lectura y, si contara, un rechazo
+  permanente retendría las preguntas sin límite.
 - **Cierra:** los tres puntos abiertos de `bot:mail` y la duda del aviso que sale con un turno abierto.
+- **Pruebas tocadas:** quedan las tres del plan; `adversario-bot-como-panel.test.ts` volvió a la versión de `main`.
