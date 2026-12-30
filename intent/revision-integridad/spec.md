@@ -14,7 +14,7 @@ Estado: borrador
 - REQ-5 MUST: un programa comprueba las citas y que no falten archivos ni requisitos; si no, queda incompleta. Origen:
   Resultado 5.
 - REQ-6 MUST: lo que no entra se parte sin repetir archivos; lo generado no se lee, y se informa. Origen: Pregunta 1.
-- REQ-7 MUST: la segunda pasada mira solo lo nuevo y los críticos abiertos. Origen: Restricciones.
+- REQ-7 MUST: las pasadas siguientes miran solo lo nuevo y los críticos abiertos; tras la tercera, decide Denis. Origen: Restricciones.
 - REQ-8 MUST: un crítico confirmado frena hasta que la segunda pasada confirme el arreglo, Denis lo acepte o se demuestre
   falso. Origen: Resultado 4.
 - REQ-9 MUST: es falso solo si otro agente, que no implementó ni es de Codex, da una prueba repetible y Astra lo retira.
@@ -67,6 +67,7 @@ Estado: borrador
 
 ## Concerns
 - Un crítico aplazado puede aparecer ya en `main`.
-- Gasta al menos 23 a 52 % de la semana de Codex; sin cuota, los cierres esperan.
+- Gasta al menos 23 a 52 % de la semana de Codex; sin cuota, los cierres esperan. Simulado:
+  2 de cada 5 revisiones esperan, 3 horas de mediana y hasta 12.
 - Un defecto repartido entre partes puede escapar.
 - Sin comprobar: que Astra encuentre más que lo de hoy.
