@@ -37,7 +37,14 @@ de hoy corta a los 150 s. La copia entra como datos, sin las instrucciones del p
 `1-interfaz-integridad.md` de `intent/reparto-por-margen/decisiones/`, con el spec ya aceptado. Hoy pide 59 puntos libres de
 5 h y 9 de semana, 45 y 7 de ellos para el Concilio: entran unas 3 revisiones por ventana. Se corrige con el ensayo.
 
-Sin verificar: `project_doc_max_bytes=0` junto con `--ignore-user-config`, y cuánto entra en una corrida.
+**Permisos de la corrida.** Probado una vez con `codex exec` 0.180.0 (30/12, Astra en low): con el perfil de permisos de
+`propuesta.md`, `--ignore-user-config` y `project_doc_max_bytes=0` lee la copia, no ve archivos de afuera, no escribe, no tiene
+red y no recibe el `AGENTS.md`. `--ignore-user-config` no apaga las apps de la cuenta: la corrida lleva además
+`features.apps=false`, `features.plugins=false` y `approval_policy="never"`. Con las dos primeras, `codex debug prompt-input` ya
+no lista las apps. Falta verlo en una corrida real: el script lo comprueba antes de cada revisión y, si aparece alguna, no
+arranca.
+
+Sin verificar: cuánto entra en una corrida.
 
 ## Consumo
 | | Por semana | Cuota semanal de Codex |

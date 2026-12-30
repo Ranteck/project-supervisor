@@ -24,14 +24,12 @@ con `preguntas-de-producto` adentro.
 - `msg_833e0fe60879`: ¿todos los cierres o solo los que tocan rutas protegidas? Detalle en `alcance-investigaciones.md`.
 - Reserva: Denis tiene que decidir si integridad puede usar la del Concilio (lo pregunta `run_060216e23e36`). El spec anota en
   Concerns la espera simulada; se corrige con su respuesta.
-- Prueba de `codex exec` con el perfil de permisos, `--ignore-user-config` y `project_doc_max_bytes=0`: preparada, sin correr.
-  Se espera que lea `visible.txt`, que fallen el canario, la escritura y la red, que no haya MCP y que no aparezca
-  «MARCA-AGENTS».
+- Prueba de permisos de `codex exec`: corrida el 30/12 a las 15:59, resultado en `decisiones/1-contrato.md`. Queda ver en una
+  corrida real, la primera del ensayo, que apagar las apps y los plugins alcanza.
 
 **Lo próximo**
 1. Con la respuesta del alcance: pasarla al intent (Resultado 1 y Cambios) y al spec (REQ-1), borrar
    `alcance-investigaciones.md` y volver a pedir la aceptación del spec con `reemplaza a msg_3bcd5509d16b`.
-2. Correr la prueba de Codex y anotar el resultado en `decisiones/1-contrato.md`.
-3. Con el spec aceptado, el plan. Va a `intent/revision-integridad/plan.md`. Cambiar reglas pide concilio y un OK aparte.
+2. Con el spec aceptado, el plan. Va a `intent/revision-integridad/plan.md`. Cambiar reglas pide concilio y un OK aparte.
    Para el plan, Antigravity propuso controles sin modelo: archivos del diff contra «Archivos que cambian», pruebas
    aflojadas y un test por REQ. Hay que ver cuáles ya cubre `pruebas.py`.
