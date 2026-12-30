@@ -122,3 +122,12 @@
 5. `docs/relevamiento-articulos`: integrarla cuando el supervisor avise el turno en `main`.
 
 **Al cerrar la sesión:** sin workers activos, preguntas abiertas, despertadores ni procesos de fondo. Terminal term_49c72cfe-51e0-4fd7-bdde-117a37c19538.
+
+## 2026-12-30 · turno en `main`
+
+- **`docs/relevamiento-articulos`** integrada y publicada (`main` en eaf3ef09), con el freno sin pedir permiso y 423 pruebas en verde. Su worktree y su
+  rama, borrados.
+- **`main` integrado en esta rama** (ef4402f6), sin conflictos: trae el archivo de `tests-tocados` y cuatro líneas de `test_cierre.py`.
+- **Suite sobre 32c3225b:** cinco de las seis partes en verde, 2175 pruebas; `tests/espejos.sh` se cortó para repetir la suite entera sobre el
+  commit con `main` adentro.
+- **El concilio de Codex** revisa `main`..esta rama (eaf3ef09 como base), ya no 94b4210a.
