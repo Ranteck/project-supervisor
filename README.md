@@ -8,10 +8,10 @@
 
 <p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/answer-dark.gif"><img src="docs/readme/answer-light.gif" width="400" align="top" alt="Orca panel: four things need you; opening a question, tapping the recommended option, and three are left"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/panel-timeline-dark.png"><img src="docs/readme/panel-timeline-light.png" width="400" align="top" alt="Timeline of four features, each with a bar split into working, waiting for an answer, idle and unknown"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/panel-job-dark.png"><img src="docs/readme/panel-job-light.png" width="400" align="top" alt="Detail of one feature: time split, tokens, cost, phases and the agents that worked on it"></picture>
 </p>
 
-<p align="center"><em>The real Orca panel with sample data. Left: you answer an agent and the count goes from 4 to 3. Right: where each feature's time went.<br>The interface is in Spanish: "Te necesitan" is "they need you".</em></p>
+<p align="center"><em>The real Orca panel with sample data. Left: answering an agent. Right: the time, tokens and cost of one feature.<br>The interface is in Spanish: "Te necesitan" is "they need you".</em></p>
 
 project-supervisor is a plugin for [Claude Code](https://code.claude.com/docs) and [Orca](https://orca.dev). Each feature gets an orchestrator that takes it from a written intent to a tested merge and hands the work to Codex, Antigravity or Claude, depending on the quota you have left.
 
@@ -241,17 +241,15 @@ If you mainly want to see which agent needs you and answer in its terminal, Herd
 
 ## Traces, metrics and evals
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/panel-job-dark.png"><img src="docs/readme/panel-job-light.png" width="400" align="top" alt="Detail of one feature: time split, tokens, cost, phases and the agents that worked on it"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/panel-timeline-dark.png"><img src="docs/readme/panel-timeline-light.png" width="400" align="right" alt="Timeline of four features, each with a bar split into working, waiting for an answer, idle and unknown"></picture>
 
-*Detail of one feature, with sample data: time split, tokens, cost, phases and agents.*
+The timeline exists because [an orchestrator once sat idle for five hours](intent/archivo/observabilidad/intent.md) and nothing said so. *(Sample data. "Trabajando" is working, "espera respuesta" is waiting for an answer, "quieto" is idle, "sin causa" is time with no recorded cause.)*
 
-The timeline exists because [an orchestrator once sat idle for five hours](intent/archivo/observabilidad/intent.md) and nothing said so. The [scripts](supervisar/skills/supervisar/scripts/) give the same data on the command line:
+The [scripts](supervisar/skills/supervisar/scripts/) give the same data on the command line:
 
-| Command | What you get |
-| --- | --- |
-| `traza <feature>` | Phases, sessions, questions, time split, tokens and cost of one feature |
-| `traza <feature> --exportar` | The same as an OpenTelemetry trace, sent to a [local Langfuse](supervisar/langfuse/README.md) or another collector |
-| `metricas --desde <date>` | Waiting times, cost per closed feature, review findings and regressions over a period |
+- `traza <feature>` prints the phases, sessions, questions, time split, tokens and cost of one feature.
+- `traza <feature> --exportar` sends it as an OpenTelemetry trace to a [local Langfuse](supervisar/langfuse/README.md) or another collector.
+- `metricas --desde <date>` reports waiting times, cost per closed feature, review findings and regressions.
 
 Antigravity sends no telemetry, so totals that include it are marked "parcial".
 
