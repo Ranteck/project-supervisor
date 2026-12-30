@@ -131,3 +131,15 @@
 - **Suite sobre 32c3225b:** cinco de las seis partes en verde, 2175 pruebas; `tests/espejos.sh` se cortó para repetir la suite entera sobre el
   commit con `main` adentro.
 - **El concilio de Codex** revisa `main`..esta rama (eaf3ef09 como base), ya no 94b4210a.
+
+## 2026-12-30 · segundo veredicto del concilio
+
+- **Suite completa** en verde sobre b1e54b08, las seis partes: 2176 corridas, 0 fallas, una salteada (falta pytest en la caché de uv).
+- **Segundo miembro: Claude Sonnet 5.6**, no Codex: sin cuota hasta las 15:57, y `repartir` prevé ese reemplazo. Aprobado con cambios (`r_d7828c406625`).
+- **Aplicado:** si Denis pide la preferida en la pestaña, también va la repregunta con `--decir-preferida`; cómo saber si una pregunta es de
+  producto; no decir la preferida en la pestaña. El ensayo de la prueba final va en un repo temporal. Orca responde con el PATH del timer
+  (comprobado con una unidad pasajera de systemd, sin activar nada).
+- **Descartado:** que la repregunta cuente como contestada sin otra respuesta. El spec cuenta la primera respuesta aunque sea texto libre, y
+  «¿vos qué harías?» lo es: por correo ya cuenta igual.
+- **Riesgos aceptados:** «(Recommended)» en inglés pasa el filtro; no se revisa el contenido del archivo de `--contexto`; un envío sin confirmar no
+  se puede repreguntar; el comando con `--prefiero` queda visible en la pestaña del agente.
