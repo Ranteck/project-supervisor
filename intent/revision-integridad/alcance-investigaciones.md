@@ -15,3 +15,13 @@ repo casi no cambia; en otro con pocas rutas protegidas, sí.
 
 **Lo demás que piden, y ya está:** el revisor no aprueba lo que frenó otro control, no recibe como cierto lo que dice quien
 implementó, y si no puede revisar, frena.
+
+**Qué recomienda Neon** (Gemini 4 Neon XHigh, `ctx_b2c20197f5d5`, a pedido de Denis). Todos los cierres, por ahora:
+- Lo que `freno` protege no es lo mismo que riesgo alto: también hay código que importa fuera de esa lista (comprobado).
+- Limitarla ahorra una revisión cada 23 entregas (comprobado con los datos de arriba).
+- En contra: en otro repo con pocas rutas protegidas frenaría cierres de bajo riesgo. Se decide al sumar otro repo, después de la
+  primera evaluación, con niveles de riesgo propios.
+- Neon como reemplazo de Astra en esta revisión: no, por ahora. No se probó que corra aislado, no se midió su gasto y mezclaría los
+  números de la evaluación. Sin cuota, se espera, como ya dice el intent.
+
+El orquestador cambia su recomendación de «solo rutas protegidas» a «todos».
