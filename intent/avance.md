@@ -764,3 +764,17 @@ Run `run_b133b5dda5f9`. Pasos 1 a 4 aceptados; paso 5 (`task_5395dccf72e2`) a me
 - **Chequeos de GitHub:** `chequeos` y `Sincronizar espejos` terminaron en `success` sobre `3e993e73`; `chequeos` corre la CI entera.
 - **Limpieza:** borrados `bot-mismo-item-concilio-a` y `bot-mismo-item-concilio-b`, con sus ramas. `bot-mismo-item-adversario` también, con el OK de Denis
   (`msg_7ea175fe47f5`, a): su commit `6250898b` ya estaba en `main` como `33a7fd7b`.
+
+## 2026-12-30 · traspaso · sesión 681657fa-e36d-4e07-b864-8f1bef6bd8ce · bot-avisos-perdidos
+
+Arreglo chico en `fix/bot-avisos-perdidos`, sin intent propio. Run `run_9cf5e774de37`. Pedido: `msg_28c2dff65842`, a.
+Plan en borrador: `.git/supervisar/plan-bot-avisos-perdidos.md` de la carpeta principal, con causas, arreglo, tests y límites. **Pregunta abierta:** `msg_4b736ad9d26b` (aceptar el plan).
+
+- **Hecho:** las cuatro fallas se reprodujeron en una copia aparte, cada una con un test que falla por su causa; están en `.git/supervisar/bot-avisos-perdidos-tests/`. En la rama no hay código ni tests.
+- **Decisiones:** un aviso cortado se repite con el mismo id de pedido (`--retry-request` de `orca orchestration send`), que Orca no entrega dos veces (probado en 1.4.328 contra este run). Los ítems
+  duplicados se resuelven mirando todos los de la pregunta reintentada: vale la respuesta de cualquiera y el que sobra se cierra.
+- **Descartado:** usar ese id también en Reintentar (si el bot tarda más de 10 minutos, igual quedan dos ítems); pasar siempre todos los comentarios (cambia algo que hoy es a propósito).
+- **Sin confirmar:** si `send` acepta `--retry-request` en Orca 1.4.306, la mínima del plugin. Es lo primero de la tarea 1.
+- **El cuarto punto** se describe solo en la nota privada y en el plan: nada de eso va al repo, a los commits ni a los nombres de tests.
+- **Lo próximo:** con a), marcar el plan aceptado, crear los cuatro pasos y traspasar en medium antes de lanzar workers. Con b), corregir el plan y repreguntar.
+- Sin workers, despertadores ni procesos de fondo.
