@@ -34,11 +34,18 @@ pasa los argumentos.
   `requisitos` no cambió. Un aplazo deja de estar pendiente con la primera `completa` posterior de su intent que trae la ruta.
 - **Rama al día:** `correr` rechaza si la principal no es ancestro de la rama. Así lo revisado, el CI y las citas son del mismo commit
   que entra.
-- **Pasada:** es la siguiente de la última `completa` del mismo intent (en un suelto, de la que comparte alguna ruta) mientras algo de
-  esa lista no haya entrado en la principal. `fallida`, `sin_cuota` e `incompleta` no suman pasada. `lista` va siempre entera, aunque
-  Codex lea solo la diferencia.
-- **Respuesta:** la de Codex, ya comprobada, queda en `integridad/<id>.json` de la carpeta de control. El registro solo lleva los
-  críticos confirmados, como `critico` `abierto`.
+- **Pasada:** es la siguiente de la última `completa` del mismo intent (en un suelto, de la que comparte alguna ruta) mientras su
+  `commit` no sea ancestro de la principal. `fallida`, `sin_cuota` e `incompleta` no suman pasada. `lista` va siempre entera, aunque
+  Codex lea solo la diferencia; una ruta que salió de la lista va en la diferencia como vuelta a su contenido anterior.
+- **Sin repetir:** si lo que entra ya tiene un recibo que vale y no hay críticos abiertos, `correr` lo dice y no gasta cuota.
+- **Citas:** pueden ser de cualquier archivo del commit, no solo de la parte. La cita tiene que existir en el archivo; si está en otra
+  línea, el programa corrige el número. Un requisito omitido se cita en el spec.
+- **Respuesta:** la de Codex queda en `integridad/<id>.json` de la carpeta de control, también si la revisión es `incompleta`, y ahí
+  dice qué falló. El registro solo lleva los críticos confirmados, como `critico` `abierto`, anotados antes que su `revision`: si se
+  corta en el medio, no queda un recibo sin su crítico.
+- **Saltear:** suple la revisión que falta y los aplazos pendientes. Un crítico abierto no: para eso está `aceptar`.
+- **Crítico abierto:** frena si entra código o se archiva el intent. Un avance de solo documentos pasa.
+- **Módulos:** `freno`, `_comprobando`, `_causa` y la carga de scripts se toman de `pruebas.py`, para que haya una sola clase `Denied`.
 
 ## Descartada
 Que `correr` calcule su propio alcance: la puerta y la corrida podrían no coincidir y ningún recibo valdría.
