@@ -118,3 +118,6 @@
   una ventana ausente o ya renovada también es `cuota_desconocida`; `cerrar` solo acepta reservas de integridad.
 - Paso 2 lanzado: `ctx_d9c4e6b9082d`, Gemini Helium High, rama y worktree `reparto-margen/paso-2` (`reparto-margen-p2`). Por cuota restante: Claude personal
   14 % y Codex 48 % de 5 horas no llegan a sus mínimos nuevos.
+- **Paso 2 aceptado e integrado** (`d5048e7b`, por cherry-pick) y `main` traída (`19640fca`). Leí el diff entero; 2009 tests en verde (`correr_suite.sh`) y
+  `readme.sh`. Sin probar con una corrida real de integridad.
+- Paso 4: briefs del adversario y de `medir_resultado.py` en `encargos/`. Concilio, `/code-review` y `pr-review-toolkit` van después, sobre el código ya arreglado.
