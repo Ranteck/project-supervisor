@@ -135,3 +135,6 @@
   - Riesgo aceptado del traspaso, medido: una primera parte muerta y reemplazada en otra cuenta sin `--retry-of` deja que la próxima cruzada de ese run
     salga con hasta 34 / 6 de menos en Codex y 15 / 0,9 en Claude. Con `--retry-of` no pasa.
 - Suite completa con `main` adentro: 2015 en verde.
+- Hallazgos del adversario: `r_f0e993574bbd`. Concilio sobre `ebc85884` lanzado: Codex `ctx_0d99125b9f13` y Gemini `ctx_31fcd38ff111`, worktrees `reparto-margen-c4a` y
+  `-c4b`. `/code-review medium main...feat/reparto-por-margen` y `pr-review-toolkit` corren en Claude personal, que está en 12 % hasta las 19:10: van después
+  de esa hora, sobre el código ya arreglado.
