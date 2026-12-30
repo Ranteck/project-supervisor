@@ -7,7 +7,7 @@
 project-supervisor adds a supervisor on top of [Claude Code](https://code.claude.com/docs) and [Orca](https://orca.dev). Each feature gets its own orchestrator, which takes it from a written intent to a tested merge and hands the work to Codex, Antigravity or Claude, depending on the quota you have left. When an orchestrator needs you, it asks one question with options, and your answer goes back to the session that asked.
 
 - **You stop checking tabs.** Open questions from every project land in one list.
-- **Agents can't loosen their own rules.** Git hooks refuse a merge that touches skills, hooks or `CLAUDE.md` until you approve that exact change.
+- **Rule changes wait for you.** Git hooks refuse a merge that touches skills, hooks or `CLAUDE.md` until you approve that exact change.
 - **You can see where the time went.** Each feature has a timeline: working, waiting for you, idle, and the cost of each agent.
 
 [Install](#install) · [Example](#a-feature-from-start-to-finish) · [How it works](#how-it-works) · [Why Orca](#why-orca-and-not-herdr) · [Status](#status)
@@ -22,34 +22,21 @@ project-supervisor adds a supervisor on top of [Claude Code](https://code.claude
 ## What changes for you
 
 ```mermaid
----
-displayMode: compact
-config:
-    gantt:
-        leftPadding: 110
----
-gantt
-    dateFormat HH:mm
-    axisFormat %H:%M
-    section Export, before
-    works                 :done, 10:00, 10:40
-    waits for your answer :crit, 10:40, 13:00
-    works                 :done, 13:00, 14:00
-    section Filters, before
-    works                 :done, 10:00, 11:30
-    waits for your answer :crit, 11:30, 13:10
-    works                 :done, 13:10, 14:00
-    section Export, after
-    works                 :done, 10:00, 10:40
-    asks                  :crit, 10:40, 10:46
-    works                 :done, 10:46, 14:00
-    section Filters, after
-    works                 :done, 10:00, 11:30
-    asks                  :crit, 11:30, 11:36
-    works                 :done, 11:36, 14:00
+flowchart TB
+    subgraph After
+        direction TB
+        B1["10:40 The agent asks<br/>and stops"] --> B2["10:41 The question is<br/>on your phone"]:::you --> B3["10:46 You tap<br/>an answer"]:::you --> B4["Stopped for<br/>6 minutes"]:::ok
+    end
+    subgraph Before
+        direction TB
+        A1["10:40 The agent asks<br/>and stops"] --> A2["You are working<br/>in another tab"]:::you --> A3["13:00 You open its tab<br/>and answer"]:::you --> A4["Stopped for<br/>2 h 20 min"]:::no
+    end
+    classDef ok fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef no fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef you fill:#ddf4ff,stroke:#0969da,color:#0a3069
 ```
 
-*Example with made-up times. Before, each question waits in its own tab until you open it. After, it reaches your PC or phone when it is asked.*
+*Example with made-up times. With several agents running, each one can be stopped like this without you knowing.*
 
 ## A feature, from start to finish
 
@@ -120,33 +107,29 @@ The supervisor and the orchestrators are Claude Code sessions. Workers build, re
 ### What happens to a question while you are out?
 
 ```mermaid
-sequenceDiagram
-    participant O as Orchestrator
-    participant M as Supervisor's mailbox
-    participant P as Orca plugin
-    participant Y as Your phone
-    O->>M: question with options
-    Note over O: ends its turn
-    P->>M: reads open questions
-    P->>Y: item under "Needs you", through the bot
-    Y->>P: you tap an option
-    P->>O: your exact choice
-    Note over O: wakes up and goes on
+flowchart TB
+    O["The orchestrator asks,<br/>with options, and stops"] --> M["The question waits in the<br/>supervisor's mailbox"]
+    M --> P["The Orca plugin shows it in<br/>the panel and gives it to the bot"]
+    P --> Y["Your phone lists it under<br/>Needs you: tap an option"]:::you
+    Y --> C["A script sends back<br/>your exact choice"]
+    C --> W["The orchestrator wakes up<br/>and goes on"]:::ok
+    classDef ok fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef you fill:#ddf4ff,stroke:#0969da,color:#0a3069
 ```
 
-The bot exists because questions did not reach the phone when the project's author was away from the PC. It only publishes and closes items. A script carries your choice back, [so that no model approves anything in your name](intent/archivo/bot-supervisor/intent.md). You can turn on the panel, the bot and Telegram separately.
+The bot exists because questions did not reach the phone when the project's author was away from the PC. It only publishes and closes items. The script that returns your choice exists [so that no model approves anything in your name](intent/archivo/bot-supervisor/intent.md). You can turn on the panel, the bot and Telegram separately.
 
 ### When do you have to say yes?
 
 ```mermaid
 flowchart TB
-    subgraph F["Focus (default)"]
-        direction TB
-        F1["Intent: you"]:::you --> F2["Spec: you"]:::you --> F3["Plan: you"]:::you --> F4["Each step: orchestrator"] --> F5["Final test: fresh worker"]
-    end
     subgraph G["Background"]
         direction TB
         G1["Intent: you,<br/>questions in one batch"]:::you --> G2["Spec: orchestrator,<br/>after a fresh review"] --> G3["Plan: orchestrator,<br/>after a fresh review"] --> G4["Each step: orchestrator"] --> G5["Final test: fresh worker"]
+    end
+    subgraph F["Focus (default)"]
+        direction TB
+        F1["Intent: you"]:::you --> F2["Spec: you"]:::you --> F3["Plan: you"]:::you --> F4["Each step: orchestrator"] --> F5["Final test: fresh worker"]
     end
     classDef you fill:#ddf4ff,stroke:#0969da,color:#0a3069
 ```
@@ -170,39 +153,38 @@ There are several providers because each one has its own quota. With a fixed tab
 
 Plan and code reviews usually go to one Codex and one Antigravity model. That mix is a judgment call: the [project's own research](docs/investigacion/articulos-agentes-y-supervision-2026-12-30.md) rates the evidence for it as mixed.
 
-### What can an agent not do?
+### What gets stopped?
 
 ```mermaid
 flowchart LR
-    A["Merge a change<br/>to product code"] -->|Git hooks| P["Goes through"]:::ok
-    B["Merge a change to<br/>skills, hooks or<br/>CLAUDE.md"] -->|Git hooks| Q["Refused until you<br/>approve that exact<br/>change, once"]:::no
-    C["Merge a change that<br/>edits or deletes<br/>existing tests"] -->|Git hooks| R["Refused until the<br/>approved plan lists it or<br/>another agent clears it"]:::no
-    D["Delete a remote branch<br/>that is not merged"] -->|Git hooks| S["Refused"]:::no
+    A["Merging product code"] -->|Git hooks| P["Goes through"]:::ok
+    B["Merging a change to skills, hooks or CLAUDE.md"] -->|Git hooks| Q["Refused until you approve that exact change"]:::no
+    C["Merging a change that edits or deletes tests"] -->|Git hooks| R["Refused until the plan lists it or another agent clears it"]:::no
+    D["Deleting an unmerged remote branch"] -->|Git hooks| S["Refused"]:::no
     classDef ok fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef no fill:#ffebe9,stroke:#cf222e,color:#82071e
 ```
 
-You install these hooks in each repository with `freno instalar`. In background mode, agents also run inside a [bubblewrap](https://github.com/containers/bubblewrap) sandbox that hides the secret files you list, and only executors that pass a set of escape attempts can run there.
+You install these hooks in each repository with `freno instalar`. They run in your clone, so a merge made on the GitHub website does not go through them, and in focus mode they catch mistakes but do not contain an agent. Background mode adds that: agents run inside a [bubblewrap](https://github.com/containers/bubblewrap) sandbox that hides the secret files you list, and only executors that pass a set of escape attempts can run there.
 
 ## Why Orca, and not Herdr
 
-Long sessions get replaced on purpose: when an orchestrator reaches 30 % of its context, a hook orders a handoff to a fresh session. Your answer has to arrive even if the session that asked is gone.
+Long sessions get replaced on purpose: when an orchestrator reaches 30 % of its context, a hook orders a handoff to a fresh session. Your answer has to arrive even if the session that asked is gone, and that depends on what the address is.
 
 ```mermaid
-sequenceDiagram
-    participant O as Old session
-    participant R as Orca run (address and mailbox)
-    participant N as New session
-    participant Y as You
-    O->>R: question
-    O->>N: handoff
-    Note over O: closes
-    N->>R: takes the run
-    Y->>R: answer
-    R->>N: wakes it up with the answer
+flowchart TB
+    subgraph R["The address is an Orca run"]
+        direction TB
+        R1["A session asks you"] --> R2["Handoff: a new session<br/>takes the run"] --> R3["You answer"]:::you --> R4["The new session reads it<br/>in the run's mailbox"]:::ok
+    end
+    subgraph T["The address is a terminal"]
+        direction TB
+        T1["A session asks you"] --> T2["Handoff: its terminal<br/>closes"] --> T3["You answer"]:::you --> T4["Nobody is there<br/>to read it"]:::no
+    end
+    classDef ok fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef no fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef you fill:#ddf4ff,stroke:#0969da,color:#0a3069
 ```
-
-In Orca the address is the run, so whoever holds it gets the mail. In Herdr the address is a live terminal.
 
 | The system needs | Orca 1.4.328 | Herdr app 0.1.21, core 0.1.23 |
 | --- | --- | --- |
