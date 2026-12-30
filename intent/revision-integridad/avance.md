@@ -31,6 +31,9 @@ con `preguntas-de-producto` adentro.
 
 **Lo próximo**
 1. Hecho: spec aceptado (`msg_678dd0628e01`, a).
-2. Escribir el plan. Va a `intent/revision-integridad/plan.md`. Cambiar reglas pide concilio y un OK aparte.
-   Para el plan, Antigravity propuso controles sin modelo: archivos del diff contra «Archivos que cambian», pruebas
-   aflojadas y un test por REQ. Hay que ver cuáles ya cubre `pruebas.py`.
+2. Hecho: `plan.md` y `decisiones/2-registro.md`, en borrador. Esperar que Denis acepte el plan (pregunta del 30/12 en el run). Con
+   su `a`: los dos pasan a aceptado, crear un paso por tarea y traspasar en `--effort medium`.
+3. Las tareas 1 a 6 no dependen de otra rama. La 7 (ensayo real) necesita `reservar` y `cerrar` en `main`: ya están escritos en
+   `feat/reparto-por-margen`, sin mergear.
+4. Lo que propuso Antigravity: pruebas aflojadas ya las cubre `pruebas.py`; archivos fuera del plan y un test por REQ quedaron
+   fuera del plan, porque el spec no los pide.
