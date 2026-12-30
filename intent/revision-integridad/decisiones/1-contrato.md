@@ -24,7 +24,8 @@ el que nadie vio deja la revisión incompleta. El tope sale del ensayo.
 cambia un archivo o `intent.md`, `spec.md`, `plan*.md` o `decisiones/`; la segunda pasada lee la diferencia.
 
 **Crítico confirmado.** Se cierra como `arreglado` (segunda pasada), `aceptado` (Denis, para ese contenido) o `refutado`: un
-worker que no implementó ni es de Codex da una prueba repetible y Astra lo retira. Si no, decide Denis.
+worker que no implementó ni es de Codex da una prueba repetible y Astra lo retira. Hay un solo intento por crítico; si no,
+decide Denis. La cuenta cruza los refutados con los escapes, para ver si Astra cede de más.
 
 **Dónde corre.** En foco, directo. En segundo plano lo lanza el servicio de `freno` sobre el commit, en una unidad propia: la
 de hoy corta a los 150 s. La copia entra como datos, sin las instrucciones del proyecto.
@@ -32,8 +33,8 @@ de hoy corta a los 150 s. La copia entra como datos, sin las instrucciones del p
 **Modo por repo.** Apagado, ensayo o freno; apagado por defecto. Un revert pasa. Se llama en los cuatro sitios de
 `check_touched_tests`, antes de gastar el permiso.
 
-**Cuota.** El script no guarda umbrales: los comandos de `repartir` reservan antes y cierran después (acordado con
-`orq-reparto-por-margen`; nombres y campos, cuando se acepte su spec).
+**Cuota.** El script no guarda umbrales: `repartir reservar` antes y `repartir cerrar` después. Los nombres son una propuesta
+de `intent/reparto-por-margen/decisiones/1-interfaz-integridad.md`, en su rama, hasta que se acepte ese spec.
 
 Sin verificar: `project_doc_max_bytes=0` junto con `--ignore-user-config`, y cuánto entra en una corrida.
 

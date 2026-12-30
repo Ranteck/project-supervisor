@@ -25,5 +25,11 @@ protegidas.
 | Sueltos protegidos | unos 12 | 12 a 24 % |
 | Total, sin segundas pasadas ni diffs partidos | 23 a 26 | 23 a 52 % |
 
-El costo por revisión, 1 a 2 puntos, sale de tres sesiones de Astra High que no eran esta revisión. Del 26 al 29 de
-diciembre, Astra gastó además unos 16 puntos en tres revisiones cruzadas del Concilio.
+Es un piso. El costo por revisión, 1 a 2 puntos, sale de tres sesiones de Astra High que no eran esta revisión, y dos se
+cortaron por llegar al tope de la cuota. Del 26 al 29 de diciembre la cuota bajó además hasta 16 puntos durante tres
+revisiones cruzadas del Concilio, con otras sesiones abiertas.
+
+Por eso el ensayo incluye al menos dos arreglos sueltos y anota, por corrida, los puntos de 5 h y de semana, si se cortó y
+si había otra sesión de Codex. Los sueltos pasan a frenar solo si lo medido entra en la cuota sin tocar la reserva.
+
+Lo revisó también Antigravity, en el análisis que pidió Denis (`msg_6c8c49cef221`): recomienda aprobarla.
