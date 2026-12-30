@@ -25,11 +25,11 @@ project-supervisor adds a supervisor on top of [Claude Code](https://code.claude
 flowchart TB
     subgraph After
         direction TB
-        B1["10:40 The agent asks<br/>and stops"] --> B2["10:41 The question is<br/>on your phone"]:::you --> B3["10:46 You tap<br/>an answer"]:::you --> B4["Stopped for<br/>6 minutes"]:::ok
+        B1["10:40 The agent asks and stops"] --> B2["10:41 The question is on your phone"]:::you --> B3["10:46 You tap an answer"]:::you --> B4["Stopped for 6 minutes"]:::ok
     end
     subgraph Before
         direction TB
-        A1["10:40 The agent asks<br/>and stops"] --> A2["You are working<br/>in another tab"]:::you --> A3["13:00 You open its tab<br/>and answer"]:::you --> A4["Stopped for<br/>2 h 20 min"]:::no
+        A1["10:40 The agent asks and stops"] --> A2["You are working in another tab"]:::you --> A3["13:00 You open its tab and answer"]:::you --> A4["Stopped for 2 h 20 min"]:::no
     end
     classDef ok fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef no fill:#ffebe9,stroke:#cf222e,color:#82071e
@@ -108,11 +108,11 @@ The supervisor and the orchestrators are Claude Code sessions. Workers build, re
 
 ```mermaid
 flowchart TB
-    O["The orchestrator asks,<br/>with options, and stops"] --> M["The question waits in the<br/>supervisor's mailbox"]
-    M --> P["The Orca plugin shows it in<br/>the panel and gives it to the bot"]
-    P --> Y["Your phone lists it under<br/>Needs you: tap an option"]:::you
-    Y --> C["A script sends back<br/>your exact choice"]
-    C --> W["The orchestrator wakes up<br/>and goes on"]:::ok
+    O["The orchestrator asks, with options, and stops"] --> M["The question waits in the supervisor's mailbox"]
+    M --> P["The Orca plugin shows it in the panel and gives it to the bot"]
+    P --> Y["Your phone lists it under Needs you: tap an option"]:::you
+    Y --> C["A script sends back your exact choice"]
+    C --> W["The orchestrator wakes up and goes on"]:::ok
     classDef ok fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef you fill:#ddf4ff,stroke:#0969da,color:#0a3069
 ```
@@ -175,11 +175,11 @@ Long sessions get replaced on purpose: when an orchestrator reaches 30 % of its 
 flowchart TB
     subgraph R["The address is an Orca run"]
         direction TB
-        R1["A session asks you"] --> R2["Handoff: a new session<br/>takes the run"] --> R3["You answer"]:::you --> R4["The new session reads it<br/>in the run's mailbox"]:::ok
+        R1["A session asks you"] --> R2["Handoff: a new session takes the run"] --> R3["You answer"]:::you --> R4["The new session reads it in the run's mailbox"]:::ok
     end
     subgraph T["The address is a terminal"]
         direction TB
-        T1["A session asks you"] --> T2["Handoff: its terminal<br/>closes"] --> T3["You answer"]:::you --> T4["Nobody is there<br/>to read it"]:::no
+        T1["A session asks you"] --> T2["Handoff: its terminal closes"] --> T3["You answer"]:::you --> T4["Nobody is there to read it"]:::no
     end
     classDef ok fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef no fill:#ffebe9,stroke:#cf222e,color:#82071e
