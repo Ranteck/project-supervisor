@@ -1,5 +1,5 @@
 # Spec: preguntas de producto sin opción recomendada (desde intent.md 2026-12-30)
-Estado: borrador
+Estado: aceptado (Denis, 2026-12-30, `msg_19409354b84e`, a)
 
 Es una prueba de 20 preguntas. Vale para orquestadores y supervisor, en foco y en segundo plano. `tests-tocados`, que
 el intent pedía esperar, ya está en `main`.
