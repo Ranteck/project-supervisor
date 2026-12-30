@@ -15,7 +15,7 @@ La que cumple las dos:
   construye o se prueba; dejar o sacar una herramienta; cuota, limpieza o confirmar una prueba.
 - **Ante la duda,** no lo es y sigue como hoy.
 
-Una pregunta que cumple las dos va sin marca aunque sea fácil de deshacer (ver Concerns).
+Una pregunta que cumple las dos va sin marca aunque sea fácil de deshacer (intent, `## Cambios`).
 
 ## Requisitos
 - REQ-1 MUST: llega sin marca ni frase que diga cuál prefiere el agente, tampoco en el resumen o el contexto. Origen:
@@ -75,8 +75,6 @@ en `avance.md`. El panel, el bot y Telegram no cambian en ningún caso.
 - **La preferida dentro del mensaje:** sin archivo nuevo, pero puede verse antes de contestar.
 
 ## Concerns
-- **Fáciles de deshacer:** el intent dice que esas siguen con recomendada. Casi todas las de cómo se ve el panel lo son, y
-  dejarlas afuera vaciaría la prueba. Este spec las incluye y espera la respuesta de Denis.
 - **Puede no servir:** nadie probó este remedio. Que baje dice que Denis sigue menos al agente, no que decida mejor.
 - **Son pocas:** si de verdad pasara de 80 % a 60 %, esta prueba lo vería unas 6 de cada 10 veces.
 - **El criterio no es exacto:** los dos lectores coincidieron en 15 de 34 posibles. Alguna de producto saldrá con marca,
