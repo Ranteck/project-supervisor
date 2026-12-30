@@ -59,3 +59,21 @@ con `preguntas-de-producto` adentro.
 
 **Lo próximo.** Esperar `msg_a0ca65af8b48`. Con `a`: aceptar el plan y la decisión 2, crear un paso por tarea y traspasar en medium. Con
 `b` o un comentario: corregir y repreguntar con `reemplaza a msg_a0ca65af8b48`.
+
+## 2026-12-30 · traspaso · sesión c002e067-6677-4ddd-be94-62b11a14a7a4
+
+**Estado.** Plan y `decisiones/2-registro.md` aceptados (`msg_a0ca65af8b48`, a, por el bot; validada con
+`control.respuesta_de_denis` estricta) en `b9912c3c`. Sin código ni workers lanzados. `main` solo tiene de más `d35151aa`, un
+registro en `intent/avance.md`.
+
+**Pasos creados** en `run_4177a13af271`, con el texto del plan: 1 `task_21b4c8457b76` · 2 `task_70525f99de21` ·
+3 `task_925b39fb23f5` · 4 `task_24ad2250be6c` · 5 `task_f17f1f78e662` · 6 `task_c3e9ae4aaf4d` · 7 `task_c111d72f6907`. Figuran
+todos `ready`: el orden lo da «Orden de trabajo» del plan, no Orca.
+
+**Decisiones y descartes.** Ninguno nuevo.
+
+**Sin verificar.** Sigue lo de la sección anterior: apps y plugins apagados en una corrida real, y `systemd-run --user` desde el
+servicio de `freno`.
+
+**Lo próximo.** Lanzar los pasos 1 y 2 en paralelo, cada uno en su worktree. La interfaz entre los dos es
+`decisiones/2-registro.md`; lo que falte fijar va en los dos briefs. La 7 espera el aviso de `run_060216e23e36`.
