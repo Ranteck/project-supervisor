@@ -544,3 +544,10 @@ antes de pedir el OK. Sin preguntas abiertas, workers activos, despertadores ni 
 - Pestañas de workers terminados: cerradas. Los worktrees quedan para la limpieza.
 - El supervisor cambió el orden (`msg_723c38f2d853`): los pasos 2 (plugin, una sola vez para los tres cambios) y 3 (registro a `main`) esperan a que entren en `main`
   preguntas-por-canal y tests-tocados. Avisa él; no hacerlos antes.
+
+### 2026-12-30 · plugin actualizado · run_fe0ea99a4f21
+
+- Paso 2 hecho, con los tres cambios en `main` (`msg_631356058475`): `claude plugin update` en los dos perfiles y los dos alcances, 750012cea5b7 → ac0377d82b5f, los cuatro con exit 0.
+- Comprobado: `claude plugin list --json` da `ac0377d82b5f` en los cuatro; `scripts/sin-eco` está instalado y las skills y los hooks son idénticos a los de `ac0377d8`.
+- En `claude-personal` el comando avisó que el plugin se lee de la carpeta principal: ahí los cambios de `main` rigen al abrir una sesión o con `/reload-plugins`, sin esperar la actualización.
+- La cuenta de los tres días (`intent/deuda.md`) corre desde hoy: se mira a partir del 2027-01-02.
