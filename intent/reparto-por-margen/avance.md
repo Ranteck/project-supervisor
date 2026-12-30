@@ -138,3 +138,18 @@
 - Hallazgos del adversario: `r_f0e993574bbd`. Concilio sobre `ebc85884` lanzado: Codex `ctx_0d99125b9f13` y Gemini `ctx_31fcd38ff111`, worktrees `reparto-margen-c4a` y
   `-c4b`. `/code-review medium main...feat/reparto-por-margen` y `pr-review-toolkit` corren en Claude personal, que está en 12 % hasta las 19:10: van después
   de esa hora, sobre el código ya arreglado.
+
+## 2026-12-30 · concilio sobre el código · `r_cae043184083`
+Codex (`ctx_0d99125b9f13`) rechazó y Gemini (`ctx_31fcd38ff111`) aprobó. Veredicto del concilio: **aprobado con cambios**. Verifiqué cada hallazgo en el código.
+- **Se arregla** (`encargos/arreglo-concilio.md`):
+  - un modelo fijado o una terminal reusada se cobran por el nivel del tipo: 4 despachos reales de Codex con `high` cobrados de menos;
+  - el motivo guardado dice que evitó una familia aunque haya salido esa;
+  - código que sobra, dos frases de `SKILL.md` y el borde semanal de una consulta.
+- **Descartado:**
+  - una cruzada que sale con lectura desconocida: el intent deja eso como hoy, y el spec solo lo cierra para integridad (REQ-8);
+  - los descartes sin nivel: el motivo ya dice «baja de medio a bajo»;
+  - cerrar una reserva vencida vuelve a descontar: así lo define `decisiones/1-interfaz-integridad.md`;
+  - «modelo fijado» en una terminal reusada, y `cuotas` con niveles que la bolsa no tiene: no cambian ninguna decisión.
+- **Riesgo aceptado:**
+  - relanzar enseguida una primera parte fallida cuenta su costo dos veces, hasta la próxima lectura (5 minutos): pregunta de más, no gasta de más;
+  - una copia vieja de `repartir` no ve las reservas de integridad. Al avisar a `run_4177a13af271`, pedirle que no reserve hasta que el merge esté en la carpeta principal.
