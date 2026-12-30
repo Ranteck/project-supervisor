@@ -84,3 +84,15 @@ Interfaz entre los dos en `decisiones/3-interfaz-modulos.md`. Paso 1: `ctx_d5fe8
 `ctx_aeb0f1d484fb`, rama `ri-paso-2`; trae de la 1 el commit `feat(integridad): add the shared registry functions`. Los dos con
 Gemini (54 % de 5 h libre contra 23 % de Codex), por la regla de Denis de repartir según la cuota que queda.
 De 232 avances de `main` con código desde el 16/12, 2 superan 400.000 bytes de diff y 1 no entra en tres partes.
+
+## 2026-12-30 · pasos 1 y 2 entregados, sin aceptar · sesión 44f39999-5d47-471e-b87b-d33f76ba2037
+
+Leí los dos diffs enteros (`7ce8a630` y `c7b20926`). Siguen el contrato, pero no los acepté: 6 arreglos en la puerta
+(`ctx_8ac4f6bc48ab`, rama `ri-arreglo-1`) y 15 en la corrida (`ctx_fbaa3924c72e`, rama `ri-arreglo-2`, que ya trae los dos pasos).
+Los que más pesan: un recibo podía quedar anotado sin su crítico, las House Rules no llegaban al pedido, y una cita fuera de la parte
+o corrida una línea tiraba la cuota gastada. `decisiones/3-interfaz-modulos.md` quedó ajustada con eso.
+
+- **Volumen, medido en el reflog de `main`:** del 24 al 30/12, 13 avances sueltos y 30 de intent en alcance. Con las entregas parciales
+  aplazadas da los 23 a 26 por semana del contrato. Los 134 del paso 1 cuentan también commits internos de ramas integradas sin merge.
+- **Apps:** `codex debug prompt-input` con los límites no lista ninguna (0.180.0); sin ellos, el detector encuentra un MCP.
+- **Al aceptar:** correr `tests/ci.py` sobre las dos ramas ya unidas.
