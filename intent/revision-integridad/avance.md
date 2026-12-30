@@ -25,8 +25,9 @@ con `preguntas-de-producto` adentro.
   Denis contestó «Pregúntale a neon, es el respaldo si no está astra» (`msg_22a409ba0aa6`): no elige opción. Consulta a Neon XHigh
   en curso (`ctx_b2c20197f5d5`), también sobre si reemplaza a Astra sin cuota, que hoy el intent no permite. Con su respuesta,
   repreguntar con `reemplaza a msg_833e0fe60879`.
-- Reserva: Denis tiene que decidir si integridad puede usar la del Concilio (lo pregunta `run_060216e23e36`). El spec anota en
-  Concerns la espera simulada; se corrige con su respuesta.
+- Resuelto: integridad espera si lo que queda de Codex es del Concilio (`msg_7995e5ed7722`, a, según `run_060216e23e36`).
+  `reservar` sale con 3 y la hora de renovación. No cambia el intent, REQ-12 ni el contrato. Falta su aviso de que `reservar` y
+  `cerrar` están en `main`.
 - Prueba de permisos de `codex exec`: corrida el 30/12 a las 15:59, resultado en `decisiones/1-contrato.md`. Queda ver en una
   corrida real, la primera del ensayo, que apagar las apps y los plugins alcanza.
 - Resuelto: las fallas sembradas se repiten en cada evaluación (`msg_41b9a85aebde`, a); ya está en el intent y en REQ-17.
