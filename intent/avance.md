@@ -543,3 +543,9 @@ Arreglo chico en `fix/bot-mismo-item`, sin intent propio. Run `run_b133b5dda5f9`
 - **Pasos creados:** 1 `task_6cc4dee4b194`, 2 `task_d5df655f46e8`, 3 `task_0c132a836d11`, 4 `task_91ecf9577a82`, 5 `task_5395dccf72e2`,
   6 `task_aacc3604a83c`. Sin código ni workers todavía.
 - **Lo próximo:** paso 1, cuando `fix/bot-espera` (`run_d428262c3856`) esté en `main`.
+
+**Agregado el 2026-12-30** (`msg_76b961783bab`: revisión de Codex que Denis pidió tomar; da el plan por correcto):
+- La reapertura del ítem 200 fue por un error de publicación, no por una repregunta. No cuenta como prueba: el recorrido sigue sin probar de
+  punta a punta en el bot real.
+- Renovar el chat puede descartar un aviso sin leer, incluida una reapertura (`msg_0a12b5e44b0c`, `msg_a8e5f5fe0796`), y el encargo al ítem
+  viaja por ese correo. Contrastarlo en el paso 1 y sumar un test al paso 2: la repregunta espera sin leer, el chat se renueva y no se pierde.
