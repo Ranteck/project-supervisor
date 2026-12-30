@@ -30,3 +30,17 @@
    rama. Esta rama ya la contiene.
 
 **Al cerrar la sesión:** ningún worker activo, despertador ni proceso de fondo. Terminal term_8517c748-36fc-402b-8a89-c900d032ce3b.
+
+## 2026-12-30 · traspaso · sesión 25d94d33-e212-43be-bd17-da440cf04e92
+
+- **Plan aprobado** por Denis (`msg_f4609c2bbacc`, a) y marcado aceptado en 345e0f38. `main` integrado en 94b4210a (solo docs).
+- **Pasos creados, sin despachar:** 1 `task_0f708497d8ed`, 2 `task_d877b641caa8`, 3 `task_f64c7e1ad100`.
+- **Descartes y hallazgos abiertos:** ninguno nuevo; siguen los del traspaso anterior.
+
+**Lo próximo**
+1. Despachar los tres pasos en paralelo, cada uno en su worktree. El texto de cada paso no incluye las restricciones, el contrato
+   entre las tareas 1 y 3 ni la tabla de tests: van en el brief. El de la 1 rechaza preguntas, así que lleva cuántos casos reales
+   caerían hoy o el encargo de contarlos primero.
+2. Cuando el supervisor avise el turno en `main`: integrar `docs/relevamiento-articulos` por el freno y borrar su worktree y su rama.
+
+**Al cerrar la sesión:** sin preguntas abiertas, workers activos, despertadores ni procesos de fondo. Terminal term_cec6e709-00ce-4dc8-94aa-c204b9319641.
