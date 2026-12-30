@@ -244,3 +244,5 @@ deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · adversario-panel.test
 
 - Lo «no verificable» es de la entrega 2 o de la medida a los siete días; el intent ya lo prevé («Se entrega en dos partes») y no se le repregunta a Denis. El intent sigue abierto: ni `cierre:` ni archivo hasta la entrega 2.
 - **Sigue:** turno de `main` al supervisor, `freno pedir`, merge por fast-forward desde `eba01e8a`, push, update y restart del plugin, y la comprobación del plan. Después de `freno pedir` no se commitea nada hasta el push.
+- **Unión con `eco-propio`** (2026-12-29, `18c7e565`), a pedido del supervisor (`msg_90702ba0b916`): entra primero `4d5995c3` y esta entrega, segunda. Sin conflictos; `supervisar-orca/` no cambia y el release sigue valiendo.
+  `guardia` manda con `orca` directo, sin `sin-eco`, así que sus avisos siguen despertando al supervisor. Suites sobre la unión: 75 de 75 partes, y el plugin, 1046 de 1046.
