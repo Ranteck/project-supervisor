@@ -752,3 +752,15 @@ Run `run_b133b5dda5f9`. Pasos 1 a 4 aceptados; paso 5 (`task_5395dccf72e2`) a me
 - **Suite del plugin:** 1136 de 1136 sobre `6146888d`.
 - **`tests/ci.py`:** 2176 corridas y 0 fallas sobre `6146888d`; una salteada, porque pytest no está en la caché de `uv`. Se corrió por partes en paralelo, con los archivos de
   `supervisar/tests` de a uno: una falla que dependa del orden entre archivos solo la vería la corrida entera de GitHub.
+
+## 2026-12-30 · merge a main · bot-mismo-item
+
+- **Merge:** `fd5877a1fdde82f26fddb5b1e5b314edd1df5b41` (previo) → `3e993e73430836f9ff355e3f2fb646d6879adf09` (nuevo), fast-forward, publicado.
+- **Plugin:** update y restart a las 17:09. El `contentHash` instalado es el del release (`7086e2d5…`) y las lecturas del worker nuevo terminaron bien.
+- **Comprobado en el uso real, ítem 353:** Denis contestó `msg_64987bd2f5da` con una condición y el ítem se cerró. La repregunta (`msg_ad0c529c8ce7`) lo reabrió, volvió a «Te necesita» con sus
+  botones nuevos y no se creó otro ítem. La respuesta anterior no contó para la nueva; la que Denis dio ahí le llegó a quien preguntó (`msg_7a4a0878e084`).
+- **También en el uso real, ítem 352:** una pregunta corregida antes de contestarla (`msg_f6692322f5be` → `msg_e2b142eafe04`) siguió en el mismo ítem, y su respuesta se entregó (`msg_28c2dff65842`).
+- **Fallas previas:** Denis aprobó arreglarlas aparte (`msg_28c2dff65842`, a), en `fix/bot-avisos-perdidos`.
+- **Chequeos de GitHub:** `chequeos` y `Sincronizar espejos` terminaron en `success` sobre `3e993e73`; `chequeos` corre la CI entera.
+- **Limpieza:** borrados `bot-mismo-item-concilio-a` y `bot-mismo-item-concilio-b`, con sus ramas. `bot-mismo-item-adversario` también, con el OK de Denis
+  (`msg_7ea175fe47f5`, a): su commit `6250898b` ya estaba en `main` como `33a7fd7b`.
