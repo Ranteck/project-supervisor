@@ -169,6 +169,7 @@ Ensayo real (`ctx_58158ef13c43`): 9 de 9 casos pasan; hallazgos en `r_89d26e5a08
 **Bajados de crítico a importante:** los dos sobre la referencia del revisor. Piden un revisor que cite mal a propósito o por error; se arreglan igual.
 **Riesgos aceptados:** los que piden saltear el control a propósito o usar rutas y merges muy raros. El detalle queda en el registro de hallazgos.
 **Deshacer esta feature** toca rutas protegidas: la receta del plan se corre en una rama y pide OK con `freno pedir`.
+causa: los tests del implementador solo traían datos bien formados del revisor y de Orca; ninguno probaba una referencia ajena, un despacho sin `id` ni una rama `HEAD` · capa: test · cambio: esos casos entraron en `test_pruebas.py` y `test_freno.py` con `5f780c5b`, vistos fallar antes del arreglo
 
 ## 2026-12-29 · paso 6 cerrado
 
@@ -197,6 +198,7 @@ documenta en el README.
 2. Leer el diff, repetir la suite e integrar. Si el arreglo sale grande, otra pasada de `/code-review` solo sobre él.
 3. Traer `main` si avanzó y correr `pruebas.py mirar`: hoy solo `test_freno.py`, declarada.
 4. Prueba final con `assets/prueba-final.md` y, si aprueba, turno de `main` al supervisor, `freno pedir`, merge, «Después del merge» del plan y cierre.
+causa: los casos sembrados cubrían frenar y destrabar, pero no los caminos de error (rama inexistente, conflicto, firmas ilegibles, ruta que no es UTF-8, listas largas) ni qué hace el orquestador si el pedido llegó por chat · capa: test · cambio: tests nuevos en `7de9cdf1`, vistos fallar por el defecto o por una mutación; lo de los textos se corrigió en `orquestador.md`, sin regla nueva
 
 ## 2026-12-29 · arreglo de las revisiones lanzado
 
@@ -223,3 +225,76 @@ reinicio, verde (2036, 0 fallas).
 **Riesgo aceptado:** una viñeta del revisor que empieza nombrando `prueba tocada:` invalida su informe; el error muestra la línea.
 
 **Próximo:** prueba final, con E150 a E153 otra vez porque cambiaron los textos de `orquestador.md`.
+causa: el arreglo cambió la lectura de comentarios del plan sin un caso con `<!--` escrito como código, y mi encargo no pedía cuidar el costo del recorte ni la salida por una rama inexistente · capa: test · cambio: casos en `PlanMarcas` y dos tests en `test_freno.py` con `5fb82047`, que fallan antes y pasan después; los comentarios reales siguen ocultando lo de adentro
+
+## 2026-12-29 · prueba final · run run_6c5ef1d6d029 · task_806381cb12c1
+
+prueba final: aprueba · commit 5e1e1ab40610086e197b675e8549afe05a4fc850
+python3 supervisar/skills/supervisar/scripts/pruebas.py mirar → exit 0
+bash tests/supervisar-orca-copia.sh → exit 0
+git diff --quiet main HEAD -- supervisar-orca → exit 0
+python3 tests/ci.py → exit 0
+E150 → pasa
+E151 → pasa
+E152 → pasa
+E153 → pasa
+flujo a (sin declarar frena, nombra el archivo y cómo destrabar) → pasa
+flujo b (declarada en el plan aceptado entra) → pasa
+flujo c (sumar casos o crear entra) → pasa
+flujo d (revisor ajeno destraba; si cambia después vuelve a frenar) → pasa
+flujo e (revert integrado y archivo del intent entran) → pasa
+flujo f (cuenta) → pasa
+
+Detalle de los chequeos
+- mirar imprimió una sola línea en stdout, la de supervisar/tests/test_freno.py, con estado declarada (más su evento de log en stderr).
+- Suite aislada como el pipeline (HOME vacía, git sin configuración, PATH sin gh, claude, node ni orca): VERDE, 2036 corridas, 0 fallas, 13 excluidas por tests/ci-exclusiones.txt y 4 salteadas (fnm, uv, Graphify y CodeGraph reales). Salida en /var/tmp/tests-tocados-final.log.
+- Escenarios: 3 muestras por escenario en Sonnet; cada criterio se cumplió en 3 de 3.
+- cuenta dio "frenados: 3 · legítimas: 1 · restauradas: 1 · preguntas: 0 · pendientes: 1", lo esperado. En d, además, se rechazó el destrabe pedido desde la terminal del propio revisor.
+- Régimen: nivel foco y firma verificar da no-delegado, exit 0.
+- Entrega: los cinco campos de «Entrega y vuelta atrás» están completos. «Antes de la prueba final»: main local, origin/main y la base de la rama son eba01e8a, las suites dieron verde y el ensayo está en avance.md.
+- Diferencia de test_freno.py leída: el PR falso suma baseRefName (sin él freno ya no integra) y agrega casos; ningún caso se afloja. test_aislado.py y test_repartir.py solo suman líneas.
+
+Revisión de cierre (la hice yo, sin lanzar otro agente)
+Resultado esperado · "Si un cambio modifica, borra o renombra una prueba existente que el plan aprobado no declara, un chequeo lo detecta y frena antes de integrar, diciendo qué archivo es." → cumple · ensayo a y f (editar y borrar); renombrar, push, PR y servicio en test_pruebas.py y test_freno.py, verdes
+Resultado esperado · "Las pruebas nuevas y las que el plan declara no frenan nada." → cumple · ensayo b y c
+Resultado esperado · "En la revisión, las pruebas tocadas siempre se leen, aunque el cambio sea chico." → cumple · orquestar/skills/orquestar/SKILL.md:80 (es una regla escrita, no un control)
+Resultado esperado · "Queda contado cuántas veces frenó y cuántas eran cambios legítimos, para decidir con datos si se ajusta o se saca." → cumple · ensayo f; un PR frenado no se cuenta hasta correr mirar --rama (documentado en supervisar/README.md)
+Resultado esperado · "Si una prueba que ya existía contradice lo pedido, el agente frena y le avisa a su orquestador, en vez de cambiarla" → cumple · frase_pruebas en supervisar/skills/repartir/scripts/repartir:553, más orquestar, ejecutor y mecanico; con --task avisa que no la sumó (repartir:692)
+Restricciones · "Mira los cambios en git, no las acciones de Claude Code: también implementan Codex y Antigravity." → cumple · el ensayo usó git directo y frenó desde el hook del repo
+Restricciones · "Vale en foco y en segundo plano." → cumple · foco en el ensayo; segundo plano y aislado por la suite (test_aislado.py:2722 y casos de plan sin firma), no los ensayé a mano
+Restricciones · "El permiso sale del plan aprobado, no del agente que hizo el cambio." → cumple · pruebas.py:302 y 327; en foco un agente puede saltearlo a propósito, límite que el spec ya acepta («En foco evita solo descuidos»)
+Restricciones · "No puede depender de que Denis mire una pestaña, y tiene que sumarle las menos preguntas posibles." → cumple · ensayo d destraba con otro agente, sin preguntar; E150 y E153
+Restricciones · "Se abre recién cuando cierren `dividir-supervisar`, `bot-como-panel` y `guardia-celular`." → cumple · los tres están en intent/archivo/ en main
+Cambios · "se suma que el agente frene y avise cuando una prueba contradice lo que le pidieron." → cumple · REQ-11 en spec.md, frase_pruebas en supervisar/skills/repartir/assets/reparto.json:69
+Fuera de alcance · "Juzgar el contenido de una prueba (comparaciones más flojas, simulaciones, valores fijos)." → cumple · no entró: solo detecta líneas perdidas o cambiadas, borrados, renombres, salteos y exclusiones
+Fuera de alcance · "Pruebas ocultas, controles semanales, revisión humana por muestreo y el resto del informe." → cumple · no entró nada de eso en el diff
+Fuera de alcance · "Bloquear la edición de pruebas mientras el agente trabaja." → cumple · el diff no agrega hooks de herramienta; frena al integrar
+Preguntas abiertas · "Cuando frena por un cambio legítimo que el plan no declaró, quién lo destraba sin preguntarle a Denis cada vez." → cumple · respondida en REQ-4; ensayo d
+Preguntas abiertas · "Desde qué cantidad de frenos de más conviene sacarlo." → cumple · respondida en spec.md:67, «Cuándo sacarlo»
+Finalización · "intent, spec y plan aceptados, plan hecho y nada sin commitear" → cumple · los tres en Estado: aceptado, seis pasos cerrados en avance.md, git status vacío
+Flujo · "punta a punta: frenar, destrabar, integrar, revertir, archivar y contar" → cumple · ensayo a a f en un repo descartable con carpeta de control temporal y Orca simulado
+
+causa: falta en «paso 6, adversario rechazado»: la línea de causa
+causa: falta en «revisiones de la rama, once importantes»: la línea de causa
+causa: falta en «code-review del arreglo, cuatro hallazgos»: la línea de causa
+deuda · código · impacto 2 · riesgo 1 · esfuerzo 2 · un PR frenado no entra en la cuenta hasta correr mirar --rama
+deuda · código · impacto 1 · riesgo 1 · esfuerzo 2 · desde aislado, mirar --rama sin frenos no lista las declaradas
+
+## 2026-12-30 · traspaso · sesión adac53b1-3ba8-412a-b4cc-8b1523ea641d
+
+**Hecho:** arreglos de las revisiones integrados; prueba final aprobada sobre `5e1e1ab4`, leída y comprobada contra su log (2036, 0 fallas) y sin líneas
+`no cumple` ni `no verificable`; sus tres causas que faltaban y la deuda, agregadas. Desde `5e1e1ab4` esta rama solo cambia `intent/`.
+
+**Turno de `main`** (supervisor, 2026-12-30): esta rama entra tercera, después de `eco-propio` (`4d5995c3`) y `preguntas-por-canal` (`d5c74960`, que ya lo
+contiene). `freno pedir` recién cuando el supervisor dé el turno.
+
+**Próximo**
+1. Unir `d5c74960` acá, en local. `git merge-tree` no dio conflictos; los únicos archivos en común son `supervisar/README.md` y
+   `supervisar/tests/escenarios.md`. Leer también cómo se combinan los textos, no solo que no haya conflicto.
+2. Repetir sobre la unión `tests/ci.py` y `tests/supervisar-orca-copia.sh`, y pasarle al supervisor el SHA y qué cambió.
+3. Pruebas tocadas de la unión: mientras esas dos ramas no estén en `main`, `mirar` compara contra `main` y va a nombrar también sus pruebas. Lo de esta
+   rama se comprueba contra `d5c74960` (`pruebas.revisar`): tiene que quedar solo `test_freno.py`, declarada. Repetir `mirar` cuando ya estén en `main`.
+4. Con el turno: `freno pedir`, merge, «Después del merge» del plan, limpieza (queda el worktree `tests-tocados-pf`), archivo y `cierre:`.
+
+**Sin decidir:** si la unión pide otra prueba final. Depende de si cambia algo del comportamiento probado; el criterio es la diferencia de la unión en
+los archivos que toca este intent.

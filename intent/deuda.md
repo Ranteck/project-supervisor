@@ -73,6 +73,7 @@
 | 12 | cada ronda de la línea de tiempo recalcula los trabajos abiertos y crece con proyectos y trabajos (unos 30 s la primera lectura) | arquitectura | 2 | 2 | 3 | intent/observabilidad-panel/ | — |
 | 12 | El interruptor de canales del panel tarda 4 a 10 s en mostrar el cambio: espera una lectura completa de estado (medido el 2026-12-27); que cambie en el acto y la lectura llegue después | código | 2 | 1 | 2 | intent/canales/ | intent/menu-canales/intent.md |
 | 12 | Orca despierta al supervisor con cada pregunta: o decisión: que él mismo manda a su run: un turno de más por envío, sin opción de send que lo evite (visto el 2026-12-28 en dos proyectos) | código | 2 | 1 | 2 | intent/ | — |
+| 12 | un PR frenado no entra en la cuenta hasta correr mirar --rama | código | 2 | 1 | 2 | intent/tests-tocados/ | — |
 | 10 | La plantilla de prueba final no dice desde dónde se corre orca plugin check (va en supervisar-orca, no en la raíz) | documentación | 1 | 1 | 1 | intent/ | — |
 | 10 | README.md:58 de la raíz dice Orca >=1.4.260 y el manifiesto de supervisar-orca pide 1.4.306 | documentación | 1 | 1 | 1 | intent/panel-auditoria/ | — |
 | 10 | Antigravity no puede certificarse dentro de aislado (necesita D-Bus y Secret Service): queda fuera como ejecutor en segundo plano | infraestructura | 3 | 2 | 4 | intent/segundo-plano/ | — |
@@ -86,3 +87,4 @@
 | 10 | traza --exportar: un puerto mal escrito en la URL o un servidor que no contesta HTTP termina en traceback en vez del evento de error | código | 1 | 1 | 1 | intent/ | — |
 | 10 | Menú de canales: sin el CLI de Orca, el cambio tarda más de un segundo y no hay aviso de «Guardando…» | código | 1 | 1 | 1 | intent/menu-canales/ | — |
 | 10 | Menú de canales: si la última lectura de proyectos falló, el interruptor espera la siguiente lectura completa (worker.ts, handler canales) | código | 1 | 1 | 1 | intent/menu-canales/ | — |
+| 8 | desde aislado, mirar --rama sin frenos no lista las declaradas | código | 1 | 1 | 2 | intent/tests-tocados/ | — |
