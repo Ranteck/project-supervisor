@@ -745,3 +745,10 @@ Run `run_b133b5dda5f9`. Pasos 1 a 4 aceptados; paso 5 (`task_5395dccf72e2`) a me
   3. Turno de `main` al supervisor, `freno comprobar`, anotar el SHA previo, merge, push, `orca plugin update` y `restart`, y comparar el `contentHash`.
 - **Limpieza al cerrar:** worktrees `bot-mismo-item-adversario`, `bot-mismo-item-concilio-a` y `bot-mismo-item-concilio-b`; los siete workers del run ya entregaron y sus pestañas siguen abiertas.
 - **Falta comprobar en el uso real:** la primera repregunta (mismo ítem, botones nuevos y respuesta entregada).
+
+## 2026-12-30 · cierre del paso 5 · sesión bed9a429-8512-4911-98c7-b42769959739 · bot-mismo-item
+
+- **Pruebas tocadas:** los dos cambios son los que pide el plan (`msg_22ceb5e06953`); revisor `ctx_f874db4218dd` (`r_65b77733a6b0`), destrabadas y `pruebas.py mirar` sale con 0.
+- **Suite del plugin:** 1136 de 1136 sobre `6146888d`.
+- **`tests/ci.py`:** 2176 corridas y 0 fallas sobre `6146888d`; una salteada, porque pytest no está en la caché de `uv`. Se corrió por partes en paralelo, con los archivos de
+  `supervisar/tests` de a uno: una falla que dependa del orden entre archivos solo la vería la corrida entera de GitHub.
