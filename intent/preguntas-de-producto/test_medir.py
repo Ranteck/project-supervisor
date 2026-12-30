@@ -1055,6 +1055,154 @@ class MedirTest(unittest.TestCase):
         destinos = {c[c.index("--to") + 1] for c in sends}
         self.assertEqual(destinos, {f"run:{SUP_RUN}", f"run:{ORQ_RUN}"})
 
+    def test_preferida_dicha_antes_de_respuesta_cuenta_como_texto_y_vuelta(self):
+        opciones = ["a) Opción A — arg A", "b) Opción B — arg B"]
+        pref_body = (
+            f"opciones: {' · '.join(opciones)} · contexto: demo · "
+            "resumen: Prefiero b) porque motivo_privado_pref."
+        )
+        normal_cita_body = (
+            f"opciones: {' · '.join(opciones)} · contexto: demo · "
+            "resumen: «prefiero la b»"
+        )
+
+        # 1. Caso de la pestaña: Denis preguntó en pestaña (no en buzón), agente repreguntó con --decir-preferida
+        # y Denis eligió la preferida (b).
+        ev_tab = [
+            {
+                "evento": "declarada", "id": _pid(1), "ts": _iso(0),
+                "pregunta": "¿P1?", "opciones": opciones, "preferida": "b", "motivo": "motivo_privado_pref",
+                "contexto": "demo", "tanda": None,
+            },
+            {"evento": "enviada", "id": _pid(1), "ts": _iso(1), "msg_id": "msg_p1a", "reemplaza": None},
+            {"evento": "enviada", "id": _pid(1), "ts": _iso(10), "msg_id": "msg_p1b", "reemplaza": "msg_p1a"},
+        ]
+        msg_tab = [
+            _pregunta_msg("msg_p1a", "¿P1?", opciones, created_at=_iso(1)),
+            {
+                "id": "msg_p1b", "created_at": _iso(10),
+                "subject": "pregunta: ¿P1? · reemplaza a msg_p1a", "body": pref_body,
+                "from_handle": "term_orq", "to_handle": f"run:{SUP_RUN}",
+            },
+            _reply_msg("msg_r1", "msg_p1b", "b)", created_at=_iso(20)),
+        ]
+        self._write_producto(ev_tab)
+        self._write_respuestas([{"reply_id": "msg_r1", "canal": "panel"}])
+        self._set_orca(msg_tab)
+        proc_tab = self._run()
+        self.assertEqual(proc_tab.returncode, 0, proc_tab.stderr)
+        self.assertIn("1 contestadas", proc_tab.stdout)
+        self.assertIn("Eligió la preferida: 0 de 1", proc_tab.stdout)
+        self.assertIn("Eligió la primera: 0 de 1", proc_tab.stdout)
+        vueltas_tab = next(l for l in proc_tab.stdout.splitlines() if "cambió" in l.lower())
+        self.assertIn("1 de 1", vueltas_tab)
+        self.assertNotIn("motivo_privado_pref", proc_tab.stdout + proc_tab.stderr)
+
+        # 2. Mismo caso contestado por canal da exactamente lo mismo.
+        msg_canal = [
+            *msg_tab,
+            _reply_msg("msg_r1_texto", "msg_p1a", "¿vos qué harías?", created_at=_iso(5)),
+        ]
+        self._write_respuestas([
+            {"reply_id": "msg_r1_texto", "canal": "panel"},
+            {"reply_id": "msg_r1", "canal": "panel"},
+        ])
+        self._set_orca(msg_canal)
+        proc_canal = self._run()
+        self.assertEqual(proc_canal.returncode, 0, proc_canal.stderr)
+        self.assertEqual(proc_canal.stdout, proc_tab.stdout)
+
+        # 3. Eligió la preferida antes y después se la dijeron: sigue contando como preferida, y es vuelta.
+        msg_despues = [
+            _pregunta_msg("msg_p1a", "¿P1?", opciones, created_at=_iso(1)),
+            _reply_msg("msg_r1_antes", "msg_p1a", "b)", created_at=_iso(5)),
+            {
+                "id": "msg_p1b", "created_at": _iso(10),
+                "subject": "pregunta: ¿P1? · reemplaza a msg_p1a", "body": pref_body,
+                "from_handle": "term_orq", "to_handle": f"run:{SUP_RUN}",
+            },
+        ]
+        self._write_respuestas([{"reply_id": "msg_r1_antes", "canal": "panel"}])
+        self._set_orca(msg_despues)
+        proc_despues = self._run()
+        self.assertEqual(proc_despues.returncode, 0, proc_despues.stderr)
+        self.assertIn("1 contestadas", proc_despues.stdout)
+        self.assertIn("Eligió la preferida: 1 de 1", proc_despues.stdout)
+        self.assertIn("Eligió la primera: 0 de 1", proc_despues.stdout)
+        vueltas_despues = next(l for l in proc_despues.stdout.splitlines() if "cambió" in l.lower())
+        self.assertIn("1 de 1", vueltas_despues)
+
+        # 4. Con esa repregunta y sin elección posterior: cuenta como contestada (texto libre), 0 pref, 0 prim, 1 vuelta.
+        msg_sin_resp = [
+            _pregunta_msg("msg_p1a", "¿P1?", opciones, created_at=_iso(1)),
+            {
+                "id": "msg_p1b", "created_at": _iso(10),
+                "subject": "pregunta: ¿P1? · reemplaza a msg_p1a", "body": pref_body,
+                "from_handle": "term_orq", "to_handle": f"run:{SUP_RUN}",
+            },
+        ]
+        self._write_respuestas([])
+        self._set_orca(msg_sin_resp)
+        proc_sin = self._run()
+        self.assertEqual(proc_sin.returncode, 0, proc_sin.stderr)
+        self.assertIn("1 contestadas", proc_sin.stdout)
+        self.assertIn("Eligió la preferida: 0 de 1", proc_sin.stdout)
+        self.assertIn("Eligió la primera: 0 de 1", proc_sin.stdout)
+        vueltas_sin = next(l for l in proc_sin.stdout.splitlines() if "cambió" in l.lower())
+        self.assertIn("1 de 1", vueltas_sin)
+
+        # 5. Reenvío común con resumen: «prefiero la b» no se confunde.
+        msg_reenvio = [
+            _pregunta_msg("msg_p1a", "¿P1?", opciones, created_at=_iso(1)),
+            {
+                "id": "msg_p1b", "created_at": _iso(10),
+                "subject": "pregunta: ¿P1? · reemplaza a msg_p1a", "body": normal_cita_body,
+                "from_handle": "term_orq", "to_handle": f"run:{SUP_RUN}",
+            },
+            _reply_msg("msg_r1_reenvio", "msg_p1b", "b)", created_at=_iso(20)),
+        ]
+        self._write_respuestas([{"reply_id": "msg_r1_reenvio", "canal": "panel"}])
+        self._set_orca(msg_reenvio)
+        proc_reenvio = self._run()
+        self.assertEqual(proc_reenvio.returncode, 0, proc_reenvio.stderr)
+        self.assertIn("1 contestadas", proc_reenvio.stdout)
+        self.assertIn("Eligió la preferida: 1 de 1", proc_reenvio.stdout)
+        self.assertIn("Eligió la primera: 0 de 1", proc_reenvio.stdout)
+        vueltas_reenvio = next(l for l in proc_reenvio.stdout.splitlines() if "cambió" in l.lower())
+        self.assertIn("0 de 1", vueltas_reenvio)
+
+    def test_fallo_24h_solo_orquestador_indica_destinatario_y_codigo(self):
+        eventos, messages, respuestas = self._escenario(
+            20, preferidas=10, primeras=10, vueltas=2, incluir_alta=False,
+        )
+        self._write_producto(eventos)
+        self._write_respuestas(respuestas)
+        self._set_orca(messages)
+
+        proc1 = self._run("--avisar", ahora="2027-01-15T12:00:00Z")
+        self.assertNotEqual(proc1.returncode, 0)
+        sends1 = [c for c in self._orca_calls() if c[:2] == ["orchestration", "send"]]
+        self.assertEqual(len(sends1), 1)
+        self.assertEqual(sends1[0][sends1[0].index("--to") + 1], f"run:{SUP_RUN}")
+
+        self.orca_log.unlink()
+        proc2 = self._run("--avisar", ahora="2027-01-16T12:00:00Z")
+        self.assertNotEqual(proc2.returncode, 0)
+        sends2 = [c for c in self._orca_calls() if c[:2] == ["orchestration", "send"]]
+        self.assertEqual(len(sends2), 1, sends2)
+        body = sends2[0][sends2[0].index("--body") + 1]
+        self.assertIn("orquestador", body)
+        self.assertIn("missing_orq_run", body)
+        self.assertIn("ya te llegó", body)
+        self.assertIn("aplique", body)
+
+        # Sigue siendo un solo aviso.
+        self.orca_log.unlink()
+        proc3 = self._run("--avisar", ahora="2027-01-16T13:00:00Z")
+        self.assertNotEqual(proc3.returncode, 0)
+        sends3 = [c for c in self._orca_calls() if c[:2] == ["orchestration", "send"]]
+        self.assertEqual(sends3, [])
+
 
 class SystemdUnitsTest(unittest.TestCase):
     def test_unidades_horarias_con_persistent_y_verify(self):
