@@ -399,8 +399,8 @@ def _evaluar_preguntas(
     if not enviadas_por_id:
         return [], 0
 
-    preguntas_en_buzon = {
-        m["id"] for m in mail if m["subject"].startswith("pregunta: ")
+    preguntas_por_id = {
+        m["id"]: m for m in mail if m["subject"].startswith("pregunta: ")
     }
     decisiones_by_target: dict[str, list[dict]] = {}
     for m in mail:
@@ -429,8 +429,16 @@ def _evaluar_preguntas(
         respuestas: list[Respuesta] = []
 
         for env in enviadas:
-            if env.msg_id in preguntas_en_buzon:
+            msg_pregunta = preguntas_por_id.get(env.msg_id)
+            if msg_pregunta is not None:
                 encontradas += 1
+                _, _, _, _, resumen = estado_mod.question_fields(msg_pregunta["body"])
+                if isinstance(resumen, str) and resumen.startswith(f"Prefiero {decl.preferida}) porque "):
+                    respuestas.append(Respuesta(
+                        order_key=estado_mod.order(msg_pregunta),
+                        ts_dt=_parse_ts(msg_pregunta["created_at"], campo="created_at", operation="leer buzón de Orca"),
+                        label=None,
+                    ))
             else:
                 faltantes += 1
 
@@ -803,6 +811,19 @@ def _registrar_fallo_avisar(
         return {"fallo_aviso_error": error.code}
 
 
+def _detalle_fallo_envio(sup_status: str, orq_status: str) -> str:
+    sup_ok = sup_status == "accepted"
+    orq_ok = orq_status == "accepted"
+    if sup_ok and not orq_ok:
+        return (
+            f"falló el envío al orquestador ({orq_status}); "
+            "el resultado ya te llegó y falta que alguien lo aplique"
+        )
+    if not sup_ok and orq_ok:
+        return f"falló el envío al supervisor ({sup_status}); el orquestador ya lo recibió"
+    return f"falló el envío al supervisor ({sup_status}) y al orquestador ({orq_status})"
+
+
 def _ejecutar_avisar(
     sup_dir: Path,
     common_dir: Path,
@@ -950,7 +971,8 @@ def _ejecutar_avisar(
         info["extra"].update(_limpiar_fallo_avisar(sup_dir))
     else:
         fallo_extra = _registrar_fallo_avisar(
-            sup_dir, now_dt, "avisar", code, "no se pudo completar el envío del resultado",
+            sup_dir, now_dt, "avisar", code,
+            _detalle_fallo_envio(info["extra"]["supervisor_status"], info["extra"]["orquestador_status"]),
         )
         info["extra"].update(fallo_extra)
     level = logging.ERROR if level_name == "error" else logging.INFO
