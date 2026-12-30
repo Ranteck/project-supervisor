@@ -1,0 +1,50 @@
+# 1. Contrato de la revisión de integridad
+Estado: propuesta, espera el spec aceptado · Fecha: 2026-12-30 · Firmó: orquestador
+
+## Contexto
+`freno` exige una revisión de Codex antes de integrar. Hay que fijar qué integraciones, qué pasa si el diff no entra, dónde
+queda el resultado y quién declara falso un crítico. El hook ve solo el commit anterior y el nuevo de `main`.
+
+## Opciones
+En `1-respuesta-fable.md`, con las mediciones. Fable eligió en cada punto.
+
+## Elegida y por qué
+**Alcance por archivo.** Cada archivo de código en alcance necesita un recibo o un aplazo para (ruta, anterior, nuevo); si no,
+frena. En alcance: lo protegido, y todo el código de un avance que toca la carpeta de un intent activo. Documentos son
+`intent/**` y `docs/**`; un `.md` de una skill es una regla y cuenta. El hook y el script usan la misma función.
+
+**Aplazo.** Lo escribe un comando previo y nombra un intent sin archivar. No se aplaza si lo aplazado más esta entrega no
+entra en una corrida. Archivar frena con aplazos abiertos. Un crítico tardío frena las entregas y el archivo de ese intent.
+
+**Partes.** Por paquete, cada archivo en una y las pruebas con su código. Todas reciben la lista entera de cambios. Se lee una
+vez lo que tiene el mismo contenido nuevo; `graphify-out/` no se lee. Un veredicto por REQ, que admite «fuera de esta parte»;
+el que nadie vio deja la revisión incompleta. El tope sale del ensayo.
+
+**Resultado.** `integridad.jsonl`, en la carpeta de control. Vale si lo que entra es la lista entera que se juzgó. Vence si
+cambia un archivo o `intent.md`, `spec.md`, `plan*.md` o `decisiones/`; la segunda pasada lee la diferencia.
+
+**Crítico confirmado.** Se cierra como `arreglado` (segunda pasada), `aceptado` (Denis, para ese contenido) o `refutado`: un
+worker que no implementó ni es de Codex da una prueba repetible y Astra lo retira. Si no, decide Denis.
+
+**Dónde corre.** En foco, directo. En segundo plano lo lanza el servicio de `freno` sobre el commit, en una unidad propia: la
+de hoy corta a los 150 s. La copia entra como datos, sin las instrucciones del proyecto.
+
+**Modo por repo.** Apagado, ensayo o freno; apagado por defecto. Un revert pasa. Se llama en los cuatro sitios de
+`check_touched_tests`, antes de gastar el permiso.
+
+**Cuota.** El script no guarda umbrales: los comandos de `repartir` reservan antes y cierran después (acordado con
+`orq-reparto-por-margen`; nombres y campos, cuando se acepte su spec).
+
+Sin verificar: `project_doc_max_bytes=0` junto con `--ignore-user-config`, y cuánto entra en una corrida.
+
+## Consecuencias
+Un crítico de una entrega aplazada puede aparecer ya en `main`. Un intent abandonado con aplazos no lo frena nada: la cuenta los
+muestra con su edad. Cambiar `freno` vence los certificados de segundo plano. En `hallazgo`, el paso nuevo va en dos tuplas, y
+un checkout viejo cuenta esas líneas como corruptas.
+
+## Cómo revertirla
+Poner el modo en apagado; para sacarla entera, revertir el merge. El registro queda y nadie más lo lee.
+
+## Quién decidió
+Fable 5.2 (consulta 8.3, `ctx_1c2635c7dfea`) sobre la propuesta del orquestador. No hubo revisión cruzada (8.4): Denis ya había
+elegido la integración (`msg_bbb11a1bcf0f`) y no cambia un contrato público ni migra datos.
