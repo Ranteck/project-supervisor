@@ -83,7 +83,7 @@
 - El paso 3 deja el cambio de «Sin cuota» en `reparto-margen/paso-3-aplicar`, que no se integra sin el OK de Denis.
 
 ## 2026-12-30 · paso 3 entregado, a la espera de Denis
-- `reglas.md` trae el texto exacto de los cuatro cambios, tras el concilio (`r_ede2dac73fd3`: Codex y Gemini, aprobado con cambios; 10 de 11
+- `reglas.md` trae el texto exacto de los cinco reemplazos, tras el concilio (`r_ede2dac73fd3`: Codex y Gemini, aprobado con cambios; 10 de 11
   hallazgos aplicados). El de «Sin cuota», con su test y los escenarios E157 y E158, espera en `reparto-margen/reglas-aplicar`: no se integra
   sin el OK. Las respuestas crudas de los escenarios las leí yo: el texto viejo falla en tres casos de foco (0 de 3) y el nuevo pasa.
 - Si Neon no puede correr como tercero, se anota junto al desacuerdo y no frena la cruzada (los revisores diferían).
