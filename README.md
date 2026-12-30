@@ -7,7 +7,7 @@
 <p align="center"><a href="#quick-start">Quick start</a> · <a href="#a-feature-from-start-to-finish">Example</a> · <a href="#how-it-works">How it works</a> · <a href="#why-orca-and-not-herdr">Why Orca</a> · <a href="#status">Status</a></p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/answer-dark.gif"><img src="docs/readme/answer-light.gif" width="400" align="top" alt="Orca panel: four things need you; opening a question, tapping the recommended option, and three are left"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/answer-dark.gif"><img src="docs/readme/answer-light.gif" width="400" align="top" alt="Orca panel: four things need you; opening a question, tapping an option, and three are left"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/panel-job-dark.png"><img src="docs/readme/panel-job-light.png" width="400" align="top" alt="Detail of one feature: time split, tokens, cost, phases and the agents that worked on it"></picture>
 </p>
 
@@ -16,7 +16,7 @@
 project-supervisor is a plugin for [Claude Code](https://code.claude.com/docs) and [Orca](https://orca.dev). Each feature gets an orchestrator that takes it from a written intent to a tested merge and hands the work to Codex, Antigravity or Claude, depending on the quota you have left.
 
 - **You stop checking tabs.** Open questions from every project land in one list, with options, and your answer goes back to the session that asked.
-- **Rule changes wait for you.** Git hooks refuse a merge that touches skills, hooks or `CLAUDE.md` until you approve that exact change.
+- **Rule changes wait for you.** In each repository where you [install the Git hooks](docs/readme/install.md#git-hooks), a merge that touches skills, hooks or `CLAUDE.md` is refused until you approve that exact change.
 - **You can see where the time went.** Each feature has a timeline: working, waiting for you, idle, and the cost of each agent.
 
 ## Quick start
@@ -46,7 +46,7 @@ You need Claude Code, Git, Python 3 and [Orca](https://orca.dev) 1.4.306 or late
 
    *("You are the supervisor; load `supervisar`.")* You need one supervisor per repository.
 
-Phone, background mode and requirements for each: [full installation](docs/readme/install.md).
+Git hooks, phone, background mode and requirements for each: [full installation](docs/readme/install.md).
 
 ## What changes for you
 
@@ -89,7 +89,7 @@ The sample project is `acme-shop`, and the feature exports orders to CSV. The pr
 
    ## Preguntas abiertas
    1. (orq-checkout-export) · How should the CSV export show refunded orders?
-      · a) As negative rows, so totals match the bank ★
+      · a) As negative rows, so totals match the bank
       · b) Leave them out and note the count
       · contexto: intent/checkout-export/spec.md
    ```
@@ -237,7 +237,7 @@ project-supervisor has not been tested on Herdr.
 
 </details>
 
-If you mainly want to see which agent needs you and answer in its terminal, Herdr does that on its own. If one Claude Code session with helpers is enough, look at [agent teams](https://code.claude.com/docs/en/agent-teams), which are built in and experimental. [Gas Town](https://github.com/gastownhall/gastown) also has a coordinator, mailboxes and handoffs, and says it scales to 20 to 30 agents; its authors now recommend running it as part of [Gas City](https://github.com/gastownhall/gascity).
+If you mainly want to see which agent needs you and answer in its terminal, Herdr does that on its own. If one Claude Code session with helpers is enough, look at [agent teams](https://code.claude.com/docs/en/agent-teams), which are built in, experimental and disabled by default. [Gas Town](https://github.com/gastownhall/gastown) also has a coordinator, mailboxes and handoffs, and says it scales to 20 to 30 agents; its authors now recommend running it as part of [Gas City](https://github.com/gastownhall/gascity).
 
 ## Traces, metrics and evals
 
@@ -277,7 +277,7 @@ Antigravity sends no telemetry, so totals that include it are marked "parcial".
 - Usage data from Antigravity, which sends no telemetry
 - The Orca plugin's own tests in CI; they need the Orca app
 - In background mode: the review of the pilot, support for Antigravity, and a way to update Claude Code without certifying it again
-- An experiment that has not sent its first question yet: 20 product questions without a recommended option, to see whether the recommendation steers the answers
+- The result of an experiment that is under way: product questions go out without a recommended option, to see whether the recommendation steers the answers
 
 ## Reference
 

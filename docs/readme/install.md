@@ -8,6 +8,7 @@ The [quick start](../../README.md#quick-start) installs the Claude Code plugin, 
 | --- | --- |
 | Supervisor, orchestrators and panel | Claude Code, Git, Python 3 (CI uses 3.14) and [Orca](https://orca.dev) 1.4.306 or later |
 | Workers | Claude; Codex and Antigravity are optional |
+| Git hooks | Git and Python 3; approving a merge they refused also needs Linux with systemd |
 | Answers from the phone | The [Orca mobile app](https://orca.dev/docs/mobile) (beta) |
 | Quota reader and background mode | Linux with systemd |
 | Background mode | Also bubblewrap and the GitHub CLI |
@@ -43,6 +44,22 @@ orca plugin install ranteck.supervisar-orca --json
 Orca answers each command with what it will allow and a fingerprint. Review it and run the command it gives you to approve.
 
 The plugin also has a watchdog for stalled agents. It only writes to its log until you turn off `dryRun` in the plugin settings.
+
+## Git hooks
+
+These hooks refuse a merge that changes the agents' rules or existing tests, in focus mode too. The plugin does not install them. Run this in each repository you want to cover, where `<scripts>` is the absolute path of `supervisar/skills/supervisar/scripts` in the installed plugin:
+
+```sh
+<scripts>/freno instalar
+```
+
+If it fails with `symbolic-ref`, the repository has no `origin/HEAD`. Name your main branch with `git config supervisar.principal <main branch>` and run it again.
+
+Run `freno instalar` again after every plugin update: the hooks hold the path of the scripts, and that path changes with each version.
+
+Normal merges and pushes work as before. A merge that changes protected files stops with «Falta OK vigente», and `git reset --merge` drops it. To approve it, follow [Merging by hand](../../supervisar/README.md#merging-by-hand), which needs the `supervisar-freno.socket` unit from [Setup](../../supervisar/README.md#setup).
+
+Before you uninstall the plugin, run `<scripts>/freno desinstalar` in each repository. Without the script, the hooks refuse any commit on the main branch.
 
 ## Phone
 
