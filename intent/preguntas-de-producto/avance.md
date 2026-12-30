@@ -81,3 +81,13 @@
 4. `docs/relevamiento-articulos`: integrarla cuando el supervisor avise el turno en `main`.
 
 **Al cerrar la sesión:** sin preguntas abiertas ni despertadores. Terminal term_9771d022-1f93-43b8-817d-b24e8b544006.
+
+## 2026-12-30 · adversario y arreglos
+
+- **Adversario:** `r_0dda22ebfbb2`, veredicto «rechazado». Sus defectos se reprodujeron. Nuevos a corregir: el tope de 150 no contaba el
+  rótulo ni UTF-16, y el bot cortaba la opción (queda en 147; la tabla del plan dice 150); el doble rótulo; la lista de marcas de la skill.
+- **No aplicado, con motivo:** si faltan preguntas en el buzón, el resultado sale y lo dice, en vez de frenarse: frenado, Denis no lo
+  recibiría. «recomendada» y «preferido» en singular se siguen rechazando: cambiar la palabra cuesta menos que dejar pasar una marca.
+- **Pruebas del adversario:** integradas sin los casos descartados. Las del script fallan hasta que entre su arreglo.
+- **Arreglos despachados** desde 81512617: `ctx_01ccd5c0fc45` (script y textos, worktree `pdp-arreglo-script`) y `ctx_9fe052ecc998`
+  (medición, worktree `pdp-arreglo-medicion`).
