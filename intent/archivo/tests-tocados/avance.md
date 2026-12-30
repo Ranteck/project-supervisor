@@ -358,3 +358,5 @@ ese commit: verde (2118, 0 fallas).
 - Worktree de la prueba final: sin cambios pendientes. Su commit `5e1e1ab4` no es antecesor de `main` por la reescritura, pero `git diff` contra
   `5d8936ba` (sí integrado) da solo una línea en cada uno de los tres documentos. Se borra el worktree sin forzar.
 - La rama local `Ranteck/tests-tocados-pf` queda: `git branch -d` no la da por integrada y no se fuerza. No se publica.
+- Primera corrida de las pruebas con el intent archivado, sobre `f8dc9314`: roja, 1 falla de 2118 (`test_parser_avance_real_en_intent_archivo`).
+causa: el informe de la prueba final trae la viñeta «- Entrega: …» y el parser de `cierre` la toma por una línea de revisión · capa: test · cambio: la línea queda fijada en ese test, como en los otros intents cerrados en foco; el informe no se reescribe
