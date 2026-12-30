@@ -567,3 +567,26 @@ antes de pedir el OK. Sin preguntas abiertas, workers activos, despertadores ni 
 - Comprobado: `claude plugin list --json` da `ac0377d82b5f` en los cuatro; `scripts/sin-eco` está instalado y las skills y los hooks son idénticos a los de `ac0377d8`.
 - En `claude-personal` el comando avisó que el plugin se lee de la carpeta principal: ahí los cambios de `main` rigen al abrir una sesión o con `/reload-plugins`, sin esperar la actualización.
 - La cuenta de los tres días (`intent/deuda.md`) corre desde hoy: se mira a partir del 2027-01-02.
+
+## 2026-12-30 · traspaso · sesión 19870c71-22e2-4001-a430-26d1a23ac8bb · bot-espera
+
+Run `run_d428262c3856`, rama `fix/bot-espera`. Pasos 1 a 3 completos (código hasta `ab365c30`, con `origin/main` en `eaf3ef09` integrado); paso 4 empezado: corrió
+`/code-review medium`, faltan su arreglo y los audits. Pasan las 1099 pruebas del plugin (corridas antes de cambiar el tono del aviso en `ab365c30`; después solo `plugin check`).
+
+- **Decisiones:** el reinicio automático espera a que el bot termine un turno posterior al último correo que se le mandó (`lastTurn.at`), hasta 5 minutos; sin ese dato, solo
+  la misma pasada, porque el plan dice «sin `lastTurn`: reinicia». La hora del correo se guarda en `bot:mail`. `retenida` no pisa otro estado.
+- **Dependencia:** `fix/bot-mismo-item` va a mandar repreguntas por el mismo correo y necesita que no se pierda ningún aviso al renovar (`msg_ad5de996d09c`).
+- **Abierto, se arregla:** `bot:mail` se guarda después de marcar el aviso como mandado, así que una falla de storage en el medio lo pierde (`bot-worker.ts:838`; igual en 602,
+  964 y 1147). Al renovar, consumir primero `bot:restart` y `bot:chat` (1088). Borrar un `bot:mail` dañado (435).
+- **Abierto, sin verificar:** si el bot ya estaba en un turno al salir el aviso, ese turno cuenta como atendido. Lo di por riesgo porque la ventana parece mínima, pero nadie
+  miró cómo entrega Orca el correo en cola. Mirarlo en su código antes de confirmar el riesgo y contárselo al supervisor.
+- **Tercera revisión con fallas en la misma parte:** antes de otro arreglo, repensar el enfoque (regla 8.6). Opción a evaluar: anotar el correo antes de todo y no deshacerlo
+  nunca; saca `undoMail` a cambio de una espera de más cuando un envío es rechazado. Hay tests que fijan que un rechazo no frena.
+- **Riesgos aceptados:** avisos nuevos en cada pasada demoran la renovación; `retenida` desaparece si falla la lectura; el texto del panel dice «cuando el bot termine» también
+  al esperar un ítem sin publicar.
+- **Fuera de este arreglo, a proponer aparte:** el reinicio manual descarta el correo sin leer; ya pasaba antes.
+- **Pruebas tocadas:** `pruebas.py mirar` frena por cuatro archivos: los tres del plan y `adversario-bot-como-panel.test.ts` (solo el storage simulado, `fc059015`; lo autoricé yo,
+  no está en el plan). Las lee un revisor nuevo, con el plan y `msg_ad5de996d09c` como referencia.
+- **Falta también:** mirar el aviso dibujado en el panel, fijar el release y correr `tests/ci.py`.
+- **Limpieza al cerrar:** worktrees `bot-espera-adversario`, `bot-espera-concilio-a` y `bot-espera-concilio-b`. La rama del adversario tiene `3e66c421` (tests rojos de los riesgos
+  aceptados), que a propósito no se integra. Los siete workers terminaron.
