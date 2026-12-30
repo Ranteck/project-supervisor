@@ -18,7 +18,8 @@ resultados simulados, errores ocultados o pruebas aflojadas.
 - Registra confirmados, falsos positivos y consumo.
 - Ensayo sin frenar, seis corridas: detecta al menos 3 de 4 fallas sembradas y ningún crítico falso, o no sigue.
 - Con freno, cada 20 cierres o cuatro semanas se compara con las otras revisiones: al menos 4 importantes que
-  nadie más vio, hasta 20 % de falsos positivos y hasta una pregunta semanal. Si no cumple, se proponen a Denis
+  nadie más vio, hasta 20 % de falsos positivos y hasta una pregunta semanal. En cada una se repiten las cuatro fallas
+  sembradas del ensayo y detecta al menos 3. Si no cumple, se proponen a Denis
   ajustes con evidencia, incluso sacarla.
 
 ## Usuarios y sistemas afectados
@@ -61,3 +62,4 @@ Para el spec:
   relevantes. 3. Validaciones rutinarias: priorizar pruebas y controles deterministas» (`msg_f0cb29a32ede`, a).
 - 2026-12-30: el costo es de al menos 23 a 52 % de la semana de Codex, no 22 a 28 %. Denis eligió «Cierres y arreglos
   sueltos protegidos; los sueltos frenan solo si el ensayo muestra que alcanza la cuota» (`msg_c35c7ea104c0`, a).
+- 2026-12-30: en cada evaluación, «Sí, repetir las cuatro fallas del ensayo en cada evaluación» (Denis, `msg_41b9a85aebde`, a).

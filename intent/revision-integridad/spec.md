@@ -30,7 +30,8 @@ Estado: borrador
 - REQ-16 MUST: cada repo está apagado (al inicio), en ensayo (anota sin frenar) o con freno; cambiarlo pide el OK de Denis.
   Sigue si el ensayo detecta 3 de 4 fallas sembradas sin críticos falsos; los sueltos frenan solo si alcanza la cuota.
   Origen: Resultado 7, Cambios.
-- REQ-17 MUST: cada 20 cierres o cuatro semanas compara con los umbrales y le propone ajustes a Denis. Origen: Resultado 8.
+- REQ-17 MUST: cada 20 cierres o cuatro semanas repite las cuatro fallas sembradas, compara con los umbrales y le propone
+  ajustes a Denis. Origen: Resultado 8, Cambios.
 
 ## Capacidades y escenarios
 ### Exigir (REQ-1, REQ-2, REQ-11, REQ-12, REQ-16)
@@ -63,7 +64,7 @@ Estado: borrador
 
 ### Medir (REQ-15, REQ-17)
 - GIVEN 20 cierres
-- THEN la cuenta compara únicos, falsos, preguntas y consumo con los umbrales
+- THEN la cuenta compara fallas detectadas, únicos, falsos, preguntas y consumo con los umbrales
 
 ## Concerns
 - Un crítico aplazado puede aparecer ya en `main`.
