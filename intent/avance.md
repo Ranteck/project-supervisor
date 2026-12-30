@@ -521,6 +521,35 @@ prueba final: aprueba · commit 284f3df54c75ac023113074c6859dd716af0b483
 - Finalización · "Estado: aceptado" → cumple · intent/intent.md:2 y plan-eco-propio.md:2, arreglo sin intent propio, worktree limpio en 284f3df54c75ac023113074c6859dd716af0b483
 - deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 1 · Recuento a los tres días ya registrado en intent/deuda.md:18
 
+## 2026-12-30 · traspaso · sesión 61958722-d529-4a65-8147-879f40fda3fa · bot-mismo-item
+
+Arreglo chico en `fix/bot-mismo-item`, sin intent propio. Run `run_b133b5dda5f9`. Plan aceptado por Denis (`msg_22ceb5e06953`, a):
+`.git/supervisar/plan-bot-mismo-item.md` de la carpeta principal, con lo comprobado en Orca, el diseño, los tests y lo que queda afuera.
+
+- **Requisito explícito de Denis** (`msg_b64b1bf47e3f`): el ítem que se cerró al contestar se reabre con la repregunta y vuelve a contar como
+  pendiente. Lleva su propio test.
+- **Detalles para el worker que el plan no dice:**
+  - `after` se aplica en un solo lugar: una vista del ítem con el evento `made` y los posteriores a `after`. Así `ownerEvent`, `sameButtons`,
+    `matchesItem` y los comentarios miran solo la ronda nueva, sin tocar cada función.
+  - La marca nueva no lleva `item` hasta que aparezca la pregunta: `noteRecognized` daría por llegada una que no llegó. El ítem se encuentra por
+    la primera línea de la descripción, en la lista del chat original (`chatId` de la marca = el del ítem, no el Inicio actual).
+  - `publication.title` es el título que ya tiene el ítem, porque `matchesItem` rechaza un cambio de título.
+  - `tab` pasa de la marca vieja a la nueva, para no repetir el enlace «Ir a la pestaña».
+  - `replaces` trae todos los antecesores, del más viejo al más nuevo.
+- **Descartado:** cambiar el título del ítem (es la continuación de la pregunta original); pasar solo a un ítem nuevo si el bot no logra reabrir
+  (si el bot tarda, quedarían dos ítems y una respuesta podría perderse); esperar a que el ítem esté cerrado antes de repreguntar (el bot lee su
+  correo en orden).
+- **Sin verificar:** el recorrido completo en el bot real, y si el código de `fix/bot-espera` deja válido este diseño. El plan no lo revisó otro agente.
+- **Pasos creados:** 1 `task_6cc4dee4b194`, 2 `task_d5df655f46e8`, 3 `task_0c132a836d11`, 4 `task_91ecf9577a82`, 5 `task_5395dccf72e2`,
+  6 `task_aacc3604a83c`. Sin código ni workers todavía.
+- **Lo próximo:** paso 1, cuando `fix/bot-espera` (`run_d428262c3856`) esté en `main`.
+
+**Agregado el 2026-12-30** (`msg_76b961783bab`: revisión de Codex que Denis pidió tomar; da el plan por correcto):
+- La reapertura del ítem 200 fue por un error de publicación, no por una repregunta. No cuenta como prueba: el recorrido sigue sin probar de
+  punta a punta en el bot real.
+- Renovar el chat puede descartar un aviso sin leer, incluida una reapertura (`msg_0a12b5e44b0c`, `msg_a8e5f5fe0796`), y el encargo al ítem
+  viaja por ese correo. Contrastarlo en el paso 1 y sumar un test al paso 2: la repregunta espera sin leer, el chat se renueva y no se pierde.
+
 ## 2026-12-30 · traspaso · sesión 47afe909-c5bc-4e42-a678-95863e6b1bfb · bot-espera
 
 Arreglo chico en `fix/bot-espera`, sin intent propio. Run `run_d428262c3856`. Plan aceptado por Denis (`msg_e7e07f2c32e9`, a):
@@ -647,3 +676,79 @@ Run `run_d428262c3856`, paso 4 (`task_acf4bea462bc`) en curso. Código en `f8613
 - **Limpieza:** borrados `bot-espera-adversario`, `bot-espera-concilio-a` y `bot-espera-concilio-b`, con sus ramas; los dos primeros tenían pruebas sin integrar y Denis lo aprobó
   (`msg_244609544d62`, a).
 - **Queda sin comprobar:** el aviso nuevo del panel dibujado, y el traspaso de avisos sin leer en versiones de Orca anteriores a la 1.4.326.
+
+## 2026-12-30 · paso 1 · sesión 65274409-72cc-44bc-a98e-60b4e85b2e16 · bot-mismo-item
+
+`main` traído a la rama con `fix/bot-espera` adentro. El diseño del plan sigue valiendo y no cambia nada de lo que Denis aprobó. Lo que sale del contraste, para el worker:
+
+- **Renovar el chat:** el encargo de la repregunta es un `handoff`, como los avisos. En el código de Orca 1.4.328 (la instalada hoy) la renovación sigue corriendo
+  `handOverRuns` antes de `dropUnreadMail`. Solo leído, no probado con un aviso sin leer. Además, mientras la repregunta espera su ítem, el worker no renueva el chat.
+- **El ítem viejo casi nunca se lee en detalle:** uno contestado y sin novedades se saltea (`unchangedComments`), así que hay que pedir su lectura cuando una pregunta por mandar lo reemplaza.
+- **Comentarios:** `commentBaseline` parte de la última pregunta y se saltearía lo que Denis comentó antes de ella. La marca nueva hereda el punto desde el que faltan pasar.
+- **Reintentar a mitad de camino:** si el bot cambió la descripción y no llegó a publicar, el código actual da el ítem por existente y no reenvía. En una repregunta tiene que crear uno nuevo.
+
+## 2026-12-30 · traspaso · sesión 65274409-72cc-44bc-a98e-60b4e85b2e16 · bot-mismo-item
+
+Run `run_b133b5dda5f9`. Pasos 1 y 2 completos: código en `89a64274` (diff leído, suite del plugin 1100 de 1100 corrida por el orquestador). Paso 3 (`task_0c132a836d11`) en curso.
+Rama con `main` hasta `3273fa89`. Sin pushear.
+
+- **Comprobado en el código de Orca 1.4.328** (`bots-db-worker-entry.js`): reabrir con otra descripción registra `status` y `edited` con `fields.description`, y después `commented` con la
+  pregunta. Es lo que `matchesItem` necesita. La renovación pasa los `handoff` al chat nuevo antes de descartar el resto. Nada de esto se probó en el bot real.
+- **Concilio** (`ctx_42bacfaf5860`, Sonnet; `ctx_7228ea2dac8a`, Gemini; `r_5c929dc1bb18`): los dos aprueban con cambios. Registrados con su desenlace, todavía **sin arreglar**. Causa común de los
+  importantes: `bot-worker.ts:1136` borra la marca vieja al mandar, y no cuando el ítem ya muestra la pregunta nueva.
+  - `h_dc5f2adb156a`: una respuesta dada antes de que aparezca la repregunta se pierde sin aviso.
+  - `h_ddd9ceea6658`: si el encargo falla o se reintenta, el ítem viejo queda abierto, sin cierre.
+  - `h_19cd5eea5f4e`: Reintentar pierde los comentarios no pasados. `h_0b889d9fb357`: tras Reintentar, una respuesta en el ítem anterior se ignora sin aviso.
+  - Menores que se arreglan: `h_4b6b6a64e5e7` (aviso de reemplazada si el ítem viejo no estaba enlazado), `h_484dcc9d8e19` (comentario cuya entrega falló en la misma pasada) y
+    `h_3b1e5b898643` (tests del envío fallido y del estado del ítem reabierto).
+  - Riesgo aceptado: `h_f421dfd76883` (segundo Reintentar tras renovar el chat, queda `sin_chat` en el panel). Descartado: `h_22bbd33c2965` (redundancias de estilo).
+- **Arreglo propuesto, a contrastar con lo que traiga el adversario:**
+  - Conservar la marca vieja hasta que el ítem muestre la pregunta nueva; mientras tanto no manda su aviso de cierre. Cambia «una sola marca por ítem» del diseño, no lo que ve Denis.
+  - Con un envío rechazado o con Reintentar, la marca vieja vuelve a su camino normal: cierra el ítem con «Otra pregunta reemplazó a esta» y pasa sus comentarios. Como el bot lee su correo en
+    orden, ese cierre también cubre un encargo viejo ejecutado tarde.
+  - Una respuesta a la pregunta anterior que llega después de `after` se avisa una vez en el ítem (`refused` ya guarda los eventos avisados). El bot, al atenderla, podría cerrar el ítem con la
+    pregunta nueva adentro (inferencia, sin verificar): que el encargo diga que solo se cierra por una respuesta a la última pregunta, y que el worker lo reabra si pasa.
+- **Worker activo, no relanzar:** adversario `ctx_155b35f468b1`, en `bot-mismo-item-adversario`.
+- **Lo próximo:** con la entrega del adversario, verificar cada falla en el código, registrarla con `hallazgo revision` (`--paso adversario`), y lanzar un solo arreglo hijo del paso 3 con los `h_…`
+  en el título. Después, revisión del arreglo y pasos 4 a 6.
+- **Informes del concilio:** `/tmp/concilio-xmZAYu/informe.md` (con repros en `supervisar-orca/test/repro.test.ts`) y el de Gemini, en la ruta de su `worker_done` (`msg_03999556037c`). Lo que importa está arriba.
+- **Limpieza al cerrar:** worktrees `bot-mismo-item-adversario`, `bot-mismo-item-concilio-a` y `bot-mismo-item-concilio-b`.
+
+## 2026-12-30 · paso 3, arreglos · sesión 3f716150-cf0a-488b-bc01-cf457f1736ba · bot-mismo-item
+
+- **Adversario** (`ctx_155b35f468b1`, `r_00dc9c05d680`): 3 fallas importantes y 1 menor, confirmadas en el código y con sus tests. Misma causa que las del concilio.
+- **Primer arreglo** (`ctx_862f2c800f28`, Gemini, `32f29e9d`): la marca vieja vive hasta que el ítem muestra la pregunta nueva. Cambia el detalle interno «una sola marca por ítem» del plan, no
+  lo que ve Denis. Al revisarlo aparecieron tres huecos que ningún test cubría (`r_53e3ca3ff1ff`).
+- **Segundo arreglo** (`ctx_247ea6ee874c`, Codex, `cc9f87d6`): Reintentar cierra siempre el ítem viejo (`pendingClose` lo repite si falla), solo cuenta como vieja la respuesta a una pregunta
+  anterior a esta ronda, y el ítem se reabre solo si hubo una de esas.
+- **Riesgos aceptados:** un aviso que Orca corta por tiempo y en realidad no llegó no se repite (ya era así); el cierre de Reintentar sí se repite, y con un corte dudoso puede salir dos veces.
+- **Fallas previas, fuera de este arreglo** (reproducidas en `bf934751`): un comentario hecho antes de que el bot publique la pregunta no llega a quien preguntó; un envío a un ítem nuevo que
+  Orca corta por tiempo pero sí llega, más chat renovado y Reintentar, deja dos ítems, y lo que se contesta en el que sobra se ignora sin aviso. A proponer a Denis al cerrar.
+
+## 2026-12-30 · traspaso · sesión 3f716150-cf0a-488b-bc01-cf457f1736ba · bot-mismo-item
+
+Run `run_b133b5dda5f9`. Pasos 1 a 4 aceptados; paso 5 (`task_5395dccf72e2`) a medias; paso 6 (`task_aacc3604a83c`) sin empezar. Sin pushear.
+
+- **Código:** `1f6a4130` conserva el aviso de un comentario sin confirmar (`r_28b1c17039d7`) y `3e22cd1c` aplica los textos de los audits (`r_d16e91fcab81`). `main` traído hasta `fd5877a1` en `2f502dc8`.
+- **Pruebas:** `orca plugin test` 1136 de 1136 sobre `2f502dc8`. Sobre `3e22cd1c`, solo los archivos `adversario-mismo-item`, `bot` y `worker` (los corrió el subagente); **falta la suite completa**.
+- **Audits:** `unslop-anything`, `unslop` e `impeccable` sobre `2f502dc8`, los tres aprobados con cambios. `3e22cd1c` son esos cambios; el orquestador leyó su diff.
+  Descartado: rotular la repregunta, porque el plan fija que el título es el de la primera y la pregunta nueva va abajo.
+- **Release fijado** en `56d4ad08`: `commit` `5d2ded2f`, `contentHash` `7086e2d5…`. `test_catalogo.py` pasa. Si `supervisar-orca/` cambia o se vuelve a traer `main`, se fija de nuevo.
+- **`pruebas.py mirar` frena** (salida 4) por `supervisar-orca/test/bot.test.ts` y `adversario-canales.test.ts`: solo cambia la frase «Si te contesta, llega en un ítem nuevo» por «Si te repregunta,
+  sigue en este ítem», que el plan aceptado (`msg_22ceb5e06953`, a; sección «Pruebas existentes que cambian») pide y nombra por archivo. Se destraba con un revisor nuevo, sin preguntarle a Denis.
+- **240 secuencias al azar extra** (semillas 61 a 300, sobre `cc9f87d6`): 8 en rojo, revisadas una por una; todas salen de límites previos del plugin.
+- **A proponer a Denis al cerrar, como trabajo aparte:** un aviso o cierre que Orca corta por tiempo, o que el plugin anotó justo antes de reiniciarse, no se repite; un ítem duplicado por un
+  envío cortado que sí llegó más Reintentar; un comentario hecho antes de que se publique la pregunta no llega. Hay un punto más en `.git/supervisar/bot-mismo-item-aparte.md`.
+- **Lo próximo:**
+  1. Revisor de pruebas: `repartir despachar --tipo revision`, título `revisión de pruebas fix/bot-mismo-item`, según el paso 8 de `orquestador.md`; con su entrega, `pruebas.py destrabar --worker <ctx>`.
+  2. `orca plugin test` completo (corre solo) y después `python3 tests/ci.py` completo.
+  3. Turno de `main` al supervisor, `freno comprobar`, anotar el SHA previo, merge, push, `orca plugin update` y `restart`, y comparar el `contentHash`.
+- **Limpieza al cerrar:** worktrees `bot-mismo-item-adversario`, `bot-mismo-item-concilio-a` y `bot-mismo-item-concilio-b`; los siete workers del run ya entregaron y sus pestañas siguen abiertas.
+- **Falta comprobar en el uso real:** la primera repregunta (mismo ítem, botones nuevos y respuesta entregada).
+
+## 2026-12-30 · cierre del paso 5 · sesión bed9a429-8512-4911-98c7-b42769959739 · bot-mismo-item
+
+- **Pruebas tocadas:** los dos cambios son los que pide el plan (`msg_22ceb5e06953`); revisor `ctx_f874db4218dd` (`r_65b77733a6b0`), destrabadas y `pruebas.py mirar` sale con 0.
+- **Suite del plugin:** 1136 de 1136 sobre `6146888d`.
+- **`tests/ci.py`:** 2176 corridas y 0 fallas sobre `6146888d`; una salteada, porque pytest no está en la caché de `uv`. Se corrió por partes en paralelo, con los archivos de
+  `supervisar/tests` de a uno: una falla que dependa del orden entre archivos solo la vería la corrida entera de GitHub.
