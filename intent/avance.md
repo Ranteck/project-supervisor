@@ -537,3 +537,10 @@ prueba final: aprueba · commit 284f3df54c75ac023113074c6859dd716af0b483
 
 **Queda para después:** la cuenta de los tres días (`intent/deuda.md`), a partir de la actualización del plugin. Las líneas `no verificable` de la prueba final son tres y se contaron en la pestaña
 antes de pedir el OK. Sin preguntas abiertas, workers activos, despertadores ni procesos de fondo.
+
+### 2026-12-30 · chequeos de GitHub y cambio de orden · run_fe0ea99a4f21
+
+- Paso 1 hecho: `chequeos` (52749190268) y `Sincronizar espejos` (52749190326) sobre `4d5995c3` terminaron en `success`.
+- Pestañas de workers terminados: cerradas. Los worktrees quedan para la limpieza.
+- El supervisor cambió el orden (`msg_723c38f2d853`): los pasos 2 (plugin, una sola vez para los tres cambios) y 3 (registro a `main`) esperan a que entren en `main`
+  preguntas-por-canal y tests-tocados. Avisa él; no hacerlos antes.
