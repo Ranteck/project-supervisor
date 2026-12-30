@@ -53,3 +53,6 @@
   Va en `task_76f08c7a238a`. Cambia la huella de `aislado`: después del merge hay que repetir `probar-frenos` para los ejecutores.
 - **Casos reales que el paso 1 rechazaría:** las 15 de producto de la base, porque todas llevan marca; una sola por largo.
 - **Al activar el timer:** `enable` con la ruta del `.timer` enlaza solo ese archivo; antes va `systemctl --user link` con la del `.service`.
+- **Paso 1 aceptado.** El worker se cortó por cuota con el trabajo completo y sin commitear; lo revisó y commiteó el orquestador. El hook
+  de traspaso deja pasar el script. En las 357 preguntas reales, la detección de marca no rechaza ninguna de más.
+- **Permiso en `aislado` integrado** (b150a797): 147 pruebas en verde, una salteada porque falta pytest en la caché de uv.
