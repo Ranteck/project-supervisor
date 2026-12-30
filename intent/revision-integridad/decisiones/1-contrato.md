@@ -33,8 +33,9 @@ de hoy corta a los 150 s. La copia entra como datos, sin las instrucciones del p
 **Modo por repo.** Apagado, ensayo o freno; apagado por defecto. Un revert pasa. Se llama en los cuatro sitios de
 `check_touched_tests`, antes de gastar el permiso.
 
-**Cuota.** El script no guarda umbrales: `repartir reservar` antes y `repartir cerrar` después. Los nombres son una propuesta
-de `intent/reparto-por-margen/decisiones/1-interfaz-integridad.md`, en su rama, hasta que se acepte ese spec.
+**Cuota.** El script no guarda umbrales: `repartir reservar` antes y `repartir cerrar` después. El contrato es
+`1-interfaz-integridad.md` de `intent/reparto-por-margen/decisiones/`, con el spec ya aceptado. Hoy pide 59 puntos libres de
+5 h y 9 de semana, 45 y 7 de ellos para el Concilio: entran unas 3 revisiones por ventana. Se corrige con el ensayo.
 
 Sin verificar: `project_doc_max_bytes=0` junto con `--ignore-user-config`, y cuánto entra en una corrida.
 
