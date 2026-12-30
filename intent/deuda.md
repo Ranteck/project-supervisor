@@ -49,6 +49,7 @@
 | 16 | guardia: cambiar el workflow vigilado sin apagar supervisar.chequeos puede callar un rojo con id menor (riesgo aceptado, r_b1f120acb361) | código | 2 | 2 | 2 | intent/revision-por-riesgo/ | — |
 | 16 | los títulos de tarea llegan al panel sin filtro de secretos, solo sin caracteres de control y recortados | código | 2 | 2 | 2 | intent/observabilidad-panel/ | — |
 | 16 | test_estado falla al cruzar las 00:00 UTC: EstadoTest.DAY se calcula al importar; calcularlo al usarlo | pruebas | 2 | 2 | 2 | intent/guardia-celular/ | — |
+| 16 | adversario-panel.test.tsx:671 pasa su tope de 5 s con la PC cargada | pruebas | 2 | 2 | 2 | intent/preguntas-por-canal/ | — |
 | 15 | «Modelo y effort por rol» de metricas lista modelos y efforts por separado; que el orquestador corrió en Fable xhigh solo se ve emparejado en Turnos (los 20 más caros), así que una sesión Fable xhigh barata no aparece | código | 2 | 1 | 1 | intent/ | — |
 | 15 | README de supervisar-orca: la barra de estado también cuenta conflictos; la tabla de permisos no dice todos los usos de settings:own, storage:own y terminal:send; y al tocar una opción con otra pregunta en cola el panel avanza antes de confirmar y no avisa (REQ-13) | documentación | 2 | 1 | 1 | intent/panel-auditoria/ | — |
 | 15 | supervisar: en foco, cada pregunta: que elige entre alternativas marca una opción con (recomendada); las de aprobación y los frenos no. Después del merge de segundo-plano y con OK de Denis | documentación | 2 | 1 | 1 | intent/archivo/supervisor-a-pedido/ | — |

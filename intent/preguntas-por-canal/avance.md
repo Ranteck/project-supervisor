@@ -199,3 +199,48 @@ Pestaña `term_644d03f4-3353-4c9b-9e97-71657a524aad`.
 - **Segunda pasada de los audits** (`ctx_cb6c3ec79510`, sobre `97ef2c84`): Unslop-anything e Impeccable, aprobados; Unslop, cuatro textos menores. Corregidos tres, en los README. Riesgo aceptado: con una pregunta y dos ítems
   posibles, la nota dice que no se sabe a qué pregunta corresponde el ítem; manda a la pestaña correcta.
 - **Prueba final frenada** (`ctx_d2fa9bc35108`) a los pocos minutos y sin resultado: esos textos cambian el release. Se vuelve a fijar y se relanza sobre el commit nuevo.
+
+## 2026-12-29 · prueba final · run run_ba0c469e776a · task_e41438e831aa
+prueba final: aprueba · commit 9af68e598c5bdcdfc435a6411bd6d57a14b25bdc
+
+Chequeos
+git rev-parse HEAD → exit 0 (el SHA pedido); git status --porcelain → exit 0, vacío
+nivel → exit 0 (foco)
+grafos → exit 0 (al_dia)
+orca plugin check . → exit 0
+orca plugin test . (sola) → exit 0 (1046 de 1046)
+ppc-suites.sh → exit 0 (74 de 74 partes)
+python3 tests/ci.py tests → exit 0 (VERDE; 1 exclusión declarada, tests/plugin.sh)
+Descripción vacía, texto en doneMeans, a) → pasa (un solo reply con `a)` a msg_alpha, igual tras otros dos refrescos; también tocando el botón y con la marca sin ítem previo)
+Opción distinta de la mandada → pasa (sin reply; el ítem se vuelve a preguntar con «No se pudo saber qué opción elegiste»)
+Dos preguntas iguales, ítem sin msg_ → pasa (sin reply; una sola nota que nombra orq-importar y orq-exportar)
+599 s no, 600 s un aviso → pasa (notify-send y orchestration send con «a) Visto», «alpha: una pregunta de orq-feat-a», sin el texto; no se repite en tres pasadas más)
+bot-relevo abierto, pregunta que vence después → pasa (su propio aviso, una sola vez)
+Ningún aviso de guardia lanza claude → pasa (claude falso sin llamadas en caída, reinicio, bot-relevo y sin-item; el script no lo invoca)
+Entrega y vuelta atrás → pasa (los cinco campos completos)
+git subtree split --prefix=supervisar-orca → exit 0 (21c782d9…, igual al commit del último release)
+orca plugin release-entry supervisar-orca --json → exit 0 (contentHash 13cd3714…, igual al catálogo)
+
+Escenarios con orca falso y HOME temporal, en una copia fuera del repo, ya borrada.
+
+Revisión de cierre (la hice yo, en contexto nuevo; leí además plan y spec por los otros chequeos)
+Resultado · "llega a quien preguntó aunque el bot haya guardado mal la pregunta, también en las ya publicadas" → cumple · escenario de doneMeans, con y sin marca de ítem previa; supervisar-orca/src/bot.ts (itemText, couldBelong)
+Resultado · "Si no se la reconoce, Denis se entera sin mirar el panel" → cumple · guardia `_evaluar_bot`; escenarios 599/600 y bot-relevo
+Resultado · "salen por el canal que él eligió" → no verificable · entrega 2
+Resultado · "sesión suelta ... le llega un aviso" → no verificable · entrega 2
+Resultado · "a los siete días ... ninguna respuesta perdida" (mitad de respuestas) → no verificable · faltan los siete días; medir.py está, sus pruebas pasan y `orca bot item show <n>` responde
+Restricción · "Determinístico" → cumple · la lógica está en bot-worker.ts y guardia
+Restricción · "El bot está en uso" → cumple · las pruebas usan orca falso; el diff no agrega pausa ni reinicio; yo solo leí ítems
+Restricción · "Los avisos no copian texto de la pestaña" → cumple · los escenarios de guardia no hallan el texto inventado; las notas de ambiguo llevan solo nombres de pestaña
+Restricción · "Un texto libre sigue sin autorizar" → cumple · el diff no toca estado ni freno; supervisar-orca/README.md lo mantiene
+Restricción · "en dos partes" → cumple · el rango no toca hooks ni agrega --sueltas
+Restricción · "concilio y OK de Denis" para hooks → no verificable · entrega 2
+Fuera de alcance · workers, proyectos sin supervisor, turno-noche; canal; Orca → cumple · guardia saltea el proyecto sin run; el diff no toca canales ni Orca
+Cambios 2026-12-29 · "Amplía ... solo supervisor y orquestadores" → no verificable · entrega 2
+Preguntas abiertas · espera y vía con el bot caído → cumple · spec REQ-6 (10 min) y Concerns
+Finalización · intent, spec, plan aceptados, plan hecho, nada sin commitear → cumple · los tres en `Estado: aceptado`; avance.md da por integrados los pasos 1, 2, 3, 4 y 9; status vacío. Las casillas del plan siguen sin marcar
+Flujo · respuesta mal guardada y pregunta sin ítem → cumple · escenarios de arriba, aislados; contra el bot real no se probó (el ítem 212 se mira después del merge)
+deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · adversario-panel.test.tsx:671 pasa su tope de 5 s con la PC cargada (dato del encargo y de avance.md; hoy, sola, pasó)
+
+- Lo «no verificable» es de la entrega 2 o de la medida a los siete días; el intent ya lo prevé («Se entrega en dos partes») y no se le repregunta a Denis. El intent sigue abierto: ni `cierre:` ni archivo hasta la entrega 2.
+- **Sigue:** turno de `main` al supervisor, `freno pedir`, merge por fast-forward desde `eba01e8a`, push, update y restart del plugin, y la comprobación del plan. Después de `freno pedir` no se commitea nada hasta el push.
