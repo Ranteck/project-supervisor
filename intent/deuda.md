@@ -17,6 +17,7 @@
 | 25 | probar en el celular el ítem, la respuesta y la fila a una pestaña dormida | pruebas | 3 | 2 | 1 | intent/bot-como-panel/ | — |
 | 25 | tres días después del merge de sin-eco (fix/eco-propio), en el buzón de cada supervisor: 1) envíos propios que volvieron a su pestaña (delivered_at con fecha); del 26 al 29/12 fueron 99 de 113, sin contar los de la guardia; meta: ninguno mandado con sin-eco, y si hay propios sin el script, evaluar un hook PreToolUse que lo anteponga; 2) correo ajeno con read=1 y sin delivered_at: cada id tiene que aparecer como «id: msg_…» en un resultado de herramienta de la transcripción del supervisor; el que falte es correo perdido y es señal para volver atrás o pasar a un receptor que solo mire (check --peek --wait) | pruebas | 3 | 2 | 1 | intent/avance.md | — |
 | 24 | las pruebas que tests/ci-exclusiones.txt saca del pipeline (incluido claude plugin validate) tampoco corren con tests/ci.py en la PC y ningún README dice cómo correrlas | pruebas | 3 | 3 | 2 | intent/revision-por-riesgo/ | — |
+| 24 | nada frena un commit que nombra un repo privado antes de publicarlo en este repo público: comparar lo que entra con los repos privados de la cuenta, sin guardar la lista en el repo | infraestructura | 3 | 3 | 2 | intent/tests-tocados/ | — |
 | 20 | estado acepta una definitiva: sobre una pregunta ya anulada; supervisar dice que se ignora | código | 2 | 2 | 1 | intent/ | — |
 | 20 | metricas cuenta como construcción un arreglo cuyo padre no es un paso: 18 vueltas sin contar en 7 runs (Fable, msg_f347e0b92c83) | código | 3 | 2 | 2 | intent/ | intent/intent.md |
 | 20 | los README (supervisar/README.md:230, supervisar-orca/README.md:92) mandan a orca plugin update ranteck.supervisar-orca, pero la instalación local de Denis se llama local.supervisar-orca; sirve a quien instala desde el catálogo, no es el comando de esta máquina | documentación | 2 | 2 | 1 | intent/canales/ | — |
@@ -76,6 +77,7 @@
 | 12 | cada ronda de la línea de tiempo recalcula los trabajos abiertos y crece con proyectos y trabajos (unos 30 s la primera lectura) | arquitectura | 2 | 2 | 3 | intent/observabilidad-panel/ | — |
 | 12 | El interruptor de canales del panel tarda 4 a 10 s en mostrar el cambio: espera una lectura completa de estado (medido el 2026-12-27); que cambie en el acto y la lectura llegue después | código | 2 | 1 | 2 | intent/canales/ | intent/menu-canales/intent.md |
 | 12 | Orca despierta al supervisor con cada pregunta: o decisión: que él mismo manda a su run: un turno de más por envío, sin opción de send que lo evite (visto el 2026-12-28 en dos proyectos) | código | 2 | 1 | 2 | intent/ | — |
+| 12 | un PR frenado no entra en la cuenta hasta correr mirar --rama | código | 2 | 1 | 2 | intent/tests-tocados/ | — |
 | 10 | La plantilla de prueba final no dice desde dónde se corre orca plugin check (va en supervisar-orca, no en la raíz) | documentación | 1 | 1 | 1 | intent/ | — |
 | 10 | README.md:58 de la raíz dice Orca >=1.4.260 y el manifiesto de supervisar-orca pide 1.4.306 | documentación | 1 | 1 | 1 | intent/panel-auditoria/ | — |
 | 10 | Antigravity no puede certificarse dentro de aislado (necesita D-Bus y Secret Service): queda fuera como ejecutor en segundo plano | infraestructura | 3 | 2 | 4 | intent/segundo-plano/ | — |
@@ -89,3 +91,4 @@
 | 10 | traza --exportar: un puerto mal escrito en la URL o un servidor que no contesta HTTP termina en traceback en vez del evento de error | código | 1 | 1 | 1 | intent/ | — |
 | 10 | Menú de canales: sin el CLI de Orca, el cambio tarda más de un segundo y no hay aviso de «Guardando…» | código | 1 | 1 | 1 | intent/menu-canales/ | — |
 | 10 | Menú de canales: si la última lectura de proyectos falló, el interruptor espera la siguiente lectura completa (worker.ts, handler canales) | código | 1 | 1 | 1 | intent/menu-canales/ | — |
+| 8 | desde aislado, mirar --rama sin frenos no lista las declaradas | código | 1 | 1 | 2 | intent/tests-tocados/ | — |
