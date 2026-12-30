@@ -520,3 +520,19 @@ prueba final: aprueba · commit 284f3df54c75ac023113074c6859dd716af0b483
 - Flujo · "ajeno justo antes del propio" → cumple · envío retenido hasta dos receptores, un ajeno visible y el propio capturado en el reabierto
 - Finalización · "Estado: aceptado" → cumple · intent/intent.md:2 y plan-eco-propio.md:2, arreglo sin intent propio, worktree limpio en 284f3df54c75ac023113074c6859dd716af0b483
 - deuda · pruebas · impacto 3 · riesgo 2 · esfuerzo 1 · Recuento a los tres días ya registrado en intent/deuda.md:18
+
+## 2026-12-30 · traspaso · sesión 47afe909-c5bc-4e42-a678-95863e6b1bfb · bot-espera
+
+Arreglo chico en `fix/bot-espera`, sin intent propio. Run `run_d428262c3856`. Plan aceptado por Denis (`msg_e7e07f2c32e9`, a):
+`.git/supervisar/plan-bot-espera.md` de la carpeta principal, con la causa, el cambio, los tests y lo que queda afuera.
+
+- **Decisiones:** la espera depende de si el bot está respondiendo (`lastTurn.state` de `orca bot chats`), con el tope de 5 minutos de hoy. No se deja
+  un tiempo de silencio después de la respuesta: Denis aceptó que una charla ya contestada se pueda cortar (`msg_a7dcf41c8059`).
+- **Comprobado con el bot real (Orca 1.4.326):** al entrarle una pregunta, el turno pasó a `open` y a los 6 segundos a `settled`. El plan decía que faltaba verlo.
+- **Descartado:** quitar el tope de 5 minutos (un bot trabado retendría todo) y cambiar lo que dice `canal` (contesta por el bot, no por pregunta).
+- **Hallazgo que el plan cubre:** renovar el chat descarta el correo sin leer, y ahí puede ir un aviso que el worker mandó en la misma pasada.
+- **Pasos creados:** 1 `task_395d66cf49d6` (completo: `msg_b0e32755fe6a`), 2 `task_9de34a496ee7`, 3 `task_689ed80fcc71`, 4 `task_acf4bea462bc`,
+  5 `task_44f9a8873e2a`, 6 `task_a6346c6cb331`. Sin código ni workers todavía.
+- **Pregunta abierta:** `msg_e1dee22f6f07`, si la repregunta debe volver al mismo ítem del bot. Es otro trabajo y no frena este: con a) se le propone al
+  supervisor; con b) no se hace nada.
+- **Lo próximo:** paso 2 con un worker, tests primero.
