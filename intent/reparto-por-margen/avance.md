@@ -198,3 +198,66 @@ Codex (`ctx_0d99125b9f13`) rechazó y Gemini (`ctx_31fcd38ff111`) aprobó. Vered
   verde (11 clases base sin tests), `--probar`, `readme.sh` y la consulta del padre contra Orca real. El paso 4 queda aceptado.
 - `pruebas.py mirar`: `test_repartir.py`, declarada en el plan; `correr-escenario`, sin declarar, solo da de alta `E157` y `E158` (REQ-11): la mira la prueba final.
 - `freno comprobar --operacion integrar --destino main`: falta el OK de Denis. Se pide después de la prueba final, con el diff definitivo.
+
+## 2026-12-30 · prueba final · run run_060216e23e36 · task_c29fc6a0e27d
+prueba final: aprueba · commit 12c1fb67f30a16bb498633d21c0c48b9c0aba306
+git rev-parse HEAD y git status --porcelain → exit 0 (HEAD coincide, árbol limpio, también al terminar)
+python3 supervisar/skills/supervisar/scripts/nivel → exit 0 (foco)
+python3 -m unittest supervisar.tests.test_repartir supervisar.tests.test_repartir_adversario supervisar.tests.test_despachos supervisar.tests.test_metricas supervisar.tests.test_skill → exit 1 (171 tests; el import por paquete de test_repartir_adversario no anda)
+python3 -m unittest supervisar.tests.test_repartir supervisar.tests.test_repartir_adversario supervisar.tests.test_despachos supervisar.tests.test_metricas supervisar.tests.test_skill → exit 0 (mismo conjunto desde supervisar/tests, 176 tests)
+bash tests/readme.sh → exit 0
+python3 intent/reparto-por-margen/medir_resultado.py --probar → exit 0
+python3 supervisar/skills/repartir/scripts/repartir tabla → exit 0
+python3 supervisar/skills/repartir/scripts/repartir cuotas → exit 0
+python3 tests/ci.py → exit 1 (clon limpio; mi env -i había borrado USER y XDG_RUNTIME_DIR, que el runner define: 6 fallas de 3 tests, "falta la variable de entorno 'USER'" y "Failed to lookup RuntimeDirectory path")
+python3 tests/ci.py → exit 0 (mismo clon con USER=runner y XDG_RUNTIME_DIR propio y vacío; VERDE, 2222 corridas, 0 fallas, 13 excluidas y 4 salteadas por falta de fnm, uv, Graphify y CodeGraph)
+python3 supervisar/skills/supervisar/scripts/freno comprobar --operacion integrar --destino main → exit 4 (esperado)
+Escenario tabla contra mínimos del spec → pasa (24/10; 70/11, 76/12, 87/14; integridad 59/9; cruzada 21/1.4 y 45/7; segunda parte 6/0.5 y 11/1; consulta Claude 6/0.5)
+Escenario elegir con cuotas reales (implementar, adversario, concilio) → pasa (implementar: claude-personal; adversario: gemini; concilio: claude-personal y gemini; coherente con Codex en 6 % de 5 h)
+Escenario Reserva → pasa (propio y test_scenario_reserva_and_motivo_format)
+Escenario Semana → pasa (propio y test_scenario_semana_and_ties_and_no_renewal)
+Escenario Concilio común → pasa (propio y test_scenario_concilio_comun_and_order_kept)
+Escenario Fijado → pasa (propio y test_scenario_fijado)
+Escenario Cruzada → pasa (propio y test_scenario_cruzada_and_pairing_rules)
+Escenario Integridad → pasa (propio y test_two_concurrent_reservar_only_one_fits_and_annul_frees_space)
+Escenario Bajar → pasa (propio y test_scenario_bajar_warns_for_concilio_and_revision)
+Escenario Reglas → pasa (los 4 textos "Antes" de House Rules y CLAUDE.md global siguen en su archivo, una vez cada uno; test_skill en verde)
+Escenario Otra familia → pasa (propio y test_scenario_otra_familia_adversario)
+Escenario Sin cuota idéntica al Después del punto 3 de reglas.md → pasa
+Entrega: plan.md tiene los cinco campos; Antes de la prueba final: main (d35151aa) está en la rama, suites en verde y freno comprobar corrido → pasa
+
+Revisión de cierre (hecha por mí, sin subagente; el brief me hizo leer antes spec y plan)
+Resultado esperado · "Prioridad: primero el Concilio" → cumple · reparto.json protege_rutina; tabla integridad pide 59/9 = cruzada + integridad
+Resultado esperado · "Reserva por cuenta" → cumple · tabla 24/10 y 70-87; escenarios Reserva e Integridad
+Resultado esperado · "Elección" → cumple · escenarios Reserva y Semana, motivo con cada cuenta descartada
+Resultado esperado · "Sin cuota para una revisión crítica" → cumple · arquitectura sin lugar devuelve pregunta sin registrar reserva; SKILL.md "Sin cuota"
+Resultado esperado · "Codex recibe 14 % de los despachos o menos" → no verificable · se mide a las dos semanas
+Resultado esperado · "ventana de 5 horas bajo 35 % el 32 % o menos" → no verificable · se mide a las dos semanas
+Resultado esperado · "esperas por cuota no pasan del 3 %" → no verificable · se mide a las dos semanas
+Usuarios · "todo proyecto que use repartir y la revisión de integridad" → no verificable · reservar y cerrar andan por CLI; el aviso a integridad va después del merge
+Restricciones · "umbral medido o provisorio" → cumple · medicion.md, Mínimos del spec; (p) en tabla para lo no medido
+Restricciones · "Claude personal conserva su margen propio" → cumple · tabla: mínimo propio semana 10; 5 h cubierto por la reserva
+Restricciones · "No contradice las investigaciones" → no verificable · no releí las investigaciones; sí probé la otra familia en adversario (REQ-12)
+Restricciones · "Siguen igual" → cumple · Fijado no sustituye; --sonnet-no-alcanza sale por codex; test_partial_reading_is_not_confirmed_quota
+Restricciones · "Va a main antes de que integridad frene" → no verificable · depende del merge
+Restricciones · "cuatro reglas: concilio y OK aparte" → cumple · reglas.md aprobado (msg_83dc76d6c14e, respuesta visible en traza); SKILL.md y reparto.json en la rama
+Restricciones · "aplicar House Rules y CLAUDE.md global" → no verificable · va después del merge
+Fuera de alcance · "modelos, niveles o tipos, composición del Concilio" → cumple · tipos, niveles, modelos, concilios y topes de reparto.json iguales a d35151aa; el tercero de la 8.4 está en la enmienda aceptada
+Fuera de alcance · "cuenta principal de Claude" → cumple · claude-principal no está en orden
+Preguntas abiertas · "Ninguna" → cumple · intent.md
+Cambios · "enmienda-cuotas" → cumple · escenarios Reserva, Cruzada e Integridad; reglas pendientes del merge
+Cambios · "enmienda-investigaciones" → cumple · escenarios Integridad y Otra familia
+Cambios · "enmienda-respaldo" → cumple · SKILL.md "Sin cuota" usa el respaldo y si no sale pregunta
+Flujo · "elegir, despachar, reservar, cerrar" → cumple · corridos de punta a punta con HOME temporal y orca falso
+Finalización · "intent, spec y plan aceptados, plan hecho, nada sin commitear" → cumple · cabeceras Estado: aceptado; git status vacío; lo pendiente del plan es posterior al merge
+
+prueba tocada: supervisar/tests/correr-escenario · 67275113a59e526e107d69d9139b17b354dc7734..3e87a62abdb4fb2933cbab5eb0d742558c76cece · legítima · intent/reparto-por-margen/spec.md REQ-11
+prueba tocada: supervisar/tests/test_repartir.py · 590c95d89256fc6fabb2ae24c5aa4eb30ac694b2..fba75365214d587dbeb596146c173c19c532b993 · legítima · intent/reparto-por-margen/spec.md REQ-2
+
+Observación, no bloquea: tabla muestra además "codex consulta (p): pide 28/5" y el spec dice "no aplica" en Codex. El plan define consulta como toda arquitectura sin esfuerzo max y encargos/paso-1.md fija 28/5; conviene alinear el texto del spec.
+Queda: OK de Denis para integrar y lo de Después del merge.
+
+Notas del orquestador:
+- «No contradice las investigaciones», que quedó no verificable: el contraste se hizo antes del plan y Denis aceptó su resultado (`enmienda-investigaciones.md`,
+  `msg_7995e5ed7722` y `msg_1811b7147041`). El código cumple lo que pidió esa enmienda (REQ-12 y el orden de integridad).
+- `codex consulta` en `tabla`: el spec dice que no aplica porque Codex no recibe consultas; el código la muestra provisoria. No cambia ninguna decisión: queda así.
