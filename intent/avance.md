@@ -619,3 +619,14 @@ Run `run_d428262c3856`, paso 4 (`task_acf4bea462bc`) en curso. Código en `f8613
   4. Paso 6: turno de `main` al supervisor, `freno comprobar` y merge; después, lo de «Entrega» del plan.
 - **Riesgo para contar al cerrar:** en versiones de Orca anteriores a la 1.4.326 no se comprobó el traspaso de avisos; el plugin admite desde la 1.4.306.
 - **Limpieza al cerrar:** `bot-espera-adversario`, `bot-espera-concilio-a` y `bot-espera-concilio-b`; los dos últimos están con HEAD suelto.
+
+## 2026-12-30 · cierre del paso 4 · sesión 084cbb1d-8471-435f-8fd9-b74b015f6f40 · bot-espera
+
+- **Suite del plugin:** 1090 de 1090 en verde, corrida por el orquestador sobre el código de `f8613597`.
+- **Pruebas tocadas:** los tres cambios son los del plan (`r_d6344372a552`); destrabadas con `ctx_5bff818a0d2d`.
+- **Adversario** (`ctx_f7d5f9f7418b`, `r_cdc03b81294c`): tres fallas reproducidas y verificadas en el código. Las dos que marcó importantes bajan a menor: ninguna pierde preguntas ni pasa en el uso
+  normal. Quedan como riesgo aceptado, sin arreglo:
+  - `h_c7eba6e8a906`: Orca rechaza el envío y además falla el cierre de la terminal: la renovación espera una lectura de más. Que ese aviso no se reintente ya pasaba en `main`.
+  - `h_3e9ddd405e9e`: en el primer uso, si el Inicio cambia entre las dos lecturas, la pregunta sale en el Inicio nuevo sin renovarlo.
+  - `h_b8d81fffe574`: apagar el canal mientras falla la relectura deja un pendiente viejo hasta la lectura siguiente.
+- Sus tests rojos (`ba0ba571`) quedan fuera de la rama a propósito.
