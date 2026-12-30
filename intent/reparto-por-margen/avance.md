@@ -158,3 +158,23 @@ Codex (`ctx_0d99125b9f13`) rechazó y Gemini (`ctx_31fcd38ff111`) aprobó. Vered
 - **Paso 3:** Denis contestó `msg_ad0c529c8ce7` con «Neon pero lo mismo aplica a los otros». Con la anterior, se entiende que el tercero es el que no participó, de
   los tres. No es una opción exacta y cambia 2a y 2b de `reglas.md`: los reescribí y repregunto con el texto nuevo. Antes de aplicar falta, además del OK, repetir
   E157 (d), (e) y (f) y un concilio chico sobre esas dos frases; corren en Claude personal, después de las 19:10.
+
+## 2026-12-30 · traspaso · sesión 3c3857ef-c22d-4749-aca2-8f70c96758f2
+- **Hecho:** paso 2 aceptado; del paso 4, el adversario, `medir_resultado.py`, el concilio y su arreglo, integrados. `main` (`3e993e73`) está en la rama. Sobre el
+  árbol integrado corrí `correr_suite.sh` (2018 en verde; 11 clases base sin tests) y `readme.sh`; `tabla` da los mínimos del spec. Nada pusheado.
+- **Paso 4, lo que falta, en orden:**
+  1. Después de las 19:10, cuando se renueva Claude personal (11 % a las 17:54): `/code-review medium main...feat/reparto-por-margen` y
+     `/pr-review-toolkit:review-pr tests errors comments types` sobre ese mismo rango, sin `simplify`. Subagentes en Sonnet (prueba de `repartir`).
+     Lo `Important` y `Critical` confirmado se arregla con un worker nuevo. Ya van una ronda de adversario y una de concilio; el tope del plan es tres.
+  2. `pruebas.py mirar --rama feat/reparto-por-margen` (cambiaron pruebas de `test_repartir.py`, declaradas en el plan) y `freno comprobar`.
+  3. Prueba final con un worker que no haya trabajado en el intent y revisión de cierre. Después, turno al supervisor antes de integrar en `main`.
+- **Paso 3, a la espera de Denis:** pregunta `msg_5560e3cf2d4b`, gate `gate_79a86348bb55`. No frena el paso 4. Con `a`, antes de aplicar:
+  - pasar `reglas.md` nuevo a `reparto-margen/reglas-aplicar` (worktree `reparto-margen-p3`, conservarlo) y corregir E157: la variante de (d) pasa a «el tercero es
+    Astra, si ya puede correr»;
+  - repetir E157 (d), (e) y (f), que gastan Claude personal, y un `concilio-chico` sobre 2a y 2b. Si cambia una palabra del texto, se vuelve a preguntar;
+  - resolver el gate e integrar de esa rama solo `supervisar/`. House Rules y el `CLAUDE.md` global van después del merge, con `agent-sync`.
+  - Si no llega el OK, el código se entrega igual.
+- **Workers:** por cuota restante, fijados en `gemini-helium-high` (Gemini, 55 % a las 17:54). El adversario y los revisores necesitan otra familia que Gemini,
+  autora de todo el código.
+- **Pendiente:** avisar a `run_4177a13af271` cuando `reservar` y `cerrar` estén en `main`, y pedirle que no reserve hasta que el merge esté en la carpeta principal.
+- Sin workers activos, despertadores ni procesos de fondo.
