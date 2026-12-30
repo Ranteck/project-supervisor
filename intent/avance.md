@@ -643,3 +643,7 @@ Run `run_d428262c3856`, paso 4 (`task_acf4bea462bc`) en curso. Código en `f8613
 
 - A las 14:21:34 el bot renovó su chat por llegar a 12 (`bot.chat`, `restarted`, `count`), 3 minutos y 23 segundos después del último envío: con la regla vieja habría esperado.
 - `msg_251dca728934` salió en esa misma lectura, 83 segundos después de creada (14:20:18 → 14:21:41). Cumple los 2 minutos del plan. Ninguna quedó pendiente.
+- **Chequeos de GitHub:** `chequeos` y `Sincronizar espejos` terminaron en `success` sobre `5f083711` y `3273fa89`.
+- **Limpieza:** borrados `bot-espera-adversario`, `bot-espera-concilio-a` y `bot-espera-concilio-b`, con sus ramas; los dos primeros tenían pruebas sin integrar y Denis lo aprobó
+  (`msg_244609544d62`, a).
+- **Queda sin comprobar:** el aviso nuevo del panel dibujado, y el traspaso de avisos sin leer en versiones de Orca anteriores a la 1.4.326.
