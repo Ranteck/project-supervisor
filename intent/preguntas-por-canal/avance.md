@@ -246,3 +246,18 @@ deuda · pruebas · impacto 2 · riesgo 2 · esfuerzo 2 · adversario-panel.test
 - **Sigue:** turno de `main` al supervisor, `freno pedir`, merge por fast-forward desde `eba01e8a`, push, update y restart del plugin, y la comprobación del plan. Después de `freno pedir` no se commitea nada hasta el push.
 - **Unión con `eco-propio`** (2026-12-29, `18c7e565`), a pedido del supervisor (`msg_90702ba0b916`): entra primero `4d5995c3` y esta entrega, segunda. Sin conflictos; `supervisar-orca/` no cambia y el release sigue valiendo.
   `guardia` manda con `orca` directo, sin `sin-eco`, así que sus avisos siguen despertando al supervisor. Suites sobre la unión: 75 de 75 partes, y el plugin, 1046 de 1046.
+
+## 2026-12-30 · traspaso · sesión 152eedb2-2435-44ca-85f3-db0cc26ce478
+Pestaña `term_457e27c6-c39c-4daa-af76-3951889d97f3`. Traspaso por contexto, a `claude-personal`, effort medium, con la entrega 1 probada en `d5c74960` y los dos permisos del freno pedidos: `msg_cc19816fbf21`
+(integrar) y `msg_40bd8a66d8b2` (publicar). Se escribió fuera de la rama, porque los permisos valen para ese contenido exacto.
+
+## 2026-12-30 · merge de la entrega 1 · sesión f14bb19b-7d66-46b9-9800-f5d506ae2f3e
+Pestaña `term_67aea900-4023-4423-bc5b-cb4d54dbe87d`.
+- **Merge:** Denis autorizó los dos permisos con «a) Autorizar». `main` pasó de `4d5995c3` (previo, para deshacer) a `d5c74960` por fast-forward, y quedó publicado.
+- **Plugin:** `orca plugin update` y `restart` hechos; está corriendo y su `contentHash` instalado es `13cd3714…`, igual al catálogo.
+- **`bot-reconocidas.json`:** lo escribe el plugin nuevo y se renovó a los 48 s.
+- **Guardia:** en las dos pasadas siguientes, ningún aviso nuevo, así que no avisó por preguntas que sí están en el bot.
+- **`medir.py` del 2026-12-30, a las 09:56:** 8 respuestas revisadas y ninguna sin llegar. La cuenta toma el día entero, también lo anterior al plugin nuevo, así que todavía no prueba el arreglo.
+- **Ítem 212:** el plugin nuevo reconoce su pregunta, que el bot guardó solo en `doneMeans`. No prueba que se recupere una respuesta: se contestó por otra vía y el ítem se canceló sin elegir opción.
+- **Falta:** ver llegar una respuesta real de un ítem mal guardado, y correr `medir.py` el 2027-01-06. Señal para volver atrás, hasta ahora: ninguna.
+- **Sigue abierto** por la entrega 2 (pasos 5 a 8), que espera la medida del 2027-01-01, el concilio y el OK de Denis (`gate_cf3484a66178`).
