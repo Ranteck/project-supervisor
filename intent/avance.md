@@ -424,3 +424,24 @@ receptor abierto hasta 10 s), conservando las garantías del adversario y del co
 prueba final (`.git/supervisar/consultas/prueba-final-eco-propio.md`: cambiar `@SHA@` y el `9497ea3c`); turno de main al supervisor; `freno pedir`. Si el receptor que
 se reabre tampoco da cero, parar y consultarlo (regla 8.6) en vez de sumar otro parche. El plan pide contarle a Denis antes de seguir si volver a leer no alcanzaba: va
 por el supervisor. Las suites completas sobre `9497ea3c` se cortaron con el traspaso: sin resultado.
+
+### 2026-12-29 · `sin-eco` vuelve a escuchar enseguida · run_fe0ea99a4f21 · task_8489a8d42952
+
+`89a581c2` (worker `ctx_6f40d3ed9c5f`): si todo lo que trae el receptor es de otra terminal y el comando sigue corriendo, se abre otro en el momento. El orquestador
+leyó el diff entero, sin objeciones. No se reabre si algo trae la identidad de la pestaña: quedaría un receptor de más en cada envío, y matarlo puede perder correo.
+
+Cuarta medición con Orca real (1.4.326), run descartable `run_e8fe78f0aab0`, con las dos suites completas corriendo a la vez:
+
+| Caso | Casos | Volvió el propio | Correo ajeno |
+| --- | --- | --- | --- |
+| Control, sin `sin-eco` | 3 | 3 | |
+| Envíos con y sin `--json`, y respuestas con `responder` | 33 | 0 | |
+| Ajeno justo antes del propio | 24 | 0 | 24 mostrados enteros |
+| Ajeno en un momento al azar | 10 | 0 | 3 mostrados enteros, 7 avisados por Orca |
+| Intercalados, ajeno justo antes: `9497ea3c` | 12 | 4 | 12 mostrados enteros |
+| Intercalados, ajeno justo antes: `89a581c2` | 12 | 0 | 12 mostrados enteros |
+
+- Ningún mensaje ajeno perdido. Datos: `~/.cache/eco-propio/s/log.jsonl`.
+- causa: con el receptor ocupado por un mensaje ajeno, nadie escuchaba hasta que terminaba el comando · capa: test · cambio: `test_reabre_y_recibe_el_propio` falla en `9497ea3c` y pasa en `89a581c2`; `test_propio_una_sola_vez_sin_eco` sigue con un solo receptor
+- Riesgo aceptado: si lo que llega justo antes es un aviso de la guardia, que usa la identidad del supervisor, no se reabre y queda la segunda lectura, con la que
+  el propio a veces vuelve.
