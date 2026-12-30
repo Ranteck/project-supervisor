@@ -100,6 +100,25 @@
 - **Gemini:** aprobado con cambios. **Opus 5.5** (en lugar de Codex, sin cuota) se cortó por cuota sin veredicto, pero dejó un caso que se
   reprodujo: si Denis pide la preferida en la pestaña y después la elige, contaba como elección limpia. Todo en `r_841c1512b80f`.
 - **Arreglos aceptados** e integrados (47b5a9c2). La repregunta que dice la preferida se reconoce por su resumen en el buzón; el contrato no cambia.
-- **Falta el segundo veredicto:** Codex, sobre el diff ya arreglado, a las 16:02 (despertador de esta sesión). Después, la prueba final.
+- **Falta el segundo veredicto:** Codex, sobre el diff ya arreglado, desde las 15:57. Después, la prueba final.
 - `pruebas.py mirar` no frena.
 - **Riesgo aceptado:** otro texto libre en la pestaña («no entiendo») que termina en un reenvío no se cuenta como vuelta: no deja rastro en el buzón.
+
+## 2026-12-30 · traspaso · sesión d0cbca7f-62bb-404e-8e15-0937ce6850d7
+
+- **Hecho:** adversario, sus arreglos y los de las revisiones y del concilio, integrados (81512617 a 47b5a9c2). Sin pushear.
+- **Decisiones técnicas:** solo un rechazo seguro de Orca (`invalid_…`, `…_not_found`) dice que la pregunta no se mandó; el resto manda a
+  mirar el buzón. Los descartes y riesgos, con motivo, están arriba y en `r_0dda22ebfbb2` y `r_841c1512b80f`. Hallazgos abiertos: ninguno.
+- **Suite completa:** sobre 81512617 más el arreglo del script, las cuatro partes de `supervisar/tests` en verde (una salteada). El resto del repo
+  no terminó, porque `tests/espejos.sh` es lento, y se cortó. Falta entera sobre el commit actual.
+
+**Lo próximo**
+1. Correr la suite completa sobre el commit actual, en segundo plano (`suite.sh` ya separa el tramo lento).
+2. Desde las 15:57, segundo miembro del concilio en Codex sobre el diff final: completar el commit en `brief-concilio-final.md`. Si pide
+   cambios en la regla, repetir E154 a E156.
+3. Con la suite y el concilio bien: `pruebas.py mirar` y prueba final (con Orca real y un run descartable, según el plan).
+4. Freno de integración (cambia reglas y permisos) y entrega según el plan, con lo anotado sobre el timer y los certificados. El intent no se
+   archiva hasta el resultado.
+5. `docs/relevamiento-articulos`: integrarla cuando el supervisor avise el turno en `main`.
+
+**Al cerrar la sesión:** sin workers activos, preguntas abiertas, despertadores ni procesos de fondo. Terminal term_49c72cfe-51e0-4fd7-bdde-117a37c19538.
