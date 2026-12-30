@@ -31,9 +31,31 @@ con `preguntas-de-producto` adentro.
 
 **Lo próximo**
 1. Hecho: spec aceptado (`msg_678dd0628e01`, a).
-2. Hecho: `plan.md` y `decisiones/2-registro.md`, en borrador. Esperar que Denis acepte el plan (pregunta del 30/12 en el run). Con
+2. Hecho: `plan.md` y `decisiones/2-registro.md`, en borrador. Esperar que Denis acepte el plan (`msg_a0ca65af8b48`). Con
    su `a`: los dos pasan a aceptado, crear un paso por tarea y traspasar en `--effort medium`.
 3. Las tareas 1 a 6 no dependen de otra rama. La 7 (ensayo real) necesita `reservar` y `cerrar` en `main`: ya están escritos en
    `feat/reparto-por-margen`, sin mergear.
 4. Lo que propuso Antigravity: pruebas aflojadas ya las cubre `pruebas.py`; archivos fuera del plan y un test por REQ quedaron
    fuera del plan, porque el spec no los pide.
+
+## 2026-12-30 · traspaso · sesión 71a61500-8903-4a6a-b2ba-ce25bb50f641
+
+**Estado.** Spec aceptado (`msg_678dd0628e01`, a). `plan.md` y `decisiones/2-registro.md` en borrador, sin pasos creados ni código.
+`main` traída en `31852a42`; desde entonces avanzó.
+
+**Decisiones**
+- Todos los cierres (`msg_224433030cd0`, a); las cuatro fallas sembradas se repiten en cada evaluación (`msg_41b9a85aebde`, a).
+- `freno` y la corrida van en dos archivos, `integridad.py` e `integridad_correr.py`, y el formato del registro, en `decisiones/2-registro.md`.
+- `TOPE_BYTES` de 400.000 es criterio propio, provisorio hasta el ensayo.
+- El plan no se mandó a revisar: el concilio y el adversario están en las tareas 6 y 7.
+
+**Descartes**
+- Neon como reemplazo de Astra en esta revisión: sin aislamiento probado ni consumo medido (`r_2306440a04b1`).
+- `100beacc..fc84fdd2` para el ensayo: solo cambia un README.
+
+**Sin verificar**
+- Que apagar apps y plugins alcance en una corrida real de `codex exec`.
+- Que `systemd-run --user` funcione lanzado desde el servicio de `freno`.
+
+**Lo próximo.** Esperar `msg_a0ca65af8b48`. Con `a`: aceptar el plan y la decisión 2, crear un paso por tarea y traspasar en medium. Con
+`b` o un comentario: corregir y repreguntar con `reemplaza a msg_a0ca65af8b48`.
