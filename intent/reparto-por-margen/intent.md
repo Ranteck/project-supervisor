@@ -1,5 +1,5 @@
 # Intención: reparto-por-margen (elegir worker por la cuota que queda)
-Autor: Denis · Estado: borrador · Fecha: 2026-12-30
+Autor: Denis · Estado: aceptado · Fecha: 2026-12-30
 
 ## Problema
 La revisión de integridad (`intent/revision-integridad/`) va a gastar la misma cuota de Codex que los workers. Denis:
@@ -43,3 +43,4 @@ Sin frenar: la semana de Codex se renovó cinco veces en cinco días, antes de s
 pasar, habrá más esperas.
 
 ## Cambios
+- 2026-12-30: Denis aceptó el intent por el bot (`msg_7969e578f5a2`, a).
