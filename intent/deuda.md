@@ -15,6 +15,7 @@
 | 25 | guardia: si orca repo list devuelve bytes inválidos, UnicodeDecodeError corta la pasada (_orca_json y _estado_json) | código | 3 | 2 | 1 | intent/revision-por-riesgo/ | — |
 | 25 | Comprobar con un aviso real del panel que se va al tocarlo y vuelve a los 3 minutos si la pestaña sigue frenada | pruebas | 3 | 2 | 1 | intent/aviso-frenada/ | — |
 | 25 | probar en el celular el ítem, la respuesta y la fila a una pestaña dormida | pruebas | 3 | 2 | 1 | intent/bot-como-panel/ | — |
+| 25 | tres días después del merge de sin-eco (fix/eco-propio), en el buzón de cada supervisor: 1) envíos propios que volvieron a su pestaña (delivered_at con fecha); del 26 al 29/12 fueron 99 de 113, sin contar los de la guardia; meta: ninguno mandado con sin-eco, y si hay propios sin el script, evaluar un hook PreToolUse que lo anteponga; 2) correo ajeno con read=1 y sin delivered_at: cada id tiene que aparecer como «id: msg_…» en un resultado de herramienta de la transcripción del supervisor; el que falte es correo perdido y es señal para volver atrás o pasar a un receptor que solo mire (check --peek --wait) | pruebas | 3 | 2 | 1 | intent/avance.md | — |
 | 24 | las pruebas que tests/ci-exclusiones.txt saca del pipeline (incluido claude plugin validate) tampoco corren con tests/ci.py en la PC y ningún README dice cómo correrlas | pruebas | 3 | 3 | 2 | intent/revision-por-riesgo/ | — |
 | 20 | estado acepta una definitiva: sobre una pregunta ya anulada; supervisar dice que se ignora | código | 2 | 2 | 1 | intent/ | — |
 | 20 | metricas cuenta como construcción un arreglo cuyo padre no es un paso: 18 vueltas sin contar en 7 runs (Fable, msg_f347e0b92c83) | código | 3 | 2 | 2 | intent/ | intent/intent.md |
@@ -61,6 +62,7 @@
 | 15 | Con already_closed el panel dice «La pregunta ya se marcó como resuelta» aunque la haya retirado quien preguntó (decisión: anulada); además la siguió mostrando unos 20 s después de cerrada (2026-12-27) | código | 2 | 1 | 1 | intent/canales/ | — |
 | 15 | Menú de canales: la línea «Entrega:» aparece al prender uno y corre los interruptores de abajo (panel.tsx, ChannelSettings); reservar su altura | código | 2 | 1 | 1 | intent/menu-canales/ | — |
 | 15 | Menú de canales: el error al guardar queda al final, lejos del interruptor, repite el título y no dice qué hacer; el de estado inválido tiene tres redacciones | código | 2 | 1 | 1 | intent/menu-canales/ | — |
+| 15 | test_estado.py fija el día al cargarse: si la suite cruza la medianoche UTC (21:00 en Argentina), 11 comprobaciones fallan sin que haya un defecto; reproducido el 2026-12-29 | pruebas | 2 | 1 | 1 | intent/ | — |
 | 12 | traza no muestra qué agente hizo una tarea si su terminal ya se cerró; metricas sí | código | 2 | 1 | 2 | intent/ | — |
 | 12 | metricas no cuenta el costo que informan los hooks de plugins sin tokens (US$ 13,7, probablemente una revisión) (Fable, msg_f347e0b92c83) | código | 2 | 1 | 2 | intent/ | — |
 | 12 | Los 30 conectores de claude.ai de la cuenta de ~/.claude siguen prendidos en todos los proyectos: relevar por cuenta y apagar los que no se usan | infraestructura | 2 | 1 | 2 | intent/menos-tokens/ | — |
