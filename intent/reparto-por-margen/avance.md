@@ -72,3 +72,12 @@
   Falta avisarle cuando `reservar` y `cerrar` estén en `main`.
 - **Preguntas abiertas:** ninguna.
 - **Lo próximo:** traer `main` a la rama (tiene commits nuevos, ninguno en `repartir`) y lanzar en paralelo las tareas 1 y 3.
+
+## 2026-12-30 · ejecución · sesión 5d78deb0-82d3-42f3-928e-d7a2493e1433
+- `main` traída a la rama. Briefs en `encargos/`. Pasos 1 (`ctx_22f464ce46fd`, rama `reparto-margen/paso-1`) y 3 (`ctx_44e1447691d3`, rama
+  `reparto-margen/paso-3`) lanzados en paralelo, los dos en Gemini Helium High: por cuota restante, como pidió Denis; con el orden fijo
+  de hoy irían a Codex, que con 65 % no llega al mínimo nuevo.
+- Precisiones de los briefs (criterio del orquestador): la primera parte de una cruzada pide el costo entero y descuenta el entero menos
+  la segunda; las cuentas se comparan con la fórmula `margen` que se simuló; Codex tope en rutina cuesta como alto, y Fable fijado en
+  rutina, como una consulta.
+- El paso 3 deja el cambio de «Sin cuota» en `reparto-margen/paso-3-aplicar`, que no se integra sin el OK de Denis.
