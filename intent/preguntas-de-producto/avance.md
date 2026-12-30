@@ -57,3 +57,27 @@
   de traspaso deja pasar el script. En las 357 preguntas reales, la detección de marca no rechaza ninguna de más.
 - **Permiso en `aislado` integrado** (b150a797): 147 pruebas en verde, una salteada porque falta pytest en la caché de uv.
 - **Paso 2 aceptado** (409dd7a0). Con la regla vieja E154 a E156 fallaban; con la nueva aprobaron dos veces seguidas (dato del worker).
+
+## 2026-12-30 · traspaso · sesión 2954f983-6c78-4d7e-80b1-e621ae9f9603
+
+- **Hecho:** los tres pasos aceptados e integrados, más el permiso en `aislado`, hasta a747bcc2. Sin pushear.
+- **Revisiones:** `/code-review medium` y los cuatro de `pr-review-toolkit` sobre 94b4210a..a747bcc2: `r_047519d7e5da`, con el desenlace de
+  cada hallazgo. Los «aplicado» están decididos pero **todavía no corregidos**. El más serio, `h_fd5ebe94492c`: el agente no ve el
+  orden sorteado y puede aplicar la opción contraria.
+- **Adversario corriendo:** `ctx_f4beab58e779`, worktree `pdp-adversario`.
+- **Riesgos aceptados, con motivo:** una pregunta entregada sin confirmación queda fuera de la muestra (raro, cuesta una de 20); una
+  respuesta 20 que llega después de la fecha con la PC apagada aplica la tabla (hay 20 respuestas igual); los demás, en el registro.
+- **Suite completa** sobre a747bcc2, en cinco partes: las cuatro de `supervisar/tests` en verde (una salteada por la caché de uv). La
+  quinta, el resto del repo, no había terminado al traspasar: se repite tras los arreglos.
+- **Concilio pendiente:** Codex sin cuota hasta las 15:57. Va sobre el diff final, con los dos miembros.
+
+**Lo próximo**
+1. Con la entrega del adversario, verificar sus hallazgos, registrarlos y sumar los que valgan a los dos encargos de arreglo ya
+   escritos (carpeta local `material-preguntas-de-producto/`). Despacharlos en paralelo, cada uno en su worktree, con
+   `--tipo arreglo` y el id del hallazgo en el título.
+2. Integrar, repetir la suite completa, volver a correr E154 a E156 si cambió la regla, y pasar el concilio.
+3. `pruebas.py mirar`, prueba final, freno de integración (toca reglas y permisos: OK de Denis) y entrega según el plan, con lo anotado
+   sobre el timer y los certificados.
+4. `docs/relevamiento-articulos`: integrarla cuando el supervisor avise el turno en `main`.
+
+**Al cerrar la sesión:** sin preguntas abiertas ni despertadores. Terminal term_9771d022-1f93-43b8-817d-b24e8b544006.
