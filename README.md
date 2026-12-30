@@ -11,7 +11,7 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/panel-job-dark.png"><img src="docs/readme/panel-job-light.png" width="400" align="top" alt="Detail of one feature: time split, tokens, cost, phases and the agents that worked on it"></picture>
 </p>
 
-<p align="center"><em>The real Orca panel with sample data. Left: answering an agent. Right: the time, tokens and cost of one feature.<br>The interface is in Spanish: "Te necesitan" is "they need you".</em></p>
+<p align="center"><em>The real Orca panel with sample data: answering an agent, and the time, tokens and cost of one feature.<br>The interface is in Spanish: "Te necesitan" is "they need you".</em></p>
 
 project-supervisor is a plugin for [Claude Code](https://code.claude.com/docs) and [Orca](https://orca.dev). Each feature gets an orchestrator that takes it from a written intent to a tested merge and hands the work to Codex, Antigravity or Claude, depending on the quota you have left.
 
@@ -124,7 +124,7 @@ flowchart TB
 The supervisor and the orchestrators are Claude Code sessions. Workers build, review and test. An orchestrator only writes to the supervisor when it starts, has a question, records a decision you made in its tab, or finishes.
 
 <details>
-<summary><strong>When do you have to say yes?</strong> Three times per feature by default, or once in background mode.</summary>
+<summary><strong>When do you have to say yes?</strong> At the intent, the spec and the plan; in background mode, only at the intent.</summary>
 
 ```mermaid
 flowchart TB
@@ -144,7 +144,7 @@ You set the level of each repository. In the background, the orchestrator still 
 </details>
 
 <details>
-<summary><strong>What happens to a question while you are out?</strong> It reaches your phone, and a tap sends the answer.</summary>
+<summary><strong>What happens to a question while you are out?</strong> With the bot turned on, it reaches your phone and a tap sends the answer.</summary>
 
 ```mermaid
 flowchart TB
