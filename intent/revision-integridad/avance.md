@@ -133,3 +133,6 @@ Interfaz entre los dos en `decisiones/3-interfaz-modulos.md` («Pasos 3 y 5, en 
 personal. Así no salen los dos de la misma cuota: a Gemini le quedaba 27 % de la semana y a la personal, 57 %.
 
 La salida en tres grupos (REQ-10), que el plan pone en el paso 3, la hace el 5: está en `integridad_correr.py`.
+
+**Pruebas que faltaban de los pasos 1 y 2.** `tests/ci.py` sobre las otras carpetas, repetido después de `be31342f` (solo cambiaron
+documentos): 202 corridas, 0 fallas. Queda excluido `tests/plugin.sh`, como siempre.
