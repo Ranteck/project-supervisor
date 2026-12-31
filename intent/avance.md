@@ -829,3 +829,14 @@ Run `run_9cf5e774de37`. Pasos 1 (`task_5aa24a6d805d`) y 2 (`task_c23f9c54b55c`) 
 - **Limpieza:** borrados `Ranteck/bot-avisos-adversario` y su carpeta, con el OK de Denis (`msg_9f1070299e99`, a). Sus pruebas quedaron, solo en esta PC, en
   `.git/supervisar/bot-avisos-perdidos-tests/adversario-avisos-perdidos.test.ts`.
 - **Falta comprobar en el uso real:** un corte de verdad y dos ítems de la misma pregunta.
+
+## 2026-12-31 · merge a main · respuesta-cortada
+
+Run `run_f725e4c880b7`. Plan aprobado por Denis (`msg_7151fc5fd72f`, a); permiso de freno `msg_a152e0838d1f`, a.
+
+- **Merge:** `67b3e2089b3a8da16c936ba297dbac80cd30f54c` (previo) → `a2a426b0d6cfb73167ea7c1d1cb28d64c3641446` (nuevo).
+- **Arreglo** (`c3d97fc2`): una respuesta ya dada de más de 300 caracteres le llega al supervisor terminada en «… (cortada)». El test nuevo falla con el código anterior.
+- **Pendientes** (`a2a426b0`): 11 filas en `intent/deuda.md`, de los hallazgos de las revisiones de integridad; ninguno se arregló.
+- **Pruebas:** `tests/ci.py` sobre `a2a426b0`: 2530 corridas, 0 fallas, 13 excluidas y 1 salteada (pytest no está en la caché de `uv`).
+- **Integridad:** `i_404a22c6f2f7`, completa y sin hallazgos (`r_2bdbea3b645f`). No se corrió `/code-review`: son tres líneas.
+- **Plugin de Orca:** `supervisar-orca/` no cambia.

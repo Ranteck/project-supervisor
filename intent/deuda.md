@@ -68,6 +68,7 @@
 | 15 | Menú de canales: la línea «Entrega:» aparece al prender uno y corre los interruptores de abajo (panel.tsx, ChannelSettings); reservar su altura | código | 2 | 1 | 1 | intent/menu-canales/ | — |
 | 15 | Menú de canales: el error al guardar queda al final, lejos del interruptor, repite el título y no dice qué hacer; el de estado inválido tiene tres redacciones | código | 2 | 1 | 1 | intent/menu-canales/ | — |
 | 15 | test_estado.py fija el día al cargarse: si la suite cruza la medianoche UTC (21:00 en Argentina), 11 comprobaciones fallan sin que haya un defecto; reproducido el 2026-12-29 | pruebas | 2 | 1 | 1 | intent/ | — |
+| 15 | orquestar/agents/explorador.md manda buscar con Glob/Grep primero y no nombra graphify ni codegraph entre los comandos de lectura: puede gastar más tokens. Cambia una regla de agentes: pide el OK de Denis | documentación | 2 | 1 | 1 | intent/menos-tokens/ | — |
 | 12 | traza no muestra qué agente hizo una tarea si su terminal ya se cerró; metricas sí | código | 2 | 1 | 2 | intent/ | — |
 | 12 | metricas no cuenta el costo que informan los hooks de plugins sin tokens (US$ 13,7, probablemente una revisión) (Fable, msg_f347e0b92c83) | código | 2 | 1 | 2 | intent/ | — |
 | 12 | Los 30 conectores de claude.ai de la cuenta de ~/.claude siguen prendidos en todos los proyectos: relevar por cuenta y apagar los que no se usan | infraestructura | 2 | 1 | 2 | intent/menos-tokens/ | — |
@@ -83,6 +84,9 @@
 | 12 | Orca despierta al supervisor con cada pregunta: o decisión: que él mismo manda a su run: un turno de más por envío, sin opción de send que lo evite (visto el 2026-12-28 en dos proyectos) | código | 2 | 1 | 2 | intent/ | — |
 | 12 | un PR frenado no entra en la cuenta hasta correr mirar --rama | código | 2 | 1 | 2 | intent/tests-tocados/ | — |
 | 12 | Bot de Orca: después de Reintentar una repregunta que igual llegó tarde, los comentarios hechos en el ítem viejo se pierden sin aviso (bot-avisos-perdidos, 2026-12-30; visto solo en simulación) | código | 2 | 1 | 2 | intent/ | — |
+| 12 | estado: si el terminal parte una palabra entre filas, el cartel de auto mode no se reconoce y su pestaña no da «?»; unir las filas que Orca marca como cortadas (tailRows.wrapped), como hace scripts/avisos. Sin comprobar que Claude Code llegue a partirlas; suma la entrega del panel | código | 2 | 1 | 2 | intent/preguntas-al-panel/ | — |
+| 12 | sin-mandar: si falla la segunda lectura de la bandeja (_asuntos), el supervisor recibe el freno sin la respuesta ya dada, aunque estado ya trae la pregunta en closed_questions; usarla y borrar _asuntos. Hay que cambiar los tests que fijan inbox_error | código | 2 | 1 | 2 | intent/preguntas-al-panel/ | — |
+| 12 | estado: una hora fuera de rango en stateStartedAt (la pone Orca) hace fallar todo el informe y el panel pierde las preguntas del proyecto; descartar esos valores en agent_activity. Suma la entrega del panel | código | 2 | 1 | 2 | intent/preguntas-al-panel/ | — |
 | 10 | La plantilla de prueba final no dice desde dónde se corre orca plugin check (va en supervisar-orca, no en la raíz) | documentación | 1 | 1 | 1 | intent/ | — |
 | 10 | README.md:58 de la raíz dice Orca >=1.4.260 y el manifiesto de supervisar-orca pide 1.4.306 | documentación | 1 | 1 | 1 | intent/panel-auditoria/ | — |
 | 10 | Antigravity no puede certificarse dentro de aislado (necesita D-Bus y Secret Service): queda fuera como ejecutor en segundo plano | infraestructura | 3 | 2 | 4 | intent/segundo-plano/ | — |
@@ -96,4 +100,11 @@
 | 10 | traza --exportar: un puerto mal escrito en la URL o un servidor que no contesta HTTP termina en traceback en vez del evento de error | código | 1 | 1 | 1 | intent/ | — |
 | 10 | Menú de canales: sin el CLI de Orca, el cambio tarda más de un segundo y no hay aviso de «Guardando…» | código | 1 | 1 | 1 | intent/menu-canales/ | — |
 | 10 | Menú de canales: si la última lectura de proyectos falló, el interruptor espera la siguiente lectura completa (worker.ts, handler canales) | código | 1 | 1 | 1 | intent/menu-canales/ | — |
+| 10 | reconocer.py: un «?» seguido de una raya, un corchete, una etiqueta o una flecha no cuenta como pregunta y no frena ni avisa; medir.py tampoco lo ve. Ninguno en 5.381 textos finales (2026-12-31) | código | 1 | 1 | 1 | intent/preguntas-al-panel/ | — |
+| 10 | traspaso: si supervisar/run existe pero no se puede leer, se toma como repo sin supervisor y sin-mandar termina sin freno, sin aviso y sin registro; callar solo si el archivo no existe | código | 1 | 1 | 1 | intent/preguntas-al-panel/ | — |
+| 10 | sin-mandar: si estado falla justo después de un freno, el aviso queda pero no en el registro, y medir.py cuenta el turno como «callado». Ningún caso en 675 líneas (2026-12-31) | código | 1 | 1 | 1 | intent/preguntas-al-panel/ | — |
+| 10 | intent/preguntas-al-panel/medir.py se cae si un mensaje final viene como texto y no como lista. Ninguno en 6.963 mensajes finales (2026-12-31) | código | 1 | 1 | 1 | intent/preguntas-al-panel/ | — |
+| 10 | grafos: si falla graphify update en un worktree nuevo, queda el índice copiado de la carpeta principal y otro puede consultarlo como si fuera el suyo; borrar graph.json si era recién creado | código | 1 | 1 | 1 | intent/menos-tokens/ | — |
+| 10 | supervisar/supervisor.md manda abrir la sesión nueva con el perfil del alta y no dice qué hacer si un alta vieja no lo trae. Cambia una regla de agentes: pide el OK de Denis | documentación | 1 | 1 | 1 | intent/menos-tokens/ | — |
 | 8 | desde aislado, mirar --rama sin frenos no lista las declaradas | código | 1 | 1 | 2 | intent/tests-tocados/ | — |
+| 8 | sin-mandar sigue frenando la pestaña de un run ya cerrado si ese run mezcló altas de dos intents: estado no lo incluye en orchestrators ni en sessions. Suma la entrega del panel | código | 1 | 1 | 2 | intent/preguntas-al-panel/ | — |
