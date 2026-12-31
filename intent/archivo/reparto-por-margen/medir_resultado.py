@@ -14,7 +14,7 @@ import tempfile
 
 sys.dont_write_bytecode = True
 
-RAIZ = Path(__file__).resolve().parents[2]
+RAIZ = Path(__file__).resolve().parents[3]
 SCRIPTS_REPARTO = RAIZ / "supervisar" / "skills" / "repartir" / "scripts"
 sys.path.insert(0, str(SCRIPTS_REPARTO))
 

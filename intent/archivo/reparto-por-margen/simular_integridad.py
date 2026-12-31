@@ -1,6 +1,6 @@
 # Variante de simular.py: suma 26 corridas semanales de integridad y prueba pasar revision y adversario a otra familia. Correr desde la raíz.
 import json,os,glob,collections,bisect,sys
-sys.path.insert(0,'intent/reparto-por-margen')
+sys.path.insert(0,'intent/archivo/reparto-por-margen')
 from medir_familias import F,padres
 PADRE=padres()
 from datetime import datetime,timedelta

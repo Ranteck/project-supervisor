@@ -284,3 +284,14 @@ Notas del orquestador:
   probado; cerrar la pestaña.
 - **Sin comprobar:** el primer despacho real con la elección nueva y el pipeline de GitHub sobre `main`.
 - Sin workers activos, despertadores ni procesos de fondo.
+
+## 2026-12-30 · cierre
+- **Respuestas de Denis:** `msg_4951f20aded9`, a, y `msg_5e2bd2d13b86`, a. Los dos gates están resueltos.
+- **Reglas de Codex regeneradas:** `~/.codex/AGENTS.md` trae las dos frases del tercer arquitecto; del resto solo se fue la línea ajena que importaba `RTK.md`. La copia anterior quedó en
+  `~/.codex/AGENTS.md.bak-2026-12-30`. `sync-agents --apply` salió con 1 por el «Codex list: TimeoutExpired» de plugins ya conocido, después de escribir el archivo.
+- **Limpieza:** borradas la rama y la carpeta de `reparto-margen/reglas-aplicar` (sin contenido que faltara en `main`) y la rama temporal `detached-reparto-margen-pf-746aae1`.
+- **Pipeline de `main`:** `chequeos` pasó en `736adb68` y en `fb71ed40`.
+- **Primer despacho real con la elección nueva:** `ctx_993fd4a6dd82`, `arreglo` de nivel bajo, a Claude personal; motivo registrado: «claude-personal alcanza, nivel bajo; descartadas:
+  agy-claude-gpt semana 0 % < 5 %». Queda comprobado lo de `Después del merge:`.
+- **Al archivar** se ajustó la ruta en `medir_resultado.py` y `simular_integridad.py`, que dependían de la carpeta.
+- **Pendiente con fecha, 2027-01-13:** `python3 intent/archivo/reparto-por-margen/medir_resultado.py --desde 2026-12-31T00:39:05Z --hasta <UTC>`, contra las metas del intent.
