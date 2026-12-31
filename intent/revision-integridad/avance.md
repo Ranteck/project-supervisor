@@ -716,3 +716,23 @@ causa: se supuso que los eventos de `codex exec --json` traían la cuota, sin un
 
 **Sobre los «no verificable»**, comprobado por el orquestador: `codex login status` contesta «Logged in using ChatGPT», y ni la sesión ni systemd del usuario tienen variables `OPENAI_*` o `CODEX_*`. La corrida usa la
 suscripción, no una clave de API. «Solo lectura» se probó con Codex real el 30/12 (`decisiones/1-contrato.md`). La unidad lanzada desde el servicio y los 20 cierres solo se ven con uso real, después del merge.
+
+## 2026-12-31 · traspaso · sesión fea3e235-1bb7-46eb-a9b8-4f945502587d
+
+**Estado.** Los siete pasos, aceptados. La prueba final 2 aprobó sobre `f5fa4a9a` (`ctx_c363e3d6dc3d`); después solo hay registro en `intent/`. `pruebas.py mirar` pasa: `test_repartir.py` quedó con recibo. Audits de
+Unslop e Impeccable, aprobados sobre `c55ae39d`, el release fijado; `supervisar-orca/` no cambió desde entonces. Nada pusheado; nivel foco; ningún worker activo.
+
+**Pregunta abierta:** `msg_a2d128d96d30`, con gate `gate_a281b254282e` en `task_ea83bba3371b`: si acepta integrar con los cuatro puntos «no verificable» de la prueba final 2.
+
+**Lo próximo, con «a»**
+1. Validar la respuesta (`control.respuesta_de_denis` estricta), resolver el gate y pedir turno al supervisor.
+2. Traer `main` si avanzó. Si trae código, repetir la suite con `partes.sh`; si toca `supervisar-orca/`, volver a fijar el release y repetir los audits.
+3. `freno comprobar --operacion integrar --destino main`; si pide permiso, `freno pedir` y su `pregunta:` exacta. Anotar `<previo>` y `<nuevo>`, integrar y pushear.
+4. «Después del merge» del plan y «Entrega» del `CLAUDE.md` del repo: `orca plugin update` y `restart`, comparar el `contentHash`, actualizar el plugin en los dos perfiles, repetir `probar-frenos` por ejecutor (cambiar
+   `freno` vence los certificados), copiar la regla de `reglas.md` al `CLAUDE.md` global y `pedir modo ensayo`, que es otra pregunta a Denis.
+5. Limpieza (queda el worktree y la rama `ri-prueba-final2`), archivo, suite, push y `cierre:` con el commit probado `f5fa4a9a`.
+
+**Para nombrar en el cierre:** los 38 hallazgos de los casos 4 a 6 del ensayo sobre `preguntas-al-panel` y `menos-tokens`, sin comprobar, como propuesta aparte. Las respuestas están en
+`~/.local/state/supervisar-control/repos/<repo>/integridad/`, no en el directorio de git.
+
+**Descartes.** No repetí la prueba de solo lectura con Codex real: el perfil de permisos es el del 30/12.
