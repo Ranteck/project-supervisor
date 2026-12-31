@@ -261,3 +261,15 @@ Notas del orquestador:
 - «No contradice las investigaciones», que quedó no verificable: el contraste se hizo antes del plan y Denis aceptó su resultado (`enmienda-investigaciones.md`,
   `msg_7995e5ed7722` y `msg_1811b7147041`). El código cumple lo que pidió esa enmienda (REQ-12 y el orden de integridad).
 - `codex consulta` en `tabla`: el spec dice que no aplica porque Codex no recibe consultas; el código la muestra provisoria. No cambia ninguna decisión: queda así.
+
+## 2026-12-30 · entrega
+- **Integrado en `main` y pusheado:** previo `9f38d709`, nuevo `736adb68`. Denis autorizó el freno (`msg_d994e060f5d2`, a) y aceptó lo que se comprueba después (`msg_787e0d8ad0bd`, a).
+  Antes probé el mismo árbol del merge: `readme.sh` y 178 tests de `repartir`, `despachos`, `metricas`, `skill` y `catalogo`.
+- **Comprobación:** desde la carpeta principal, `tabla`, `cuotas` y `elegir` dan lo del spec: `implementar` sale por Claude personal y `adversario` por otra familia.
+  Falta el primer despacho real con su motivo. A las dos semanas (2027-01-13): `medir_resultado.py`; se compara contra 41 % de la ventana de Codex.
+- **Avisos mandados:** supervisor (`msg_4917f619b900`) y `run_4177a13af271` (`msg_84cf5b0d978e`), con el pedido de reservar solo con la copia de la carpeta principal.
+- **Reglas aplicadas**, palabra por palabra: House Rules 8.4 (`house-rules` `7c1eba9`) y `CLAUDE.md` global (dotfiles `17c4d73`). `agent-sync --apply` actualizó Antigravity. No tocó el
+  `AGENTS.md` de Codex: otra herramienta le agregó una línea que importa `RTK.md`, y regenerarlo lo decide Denis. En el `CLAUDE.md` global hay otra línea ajena,
+  `@RTK.md`, sin commitear: no es de este intent.
+- **Falta para cerrar:** la respuesta de Denis sobre ese `AGENTS.md` y sobre borrar la rama `reparto-margen/reglas-aplicar`; después, archivar y mandar el `cierre:` con el
+  commit probado `12c1fb67f30a16bb498633d21c0c48b9c0aba306`.
