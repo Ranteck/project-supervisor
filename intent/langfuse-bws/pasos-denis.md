@@ -18,17 +18,21 @@ cd ~/Proyectos/project-supervisor/supervisar/langfuse
 P=<id del proyecto langfuse>
 a=$(docker compose config --hash '*' | sort)
 b=$(bws run --project-id $P -- "docker compose --env-file /dev/null config --hash '*'" | sort)
-[ -n "$a" ] && [ "$a" = "$b" ] && echo IGUALES || { echo DISTINTAS; diff <(echo "$a") <(echo "$b") | grep '^[<>]' | cut -d' ' -f2 | sort -u; }
+if [ -z "$a" ] || [ -z "$b" ]; then echo 'NO SE PUDO COMPARAR'
+elif [ "$a" = "$b" ]; then echo IGUALES
+else echo DISTINTAS; diff <(echo "$a") <(echo "$b") | grep '^[<>]' | cut -d' ' -f2 | sort -u; fi
 ```
-Con `DISTINTAS`, pasale al agente solo los nombres de servicio que imprime y no sigas. Las dos claves de
+Con `DISTINTAS`, pasale al agente solo los nombres de servicio que imprime y no sigas. `NO SE PUDO COMPARAR` es que
+falló Bitwarden o falta un secreto; el error de arriba dice cuál. Las dos claves de
 exportación no entran en esta comparación: las prueba la primera exportación.
 
 ## 3. Guardar la credencial de la exportación
 ```zsh
-mkdir -p ~/.config/credstore.encrypted
+mkdir -p -m 700 ~/.config/credstore.encrypted
 bws run --project-id $P -- ': "${SUPERVISAR_LANGFUSE_PUBLIC_KEY:?}" "${SUPERVISAR_LANGFUSE_SECRET_KEY:?}"; printf "SUPERVISAR_LANGFUSE_URL=http://127.0.0.1:3000\nSUPERVISAR_LANGFUSE_PUBLIC_KEY=%s\nSUPERVISAR_LANGFUSE_SECRET_KEY=%s\n" "$SUPERVISAR_LANGFUSE_PUBLIC_KEY" "$SUPERVISAR_LANGFUSE_SECRET_KEY" | systemd-creds encrypt --user --name=langfuse-export - "$HOME/.config/credstore.encrypted/langfuse-export"' && echo GUARDADA
 ```
 Con `GUARDADA`, avisá: el agente relanza la exportación.
 
 ## De ahí en más
-Para levantar o recrear Langfuse: `bws run --project-id $P -- docker compose up -d` en `supervisar/langfuse`.
+Para levantar o recrear Langfuse: `bws run --project-id $P -- docker compose --env-file /dev/null up -d` en
+`supervisar/langfuse`. Con `--env-file /dev/null`, si falta un secreto en Bitwarden falla en vez de usar el del `.env`.
