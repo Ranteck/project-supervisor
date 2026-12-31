@@ -764,3 +764,57 @@ Run `run_b133b5dda5f9`. Pasos 1 a 4 aceptados; paso 5 (`task_5395dccf72e2`) a me
 - **Chequeos de GitHub:** `chequeos` y `Sincronizar espejos` terminaron en `success` sobre `3e993e73`; `chequeos` corre la CI entera.
 - **Limpieza:** borrados `bot-mismo-item-concilio-a` y `bot-mismo-item-concilio-b`, con sus ramas. `bot-mismo-item-adversario` también, con el OK de Denis
   (`msg_7ea175fe47f5`, a): su commit `6250898b` ya estaba en `main` como `33a7fd7b`.
+
+## 2026-12-30 · traspaso · sesión 681657fa-e36d-4e07-b864-8f1bef6bd8ce · bot-avisos-perdidos
+
+Arreglo chico en `fix/bot-avisos-perdidos`, sin intent propio. Run `run_9cf5e774de37`. Pedido: `msg_28c2dff65842`, a.
+Plan en borrador: `.git/supervisar/plan-bot-avisos-perdidos.md` de la carpeta principal, con causas, arreglo, tests y límites. **Pregunta abierta:** `msg_4b736ad9d26b` (aceptar el plan).
+
+- **Hecho:** las cuatro fallas se reprodujeron en una copia aparte, cada una con un test que falla por su causa; están en `.git/supervisar/bot-avisos-perdidos-tests/`. En la rama no hay código ni tests.
+- **Decisiones:** un aviso cortado se repite con el mismo id de pedido (`--retry-request` de `orca orchestration send`), que Orca no entrega dos veces (probado en 1.4.328 contra este run). Los ítems
+  duplicados se resuelven mirando todos los de la pregunta reintentada: vale la respuesta de cualquiera y el que sobra se cierra.
+- **Descartado:** usar ese id también en Reintentar (si el bot tarda más de 10 minutos, igual quedan dos ítems); pasar siempre todos los comentarios (cambia algo que hoy es a propósito).
+- **Sin confirmar:** si `send` acepta `--retry-request` en Orca 1.4.306, la mínima del plugin. Es lo primero de la tarea 1.
+- **El cuarto punto** se describe solo en la nota privada y en el plan: nada de eso va al repo, a los commits ni a los nombres de tests.
+- **Lo próximo:** con a), marcar el plan aceptado, crear los cuatro pasos y traspasar en medium antes de lanzar workers. Con b), corregir el plan y repreguntar.
+- Sin workers, despertadores ni procesos de fondo.
+
+## 2026-12-30 · traspaso · sesión ef0a857c-dffe-4ba1-9df5-eb651e2c5aff · bot-avisos-perdidos
+
+Run `run_9cf5e774de37`. **Plan aceptado por Denis:** `msg_4b736ad9d26b`, a (respuesta `msg_f47f68f4685a`, por el plugin).
+
+- **Pasos creados, sin lanzar:** 1 tests, código y README (`task_5aa24a6d805d`); 2 revisión y adversario (`task_c23f9c54b55c`); 3 audits, release y suites (`task_05d50a86b660`);
+  4 integración (`task_5cd12ab43725`). Van en orden: cada uno usa el resultado del anterior.
+- **Sin confirmar todavía:** `--retry-request` en el `send` de Orca 1.4.306. El worker del paso 1 empieza por ahí.
+- **Lo próximo:** despachar el paso 1 con `repartir despachar … --parent task_5aa24a6d805d`. El brief le da al worker la ruta del plan y de los tests que ya fallan, y le repite que el cuarto punto no se
+  describe en el repo, los commits ni los nombres de tests.
+- Sin preguntas abiertas, workers, despertadores ni procesos de fondo. Rama sin pushear.
+
+## 2026-12-30 · traspaso · sesión 26129e37-1ce3-4309-8880-1abd8c82bb3d · bot-avisos-perdidos
+
+Run `run_9cf5e774de37`. Pasos 1 (`task_5aa24a6d805d`) y 2 (`task_c23f9c54b55c`) aceptados; paso 3 (`task_05d50a86b660`) casi listo; paso 4 (`task_5cd12ab43725`) sin empezar. Rama sin pushear.
+
+- **Código:** los cuatro arreglos (`5fcf17a9`, `2febce54`, `e38945a0`, `6e49464e`) y los del paso 2 (`c66d1097` a `c35464a0`). `main` traído hasta `c1f15b3f` en `24680ede`.
+- **Orca 1.4.306** acepta `--retry-request` en `send` (leído en el código de esa versión, sin ejecutarla): la mínima no cambia.
+- **Pruebas:** `orca plugin test` 1169 de 1169 sobre `c35464a0`; después `supervisar-orca/` solo cambió en el README. Repo: 2176 corridas por partes; falló solo `test_catalogo.py`, por el release sin fijar, y pasa sobre
+  `289230a5`. Una salteada: pytest no está en la caché de `uv`.
+- **Adversario** (`r_55050b3a411d`) y `/code-review medium` (`r_8007bb4aa055`): un aviso pendiente podía salir cuando ya no correspondía; arreglado con sus tests. En 203 secuencias al azar comparadas, el código anterior
+  falla en 12 y el nuevo en 6: cinco fallan igual en el anterior y en la 287 también perdía un comentario, sin que la prueba lo notara.
+- **Audits** (`r_883cae1f1764`): `impeccable` aprobado; `unslop` y `unslop-anything`, aprobados con cambios del README, aplicados en `51761d7f`.
+- **Release fijado** en `289230a5`: `commit` `81abe2ff`, `contentHash` `19de62ef…`. Si `supervisar-orca/` cambia, se fija de nuevo.
+- **Falta del paso 3:** la entrega del revisor de pruebas (`ctx_c7e8a91af2b7`, `task_b9f6421aca13`). `pruebas.py mirar` frena por `adversario-mismo-item.test.ts` y `worker.test.ts`. Si las da por legítimas:
+  `pruebas.py destrabar --worker ctx_c7e8a91af2b7` y `mirar` de nuevo.
+- **Riesgos aceptados:** un aviso que Orca rechaza siempre se reintenta cada minuto hasta que vence la marca; el cierre de Reintentar puede salir dos veces (a propósito); un comentario puede llegar dos veces si la pregunta se
+  reabre; si se contesta en los dos ítems, el aviso no dice que una respuesta no se aplicó.
+- **A proponer a Denis al cerrar, como trabajo aparte** (todo previo a este arreglo): un ítem repetido que queda pidiendo respuesta a una pregunta ya cerrada; una respuesta que se pierde sin aviso si Orca rechaza el aviso justo
+  cuando llega la repregunta; los comentarios en el ítem viejo después de Reintentar una repregunta. «REQ-4: the notice comes back after 3 minutes with no other event» falló una vez sobre el código sin cambios.
+- **Limpieza al cerrar:** worktree y rama `Ranteck/bot-avisos-adversario` (commit local `45125111`, sin mergear ni pushear: borrarla pide el OK de Denis) y las pestañas de los workers del run.
+- **Falta comprobar en el uso real:** un corte de verdad y dos ítems de la misma pregunta.
+
+## 2026-12-30 · cierre del paso 3 · sesión e2842a16-3236-4771-84b6-c9ffcc2c4484 · bot-avisos-perdidos
+
+- **Revisión de pruebas** (`ctx_c7e8a91af2b7`, `r_f57aa89b53ec`): los dos archivos tocados son legítimos; `destrabar` y `mirar` salen bien. Riesgo menor aceptado (`h_61c49031f4e3`): una prueba nueva dice que Orca
+  rechaza siempre y solo simula un rechazo.
+- **Suites del repo** sobre `ed679d6f`, con `main` traído: 2222 corridas en seis partes, 0 fallas, 1 salteada (pytest no está en la caché de `uv`). Es todo lo que tiene `main` (`fb71ed40`).
+- **Suite del plugin:** 1169 de 1169 en la segunda corrida del revisor, sobre el mismo contenido que se instala. La primera, con la PC cargada, dio 1168 sin fallas y no quedó anotado cuál faltó.
+- **Turno de `main`:** `msg_e2b5a384b173`. `freno comprobar`: no requiere permiso.

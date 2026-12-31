@@ -39,6 +39,9 @@ export function noteText(
   }[reason]
 }
 
+/** A notice saved with its mark and not yet confirmed: repeating it under `request` delivers it once. */
+export type OwedNotice = { request: string; item: number; subject: string; brief: string }
+
 export type Sent = {
   msgId: string
   activation: string
@@ -71,6 +74,11 @@ export type Sent = {
   ownItem?: true
   /** Old item still awaiting an unconditional close after a retry. */
   pendingClose?: number
+  pending?: OwedNotice[]
+  /** Chats a retried question was sent to: each may hold an item for it. */
+  chats?: string[]
+  /** Extra items of a retried question already told to close. */
+  extras?: number[]
 }
 
 export type RelayChat = { id: string; count: number }
@@ -222,6 +230,9 @@ export function ownerEvent(item: BotItem) {
 }
 
 export function commentBaseline(item: BotItem): string | undefined {
+  // A comment made before the first question is shown has nowhere else to go: start at the beginning.
+  const firstAsk = item.events.findIndex(event => event.ask !== undefined)
+  if (ownerComments({ ...item, events: item.events.slice(0, Math.max(firstAsk, 0)) }, undefined).length) return ''
   const askIndex = item.events.findLastIndex(event => event.ask !== undefined)
   const answer = ownerEvent(item)
   const answerIndex = answer ? item.events.findIndex(event => event.id === answer.id) : -1

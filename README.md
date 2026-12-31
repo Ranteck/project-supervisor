@@ -117,15 +117,15 @@ The bot exists because questions did not reach the phone when the project's auth
 </details>
 
 <details>
-<summary><strong>Who gets each task?</strong> The first provider in the order with enough quota left.</summary>
+<summary><strong>Who gets each task?</strong> Claude Sonnet if it can do it and has enough quota; if not, the provider with the most weekly quota to spare.</summary>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/quota-dark.svg"><img src="docs/readme/quota-light.svg" alt="A medium task needs 20% of a five-hour quota. Claude Sonnet has 12% left, which is too low. Codex has 64% left, which is enough, so Codex gets the task. If Codex were too low, Antigravity would be next."></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/quota-dark.svg"><img src="docs/readme/quota-light.svg" alt="A medium task that Claude Sonnet can do. Sonnet has 12% of its five-hour quota left and needs 24%, so it is too low. Codex has 60% of its weekly quota left and renews in 5 days. Antigravity has 50% left and renews in 1 day, so it has more to spare and gets the task."></picture></p>
 
-*Example values. The real ones are read every five minutes once you turn on the [quota reader](docs/readme/install.md#quota-reader).*
+*Example values, with enough five-hour quota in Codex and Antigravity. The real ones are read every five minutes once you turn on the [quota reader](docs/readme/install.md#quota-reader).*
 
-There are several providers because each one has its own quota. With a fixed table, the orchestrator [found out that a quota was gone when the worker was cut off](intent/archivo/reparto-por-cuota/intent.md). Harder tasks need more quota left and get more reasoning effort. The most expensive models never run as workers unless you or a written rule asks for them.
+There are several providers because each one has its own quota. With a fixed table, the orchestrator [found out that a quota was gone when the worker was cut off](intent/archivo/reparto-por-cuota/intent.md). Quota to spare is what is left of the week's quota compared with the time until it renews. Claude and Codex keep enough aside for an architecture review, and Codex also for a review of each finished feature, which does not run yet. Harder tasks need more quota left and get more reasoning effort. The most expensive models never run as workers unless you or a written rule asks for them.
 
-Plan and code reviews usually go to one Codex and one Antigravity model. That mix is a judgment call: the [project's own research](docs/investigacion/articulos-agentes-y-supervision-2026-12-30.md) rates the evidence for it as mixed.
+Plan and code reviews usually go to one Codex and one Antigravity model, and Claude Sonnet can replace one that is short of quota. That mix is a judgment call: the [project's own research](docs/investigacion/articulos-agentes-y-supervision-2026-12-30.md) rates the evidence for it as mixed. The agent that tries to break a change comes from a different model family than its author, if one has enough quota.
 
 </details>
 

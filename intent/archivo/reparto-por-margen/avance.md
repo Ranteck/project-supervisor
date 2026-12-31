@@ -257,7 +257,41 @@ prueba tocada: supervisar/tests/test_repartir.py · 590c95d89256fc6fabb2ae24c5aa
 Observación, no bloquea: tabla muestra además "codex consulta (p): pide 28/5" y el spec dice "no aplica" en Codex. El plan define consulta como toda arquitectura sin esfuerzo max y encargos/paso-1.md fija 28/5; conviene alinear el texto del spec.
 Queda: OK de Denis para integrar y lo de Después del merge.
 
-Notas del orquestador:
+## 2026-12-30 · notas del orquestador sobre la prueba final
 - «No contradice las investigaciones», que quedó no verificable: el contraste se hizo antes del plan y Denis aceptó su resultado (`enmienda-investigaciones.md`,
   `msg_7995e5ed7722` y `msg_1811b7147041`). El código cumple lo que pidió esa enmienda (REQ-12 y el orden de integridad).
 - `codex consulta` en `tabla`: el spec dice que no aplica porque Codex no recibe consultas; el código la muestra provisoria. No cambia ninguna decisión: queda así.
+
+## 2026-12-30 · entrega
+- **Integrado en `main` y pusheado:** previo `9f38d709`, nuevo `736adb68`. Denis autorizó el freno (`msg_d994e060f5d2`, a) y aceptó lo que se comprueba después (`msg_787e0d8ad0bd`, a).
+  Antes probé el mismo árbol del merge: `readme.sh` y 178 tests de `repartir`, `despachos`, `metricas`, `skill` y `catalogo`.
+- **Comprobación:** desde la carpeta principal, `tabla`, `cuotas` y `elegir` dan lo del spec: `implementar` sale por Claude personal y `adversario` por otra familia.
+  Falta el primer despacho real con su motivo. A las dos semanas (2027-01-13): `medir_resultado.py`; se compara contra 41 % de la ventana de Codex.
+- **Avisos mandados:** supervisor (`msg_4917f619b900`) y `run_4177a13af271` (`msg_84cf5b0d978e`), con el pedido de reservar solo con la copia de la carpeta principal.
+- **Reglas aplicadas**, palabra por palabra: House Rules 8.4 (`house-rules` `7c1eba9`) y `CLAUDE.md` global (dotfiles `17c4d73`). `agent-sync --apply` actualizó Antigravity. No tocó el
+  `AGENTS.md` de Codex: otra herramienta le agregó una línea que importa `RTK.md`, y regenerarlo lo decide Denis. En el `CLAUDE.md` global hay otra línea ajena,
+  `@RTK.md`, sin commitear: no es de este intent.
+- **Falta para cerrar:** la respuesta de Denis sobre ese `AGENTS.md` y sobre borrar la rama `reparto-margen/reglas-aplicar`; después, archivar y mandar el `cierre:` con el
+  commit probado `12c1fb67f30a16bb498633d21c0c48b9c0aba306`.
+
+## 2026-12-30 · traspaso · sesión cc9a17c4-c489-426a-a9c7-6165164c1927
+- **Hecho:** los cuatro pasos, prueba final aprobada, integrado en `main`, reglas aplicadas y avisos mandados (sección anterior). Descartes y riesgos, en las secciones de cada revisión.
+- **Preguntas abiertas,** con gate sobre `task_0d625f577e5b`; ninguna otra cosa frena el cierre:
+  - `msg_4951f20aded9` (`gate_cceee70325c4`): regenerar el `AGENTS.md` de Codex. Con `a`: guardar una copia, borrarlo y correr `sync-agents --apply` (tarda; la vez anterior
+    dio «Codex list: TimeoutExpired», que es de plugins). Comprobar que trae «El tercero es el que no participó» y «with one exception: if a third». Con `b`: anotarlo.
+  - `msg_5e2bd2d13b86` (`gate_b8c5cac1545c`): borrar la rama y el worktree de `reparto-margen/reglas-aplicar` (`reparto-margen-p3`, limpio, 6 commits sin mergear; lo útil está en `main`).
+- **Después, en orden:** archivar en `intent/archivo/reparto-por-margen/` según `ai-native-sdlc`, con sus pruebas, commit y push; mandar `cierre:` con el commit
+  probado; cerrar la pestaña.
+- **Sin comprobar:** el primer despacho real con la elección nueva y el pipeline de GitHub sobre `main`.
+- Sin workers activos, despertadores ni procesos de fondo.
+
+## 2026-12-30 · cierre
+- **Respuestas de Denis:** `msg_4951f20aded9`, a, y `msg_5e2bd2d13b86`, a. Los dos gates están resueltos.
+- **Reglas de Codex regeneradas:** `~/.codex/AGENTS.md` trae las dos frases del tercer arquitecto; del resto solo se fue la línea ajena que importaba `RTK.md`. La copia anterior quedó en
+  `~/.codex/AGENTS.md.bak-2026-12-30`. `sync-agents --apply` salió con 1 por el «Codex list: TimeoutExpired» de plugins ya conocido, después de escribir el archivo.
+- **Limpieza:** borradas la rama y la carpeta de `reparto-margen/reglas-aplicar` (sin contenido que faltara en `main`) y la rama temporal `detached-reparto-margen-pf-746aae1`.
+- **Pipeline de `main`:** `chequeos` pasó en `736adb68` y en `fb71ed40`.
+- **Primer despacho real con la elección nueva:** `ctx_993fd4a6dd82`, `arreglo` de nivel bajo, a Claude personal; motivo registrado: «claude-personal alcanza, nivel bajo; descartadas:
+  agy-claude-gpt semana 0 % < 5 %». Queda comprobado lo de `Después del merge:`.
+- **Al archivar** se ajustó la ruta en `medir_resultado.py` y `simular_integridad.py`, que dependían de la carpeta.
+- **Pendiente con fecha, 2027-01-13:** `python3 intent/archivo/reparto-por-margen/medir_resultado.py --desde 2026-12-31T00:39:05Z --hasta <UTC>`, contra las metas del intent.

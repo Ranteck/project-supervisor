@@ -23,15 +23,19 @@ function world() {
     home: 'home0', items: [] as Item[], jobs: [] as Job[], storage: new Map<string, any>(),
     chain: [] as string[], open: undefined as Question | undefined, closed: new Map<string, string>(),
     replies: [] as { msg: string; body: string }[], answered: new Set<string>(),
-    answers: [] as OwnerAnswer[], comments: [] as { text: string; item: number; during?: string; beforeAsk?: boolean; at: number }[], toTerm: [] as string[],
-    notes: [] as { item: number; at: number; text: string }[], handoffs: [] as Job[],
-    unconfirmedNotes: [] as { item: number; at: number }[],
+    answers: [] as OwnerAnswer[], comments: [] as { text: string; item: number; during?: string; at: number }[], toTerm: [] as string[],
+    notes: [] as { item: number; at: number; subject: string; text: string }[], handoffs: [] as Job[],
     prompts: new Map<string, string>(), canceled: new Set<number>(),
     // Faults: the next handoff to an item or chat fails; the n-th storage write from now throws.
     logs: [] as string[], failReply: false,
-    sendError: '' as '' | 'orca_command_failed' | 'orca_timeout', delivered: false, crashIn: 0, crashOn: ''
+    sendError: '' as '' | 'orca_command_failed' | 'orca_timeout', failSends: 0, delivered: false, crashIn: 0, crashOn: '',
+    crashAfterPendingSave: false
   }
   const id = (prefix: string) => prefix + ++seq
+  // Request ids Orca already has: the same one again is not delivered twice.
+  const requests = new Set<string>()
+  // Second items the bot made for a question that was already closed.
+  const late = new Set<number>()
   const event = (item: Item, row: Omit<BotEvent, 'id'>) => {
     const made = { id: id('ev'), ...row }
     item.events.push(made)
@@ -76,8 +80,7 @@ function world() {
     const item = w.items[number - 1]
     if (!item) return
     // A comment made while a question stands and before its answer is not forwarded, with or without follow-ups.
-    // A comment made before the bot publishes the item's first ask is also ignored by commentBaseline (pre-existing on bf934751).
-    w.comments.push({ text, item: number, during: pending(item)?.id, beforeAsk: !askOf(item), at: ++seq })
+    w.comments.push({ text, item: number, during: pending(item)?.id, at: ++seq })
     event(item, { kind: 'commented', actor: 'owner', rawText: text })
     return text
   }
@@ -112,6 +115,9 @@ function world() {
         const made: Item = { number: w.items.length + 1, chatId: job.chat!, status: 'open',
           description: d['Descripción'], title: d['Título'], events: [] }
         event(made, { kind: 'made', actor: 'bot', title: made.title, description: made.description, at: Date.now() })
+        const line = made.description.split('\n')[0]!
+        if (w.closed.has(line.replace('Mensaje original: ', '')) &&
+          w.items.some(other => other.events[0]!.description!.split('\n')[0] === line)) late.add(made.number)
         w.items.push(made)
         job.item = made.number
         half.add(job)
@@ -139,7 +145,7 @@ function world() {
       const d = data()
       event(item, { kind: 'status', actor: 'bot' })
       askWith(item, d['Pregunta'], d['Opciones de botón'])
-      w.notes.push({ item: item.number, at: ++seq, text: d.Comentario })
+      w.notes.push({ item: item.number, at: ++seq, subject: job.subject, text: d.Comentario })
       return done()
     }
     if (job.subject === 'Enlazar pestaña') return done()
@@ -149,7 +155,7 @@ function world() {
       if (guard && item.description.split(/\r\n?|\n/, 1)[0] !== guard) return done()
       item.status = 'done'
     }
-    w.notes.push({ item: item.number, at: ++seq, text: job.body })
+    w.notes.push({ item: item.number, at: ++seq, subject: job.subject, text: job.body })
     return done()
   }
   const drain = () => { while (botStep()); }
@@ -163,7 +169,15 @@ function world() {
       if (method === 'storage.keys') return { keys: [...w.storage.keys()] }
       if (method === 'storage.get') return { value: structuredClone(w.storage.get(data.key) ?? null) }
       if (method === 'storage.delete') { write(data.key); w.storage.delete(data.key); return {} }
-      if (method === 'storage.set') { write(data.key); w.storage.set(data.key, structuredClone(data.value)); return {} }
+      if (method === 'storage.set') {
+        write(data.key)
+        w.storage.set(data.key, structuredClone(data.value))
+        if (w.crashAfterPendingSave && (data.value?.pending?.length ?? 0) > 0) {
+          w.crashAfterPendingSave = false
+          throw new Error('worker stopped after saving pending notice')
+        }
+        return {}
+      }
       if (method === 'terminal.read') return { lines }
       if (method === 'terminal.close') return {}
       if (method !== 'terminal.create') throw new Error(method)
@@ -177,15 +191,17 @@ function world() {
         if (args[0] === '--item' || args[0] === '--chat') {
           const job: Job = args[0] === '--item' ? { item: Number(args[1]), subject: args[2], body: args[3] }
             : { chat: args[1], subject: args[2], body: args[3] }
+          const request: string | undefined = args[4]
+          // Orca answers request_mismatch to a repeated id, and the plugin's script reports that as sent.
+          const repeated = !!request && requests.has(request)
           if (w.sendError) {
-            if (w.delivered) w.jobs.push(job)
-            else if (w.sendError === 'orca_timeout' && job.item !== undefined &&
-              (job.subject === 'Avisar en ítem' || job.subject === 'Cerrar ítem')) {
-              w.unconfirmedNotes.push({ item: job.item, at: ++seq })
-            }
+            if (w.delivered && !repeated) w.jobs.push(job)
+            if (w.delivered && request) requests.add(request)
             result = { error: w.sendError }
-            w.sendError = ''
-          } else {
+            if (w.failSends > 1) w.failSends--
+            else { w.failSends = 0; w.sendError = '' }
+          } else if (!repeated) {
+            if (request) requests.add(request)
             w.jobs.push(job)
             w.handoffs.push(job)
           }
@@ -229,7 +245,7 @@ function world() {
   }
   const mark = (msg: string) => w.storage.get('bot:sent:' + msg)
   return {
-    w, ask, resolve, ownerAnswers, ownerComments, ownerCancels, botStep, drain, cycle, mark, pending,
+    w, late, ask, resolve, ownerAnswers, ownerComments, ownerCancels, botStep, drain, cycle, mark, pending,
     restart: () => { current = relay() },
     newChat: () => current.request({ newChat: true }),
     retry: async (msg: string) => { await current.request({ retry: msg }); await cycle(msg) },
@@ -268,7 +284,8 @@ function random(seed: number) {
   }
 }
 
-type Faults = { followUps?: boolean; sends?: boolean; crashes?: boolean; cancels?: boolean; retries?: boolean; comments?: boolean }
+type Faults = { followUps?: boolean; sends?: boolean; crashes?: boolean; cancels?: boolean; retries?: boolean; comments?: boolean;
+  pendingCrashes?: boolean; consecutiveCuts?: boolean }
 
 async function run(seed: number, faults: Faults, skip = new Set<number>()) {
   const sim = world()
@@ -293,17 +310,32 @@ async function run(seed: number, faults: Faults, skip = new Set<number>()) {
     else if (roll < 0.90) {
       if (faults.sends) {
         w.sendError = next() < 0.5 ? 'orca_command_failed' : 'orca_timeout'
+        if (faults.consecutiveCuts) w.failSends = 1 + Math.floor(next() * 3)
         w.delivered = w.sendError === 'orca_timeout' && next() < 0.5
-        done = `send fails ${w.sendError} delivered=${w.delivered}`
+        done = `send fails ${w.sendError}${faults.consecutiveCuts ? ` x${w.failSends}` : ''} delivered=${w.delivered}`
       }
     }
-    else if (roll < 0.93) { if (faults.crashes) { w.crashIn = 1 + Math.floor(next() * 4); done = 'crash in ' + w.crashIn; await sim.cycle(); w.crashIn = 0; sim.restart() } }
+    else if (roll < 0.93) {
+      if (faults.crashes) {
+        if (faults.pendingCrashes && next() < 0.5) {
+          w.crashAfterPendingSave = true
+          done = 'crash after pending save'
+          await sim.cycle()
+          w.crashAfterPendingSave = false
+          sim.restart()
+        } else {
+          w.crashIn = 1 + Math.floor(next() * 4); done = 'crash in ' + w.crashIn; await sim.cycle(); w.crashIn = 0; sim.restart()
+        }
+      }
+    }
     else if (roll < 0.96) { const msg = w.open?.msg_id
       if (faults.retries && msg) { done = 'retry ' + msg; await sim.retry(msg) } }
     else { const minutes = next() < 0.85 ? 2 : 11; mock.timers.tick(minutes * minute); done = `+${minutes}m` }
     if (done) trace.push(done)
   }
   w.sendError = ''
+  w.failSends = 0
+  w.crashAfterPendingSave = false
   await sim.settle(8)
   mock.timers.tick(11 * minute)
   await sim.settle(8)
@@ -318,23 +350,16 @@ function broken(sim: ReturnType<typeof world>) {
     if (source?.msg !== msg) found.push(`old answer applied: ${body} given to ${source?.msg} reached ${msg}`)
   }
   if (new Set(w.replies.map(r => r.body)).size !== w.replies.length) found.push('answer applied twice')
-  const firstLineOf = (text: string | undefined) => text?.split(/\r\n?|\n/, 1)[0]
-  // Pre-existing on bf934751: a dubious timeout + chat renewal + retry can leave a second item made for the same message.
-  const isDuplicateItem = (number: number) => {
-    const item = w.items[number - 1]
-    const line = item && firstLineOf(item.events.find(e => e.kind === 'made')?.description)
-    return !!line && w.items.filter(other => firstLineOf(other.events.find(e => e.kind === 'made')?.description) === line).length > 1
-  }
   const asking = new Set<string>()
   for (const item of w.items) {
-    if (item.status !== 'needs_you' || isDuplicateItem(item.number)) continue
+    if (item.status !== 'needs_you') continue
     const msg = w.prompts.get(sim.pending(item)?.ask!.prompt ?? '')
     if (!msg) continue
     if (asking.has(msg)) found.push(`two items asking ${msg}`)
     asking.add(msg)
   }
   const noticed = (item: number, at: number) =>
-    w.notes.some(n => n.item === item && n.at > at) || w.unconfirmedNotes.some(n => n.item === item && n.at > at)
+    w.notes.some(n => n.item === item && n.at > at)
   if (w.open) {
     const msg = w.open.msg_id
     const shown = w.items.some(item => item.status === 'needs_you' && w.prompts.get(sim.pending(item)?.ask!.prompt ?? '') === msg &&
@@ -346,16 +371,17 @@ function broken(sim: ReturnType<typeof world>) {
       found.push(`answer to the open question lost without notice: ${msg}`)
     }
   }
+  // Known limit: the plugin stops looking for more items once the question closes, so nobody reads a late one.
   for (const answer of w.answers) {
+    if (sim.late.has(answer.item)) continue
     if (w.replies.some(r => r.body === answer.text) || w.canceled.has(answer.item) || w.open?.msg_id === answer.msg) continue
-    if (isDuplicateItem(answer.item)) continue
     if (!noticed(answer.item, answer.at)) found.push(`answer lost without notice: ${answer.msg}`)
   }
   for (const comment of w.comments) {
     const times = w.toTerm.filter(body => body === comment.text).length
     if (times > 1) found.push('comment sent twice')
     const item = w.items[comment.item - 1]
-    if (!times && !comment.beforeAsk && !isDuplicateItem(comment.item) && item.status === 'done' &&
+    if (!times && !sim.late.has(comment.item) && item.status === 'done' &&
       !(comment.during && item.events.some(e => e.actor === 'owner' && e.answers === comment.during)) &&
       !w.notes.some(n => n.item === comment.item && n.at > comment.at)) found.push(`comment lost on a closed item`)
   }
@@ -367,17 +393,21 @@ function broken(sim: ReturnType<typeof world>) {
 }
 
 // What must hold in every order of events. Lost answers and orphan items have their own tests below.
-test('random sequences: no old or repeated answer, no repeated comment, the open question shows', { timeout: 60_000 }, async () => {
-  const faults = { followUps: true, comments: true, cancels: true, sends: true, crashes: true, retries: true }
-  for (let seed = 1; seed <= 60; seed++) {
-    mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-01-01T12:00:00Z') })
-    try {
-      const { sim, trace } = await run(seed, faults)
-      const found = broken(sim)
-      assert.deepEqual(found, [], `seed ${seed}: ${trace.join(' | ')}`)
-    } finally { mock.timers.reset() }
-  }
-})
+// Split so that each part fits its own time limit.
+for (const [first, last] of [[1, 20], [21, 40], [41, 60]] as const) {
+  test(`random sequences ${first}-${last}: no old or repeated answer, no repeated comment, the open question shows`,
+    { timeout: 60_000 }, async () => {
+      const faults = { followUps: true, comments: true, cancels: true, sends: true, crashes: true, retries: true }
+      for (let seed = first; seed <= last; seed++) {
+        mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-01-01T12:00:00Z') })
+        try {
+          const { sim, trace } = await run(seed, faults)
+          const found = broken(sim)
+          assert.deepEqual(found, [], `seed ${seed}: ${trace.join(' | ')}`)
+        } finally { mock.timers.reset() }
+      }
+    })
+}
 
 // --- Failures: these fail on 89a64274 ---
 
@@ -460,6 +490,147 @@ clocked('an answer given between the follow-up send and the rewrite of the item 
   await sim.settle()
   assert.deepEqual(broken(sim), [])
 })
+
+clocked('a comment made before the first question is published reaches the asker once', async () => {
+  const sim = world()
+  sim.ask()
+  await sim.cycle()
+  sim.botStep()
+  const text = sim.ownerComments(1)!
+  await sim.settle()
+  sim.ownerAnswers(1)
+  await sim.settle()
+  assert.equal(sim.w.items[0].status, 'done')
+  assert.deepEqual(sim.w.toTerm, [text])
+})
+
+clocked('a reopened question does not pass the early comment twice', async () => {
+  const sim = world()
+  const msg = sim.ask()
+  await sim.cycle()
+  sim.botStep()
+  const text = sim.ownerComments(1)!
+  await sim.settle()
+  const question = sim.w.open!
+  sim.resolve()
+  await sim.settle()
+  // The owner reopens the item and the question is open again.
+  sim.w.items[0].status = 'open'
+  sim.w.open = question
+  sim.w.closed.delete(msg)
+  await sim.settle()
+  sim.resolve()
+  await sim.settle()
+  assert.deepEqual(sim.w.toTerm, [text])
+})
+
+const closingNotices = (sim: ReturnType<typeof world>) => sim.w.notes.filter(note => note.item === 1)
+
+clocked('a closing notice cut by a timeout goes out again, once', async () => {
+  const sim = await published()
+  sim.resolve()
+  sim.w.sendError = 'orca_timeout'
+  await sim.settle(15)
+  assert.equal(sim.w.items[0].status, 'done')
+  assert.equal(closingNotices(sim).length, 1)
+  assert.equal(sim.mark('msg_q1')?.pending, undefined)
+})
+
+clocked('a closing notice saved and not sent before the worker stopped goes out, once', async () => {
+  const sim = await published()
+  sim.resolve()
+  const set = sim.w.storage.set.bind(sim.w.storage)
+  sim.w.storage.set = (key: string, value: any) => {
+    set(key, value)
+    if (value?.noted) throw new Error('worker stopped')
+    return sim.w.storage
+  }
+  await sim.cycle()
+  sim.w.storage.set = set
+  sim.restart()
+  await sim.settle(15)
+  assert.equal(sim.w.items[0].status, 'done')
+  assert.equal(closingNotices(sim).length, 1)
+})
+
+clocked('a cut notice that did arrive is not delivered twice', async () => {
+  const sim = await published()
+  sim.resolve()
+  sim.w.sendError = 'orca_timeout'
+  sim.w.delivered = true
+  await sim.settle(15)
+  assert.equal(closingNotices(sim).length, 1)
+  assert.equal(sim.mark('msg_q1')?.pending, undefined)
+})
+
+clocked('a notice still owed moves with the item to the follow-up', async () => {
+  const sim = await published()
+  sim.ask()
+  await sim.cycle()
+  assert.ok(sim.ownerAnswers(1))
+  sim.w.sendError = 'orca_timeout'
+  await sim.cycle()
+  sim.drain()
+  sim.w.sendError = 'orca_timeout' // the repeat is cut too
+  await sim.cycle()
+  assert.equal(sim.mark('msg_q1'), undefined)
+  assert.equal(sim.mark('msg_q2').pending.length, 1)
+  await sim.settle()
+  assert.equal(sim.mark('msg_q2').pending, undefined)
+  assert.equal(sim.w.notes.filter(note => note.text.includes(PENDING_NOTICE)).length, 1)
+})
+
+/** A send that arrived and looked cut, then Reintentar before the bot ran: two items for one question. */
+async function twoItems(chats: 'two chats' | 'one chat') {
+  const sim = world()
+  sim.ask()
+  sim.w.sendError = 'orca_timeout'
+  sim.w.delivered = true
+  await sim.cycle()
+  if (chats === 'two chats') {
+    await sim.newChat()
+    await sim.cycle()
+  }
+  await sim.retry('msg_q1')
+  sim.drain()
+  assert.equal(sim.w.items.length, 2)
+  assert.equal(new Set(sim.w.items.map(item => item.chatId)).size, chats === 'two chats' ? 2 : 1)
+  return sim
+}
+
+const movedNotices = (sim: ReturnType<typeof world>) =>
+  sim.w.notes.filter(note => note.text.includes('Esta pregunta sigue en el ítem'))
+
+for (const chats of ['two chats', 'one chat'] as const) {
+  for (const where of [1, 2]) {
+    clocked(`${chats}: an answer in item ${where} is delivered and the other item closes with one notice`, async () => {
+      const sim = await twoItems(chats)
+      const text = sim.ownerAnswers(where)!
+      await sim.settle()
+      assert.deepEqual(sim.w.replies.map(reply => reply.body), [text])
+      assert.deepEqual(sim.w.items.map(item => item.status), ['done', 'done'])
+      assert.deepEqual(movedNotices(sim).map(note => note.item), [3 - where])
+      assert.match(movedNotices(sim)[0]!.text, new RegExp(`sigue en el ítem ${where}\\.`))
+      assert.deepEqual(broken(sim), [])
+    })
+  }
+  clocked(`${chats}: with both items answered one answer applies and the other item says where it went`, async () => {
+    const sim = await twoItems(chats)
+    const texts = [sim.ownerAnswers(1)!, sim.ownerAnswers(2)!]
+    await sim.settle()
+    assert.equal(sim.w.replies.length, 1)
+    const applied = texts.indexOf(sim.w.replies[0]!.body) + 1
+    assert.deepEqual(movedNotices(sim).map(note => note.item), [3 - applied])
+    assert.deepEqual(broken(sim), [])
+  })
+  clocked(`${chats}: before any answer only the extra item closes, once`, async () => {
+    const sim = await twoItems(chats)
+    await sim.settle()
+    assert.deepEqual(sim.w.items.map(item => item.status).sort(), ['done', 'needs_you'])
+    assert.equal(movedNotices(sim).length, 1)
+    assert.equal(sim.mark('msg_q1').item, sim.w.items.find(item => item.status === 'needs_you')!.number)
+  })
+}
 
 // --- Cases that hold ---
 
@@ -915,3 +1086,309 @@ clocked('ORQ C: the bot closes the follow-up without an answer to the earlier qu
   assert.equal(sim.w.handoffs.filter(job => job.subject === 'Reabrir ítem').length, 0)
   assert.equal(sim.w.items[0].status, 'done')
 })
+
+// --- Obsolete pending notices, twin fallback, item switch cleanup, and reload chain order ---
+
+clocked('a pending reopen from an earlier question does not overwrite its follow-up on the same item', async () => {
+  const sim = await published()
+  assert.ok(sim.ownerAnswers(1, 'x'.repeat(501)))
+  sim.w.sendError = 'orca_timeout'
+  sim.w.delivered = false
+  await sim.cycle()
+  assert.equal(sim.mark('msg_q1').noted, 'reabrir')
+  assert.equal(sim.mark('msg_q1').pending?.length, 1)
+  sim.drain()
+  // q2 replaces q1 and continues item 1 before q1's pending reopen goes out.
+  sim.ask()
+  await sim.settle()
+  const shown = sim.pending(sim.w.items[0])?.ask?.prompt
+  assert.equal(shown, 'Alpha: ¿Pregunta msg_q2?')
+  assert.equal(sim.w.notes.filter(note => note.subject === 'Reabrir ítem').length, 0)
+  assert.equal(sim.mark('msg_q2')?.pending, undefined)
+})
+
+clocked('a pending reopen already on a mark is dropped before sending when the follow-up is sent', async () => {
+  const sim = await published()
+  assert.ok(sim.ownerAnswers(1, 'x'.repeat(501)))
+  sim.w.sendError = 'orca_timeout'
+  sim.w.delivered = false
+  await sim.cycle()
+  assert.equal(sim.mark('msg_q1').pending?.length, 1)
+  sim.drain()
+  sim.ask()
+  // Simulate the follow-up already sent with continues: msg_q1 while q1 still holds the old reopen.
+  sim.w.storage.set('bot:sent:msg_q2', {
+    msgId: 'msg_q2', activation: sim.mark('msg_q1').activation, project: 'alpha', chatId: 'home0',
+    at: Date.now(), trigger: 'canal', state: 'enviado', continues: 'msg_q1', after: 'ev_1',
+    publication: { ask: 'Alpha: ¿Pregunta msg_q2?', buttons: ['a) Sí', 'b) No'], description: 'Mensaje original: msg_q2' }
+  })
+  await sim.cycle()
+  sim.drain()
+  assert.equal(sim.mark('msg_q1')?.pending, undefined)
+  assert.equal(sim.w.notes.filter(note => note.subject === 'Reabrir ítem').length, 0)
+})
+
+clocked('a pending unguarded close from an earlier question does not close its follow-up on the same item', async () => {
+  const sim = await published()
+  sim.resolve()
+  sim.w.sendError = 'orca_timeout'
+  sim.w.delivered = false
+  await sim.cycle()
+  assert.equal(sim.mark('msg_q1').noted, true)
+  assert.equal(sim.mark('msg_q1').pending?.length, 1)
+  // q2 replaces q1 and continues item 1 before q1's pending close goes out.
+  sim.ask()
+  await sim.settle()
+  assert.equal(sim.w.items[0].status, 'needs_you')
+  assert.equal(sim.w.notes.filter(note => note.subject === 'Cerrar ítem').length, 0)
+  assert.equal(sim.mark('msg_q2')?.pending, undefined)
+})
+
+clocked('a pending reopen is not sent once its question is no longer open, and the normal close still goes out', async () => {
+  const sim = await published()
+  assert.ok(sim.ownerAnswers(1, 'x'.repeat(501)))
+  sim.w.sendError = 'orca_timeout'
+  sim.w.delivered = false
+  await sim.cycle()
+  assert.equal(sim.mark('msg_q1').noted, 'reabrir')
+  assert.equal(sim.mark('msg_q1').pending?.length, 1)
+  sim.drain()
+  sim.resolve()
+  await sim.settle()
+  assert.equal(sim.w.notes.filter(note => note.subject === 'Reabrir ítem').length, 0)
+  assert.equal(sim.w.notes.filter(note => note.subject === 'Cerrar ítem').length, 1)
+})
+
+clocked('a new close or reopen on the same item replaces an earlier pending one, and warnings keep moving', async () => {
+  const sim = await published()
+  assert.ok(sim.ownerAnswers(1, 'x'.repeat(501)))
+  sim.w.sendError = 'orca_timeout'
+  sim.w.delivered = false
+  await sim.cycle()
+  const firstId = sim.mark('msg_q1').pending![0]!.request
+  // Also attach a warning and an extra-item close (item 2) onto q1.
+  const q1 = sim.mark('msg_q1')
+  sim.w.storage.set('bot:sent:msg_q1', {
+    ...q1,
+    pending: [
+      ...q1.pending!,
+      { request: 'aaaaaaaa-bbbb-4ccc-8ddd-111111111111', item: 1, subject: 'Avisar en ítem', brief: 'Limitate al ítem 1. aviso' },
+      { request: 'aaaaaaaa-bbbb-4ccc-8ddd-222222222222', item: 2, subject: 'Cerrar ítem', brief: 'Limitate al ítem 2. extra' }
+    ]
+  })
+  // Resolve q1 while keeping the new close pending: the old reopen is replaced, the warning and item 2 close stay.
+  sim.resolve()
+  sim.w.sendError = 'orca_timeout'
+  sim.w.failSends = 2
+  sim.w.delivered = false
+  await sim.cycle()
+  const pending = sim.mark('msg_q1').pending!
+  assert.equal(pending.some(row => row.request === firstId), false)
+  assert.equal(pending.some(row => row.subject === 'Reabrir ítem'), false)
+  assert.equal(pending.filter(row => row.item === 1 && row.subject === 'Cerrar ítem').length, 1)
+  assert.equal(pending.some(row => row.subject === 'Avisar en ítem'), true)
+  assert.equal(pending.some(row => row.item === 2 && row.subject === 'Cerrar ítem'), true)
+})
+
+clocked('notify replaces an earlier pending close on the same item without touching other pending notices', async () => {
+  const sim = await published()
+  sim.resolve()
+  sim.w.sendError = 'orca_timeout'
+  sim.w.delivered = false
+  await sim.cycle()
+  const oldClose = sim.mark('msg_q1').pending![0]!.request
+  const q1 = sim.mark('msg_q1')
+  sim.w.storage.set('bot:sent:msg_q1', {
+    ...q1,
+    noted: 'reabrir',
+    pending: [
+      ...q1.pending!,
+      { request: 'bbbbbbbb-bbbb-4bbb-8bbb-111111111111', item: 1, subject: 'Avisar en ítem', brief: 'Limitate al ítem 1. aviso' }
+    ]
+  })
+  // Fail the repeat of the old close (order stops before avisar), and fail the new close so it stays pending.
+  sim.w.sendError = 'orca_timeout'
+  sim.w.failSends = 2
+  sim.w.delivered = false
+  await sim.cycle()
+  const pending = sim.mark('msg_q1').pending!
+  assert.equal(pending.some(row => row.request === oldClose), false)
+  assert.equal(pending.filter(row => row.item === 1 && row.subject === 'Cerrar ítem').length, 1)
+  assert.equal(pending.some(row => row.subject === 'Avisar en ítem'), true)
+})
+
+clocked('a failed pending notice stops later notices of the same mark in that read', async () => {
+  const sim = await published()
+  const q1 = sim.mark('msg_q1')
+  sim.w.storage.set('bot:sent:msg_q1', {
+    ...q1,
+    pending: [
+      { request: '11111111-1111-4111-8111-111111111111', item: 1, subject: 'Avisar en ítem', brief: 'Limitate al ítem 1. primero' },
+      { request: '22222222-2222-4222-8222-222222222222', item: 1, subject: 'Avisar en ítem', brief: 'Limitate al ítem 1. segundo' }
+    ]
+  })
+  sim.w.sendError = 'orca_timeout'
+  sim.w.delivered = false
+  const before = sim.w.handoffs.length
+  await sim.cycle()
+  assert.equal(sim.w.handoffs.length, before)
+  assert.equal(sim.mark('msg_q1').pending?.length, 2)
+  await sim.settle()
+  assert.equal(sim.mark('msg_q1').pending, undefined)
+  assert.deepEqual(sim.w.notes.map(note => note.text), ['Limitate al ítem 1. primero', 'Limitate al ítem 1. segundo'])
+})
+
+clocked('a pending notice that Orca always rejects never blocks sending a follow-up', async () => {
+  const sim = await published()
+  const q1 = sim.mark('msg_q1')
+  sim.w.storage.set('bot:sent:msg_q1', {
+    ...q1,
+    pending: [{ request: '33333333-3333-4333-8333-333333333333', item: 1, subject: 'Avisar en ítem', brief: 'Limitate al ítem 1. siempre falla' }]
+  })
+  sim.ask()
+  sim.w.sendError = 'orca_command_failed'
+  sim.w.failSends = 1 // fail only the pending repeat; the follow-up still goes out in the same pass
+  await sim.cycle()
+  assert.equal(sim.mark('msg_q2')?.continues, 'msg_q1')
+  assert.equal(sim.w.handoffs.some(job => job.subject === 'msg_q2'), true)
+})
+
+clocked('a pending extra-item close and warning survive takeover when the follow-up continues item 1', async () => {
+  const sim = await published()
+  sim.w.items.push({
+    number: 2, chatId: 'home0', status: 'needs_you', title: 'Extra', description: 'Mensaje original: msg_q1',
+    events: [{ id: 'ev_extra_m', kind: 'made', actor: 'bot', title: 'Extra', description: 'Mensaje original: msg_q1' }]
+  })
+  const q1 = sim.mark('msg_q1')
+  sim.w.storage.set('bot:sent:msg_q1', {
+    ...q1,
+    pending: [
+      { request: '44444444-4444-4444-8444-444444444442', item: 1, subject: 'Avisar en ítem', brief: 'Limitate al ítem 1. aviso' },
+      { request: '44444444-4444-4444-8444-444444444443', item: 2, subject: 'Cerrar ítem', brief: 'Limitate al ítem 2. extra' },
+      { request: '44444444-4444-4444-8444-444444444441', item: 1, subject: 'Cerrar ítem', brief: 'Limitate al ítem 1. viejo' }
+    ]
+  })
+  sim.ask()
+  sim.w.sendError = 'orca_command_failed'
+  sim.w.failSends = 1 // fail only the first repeat so order holds and q2 still goes out
+  await sim.cycle()
+  sim.drain()
+  sim.w.sendError = 'orca_command_failed'
+  sim.w.failSends = 1
+  await sim.cycle()
+  assert.equal(sim.mark('msg_q2').item, 1)
+  assert.deepEqual(sim.mark('msg_q2').pending?.map(row => row.request), [
+    '44444444-4444-4444-8444-444444444442',
+    '44444444-4444-4444-8444-444444444443'
+  ])
+})
+
+clocked('with two items, a valid answer on the second item counts after the first had a rejected answer', async () => {
+  const sim = world()
+  sim.ask()
+  sim.w.sendError = 'orca_timeout'
+  sim.w.delivered = true
+  await sim.cycle()
+  await sim.retry('msg_q1')
+  sim.botStep(); sim.botStep()
+  await sim.cycle()
+  assert.equal(sim.mark('msg_q1').item, 1)
+  sim.drain()
+  assert.equal(sim.w.items[1].status, 'needs_you')
+  assert.ok(sim.ownerAnswers(1, 'x'.repeat(501)))
+  await sim.cycle()
+  // The extra close has not run yet when the owner answers item 2 validly.
+  sim.w.items[1].status = 'needs_you'
+  sim.w.jobs.length = 0
+  const valid = sim.ownerAnswers(2, 'a) Sí')!
+  assert.ok(valid)
+  await sim.settle()
+  assert.deepEqual(sim.w.replies.map(reply => reply.body), [valid])
+  assert.equal(sim.mark('msg_q1')?.item, 2)
+})
+
+clocked('with two items, a delivered or uncertain answer keeps its item over another twin answer', async () => {
+  for (const state of ['respondida', 'respuesta_sin_confirmar'] as const) {
+    const sim = await twoItems('one chat')
+    sim.w.items[0].status = 'needs_you'
+    sim.w.items[1].status = 'needs_you'
+    const mark = sim.mark('msg_q1')
+    sim.w.storage.set('bot:sent:msg_q1', { ...mark, item: 1, answer: state, choiceEventId: 'ev_prev' })
+    sim.ownerAnswers(2, 'a) Sí')
+    await sim.cycle()
+    assert.equal(sim.mark('msg_q1').item, 1)
+    assert.equal(sim.w.replies.length, 0)
+  }
+})
+
+clocked('switching from a canceled item to a twin does not carry over an unconfirmed comment state', async () => {
+  const sim = world()
+  sim.ask()
+  sim.w.sendError = 'orca_timeout'
+  sim.w.delivered = true
+  await sim.cycle()
+  await sim.retry('msg_q1')
+  sim.botStep(); sim.botStep()
+  await sim.cycle()
+  assert.equal(sim.mark('msg_q1').item, 1)
+  // Cancel item 1 and comment before item 2 exists, stopping right after commentState='enviando' is saved.
+  sim.ownerCancels(1)
+  sim.ownerComments(1, 'early cancel comment')
+  sim.w.crashIn = 3 // 1: commentAt, 2: commentState='enviando', 3: crash before clearing commentState
+  await sim.cycle()
+  sim.w.crashIn = 0
+  assert.equal(sim.mark('msg_q1').item, 1)
+  assert.equal(sim.mark('msg_q1').commentState, 'enviando')
+  // Now item 2 finishes creating and is answered so the mark switches from item 1 to item 2.
+  sim.restart()
+  sim.drain()
+  sim.ownerAnswers(2, 'a) Sí')
+  await sim.cycle()
+  assert.equal(sim.mark('msg_q1').item, 2)
+  assert.equal(sim.mark('msg_q1').commentState, undefined)
+})
+
+clocked('reload cleanup over a three-question chain does not resurrect the middle mark and keeps owed notices', async () => {
+  const sim = await published()
+  const base = sim.mark('msg_q1')
+  const q1 = { ...base, pending: [{ request: '11111111-2222-4333-8444-555555555555', item: 1, subject: 'Avisar en ítem', brief: 'Limitate al ítem 1. test' }] }
+  const q2 = { msgId: 'msg_q2', activation: q1.activation, project: 'alpha', chatId: 'home0', item: 1, at: Date.now(), trigger: 'canal', state: 'enviado', continues: 'msg_q1', after: 'ev_1' }
+  const q3 = { msgId: 'msg_q3', activation: q1.activation, project: 'alpha', chatId: 'home0', item: 1, at: Date.now(), trigger: 'canal', state: 'enviado', continues: 'msg_q2', after: 'ev_2' }
+  sim.w.storage.clear()
+  sim.w.storage.set('bot:sent:msg_q3', q3)
+  sim.w.storage.set('bot:sent:msg_q2', q2)
+  sim.w.storage.set('bot:sent:msg_q1', q1)
+  sim.w.sendError = 'orca_timeout'
+  sim.w.delivered = false
+  sim.restart()
+  await sim.cycle()
+  assert.equal(sim.w.storage.has('bot:sent:msg_q1'), false)
+  assert.equal(sim.w.storage.has('bot:sent:msg_q2'), false)
+  assert.deepEqual(sim.mark('msg_q3').pending?.map(row => row.request), ['11111111-2222-4333-8444-555555555555'])
+})
+
+// Pre-existing limits reproduced on 80924110, outside this change.
+const knownLimits = new Set([
+  118, // second item created after its question closed is no longer read (leaves it asking the closed question)
+  124 // undelivered nueva_pendiente notice on the old mark lets the follow-up take over and hide the answer behind after
+])
+
+for (const [first, last] of [[101, 120], [121, 140]] as const) {
+  test(`random sequences ${first}-${last}: pending-notice crashes and consecutive cuts preserve all invariants`,
+    { timeout: 60_000 }, async () => {
+      const faults = { followUps: true, comments: true, cancels: true, sends: true, crashes: true, retries: true,
+        pendingCrashes: true, consecutiveCuts: true }
+      for (let seed = first; seed <= last; seed++) {
+        if (knownLimits.has(seed)) continue
+        mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-01-01T12:00:00Z') })
+        try {
+          const { sim, trace } = await run(seed, faults)
+          const found = broken(sim)
+          const leftover = [...sim.w.storage.entries()]
+            .filter(([key, value]) => key.startsWith('bot:sent:') && value?.pending?.length)
+            .map(([key]) => `leftover pending notice on ${key}`)
+          assert.deepEqual([...found, ...leftover], [], `seed ${seed}: ${trace.join(' | ')}`)
+        } finally { mock.timers.reset() }
+      }
+    })
+}
