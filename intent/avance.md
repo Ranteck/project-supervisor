@@ -818,3 +818,10 @@ Run `run_9cf5e774de37`. Pasos 1 (`task_5aa24a6d805d`) y 2 (`task_c23f9c54b55c`) 
 - **Suites del repo** sobre `ed679d6f`, con `main` traído: 2222 corridas en seis partes, 0 fallas, 1 salteada (pytest no está en la caché de `uv`). Es todo lo que tiene `main` (`fb71ed40`).
 - **Suite del plugin:** 1169 de 1169 en la segunda corrida del revisor, sobre el mismo contenido que se instala. La primera, con la PC cargada, dio 1168 sin fallas y no quedó anotado cuál faltó.
 - **Turno de `main`:** `msg_e2b5a384b173`. `freno comprobar`: no requiere permiso.
+
+## 2026-12-30 · merge a main · bot-avisos-perdidos
+
+- **Merge:** `fb71ed40779ed7efef85a155b4f56983311bbf18` (previo) → `95c74d34e862287c01653ed6e6a8669d595f09e7` (nuevo), publicado.
+- **Plugin:** update y restart a las 22:04. El `contentHash` instalado es el del release (`19de62ef…`) y la primera lectura completa del bot con el worker nuevo terminó en `success`, sin errores.
+- **Preguntas abiertas:** `msg_d14a9755b705` (qué hacer con las tres fallas previas) y `msg_1d31ff2eca5c` (borrar `Ranteck/bot-avisos-adversario` y su carpeta), cada una con su gate en el paso 4.
+- **Falta:** ver `chequeos` de GitHub sobre `95c74d34`, aplicar las respuestas, subir este registro, borrar el worktree y la rama `fix/bot-avisos-perdidos` y mandar el `cierre:`.
