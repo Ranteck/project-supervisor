@@ -57,3 +57,16 @@ Plan recién aceptado: se traspasa a medium.
 **Freno:** el paso 1 tiene el gate `gate_fb51de2a8666` por `msg_3bd0ead80219` (quién corre los checks), pregunta del supervisor. La aprobación del plan llegó un minuto después de que Denis pidiera mirar antes sus investigaciones, pero no contesta esa pregunta, y el plan incluye A5. No se lanza el worker ni se aplica B1 hasta que elija.
 - Con `a`: resolver el gate, despachar el paso 1 y aplicar B1 como dice la sección de la 8.2.
 - Con `b`: ajustar plan y textos como dice «encargo de Fable», `pregunta:` que reemplaza a `msg_8471526b975f` y otra de conflicto que reemplaza a `msg_c28b1b63562f`; los pasos cuyo texto cambie se cancelan y se crean de nuevo.
+
+## 2026-12-31 · comentario sobre el verificador · sesión nueva en medium
+Run retomado y alta mandada (`msg_14fc872e0670`). Denis, sobre `msg_565b0ce07687` (`msg_4bdd65a9f09d`): «Y también agregarle observabilidad y trazabilidad». No autoriza nada por sí solo y cambia un texto aprobado, así que va como `pregunta:`.
+
+**Mi lectura:** A6 deja la salida en `/tmp`, sin fecha ni commit: se pierde al reiniciar y no se sabe sobre qué versión se corrió. `traza` no registra lo que corre un subagente.
+
+**Propuesta A6-bis, sin aplicar.** Reemplaza la regla nueva de A6 en `verificador.md`; el resto de A6 queda igual:
+
+> - Guardá la salida de cada comando en un registro que queda en la carpeta local de git (no se commitea), sin tuberías que tapen el código de salida: `d=$(git rev-parse --path-format=absolute --git-common-dir)/verificaciones; mkdir -p "$d"; log=$(mktemp "$d/$(date +%Y%m%d-%H%M%S)-XXXX.log"); { echo "inicio=$(date -Is) sesion=$CLAUDE_CODE_SESSION_ID carpeta=$PWD commit=$(git rev-parse HEAD) sin_commitear=$(git status --porcelain | wc -l)"; echo '$ <comando>'; <comando>; echo "exit=$? fin=$(date -Is)"; } >"$log" 2>&1; echo "$log"`. Fuera de un repo, usá `log=$(mktemp)` y omití los datos de git.
+
+Probado a mano en un repo descartable: `exit=` 0, 1, 2 y 7 correctos, en bash y en zsh, y `git status` no lo muestra. Falta probarlo con el agente, que tiene que copiar una línea más larga: entra en la tercera prueba del plan. Los registros no se borran solos.
+
+**Descarte:** mostrarlo en Langfuse o en el panel es código nuevo en `traza` o en el plugin; sería un intent aparte.
