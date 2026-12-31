@@ -193,3 +193,16 @@ Al recibirlo: leer el diff, correr `tests/ci.py` completo, integrar en esta rama
 **Respuesta de Denis** (`msg_e3f6139e395b`, a): se copia `medidas.py` al panel y se actualiza su versión. Va después de integrar el arreglo,
 que todavía cambia ese archivo: copiar, volver a fijar el release en `supervisar/orca-catalog.json` y, antes del merge, los audits de
 Unslop e Impeccable. Después del merge, actualizar el plugin (sección «Entrega» de `CLAUDE.md`).
+
+## 2026-12-30 · pasos 3 y 5 aceptados · sesión 50c648ed-a94f-4de6-b238-abcafad560c0
+
+Unidos con sus seis arreglos (`2c67a7a7`, `ctx_993fd4a6dd82`), con `main` traída hasta `dae000f1`, `medidas.py` copiado al panel y el release
+fijado (`contentHash` `0a114c53…`). Si `supervisar-orca/` cambia o entra otro cambio suyo de `main`, se fija de nuevo.
+
+**Pruebas sobre `a74c91cb`:** 2373 corridas en seis partes, 0 fallas, 1 salteada (pytest no está en la caché de `uv`) y las exclusiones de siempre;
+`orca plugin test`, 1169 de 1169.
+
+**Riesgo aceptado:** si una réplica entra mientras otra corrida del mismo cambio ya empezó, `pedir aceptar` puede decir que Codex la mantuvo sin
+haberla visto. Solo afecta ese texto: el crítico sigue frenado.
+
+**Falta antes del merge:** los audits de Unslop e Impeccable sobre el último commit que se instala, y después actualizar el plugin.
