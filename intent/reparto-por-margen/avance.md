@@ -273,3 +273,14 @@ Notas del orquestador:
   `@RTK.md`, sin commitear: no es de este intent.
 - **Falta para cerrar:** la respuesta de Denis sobre ese `AGENTS.md` y sobre borrar la rama `reparto-margen/reglas-aplicar`; después, archivar y mandar el `cierre:` con el
   commit probado `12c1fb67f30a16bb498633d21c0c48b9c0aba306`.
+
+## 2026-12-30 · traspaso · sesión cc9a17c4-c489-426a-a9c7-6165164c1927
+- **Hecho:** los cuatro pasos, prueba final aprobada, integrado en `main`, reglas aplicadas y avisos mandados (sección anterior). Descartes y riesgos, en las secciones de cada revisión.
+- **Preguntas abiertas,** con gate sobre `task_0d625f577e5b`; ninguna otra cosa frena el cierre:
+  - `msg_4951f20aded9` (`gate_cceee70325c4`): regenerar el `AGENTS.md` de Codex. Con `a`: guardar una copia, borrarlo y correr `sync-agents --apply` (tarda; la vez anterior
+    dio «Codex list: TimeoutExpired», que es de plugins). Comprobar que trae «El tercero es el que no participó» y «with one exception: if a third». Con `b`: anotarlo.
+  - `msg_5e2bd2d13b86` (`gate_b8c5cac1545c`): borrar la rama y el worktree de `reparto-margen/reglas-aplicar` (`reparto-margen-p3`, limpio, 6 commits sin mergear; lo útil está en `main`).
+- **Después, en orden:** archivar en `intent/archivo/reparto-por-margen/` según `ai-native-sdlc`, con sus pruebas, commit y push; mandar `cierre:` con el commit
+  probado; cerrar la pestaña.
+- **Sin comprobar:** el primer despacho real con la elección nueva y el pipeline de GitHub sobre `main`.
+- Sin workers activos, despertadores ni procesos de fondo.
