@@ -70,3 +70,18 @@ Run retomado y alta mandada (`msg_14fc872e0670`). Denis, sobre `msg_565b0ce07687
 Probado a mano en un repo descartable: `exit=` 0, 1, 2 y 7 correctos, en bash y en zsh, y `git status` no lo muestra. Falta probarlo con el agente, que tiene que copiar una línea más larga: entra en la tercera prueba del plan. Los registros no se borran solos.
 
 **Descarte:** mostrarlo en Langfuse o en el panel es código nuevo en `traza` o en el plugin; sería un intent aparte.
+
+**Preguntado:** `msg_82d06c0c03d2` (a: registro local, recomendada · b: además verlo en Langfuse o el panel, en otro trabajo · c: dejar el plan), con `gate_631d0928a308` en el paso 1.
+
+## 2026-12-31 · informe sobre quién corre los checks
+Llegó con `msg_345bf3b2f19e`: `.git/supervisar/consultas/quien-verifica-informe.md`, en la carpeta principal (local). Recomienda que corra los checks quien lanzó, con la salida guardada, y el `verificador` solo para salidas largas; certeza media. El supervisor le repreguntó a Denis (la pregunta nueva reemplaza a `msg_3bd0ead80219`; no tengo su id). `gate_fb51de2a8666` sigue abierto y se resuelve con esa respuesta.
+
+**Qué cambia en el plan, comprobado en `textos.md` y `plan.md`; nada aplicado:**
+- **Error en A6:** el comando guarda la ruta en `$log` y nunca la imprime, así que el agente no puede informarla. A6-bis ya lo arregla. Si Denis contesta `c` a `msg_82d06c0c03d2`, A6 igual necesita `; echo "$log"` al final.
+- **Repetir la corrida (A5, `SKILL.md:84`):** «ni repitas la corrida» no deja salida si el registro falla. Propuesta para el final de esa regla: «No aceptes un «OK» sin registro. Si el registro falta, está cortado o no coincide con el informe, mandá a correr los checks otra vez.»
+- **Meta de 90 %:** es optimista: la regla ya estaba en el `CLAUDE.md` global y el uso medido fue 0 de 66. Propuesta (criterio propio): más de la mitad; si no se llega, el paso siguiente es un control por código, en un trabajo aparte, no más texto.
+- **Límite del registro:** la línea `$ <comando>` la escribe el modelo. Protege de un resumen equivocado, no de un agente que hace trampa.
+
+**Con las respuestas:**
+- Checks siempre al `verificador`: una sola `pregunta:` con los ajustes de repetición y meta (y la ruta, si fue `c`), porque cambian el plan aceptado; gate nuevo en el paso 1 antes de resolver el viejo. B1 se aplica como dice «respuesta sobre la regla 8.2».
+- Checks a quien lanzó: vale «Con `b`» del traspaso, y esos ajustes entran en el plan que se vuelve a presentar. El informe agrega que habría que ajustar la línea «correr checks» del `CLAUDE.md` global: solo se propone.
