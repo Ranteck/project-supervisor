@@ -13,8 +13,8 @@ En `1-respuesta-fable.md`, con las mediciones. Fable eligió en cada punto.
 frena. En alcance: lo protegido, y todo el código de un avance que toca la carpeta de un intent activo. Documentos son
 `intent/**` y `docs/**`; un `.md` de una skill es una regla y cuenta. El hook y el script usan la misma función.
 
-**Aplazo.** Lo escribe un comando previo y nombra un intent sin archivar. No se aplaza si lo aplazado más esta entrega no
-entra en una corrida. Archivar frena con aplazos abiertos. Un crítico tardío frena las entregas y el archivo de ese intent.
+**Aplazo.** Lo escribe un comando previo y nombra un intent sin archivar. No se aplaza si lo aplazado más esta entrega
+pasa el tope de una parte. Archivar frena con aplazos abiertos. Un crítico tardío frena las entregas y el archivo de ese intent.
 
 **Partes.** Por paquete, cada archivo en una y las pruebas con su código. Todas reciben la lista entera de cambios. Se lee una
 vez lo que tiene el mismo contenido nuevo, salvo que quite algo distinto (2026-12-31); `graphify-out/` no se lee. Un veredicto por REQ, que admite «fuera de esta parte»;
@@ -23,7 +23,8 @@ el que nadie vio deja la revisión incompleta. El tope sale del ensayo.
 **Resultado.** `integridad.jsonl`, en la carpeta de control. Vale si lo que entra es la lista entera que se juzgó. Vence si
 cambia un archivo o `intent.md`, `spec.md`, `plan*.md` o `decisiones/`; la segunda pasada lee la diferencia.
 
-**Crítico confirmado.** Se cierra como `arreglado` (segunda pasada), `aceptado` (Denis, para ese contenido) o `refutado`: un
+**Crítico confirmado.** Se cierra como `arreglado` (segunda pasada), `aceptado` (Denis: ese crítico no
+se vuelve a preguntar; lo que cambie después pide su propia revisión) o `refutado`: un
 worker que no implementó ni es de Codex da una prueba repetible y Astra lo retira. Hay un solo intento por crítico; si no,
 decide Denis. La cuenta cruza los refutados con los escapes, para ver si Astra cede de más.
 

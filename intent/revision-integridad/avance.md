@@ -400,3 +400,19 @@ Codex lee la rama entera.
 **Integrado** `4d980a20` con `217434e8`: suite completa, 2475 corridas, 0 fallas. Worktrees y ramas de los arreglos, borrados. Riesgo aceptado: si el
 defecto se arregló en otro archivo y la rama entró con squash, Codex puede volver a preguntar por ese crítico a otra rama que toque esas rutas.
 Corre `/pr-review-toolkit:review-pr tests errors comments types` antes del ensayo, por si un arreglo cambia el pedido que se mide.
+
+## 2026-12-31 · pr-review-toolkit recibido y comprobado
+
+Rango `67545337..95a9cdfa`, cuatro revisores en Sonnet: ningún crítico en el código. Los hallazgos están en el registro con su desenlace. Dos arreglos en paralelo, los dos
+en Sonnet low: `ctx_b7b786a562c5` (`Ranteck/ri-arreglo-pr`, encargo `/tmp/claude-ri/arreglo-pr.md`) y `ctx_89fbdd0e81f8` (`Ranteck/ri-huecos`, solo pruebas nuevas,
+`/tmp/claude-ri/huecos.md`). Corregidas a mano las tres decisiones donde no decían lo que hace el código.
+
+**Antes del ensayo** hace falta integrar los puntos 1 y 2 de `arreglo-pr.md` (el worker avisa con «1 y 2 listos»): sin ellos, una corrida que falla gasta
+cuota y no deja la causa ni el consumo. `codex exec --help` (0.180.0) tiene todas las opciones que usa la corrida.
+
+**Riesgos aceptados**
+- Si la corrida se corta justo entre anotar la revisión y volver a anotar un aplazo hecho mientras corría, ese aplazo queda cubierto sin leerse.
+- Repetir un caso del ensayo y no juzgarlo deja contar el resultado anterior: al repetir, cerrar siempre con `--cerrar`.
+- Dos intents tocados con el mismo número de REQ comparten el veredicto.
+- Dos detalles falsos en textos ya aprobados, sin efecto en el uso: el README dice que el consumo se mide «in that trial» (también cuentan las
+  revisiones), y `segundo-plano.md` no nombra `alcance` entre lo que no va por el servicio. Van en el próximo cambio de textos que apruebe Denis.
