@@ -302,3 +302,17 @@ mensaje de la CLI, ajustar los textos del paso 6 antes del concilio.
 `main` no trae otro cambio del panel.
 
 **Sin verificar.** Una corrida real de `codex exec` y que sus eventos traigan la cuota; la unidad lanzada desde el servicio de `freno`.
+
+## 2026-12-31 · arreglo de los adversarios integrado; concilio de los textos lanzado · sesión 6c2d8f7a-4f05-4d5a-a1e7-2c416afa34e1
+
+Arreglo integrado (`988d9638`): 2434 corridas en once partes, 0 fallas, 1 salteada. Worktrees y ramas del arreglo y de los dos adversarios, borrados.
+
+**Textos (paso 6).** Entregados en `Ranteck/ri-paso-6` y comparados con la CLI. Saqué del README una frase falsa: `medidas.py` también lee
+`integridad.jsonl`. `journalctl --user` funciona con los montajes de `aislado`, así que ahí se leen los hallazgos sin cambiar código. Siguen en
+su rama hasta el OK de Denis, como pide el plan.
+
+**Concilio** sobre `6e57d303`, encargo en `/tmp/claude-ri/concilio-textos.md`: `ctx_6bd9c4273f4a` (Sonnet, `ri-concilio-a`) y `ctx_1d33e77a6b85`
+(Gemini, `ri-concilio-b`). Codex no entró por cuota.
+
+**Al recibirlo:** comprobar cada hallazgo, `hallazgo revision --paso concilio`, corregir en `Ranteck/ri-paso-6`, correr `test_skill` y
+`test_integridad_textos`, y mandar la `pregunta:` a Denis con el texto exacto. Con el OK, integrar y seguir con el ensayo.
