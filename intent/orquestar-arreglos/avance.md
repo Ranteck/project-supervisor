@@ -34,3 +34,12 @@ El supervisor avisó (`msg_e5dcbcce4229`) que Fable le pasó sus cinco cambios c
 
 **Si vale el de Fable:** se reescriben A5 (también el README y `orquestador.md`), la enmienda A7, las filas y metas de checks del plan; B1 no va, se retira `msg_c28b1b63562f`, y B2 pasa a proponer un texto. A6 (salida guardada) sirve en los dos casos. El plan cambiado se vuelve a presentar con `reemplaza a msg_8471526b975f`, aunque ya tenga una «a».
 **Si vale la respuesta b:** el plan queda como está.
+
+## 2026-12-31 · respuesta sobre la regla 8.2
+`msg_c28b1b63562f`: «a) Sí, con el texto propuesto» (`msg_312220da41f2`, bot). Autoriza B1 tal cual está en `textos.md`; todavía sin aplicar.
+
+**Por qué espera:** `msg_3bd0ead80219`, del supervisor, sigue abierta y le dice a Denis que hasta que conteste no se aplica nada. Con `a` (siempre al `verificador`) se aplica B1, sin volver a preguntar. Con `b` la 8.2 no se cambia y choca con esta respuesta: va una `pregunta:` de conflicto que `reemplaza a msg_c28b1b63562f`.
+
+**Al aplicar B1:** repo `house-rules` (`main` limpia y al día con el remoto), `HOUSE-RULES.md:170-172`, en su propio commit y push. Vale enseguida para las sesiones nuevas de Claude. Las copias de Codex y Antigravity las genera `agent-sync`: regenerarlas y comprobar que traigan el texto nuevo.
+
+**Siguen abiertas:** `msg_8471526b975f` (plan y enmienda) y `msg_565b0ce07687` (modelo del verificador).
