@@ -440,3 +440,10 @@ sobre la rama integrada). Nada pusheado; nivel foco; sin preguntas abiertas.
 
 `6f8dde93`, integrado en `5f8400d2`: diff leído entero; las 272 pruebas de `test_integridad*.py` en verde sobre la rama integrada. La suite completa corre con el
 resto del arreglo. El ensayo queda habilitado: despertador a las 04:21, Codex renueva a las 04:08 (a las 03:44 tenía 33 % libre de la ventana de 5 h y hacen falta 59 %).
+
+**Resto del arreglo** `0af30be0` (puntos 3 a 10): diff leído entero; suite del worker, 2500 corridas y 0 fallas. Sin integrar: al revisar el punto 5 reproduje que un
+cambio aplazado, revertido y vuelto a aplicar igual entra sin revisión y no queda pendiente. Lo arregla `ctx_249c1631e7ac` (Sonnet low, misma rama
+`Ranteck/ri-arreglo-pr`); encargo en `/tmp/claude-ri/arreglo-reaplicado.md`. No cambia el pedido a Codex: el ensayo corre sin esperarlo. Al recibirlo: diff,
+traer la rama de la feature, `partes.sh` completa e integrar entre dos casos del ensayo.
+
+**Aceptado del worker:** stderr se omite entero si parece traer una credencial, aunque a veces oculte de más.
