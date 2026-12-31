@@ -396,3 +396,7 @@ otro commit encima también lo perdía. Cubre de paso la rama salteada que entra
 
 **Riesgo aceptado:** si el rebase cambió además ese archivo, el crítico no se vuelve a preguntar por su nombre, pero la pasada arranca de cero y
 Codex lee la rama entera.
+
+**Integrado** `4d980a20` con `217434e8`: suite completa, 2475 corridas, 0 fallas. Worktrees y ramas de los arreglos, borrados. Riesgo aceptado: si el
+defecto se arregló en otro archivo y la rama entró con squash, Codex puede volver a preguntar por ese crítico a otra rama que toque esas rutas.
+Corre `/pr-review-toolkit:review-pr tests errors comments types` antes del ensayo, por si un arreglo cambia el pedido que se mide.
