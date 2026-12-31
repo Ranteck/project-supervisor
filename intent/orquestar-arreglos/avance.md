@@ -85,3 +85,6 @@ Llegó con `msg_345bf3b2f19e`: `.git/supervisar/consultas/quien-verifica-informe
 **Con las respuestas:**
 - Checks siempre al `verificador`: una sola `pregunta:` con los ajustes de repetición y meta (y la ruta, si fue `c`), porque cambian el plan aceptado; gate nuevo en el paso 1 antes de resolver el viejo. B1 se aplica como dice «respuesta sobre la regla 8.2».
 - Checks a quien lanzó: vale «Con `b`» del traspaso, y esos ajustes entran en el plan que se vuelve a presentar. El informe agrega que habría que ajustar la línea «correr checks» del `CLAUDE.md` global: solo se propone.
+
+## 2026-12-31 · repregunta sobre el registro
+A `msg_82d06c0c03d2` Denis contestó (`msg_8e99a1cdebc8`): «A y b, registro, guardado en la PC, en trabajo aparte y verlo en langfuse. Posta tener métricas así se ve si hay que optimizar». Nombra dos opciones, así que no es válida: va `msg_3deda52eacd0`, que la reemplaza, con su pedido como opción a. Con `a`: A6-bis entra en este plan y Langfuse con métricas arranca con un `intent.md` nuevo, en otro trabajo.
