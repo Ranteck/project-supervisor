@@ -447,3 +447,6 @@ cambio aplazado, revertido y vuelto a aplicar igual entra sin revisión y no que
 traer la rama de la feature, `partes.sh` completa e integrar entre dos casos del ensayo.
 
 **Aceptado del worker:** stderr se omite entero si parece traer una credencial, aunque a veces oculte de más.
+
+**Integrado** `5abcf7a3` (`0af30be0` y `aefda677`): suite completa sobre ese commit, 2512 corridas, 0 fallas, 1 salteada (`/tmp/claude-ri/ci-pr-resultado.txt`). Worktree y rama
+`ri-arreglo-pr`, borrados. **Aceptado:** si se aplazan la ida y la vuelta antes de integrar la ida, entregar solo la ida ahora frena; se destraba con otro aplazo. Sigue el ensayo.
