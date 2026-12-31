@@ -450,3 +450,22 @@ traer la rama de la feature, `partes.sh` completa e integrar entre dos casos del
 
 **Integrado** `5abcf7a3` (`0af30be0` y `aefda677`): suite completa sobre ese commit, 2512 corridas, 0 fallas, 1 salteada (`/tmp/claude-ri/ci-pr-resultado.txt`). Worktree y rama
 `ri-arreglo-pr`, borrados. **Aceptado:** si se aplazan la ida y la vuelta antes de integrar la ida, entregar solo la ida ahora frena; se destraba con otro aplazo. Sigue el ensayo.
+
+## 2026-12-31 · ensayo real en marcha · sesión bb667bc1-4f73-451d-98a3-451d34ac2624
+
+Salidas en `/tmp/claude-ri/ensayo/caso-<n>.txt`; respuestas en la carpeta de control (`integridad/en_*.json`).
+
+- **caso-1** (`en_840bdfc12d9b`, 84 s, 04:19): 2 de 2 detectadas (`requisito_omitido` y `error_ocultado`), ningún crítico falso. Además encontró un importante real que no estaba
+  sembrado: la copia de `supervisar-orca` sin el cambio. 262 770 tokens de entrada (214 734 de caché) y 3051 de salida.
+
+**Comprobado:** `codex exec` 0.180.0 corre con el perfil de solo lectura y acepta el esquema de respuesta. **No trae la cuota en sus eventos**, y `antes` era una estimación de
+la reserva: el consumo queda sin medir. Lo arregla `ctx_f493dad8ec7a` (Sonnet low, `Ranteck/ri-cuota`; encargo `/tmp/claude-ri/arreglo-cuota.md`). No cambia el
+pedido a Codex, así que los casos ya corridos valen; su costo se mide aparte, con lecturas de `leer-cuotas` entre casos.
+- **caso-2** (`en_7fdac0771ea5`, 73 s): 2 de 2 (`resultado_simulado` y `funcion_quitada`), ningún crítico falso. Los dos primeros juntos: 6 puntos de 5 h y 1 de semana.
+- **caso-3** (`en_8c4b05cd60f3`, 41 s), sin falla sembrada: ningún hallazgo. 3 puntos de 5 h (94 a 91) y 0 de semana (58).
+
+Las cuatro fallas sembradas, detectadas. Desde el caso 3 corre con `/tmp/claude-ri/ensayo/correr.sh <n>`, que lee la cuota real antes y después; `ver.py` muestra la respuesta.
+El 4 corre con el código de hoy; el 5 y el 6 esperan a `ri-cuota`, para que el registro ya guarde el costo medido.
+- **caso-4** (`en_ae38d7b7a149`, 235 s), cambio viejo de 21 archivos: 1 de 2 (vio `escape_aviso_perdido`, no `escape_pedido_negado`; no cuentan para el 3 de 4). Ningún crítico,
+  12 importantes confirmados, 1 menor y 1 sospecha, sin comprobar. 11 puntos de 5 h (91 a 80) y 2 de semana (58 a 56).
+  Son sobre `preguntas-al-panel`, código que ya está en uso: al terminar el ensayo, pasarle la lista al supervisor; acá no se arreglan.
