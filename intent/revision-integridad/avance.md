@@ -340,3 +340,9 @@ Los requisitos de los viejos son los REQ textuales de su spec y marcan seis fall
 **Ensayo real, desde las 04:20.** Uno por vez, sin otra sesión de Codex: `python3 supervisar/skills/supervisar/scripts/integridad.py ensayo --caso
 supervisar/tests/fixtures/integridad/ensayo/caso-<n>.json`. Primero los sembrados (1 a 3). Si pide juzgar críticos, `--cerrar`. Cada corrida
 exige 59 % libre de la ventana de 5 h, así que puede ocupar más de una. No necesita el OK de los textos. Después: `TOPE_BYTES` y el costo en `repartir`.
+
+## 2026-12-31 · paso 6 aceptado · sesión 6c2d8f7a-4f05-4d5a-a1e7-2c416afa34e1
+
+Denis aprobó los textos (`msg_e7c9d2250659`, a): integrados en `08f62533`, iguales a lo aprobado (`5db208c0`). 277 pruebas de textos, integridad y
+raíz en verde. `main` traída (solo notas de `intent/`). Corre `/code-review high main...feat/revision-integridad`, antes del ensayo para no medir
+un código que todavía cambie. Pendiente tras el merge: copiar la regla de `reglas.md` al `CLAUDE.md` global.
