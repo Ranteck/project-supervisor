@@ -370,3 +370,19 @@ permisos y submódulos.
 6. Después del merge: la regla de `reglas.md` al `CLAUDE.md` global (aprobada) y lo de «Entrega y vuelta atrás» del plan.
 
 **Sin verificar.** Una corrida real de `codex exec` y que sus eventos traigan la cuota; la unidad lanzada desde el servicio de `freno`.
+
+## 2026-12-31 · arreglo del code-review recibido; aparece otra falla · sesión nueva tras el traspaso
+
+**Arreglo** `048ea110` (`Ranteck/ri-arreglo-cr`): siete puntos, diff leído entero. Se integra cuando termine mi corrida de la suite
+(`/tmp/claude-ri/ci-cr-resultado.txt`).
+
+**Decisiones**
+- Contenido repetido: se omite el mismo par (anterior, nuevo) y también un archivo nuevo cuyo contenido ya se leyó, porque no quita nada. Así
+  no hizo falta cambiar la prueba que ya había. Corregidas `decisiones/1-contrato.md` y `decisiones/3-interfaz-modulos.md`.
+- El plazo de la unidad es de 6000 s (tres partes por su tiempo máximo, más 600). La tarea 4 del plan todavía dice 3600: vale esto.
+- Rebasar o enmendar un suelto reinicia la cuenta de pasadas, también para `refutar`: riesgo ya aceptado.
+
+**Falla nueva** (`e_2a75aec94f95`, importante, REQ-8): un crítico suelto cerrado como «arreglado» desde otra rama deja entrar a la que lo tiene.
+La arregla `ctx_25bcd44eda47` (Sonnet low, `Ranteck/ri-cierre-ajeno`, sobre `048ea110`); encargo en `/tmp/claude-ri/cierre-ajeno.md`. «Arreglado» pasa
+a valer solo para la historia que lo arregló, sin cambiar el formato del registro. No cambia el pedido a Codex de una primera pasada, así que
+el ensayo de las 04:21 no depende de este arreglo.

@@ -18,7 +18,8 @@ su cuenta. Un commit puede ser también un árbol.
 | `a_revisar(anterior, nuevo, intent=None, eventos=None) -> list` | `alcance` fusionado con lo aplazado y pendiente de ese intent |
 | `requisitos(commit, intents) -> str` | huella de los blobs de `intent.md`, `spec.md`, `plan*.md` y `decisiones/**` |
 | `diff(fila) -> bytes` | diff unificado entre los dos blobs, sin driver externo; es lo que se mide y lo que lee Codex |
-| `tamano(lista) -> int` | suma de `diff`, contando una vez cada contenido nuevo repetido |
+| `repetidas(lista) -> dict` | lo que no hace falta leer y la ruta que lo cubre: el mismo par (anterior, nuevo), o un archivo nuevo cuyo contenido ya se leyó |
+| `tamano(lista) -> int` | suma de `diff`, sin lo que omite `repetidas` |
 | `criticos(eventos) -> dict` | el último `critico` de cada `id` |
 | `TOPE_BYTES` | 400_000 |
 

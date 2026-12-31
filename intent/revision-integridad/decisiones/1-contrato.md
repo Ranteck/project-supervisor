@@ -17,7 +17,7 @@ frena. En alcance: lo protegido, y todo el código de un avance que toca la carp
 entra en una corrida. Archivar frena con aplazos abiertos. Un crítico tardío frena las entregas y el archivo de ese intent.
 
 **Partes.** Por paquete, cada archivo en una y las pruebas con su código. Todas reciben la lista entera de cambios. Se lee una
-vez lo que tiene el mismo contenido nuevo; `graphify-out/` no se lee. Un veredicto por REQ, que admite «fuera de esta parte»;
+vez lo que tiene el mismo contenido nuevo, salvo que quite algo distinto (2026-12-31); `graphify-out/` no se lee. Un veredicto por REQ, que admite «fuera de esta parte»;
 el que nadie vio deja la revisión incompleta. El tope sale del ensayo.
 
 **Resultado.** `integridad.jsonl`, en la carpeta de control. Vale si lo que entra es la lista entera que se juzgó. Vence si
