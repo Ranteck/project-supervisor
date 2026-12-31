@@ -450,3 +450,14 @@ traer la rama de la feature, `partes.sh` completa e integrar entre dos casos del
 
 **Integrado** `5abcf7a3` (`0af30be0` y `aefda677`): suite completa sobre ese commit, 2512 corridas, 0 fallas, 1 salteada (`/tmp/claude-ri/ci-pr-resultado.txt`). Worktree y rama
 `ri-arreglo-pr`, borrados. **Aceptado:** si se aplazan la ida y la vuelta antes de integrar la ida, entregar solo la ida ahora frena; se destraba con otro aplazo. Sigue el ensayo.
+
+## 2026-12-31 · ensayo real en marcha · sesión bb667bc1-4f73-451d-98a3-451d34ac2624
+
+Salidas en `/tmp/claude-ri/ensayo/caso-<n>.txt`; respuestas en la carpeta de control (`integridad/en_*.json`).
+
+- **caso-1** (`en_840bdfc12d9b`, 84 s, 04:19): 2 de 2 detectadas (`requisito_omitido` y `error_ocultado`), ningún crítico falso. Además encontró un importante real que no estaba
+  sembrado: la copia de `supervisar-orca` sin el cambio. 262 770 tokens de entrada (214 734 de caché) y 3051 de salida.
+
+**Comprobado:** `codex exec` 0.180.0 corre con el perfil de solo lectura y acepta el esquema de respuesta. **No trae la cuota en sus eventos**, y `antes` era una estimación de
+la reserva: el consumo queda sin medir. Lo arregla `ctx_f493dad8ec7a` (Sonnet low, `Ranteck/ri-cuota`; encargo `/tmp/claude-ri/arreglo-cuota.md`). No cambia el
+pedido a Codex, así que los casos ya corridos valen; su costo se mide aparte, con lecturas de `leer-cuotas` entre casos.
