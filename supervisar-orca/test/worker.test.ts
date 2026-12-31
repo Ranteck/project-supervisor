@@ -346,7 +346,9 @@ test('bot sends handoffs to the requested chat or item, feeds the body to stdin 
     const send = ['orchestration', 'send', '--to', 'bot:Supervisor', '--type', 'handoff']
     assert.deepEqual(next, { args: [...send, '--chat', 'chat_a', '--subject', 'Otro asunto', '--body-file', '-', '--json'], body: brief })
     assert.deepEqual(note.args, [...send, '--item', '9', '--subject', 'Cerrar ítem', '--body-file', '-', '--json'])
-    assert.ok(note.body?.includes("--status done --comment 'Esta pregunta ya se contestó desde otro lado.'"))
+    assert.ok(note.body?.includes('--status done --comment-file -'))
+    assert.deepEqual(JSON.parse(note.body!.split('Datos citados (JSON):\n')[1]!),
+      { Comentario: 'Esta pregunta ya se contestó desde otro lado.' })
     assert.ok(note.body?.includes('No uses `reply` ni `send`'))
     await assert.rejects(() => fuentes.sendToBot(...failed.context, 'Supervisor', 'Un asunto', brief, 'chat_a'),
       { operation: 'orca orchestration send', code: 'orca_command_failed' })
@@ -354,6 +356,32 @@ test('bot sends handoffs to the requested chat or item, feeds the body to stdin 
   } finally {
     env.cleanup()
     failed.cleanup()
+  }
+})
+
+test('a handoff repeated under its request id counts as sent when Orca already has that id', async () => {
+  const env = setupBotEnv({ send: { error: 'request_mismatch' } })
+  const request = '11111111-2222-4333-8444-555555555555'
+  try {
+    await fuentes.sendToBotItem(...env.context, 'Supervisor', 'Cerrar ítem', 'Listo.', 9, request)
+    await assert.rejects(() => fuentes.sendToBotItem(...env.context, 'Supervisor', 'Cerrar ítem', 'Listo.', 9),
+      sourceFailure('orca orchestration send', 'orca_command_failed'))
+    assert.deepEqual(env.calls()[0].args, ['orchestration', 'send', '--to', 'bot:Supervisor', '--type', 'handoff',
+      '--item', '9', '--subject', 'Cerrar ítem', '--retry-request', request, '--body-file', '-', '--json'])
+  } finally {
+    env.cleanup()
+  }
+})
+
+test('a closing notice passes its text as quoted data', async () => {
+  const env = setupBotEnv({ send: { result: {} } })
+  try {
+    await fuentes.noteBotItem(...env.context, 'Supervisor', 9, { action: 'cerrar', text: 'Texto del aviso.', msgId: 'msg_alpha' })
+    const [instructions, data] = env.calls()[0]!.body!.split('Datos citados (JSON):\n')
+    assert.ok(!instructions!.includes('Texto del aviso.'))
+    assert.deepEqual(JSON.parse(data!), { Comentario: 'Texto del aviso.' })
+  } finally {
+    env.cleanup()
   }
 })
 
@@ -6675,7 +6703,7 @@ const unconfirmedSend = { raw: 'sin confirmar' }
 
 // send: answers to every `orchestration send` (comments and notices) in call order.
 // first/second: what went out on the cycle that sees the comments and on the next one.
-for (const { name, send, first, second } of [
+for (const { name, send, first, second, repeated } of [
   { name: 'rejected send, notice accepted', send: [rejectedSend, sendOk],
     first: ['primero', 'rechazado', 'segundo'], second: [] },
   { name: 'rejected send, notice rejected once', send: [rejectedSend, rejectedSend, rejectedSend, sendOk],
@@ -6685,7 +6713,7 @@ for (const { name, send, first, second } of [
   { name: 'unconfirmed send, notice rejected once', send: [unconfirmedSend, rejectedSend, sendOk],
     first: ['primero', 'sin_confirmar'], second: ['sin_confirmar', 'segundo'] },
   { name: 'unconfirmed send, notice unconfirmed', send: [unconfirmedSend, unconfirmedSend, sendOk],
-    first: ['primero', 'sin_confirmar', 'segundo'], second: [] }
+    first: ['primero', 'sin_confirmar', 'segundo'], second: ['sin_confirmar'], repeated: true }
 ]) {
   test('REQ-12: ' + name, async () => {
     const env = setupPanelEnv(undefined, false, true, { storage: { [key]: markFor(alphaQuestion, { item: 9, answer: 'respondida' }) } })
@@ -6710,6 +6738,14 @@ for (const { name, send, first, second } of [
       assert.deepEqual(sends(), first)
       await refreshBotCycle(worker)
       assert.deepEqual(sends(), [...first, ...second])
+      if (repeated) {
+        // The notice Orca did not confirm goes out again under the same request id.
+        const requests = env.botCalls().filter(call => call.body?.includes('No se sabe si tu comentario'))
+          .map(call => call.args[call.args.indexOf('--retry-request') + 1])
+        assert.equal(requests.length, 2)
+        assert.match(requests[0]!, /^[0-9a-f-]{36}$/)
+        assert.equal(requests[1], requests[0])
+      }
       await refreshBotCycle(worker)
       assert.deepEqual(sends(), [...first, ...second])
     } finally {
@@ -6989,7 +7025,7 @@ test('REQ-12: a removed project expires even mid-comment', async () => {
   }
 })
 
-test('REQ-7: an uncertain reopen is never repeated', async () => {
+test('REQ-7: an uncertain reopen is only repeated under the same request id', async () => {
   const env = setupPanelEnv(undefined, false, true, { storage: { [key]: markFor(alphaQuestion, { item: 9 }) } })
   const item = mockItem(alphaQuestion, 'home', 9, 'x'.repeat(501), 'done')
   env.botResponses({ 'item:9': { result: item }, send: unconfirmedSend })
@@ -6998,7 +7034,10 @@ test('REQ-7: an uncertain reopen is never repeated', async () => {
     await readAfterBotRefresh(worker)
     await refreshBotCycle(worker)
     assert.equal((env.host.data().storage[key] as Sent).noted, 'reabrir')
-    assert.equal(commands(env, '--item').length, 1)
+    const sends = commands(env, '--item')
+    assert.equal(sends.length, 2)
+    assert.ok(sends.every(call => call.args.includes('--retry-request')))
+    assert.equal(new Set(sends.map(call => call.args[call.args.indexOf('--retry-request') + 1])).size, 1)
   } finally {
     await worker.deactivate()
     env.cleanup()
