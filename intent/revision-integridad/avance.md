@@ -741,3 +741,19 @@ Unslop e Impeccable, aprobados sobre `c55ae39d`, el release fijado; `supervisar-
 
 Denis aceptó integrar con los cuatro «no verificable» (`msg_a2d128d96d30`, a, validada como estricta); gate `gate_a281b254282e` resuelto. `main` no avanzó desde la prueba final 2. `freno comprobar` pide permiso para integrar: va en
 su propia `pregunta:`.
+
+## 2026-12-31 · integrado en main
+
+**Merge.** Permiso de `freno` `msg_3afa00b2d8e0` (a). `<previo>` `67545337fb29bc143aa71d6e505432d149be892e`, `<nuevo>` `7a59675ec567e52fdfcaa3859727b69349860c6d` (fast-forward), pusheado.
+
+**Después del merge**
+- Plugin de Orca: `update` y `restart`; `contentHash` instalado `0a114c53…`, igual al del catálogo. Los dos perfiles leen el plugin `project-supervisor` de la carpeta principal.
+- `probar-frenos`: `claude-personal` y `codex` aprobados, 52 de 52 ataques frenados cada uno. `claude` ya estaba vencido antes de este cambio y no se renovó. `antigravity` no se puede certificar.
+- Regla de `reglas.md` en el `CLAUDE.md` global (`2dc4be0` de los dotfiles).
+- Modo ensayo, con el OK de Denis (`msg_ad69e4432d5f`, a), sin frenar sueltos.
+- `README.md` decía que la revisión todavía no corría; ahora dice que viene apagada.
+
+**Comprobación.** Recién integrado, `cuenta` dijo «apagado»; tras habilitar, «ensayo (sueltos: no)». `test_integridad_freno.py` sobre `main`, con repos temporales: 30 pruebas en verde; apagado deja pasar por las cuatro puertas y
+ensayo anota `sin_revision` sin frenar. No se cumple la señal para volver atrás.
+
+**Propuesta aparte.** Los casos 4 a 6 del ensayo dejaron 38 hallazgos sobre `preguntas-al-panel` y `menos-tokens`, sin comprobar.
