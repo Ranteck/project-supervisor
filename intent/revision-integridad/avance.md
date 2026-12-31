@@ -532,4 +532,4 @@ La suite completa corre sobre la rama unida (`/tmp/claude-ri/ci-costo-resultado.
 ## 2026-12-31 · paso 7 aceptado; prueba final lanzada
 
 Costo integrado en `ec9dbfb6`: suite completa, 2528 corridas en once partes, 0 fallas, 1 salteada. Worktree y rama `ri-costo`, borrados. Los siete pasos, aceptados. `main` no tiene commits que
-falten acá y `pruebas.py mirar` no frenó nada. Sigue la prueba final, que incluye la revisión de cierre y E159 a E163; encargo en `/tmp/claude-ri/prueba-final.md`.
+falten acá. `pruebas.py mirar` frena `supervisar/tests/test_repartir.py`, por los números del costo que cambió la tarea 7: la juzga la prueba final. Sigue la prueba final, que incluye la revisión de cierre y E159 a E163; encargo en `/tmp/claude-ri/prueba-final.md`.
