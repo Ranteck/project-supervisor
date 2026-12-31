@@ -240,3 +240,19 @@ cuenta usa ese evento; quien lea los cierres del ensayo tiene que contar listas 
 `pr-review-toolkit`, pedir turno al supervisor y volver a fijar el release si `main` trae otro cambio del panel.
 
 **Sin verificar.** Una corrida real de `codex exec` y que sus eventos traigan la cuota; la unidad lanzada desde el servicio de `freno`.
+
+## 2026-12-31 · paso 4 aceptado; paso 6 y adversarios lanzados · sesión 0261d540-6f4b-49c9-bc89-bfe37d5a38cf
+
+Paso 4 integrado en `9620e323`, con el mismo código que se probó: 2397 corridas en once partes, 0 fallas, 1 salteada.
+
+| Trabajo | Despacho | Rama | Modelo |
+| --- | --- | --- | --- |
+| Paso 6, textos | `ctx_81524dd4d80e` | `Ranteck/ri-paso-6` | Sonnet low |
+| Adversario A: puerta, corrida y permisos (pasos 1 a 3) | `ctx_58aaf921946b` | `Ranteck/ri-adversario-a` | Sonnet medium |
+| Adversario B: `freno`, servicio y medición (pasos 4 y 5) | `ctx_dfdf776fe7ed` | `Ranteck/ri-adversario-b` | Gemini |
+
+El adversario va en dos para que a cada mitad la ataque una familia distinta de la que la escribió. A salió primero en Gemini
+(`ctx_5143acee950e`), porque `repartir` no tenía registrado al autor de esos pasos; se paró y se relanzó. Encargos en `/tmp/claude-ri/`.
+
+**Al recibirlos.** Adversarios: comprobar cada falla en el código, `hallazgo revision` y un solo arreglo con todas. Textos: comprobar los
+comandos contra la CLI, concilio y OK aparte de Denis con el texto exacto. Si un arreglo cambia un comando, se ajustan antes del concilio.
