@@ -43,3 +43,6 @@ El supervisor avisó (`msg_e5dcbcce4229`) que Fable le pasó sus cinco cambios c
 **Al aplicar B1:** repo `house-rules` (`main` limpia y al día con el remoto), `HOUSE-RULES.md:170-172`, en su propio commit y push. Vale enseguida para las sesiones nuevas de Claude. Las copias de Codex y Antigravity las genera `agent-sync`: regenerarlas y comprobar que traigan el texto nuevo.
 
 **Siguen abiertas:** `msg_8471526b975f` (plan y enmienda) y `msg_565b0ce07687` (modelo del verificador).
+
+## 2026-12-31 · la 8.2 espera la búsqueda
+A `msg_3bd0ead80219` Denis contestó que antes se mire si sus investigaciones dicen algo (`msg_96fd14e62250`): no eligió opción. La búsqueda la hace un agente del supervisor, que pasa el resultado; acá no se repite. Hasta que Denis elija, no se aplica B1 ni A5 (`msg_9d49374f3f28`).
