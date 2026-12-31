@@ -620,3 +620,17 @@ causa: un aplazo ya resuelto por la vuelta atrás seguía valiendo para el mismo
 - El nombre del proveedor que rompía `test_genai`:
 
 causa: la lectura de cuota escribía el proveedor a mano en vez de tomarlo de `genai` · capa: test · cambio: ninguno nuevo, lo atrapó `test_req8_nombres_gen_ai_y_proveedor_viven_solo_en_genai`, que falla sobre `19f59543` y pasa después; el worker no corrió ese archivo y sí la suite completa del orquestador
+
+## 2026-12-31 · textos corregidos tras la prueba final, a la espera del OK
+
+Arreglo `3e9d022a` (`ctx_e7295a25a0f7`), diff leído entero; E159 a E163 pasan cada criterio en 2 de 3 muestras o más. Concilio de Sonnet y Gemini: aprobado los dos (`r_e82ede936370`, 0 críticos,
+0 importantes). `dc876593` toma sus dos menores. Lo que cambia de los textos aprobados en `msg_e7c9d2250659`:
+
+| Dónde | Antes | Después |
+| --- | --- | --- |
+| `orquestador.md`, tres veces, y `reglas.md` | `--intent <intent>` | `--intent intent/<slug>` |
+| `orquestador.md` | Las `pregunta:` de `pedir` llevan gate (paso 9). | Se agrega: Con `a`, corré `python3 <scripts>/integridad.py habilitar --pregunta <msg_id>`: sin eso, la respuesta no se aplica. |
+| `README.md` | `--sueltos` also needs quota use measured in that trial. | `--sueltos` also needs measured quota use. |
+| `segundo-plano.md` | salvo `ensayo` y `evaluar`, que son de foco | salvo `alcance`, que corre ahí mismo, y `ensayo` y `evaluar`, que son de foco |
+
+**Riesgo aceptado:** `--intent intent/<slug>/intent.md/`, con barra final, también se acepta y da el mismo intent.
