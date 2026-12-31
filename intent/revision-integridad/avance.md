@@ -416,3 +416,22 @@ cuota y no deja la causa ni el consumo. `codex exec --help` (0.180.0) tiene toda
 - Dos intents tocados con el mismo número de REQ comparten el veredicto.
 - Dos detalles falsos en textos ya aprobados, sin efecto en el uso: el README dice que el consumo se mide «in that trial» (también cuentan las
   revisiones), y `segundo-plano.md` no nombra `alcance` entre lo que no va por el servicio. Van en el próximo cambio de textos que apruebe Denis.
+
+## 2026-12-31 · traspaso · sesión eb0b5e8d-b37f-4ea2-8f8c-7acc2af9f160
+
+**Estado.** Pasos 1 a 6 aceptados. Integrados: arreglo del code-review, críticos entre ramas y las pruebas que faltaban (`ca941469`: diff leído, 9 pruebas en verde
+sobre la rama integrada). Nada pusheado; nivel foco; sin preguntas abiertas.
+
+**Activo:** `ctx_b7b786a562c5` (`Ranteck/ri-arreglo-pr`, sale de `95a9cdfa`, sin las pruebas de `ca941469`). Manda «1 y 2 listos» con el SHA de un primer commit y después el resto.
+
+**Lo próximo**
+1. Con «1 y 2 listos»: leer ese diff, correr `test_integridad*.py` con él e integrar ese commit. Eso habilita el ensayo.
+2. Ensayo real, uno por vez, como dice «Ensayo real, desde las 04:20»: primero `repartir cuotas` (Codex renueva a las 04:08), sin otra sesión de Codex.
+   Mientras corre, no lanzar workers ni concilios con Codex. Si queda `por_juzgar`, cerrarlo con `--cerrar`.
+3. Con el resto de `ri-arreglo-pr`: leer el diff, traer las pruebas nuevas, suite completa con `partes.sh`, integrar, borrar worktree y rama. El punto 5
+   (aplazos) cambia qué recibos valen: mirarlo con cuidado. No integrarlo en medio de un caso del ensayo.
+4. Después, los pasos 4 a 6 del traspaso anterior (`pruebas.py mirar`, revisión de cierre, prueba final con E159 a E163, turno al supervisor, audits de Unslop
+   e Impeccable, release fijado, regla al `CLAUDE.md` global). El 3 (pr-review-toolkit) ya está hecho: `r_1c6b14a4a6aa`.
+
+**Sin verificar.** Una corrida real de `codex exec`, que sus eventos traigan la cuota y que acepte el esquema de respuesta; la unidad lanzada desde el servicio de
+`freno`. La suite completa no corrió sobre `ca941469` integrado.
