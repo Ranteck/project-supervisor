@@ -829,3 +829,20 @@ Run `run_9cf5e774de37`. Pasos 1 (`task_5aa24a6d805d`) y 2 (`task_c23f9c54b55c`) 
 - **Limpieza:** borrados `Ranteck/bot-avisos-adversario` y su carpeta, con el OK de Denis (`msg_9f1070299e99`, a). Sus pruebas quedaron, solo en esta PC, en
   `.git/supervisar/bot-avisos-perdidos-tests/adversario-avisos-perdidos.test.ts`.
 - **Falta comprobar en el uso real:** un corte de verdad y dos ítems de la misma pregunta.
+
+## 2026-12-31 · traspaso · sesión 841af37b-3bc3-415d-9666-9af8d86146fd · estado-permiso-archivado
+
+- **Plan** aceptado por Denis (`msg_c7bc5e3ee998`, a en `msg_cb30c6f0d2b7`): `.git/supervisar/plan-estado-permiso-archivado.md`, solo en esta PC. Run `run_b929d6bd1af5`.
+- **Causa:** `estado` excluía el run entero si el intent estaba en `intent/archivo/`, y el permiso para integrar se pide con el intent ya archivado. `Fixes: ce9baee3`.
+- **Hecho:** `2de473f8` (`ctx_f44cb5ef39c3`), sin publicar. Diff revisado contra el plan. Suite de `supervisar`: 65 de 66 archivos terminados al traspasar, con una falla esperada, la del catálogo sin refijar; faltaba
+  `test_probar_frenos`.
+- **Revisiones:** auditorías del plugin (`r_75e64007bf30`), code review (`r_db079a562402`) y adversario (`r_aa1b19c8c109`, aprobado con cambios).
+- **A arreglar:** la pregunta reaparece si la pestaña pasó a otro run, o si quedó sin agente fuera de la carpeta del alta; y un comentario impreciso. Encargo listo, sin lanzar: `.git/supervisar/brief-estado-permiso-arreglo.md`.
+- **Descartes:** archivado dormido (`h_3f80e4a6b541`): Orca despierta la pestaña con el mensaje y `responder` avisa si lo retiene; leído, no probado en vivo. Archivado y pausado con un run que Orca no tiene: una prueba existente
+  fija que conserva sus preguntas. La regla que no nombra la pestaña sin agente y la fila que falta en «En espera»: es lo aprobado en el plan.
+- **Riesgo aceptado:** un `cierre:` desde un handle nuevo sin alta no cierra el run (`h_f9155e6ab217`); ya pasaba sin archivar, y la pestaña se cierra tras el cierre.
+- **Hallazgo c5-1** del ensayo (`msg_c9abadd81e13`): lo cubre este arreglo, con test; `sin-mandar` no cambia.
+- **Lo próximo:** arreglo, y revisar su diff y sus tests. Con el aviso del supervisor, traer `main` (`fix/respuesta-cortada` tiene el turno y también cambia `test_sin_mandar.py`). Después: release del catálogo, auditorías sobre el
+  último commit que se instala, `pruebas.py mirar` con un revisor de las pruebas tocadas, suites, `integridad.py correr`, permiso de `freno` y turno de `main`.
+- **Límite de carga** (supervisor, `msg_b88756f008e2`): no correr suites en paralelo por encima de 16 procesos.
+- **Limpieza al cerrar:** worktree y rama `Ranteck/ep-adversario` (commit local `f50b238f`, sin mergear: borrarla pide el OK de Denis) y las pestañas de los workers.
