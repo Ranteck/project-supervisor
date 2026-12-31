@@ -846,3 +846,11 @@ Run `run_9cf5e774de37`. Pasos 1 (`task_5aa24a6d805d`) y 2 (`task_c23f9c54b55c`) 
   último commit que se instala, `pruebas.py mirar` con un revisor de las pruebas tocadas, suites, `integridad.py correr`, permiso de `freno` y turno de `main`.
 - **Límite de carga** (supervisor, `msg_b88756f008e2`): no correr suites en paralelo por encima de 16 procesos.
 - **Limpieza al cerrar:** worktree y rama `Ranteck/ep-adversario` (commit local `f50b238f`, sin mergear: borrarla pide el OK de Denis) y las pestañas de los workers.
+
+## 2026-12-31 · arreglo aceptado tras el reinicio de la PC · sesión 42c68c1b-41d3-440d-988c-5b3da04a1f7f · estado-permiso-archivado
+
+- **Hecho:** `0238f8fb` (`task_4a6e43785588`, `ctx_72814a527c53`), sin publicar. La pregunta de un archivado ya no reaparece si la pestaña pasó a otro run o quedó sin agente en cualquier carpeta. Condiciones compartidas con `shell` y `own_tab`.
+- **Comprobado por el orquestador:** diff completo, copias idénticas, y `test_adversario_archivado` (4), `test_estado` (195) y `test_sin_mandar` (89) en verde. Los 4 nuevos fallan con el `estado` de `2de473f8`.
+- **Diferencia con el encargo:** el test del worktree borrado suma la carpeta principal a su `worktree ps` de prueba, porque Orca la lista. Si Orca no listara la carpeta de la pestaña, la pregunta se conserva.
+- **Suite completa:** la de `2de473f8` se cortó con el reinicio (16:01). Va después de traer `main`, de a una y por debajo de 16 procesos.
+- **Lo próximo:** esperar el aviso del supervisor para traer `main`; después, igual que en el traspaso anterior, desde el release del catálogo.
