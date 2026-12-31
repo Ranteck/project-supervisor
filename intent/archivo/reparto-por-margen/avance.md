@@ -257,7 +257,7 @@ prueba tocada: supervisar/tests/test_repartir.py · 590c95d89256fc6fabb2ae24c5aa
 Observación, no bloquea: tabla muestra además "codex consulta (p): pide 28/5" y el spec dice "no aplica" en Codex. El plan define consulta como toda arquitectura sin esfuerzo max y encargos/paso-1.md fija 28/5; conviene alinear el texto del spec.
 Queda: OK de Denis para integrar y lo de Después del merge.
 
-Notas del orquestador:
+## 2026-12-30 · notas del orquestador sobre la prueba final
 - «No contradice las investigaciones», que quedó no verificable: el contraste se hizo antes del plan y Denis aceptó su resultado (`enmienda-investigaciones.md`,
   `msg_7995e5ed7722` y `msg_1811b7147041`). El código cumple lo que pidió esa enmienda (REQ-12 y el orden de integridad).
 - `codex consulta` en `tabla`: el spec dice que no aplica porque Codex no recibe consultas; el código la muestra provisoria. No cambia ninguna decisión: queda así.
