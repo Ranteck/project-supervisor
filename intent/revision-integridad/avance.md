@@ -181,3 +181,11 @@ de `integridad_correr.py`; y un test supone que `integridad_medir.py` no existe.
 **Lo próximo.** Unir las dos ramas en una de arreglo y lanzar el arreglo; revisarlo y correr `tests/ci.py` completo; aceptar 3 y, con la
 respuesta de Denis, 5; borrar sus worktrees; lanzar el paso 4 (`task_24ad2250be6c`). `mensaje(faltas, rama)` necesita la rama, y
 `refutar`, `pedir` y `habilitar` desde `aislado` tienen que ir por el servicio.
+
+## 2026-12-30 · arreglo de los pasos 3 y 5 lanzado · sesión 50c648ed-a94f-4de6-b238-abcafad560c0
+
+`ctx_993fd4a6dd82`, rama `Ranteck/ri-arreglo-35`, Sonnet en la cuenta personal, hija del paso 5 (`task_f17f1f78e662`). Une las dos ramas y
+hace los seis arreglos de la sección anterior. La falla de `tests/supervisar-orca-copia.sh` se espera hasta que Denis conteste
+`msg_b3ca3488dc1e`.
+
+Al recibirlo: leer el diff, correr `tests/ci.py` completo, integrar en esta rama, aceptar el 3 y, con esa respuesta, el 5.
