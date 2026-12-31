@@ -256,3 +256,20 @@ El adversario va en dos para que a cada mitad la ataque una familia distinta de 
 
 **Al recibirlos.** Adversarios: comprobar cada falla en el código, `hallazgo revision` y un solo arreglo con todas. Textos: comprobar los
 comandos contra la CLI, concilio y OK aparte de Denis con el texto exacto. Si un arreglo cambia un comando, se ajustan antes del concilio.
+
+## 2026-12-31 · adversarios entregados, arreglo lanzado · sesión 0261d540-6f4b-49c9-bc89-bfe37d5a38cf
+
+Comprobé en el código las 28 fallas: A 15 (`r_79df14fb4e5e`, tests en `5aa4d93b`) y B 13 (`r_3e13d807af43`, tests en `70fa16d1`). Se arreglan 19:
+1 crítica, 9 importantes y 9 menores. Van en `ctx_766a5bc9f33c`, rama `Ranteck/ri-arreglo-adv`, Sonnet medium; encargo en `/tmp/claude-ri/arreglo-adv.md`,
+que incluye tests para las mutaciones que sobrevivieron.
+
+**Riesgos aceptados**
+- Un cambio solo de permisos de archivo no pide revisión: en rutas protegidas lo cubre el OK de `freno`.
+- Un submódulo no se puede revisar, y con `src/` y `tests/` en la raíz las pruebas pueden ir en otra parte. Hay que volver a mirarlos antes de
+  sumar otro repo.
+- La anotación doble en ensayo, ya aceptada.
+
+**Descartadas:** cinco de B parten de datos que el programa no puede producir.
+
+**Al recibirlo:** leer el diff entero, correr `partes.sh`, integrar y borrar los worktrees y ramas de los dos adversarios. Si cambió algún
+mensaje de la CLI, ajustar los textos del paso 6 antes del concilio.
