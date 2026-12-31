@@ -1,0 +1,9 @@
+flowchart TB
+    subgraph G["Background"]
+        direction TB
+        G1["Intent:<br/>you"]:::you --> G2["Spec: orchestrator,<br/>after a fresh review"] --> G3["Plan: orchestrator,<br/>after a fresh review"] --> G4["Each step:<br/>orchestrator"] --> G5["Final test:<br/>fresh worker"]
+    end
+    subgraph F["Focus (default)"]
+        direction TB
+        F1["Intent:<br/>you"]:::you --> F2["Spec:<br/>you"]:::you --> F3["Plan:<br/>you"]:::you --> F4["Each step:<br/>orchestrator"] --> F5["Final test:<br/>fresh worker"]
+    end
