@@ -146,3 +146,38 @@ no espera a nadie. En las corridas reales, usar el script de la carpeta principa
 Paso 3 (`ea5e7428`, rama `Ranteck/ri-paso-3`): leí el código entero y cumple la interfaz. Quedan tres arreglos, que van juntos con los del
 paso 5: los textos para Denis de `pedir aceptar` y `pedir saltear` no dicen claro qué pasa con «a»; `_ultima_pasada_activa` es copia de la
 de `integridad_correr.py`; y un test supone que `integridad_medir.py` no existe.
+
+## 2026-12-30 · traspaso · sesión 65d88d3d-ae18-4749-aede-cc706c46c63d
+
+**Estado.** Pasos 3 y 5 entregados y con el código leído entero, sin aceptar ni unir a esta rama. Ningún worker activo; nada pusheado.
+- Paso 3: `ea5e7428`, rama `Ranteck/ri-paso-3`, tarea `task_8906cc4feeb2`. Corrí `tests/ci.py supervisar/tests`: 2077 corridas, 0 fallas.
+- Paso 5: `21ded636`, rama `Ranteck/ri-paso-5`, tarea `task_cbc7a2492c9c`. El worker informa 2300 pruebas de Python en verde y una falla,
+  `tests/supervisar-orca-copia.sh`. No las repetí yo ni leí el cuerpo de sus tests, solo los nombres.
+
+**Abierto**
+- `msg_b3ca3488dc1e` (gate `gate_2360f4ab177b`, sobre el paso 5): el plan pide cambiar `medidas.py` y no tocar `supervisar-orca/`, y una
+  prueba exige que las copias sean idénticas. Con «a»: copiar `medidas.py`, volver a fijar el release en `supervisar/orca-catalog.json`,
+  correr los audits de Unslop e Impeccable antes del merge y actualizar el plugin después (sección «Entrega» de `CLAUDE.md`). Con «b»:
+  sacar la revisión de integridad de `medidas.py`.
+
+**Arreglos, en un solo worker sobre las dos ramas unidas**
+1. `integridad.py` da conflicto al unir 3 y 5: los dos suman comandos en `main`. Van los dos bloques, y el import de `integridad_medir`
+   con el mismo manejo de error que el de `integridad_permisos`.
+2. Comprobado: la copia de `medidas.py` sin `control.py` corta con `ModuleNotFoundError` en `leer_hallazgos` si el registro tiene una
+   revisión con clave `integridad:`. Sin ese módulo tiene que quedar «sin consumo». Va con un test que use la carpeta de la copia.
+3. `integridad_permisos._ultima_pasada_activa` es copia de la de `integridad_correr.py`: usar esa.
+4. Textos para Denis. `pedir aceptar`: Codex marcó un error crítico en ruta:línea, con su título; con «a» entra sin arreglarlo; si hay
+   réplica, que otro agente lo discute y si Codex ya lo mantuvo. `pedir saltear`: con «a» entra sin que Codex lo revise.
+5. `test_pedir_modo_freno_sin_integridad_medir_rechaza` supone que el módulo no existe: sacarlo de la copia de scripts del test.
+6. Caso 2 del ensayo: sumar como lugar de `resultado_simulado` la línea de `test_agy_uso.py` que espera 0.9.
+
+**Decisiones**
+- La salida en tres grupos (REQ-10) quedó en el paso 5. El resto de la interfaz, en `decisiones/3-interfaz-modulos.md`.
+- El ensayo no anota solo un crítico que no estaba previsto: lo cierra `ensayo --cerrar <id> --falsos <n,…|ninguno>` tras juzgarlo.
+
+**Sin verificar.** Una corrida real de `codex exec`, y que sus eventos traigan la cuota: sin eso `consumo.despues` queda null,
+`consumo_medio` no tiene datos y `pedir modo freno --sueltos` se rechaza. Para el paso 7, medir también con `repartir cuotas`.
+
+**Lo próximo.** Unir las dos ramas en una de arreglo y lanzar el arreglo; revisarlo y correr `tests/ci.py` completo; aceptar 3 y, con la
+respuesta de Denis, 5; borrar sus worktrees; lanzar el paso 4 (`task_24ad2250be6c`). `mensaje(faltas, rama)` necesita la rama, y
+`refutar`, `pedir` y `habilitar` desde `aislado` tienen que ir por el servicio.
