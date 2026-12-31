@@ -435,3 +435,8 @@ sobre la rama integrada). Nada pusheado; nivel foco; sin preguntas abiertas.
 
 **Sin verificar.** Una corrida real de `codex exec`, que sus eventos traigan la cuota y que acepte el esquema de respuesta; la unidad lanzada desde el servicio de
 `freno`. La suite completa no corrió sobre `ca941469` integrado.
+
+## 2026-12-31 · puntos 1 y 2 de `ri-arreglo-pr` integrados · sesión bb667bc1-4f73-451d-98a3-451d34ac2624
+
+`6f8dde93`, integrado en `5f8400d2`: diff leído entero; las 272 pruebas de `test_integridad*.py` en verde sobre la rama integrada. La suite completa corre con el
+resto del arreglo. El ensayo queda habilitado: despertador a las 04:21, Codex renueva a las 04:08 (a las 03:44 tenía 33 % libre de la ventana de 5 h y hacen falta 59 %).
