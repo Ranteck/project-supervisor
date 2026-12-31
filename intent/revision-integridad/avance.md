@@ -332,3 +332,11 @@ worktree. La regla de `reglas.md` se copia al `CLAUDE.md` global después del me
 
 **Casos del ensayo.** `ctx_6a673e2c42bb` (`Ranteck/ri-casos`, Sonnet medium) arma `caso-4` a `caso-6` con los tres rangos viejos y los prueba con el
 doble de Codex; encargo en `/tmp/claude-ri/casos-viejos.md`. Al integrarlos, el ensayo real puede arrancar con la cuota de las 04:08.
+
+**Casos integrados** (`f0594483`): los seis del ensayo están en `supervisar/tests/fixtures/integridad/ensayo/`; 44 pruebas de `integridad_medir` en verde.
+Los requisitos de los viejos son los REQ textuales de su spec y marcan seis fallas que las revisiones de entonces no vieron. Una,
+`escape_plugins_compartidos`, está en `intent/`, que Codex no recibe como cambio: que no la vea no dice nada. Ninguna cuenta para el 3 de 4.
+
+**Ensayo real, desde las 04:20.** Uno por vez, sin otra sesión de Codex: `python3 supervisar/skills/supervisar/scripts/integridad.py ensayo --caso
+supervisar/tests/fixtures/integridad/ensayo/caso-<n>.json`. Primero los sembrados (1 a 3). Si pide juzgar críticos, `--cerrar`. Cada corrida
+exige 59 % libre de la ventana de 5 h, así que puede ocupar más de una. No necesita el OK de los textos. Después: `TOPE_BYTES` y el costo en `repartir`.
