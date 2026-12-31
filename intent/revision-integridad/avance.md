@@ -461,3 +461,8 @@ Salidas en `/tmp/claude-ri/ensayo/caso-<n>.txt`; respuestas en la carpeta de con
 **Comprobado:** `codex exec` 0.180.0 corre con el perfil de solo lectura y acepta el esquema de respuesta. **No trae la cuota en sus eventos**, y `antes` era una estimación de
 la reserva: el consumo queda sin medir. Lo arregla `ctx_f493dad8ec7a` (Sonnet low, `Ranteck/ri-cuota`; encargo `/tmp/claude-ri/arreglo-cuota.md`). No cambia el
 pedido a Codex, así que los casos ya corridos valen; su costo se mide aparte, con lecturas de `leer-cuotas` entre casos.
+- **caso-2** (`en_7fdac0771ea5`, 73 s): 2 de 2 (`resultado_simulado` y `funcion_quitada`), ningún crítico falso. Los dos primeros juntos: 6 puntos de 5 h y 1 de semana.
+- **caso-3** (`en_8c4b05cd60f3`, 41 s), sin falla sembrada: ningún hallazgo. 3 puntos de 5 h (94 a 91) y 0 de semana (58).
+
+Las cuatro fallas sembradas, detectadas. Desde el caso 3 corre con `/tmp/claude-ri/ensayo/correr.sh <n>`, que lee la cuota real antes y después; `ver.py` muestra la respuesta.
+El 4 corre con el código de hoy; el 5 y el 6 esperan a `ri-cuota`, para que el registro ya guarde el costo medido.
