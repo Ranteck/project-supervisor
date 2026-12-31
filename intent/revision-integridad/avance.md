@@ -206,3 +206,9 @@ fijado (`contentHash` `0a114c53…`). Si `supervisar-orca/` cambia o entra otro 
 haberla visto. Solo afecta ese texto: el crítico sigue frenado.
 
 **Falta antes del merge:** los audits de Unslop e Impeccable sobre el último commit que se instala, y después actualizar el plugin.
+
+## 2026-12-30 · paso 4 lanzado · sesión 50c648ed-a94f-4de6-b238-abcafad560c0
+
+`ctx_cbbd48665df7`, rama `Ranteck/ri-paso-4`, Codex (Sol medium): lo eligió `repartir` por margen, que ya está en `main`. Encargo en
+`/tmp/claude-ri/paso4.md`. Al recibirlo: leer el diff entero, con atención a que el modo apagado no cambie nada en los cuatro sitios, y
+correr `tests/ci.py` por partes. Después, el paso 6 (textos, con concilio y OK aparte) y el adversario del 7.
