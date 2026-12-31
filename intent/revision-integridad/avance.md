@@ -528,3 +528,8 @@ fijado en el catálogo. Valen mientras esa carpeta no cambie. En el registro, el
 La suite completa corre sobre la rama unida (`/tmp/claude-ri/ci-costo-resultado.txt`). En verde: integrar, borrar worktree y rama, aceptar el paso 7.
 
 **Riesgo aceptado:** si matan a `repartir` a mitad de una reserva, puede quedar abierta hasta que venza la ventana de 5 h. Solo retrasa otra corrida.
+
+## 2026-12-31 · paso 7 aceptado; prueba final lanzada
+
+Costo integrado en `ec9dbfb6`: suite completa, 2528 corridas en once partes, 0 fallas, 1 salteada. Worktree y rama `ri-costo`, borrados. Los siete pasos, aceptados. `main` no tiene commits que
+falten acá y `pruebas.py mirar` no frenó nada. Sigue la prueba final, que incluye la revisión de cierre y E159 a E163; encargo en `/tmp/claude-ri/prueba-final.md`.
