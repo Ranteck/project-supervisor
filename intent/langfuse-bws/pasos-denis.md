@@ -13,6 +13,8 @@ En el proyecto `langfuse`, un secreto por fila, con este nombre exacto y el valo
 Las tres claves `LANGFUSE_S3_…` no hacen falta: compose usa `MINIO_ROOT_PASSWORD`.
 
 ## 2. Comprobar que quedaron iguales
+En una terminal recién abierta: una de estas claves exportada en la terminal taparía una diferencia.
+
 ```zsh
 cd ~/Proyectos/project-supervisor/supervisar/langfuse
 P=<id del proyecto langfuse>
