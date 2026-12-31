@@ -634,3 +634,6 @@ Arreglo `3e9d022a` (`ctx_e7295a25a0f7`), diff leído entero; E159 a E163 pasan c
 | `segundo-plano.md` | salvo `ensayo` y `evaluar`, que son de foco | salvo `alcance`, que corre ahí mismo, y `ensayo` y `evaluar`, que son de foco |
 
 **Riesgo aceptado:** `--intent intent/<slug>/intent.md/`, con barra final, también se acepta y da el mismo intent.
+
+**OK de Denis** (`msg_2e71a92a06df`, a, por el bot; validada con `control.respuesta_de_denis` estricta). Integrado en `e88e6687`. Suite completa sobre `3e9d022a`: 2529 corridas, 0 fallas, 1 salteada;
+los cuatro archivos que tocan los retoques de `dc876593`, en verde. Worktrees y ramas del arreglo, del concilio y de la primera prueba final, borrados. `main` no avanzó. Sigue la prueba final 2.

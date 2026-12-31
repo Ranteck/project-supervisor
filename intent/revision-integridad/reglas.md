@@ -1,5 +1,5 @@
 # Regla propuesta para el `CLAUDE.md` global
-Estado: aprobado (Denis, 2026-12-31, `msg_e7c9d2250659`, a)
+Estado: aprobado (Denis, 2026-12-31, `msg_e7c9d2250659`, a; retoque de `--intent`, `msg_2e71a92a06df`, a)
 
 Va en «Skills de proceso (superpowers)», debajo de los puntos de `/code-review` y `/pr-review-toolkit:review-pr`.
 Los complementa, no los reemplaza.
