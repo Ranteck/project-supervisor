@@ -466,3 +466,6 @@ pedido a Codex, así que los casos ya corridos valen; su costo se mide aparte, c
 
 Las cuatro fallas sembradas, detectadas. Desde el caso 3 corre con `/tmp/claude-ri/ensayo/correr.sh <n>`, que lee la cuota real antes y después; `ver.py` muestra la respuesta.
 El 4 corre con el código de hoy; el 5 y el 6 esperan a `ri-cuota`, para que el registro ya guarde el costo medido.
+- **caso-4** (`en_ae38d7b7a149`, 235 s), cambio viejo de 21 archivos: 1 de 2 (vio `escape_aviso_perdido`, no `escape_pedido_negado`; no cuentan para el 3 de 4). Ningún crítico,
+  12 importantes confirmados, 1 menor y 1 sospecha, sin comprobar. 11 puntos de 5 h (91 a 80) y 2 de semana (58 a 56).
+  Son sobre `preguntas-al-panel`, código que ya está en uso: al terminar el ensayo, pasarle la lista al supervisor; acá no se arreglan.
