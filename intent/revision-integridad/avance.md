@@ -469,3 +469,9 @@ El 4 corre con el código de hoy; el 5 y el 6 esperan a `ri-cuota`, para que el 
 - **caso-4** (`en_ae38d7b7a149`, 235 s), cambio viejo de 21 archivos: 1 de 2 (vio `escape_aviso_perdido`, no `escape_pedido_negado`; no cuentan para el 3 de 4). Ningún crítico,
   12 importantes confirmados, 1 menor y 1 sospecha, sin comprobar. 11 puntos de 5 h (91 a 80) y 2 de semana (58 a 56).
   Son sobre `preguntas-al-panel`, código que ya está en uso: al terminar el ensayo, pasarle la lista al supervisor; acá no se arreglan.
+- **caso-5** (`en_90728b38b6e3`, 277 s), 26 archivos y 226 KB de diff: 2 de 2, ningún crítico, 15 importantes y 1 menor sin comprobar. 17 puntos de 5 h (80 a 63) y 3 de semana (56 a 53),
+  ya medidos por el programa. El caso 4 eran 118 KB. Lista en `/tmp/claude-ri/ensayo/resp-5.txt`.
+- **caso-6**: el primer intento salió `sin_cuota` sin gastar, porque `repartir` descontaba el costo estimado del caso 5 sobre una lectura vieja. Se reintenta con la lectura siguiente.
+
+**Medición de cuota** `8a7fd3ca` (`ctx_f493dad8ec7a`): diff leído entero, correcto. `Ranteck/ri-cuota` ya trae la rama de la feature; suite completa en
+`/tmp/claude-ri/ci-cuota-resultado.txt`. En verde: integrar y borrar worktree y rama, sin hacerlo mientras corre un caso desde ahí.
