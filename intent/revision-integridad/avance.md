@@ -212,3 +212,31 @@ haberla visto. Solo afecta ese texto: el crítico sigue frenado.
 `ctx_cbbd48665df7`, rama `Ranteck/ri-paso-4`, Codex (Sol medium): lo eligió `repartir` por margen, que ya está en `main`. Encargo en
 `/tmp/claude-ri/paso4.md`. Al recibirlo: leer el diff entero, con atención a que el modo apagado no cambie nada en los cuatro sitios, y
 correr `tests/ci.py` por partes. Después, el paso 6 (textos, con concilio y OK aparte) y el adversario del 7.
+
+## 2026-12-31 · traspaso · sesión 50c648ed-a94f-4de6-b238-abcafad560c0
+
+**Estado.** Pasos 1, 2, 3 y 5 aceptados e integrados. Paso 4 entregado (`57d12d35`, rama `Ranteck/ri-paso-4`, `task_7a5dfa90bd41`,
+`ctx_cbbd48665df7`): leí el código y sus tests enteros y no encontré nada para arreglar. Falta que las pruebas completas den verde para
+aceptarlo. El worker informa 2397 corridas, 0 fallas, 1 salteada. Nada pusheado; nivel foco; sin preguntas abiertas.
+
+**Comprobado en el paso 4**
+- `systemd-run --user` con las mismas opciones y un comando inocuo arranca, termina y libera el nombre. El `PATH` del servicio de `freno`
+  encuentra `codex`, `gh` y `orca`. Lanzado desde una terminal, no desde el servicio.
+- Un `integridad.py` que no carga frena también con el modo apagado, igual que hoy `pruebas.py`: el modo lo lee ese mismo módulo.
+
+**Riesgo menor aceptado.** En modo ensayo, `freno integrar` anota `sin_revision` dos veces: una en el servicio y otra en el hook. Ninguna
+cuenta usa ese evento; quien lea los cierres del ensayo tiene que contar listas distintas, no líneas.
+
+**Lo próximo**
+1. Leer `/tmp/claude-ri/ci4/resultado.txt`: `total 2397`, todas con `exit=0`. Si falta o quedó cortado:
+   `bash /tmp/claude-ri/partes.sh <worktree> <carpeta de salida>`, unos 5 minutos.
+2. Aceptar el paso 4 (`task_24ad2250be6c`): integrar la rama, `task-update`, `worker-stop`, borrar worktree y rama.
+3. Paso 6 (`task_c3e9ae4aaf4d`): textos. Concilio y, con el texto exacto, un OK aparte de Denis. El del `CLAUDE.md` global va a
+   `reglas.md` de esta carpeta. En paralelo puede ir el adversario del paso 7 (`task_c111d72f6907`), de otra familia que los
+   implementadores: Gemini, Sonnet y Codex.
+4. Después, el ensayo real de seis corridas, con turno y cuota de Codex a la vista.
+
+**Antes del merge.** Audits de Unslop e Impeccable sobre el último commit de `supervisar-orca/` que se instala, `/code-review high`,
+`pr-review-toolkit`, pedir turno al supervisor y volver a fijar el release si `main` trae otro cambio del panel.
+
+**Sin verificar.** Una corrida real de `codex exec` y que sus eventos traigan la cuota; la unidad lanzada desde el servicio de `freno`.
