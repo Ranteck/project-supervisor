@@ -386,3 +386,11 @@ permisos y submódulos.
 La arregla `ctx_25bcd44eda47` (Sonnet low, `Ranteck/ri-cierre-ajeno`, sobre `048ea110`); encargo en `/tmp/claude-ri/cierre-ajeno.md`. «Arreglado» pasa
 a valer solo para la historia que lo arregló, sin cambiar el formato del registro. No cambia el pedido a Codex de una primera pasada, así que
 el ensayo de las 04:21 no depende de este arreglo.
+
+**Entregado** `217434e8`: diff leído entero, correcto. Faltaba un camino: con el arreglo ajeno ya en `main`, la rama que conserva el defecto
+lo daba por cerrado al traer `main`. Va en `ctx_8c213e194237` (Sonnet low, `Ranteck/ri-cierre-main`, sobre `217434e8`); encargo en
+`/tmp/claude-ri/cierre-main.md`. Se integran juntos desde esa rama; después, borrar `ri-cierre-ajeno` y `ri-cierre-main`.
+
+**Riesgos aceptados** (menores): una rama que Denis salteó, con contenido sin revisar e integrada con squash, no frena por un crítico cerrado en
+otra rama; y de dos ramas que salen del mismo commit con el defecto, si la otra lo arregló última, la que falta sale arreglando o con `correr`,
+no con `aceptar` ni `refutar`.
