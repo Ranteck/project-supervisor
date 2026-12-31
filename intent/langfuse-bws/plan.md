@@ -1,5 +1,5 @@
 # Plan: claves de Langfuse en Bitwarden
-Estado: borrador · 2026-12-31
+Estado: aceptado · 2026-12-31 (Denis, `msg_a6b8752447f3`, a)
 
 Pedido: pasar las claves de Langfuse a Bitwarden (`bws`). Denis: «Sí, abrilo ahora y mostrame el plan»
 (`msg_f89002984430`, a). Cambio chico, sin intent propio; encaja con el intent raíz y con
