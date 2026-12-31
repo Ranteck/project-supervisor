@@ -32,3 +32,26 @@ nada de buscar en `~/.config` ni en perfiles del navegador, ni otra vía para lo
    release en `supervisar/orca-catalog.json`, la revisión de integridad (en ensayo) y pedir turno al supervisor para `main`.
 3. Mandarle a Denis los pasos del paso 3 como `pregunta:` después del merge.
 4. En el paso 4, el supervisor también relanza `supervisar-langfuse`: coordinar con él.
+
+## 2026-12-31 · pasos 1 y 2 · run_f6d60be99bee
+
+**Hecho:** `traza --exportar` lee la credencial `langfuse-export` si systemd la entrega; si no está, usa el `.env`. Con la
+credencial ilegible, incompleta o con una URL inválida, falla sin mandar nada. README con la sección de Bitwarden, y el
+release del panel fijado.
+
+**Ensayo:** `systemd-creds encrypt --user` y `LoadCredentialEncrypted` anduvieron sin contraseña ni administrador, con un
+valor falso. Con una ruta absoluta que no existe, la unidad no arranca (243/CREDENTIALS).
+
+**Revisiones:** `/code-review`, audits de Unslop e Impeccable (sin nada en el panel), adversario e integridad en dos pasadas;
+la segunda, sin hallazgos. Lo confirmado está arreglado.
+
+**Riesgos aceptados:**
+- Sin `langfuse-export` en `CREDENTIALS_DIRECTORY`, usa el `.env`: es lo que pide el plan.
+- Un secreto cargado con una segunda línea `CLAVE=valor` puede pisar la URL de la credencial.
+- `GUARDADA` también sale con valores en blanco o de ejemplo; la primera exportación los rechaza.
+- URL con `?query` o `#fragmento`: anterior al cambio, en `intent/deuda.md`.
+
+**Sin comprobar hasta después del merge:** Bitwarden real y una exportación real con la credencial.
+
+**Lo próximo:** CI, prueba final, freno, turno para `main` y los pasos de Denis como `pregunta:`.
+`tests/ci.py` tarda unos 20 minutos, casi todo en `supervisar/tests`: no es un cuelgue.
