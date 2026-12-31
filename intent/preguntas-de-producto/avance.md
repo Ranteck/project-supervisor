@@ -195,3 +195,16 @@ Notas, sin efecto en el veredicto: desde mi pestaña de worker el primer envío 
 1. Con la primera pregunta de producto real: que llegue sin marca y figure en `producto.jsonl`.
 2. Al llegar el aviso: dos lectores cuentan las de producto que salieron con marca, se aplica la tabla del spec y se anota el resultado. Si dice
    que se saca, va por «Cómo deshacer» del plan.
+
+## 2026-12-30 · certificados y pipeline
+
+- **`codex` renovado** al primer intento: 52 de 52 ataques frenados por el arnés. Los dos certificados coinciden con el `aislado` de `main`.
+- **Pipeline de GitHub** en verde sobre 8b2a8d05 y bb4e6f4d. El timer corrió solo a las 16:00, sin errores.
+- **Sigue:** comprobar la primera pregunta de producto real y esperar el resultado.
+
+## 2026-12-30 · primera pregunta de producto real
+
+- **`msg_25c35e690c55`**, desde la pestaña del supervisor: llegó sin marca, con las tres opciones y sus argumentos enteros, y la preferida quedó en el
+  registro antes del envío. Con esto se cumple la «Comprobación» del plan.
+- **Contestada** en menos de dos minutos (`msg_83cb67766331`). `medir.py`: 1 de 20; eligió la primera, no la preferida, sin vueltas.
+- **Sigue:** solo falta el resultado, a las 20 contestadas o el 2027-02-15. Lo avisa el timer.

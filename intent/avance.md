@@ -762,5 +762,5 @@ Run `run_b133b5dda5f9`. Pasos 1 a 4 aceptados; paso 5 (`task_5395dccf72e2`) a me
 - **También en el uso real, ítem 352:** una pregunta corregida antes de contestarla (`msg_f6692322f5be` → `msg_e2b142eafe04`) siguió en el mismo ítem, y su respuesta se entregó (`msg_28c2dff65842`).
 - **Fallas previas:** Denis aprobó arreglarlas aparte (`msg_28c2dff65842`, a), en `fix/bot-avisos-perdidos`.
 - **Chequeos de GitHub:** `chequeos` y `Sincronizar espejos` terminaron en `success` sobre `3e993e73`; `chequeos` corre la CI entera.
-- **Limpieza:** borrados `bot-mismo-item-concilio-a` y `bot-mismo-item-concilio-b`, con sus ramas. `bot-mismo-item-adversario` espera el OK de Denis (`msg_7ea175fe47f5`): su commit `6250898b` ya está
-  en `main` como `33a7fd7b`, pero Git lo ve sin integrar.
+- **Limpieza:** borrados `bot-mismo-item-concilio-a` y `bot-mismo-item-concilio-b`, con sus ramas. `bot-mismo-item-adversario` también, con el OK de Denis
+  (`msg_7ea175fe47f5`, a): su commit `6250898b` ya estaba en `main` como `33a7fd7b`.

@@ -1,0 +1,15 @@
+flowchart TB
+    U(["You"]):::you
+    S["Supervisor<br/>one per repository"]
+    A["Orchestrator<br/>checkout export"]
+    B["Orchestrator<br/>search filters"]
+    A1["Codex"]
+    A2["Claude<br/>Sonnet"]
+    B1["Antigravity"]
+    B2["Codex"]
+    U -->|answers| S
+    S -->|questions, results| U
+    S <--> A
+    S <--> B
+    A --> A1 & A2
+    B --> B1 & B2

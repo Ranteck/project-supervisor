@@ -1,0 +1,9 @@
+flowchart TB
+    subgraph R["Address: Orca run"]
+        direction TB
+        R1["A session<br/>asks you"] --> R2["Handoff:<br/>a new session<br/>takes the run"] --> R3["You answer"]:::you --> R4["The new session<br/>reads it in the<br/>run's mailbox"]:::ok
+    end
+    subgraph T["Address: terminal"]
+        direction TB
+        T1["A session<br/>asks you"] --> T2["Handoff:<br/>its terminal<br/>closes"] --> T3["You answer"]:::you --> T4["Nobody<br/>is there<br/>to read it"]:::no
+    end
