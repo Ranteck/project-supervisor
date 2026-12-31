@@ -736,3 +736,8 @@ Unslop e Impeccable, aprobados sobre `c55ae39d`, el release fijado; `supervisar-
 `~/.local/state/supervisar-control/repos/<repo>/integridad/`, no en el directorio de git.
 
 **Descartes.** No repetí la prueba de solo lectura con Codex real: el perfil de permisos es el del 30/12.
+
+## 2026-12-31 · pendientes aceptados; turno y permiso pedidos
+
+Denis aceptó integrar con los cuatro «no verificable» (`msg_a2d128d96d30`, a, validada como estricta); gate `gate_a281b254282e` resuelto. `main` no avanzó desde la prueba final 2. `freno comprobar` pide permiso para integrar: va en
+su propia `pregunta:`.
