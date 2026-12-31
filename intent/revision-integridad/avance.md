@@ -373,7 +373,7 @@ permisos y submódulos.
 
 ## 2026-12-31 · arreglo del code-review recibido; aparece otra falla · sesión nueva tras el traspaso
 
-**Arreglo** `048ea110` (`Ranteck/ri-arreglo-cr`): siete puntos, diff leído entero. Se integra cuando termine mi corrida de la suite
+**Arreglo** `048ea110`: siete puntos, diff leído entero, integrado. Suite completa: 2448 corridas, 0 fallas, 1 salteada
 (`/tmp/claude-ri/ci-cr-resultado.txt`).
 
 **Decisiones**
