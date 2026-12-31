@@ -329,3 +329,6 @@ como riesgo: sin un run de supervisor no hay forma de aceptar ni saltear. Las 90
 
 **Espera:** `msg_e7c9d2250659`, con gate `gate_d673418555b2` en el paso 6. Con «a»: integrar `Ranteck/ri-paso-6`, completar el paso 6 y borrar su
 worktree. La regla de `reglas.md` se copia al `CLAUDE.md` global después del merge a `main`.
+
+**Casos del ensayo.** `ctx_6a673e2c42bb` (`Ranteck/ri-casos`, Sonnet medium) arma `caso-4` a `caso-6` con los tres rangos viejos y los prueba con el
+doble de Codex; encargo en `/tmp/claude-ri/casos-viejos.md`. Al integrarlos, el ensayo real puede arrancar con la cuota de las 04:08.
