@@ -228,7 +228,7 @@ aceptarlo. El worker informa 2397 corridas, 0 fallas, 1 salteada. Nada pusheado;
 cuenta usa ese evento; quien lea los cierres del ensayo tiene que contar listas distintas, no líneas.
 
 **Lo próximo**
-1. Leer `/tmp/claude-ri/ci4/resultado.txt`: `total 2397`, todas con `exit=0`. Si falta o quedó cortado:
+1. Leer `/tmp/claude-ri/ci4-resultado.txt`: `total 2397`, todas con `exit=0`. Si falta o quedó cortado:
    `bash /tmp/claude-ri/partes.sh <worktree> <carpeta de salida>`, unos 5 minutos.
 2. Aceptar el paso 4 (`task_24ad2250be6c`): integrar la rama, `task-update`, `worker-stop`, borrar worktree y rama.
 3. Paso 6 (`task_c3e9ae4aaf4d`): textos. Concilio y, con el texto exacto, un OK aparte de Denis. El del `CLAUDE.md` global va a
