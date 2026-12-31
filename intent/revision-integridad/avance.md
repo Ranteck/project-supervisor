@@ -475,3 +475,17 @@ El 4 corre con el código de hoy; el 5 y el 6 esperan a `ri-cuota`, para que el 
 
 **Medición de cuota** `8a7fd3ca` (`ctx_f493dad8ec7a`): diff leído entero, correcto. `Ranteck/ri-cuota` ya trae la rama de la feature; suite completa en
 `/tmp/claude-ri/ci-cuota-resultado.txt`. En verde: integrar y borrar worktree y rama, sin hacerlo mientras corre un caso desde ahí.
+- **caso-6** (`en_85bf9acb74b0`, 216 s), 17 archivos y 78 KB: 1 de 2 (`escape_plugins_compartidos` está en `intent/`, que Codex no recibe como cambio), ningún crítico, 7 importantes y
+  2 menores sin comprobar. 10 puntos de 5 h (63 a 53) y 1 de semana (53 a 52). Lista en `/tmp/claude-ri/ensayo/resp-6.txt`.
+
+**Ensayo aprobado.** Seis corridas, 4 de 4 fallas sembradas y ningún crítico falso (`integridad.py cuenta`). En total, 47 puntos de 5 h y 7 de semana.
+
+**Medición de cuota, integrada** (`19f59543`; `bcb71058` corrige el nombre del proveedor, que rompía `test_genai`). La suite completa dio 2521 corridas y esa sola falla; con el arreglo,
+su grupo y los tres archivos de integridad que tocan ese código, en verde.
+
+**Decisiones con lo medido**
+- Costo por parte: 17 / 3, lo más caro que se vio, en lugar de 14 / 2.
+- `TOPE_BYTES`: 240 000. La parte más grande que Codex leyó bien tenía 226 KB; 400 KB no se probó. De 169 merges de diciembre, 8 pasan de 250 KB.
+- Una reserva por parte: con una sola, una revisión de tres partes gastaba la cuota del Concilio (REQ-12). Una de tres partes pide la ventana casi entera; es raro.
+
+Lo hace un worker en `Ranteck/ri-costo`; encargo en `/tmp/claude-ri/arreglo-costo.md`.
