@@ -316,3 +316,16 @@ su rama hasta el OK de Denis, como pide el plan.
 
 **Al recibirlo:** comprobar cada hallazgo, `hallazgo revision --paso concilio`, corregir en `Ranteck/ri-paso-6`, correr `test_skill` y
 `test_integridad_textos`, y mandar la `pregunta:` a Denis con el texto exacto. Con el OK, integrar y seguir con el ensayo.
+
+## 2026-12-31 · concilio de los textos resuelto; espera el OK · sesión 6c2d8f7a-4f05-4d5a-a1e7-2c416afa34e1
+
+Los dos aprobaron con cambios (`r_c30b2e2683c0`, 0 críticos). De 17 hallazgos, 16 aplicados en `5db208c0` (`Ranteck/ri-paso-6`) y uno queda
+como riesgo: sin un run de supervisor no hay forma de aceptar ni saltear. Las 908 pruebas de los archivos que nombran estos textos, en verde.
+
+**Decisiones**
+- Un importante que resulta falso va `descartado` con su evidencia: el spec solo pide otra vía para los críticos.
+- Un suelto con `sueltos: no` se corre igual y no frena, como dice el intent.
+- Sin cuota rige `repartir`: en foco, la `pregunta:` es la de saltear; en segundo plano, espera la renovación sin preguntar (E158).
+
+**Espera:** `msg_e7c9d2250659`, con gate `gate_d673418555b2` en el paso 6. Con «a»: integrar `Ranteck/ri-paso-6`, completar el paso 6 y borrar su
+worktree. La regla de `reglas.md` se copia al `CLAUDE.md` global después del merge a `main`.
