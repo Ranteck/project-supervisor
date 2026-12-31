@@ -467,7 +467,7 @@ pedido a Codex, así que los casos ya corridos valen; su costo se mide aparte, c
 Las cuatro fallas sembradas, detectadas. Desde el caso 3 corre con `/tmp/claude-ri/ensayo/correr.sh <n>`, que lee la cuota real antes y después; `ver.py` muestra la respuesta.
 El 4 corre con el código de hoy; el 5 y el 6 esperan a `ri-cuota`, para que el registro ya guarde el costo medido.
 - **caso-4** (`en_ae38d7b7a149`, 235 s), cambio viejo de 21 archivos: 1 de 2 (vio `escape_aviso_perdido`, no `escape_pedido_negado`; no cuentan para el 3 de 4). Ningún crítico,
-  12 importantes confirmados, 1 menor y 1 sospecha, sin comprobar. 11 puntos de 5 h (91 a 80) y 2 de semana (58 a 56).
+  11 importantes confirmados, 1 menor y 1 sospecha, sin comprobar. 11 puntos de 5 h (91 a 80) y 2 de semana (58 a 56).
   Son sobre `preguntas-al-panel`, código que ya está en uso: al terminar el ensayo, pasarle la lista al supervisor; acá no se arreglan.
 - **caso-5** (`en_90728b38b6e3`, 277 s), 26 archivos y 226 KB de diff: 2 de 2, ningún crítico, 15 importantes y 1 menor sin comprobar. 17 puntos de 5 h (80 a 63) y 3 de semana (56 a 53),
   ya medidos por el programa. El caso 4 eran 118 KB. Lista en `/tmp/claude-ri/ensayo/resp-5.txt`.
@@ -489,3 +489,34 @@ su grupo y los tres archivos de integridad que tocan ese código, en verde.
 - Una reserva por parte: con una sola, una revisión de tres partes gastaba la cuota del Concilio (REQ-12). Una de tres partes pide la ventana casi entera; es raro.
 
 Lo hace un worker en `Ranteck/ri-costo`; encargo en `/tmp/claude-ri/arreglo-costo.md`.
+
+## 2026-12-31 · traspaso · sesión bb667bc1-4f73-451d-98a3-451d34ac2624
+
+**Estado.** Pasos 1 a 6 aceptados. Del 7: adversarios, revisiones, arreglos y ensayo real, hechos e integrados; el ensayo aprobó. Falta el arreglo del costo. Nada pusheado; nivel
+foco; sin preguntas abiertas. `main` no tiene commits que falten acá.
+
+**Activo:** `ctx_c8e8a7d3b56e` (`Ranteck/ri-costo`, Sonnet low): costo 17 / 3, tope de 240 000 y una reserva por parte. Encargo en `/tmp/claude-ri/arreglo-costo.md`.
+
+**Lo próximo**
+1. Al recibirlo: leer el diff (que ninguna reserva quede abierta ante un corte o una falla), traer la rama de la feature a `ri-costo`, suite completa con `partes.sh`, integrar y borrar
+   worktree y rama. Si nombra un número viejo en un texto aprobado, cambiarlo pide otro OK de Denis.
+2. Aceptar el paso 7 (`task_c111d72f6907`).
+3. `pruebas.py mirar --rama feat/revision-integridad` (hoy no frena nada), revisión de cierre contra el intent y prueba final, con los escenarios E159 a E163, sin correr todavía.
+4. Antes del merge: turno al supervisor; audits de Unslop e Impeccable y release fijado, porque `supervisar-orca/` cambió (copia de `medidas.py`).
+5. Después del merge: la regla de `reglas.md` al `CLAUDE.md` global (aprobada) y «Entrega y vuelta atrás» del plan. Pasar a modo `ensayo` y, más adelante, a `freno`, pide el OK de Denis.
+
+**Hallazgos abiertos, de otros intents.** Los casos 4 a 6 trajeron 38 hallazgos sobre commits viejos de `preguntas-al-panel` y `menos-tokens`, sin comprobar y sin mirar si `main` ya los
+arregló. Las respuestas están en `integridad/en_{ae38d7b7a149,90728b38b6e3,85bf9acb74b0}.json` de la carpeta de control. Acá no se arreglan: nombrarlos en el cierre como propuesta aparte.
+
+**Para repetir un caso:** `/tmp/claude-ri/ensayo/correr.sh <n> [worktree]`. Tras una corrida, `repartir` descuenta el costo estimado hasta la lectura siguiente (cada 5 minutos).
+
+**Sin verificar.** La unidad lanzada desde el servicio de `freno` en una corrida real; una revisión real de más de una parte; una corrida real de `correr` (el ensayo usa el mismo
+`ejecutar`, sin recibo).
+
+## 2026-12-31 · audits del plugin lanzados · sesión nueva tras el traspaso
+
+`ctx_5a0273f29aae` (Sonnet medium, solo lectura, en este worktree): `unslop-anything`, `unslop` e `impeccable` sobre `c55ae39d`, el contenido de `supervisar-orca/` ya fijado en el
+catálogo; encargo en `/tmp/claude-ri/audits.md`. `pruebas.py mirar` no frena nada. Sigue activo el arreglo del costo (`ctx_c8e8a7d3b56e`).
+
+**Audits aprobados, sin hallazgos** (`r_62391d6c44f1`). Comprobé que `traza`, el único que importa `medidas.py` en el plugin, no usa nada de lo agregado, y que `supervisar-orca/` es igual a lo
+fijado en el catálogo. Valen mientras esa carpeta no cambie. En el registro, el rango termina en `c55ae39d`, que es el commit del subtree y no uno de la rama; el rango real es `main...1ab2d066`.
