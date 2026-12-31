@@ -789,3 +789,24 @@ Run `run_9cf5e774de37`. **Plan aceptado por Denis:** `msg_4b736ad9d26b`, a (resp
 - **Lo próximo:** despachar el paso 1 con `repartir despachar … --parent task_5aa24a6d805d`. El brief le da al worker la ruta del plan y de los tests que ya fallan, y le repite que el cuarto punto no se
   describe en el repo, los commits ni los nombres de tests.
 - Sin preguntas abiertas, workers, despertadores ni procesos de fondo. Rama sin pushear.
+
+## 2026-12-30 · traspaso · sesión 26129e37-1ce3-4309-8880-1abd8c82bb3d · bot-avisos-perdidos
+
+Run `run_9cf5e774de37`. Pasos 1 (`task_5aa24a6d805d`) y 2 (`task_c23f9c54b55c`) aceptados; paso 3 (`task_05d50a86b660`) casi listo; paso 4 (`task_5cd12ab43725`) sin empezar. Rama sin pushear.
+
+- **Código:** los cuatro arreglos (`5fcf17a9`, `2febce54`, `e38945a0`, `6e49464e`) y los del paso 2 (`c66d1097` a `c35464a0`). `main` traído hasta `c1f15b3f` en `24680ede`.
+- **Orca 1.4.306** acepta `--retry-request` en `send` (leído en el código de esa versión, sin ejecutarla): la mínima no cambia.
+- **Pruebas:** `orca plugin test` 1169 de 1169 sobre `c35464a0`; después `supervisar-orca/` solo cambió en el README. Repo: 2176 corridas por partes; falló solo `test_catalogo.py`, por el release sin fijar, y pasa sobre
+  `289230a5`. Una salteada: pytest no está en la caché de `uv`.
+- **Adversario** (`r_55050b3a411d`) y `/code-review medium` (`r_8007bb4aa055`): un aviso pendiente podía salir cuando ya no correspondía; arreglado con sus tests. En 203 secuencias al azar comparadas, el código anterior
+  falla en 12 y el nuevo en 6: cinco fallan igual en el anterior y en la 287 también perdía un comentario, sin que la prueba lo notara.
+- **Audits** (`r_883cae1f1764`): `impeccable` aprobado; `unslop` y `unslop-anything`, aprobados con cambios del README, aplicados en `51761d7f`.
+- **Release fijado** en `289230a5`: `commit` `81abe2ff`, `contentHash` `19de62ef…`. Si `supervisar-orca/` cambia, se fija de nuevo.
+- **Falta del paso 3:** la entrega del revisor de pruebas (`ctx_c7e8a91af2b7`, `task_b9f6421aca13`). `pruebas.py mirar` frena por `adversario-mismo-item.test.ts` y `worker.test.ts`. Si las da por legítimas:
+  `pruebas.py destrabar --worker ctx_c7e8a91af2b7` y `mirar` de nuevo.
+- **Riesgos aceptados:** un aviso que Orca rechaza siempre se reintenta cada minuto hasta que vence la marca; el cierre de Reintentar puede salir dos veces (a propósito); un comentario puede llegar dos veces si la pregunta se
+  reabre; si se contesta en los dos ítems, el aviso no dice que una respuesta no se aplicó.
+- **A proponer a Denis al cerrar, como trabajo aparte** (todo previo a este arreglo): un ítem repetido que queda pidiendo respuesta a una pregunta ya cerrada; una respuesta que se pierde sin aviso si Orca rechaza el aviso justo
+  cuando llega la repregunta; los comentarios en el ítem viejo después de Reintentar una repregunta. «REQ-4: the notice comes back after 3 minutes with no other event» falló una vez sobre el código sin cambios.
+- **Limpieza al cerrar:** worktree y rama `Ranteck/bot-avisos-adversario` (commit local `45125111`, sin mergear ni pushear: borrarla pide el OK de Denis) y las pestañas de los workers del run.
+- **Falta comprobar en el uso real:** un corte de verdad y dos ítems de la misma pregunta.
