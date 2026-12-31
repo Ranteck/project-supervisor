@@ -1,0 +1,5 @@
+flowchart LR
+    A["Merging<br/>product code"] --> P["Goes through"]:::ok
+    B["Merging a change<br/>to skills, hooks<br/>or CLAUDE.md"] --> Q["Refused until<br/>you approve that<br/>exact change"]:::no
+    C["Merging a change<br/>that edits or<br/>deletes tests"] --> R["Refused until the<br/>plan lists it or another<br/>agent clears it"]:::no
+    D["Deleting an<br/>unmerged<br/>remote branch"] --> S["Refused"]:::no

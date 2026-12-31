@@ -1,0 +1,5 @@
+flowchart TB
+    T["Medium task: needs 20%<br/>of a five-hour quota"] --> C["Claude Sonnet:<br/>12% left"]
+    C -->|too low| X["Codex:<br/>64% left"]
+    X -->|enough| W["Codex gets<br/>the task"]:::ok
+    X -.->|if it were too low| G["Antigravity<br/>would be next"]

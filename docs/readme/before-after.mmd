@@ -1,0 +1,9 @@
+flowchart TB
+    subgraph After
+        direction TB
+        B1["10:40<br/>The agent asks<br/>and stops"] --> B2["10:41<br/>The question is<br/>on your phone"]:::you --> B3["10:46<br/>You tap<br/>an answer"]:::you --> B4["Stopped for<br/>6 minutes"]:::ok
+    end
+    subgraph Before
+        direction TB
+        A1["10:40<br/>The agent asks<br/>and stops"] --> A2["You are<br/>working in<br/>another tab"]:::you --> A3["13:00<br/>You open its tab<br/>and answer"]:::you --> A4["Stopped for<br/>2 h 20 min"]:::no
+    end

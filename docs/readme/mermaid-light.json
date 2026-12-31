@@ -1,0 +1,36 @@
+{
+  "theme": "base",
+  "look": "classic",
+  "layout": "dagre",
+  "htmlLabels": false,
+  "themeVariables": {
+    "fontFamily": "Arial, Helvetica, sans-serif",
+    "fontSize": "16px",
+    "primaryColor": "#f6f8fa",
+    "primaryTextColor": "#1f2328",
+    "primaryBorderColor": "#818b98",
+    "nodeTextColor": "#1f2328",
+    "lineColor": "#59636e",
+    "textColor": "#1f2328",
+    "titleColor": "#1f2328",
+    "clusterBkg": "transparent",
+    "clusterBorder": "#d1d9e0",
+    "edgeLabelBackground": "#ffffff"
+  },
+  "themeCSS": ".you rect,.you path,.you polygon{fill:#ddf4ff!important;stroke:#0969da!important}.you text,.you tspan{fill:#0a3069!important}.ok rect,.ok path,.ok polygon{fill:#dafbe1!important;stroke:#1a7f37!important}.ok text,.ok tspan{fill:#116329!important}.no rect,.no path,.no polygon{fill:#ffebe9!important;stroke:#cf222e!important}.no text,.no tspan{fill:#82071e!important}.edgeLabel rect,.edgeLabel .background,.labelBkg{fill:#ffffff!important;opacity:1!important}",
+  "flowchart": {
+    "htmlLabels": false,
+    "useMaxWidth": false,
+    "curve": "linear",
+    "wrappingWidth": 220,
+    "nodeSpacing": 12,
+    "rankSpacing": 26,
+    "padding": 8,
+    "diagramPadding": 2,
+    "subGraphTitleMargin": {
+      "top": 4,
+      "bottom": 6
+    },
+    "minNodeWidth": 40
+  }
+}
