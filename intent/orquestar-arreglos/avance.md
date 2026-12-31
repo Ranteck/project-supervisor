@@ -24,3 +24,13 @@ Las tres salieron sin gate: no hay tarea creada que frenen.
 **Medición propia:** guiones y muestra en `.git/supervisar/consultas/orq-orquestar-arreglos-medir/` de la carpeta principal (local, no publicar; leen de `/tmp/oa-med`).
 
 **Lo próximo:** con el plan aprobado, marcar `Estado: aceptado`, crear los pasos, traspasar a medium y despachar el worker en xhigh. Pedir turno al supervisor antes de tocar `main`; `fix/estado-permiso-archivado` también cambia `orquestador.md`.
+
+## 2026-12-31 · encargo de Fable que se cruza con el plan
+El supervisor avisó (`msg_e5dcbcce4229`) que Fable le pasó sus cinco cambios como aprobados (`msg_7e97520e5baa`; Denis: «Dale y pásale al supervisor»). El trabajo sigue acá y no se aplica nada todavía. Ese «Dale» no contesta las tres preguntas abiertas.
+
+**Comparación con `textos.md`:**
+- Cambios 1, 3, 4 y 5: mismo contenido; `textos.md` no cambia. El 1 y el 5 de acá suman los comandos exactos y el permiso de `curl` a una carpeta temporal.
+- Cambio 2: se contradice con A5 y B1. Fable: corre los checks quien lanzó, y el `verificador` solo con salidas largas o varios en paralelo. Acá: siempre el `verificador` (`msg_1dcdf9ae3f05`, b). El supervisor le preguntó a Denis cuál vale.
+
+**Si vale el de Fable:** se reescriben A5 (también el README y `orquestador.md`), la enmienda A7, las filas y metas de checks del plan; B1 no va, se retira `msg_c28b1b63562f`, y B2 pasa a proponer un texto. A6 (salida guardada) sirve en los dos casos. El plan cambiado se vuelve a presentar con `reemplaza a msg_8471526b975f`, aunque ya tenga una «a».
+**Si vale la respuesta b:** el plan queda como está.
