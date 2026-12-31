@@ -52,6 +52,8 @@
 | 16 | los títulos de tarea llegan al panel sin filtro de secretos, solo sin caracteres de control y recortados | código | 2 | 2 | 2 | intent/observabilidad-panel/ | — |
 | 16 | test_estado falla al cruzar las 00:00 UTC: EstadoTest.DAY se calcula al importar; calcularlo al usarlo | pruebas | 2 | 2 | 2 | intent/guardia-celular/ | — |
 | 16 | adversario-panel.test.tsx:671 pasa su tope de 5 s con la PC cargada | pruebas | 2 | 2 | 2 | intent/preguntas-por-canal/ | — |
+| 16 | Bot de Orca: con un corte o una demora de más de 10 minutos, más Reintentar, puede quedar un segundo ítem que se lee cuando su pregunta ya se cerró; sigue pidiendo respuesta y lo que se conteste ahí se pierde sin aviso (bot-avisos-perdidos, 2026-12-30; visto solo en simulación) | código | 3 | 1 | 2 | intent/ | — |
+| 16 | Bot de Orca: si se contesta justo cuando llega la repregunta y Orca rechaza el aviso, esa respuesta se pierde sin aviso; de los tres casos de bot-avisos-perdidos es el primero a arreglar, porque no necesita Reintentar (2026-12-30; visto solo en simulación) | código | 3 | 1 | 2 | intent/ | — |
 | 15 | «Modelo y effort por rol» de metricas lista modelos y efforts por separado; que el orquestador corrió en Fable xhigh solo se ve emparejado en Turnos (los 20 más caros), así que una sesión Fable xhigh barata no aparece | código | 2 | 1 | 1 | intent/ | — |
 | 15 | README de supervisar-orca: la barra de estado también cuenta conflictos; la tabla de permisos no dice todos los usos de settings:own, storage:own y terminal:send; y al tocar una opción con otra pregunta en cola el panel avanza antes de confirmar y no avisa (REQ-13) | documentación | 2 | 1 | 1 | intent/panel-auditoria/ | — |
 | 15 | supervisar: en foco, cada pregunta: que elige entre alternativas marca una opción con (recomendada); las de aprobación y los frenos no. Después del merge de segundo-plano y con OK de Denis | documentación | 2 | 1 | 1 | intent/archivo/supervisor-a-pedido/ | — |
@@ -78,6 +80,7 @@
 | 12 | El interruptor de canales del panel tarda 4 a 10 s en mostrar el cambio: espera una lectura completa de estado (medido el 2026-12-27); que cambie en el acto y la lectura llegue después | código | 2 | 1 | 2 | intent/canales/ | intent/menu-canales/intent.md |
 | 12 | Orca despierta al supervisor con cada pregunta: o decisión: que él mismo manda a su run: un turno de más por envío, sin opción de send que lo evite (visto el 2026-12-28 en dos proyectos) | código | 2 | 1 | 2 | intent/ | — |
 | 12 | un PR frenado no entra en la cuenta hasta correr mirar --rama | código | 2 | 1 | 2 | intent/tests-tocados/ | — |
+| 12 | Bot de Orca: después de Reintentar una repregunta que igual llegó tarde, los comentarios hechos en el ítem viejo se pierden sin aviso (bot-avisos-perdidos, 2026-12-30; visto solo en simulación) | código | 2 | 1 | 2 | intent/ | — |
 | 10 | La plantilla de prueba final no dice desde dónde se corre orca plugin check (va en supervisar-orca, no en la raíz) | documentación | 1 | 1 | 1 | intent/ | — |
 | 10 | README.md:58 de la raíz dice Orca >=1.4.260 y el manifiesto de supervisar-orca pide 1.4.306 | documentación | 1 | 1 | 1 | intent/panel-auditoria/ | — |
 | 10 | Antigravity no puede certificarse dentro de aislado (necesita D-Bus y Secret Service): queda fuera como ejecutor en segundo plano | infraestructura | 3 | 2 | 4 | intent/segundo-plano/ | — |

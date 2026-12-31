@@ -823,5 +823,9 @@ Run `run_9cf5e774de37`. Pasos 1 (`task_5aa24a6d805d`) y 2 (`task_c23f9c54b55c`) 
 
 - **Merge:** `fb71ed40779ed7efef85a155b4f56983311bbf18` (previo) → `95c74d34e862287c01653ed6e6a8669d595f09e7` (nuevo), publicado.
 - **Plugin:** update y restart a las 22:04. El `contentHash` instalado es el del release (`19de62ef…`) y la primera lectura completa del bot con el worker nuevo terminó en `success`, sin errores.
-- **Preguntas abiertas:** `msg_d14a9755b705` (qué hacer con las tres fallas previas) y `msg_1d31ff2eca5c` (borrar `Ranteck/bot-avisos-adversario` y su carpeta), cada una con su gate en el paso 4.
-- **Falta:** ver `chequeos` de GitHub sobre `95c74d34`, aplicar las respuestas, subir este registro, borrar el worktree y la rama `fix/bot-avisos-perdidos` y mandar el `cierre:`.
+- **Chequeos de GitHub:** `chequeos` y `Sincronizar espejos` terminaron en `success` sobre `95c74d34`.
+- **Fallas previas:** Denis pidió consultar a otro modelo y, si estaba de acuerdo, cerrar (`msg_189d7cb9850a`). Antigravity (`gemini-helium-high`, `ctx_603dd1eb7bad`) leyó el código y está de acuerdo
+  (`msg_f15f9279a825`): ninguno de los tres casos se da en el uso normal. Quedaron en `intent/deuda.md`.
+- **Limpieza:** borrados `Ranteck/bot-avisos-adversario` y su carpeta, con el OK de Denis (`msg_9f1070299e99`, a). Sus pruebas quedaron, solo en esta PC, en
+  `.git/supervisar/bot-avisos-perdidos-tests/adversario-avisos-perdidos.test.ts`.
+- **Falta comprobar en el uso real:** un corte de verdad y dos ítems de la misma pregunta.
