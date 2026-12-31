@@ -136,3 +136,13 @@ La salida en tres grupos (REQ-10), que el plan pone en el paso 3, la hace el 5: 
 
 **Pruebas que faltaban de los pasos 1 y 2.** `tests/ci.py` sobre las otras carpetas, repetido después de `be31342f` (solo cambiaron
 documentos): 202 corridas, 0 fallas. Queda excluido `tests/plugin.sh`, como siempre.
+
+## 2026-12-30 · paso 3 entregado, sin aceptar; `reservar` y `cerrar` en `main` · sesión 65d88d3d-ae18-4749-aede-cc706c46c63d
+
+`run_060216e23e36` avisó que están en `main` (`736adb68`). `main` quedó traída en `9ad30e71` y la corrida sigue ese contrato: el paso 7 ya
+no espera a nadie. En las corridas reales, usar el script de la carpeta principal o de un worktree con ese merge: una copia vieja de
+`repartir` no ve las reservas.
+
+Paso 3 (`ea5e7428`, rama `Ranteck/ri-paso-3`): leí el código entero y cumple la interfaz. Quedan tres arreglos, que van juntos con los del
+paso 5: los textos para Denis de `pedir aceptar` y `pedir saltear` no dicen claro qué pasa con «a»; `_ultima_pasada_activa` es copia de la
+de `integridad_correr.py`; y un test supone que `integridad_medir.py` no existe.
