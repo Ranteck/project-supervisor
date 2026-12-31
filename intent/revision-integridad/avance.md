@@ -400,3 +400,50 @@ Codex lee la rama entera.
 **Integrado** `4d980a20` con `217434e8`: suite completa, 2475 corridas, 0 fallas. Worktrees y ramas de los arreglos, borrados. Riesgo aceptado: si el
 defecto se arregló en otro archivo y la rama entró con squash, Codex puede volver a preguntar por ese crítico a otra rama que toque esas rutas.
 Corre `/pr-review-toolkit:review-pr tests errors comments types` antes del ensayo, por si un arreglo cambia el pedido que se mide.
+
+## 2026-12-31 · pr-review-toolkit recibido y comprobado
+
+Rango `67545337..95a9cdfa`, cuatro revisores en Sonnet: ningún crítico en el código. Los hallazgos están en el registro con su desenlace. Dos arreglos en paralelo, los dos
+en Sonnet low: `ctx_b7b786a562c5` (`Ranteck/ri-arreglo-pr`, encargo `/tmp/claude-ri/arreglo-pr.md`) y `ctx_89fbdd0e81f8` (`Ranteck/ri-huecos`, solo pruebas nuevas,
+`/tmp/claude-ri/huecos.md`). Corregidas a mano las tres decisiones donde no decían lo que hace el código.
+
+**Antes del ensayo** hace falta integrar los puntos 1 y 2 de `arreglo-pr.md` (el worker avisa con «1 y 2 listos»): sin ellos, una corrida que falla gasta
+cuota y no deja la causa ni el consumo. `codex exec --help` (0.180.0) tiene todas las opciones que usa la corrida.
+
+**Riesgos aceptados**
+- Si la corrida se corta justo entre anotar la revisión y volver a anotar un aplazo hecho mientras corría, ese aplazo queda cubierto sin leerse.
+- Repetir un caso del ensayo y no juzgarlo deja contar el resultado anterior: al repetir, cerrar siempre con `--cerrar`.
+- Dos intents tocados con el mismo número de REQ comparten el veredicto.
+- Dos detalles falsos en textos ya aprobados, sin efecto en el uso: el README dice que el consumo se mide «in that trial» (también cuentan las
+  revisiones), y `segundo-plano.md` no nombra `alcance` entre lo que no va por el servicio. Van en el próximo cambio de textos que apruebe Denis.
+
+## 2026-12-31 · traspaso · sesión eb0b5e8d-b37f-4ea2-8f8c-7acc2af9f160
+
+**Estado.** Pasos 1 a 6 aceptados. Integrados: arreglo del code-review, críticos entre ramas y las pruebas que faltaban (`ca941469`: diff leído, 9 pruebas en verde
+sobre la rama integrada). Nada pusheado; nivel foco; sin preguntas abiertas.
+
+**Activo:** `ctx_b7b786a562c5` (`Ranteck/ri-arreglo-pr`, sale de `95a9cdfa`, sin las pruebas de `ca941469`). Manda «1 y 2 listos» con el SHA de un primer commit y después el resto.
+
+**Lo próximo**
+1. Con «1 y 2 listos»: leer ese diff, correr `test_integridad*.py` con él e integrar ese commit. Eso habilita el ensayo.
+2. Ensayo real, uno por vez, como dice «Ensayo real, desde las 04:20»: primero `repartir cuotas` (Codex renueva a las 04:08), sin otra sesión de Codex.
+   Mientras corre, no lanzar workers ni concilios con Codex. Si queda `por_juzgar`, cerrarlo con `--cerrar`.
+3. Con el resto de `ri-arreglo-pr`: leer el diff, traer las pruebas nuevas, suite completa con `partes.sh`, integrar, borrar worktree y rama. El punto 5
+   (aplazos) cambia qué recibos valen: mirarlo con cuidado. No integrarlo en medio de un caso del ensayo.
+4. Después, los pasos 4 a 6 del traspaso anterior (`pruebas.py mirar`, revisión de cierre, prueba final con E159 a E163, turno al supervisor, audits de Unslop
+   e Impeccable, release fijado, regla al `CLAUDE.md` global). El 3 (pr-review-toolkit) ya está hecho: `r_1c6b14a4a6aa`.
+
+**Sin verificar.** Una corrida real de `codex exec`, que sus eventos traigan la cuota y que acepte el esquema de respuesta; la unidad lanzada desde el servicio de
+`freno`. La suite completa no corrió sobre `ca941469` integrado.
+
+## 2026-12-31 · puntos 1 y 2 de `ri-arreglo-pr` integrados · sesión bb667bc1-4f73-451d-98a3-451d34ac2624
+
+`6f8dde93`, integrado en `5f8400d2`: diff leído entero; las 272 pruebas de `test_integridad*.py` en verde sobre la rama integrada. La suite completa corre con el
+resto del arreglo. El ensayo queda habilitado: despertador a las 04:21, Codex renueva a las 04:08 (a las 03:44 tenía 33 % libre de la ventana de 5 h y hacen falta 59 %).
+
+**Resto del arreglo** `0af30be0` (puntos 3 a 10): diff leído entero; suite del worker, 2500 corridas y 0 fallas. Sin integrar: al revisar el punto 5 reproduje que un
+cambio aplazado, revertido y vuelto a aplicar igual entra sin revisión y no queda pendiente. Lo arregla `ctx_249c1631e7ac` (Sonnet low, misma rama
+`Ranteck/ri-arreglo-pr`); encargo en `/tmp/claude-ri/arreglo-reaplicado.md`. No cambia el pedido a Codex: el ensayo corre sin esperarlo. Al recibirlo: diff,
+traer la rama de la feature, `partes.sh` completa e integrar entre dos casos del ensayo.
+
+**Aceptado del worker:** stderr se omite entero si parece traer una credencial, aunque a veces oculte de más.

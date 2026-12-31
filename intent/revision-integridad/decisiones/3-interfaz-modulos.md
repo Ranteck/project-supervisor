@@ -35,8 +35,8 @@ pasa los argumentos.
   `requisitos` no cambió. Un aplazo deja de estar pendiente con la primera `completa` posterior de su intent que trae la ruta.
 - **Rama al día:** `correr` rechaza si la principal no es ancestro de la rama. Así lo revisado, el CI y las citas son del mismo commit
   que entra.
-- **Pasada:** es la siguiente de la última `completa` del mismo intent (en un suelto, de la que comparte alguna ruta) mientras su
-  `commit` no sea ancestro de la principal. `fallida`, `sin_cuota` e `incompleta` no suman pasada. `lista` va siempre entera, aunque
+- **Pasada:** es la siguiente de la última `completa` del mismo intent (en un suelto, de la que comparte alguna ruta y cuyo commit
+  está en la historia de la rama) mientras no haya entrado en la principal, como commit o como contenido. `fallida`, `sin_cuota` e `incompleta` no suman pasada. `lista` va siempre entera, aunque
   Codex lea solo la diferencia; una ruta que salió de la lista va en la diferencia como vuelta a su contenido anterior.
 - **Sin repetir:** si lo que entra ya tiene un recibo que vale y no hay críticos abiertos, `correr` lo dice y no gasta cuota.
 - **Citas:** pueden ser de cualquier archivo del commit, no solo de la parte. La cita tiene que existir en el archivo; si está en otra

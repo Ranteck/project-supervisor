@@ -23,8 +23,9 @@ Una línea JSON por evento, escrita con `control.agregar`. `lista` es `[[ruta, a
 
 `consumo`: `entrada`, `cache`, `salida`, `antes` y `despues` (`{"5h", "semana"}`), `cortada`, `otra_sesion`.
 
-Vale el último `modo` y el último `critico` de cada `id`. Una línea inválida frena en `freno`, como en `pruebas-tocadas.jsonl`; con
-el modo en apagado o ensayo, avisa y deja pasar. Sin archivo, el modo es apagado.
+Vale el último `modo` y el último `critico` de cada `id`; para saber si un suelto `arreglado` sigue abierto en una rama cuentan todos sus
+cierres (`abierto_en`). Una línea inválida frena en `freno`, como en `pruebas-tocadas.jsonl`; con
+el modo en apagado o ensayo, avisa y deja pasar, salvo que no haya un `modo` legible y la línea pueda ser uno. Sin archivo, el modo es apagado.
 
 ## Descartada
 Sumar eventos a `pruebas-tocadas.jsonl`: las versiones instaladas de `pruebas.py` rechazan una línea que no conocen y frenarían
