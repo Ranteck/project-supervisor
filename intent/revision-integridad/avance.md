@@ -517,3 +517,6 @@ arregló. Las respuestas están en `integridad/en_{ae38d7b7a149,90728b38b6e3,85b
 
 `ctx_5a0273f29aae` (Sonnet medium, solo lectura, en este worktree): `unslop-anything`, `unslop` e `impeccable` sobre `c55ae39d`, el contenido de `supervisar-orca/` ya fijado en el
 catálogo; encargo en `/tmp/claude-ri/audits.md`. `pruebas.py mirar` no frena nada. Sigue activo el arreglo del costo (`ctx_c8e8a7d3b56e`).
+
+**Audits aprobados, sin hallazgos** (`r_62391d6c44f1`). Comprobé que `traza`, el único que importa `medidas.py` en el plugin, no usa nada de lo agregado, y que `supervisar-orca/` es igual a lo
+fijado en el catálogo. Valen mientras esa carpeta no cambie. En el registro, el rango termina en `c55ae39d`, que es el commit del subtree y no uno de la rama; el rango real es `main...1ab2d066`.
