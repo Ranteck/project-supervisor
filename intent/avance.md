@@ -810,3 +810,11 @@ Run `run_9cf5e774de37`. Pasos 1 (`task_5aa24a6d805d`) y 2 (`task_c23f9c54b55c`) 
   cuando llega la repregunta; los comentarios en el ítem viejo después de Reintentar una repregunta. «REQ-4: the notice comes back after 3 minutes with no other event» falló una vez sobre el código sin cambios.
 - **Limpieza al cerrar:** worktree y rama `Ranteck/bot-avisos-adversario` (commit local `45125111`, sin mergear ni pushear: borrarla pide el OK de Denis) y las pestañas de los workers del run.
 - **Falta comprobar en el uso real:** un corte de verdad y dos ítems de la misma pregunta.
+
+## 2026-12-30 · cierre del paso 3 · sesión e2842a16-3236-4771-84b6-c9ffcc2c4484 · bot-avisos-perdidos
+
+- **Revisión de pruebas** (`ctx_c7e8a91af2b7`, `r_f57aa89b53ec`): los dos archivos tocados son legítimos; `destrabar` y `mirar` salen bien. Riesgo menor aceptado (`h_61c49031f4e3`): una prueba nueva dice que Orca
+  rechaza siempre y solo simula un rechazo.
+- **Suites del repo** sobre `ed679d6f`, con `main` traído: 2222 corridas en seis partes, 0 fallas, 1 salteada (pytest no está en la caché de `uv`). Es todo lo que tiene `main` (`fb71ed40`).
+- **Suite del plugin:** 1169 de 1169 en la segunda corrida del revisor, sobre el mismo contenido que se instala. La primera, con la PC cargada, dio 1168 sin fallas y no quedó anotado cuál faltó.
+- **Turno de `main`:** `msg_e2b5a384b173`. `freno comprobar`: no requiere permiso.
