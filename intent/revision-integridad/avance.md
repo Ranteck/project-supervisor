@@ -512,3 +512,8 @@ arregló. Las respuestas están en `integridad/en_{ae38d7b7a149,90728b38b6e3,85b
 
 **Sin verificar.** La unidad lanzada desde el servicio de `freno` en una corrida real; una revisión real de más de una parte; una corrida real de `correr` (el ensayo usa el mismo
 `ejecutar`, sin recibo).
+
+## 2026-12-31 · audits del plugin lanzados · sesión nueva tras el traspaso
+
+`ctx_5a0273f29aae` (Sonnet medium, solo lectura, en este worktree): `unslop-anything`, `unslop` e `impeccable` sobre `c55ae39d`, el contenido de `supervisar-orca/` ya fijado en el
+catálogo; encargo en `/tmp/claude-ri/audits.md`. `pruebas.py mirar` no frena nada. Sigue activo el arreglo del costo (`ctx_c8e8a7d3b56e`).
