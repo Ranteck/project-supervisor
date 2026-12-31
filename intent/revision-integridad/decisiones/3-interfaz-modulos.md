@@ -21,7 +21,7 @@ su cuenta. Un commit puede ser también un árbol.
 | `repetidas(lista) -> dict` | lo que no hace falta leer y la ruta que lo cubre: el mismo par (anterior, nuevo), o un archivo nuevo cuyo contenido ya se leyó |
 | `tamano(lista) -> int` | suma de `diff`, sin lo que omite `repetidas` |
 | `criticos(eventos) -> dict` | el último `critico` de cada `id` |
-| `TOPE_BYTES` | 400_000 |
+| `TOPE_BYTES` | 240_000, por parte; la más grande que leyó Codex en el ensayo tenía 226 KB |
 
 `integridad_correr.correr(rama, intent=None, pedido=None) -> int` da 0, 4 o 1. `integridad.py correr` la importa recién ahí y le
 pasa los argumentos.

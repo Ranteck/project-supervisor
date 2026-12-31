@@ -34,9 +34,11 @@ de hoy corta a los 150 s. La copia entra como datos, sin las instrucciones del p
 **Modo por repo.** Apagado, ensayo o freno; apagado por defecto. Un revert pasa. Se llama en los cuatro sitios de
 `check_touched_tests`, antes de gastar el permiso.
 
-**Cuota.** El script no guarda umbrales: `repartir reservar` antes y `repartir cerrar` después. El contrato es
-`1-interfaz-integridad.md` de `intent/reparto-por-margen/decisiones/`, con el spec ya aceptado. Hoy pide 59 puntos libres de
-5 h y 9 de semana, 45 y 7 de ellos para el Concilio: entran unas 3 revisiones por ventana. Se corrige con el ensayo.
+**Cuota.** El script no guarda umbrales: una `repartir reservar` por parte antes de llamar a Codex y un `repartir cerrar` por
+cada una después; si una no sale, se anulan las anteriores y no corre. El contrato es `1-interfaz-integridad.md` de
+`intent/reparto-por-margen/decisiones/`, con el spec ya aceptado. Cada parte cuesta 17 puntos de 5 h y 3 de semana, lo más caro que midió
+el ensayo. Una parte pide 62 y 10 libres, 45 y 7 de ellos para el Concilio; dos, 79 y 13; tres, 96 y 16. Entran unas 3 revisiones de una
+parte por ventana.
 
 **Permisos de la corrida.** Probado una vez con `codex exec` 0.180.0 (30/12, Astra en low): con el perfil de permisos de
 `propuesta.md`, `--ignore-user-config` y `project_doc_max_bytes=0` lee la copia, no ve archivos de afuera, no escribe, no tiene

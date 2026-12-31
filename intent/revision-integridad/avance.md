@@ -520,3 +520,11 @@ catálogo; encargo en `/tmp/claude-ri/audits.md`. `pruebas.py mirar` no frena na
 
 **Audits aprobados, sin hallazgos** (`r_62391d6c44f1`). Comprobé que `traza`, el único que importa `medidas.py` en el plugin, no usa nada de lo agregado, y que `supervisar-orca/` es igual a lo
 fijado en el catálogo. Valen mientras esa carpeta no cambie. En el registro, el rango termina en `c55ae39d`, que es el commit del subtree y no uno de la rama; el rango real es `main...1ab2d066`.
+
+## 2026-12-31 · arreglo del costo recibido
+
+`39ba9f37` (`ctx_c8e8a7d3b56e`): diff leído entero, correcto. Costo 17 / 3, tope de 240 000 y una reserva por parte. Los mínimos de Codex para los workers suben con él: 73 / 12, 79 / 13 y
+90 / 15 según el nivel. Ningún texto aprobado nombra un número viejo; el plan sí (400 000 y una sola reserva) y vale esto. Corregidas las decisiones 1 y 3.
+La suite completa corre sobre la rama unida (`/tmp/claude-ri/ci-costo-resultado.txt`). En verde: integrar, borrar worktree y rama, aceptar el paso 7.
+
+**Riesgo aceptado:** si matan a `repartir` a mitad de una reserva, puede quedar abierta hasta que venza la ventana de 5 h. Solo retrasa otra corrida.
