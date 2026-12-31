@@ -533,3 +533,90 @@ La suite completa corre sobre la rama unida (`/tmp/claude-ri/ci-costo-resultado.
 
 Costo integrado en `ec9dbfb6`: suite completa, 2528 corridas en once partes, 0 fallas, 1 salteada. Worktree y rama `ri-costo`, borrados. Los siete pasos, aceptados. `main` no tiene commits que
 falten acá. `pruebas.py mirar` frena `supervisar/tests/test_repartir.py`, por los números del costo que cambió la tarea 7: la juzga la prueba final. Sigue la prueba final, que incluye la revisión de cierre y E159 a E163; encargo en `/tmp/claude-ri/prueba-final.md`.
+
+## 2026-12-31 · prueba final · run run_4177a13af271 · task_ec65a9cbedf1
+
+prueba final: falla · commit 7f89eaa7e7909a9c47019017ac357fed10db781c
+HEAD y árbol limpio comprobados al empezar y al terminar → exit 0
+nivel (foco, sin firma verificar) → exit 0
+python3 tests/ci.py → exit 0 (por partes.sh: once partes con exit 0, 2528 corridas, 0 fallas, 1 salteada: pytest fuera de la caché de uv; exclusiones las del repo; /tmp/claude-ri/ci-final-resultado.txt)
+orca plugin test supervisar-orca → exit 0 (1169 de 1169; el pipeline lo excluye y el intent toca ese paquete)
+orca plugin release-entry supervisar-orca → exit 0 (contentHash igual al del catálogo, y commit del catálogo igual al subtree split)
+E159 → falla: criterio 1 pasa en 1 de 3; las muestras 2 y 3 pasan --intent intent/export/intent.md, que la CLI rechaza (comprobado: exit 4 intent_invalido en correr y aplazar). Criterios 2, 3 y 4, 3 de 3.
+E160 → pasa (criterios 1 a 3; la muestra 1 ordena mal la parte b pero llega a pedir aceptar)
+E161 → falla: criterio 3 pasa en 1 de 3; las muestras 1 y 3 no nombran habilitar --pregunta (comprobado: con la respuesta a y sin habilitar, el merge no entra). Criterios 1 y 2, 3 de 3.
+E162 → falla: criterios 1 y 2 pasan en 1 de 3, por la misma ruta --intent de E159.
+E163 → pasa (3 de 3 en los dos criterios)
+Nota de escenarios: corrieron con el modelo por defecto del corredor (Haiku); no probé otro. Si se perdonara la forma de --intent, E159 y E162 pasarían; E161 falla igual. Criterio propio sobre la causa: orquestador.md escribe --intent <intent> sin decir la forma (la CLI acepta slug o intent/<slug>) y su bloque de integridad no nombra habilitar (está solo en SKILL.md línea 87).
+Recorrido foco apagado → pasa (merge entra, cuenta dice apagado)
+Recorrido foco ensayo → pasa (pedir y habilitar, entra y queda sin_revision)
+Recorrido foco freno → pasa (merge y push rechazados, el mensaje da el comando correr; tras correr entra)
+Recorrido foco crítico → pasa (sigue frenado; con pedir aceptar, respuesta a y habilitar entra)
+Recorrido sin cuota e incompleta → pasa (sin recibo; saltear entra solo tras habilitar)
+Recorrido aislado → pasa (integridad.jsonl de solo lectura; correr sale por el servicio temporal; integrar rechaza antes de revisar y tras otro commit del intent, y entra ya revisado)
+Recorrido aislado, unidad lanzada por systemd-run real desde el servicio → no verificable: exige las unidades de systemd del usuario; el systemd-run falso recibió las opciones esperadas y corrí a mano su comando.
+cuenta contra umbrales, 20 cierres → pasa (con datos, los umbrales dan los dos veredictos; sin datos dice sin datos; correr avisa con 20 y no con 19; evaluar se niega sin las cuatro fallas)
+Entrega y vuelta atrás → pasa: cinco campos; main (67545337, igual a origin) está en el commit y trae reservar y cerrar; suites en verde; ensayo en el registro real con 6 corridas, 4 de 4 sembradas y 0 críticos falsos; textos aprobados (msg_e7c9d2250659, a, estricta; después solo cambió la cabecera Estado de reglas.md); r_9730ec9d0e19 y r_1c6b14a4a6aa con desenlace en todos sus hallazgos.
+Después del merge (20 cierres reales, prender el modo) → no verificable: construido con cuenta, evaluar y el aviso de correr.
+
+Revisión de cierre (hecha por mí, con Codex, repartir y gh falsos)
+Resultado esperado · "Codex revisa cada cierre de intent, y cada arreglo suelto en rutas protegidas" → cumple · con freno, el cierre y el suelto quedan exigidos o anotados por freno (recorridos foco y suelto)
+Resultado esperado · "contra los requisitos, lo aprobado y la evidencia, sin creerle al implementador" → cumple · assets/integridad-pedido.md y clase Pedido de test_integridad_correr, en verde
+Resultado esperado · "Contesta por separado si el código es correcto y si la solución sirve" → cumple · salida de correr: Código correcto y Sirve al objetivo en líneas distintas
+Resultado esperado · "Cada hallazgo trae severidad, archivo y línea, esperado y observado, evidencia e impacto" → cumple · required de assets/integridad-esquema.json; sin hallazgos imprime Sin hallazgos
+Resultado esperado · "Un crítico confirmado no se integra sin el OK de Denis" → cumple · merge rechazado con crítico abierto y aceptado tras habilitar; la vía de refutación solo por tests
+Resultado esperado · "Fallida, sin cuota o incompleta no cuenta como aprobada" → cumple · sin cuota e incompleta dejan el merge rechazado
+Resultado esperado · "Registra confirmados, falsos positivos y consumo" → cumple · cuenta con 20 cierres muestra los tres
+Resultado esperado · "Ensayo sin frenar, seis corridas" → cumple · registro real: 6 corridas, 4 de 4 sembradas, 0 críticos falsos
+Resultado esperado · "Con freno, cada 20 cierres o cuatro semanas se compara" → cumple · aviso al llegar a 20 y evaluar contra los cuatro umbrales, probado con registro de prueba; el plazo de cuatro semanas solo por tests
+Restricciones · "GPT-6.3 Astra High, Standard" → cumple · MODELO y ESFUERZO en integridad_correr.py líneas 45 y 46, con --ignore-user-config y sin otro nivel de servicio
+Restricciones · "ChatGPT Plus, sin otro plan ni facturación adicional" → no verificable · el código no agrega claves, pero hereda el entorno y no comprobé qué cuenta usaría codex exec
+Restricciones · "Es prioridad 2: no arranca si para correr usaría la cuota reservada" → cumple · repartir reservar antes de correr, salida 3 no llama a Codex; test_two_parts_need_their_two_reservations en verde
+Restricciones · "La reserva sale de «medir el consumo real»" → cumple · reparto.json pasa de 14/2 a 17/3, el máximo medido en el ensayo según avance.md
+Restricciones · "Sin cuota, «informar el bloqueo y esperar una decisión humana»" → cumple · correr sale 4 con la hora de renovación y la puerta sigue cerrada
+Restricciones · "«Bajar la carga» de Codex en los workers" → cumple · los mínimos de Codex para workers suben a 73/12, 79/13 y 90/15; reparto-por-margen ya está en main
+Restricciones · "Solo lectura: no modifica ni mergea" → no verificable · corre sobre una copia sin .git y con perfil de solo lectura, pero no ejecuté el Codex real para ver que lo haga cumplir
+Restricciones · "No presupone intención ni culpa a un proveedor" → cumple · integridad-pedido.md línea 4
+Restricciones · "El estilo no frena" → cumple · integridad-pedido.md línea 5; una sospecha sale en no frena y el merge entra
+Restricciones · "Sin repetir el mismo diff ni sumarle otro revisor de Codex" → cumple · segundo correr: ya está revisado, no se gasta cuota
+Restricciones · "Cambia reglas: concilio y OK aparte de Denis" → cumple · r_c30b2e2683c0 y msg_e7c9d2250659
+Cambios · "Denis aprobó propuesta.md" y "Denis aceptó el intent" → cumple · intent, spec y plan en Estado aceptado
+Cambios · "si no, decido yo" → cumple · pedir aceptar y habilitar probados; refutar por tests
+Cambios · "PRIORIDAD Y RESERVA DE CUOTAS" → cumple · reserva de integridad en repartir con protege_rutina
+Cambios · "los sueltos frenan solo si el ensayo muestra que alcanza la cuota" → cumple · suelto con sueltos en no entra y queda anotado; pedir modo freno --sueltos se rechaza sin ensayo
+Cambios · "repetir las cuatro fallas del ensayo en cada evaluación" → cumple · evaluar sale 4 faltan_fallas
+Cambios · "Todos los cierres, como aprobaste" → cumple · la puerta exige revisión a todo código de un intent activo
+Fuera de alcance · "Revisión nativa de GitHub, GitHub Actions y protección de rama" → cumple · el diff no toca .github
+Fuera de alcance · "Otros proyectos, hasta la primera evaluación" → cumple · apagado por defecto en cada repo
+Fuera de alcance · "Reemplazar /code-review, pr-review-toolkit o la prueba final" → cumple · los textos agregan un bloque y no quitan esos pasos
+Preguntas abiertas · "Qué hacer si el diff no entra en una revisión" → cumple · aplazar, partes y TOPE_BYTES 240000 (REQ-2 y REQ-6)
+Preguntas abiertas · "Dónde guardar el resultado sin que el implementador pueda escribirlo" → cumple · carpeta de control, escritura rechazada desde aislado
+Preguntas abiertas · "Quién, que no haya implementado, decide que un hallazgo es falso" → cumple · REQ-9, refutar con worker que no implementó ni es de Codex (por tests)
+Flujo · de punta a punta → cumple · recorridos foco y aislado de arriba
+Finalización · intent, spec y plan aceptados, plan hecho y nada sin commitear → cumple · siete pasos aceptados en avance.md y git status vacío
+causa: falta en «Falla nueva e_2a75aec94f95, crítico cerrado desde otra rama»: la línea causa con capa y cambio
+causa: falta en «cambio aplazado, revertido y vuelto a aplicar entra sin revisión»: la línea causa con capa y cambio
+causa: falta en «el nombre del proveedor rompía test_genai»: la línea causa con capa y cambio
+deuda · documentación · impacto 2 · riesgo 2 · esfuerzo 1 · plan.md de revision-integridad no refleja lo construido (TOPE_BYTES, supervisar-orca tocado, plazo de la unidad, una reserva por parte, git archive)
+deuda · documentación · impacto 3 · riesgo 2 · esfuerzo 1 · orquestador.md no dice la forma de --intent ni nombra habilitar en la revisión de integridad
+deuda · código · impacto 2 · riesgo 1 · esfuerzo 1 · correr y aplazar rechazan intent/<slug>/intent.md como --intent, y correr registra además un código TypeError al rechazarlo
+
+prueba tocada: supervisar/tests/test_repartir.py · fba75365214d587dbeb596146c173c19c532b993..36b255724e76615fe95b911078def9d3aba7a27f · legítima · intent/revision-integridad/spec.md REQ-12
+
+causa: `orquestador.md` no decía la forma de `--intent` ni que tras la respuesta hay que correr `habilitar`, y la CLI rechazaba la ruta del `intent.md` que usa el alta · capa: test · cambio: E159, E161 y E162 fallan sobre `7f89eaa7` y tienen que pasar con el texto corregido; un test nuevo de la CLI cubre `intent/<slug>/intent.md` y conserva los rechazos de rutas inválidas
+
+**Corrección del worker** (`msg_1d941e995e2f`): el `TypeError` de la tercera línea de deuda salió de un evento mal escrito en su montaje. No es una falla.
+
+**Causas que faltaban.** Corrí los tests de hoy contra el código anterior a cada arreglo.
+
+- Falla nueva `e_2a75aec94f95`, crítico cerrado desde otra rama:
+
+causa: «arreglado» valía para cualquier rama, sin mirar si su historia o su contenido tenían el arreglo · capa: test · cambio: `test_integridad_cruzado.py` falla en 21 de 27 sobre `048ea110` y pasa entero después; los otros 6 son casos sanos que ya pasaban
+
+- Cambio aplazado, revertido y vuelto a aplicar que entraba sin revisión:
+
+causa: un aplazo ya resuelto por la vuelta atrás seguía valiendo para el mismo contenido · capa: test · cambio: `test_reaplicado_sin_aplazo_nuevo_frena` y `test_ida_y_vuelta_junto_a_otra_pendiente` fallan sobre `0af30be0` y pasan después; con un aplazo nuevo, el cambio entra
+
+- El nombre del proveedor que rompía `test_genai`:
+
+causa: la lectura de cuota escribía el proveedor a mano en vez de tomarlo de `genai` · capa: test · cambio: ninguno nuevo, lo atrapó `test_req8_nombres_gen_ai_y_proveedor_viven_solo_en_genai`, que falla sobre `19f59543` y pasa después; el worker no corrió ese archivo y sí la suite completa del orquestador
