@@ -1,5 +1,5 @@
 # Plan: arreglos de la skill `orquestar` (2026-12-31)
-Estado: borrador
+Estado: aceptado · 2026-12-31 · Denis, `msg_8471526b975f` (a)
 
 Pedido de Denis: `msg_972dc8815dca` (a) y `msg_1dcdf9ae3f05` (b), con sus comentarios `msg_92b536bac794` (nunca verifica
 el que implementó) y `msg_13f75f446243` (revisar el uso de Haiku). El antes y el después de cada línea está en `textos.md`.

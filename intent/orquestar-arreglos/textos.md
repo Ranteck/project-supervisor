@@ -1,5 +1,5 @@
 # Textos exactos de `orquestar-arreglos`
-Estado: borrador · acompaña a `plan.md` · líneas contadas en `9dbbd70d`
+Estado: aceptado con el plan · acompaña a `plan.md` · líneas contadas en `9dbbd70d`
 
 ## A. En este repo
 
@@ -118,7 +118,7 @@ Después:
 
 `orquestar/intent/intent.md`, `## Cambios`:
 
-> - 2026-12-31: se cambia el comportamiento de `explorador` y `verificador` y el texto de la skill, que estaban en Fuera de alcance y en Restricciones: índices primero, citas buscadas en el texto, checks siempre en el `verificador` con la salida guardada, y tabla alineada con `repartir`. Agregar workers sigue fuera de alcance. Motivo: el uso medido entre el 2026-12-05 y el 2026-12-31. Denis: «a) Sí, los cuatro, y mostrame el plan» (`msg_972dc8815dca`), «b) No, que los checks vayan siempre al verificador» (`msg_1dcdf9ae3f05`) y el OK a este plan (`<msg>`).
+> - 2026-12-31: se cambia el comportamiento de `explorador` y `verificador` y el texto de la skill, que estaban en Fuera de alcance y en Restricciones: índices primero, citas buscadas en el texto, checks siempre en el `verificador` con la salida guardada, y tabla alineada con `repartir`. Agregar workers sigue fuera de alcance. Motivo: el uso medido entre el 2026-12-05 y el 2026-12-31. Denis: «a) Sí, los cuatro, y mostrame el plan» (`msg_972dc8815dca`), «b) No, que los checks vayan siempre al verificador» (`msg_1dcdf9ae3f05`) y el OK a este plan (`msg_8471526b975f`).
 
 `orquestar/intent/spec.md`, `## Cambios`:
 

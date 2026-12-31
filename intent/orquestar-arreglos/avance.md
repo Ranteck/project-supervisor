@@ -46,3 +46,14 @@ El supervisor avisó (`msg_e5dcbcce4229`) que Fable le pasó sus cinco cambios c
 
 ## 2026-12-31 · la 8.2 espera la búsqueda
 A `msg_3bd0ead80219` Denis contestó que antes se mire si sus investigaciones dicen algo (`msg_96fd14e62250`): no eligió opción. La búsqueda la hace un agente del supervisor, que pasa el resultado; acá no se repite. Hasta que Denis elija, no se aplica B1 ni A5 (`msg_9d49374f3f28`).
+
+## 2026-12-31 · traspaso · sesión d16f6f41-b236-4ccd-ab3b-340ec5a58f28
+Plan recién aceptado: se traspasa a medium.
+
+**Respuestas (bot):** `msg_8471526b975f` a) plan y enmienda (`msg_633bbc2679ac`); `msg_565b0ce07687` a) Haiku con el control (`msg_bed6d87f4236`), así que el plan no cambia por eso.
+
+**Pasos:** 1 `task_2faf3657bbab` · 2 `task_c6f2b0c3d578` · 3 `task_616ae08d837f` · 4 `task_7bad82b20099`. Ninguno despachado; sin workers.
+
+**Freno:** el paso 1 tiene el gate `gate_fb51de2a8666` por `msg_3bd0ead80219` (quién corre los checks), pregunta del supervisor. La aprobación del plan llegó un minuto después de que Denis pidiera mirar antes sus investigaciones, pero no contesta esa pregunta, y el plan incluye A5. No se lanza el worker ni se aplica B1 hasta que elija.
+- Con `a`: resolver el gate, despachar el paso 1 y aplicar B1 como dice la sección de la 8.2.
+- Con `b`: ajustar plan y textos como dice «encargo de Fable», `pregunta:` que reemplaza a `msg_8471526b975f` y otra de conflicto que reemplaza a `msg_c28b1b63562f`; los pasos cuyo texto cambie se cancelan y se crean de nuevo.
