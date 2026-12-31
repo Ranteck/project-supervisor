@@ -36,3 +36,6 @@ Con `GUARDADA`, avisá: el agente relanza la exportación.
 ## De ahí en más
 Para levantar o recrear Langfuse: `bws run --project-id $P -- docker compose --env-file /dev/null up -d` en
 `supervisar/langfuse`. Con `--env-file /dev/null`, si falta un secreto en Bitwarden falla en vez de usar el del `.env`.
+
+Si algún día cambiás las dos claves de exportación: actualizalas en Bitwarden, repetí el paso 3 y avisá para relanzar
+la exportación horaria; hasta entonces sigue con las anteriores.
