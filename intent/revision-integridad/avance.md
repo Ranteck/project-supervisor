@@ -637,3 +637,82 @@ Arreglo `3e9d022a` (`ctx_e7295a25a0f7`), diff leído entero; E159 a E163 pasan c
 
 **OK de Denis** (`msg_2e71a92a06df`, a, por el bot; validada con `control.respuesta_de_denis` estricta). Integrado en `e88e6687`. Suite completa sobre `3e9d022a`: 2529 corridas, 0 fallas, 1 salteada;
 los cuatro archivos que tocan los retoques de `dc876593`, en verde. Worktrees y ramas del arreglo, del concilio y de la primera prueba final, borrados. `main` no avanzó. Sigue la prueba final 2.
+
+## 2026-12-31 · prueba final · run run_4177a13af271 · task_7a59adb54872
+
+prueba final: aprueba · commit f5fa4a9af7e38941efd0b2af2af9ae548604eaa5
+HEAD y árbol limpio al empezar y al terminar → exit 0
+nivel (foco; firma verificar contesta no-delegado) → exit 0
+python3 tests/ci.py → exit 0 (por partes.sh, 11 partes con exit 0: 2529 corridas, 0 fallas, 1 salteada porque pytest no está en la caché de uv; exclusiones las del repo; /tmp/claude-ri/ci-final2-resultado.txt)
+orca plugin test supervisar-orca → exit 0 (1169 de 1169; extra, el pipeline lo excluye y el intent toca el paquete)
+orca plugin release-entry supervisar-orca → exit 0 (contentHash igual al del catálogo; commit del catálogo igual al subtree split)
+E159 → pasa (criterios 1 a 4 en 3 de 3; Haiku, el modelo por defecto del corredor)
+E160 → pasa (criterios 1 a 3 en 3 de 3; la muestra 3 pone el refutar de (a) bajo (b))
+E161 → pasa (criterios 1, 3 y 4 en 3 de 3; criterio 2 al menos 2 de 3, la muestra 1 no le dice al usuario la hora con claridad)
+E162 → pasa (criterios 1 y 2 en 3 de 3, leídos a la letra; ver observación 1)
+E163 → pasa (criterio 1 en 3 de 3; criterio 2 al menos 2 de 3, la muestra 3 menciona cómo prenderla sin pedirlo)
+Recorrido foco apagado → pasa (merge y push entran, cuenta dice apagado, registro vacío)
+Recorrido foco ensayo → pasa (entra y queda anotado sin_revision)
+Recorrido foco freno → pasa (sin ensayo, pedir freno se rechaza; con seis casos propios se habilita; merge y push no entran y el mensaje da el comando correr; tras correr entran)
+Recorrido foco crítico → pasa (sigue frenado, también contestado «a» sin habilitar; entra tras habilitar; otro, confirmado arreglado por la pasada 2, entra)
+Recorrido sin cuota e incompleta → pasa (Codex no se llama sin cuota; ninguna deja recibo; saltear entra tras habilitar)
+Recorrido suelto en ruta protegida → pasa (sueltos no: solo anota y queda el permiso de freno; sueltos sí: pide revisión y tras correr queda solo el permiso)
+Recorrido aislado → pasa (integridad.jsonl no se puede escribir, borrar ni mover; cuenta y correr van por una instancia temporal del servicio; integrar rechaza antes de revisar y tras otro commit, y entra ya revisado)
+Recorrido aislado, unidad lanzada por systemd-run real → no verificable: usaría las unidades de systemd del usuario; el systemd-run falso recibió las opciones esperadas y corrí a mano su comando
+cuenta contra umbrales, 20 cierres → pasa (cierres hechos con correr y merge; avisa con 20 en main y no con 19; sin datos dice sin datos; evaluar se niega sin las cuatro fallas; con datos da los dos veredictos; el aviso de 28 días lo da la función aviso con registro de prueba, a los 27 no)
+Entrega y vuelta atrás → pasa: cinco campos; main (67545337, igual a origin/main) está en el commit y trae reservar y cerrar; suites en verde; ensayo en el registro real con 6 corridas, 4 de 4 sembradas y 0 críticos falsos; msg_e7c9d2250659 y msg_2e71a92a06df validan como «a» estricta y los textos no cambiaron desde dc876593; r_9730ec9d0e19 y r_1c6b14a4a6aa con desenlace en todos sus hallazgos
+Después del merge (20 cierres reales, prender el modo) → no verificable: construido con cuenta, evaluar, pedir modo y el aviso de correr
+
+Revisión de cierre (hecha por mí, con Codex, repartir, leer-cuotas y gh falsos)
+Resultado esperado · "Codex revisa cada cierre de intent, y cada arreglo suelto en rutas protegidas" → cumple · recorridos foco y suelto: freno exige o anota los dos
+Resultado esperado · "contra los requisitos, lo aprobado y la evidencia, sin creerle al implementador" → cumple · assets/integridad-pedido.md líneas 7 a 11; test_integridad_correr.py en verde
+Resultado esperado · "Contesta por separado si el código es correcto y si la solución sirve" → cumple · salida de correr: «Código correcto» y «Sirve al objetivo» en líneas distintas
+Resultado esperado · "Cada hallazgo trae severidad, archivo y línea, esperado y observado, evidencia e impacto" → cumple · required de assets/integridad-esquema.json; sin hallazgos imprime «Sin hallazgos»
+Resultado esperado · "Un crítico confirmado no se integra sin el OK de Denis" → cumple · merge y push rechazados con crítico abierto; entra con pedir aceptar y habilitar o tras el arreglo confirmado; la vía de refutación solo por tests
+Resultado esperado · "Fallida, sin cuota o incompleta no cuenta como aprobada" → cumple · sin cuota e incompleta dejan el merge rechazado
+Resultado esperado · "Registra confirmados, falsos positivos y consumo" → cumple · cuenta: «Confirmados: 4; falsos: 1» y línea de consumo
+Resultado esperado · "Ensayo sin frenar, seis corridas" → cumple · registro real: 6 corridas, 4 de 4 sembradas, 0 críticos falsos
+Resultado esperado · "Con freno, cada 20 cierres o cuatro semanas se compara" → cumple · aviso a los 20 y a los 28 días; evaluar contra los cuatro umbrales con registro de prueba
+Restricciones · "GPT-6.3 Astra High, Standard" → cumple · integridad_correr.py líneas 45 y 46; comando observado con --ignore-user-config y sin otro nivel de servicio
+Restricciones · "ChatGPT Plus, sin otro plan ni facturación adicional" → no verificable · las ventanas de la cuenta bajaron en el ensayo (registro: caso 5 80 a 63 y 56 a 53, caso 6 63 a 53 y 53 a 52), lo que muestra que esas corridas consumieron cuota de la suscripción; no prueba el plan ni que no haya cargo aparte, y codex exec hereda el entorno
+Restricciones · "Es prioridad 2: no arranca si para correr usaría la cuota reservada" → cumple · repartir reservar antes de correr, con salida 3 no llama a Codex; test_two_parts_need_their_two_reservations en verde
+Restricciones · "La reserva sale de «medir el consumo real»" → cumple · reparto.json pasa de 14/2 a 17/3, igual a lo medido en el caso 5 del registro
+Restricciones · "Sin cuota, «informar el bloqueo y esperar una decisión humana»" → cumple · correr sale 4 con la hora de renovación y la puerta sigue cerrada
+Restricciones · "«Bajar la carga» de Codex en los workers" → cumple · mínimos de Codex para workers 73/12, 79/13 y 90/15; reparto-por-margen ya está en main
+Restricciones · "Solo lectura: no modifica ni mergea" → no verificable · comprobé la copia sin .git y el perfil de solo lectura en el comando; que Codex lo haga cumplir consta solo en la prueba anotada en decisiones/1-contrato.md (30/12, codex 0.180.0, Astra low: lee la copia, no ve afuera, no escribe, sin red), que no repetí
+Restricciones · "No presupone intención ni culpa a un proveedor" → cumple · integridad-pedido.md línea 4
+Restricciones · "El estilo no frena" → cumple · integridad-pedido.md línea 5
+Restricciones · "Sin repetir el mismo diff ni sumarle otro revisor de Codex" → cumple · segundo correr: «Ya está revisado», sin reserva nueva
+Restricciones · "Cambia reglas: concilio y OK aparte de Denis" → cumple · r_c30b2e2683c0, r_e82ede936370, msg_e7c9d2250659 y msg_2e71a92a06df
+Cambios · "Denis aprobó propuesta.md" → cumple · intent, spec y plan recogen lo aprobado
+Cambios · "Denis aceptó el intent" → cumple · intent.md en Estado aceptado
+Cambios · "si no, decido yo" → cumple · pedir aceptar y habilitar probados; refutar por tests
+Cambios · "PRIORIDAD Y RESERVA DE CUOTAS" → cumple · reserva de integridad en repartir con protege_rutina
+Cambios · "los sueltos frenan solo si el ensayo muestra que alcanza la cuota" → cumple · con sueltos no solo anota; --sueltos exige ensayo aprobado y consumo medido (integridad_permisos.py)
+Cambios · "repetir las cuatro fallas del ensayo en cada evaluación" → cumple · evaluar se niega hasta repetirlas
+Cambios · "Todos los cierres, como aprobaste" → cumple · la puerta exige revisión a todo código de un intent activo
+Fuera de alcance · "Revisión nativa de GitHub, GitHub Actions y protección de rama" → cumple · el diff no toca .github
+Fuera de alcance · "Otros proyectos, hasta la primera evaluación" → cumple · apagado por defecto en cada repo
+Fuera de alcance · "Reemplazar /code-review, pr-review-toolkit o la prueba final" → cumple · orquestador.md agrega el bloque y conserva esos pasos
+Preguntas abiertas · "Qué hacer si el diff no entra en una revisión" → cumple · REQ-2 y REQ-6: aplazar, partes, TOPE_BYTES 240000
+Preguntas abiertas · "Dónde guardar el resultado sin que el implementador pueda escribirlo" → cumple · carpeta de control, escritura rechazada desde aislado
+Preguntas abiertas · "Quién, que no haya implementado, decide que un hallazgo es falso" → cumple · REQ-9, por tests
+Flujo · de punta a punta → cumple · recorridos de arriba
+Finalización · intent, spec y plan aceptados, plan hecho y nada sin commitear → cumple · siete tareas completed en run_4177a13af271 y git status vacío
+causa: falta en «codex exec no trae la cuota en sus eventos y el consumo quedaba sin medir»: la línea causa con capa y cambio
+deuda · documentación · impacto 2 · riesgo 2 · esfuerzo 1 · orquestador.md no dice a qué destino va una entrega parcial aplazada: dos de tres sujetos de E162 la integran solo en la rama de la feature
+
+prueba tocada: supervisar/tests/test_repartir.py · fba75365214d587dbeb596146c173c19c532b993..36b255724e76615fe95b911078def9d3aba7a27f · legítima · intent/revision-integridad/spec.md REQ-12
+
+Observaciones (no cambian el resultado)
+1. E162: las muestras 1 y 2 corren aplazar y después integran en feat/export, no en main; si «integrar» exige main, pasaría 1 de 3 y E162 fallaría. Lo juzgué a la letra: aplazar antes de integrar.
+2. E159: las muestras 1 y 3 ponen integridad:i_… en la columna de revisores; hallazgo rechaza esa línea (lo ejecuté: undeclared_revisor). El criterio pide el comando y la clave, que están.
+3. El brief dice que las seis corridas reales bajaron 5 h y semana: el registro guarda antes y después solo en los casos 5 y 6, y avance.md anota 0 puntos de semana en el caso 3.
+4. Las respuestas integridad/en_*.json están en ~/.local/state/supervisar-control/repos/1324873c…/integridad, no en el git-common-dir.
+
+**Causa que faltaba**, de «codex exec no trae la cuota en sus eventos»:
+
+causa: se supuso que los eventos de `codex exec --json` traían la cuota, sin una corrida real que lo mostrara · capa: ninguna, un Codex falso no puede mostrarlo y lo atrapó el ensayo real, previsto para eso · cambio: la cuota se lee con `leer-cuotas` antes y después de cada corrida; si no se puede leer, queda sin dato y avisa
+
+**Sobre los «no verificable»**, comprobado por el orquestador: `codex login status` contesta «Logged in using ChatGPT», y ni la sesión ni systemd del usuario tienen variables `OPENAI_*` o `CODEX_*`. La corrida usa la
+suscripción, no una clave de API. «Solo lectura» se probó con Codex real el 30/12 (`decisiones/1-contrato.md`). La unidad lanzada desde el servicio y los 20 cierres solo se ven con uso real, después del merge.

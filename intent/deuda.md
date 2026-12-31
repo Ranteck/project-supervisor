@@ -32,6 +32,7 @@
 | 20 | supervisar-orca/test/starve.test.ts falla de a ratos (1 lectura, espera 2 o 3): confirmar si depende de la carga de la PC | pruebas | 2 | 2 | 1 | intent/guardia-celular/ | — |
 | 20 | probar con el bot real dos comentarios en un mismo ítem | pruebas | 2 | 2 | 1 | intent/bot-como-panel/ | — |
 | 20 | plan.md de revision-integridad no refleja lo construido (TOPE_BYTES, supervisar-orca tocado, plazo de la unidad, una reserva por parte, git archive); vale avance.md | documentación | 2 | 2 | 1 | intent/revision-integridad/ | — |
+| 20 | orquestador.md no dice a qué destino va una entrega parcial aplazada: dos de tres sujetos de E162 la integran solo en la rama de la feature | documentación | 2 | 2 | 1 | intent/revision-integridad/ | — |
 | 16 | traza --exportar no borra de Langfuse los spans que ya no genera: hay que borrar la traza antes | código | 2 | 2 | 2 | intent/ | — |
 | 16 | el resumen de metricas no muestra el balde ajeno (US$ 51), y el consumo de worktrees ya borrados de este proyecto cae ahí (Fable, msg_f347e0b92c83) | código | 2 | 2 | 2 | intent/ | — |
 | 16 | metricas --desde no tiene subtotal de Antigravity por run y por modelo: para comparar el gasto de agy entre intents hay que correr metricas por cada uno (Denis, msg_9fa528d38b6d, a; para decidir la tabla de reparto) | código | 3 | 1 | 2 | intent/ | — |
