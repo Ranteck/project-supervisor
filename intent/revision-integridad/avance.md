@@ -346,3 +346,27 @@ exige 59 % libre de la ventana de 5 h, así que puede ocupar más de una. No nec
 Denis aprobó los textos (`msg_e7c9d2250659`, a): integrados en `08f62533`, iguales a lo aprobado (`5db208c0`). 277 pruebas de textos, integridad y
 raíz en verde. `main` traída (solo notas de `intent/`). Corre `/code-review high main...feat/revision-integridad`, antes del ensayo para no medir
 un código que todavía cambie. Pendiente tras el merge: copiar la regla de `reglas.md` al `CLAUDE.md` global.
+
+## 2026-12-31 · traspaso · sesión 6c2d8f7a-4f05-4d5a-a1e7-2c416afa34e1
+
+**Estado.** Pasos 1 a 6 aceptados e integrados; del 7, los dos adversarios y los seis casos. Nada pusheado; nivel foco; sin preguntas abiertas.
+
+**`/code-review high main...a3043100`** (`r_9730ec9d0e19`): 9 hallazgos, comprobados leyendo el código. Se arreglan 7 (5 importantes, 2 menores) en
+`ctx_a6f062007053` (`Ranteck/ri-arreglo-cr`, Sonnet low); encargo en `/tmp/claude-ri/arreglo-cr.md`. Dos ya eran riesgos aceptados: cambio solo de
+permisos y submódulos.
+
+**Decisiones**
+- El ensayo espera ese arreglo: el punto 4 (un REQ sin evaluar deja la corrida `incompleta`) y el 5 cambian el pedido que se mide.
+- En un suelto, solo es pasada anterior una revisión cuyo commit sea antecesor. Rehacer la rama reinicia la cuenta de pasadas: riesgo aceptado.
+- El tope de la unidad deja de ser la hora del plan: sale de tres partes por su tiempo máximo, más un margen.
+
+**Lo próximo**
+1. Al recibir el arreglo: leer el diff entero, correr `partes.sh`, integrar y borrar `ri-arreglo-cr`. Si cambió un mensaje de la CLI, comprobar los textos
+   ya aprobados; tocar uno pide otro OK de Denis.
+2. Ensayo real, como dice «Ensayo real, desde las 04:20», con el arreglo integrado y sin otra sesión de Codex.
+3. `/pr-review-toolkit:review-pr tests errors comments types` sobre `main...feat/revision-integridad`, con ese rango para cada agente.
+4. `pruebas.py mirar --rama feat/revision-integridad`, revisión de cierre y prueba final, que incluye los escenarios E159 a E163, sin correr todavía.
+5. Antes del merge: turno al supervisor. `supervisar-orca/` cambió en este intent (copia de `medidas.py`): audits de Unslop e Impeccable, y release fijado.
+6. Después del merge: la regla de `reglas.md` al `CLAUDE.md` global (aprobada) y lo de «Entrega y vuelta atrás» del plan.
+
+**Sin verificar.** Una corrida real de `codex exec` y que sus eventos traigan la cuota; la unidad lanzada desde el servicio de `freno`.
