@@ -189,3 +189,7 @@ hace los seis arreglos de la sección anterior. La falla de `tests/supervisar-or
 `msg_b3ca3488dc1e`.
 
 Al recibirlo: leer el diff, correr `tests/ci.py` completo, integrar en esta rama, aceptar el 3 y, con esa respuesta, el 5.
+
+**Respuesta de Denis** (`msg_e3f6139e395b`, a): se copia `medidas.py` al panel y se actualiza su versión. Va después de integrar el arreglo,
+que todavía cambia ese archivo: copiar, volver a fijar el release en `supervisar/orca-catalog.json` y, antes del merge, los audits de
+Unslop e Impeccable. Después del merge, actualizar el plugin (sección «Entrega» de `CLAUDE.md`).
