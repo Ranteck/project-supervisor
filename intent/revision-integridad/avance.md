@@ -391,6 +391,8 @@ el ensayo de las 04:21 no depende de este arreglo.
 lo daba por cerrado al traer `main`. Va en `ctx_8c213e194237` (Sonnet low, `Ranteck/ri-cierre-main`, sobre `217434e8`); encargo en
 `/tmp/claude-ri/cierre-main.md`. Se integran juntos desde esa rama; después, borrar `ri-cierre-ajeno` y `ri-cierre-main`.
 
-**Riesgos aceptados** (menores): una rama que Denis salteó, con contenido sin revisar e integrada con squash, no frena por un crítico cerrado en
-otra rama; y de dos ramas que salen del mismo commit con el defecto, si la otra lo arregló última, la que falta sale arreglando o con `correr`,
-no con `aceptar` ni `refutar`.
+**Regla ampliada** en ese mismo worker: además de la ascendencia se compara el contenido del archivo del crítico, porque una rama rebasada con
+otro commit encima también lo perdía. Cubre de paso la rama salteada que entra con squash. Texto en `/tmp/claude-ri/resp-main.md`.
+
+**Riesgo aceptado:** si el rebase cambió además ese archivo, el crítico no se vuelve a preguntar por su nombre, pero la pasada arranca de cero y
+Codex lee la rama entera.
