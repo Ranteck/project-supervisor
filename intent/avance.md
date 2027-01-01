@@ -882,3 +882,10 @@ Run `run_f725e4c880b7`. Plan aprobado por Denis (`msg_7151fc5fd72f`, a); permiso
 - **Integridad, pasada 3** (`r_84b7cd5fb4d9`), la última permitida: nada crítico y dos importantes. Denis los aceptó como riesgo (`msg_72be79d76009`, a en `msg_27b20107973d`):
   - Con dos supervisores en el mismo repo, si el run se muda de pestaña y da el alta al segundo, su pregunta puede ocultarse o verse de más. Medido: 0 de 133 runs dieron el alta en más de un buzón.
   - Un `sender_pane_key` que no es texto en un run reemplazado corta el resumen (`estado:1452`). Ya pasaba en `main`. Medido: 0 de 10 397 mensajes.
+
+## 2027-01-01 · merge a main · estado-permiso-archivado
+
+- **Merge:** `9dbbd70d` (previo) → `2b7243a5` (nuevo), publicado. Permiso de `freno`: `msg_79854191c40c`, a en `msg_aa807e16f2ce`.
+- **Plugin:** update y restart a las 02:48. El `contentHash` instalado es el del release (`9060deccb71c…`) y el worker quedó en `running`.
+- **Deshacer:** revertir el cambio neto de `9dbbd70d..2b7243a5`, push, update y restart; el hash previo es `0a114c538bf0…`.
+- **Falta:** el resultado de los chequeos de GitHub; borrar `Ranteck/ep-adversario` y su carpeta, que pide el OK de Denis; y el `cierre:`.
