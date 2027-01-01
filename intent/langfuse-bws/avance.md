@@ -115,6 +115,8 @@ Arreglado en af299d5c: la deuda que pedía esa prueba final no queda en `intent/
 Integridad, pasada 3 (i_8dcda57465e3): importante, una URL con `?query` o `#fragmento` informaba éxito en otra ruta. Arreglado en
 874cc445 con una sola regla que dice qué URL base vale, en lugar de sumar casos malos. Ya no quedan pasadas de integridad.
 
+causa: la validación de la URL listaba casos malos y no contemplaba `?` ni `#` · capa: test · cambio: regla única para la URL base, con un test por caso
+
 ## 2026-12-31 · prueba final · run run_f6d60be99bee · task_8c44e09aff07
 
 prueba final: falla · commit a8e3ddbbe7849f4d88418d90eec6558129cc7bab
@@ -200,3 +202,58 @@ listos sobre 7f95822d. Dos pruebas finales fallaron solo por URL mal formadas; e
 
 **Para no repetir:** `ls` es un alias de `eza` y `set -e` no corta en esta shell; comprobar el brief antes de despachar. La CI tarda 20 minutos.
 Los checks van al `verificador`, que tiene un tope de 10 turnos.
+
+## 2026-12-31 · prueba final · run run_f6d60be99bee · task_f6ff8bfe6935
+
+prueba final: aprueba · commit 7f95822d7075d943df49680d5c7576e6350e0a18
+
+SHA correcto y árbol limpio (al empezar y al terminar), nivel foco, grafos al día.
+
+python3 tests/ci.py → exit 0 (VERDE, 2539 corridas, 0 fallas, 13 excluidas, 1 salteada: pytest no está en la caché de uv)
+bash tests/supervisar-orca-copia.sh → exit 0
+orca plugin test supervisar-orca → exit 0 (1169 de 1169)
+orca plugin release-entry supervisar-orca --json → exit 0 (contentHash 451f56c0…ad40, igual al del catálogo)
+git subtree split --quiet --prefix=supervisar-orca HEAD → exit 0 (1bf39dd0…eb1, igual al commit del catálogo)
+
+E1 credencial por systemd con un .env distinto → pasa (un POST al servidor de la credencial con sus claves; destino langfuse, status 200)
+E2 ruta absoluta inexistente → pasa (exit 243, la unidad no arranca, sin POST)
+E3 vacía, solo comentario, sin URL, sin PUBLIC, sin SECRET, PUBLIC vacía, SECRET de ejemplo (unidad) → pasa (exit 1, invalid_langfuse_config)
+E3 ilegible: no descifrable (unidad, exit 243); sin permiso, no UTF-8, directorio (traza directo con CREDENTIALS_DIRECTORY) → pasa
+E3 http://[::1, puerto abc, 99999, espacio, tab, ?x=1, #x, usuario:clave@, ñ, http remota; con credencial y con .env → pasa (exit 1, invalid_langfuse_url, sin POST ni valores ni fragmentos)
+E3 https://x..invalid, etiqueta de 64, servidor que no contesta HTTP; con credencial y con .env → pasa (exit 1, export_connection_error, sin traceback)
+E4 .env completo sin credencial → pasa; solo URL en el .env → pasa (exit 1, sin POST)
+E5 comparación, README y pasos-denis → pasa (IGUALES; DISTINTAS + servicio; NO SE PUDO COMPARAR con un secreto faltante y con bws caído; ningún valor)
+E5 guardar credencial, README y pasos-denis → pasa (GUARDADA solo con las dos claves; falta o vacía una, o las dos: exit 127; bws caído: exit 1; ningún valor)
+E5 README up, exportar cada hora y al cerrar → pasa
+
+Ensayo de E5: HOME temporal (systemd-creds --user lo admite); <id>, <slug> y carpeta reemplazados; agregué --setenv de las fixtures; las unidades se llamaron ensayo-final-* (no toqué supervisar-langfuse). bws y docker falsos: no prueba el bws ni el compose reales. Borré mis archivos temporales y no quedan unidades ensayo-final-*.
+Leí avance.md para la revisión, después de correr los escenarios 1 a 4; los resultados de arriba son todos de mis corridas.
+
+Entrega: "## Entrega y vuelta atrás" tiene los cinco campos; antes de la prueba final: tests en verde, copias iguales y comandos en el README → cumple.
+
+Revisión de cierre (hecha por mí, contexto nuevo, sin escribir avance.md)
+plan · "si systemd entregó la credencial langfuse-export, usa esa; si no, el .env" → cumple · _resolver_destino_export en traza; E1, E4
+plan · "Con la credencial incompleta falla, en vez de mandar al colector" → cumple · E3, colector falso sin POST
+plan · "traza y su copia" → cumple · cmp y copia.sh exit 0
+plan · "Tests a escribir 1-3" → cumple · test_traza.py:685, :719 y test_errores_y_degradacion (solo URL); CI verde
+plan · "Pruebas existentes que cambian: Ninguna" → cumple · test_traza.py +237 -0
+plan · "README, .env.example y compose.yaml (comentario)" → cumple · diff 9dbbd70d..HEAD
+plan · "orca-catalog.json: el release del panel" → cumple · commit y contentHash coinciden
+plan · "cambia solo el comando, que queda en el README" → cumple · README sección 5, corrido en E5
+plan · "La unidad no recibe el token de Bitwarden" → cumple · los comandos solo pasan la credencial y PATH
+plan · "Quien no use Bitwarden sigue con su .env" → cumple · E4
+plan · "El .env queda intacto" → no verificable · no está versionado y no lo abrí
+plan · paso 2 "revisiones, audits, OK del freno y turno para main" → no verificable · avance.md dice que los audits se repiten sobre el release de b330a061 y no lo registra; freno y turno van aparte
+plan · pasos 3 a 5 y comprobación posterior al merge → no verificable
+intent raíz · alcance y "Fuera de alcance" → cumple · el diff solo toca supervisar/, supervisar-orca/ e intent/
+intent raíz · "Restricciones" (no borrar, archivar ni crear repos) → cumple · el diff no hace nada de eso
+finalización · intent raíz y plan aceptados, sin spec (cambio chico), nada sin commitear → cumple
+flujo de punta a punta → cumple · E1 y E5
+causa: falta en «Integridad, pasada 3 (i_8dcda57465e3)»: la línea causa: (no frena el cierre)
+
+Registro: r_4fae49a06dc9, sin hallazgos. La línea `causa:` que faltaba en la pasada 3 de integridad quedó agregada arriba. Los audits de
+Unslop e Impeccable sí se repitieron sobre 7f95822d (r_bc933b6d0a30). El `.env` conserva su fecha de modificación del 2026-12-15, anterior
+a la rama (solo se miraron sus metadatos).
+
+`pruebas.py mirar` frena por `supervisar/tests/test_traza.py`: solo suma líneas, pero un test nuevo trae un `skipTest` para root. La
+prueba final no recibió esa línea, así que la lee un revisor aparte antes de pedir el freno.
