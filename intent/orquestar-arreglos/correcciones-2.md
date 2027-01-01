@@ -1,5 +1,5 @@
 # Correcciones después de la revisión de integridad
-Estado: borrador · 2027-01-01 · se aplican sobre `bdf69470` · acompaña a `correcciones.md`
+Estado: aceptado · 2027-01-01 · Denis, `msg_a8357b7ab1b3` (a) · se aplican sobre `bdf69470` · acompaña a `correcciones.md`
 
 Salen de integridad (`i_40ed3bf34d41`), de la revisión de cierre (`r_fb615af5a458`) y de la prueba de C1. No cambian quién corre los checks.
 

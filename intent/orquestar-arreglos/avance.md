@@ -185,3 +185,5 @@ Sesión nueva, mismo run (alta `msg_532774cf1501`). Entrega `bbbc854e`: diff le�
 `i_40ed3bf34d41` sobre `bdf69470`, como suelto con `--pedido msg_d54e8c68941f` (sin `intent.md` propio, `--intent` da `intent_invalido`): sirve al objetivo, nada frena, uno para arreglar antes de integrar y dos menores. El primero está reproducido: con el comando vacío el registro anota `exit=0`.
 
 **Preguntado:** `msg_a8357b7ab1b3`, con `gate_2062a9821053` en el paso 2: `correcciones-2.md`, D1 a D4. Con `a`: marcarlo aceptado, cargar los hallazgos (`integridad:i_40ed3bf34d41`; los dos riesgos de `r_fb615af5a458` y el menor que pasan a aplicados, con `hallazgo cambio`), worker en xhigh, revisar, suites, pasada 2 y prueba final.
+
+**Aprobado:** `a` a `msg_a8357b7ab1b3` (`msg_69c20f8fe817`): D1 a D4 y el riesgo. Gate resuelto y hallazgos cargados. El CI de la rama pasó sobre `bdf69470` (53105126279), con el chequeo nuevo del registro. Sigue el worker «arreglo paso 2: D1 a D4», en este worktree; brief en `.git/supervisar/consultas/brief-orquestar-arreglos-4.md`. Hasta su `worker_done` acá no se edita nada.
