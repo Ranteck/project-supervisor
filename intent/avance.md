@@ -904,3 +904,8 @@ Run `run_f725e4c880b7`. Plan aprobado por Denis (`msg_7151fc5fd72f`, a); permiso
 - **`degraded` del plugin, corrige el traspaso:** salió solo en las dos primeras lecturas tras el restart (02:48:25 y 02:48:45), por `provisional_read` al comprobar las pestañas. A las 02:49:04 volvió a `success`, y seguía así a las 03:41. Las carpetas que faltan no lo causan: a las 02:43 ya faltaban y el resultado era `success`.
 - **Pestañas:** cerradas las dos viejas `orq-project-supervisor`, sin procesos adentro.
 - **Falta:** la respuesta de Denis a `msg_9bb71a676f8c`; después, limpieza, turno de `main` para integrar este registro y `cierre:`.
+
+## 2027-01-01 · limpieza y cierre · sesión 979e3f94-4f9c-4b66-a80b-96402cc59cb8 · estado-permiso-archivado
+
+- **Limpieza:** borradas la rama `Ranteck/ep-adversario` (`f50b238f`, sin mergear) y su carpeta, con la `a` de Denis en `msg_ec0da66bd970`. No quedan workers activos.
+- **Cierre:** `terminado`, código en `2b7243a5`. El intent raíz no se archiva.
