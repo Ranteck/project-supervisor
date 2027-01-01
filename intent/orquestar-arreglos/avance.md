@@ -154,7 +154,7 @@ Por contexto (30 %), con un worker trabajando.
 
 **Lo próximo, en orden:**
 1. Con la entrega: leer el diff completo, comparar palabra por palabra con `correcciones.md` y comprobar que el bloque de C1 sea idéntico en los dos archivos.
-2. Traer `main` solo cuando el supervisor avise que `estado-permiso-archivado` lo soltó (`msg_8ea6a4f3fe8d`). El turno sigue siendo nuestro.
+2. Traer `main`: ya está libre en `7604357a` (`msg_bcf0b1c9bdb3`) y el turno es nuestro. Hacerlo cuando el worker termine, no antes: comparte este worktree.
 3. Correr las tres suites con el registro nuevo (las corre el orquestador: el cambio lo hizo un worker). De a una y con carga menor que 16: lo pide el encargo; `plugin.sh` tarda 17 minutos. El guion `/tmp/oa-suites.sh` usa el comando viejo.
 4. Paso 3 (`intent/deuda.md`: sacar la fila de `explorador.md`, sumar la medición posterior, sin contar `sesiones.txt`). Después `/pr-review-toolkit:review-pr tests errors comments types`, `pruebas.py mirar`, integridad (Codex: 78 % de 5 horas y 92 % semanal a las 03:40) y prueba final.
 5. Paso 4: `freno`, integrar, B1 en `house-rules`, B2 en los dotfiles, `agent-sync`; avisar al supervisor que `main` queda libre.
