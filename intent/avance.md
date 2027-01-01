@@ -840,3 +840,52 @@ Run `run_f725e4c880b7`. Plan aprobado por Denis (`msg_7151fc5fd72f`, a); permiso
 - **Pruebas:** `tests/ci.py` sobre `a2a426b0`: 2530 corridas, 0 fallas, 13 excluidas y 1 salteada (pytest no está en la caché de `uv`).
 - **Integridad:** `i_404a22c6f2f7`, completa y sin hallazgos (`r_2bdbea3b645f`). No se corrió `/code-review`: son tres líneas.
 - **Plugin de Orca:** `supervisar-orca/` no cambia.
+
+## 2026-12-31 · traspaso · sesión 841af37b-3bc3-415d-9666-9af8d86146fd · estado-permiso-archivado
+
+- **Plan** aceptado por Denis (`msg_c7bc5e3ee998`, a en `msg_cb30c6f0d2b7`): `.git/supervisar/plan-estado-permiso-archivado.md`, solo en esta PC. Run `run_b929d6bd1af5`.
+- **Causa:** `estado` excluía el run entero si el intent estaba en `intent/archivo/`, y el permiso para integrar se pide con el intent ya archivado. `Fixes: ce9baee3`.
+- **Hecho:** `2de473f8` (`ctx_f44cb5ef39c3`), sin publicar. Diff revisado contra el plan. Suite de `supervisar`: 65 de 66 archivos terminados al traspasar, con una falla esperada, la del catálogo sin refijar; faltaba
+  `test_probar_frenos`.
+- **Revisiones:** auditorías del plugin (`r_75e64007bf30`), code review (`r_db079a562402`) y adversario (`r_aa1b19c8c109`, aprobado con cambios).
+- **A arreglar:** la pregunta reaparece si la pestaña pasó a otro run, o si quedó sin agente fuera de la carpeta del alta; y un comentario impreciso. Encargo listo, sin lanzar: `.git/supervisar/brief-estado-permiso-arreglo.md`.
+- **Descartes:** archivado dormido (`h_3f80e4a6b541`): Orca despierta la pestaña con el mensaje y `responder` avisa si lo retiene; leído, no probado en vivo. Archivado y pausado con un run que Orca no tiene: una prueba existente
+  fija que conserva sus preguntas. La regla que no nombra la pestaña sin agente y la fila que falta en «En espera»: es lo aprobado en el plan.
+- **Riesgo aceptado:** un `cierre:` desde un handle nuevo sin alta no cierra el run (`h_f9155e6ab217`); ya pasaba sin archivar, y la pestaña se cierra tras el cierre.
+- **Hallazgo c5-1** del ensayo (`msg_c9abadd81e13`): lo cubre este arreglo, con test; `sin-mandar` no cambia.
+- **Lo próximo:** arreglo, y revisar su diff y sus tests. Con el aviso del supervisor, traer `main` (`fix/respuesta-cortada` tiene el turno y también cambia `test_sin_mandar.py`). Después: release del catálogo, auditorías sobre el
+  último commit que se instala, `pruebas.py mirar` con un revisor de las pruebas tocadas, suites, `integridad.py correr`, permiso de `freno` y turno de `main`.
+- **Límite de carga** (supervisor, `msg_b88756f008e2`): no correr suites en paralelo por encima de 16 procesos.
+- **Limpieza al cerrar:** worktree y rama `Ranteck/ep-adversario` (commit local `f50b238f`, sin mergear: borrarla pide el OK de Denis) y las pestañas de los workers.
+
+## 2026-12-31 · arreglo aceptado tras el reinicio de la PC · sesión 42c68c1b-41d3-440d-988c-5b3da04a1f7f · estado-permiso-archivado
+
+- **Hecho:** `0238f8fb` (`task_4a6e43785588`, `ctx_72814a527c53`), sin publicar. La pregunta de un archivado ya no reaparece si la pestaña pasó a otro run o quedó sin agente en cualquier carpeta. Condiciones compartidas con `shell` y `own_tab`.
+- **Comprobado por el orquestador:** diff completo, copias idénticas, y `test_adversario_archivado` (4), `test_estado` (195) y `test_sin_mandar` (89) en verde. Los 4 nuevos fallan con el `estado` de `2de473f8`.
+- **Diferencia con el encargo:** el test del worktree borrado suma la carpeta principal a su `worktree ps` de prueba, porque Orca la lista. Si Orca no listara la carpeta de la pestaña, la pregunta se conserva.
+- **Suite completa:** la de `2de473f8` se cortó con el reinicio (16:01). Va después de traer `main`, de a una y por debajo de 16 procesos.
+- **Lo próximo:** esperar el aviso del supervisor para traer `main`; después, igual que en el traspaso anterior, desde el release del catálogo.
+
+## 2026-12-31 · integración de main y revisiones · sesión 42c68c1b-41d3-440d-988c-5b3da04a1f7f · estado-permiso-archivado
+
+- **Turno de `main`:** `msg_2fa1df53b577`. Traído `9dbbd70d`; único conflicto, este registro.
+- **Pruebas tocadas:** `test_estado.py`, legítima (`r_1bea5aa8dcd3`, pedido `msg_b023ec7cad64`), destrabada.
+- **Integridad** (en ensayo, pedido `msg_d15c287040f2`). Pasada 1 (`r_47141a5ed012`): la pregunta reaparecía si el run que tomó la pestaña se registraba después desde otra; arreglado en `23503f2c`. Pasada 2 (`r_a8bb2b3c09e9`): un `sender_pane_key` que no es texto cortaba el resumen, y la pregunta se ocultaba si el run había vuelto a su pestaña con el alta en el buzón de otro supervisor; arreglados en `524fb52f`.
+- **Fuera de este arreglo** (`h_0523eab9d8d5`): una pregunta mandada desde una pestaña que despertó sin alta nueva se cierra con `missing_tab` si el handle vuelve a cambiar. Un worker lo reprodujo con el `estado` de `9dbbd70d` y un intent sin archivar: ya pasaba. Queda para proponerlo aparte, junto con los avisos mal armados de `telegram:762` («Pregunta orquestador cerrado.»).
+- **Auditorías del plugin:** sin hallazgos en `4840271e` y `efde0f29`; se repiten sobre el último commit.
+- **Suite completa:** sin resultado todavía; las corridas sobre versiones anteriores se cortaron al cambiar el código.
+
+## 2027-01-01 · verificación final y riesgo aceptado · sesión 42c68c1b-41d3-440d-988c-5b3da04a1f7f · estado-permiso-archivado
+
+- **Suite sobre `7ae9102d`** (subagente verificador): `tests/ci.py` verde, 2543 corridas, 0 fallas y 1 salteada (`test_aislado`, falta `pytest` en la caché de `uv`); plugin en Orca, 1169; `test_grafos`, 21; `test_probar_frenos`, 33.
+- **Auditorías del plugin** sobre `7ae9102d`: sin cambios pedidos (`r_5daf68b16fd2`).
+- **Integridad, pasada 3** (`r_84b7cd5fb4d9`), la última permitida: nada crítico y dos importantes. Denis los aceptó como riesgo (`msg_72be79d76009`, a en `msg_27b20107973d`):
+  - Con dos supervisores en el mismo repo, si el run se muda de pestaña y da el alta al segundo, su pregunta puede ocultarse o verse de más. Medido: 0 de 133 runs dieron el alta en más de un buzón.
+  - Un `sender_pane_key` que no es texto en un run reemplazado corta el resumen (`estado:1452`). Ya pasaba en `main`. Medido: 0 de 10 397 mensajes.
+
+## 2027-01-01 · merge a main · estado-permiso-archivado
+
+- **Merge:** `9dbbd70d` (previo) → `2b7243a5` (nuevo), publicado. Permiso de `freno`: `msg_79854191c40c`, a en `msg_aa807e16f2ce`.
+- **Plugin:** update y restart a las 02:48. El `contentHash` instalado es el del release (`9060deccb71c…`) y el worker quedó en `running`.
+- **Deshacer:** revertir el cambio neto de `9dbbd70d..2b7243a5`, push, update y restart; el hash previo es `0a114c538bf0…`.
+- **Falta:** el resultado de los chequeos de GitHub; borrar `Ranteck/ep-adversario` y su carpeta, que pide el OK de Denis; y el `cierre:`.
