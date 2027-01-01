@@ -263,3 +263,6 @@ Por contexto (30 %), con el paso 4 (`task_f3a1c7e0484e`) a medias. Sin preguntas
 **Explorador instalado:** consultó graphify y CodeGraph antes que grep y buscó las dos frases con `grep -nF` (una está, la otra no; comprobado aparte). Erró un «no está»: dijo que quien llama a `integridad.frenar` no está en el repo, y es `supervisar/skills/supervisar/scripts/freno:403`, un archivo sin extensión. Es un caso solo: queda para mirar en la medición de `intent/deuda.md`, de la que se excluye esta sesión (`sesiones.txt`).
 **Copias de Codex y Antigravity:** las dos traen la 8.2 nueva y B2 (línea 497).
 **`agent-sync`:** 85 pruebas, `exit=0`, corridas por el `verificador` sobre `edfb889`. El `main.py --apply` terminó con `Codex list: TimeoutExpired`, después de copiar las reglas. No viene de este cambio: el registro del sincronizador ya lo tenía más de mil veces, y `codex plugin list --json` también se cuelga a mano (cortado a los 40 s). No se toca acá; se le avisa a Denis.
+
+## 2027-01-01 · limpieza y archivo
+Registro en `main` (`fa7fff2e`), paso 4 cerrado, pestañas de los cinco workers cerradas y worktree `orquestar-final` borrado con su rama. La carpeta pasa a `intent/archivo/`: es una enmienda terminada de `orquestar/intent/intent.md`, sin intent propio. Denis tiene la pregunta `msg_6ecca49dba0f` sobre el intent en borrador `intent/metricas-de-verificacion/`.
