@@ -177,3 +177,26 @@ La deuda que pide no va a `intent/deuda.md`: se arregla en esta misma rama.
 
 Arreglado en b330a061 con un solo `except`; también cierra la deuda del servidor que no contesta HTTP. El release queda fijado en el commit
 que sigue y los audits de Unslop e Impeccable se repiten sobre él.
+
+## 2026-12-31 · traspaso · sesión 6b54a41e-2658-4028-b101-0798aaefafdc
+
+**Hecho:** paso 1 aceptado (task_b55557ac7fa3). Paso 2 abierto (task_2e385e91a873): revisiones, tres pasadas de integridad y audits
+listos sobre 7f95822d. Dos pruebas finales fallaron solo por URL mal formadas; están registradas arriba.
+
+**En curso:** tercera prueba final, worker `ctx_d635bcb02a3a`, sobre 7f95822d, en el worktree `langfuse-bws-prueba-final-3`.
+
+**Decisiones:**
+- La URL se valida con una regla única y los errores al conectar se atrapan en `_exportar_otlp`: sumar casos malos no convergía.
+- Si la tercera falla solo por URL raras, no va otra ronda: `pregunta:` a Denis para que decida si se acepta. Ya se lo avisé.
+- El último arreglo (874cc445, b330a061) no tuvo pasada de integridad: se agotaron las tres. Está en ensayo y no frena; Denis lo sabe.
+- Los cuatro retoques de redacción del README que propuso el último audit (r_bc933b6d0a30) no se aplican: son opinión.
+
+**Lo próximo, si aprueba:**
+1. Registrar la prueba final acá y commitear.
+2. `freno pedir --operacion integrar --destino main` (hoy `comprobar` da «Falta OK vigente»), con gate, y `habilitar` con la respuesta.
+3. Pedir turno al supervisor para `main`; anotar el SHA previo; merge, push, `orca plugin update` y `restart`, y comparar el `contentHash`.
+4. Mandar a Denis los pasos 1 a 3 de `pasos-denis.md` como `pregunta:`. Después, el paso 4 con el supervisor.
+5. Limpiar los worktrees y ramas `langfuse-bws-prueba-final`, `-2` y `-3`.
+
+**Para no repetir:** `ls` es un alias de `eza` y `set -e` no corta en esta shell; comprobar el brief antes de despachar. La CI tarda 20 minutos.
+Los checks van al `verificador`, que tiene un tope de 10 turnos.
