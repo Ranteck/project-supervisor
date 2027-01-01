@@ -943,3 +943,17 @@ Run `run_f725e4c880b7`. Plan aprobado por Denis (`msg_7151fc5fd72f`, a); permiso
 - **Deshacer:** revertir el cambio neto de `98e0c29c..71bf93a6` y la línea de `68fae9a` en los dotfiles.
 - **Propuesto a Denis, aparte:** anotar las ramas de prueba al crearlas, decir que en segundo plano la regla no rige y seguir si la copia ya existe y da el mismo SHA.
 - **Falta:** los chequeos de GitHub de `71bf93a6` y el `cierre:`.
+
+## 2027-01-01 · traspaso · sesión e3b0a2c7-8750-44fc-86d0-b1de25df0f39 · ramas-de-prueba
+
+- **Hecho:** la regla está en `main` (`71bf93a6`; registro en `3fdfe892`, publicado) y en el `CLAUDE.md` global. Turno de `main` soltado (`msg_e7d4e26df704`). Este commit queda solo en la rama.
+- **Aprobado por Denis, sin aplicar:** las tres aclaraciones, a) en `msg_7061c6cfb5c2` a `msg_6d8d2f607d8e` (`task_3c5bdc726edd`, gate resuelto). Texto exacto, en `supervisar/skills/supervisar/orquestador.md`:
+  1. Paso 1, línea 14, después de «Todo se lanza, consultas incluidas, con `repartir despachar`.»: «Al crear una rama para un adversario, un revisor, una prueba final o un ensayo, anotá en `avance.md` su nombre exacto y para qué es.»
+  2. Al final del párrafo «Nunca por esta regla», línea 135: «En segundo plano no rige: mandá una `pregunta:`.»
+  3. Línea 131, después de «dé ese SHA.»: «Si la copia ya existía y da ese SHA, seguí.»
+- **Después de aplicarlas:** tests de texto por el `verificador` (`test_skill test_integridad_textos test_lecturas test_correr_escenario test_catalogo test_traspaso`, desde `supervisar/tests`), `pruebas.py mirar`, `integridad.py correr --pedido msg_7061c6cfb5c2`, `/code-review medium main...fix/ramas-de-prueba`, turno de `main`, los dos permisos de `freno` (integrar y publicar), registro y `cierre:`.
+- **Hallazgos que pasan a `aplicado` con eso** (`hallazgo cambio`): `h_b0d0930cb726`, `h_55abd27186e8`, `h_9a0b60869423` y `h_74fd2497a592`.
+- **Descartado:** saltear `/code-review` por ser texto aprobado o por cuota; las reglas de Denis no dan esa excepción.
+- **Turno de `main`:** `pendientes-integridad` integra después de las 19:43. No comparten archivos, salvo que `main` avance entre el permiso y el merge.
+- **Chequeos de GitHub en curso:** `53187266588` (`71bf93a6`) y `53187444022` (`3fdfe892`); los de espejos, en verde.
+- **Limpieza:** no quedan workers ni ramas de prueba. La copia `refs/borradas/prueba/borrado-copia/` se conserva. El worktree y la rama de este trabajo los creó el supervisor.
