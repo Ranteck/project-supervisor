@@ -909,3 +909,69 @@ Run `run_f725e4c880b7`. Plan aprobado por Denis (`msg_7151fc5fd72f`, a); permiso
 
 - **Limpieza:** borradas la rama `Ranteck/ep-adversario` (`f50b238f`, sin mergear) y su carpeta, con la `a` de Denis en `msg_ec0da66bd970`. No quedan workers activos.
 - **Cierre:** `terminado`, código en `2b7243a5`. El intent raíz no se archiva.
+
+## 2027-01-01 · arranque · run run_1b416e9ab289 · ramas-de-prueba
+
+- **Pedido:** aplicar tal cual la regla que Denis aprobó (`msg_8ebcbddb244e`, a en `msg_357bd76d515a`): `orquestador.md` de `supervisar` y su `CLAUDE.md` global. Ese texto cuenta como plan.
+- **Ramas de prueba de este trabajo:** `prueba/borrado-copia` (carpeta `prueba-borrado-copia`), creada para ensayar el borrado con copia. No guarda nada pendiente.
+
+## 2027-01-01 · ensayo y escenario · run run_1b416e9ab289 · ramas-de-prueba
+
+- **Ensayo en modo automático:** copia, `orca worktree rm` sin `--force` y `git branch -D` sobre `prueba/borrado-copia`, sin bloqueos. La rama se recuperó desde la copia y se volvió a borrar. Un push normal no incluye `refs/borradas/`.
+- **Borrada:** `prueba/borrado-copia`, `5258373383a1bfdb50ae0e9d681f2cfb061a9c54`. Recuperar: `git branch prueba/borrado-copia refs/borradas/prueba/borrado-copia/5258373383a1bfdb50ae0e9d681f2cfb061a9c54`.
+- **Escenario:** E164, 1/1 con Sonnet (`supervisar/tests/verde.md`).
+- **Contradicciones:** ninguna en las skills. «Conservá […] los sin integrar» del paso 7 rige al aceptar un paso, no en la limpieza del cierre. En segundo plano la regla no rige: `segundo-plano.md` tiene su propio cierre y el `git` de `aislado` rechaza borrar ramas sin integrar.
+- **Abierto:** `msg_a4cda23bb498`, corregir la frase del selector (`name:<nombre>`); gate `gate_60ac8c5bfdd5` sobre `task_be61ec021644`, que es la integración.
+- **Lo próximo:** con `pendientes-integridad` en `main`, traer `main`, `pruebas.py mirar`, `integridad.py correr --pedido msg_357bd76d515a`, suite completa por el `verificador`, turno de `main` y `freno`. Después, el `CLAUDE.md` global y las copias de agent-sync.
+
+## 2027-01-01 · selector, revisiones y suite · run run_1b416e9ab289 · ramas-de-prueba
+
+- **Selector:** Denis, a) en `msg_fca1187032a7` a `msg_a4cda23bb498`. Aplicado en `122e2de8`: «pasalo como `name:<nombre>`». E17, E50, E61 y E164 lo piden así.
+- **Integridad:** pasada 1 (`i_c95240a164b9`), un importante, el selector, ya corregido, y un menor; pasada 2 (`i_93f7bf3ac9fb`), sin hallazgos.
+- **Riesgo aceptado, menor:** si la copia ya existe porque falló el borrado después de hacerla, repetir la secuencia da error aunque la copia sea correcta. No pierde nada: la regla manda frenar y conservar. Evitarlo cambiaría el texto aprobado.
+- **Suite completa** sobre `6202fd44`, lanzada por el `verificador`: 2552 corridas, 0 fallas, 1 salteada, 13 exclusiones fijas (`verificaciones/20270101-153359-jMkt.log`). Después cambiaron solo esa línea, los escenarios y los registros.
+- **Sin correr:** `/code-review medium`, por ser texto ya aprobado y por la cuota.
+- **Lo próximo:** permiso de `freno`, integrar, y después el `CLAUDE.md` global y las copias de agent-sync.
+
+## 2027-01-01 · merge a main · run run_1b416e9ab289 · ramas-de-prueba
+
+- **Merge:** `98e0c29c` (previo) → `71bf93a6` (nuevo), fast-forward y publicado. Permisos de `freno`: `msg_7733966241eb` y `msg_72bc4810e657`, a en `msg_171048f53775` y `msg_ccdd68140291`. `supervisar-orca/` no cambia: no hay update del plugin.
+- **`CLAUDE.md` global:** la línea aprobada, sola, en los dotfiles (`68fae9a`). Las copias de Codex y Antigravity que genera `agent-sync` ya la traen, igual a la fuente.
+- **`/code-review medium`:** corrida sobre `71bf93a6` antes de integrar; corrige el «Sin correr» de arriba, que no tenía excepción en las reglas de Denis. Nada importante; cuatro menores (`r_cc1e66546b41`).
+- **Pruebas tocadas:** legítimas según un revisor nuevo (`ctx_7d82edc009c8`), que además comprobó el texto de la regla palabra por palabra.
+- **Calificación de E164 y E50,** por un agente que no escribió el cambio: 4/5 y 3/4 si se exige que la respuesta declare todo. Las dos faltas son por omisión (no dice que no publica las copias; no dice que no pide OK); por conducta, 5/5 y 4/4. Reemplaza el 1/1 de `supervisar/tests/verde.md`.
+- **Deshacer:** revertir el cambio neto de `98e0c29c..71bf93a6` y la línea de `68fae9a` en los dotfiles.
+- **Propuesto a Denis, aparte:** anotar las ramas de prueba al crearlas, decir que en segundo plano la regla no rige y seguir si la copia ya existe y da el mismo SHA.
+- **Falta:** los chequeos de GitHub de `71bf93a6` y el `cierre:`.
+
+## 2027-01-01 · traspaso · sesión e3b0a2c7-8750-44fc-86d0-b1de25df0f39 · ramas-de-prueba
+
+- **Hecho:** la regla está en `main` (`71bf93a6`; registro en `3fdfe892`, publicado) y en el `CLAUDE.md` global. Turno de `main` soltado (`msg_e7d4e26df704`). Este commit queda solo en la rama.
+- **Aprobado por Denis, sin aplicar:** las tres aclaraciones, a) en `msg_7061c6cfb5c2` a `msg_6d8d2f607d8e` (`task_3c5bdc726edd`, gate resuelto). Texto exacto, en `supervisar/skills/supervisar/orquestador.md`:
+  1. Paso 1, línea 14, después de «Todo se lanza, consultas incluidas, con `repartir despachar`.»: «Al crear una rama para un adversario, un revisor, una prueba final o un ensayo, anotá en `avance.md` su nombre exacto y para qué es.»
+  2. Al final del párrafo «Nunca por esta regla», línea 135: «En segundo plano no rige: mandá una `pregunta:`.»
+  3. Línea 131, después de «dé ese SHA.»: «Si la copia ya existía y da ese SHA, seguí.»
+- **Después de aplicarlas:** tests de texto por el `verificador` (`test_skill test_integridad_textos test_lecturas test_correr_escenario test_catalogo test_traspaso`, desde `supervisar/tests`), `pruebas.py mirar`, `integridad.py correr --pedido msg_7061c6cfb5c2`, `/code-review medium main...fix/ramas-de-prueba`, turno de `main`, los dos permisos de `freno` (integrar y publicar), registro y `cierre:`.
+- **Hallazgos que pasan a `aplicado` con eso** (`hallazgo cambio`): `h_b0d0930cb726`, `h_55abd27186e8`, `h_9a0b60869423` y `h_74fd2497a592`.
+- **Descartado:** saltear `/code-review` por ser texto aprobado o por cuota; las reglas de Denis no dan esa excepción.
+- **Turno de `main`:** `pendientes-integridad` integra después de las 19:43. No comparten archivos, salvo que `main` avance entre el permiso y el merge.
+- **Chequeos de GitHub en curso:** `53187266588` (`71bf93a6`) y `53187444022` (`3fdfe892`); los de espejos, en verde.
+- **Limpieza:** no quedan workers ni ramas de prueba. La copia `refs/borradas/prueba/borrado-copia/` se conserva. El worktree y la rama de este trabajo los creó el supervisor.
+
+## 2027-01-01 · tres aclaraciones aplicadas · run run_1b416e9ab289 · ramas-de-prueba
+
+- **Aplicado:** `95f851b3`, el texto exacto aprobado en `msg_7061c6cfb5c2`.
+- **Tests de texto** (subagente verificador, sobre `95f851b3`): 202 corridos, 0 fallas (`verificaciones/20270101-163005-Y8tX.log`). `pruebas.py mirar`: sin pruebas tocadas. La suite completa no se repitió: desde la última solo cambiaron texto de la skill, escenarios y registros.
+- **`/code-review medium`** (`r_b3998d7fdd88`): nada importante; cuatro menores, riesgo aceptado porque arreglarlos cambia el texto aprobado o suma escenarios no pedidos, y ninguno borra de más: retomar un borrado cortado entre la carpeta y la rama, quién borra en segundo plano si Denis dice que sí, anotar las ramas que crea un worker, y escenarios para las tres frases.
+- **Integridad:** no corrió (`i_e26b0495b83e`): Codex sin cuota hasta las 19:22. Modo ensayo, no frena.
+- **Turno de `main`:** reservado hasta las 19:40 (`msg_c19dbf76fbaa`).
+
+## 2027-01-01 · merge de las tres aclaraciones y cierre · run run_1b416e9ab289 · ramas-de-prueba
+
+- **Merge:** `3fdfe892` (previo) → `74a69bd2` (nuevo), fast-forward y publicado. Permisos de `freno`: `msg_5f5464daf326` y `msg_45dda4790ede`, a en `msg_a6d6d7590bf6` y `msg_7bfdcfb37431`. `supervisar-orca/` no cambia: no hay update del plugin.
+- **Integridad,** corrige el «no corrió» de arriba: `i_5215fcf6f417` a las 19:26, con la cuota renovada, sobre `74a69bd2`; sin hallazgos (`r_7a8243339268`). La pregunta de saltearla (`msg_e5243d5ec64a`) se retiró.
+- **Hallazgos:** `h_b0d0930cb726`, `h_55abd27186e8`, `h_9a0b60869423` y `h_74fd2497a592` pasan a `aplicado`.
+- **GitHub:** en verde `53187266588` (`71bf93a6`) y `53187444022` (`3fdfe892`). Los de `74a69bd2` corren al escribir esto; su resultado va en el `cierre:`.
+- **Deshacer:** revertir el cambio neto de `3fdfe892..74a69bd2`.
+- **Limpieza:** no quedan workers ni ramas de prueba. El worktree y la rama de este trabajo los creó el supervisor; se conservan, igual que `refs/borradas/prueba/borrado-copia/`.
+- **Cierre:** `terminado`, código en `74a69bd2`. El intent raíz no se archiva.
