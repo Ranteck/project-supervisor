@@ -865,3 +865,12 @@ Run `run_f725e4c880b7`. Plan aprobado por Denis (`msg_7151fc5fd72f`, a); permiso
 - **Diferencia con el encargo:** el test del worktree borrado suma la carpeta principal a su `worktree ps` de prueba, porque Orca la lista. Si Orca no listara la carpeta de la pestaña, la pregunta se conserva.
 - **Suite completa:** la de `2de473f8` se cortó con el reinicio (16:01). Va después de traer `main`, de a una y por debajo de 16 procesos.
 - **Lo próximo:** esperar el aviso del supervisor para traer `main`; después, igual que en el traspaso anterior, desde el release del catálogo.
+
+## 2026-12-31 · integración de main y revisiones · sesión 42c68c1b-41d3-440d-988c-5b3da04a1f7f · estado-permiso-archivado
+
+- **Turno de `main`:** `msg_2fa1df53b577`. Traído `9dbbd70d`; único conflicto, este registro.
+- **Pruebas tocadas:** `test_estado.py`, legítima (`r_1bea5aa8dcd3`, pedido `msg_b023ec7cad64`), destrabada.
+- **Integridad** (en ensayo, pedido `msg_d15c287040f2`). Pasada 1 (`r_47141a5ed012`): la pregunta reaparecía si el run que tomó la pestaña se registraba después desde otra; arreglado en `23503f2c`. Pasada 2 (`r_a8bb2b3c09e9`): un `sender_pane_key` que no es texto cortaba el resumen, y la pregunta se ocultaba si el run había vuelto a su pestaña con el alta en el buzón de otro supervisor; arreglados en `524fb52f`.
+- **Fuera de este arreglo** (`h_0523eab9d8d5`): una pregunta mandada desde una pestaña que despertó sin alta nueva se cierra con `missing_tab` si el handle vuelve a cambiar. Un worker lo reprodujo con el `estado` de `9dbbd70d` y un intent sin archivar: ya pasaba. Queda para proponerlo aparte, junto con los avisos mal armados de `telegram:762` («Pregunta orquestador cerrado.»).
+- **Auditorías del plugin:** sin hallazgos en `4840271e` y `efde0f29`; se repiten sobre el último commit.
+- **Suite completa:** sin resultado todavía; las corridas sobre versiones anteriores se cortaron al cambiar el código.
