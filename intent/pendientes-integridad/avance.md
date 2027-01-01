@@ -28,3 +28,24 @@ Sin código tocado ni workers lanzados.
 **Hallazgos abiertos:** ninguno nuevo.
 
 **Lo próximo:** despachar el paso 1. La integración espera el aviso del supervisor sobre la medición de las 19:43 del 2027-01-01.
+
+## 2027-01-01 · paso 1 y revisiones
+Ocho commits de código y pruebas (`b352ed84`..`a9005c06`), uno por hallazgo más dos de la revisión, y el release del panel
+fijado en `70bba589`. Cada test se vio fallar antes de su arreglo.
+
+**Cambio respecto de la forma anotada**
+- c4-7 va con `\?(?!_*[^\W_]|[/=&])`. La anotada dejaba de contar las preguntas en cursiva o negrita con guion bajo
+  (`_¿Sigo?_`), que hoy cuentan. Medida con `reconocer.frases` sobre 5.417 textos finales: cambia 0.
+
+**Revisiones sobre 66628bd8..02122cc6**
+- `/code-review medium` (`r_c71cf4061632`): dos aplicados. El filtro de c4-11 faltaba en `unsent_question`, y un test leía el
+  cartel de una carpeta que se archiva.
+- Adversario, Codex (`r_070f180cfbb4`): aprobado. Cartel a 121 anchos: 105 detecciones contra 94, sin perder ninguna.
+
+**Riesgos aceptados**
+- Si matan a `grafos` durante la actualización y además falla la siguiente, queda el índice copiado: cubrirlo pide una
+  marca persistente.
+- Bordes sin casos reales: una frase pegada con guion bajo a la pregunta, `foo?[0]` sin comillas de código, un enlace roto
+  en `run`, una hora booleana, un mensaje de solo espacios y el pie del cartel con un espacio dentro de una palabra.
+
+**Descartado:** un `run` que no es UTF-8 no da `run_ilegible`, pero los manejadores generales ya lo atrapan y lo registran.
