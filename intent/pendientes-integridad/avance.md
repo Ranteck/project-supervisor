@@ -62,3 +62,12 @@ fijado en `70bba589`. Cada test se vio fallar antes de su arreglo.
 - Riesgos aceptados: un enlace seguido de «?» y otro signo no cuenta (ya pasaba; 0 casos en los textos), un `run` vacío vale
   como ausente y la recuperación no se distingue en el registro.
 - Fuera de estos seis, para proponer aparte: si falla la segunda lectura de la bandeja, el freno sale sin la respuesta ya dada.
+
+## 2027-01-01 · integridad, pasada 2, y pruebas
+- Integridad (`i_c2bee2a11bb3`, `r_7d2c7bcd0f73`) sobre `cb5c9f34`: nada nuevo para cambiar y ningún crítico. Sacar `x?_y` del test
+  nuevo no debilita nada: en `main` cuenta. Un importe pegado («?$50») tampoco cuenta en `main`.
+- Pruebas sobre `cb5c9f34`: panel 1.169 de 1.169. En la primera corrida, con la PC cargada, una prueba del panel pasó su tope de
+  5 s (`adversario-panel.test.tsx:671`); repetida con menos carga tardó 2,8 s.
+
+**Lo próximo:** OK de Denis por el freno, aviso de la medición de las 19:43 y turno de `main`. Si `main` cambió, traerlo, comprobar el
+release del panel y repetir las pruebas.
