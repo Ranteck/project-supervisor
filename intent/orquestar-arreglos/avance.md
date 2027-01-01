@@ -241,3 +241,20 @@ Avisos, no cuentan como falla: las sesiones de prueba llamaron a orca dos veces 
 **Causas que faltaban:**
 - `/code-review medium`: causa: el comando del registro se probó con un check simple que pasa y otro que falla, sin tuberías, comillas ni carpeta de solo lectura · capa: test · cambio: `orquestar/tests/check.sh` corre el bloque con una tubería, con comillas y con el comando vacío.
 - Integridad, pasada 1: causa: el bloque no comprobaba que el comando se hubiera leído · capa: test · cambio: `${cmd:?vacío}` y su caso en `orquestar/tests/check.sh`.
+
+## 2027-01-01 · integrado, publicado y traspaso · sesión 9b336856-e509-47f5-8bb0-37cab7c72a5d
+Por contexto (30 %), con el paso 4 (`task_f3a1c7e0484e`) a medias. Sin preguntas abiertas ni gates.
+
+**Integración:** Denis autorizó `msg_a4eb83c0355c` (integrar) y `msg_9e893c28b81e` (publicar), las dos con `a`. `<previo>` `7604357a`, `<nuevo>` `84f77118`; `origin/main` igual. Commit probado: `363b4ff1`. Los dos permisos ya se gastaron.
+**Comprobación:** sesión nueva con el plugin instalado (`04d762ba`, sumada a `sesiones.txt`): el `verificador` siguió las reglas nuevas, con registro y `exit=1` real. Falta la misma comprobación con el `explorador`.
+**B1:** `house-rules` `5340370`, pusheado; `tests/install.sh` `exit=0`, corrido por el `verificador`. **B2:** dotfiles `edfb889`, pusheado; el `@RTK.md` sin commitear de ese `CLAUDE.md` es de Denis y quedó afuera.
+**Copias de Codex y Antigravity:** `sync-agents` las regeneró; `AGENTS.md` y `GEMINI.md` traen la 8.2 nueva. Falta ver que traigan B2, que el `main.py --apply` haya terminado y si el `Codex list: TimeoutExpired` de su registro es de esta corrida.
+
+**Lo próximo, en orden:**
+1. Cerrar lo que falta arriba. Las pruebas de `agent-sync` fallaron por un comando mal armado (sobraba `-t .`): repetirlas con el `verificador`, `python3 -m unittest discover -s tests` en `agent-sync/`.
+2. Llevar esta sección a `main` y pushear. No toca rutas protegidas.
+3. `task-update` del paso 4. Parar los workers sin `released`: `ctx_3694db780cf7`, `ctx_8be98705851d`, `ctx_badd7566b58f`, `ctx_56e6b9a9d3fc`, `ctx_b4e0cb528cdf`. Borrar el worktree `orquestar-final` y su rama `orquestar-arreglos-final`; después, este worktree y su rama.
+4. Mostrarle a Denis `intent/metricas-de-verificacion/intent.md`, en borrador, como `pregunta:`, antes de limpiar.
+5. `cierre: intent/intent.md` con `terminado` y el commit `363b4ff1`, diciendo que `main` queda libre. El intent del alta es el raíz, que no se archiva; qué hacer con la carpeta `intent/orquestar-arreglos/`, según `ai-native-sdlc`.
+
+**Aprendido:** `ls` es un alias de `eza` y un guion con `ls -t` queda esperando: usar `command ls`. `freno` ata el permiso al contenido exacto: entre `pedir` y `publicar` no se commitea nada.
