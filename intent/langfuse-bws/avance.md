@@ -174,3 +174,6 @@ Borré mi carpeta temporal; no quedan unidades ensayo-final-*.
 causa: _exportar_otlp no atrapaba los errores de http.client ni de idna al conectar, y los arreglos anteriores sumaban casos en la validación · capa: test · cambio: regla única para la URL (874cc445) y esos errores dan export_connection_error, con un test por caso
 
 La deuda que pide no va a `intent/deuda.md`: se arregla en esta misma rama.
+
+Arreglado en b330a061 con un solo `except`; también cierra la deuda del servidor que no contesta HTTP. El release queda fijado en el commit
+que sigue y los audits de Unslop e Impeccable se repiten sobre él.
