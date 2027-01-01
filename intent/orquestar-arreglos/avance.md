@@ -180,3 +180,8 @@ Sesión nueva, mismo run (alta `msg_532774cf1501`). Entrega `bbbc854e`: diff le�
 - Descartados: la enmienda del intent nombra la tabla alineada con `repartir`, y A3 se aprobó palabra por palabra; README:8 habla de archivos y logs, no del diff; archivar mueve una carpeta, no es un cambio que alguien pueda dar por bueno.
 
 **Paso 3:** `intent/deuda.md` sin la fila de `explorador.md` y con la medición posterior.
+
+## 2027-01-01 · integridad, pasada 1
+`i_40ed3bf34d41` sobre `bdf69470`, como suelto con `--pedido msg_d54e8c68941f` (sin `intent.md` propio, `--intent` da `intent_invalido`): sirve al objetivo, nada frena, uno para arreglar antes de integrar y dos menores. El primero está reproducido: con el comando vacío el registro anota `exit=0`.
+
+**Preguntado:** `msg_a8357b7ab1b3`, con `gate_2062a9821053` en el paso 2: `correcciones-2.md`, D1 a D4. Con `a`: marcarlo aceptado, cargar los hallazgos (`integridad:i_40ed3bf34d41`; los dos riesgos de `r_fb615af5a458` y el menor que pasan a aplicados, con `hallazgo cambio`), worker en xhigh, revisar, suites, pasada 2 y prueba final.
