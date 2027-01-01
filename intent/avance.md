@@ -889,3 +889,23 @@ Run `run_f725e4c880b7`. Plan aprobado por Denis (`msg_7151fc5fd72f`, a); permiso
 - **Plugin:** update y restart a las 02:48. El `contentHash` instalado es el del release (`9060deccb71c…`) y el worker quedó en `running`.
 - **Deshacer:** revertir el cambio neto de `9dbbd70d..2b7243a5`, push, update y restart; el hash previo es `0a114c538bf0…`.
 - **Falta:** el resultado de los chequeos de GitHub; borrar `Ranteck/ep-adversario` y su carpeta, que pide el OK de Denis; y el `cierre:`.
+
+## 2027-01-01 · traspaso · sesión 42c68c1b-41d3-440d-988c-5b3da04a1f7f · estado-permiso-archivado
+
+- **Hecho:** `main` y `origin/main` en `5170f83b`; turno de `main` soltado (`msg_07da82a486be`). Este commit queda solo en la rama: entra a `main` con el registro del cierre, pidiendo turno.
+- **Abierto:** `msg_9bb71a676f8c` a Denis, borrar `Ranteck/ep-adversario` y su carpeta (gate `gate_63070d144abd`, `task_77a57a700875`).
+- **Plugin tras el restart:** los errores de las 02:48:20 coinciden con el apagado del worker viejo. Después, `panel.refresh` y `bot.refresh` salen `degraded` por carpetas de otros proyectos que no existen (`project_directory_missing`); no se comprobó si ya salía así antes.
+- **Propuesto al supervisor, aparte:** `h_0523eab9d8d5` y los avisos de `telegram:762`.
+- **Lo próximo:** chequeos de GitHub de `2b7243a5` y `5170f83b` en verde, limpieza con la respuesta de Denis, registro y `cierre:`.
+
+## 2027-01-01 · chequeos de main en verde · sesión 979e3f94-4f9c-4b66-a80b-96402cc59cb8 · estado-permiso-archivado
+
+- **GitHub:** `chequeos` y `Sincronizar espejos` en verde para `2b7243a5` (`53096587999`, `53096587985`) y `5170f83b` (`53096616715`, `53096616688`).
+- **`degraded` del plugin, corrige el traspaso:** salió solo en las dos primeras lecturas tras el restart (02:48:25 y 02:48:45), por `provisional_read` al comprobar las pestañas. A las 02:49:04 volvió a `success`, y seguía así a las 03:41. Las carpetas que faltan no lo causan: a las 02:43 ya faltaban y el resultado era `success`.
+- **Pestañas:** cerradas las dos viejas `orq-project-supervisor`, sin procesos adentro.
+- **Falta:** la respuesta de Denis a `msg_9bb71a676f8c`; después, limpieza, turno de `main` para integrar este registro y `cierre:`.
+
+## 2027-01-01 · limpieza y cierre · sesión 979e3f94-4f9c-4b66-a80b-96402cc59cb8 · estado-permiso-archivado
+
+- **Limpieza:** borradas la rama `Ranteck/ep-adversario` (`f50b238f`, sin mergear) y su carpeta, con la `a` de Denis en `msg_ec0da66bd970`. No quedan workers activos.
+- **Cierre:** `terminado`, código en `2b7243a5`. El intent raíz no se archiva.
