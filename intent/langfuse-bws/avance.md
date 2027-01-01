@@ -114,3 +114,63 @@ Arreglado en af299d5c: la deuda que pedía esa prueba final no queda en `intent/
 
 Integridad, pasada 3 (i_8dcda57465e3): importante, una URL con `?query` o `#fragmento` informaba éxito en otra ruta. Arreglado en
 874cc445 con una sola regla que dice qué URL base vale, en lugar de sumar casos malos. Ya no quedan pasadas de integridad.
+
+## 2026-12-31 · prueba final · run run_f6d60be99bee · task_8c44e09aff07
+
+prueba final: falla · commit a8e3ddbbe7849f4d88418d90eec6558129cc7bab
+
+Falla solo el escenario 3, con URL inválidas que no están entre las cinco de ejemplo: traceback sin evento de error y, con usuario:clave en la URL, se imprime la clave de la URL. Todo lo demás pasa. SHA correcto, árbol limpio al empezar y al terminar, nivel foco, grafos al día.
+
+python3 tests/ci.py → exit 0 (VERDE, 2536 corridas, 0 fallas, 13 excluidas, 1 salteada: pytest no está en la caché de uv)
+bash tests/supervisar-orca-copia.sh → exit 0
+orca plugin test supervisar-orca → exit 0 (1169 de 1169)
+orca plugin release-entry supervisar-orca --json → exit 0 (contentHash c3829b73…8510 igual al del catálogo)
+git subtree split --quiet --prefix=supervisar-orca HEAD → exit 0 (cb5f0663…ef81 igual al commit del catálogo)
+
+E1 credencial por systemd con un .env distinto → pasa (un POST al servidor de la credencial con sus claves; destino langfuse, status 200)
+E2 ruta absoluta inexistente → pasa (exit 243, la unidad no arranca, sin POST)
+E3 vacía, sin URL, sin PUBLIC, sin SECRET, PUBLIC vacía, solo URL (unidad, con y sin .env) → pasa
+E3 ilegible: cifrado roto (unidad, exit 243), no UTF-8 (unidad), sin permiso y directorio (traza directo) → pasa
+E3 http://[::1, puerto abc, 99999, espacio, tab; credencial y .env → pasa (exit 1, invalid_langfuse_url, sin POST ni valores)
+E3 ftp, sin esquema, sin host, http remota, puerto -1, [XFRAG], cola tras ], barra invertida; credencial y .env → pasa
+E3 usuario@127.0.0.1:puerto y %zz en el host → pasa (exit 1, export_connection_error)
+E3 usuario:clave@localhost (unidad, credencial y .env) → falla: traceback "http.client.InvalidURL: nonnumeric port: '<clave>@localhost'", sin evento de error. Con https://usuario:clave@ejemplo.invalid en el .env (directo), igual
+E3 ruta con ñ (unidad, credencial y .env) → falla: traceback UnicodeEncodeError, sin evento de error; no imprime la URL
+E3 https://x..invalid y etiqueta de más de 63 caracteres (unidad, credencial y .env) → falla: traceback UnicodeEncodeError idna, sin evento de error
+En las fallas no salió ningún POST ni las claves de Langfuse.
+E4 .env completo sin credencial (unidad y directo) → pasa; solo URL → pasa (exit 1, sin POST)
+E5 comparación, README y pasos-denis → pasa (IGUALES, DISTINTAS + servicio, NO SE PUDO COMPARAR con un secreto faltante y con bws caído; ningún valor)
+E5 guardar, README y pasos-denis → pasa (GUARDADA solo con las dos claves; sin GUARDADA si falta o está vacía una, si falla bws o systemd-creds; ningún valor)
+E5 README up/down/ps/logs, exportar al cerrar y cada hora → pasa
+
+Alcance de las fallas: por la vía del .env son anteriores al cambio (corrí ñ, los dos usuario:clave y x..invalid sobre la base 9dbbd70d: mismo resultado; la etiqueta larga no). La vía de la credencial es nueva y hereda el camino: el arreglo af299d5c valida al parsear, y estos errores salen al conectar, en _exportar_otlp, que no atrapa ValueError/InvalidURL. Son URL poco probables (la del paso 3 es http://127.0.0.1:3000). Reproducir: credencial con SUPERVISAR_LANGFUSE_URL=http://u:FALSA@localhost y dos claves falsas, CREDENTIALS_DIRECTORY a su carpeta, traza <intent> --exportar.
+
+Ensayo de E5: HOME temporal (systemd-creds --user lo admite); <id>, <slug>, carpeta y URL reemplazados; bws falso con sh -c como el real; docker falso; --setenv de las fixtures; la unidad horaria se llamó ensayo-final-hora. No prueba bws ni compose reales.
+
+Entrega: "## Entrega y vuelta atrás" tiene los cinco campos; antes de la prueba final: tests en verde, copias iguales y comandos en el README → cumple.
+
+Revisión de cierre (hecha por mí, sin escribir avance.md)
+plan · "si systemd entregó la credencial langfuse-export, usa esa; si no, el .env" → cumple · _resolver_destino_export; E1, E4
+plan · "Con la credencial incompleta falla, en vez de mandar al colector" → cumple · E3, colector falso sin POST
+plan · "traza y su copia" → cumple · cmp y copia.sh
+plan · "Tests a escribir 1-3" → cumple · test_traza.py (test_exportar_con_credencial_*) y caso de solo URL; CI verde
+plan · "Pruebas existentes que cambian: Ninguna" → cumple · test_traza.py +175 -0
+plan · "README, .env.example y compose.yaml (comentario)" → cumple · diff contra 9dbbd70d
+plan · "orca-catalog.json: el release del panel" → cumple · commit y contentHash coinciden
+plan · "cambia solo el comando, que queda en el README" → cumple · README sección 5, corrido en E5
+plan · "La unidad no recibe el token de Bitwarden" → cumple · los comandos solo pasan la credencial y PATH
+plan · "El .env queda intacto" → no verificable · no está versionado y no lo abrí
+plan · paso 2 "revisiones, audits, OK del freno y turno para main" → no verificable · avance.md registra revisiones y audits antes de af299d5c; no vi registro de que se repitieran después; freno y turno van aparte
+plan · pasos 3 a 5 y comprobación posterior al merge → no verificable
+intent raíz · "Fuera de alcance" → cumple · el diff solo toca supervisar/, supervisar-orca/ e intent/
+intent raíz · "Restricciones" (no borrar, archivar ni crear repos) → cumple · el diff no hace nada de eso
+finalización · intent raíz y plan aceptados, sin spec (cambio chico), nada sin commitear → cumple
+flujo de punta a punta → cumple · E1 y E5
+deuda · código · impacto 2 · riesgo 2 · esfuerzo 1 · traza --exportar: una URL de Langfuse con usuario:clave, ruta no ASCII o host que idna rechaza termina en traceback sin evento de error; con usuario:clave imprime la clave de la URL
+causa: la validación de la URL no cubre lo que http.client y getaddrinfo rechazan al conectar · capa: test · cambio: esas URL dan un evento de error sin traceback, con un test por caso
+
+Borré mi carpeta temporal; no quedan unidades ensayo-final-*.
+
+causa: _exportar_otlp no atrapaba los errores de http.client ni de idna al conectar, y los arreglos anteriores sumaban casos en la validación · capa: test · cambio: regla única para la URL (874cc445) y esos errores dan export_connection_error, con un test por caso
+
+La deuda que pide no va a `intent/deuda.md`: se arregla en esta misma rama.
