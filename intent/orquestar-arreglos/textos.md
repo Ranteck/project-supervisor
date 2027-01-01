@@ -1,5 +1,5 @@
 # Textos exactos de `orquestar-arreglos`
-Estado: aceptado con el plan · acompaña a `plan.md` · líneas contadas en `9dbbd70d`
+Estado: borrador · A1 a A4 ya aprobados (`msg_8471526b975f`); cambian A5, A6, A7, B1 y B2 · acompaña a `plan.md` · líneas contadas en `9dbbd70d`
 
 ## A. En este repo
 
@@ -64,7 +64,17 @@ Después:
 
 > - Si el proyecto usa la skill `repartir`, la implementación y las revisiones salen por ahí, y `ejecutor` queda para cuando `repartir` lo indique. Sin `repartir`, vale la tabla.
 
-### A5. Los checks, siempre al verificador (respuesta b)
+### A5. Los checks, alguien que no hizo el cambio
+
+Denis: «Alguien que no hizo el cambio: quien lo lanzó o, si lo hizo él mismo, el verificador» (`msg_8abcd5296be1`, a). Reemplaza «siempre al verificador».
+
+`SKILL.md:38`, tabla. Antes:
+
+> | Correr tests/lint/typecheck/build/scripts y resumir resultados o logs | `verificador` | Haiku |
+
+Después:
+
+> | Correr tests/lint/typecheck/build de un cambio que hiciste vos; resumir logs largos | `verificador` | Haiku |
 
 `SKILL.md:79`. Antes:
 
@@ -72,7 +82,7 @@ Después:
 
 Después:
 
-> - Leé vos el diff completo, con los archivos nuevos que muestre `git status --porcelain`, y mandá los checks siempre al `verificador`.
+> - Leé vos el diff completo, con los archivos nuevos que muestre `git status --porcelain`.
 
 `SKILL.md:82`. Antes:
 
@@ -80,7 +90,7 @@ Después:
 
 Después:
 
-> - Nunca verifica el que implementó: el "tests OK" del propio `ejecutor` o `mecanico` no cuenta, y si el cambio lo hiciste vos, los checks también van al `verificador`. Si hubo workers en paralelo, corrélo una vez más sobre el resultado integrado.
+> - Los checks los corre alguien que no hizo el cambio: si lo hizo un worker, vos; si hiciste vos una parte, el `verificador`, con la suite completa y todas las fallas en el brief. El worker corre sus pruebas igual, pero su "tests OK" no cuenta como verificación. Si hubo workers en paralelo, corrélos una vez más sobre el resultado integrado.
 
 `SKILL.md:84`. Antes:
 
@@ -88,9 +98,9 @@ Después:
 
 Después:
 
-> - Un "listo" sin evidencia (test que pasa, build ok, captura) no cuenta. La del `verificador` es el registro que dejó el comando: leé su final (`tail`) y comprobá el comando, `exit=` y los tests pasados, fallados y saltados. No aceptes un «OK» sin registro ni repitas la corrida.
+> - Un "listo" sin evidencia (test que pasa, build ok, captura) no cuenta. La de los checks es el registro que escribe el shell, también cuando los corrés vos: `log=$(mktemp); { echo "inicio=$(date -Is) sesion=$CLAUDE_CODE_SESSION_ID carpeta=$PWD commit=$(git rev-parse HEAD) sin_commitear=$(git status --porcelain | wc -l)"; echo '$ <comando>'; <comando>; echo "exit=$? fin=$(date -Is)"; } >"$log" 2>&1; echo "$log"`. Leé su final (`tail`) y comprobá el commit, el comando, `exit=` y los tests pasados, fallados y saltados. Si el registro falta, está cortado o no coincide con el informe, se corren otra vez.
 
-`orquestar/README.md:77-78`. Antes: «Verifica lo que vuelve: revisa las citas `archivo:línea` de las que depende una decisión y hace correr los tests a un `verificador` aparte.» Después: «Verifica lo que vuelve: lee el diff, revisa las citas `archivo:línea` de las que depende una decisión y manda los tests siempre a un `verificador` aparte, que deja la salida guardada.»
+`orquestar/README.md:77-78`. Antes: «Verifica lo que vuelve: revisa las citas `archivo:línea` de las que depende una decisión y hace correr los tests a un `verificador` aparte.» Después: «Verifica lo que vuelve: lee el diff, revisa las citas `archivo:línea` de las que depende una decisión y corre los tests. Si el cambio lo hizo Opus, los corre un `verificador` aparte. La salida queda guardada.»
 
 `supervisar/skills/supervisar/orquestador.md:153`. Antes:
 
@@ -98,13 +108,15 @@ Después:
 
 Después:
 
-> - **Aceptar:** revisá la entrega (8.2 de las house rules): el diff lo leés vos y los checks van al subagente `verificador`, nunca a quien implementó.
+> - **Aceptar:** revisá la entrega (8.2 de las house rules): leé el diff completo y corré vos los checks, con la salida guardada; si una parte del cambio es tuya, los corre el subagente `verificador`. Las pruebas que informa el worker no cuentan como verificación.
 
-### A6. Control sin modelo en el verificador
+### A6. Registro que escribe el shell
 
 `orquestar/agents/verificador.md`, regla nueva después de «Corré solo los comandos del brief…»:
 
-> - Guardá la salida de cada comando en un registro temporal, sin tuberías que tapen el código de salida: `log=$(mktemp); { echo '$ <comando>'; <comando>; echo "exit=$?"; } >"$log" 2>&1`.
+> - Guardá la salida de cada comando en un registro, sin tuberías que tapen el código de salida: `log=$(mktemp); { echo "inicio=$(date -Is) sesion=$CLAUDE_CODE_SESSION_ID carpeta=$PWD commit=$(git rev-parse HEAD) sin_commitear=$(git status --porcelain | wc -l)"; echo '$ <comando>'; <comando>; echo "exit=$? fin=$(date -Is)"; } >"$log" 2>&1; echo "$log"`.
+
+Dónde queda lo decide `msg_3deda52eacd0`. Con `c`, así, en la carpeta temporal. Con `a` o `b`, en A5 y A6 `log=$(mktemp)` pasa a ser `d=$(git rev-parse --path-format=absolute --git-common-dir)/verificaciones; mkdir -p "$d"; log=$(mktemp "$d/$(date +%Y%m%d-%H%M%S)-XXXX.log")`, con «Fuera de un repo, `log=$(mktemp)`.» al final.
 
 `verificador.md:18`. Antes:
 
@@ -118,19 +130,17 @@ Después:
 
 `orquestar/intent/intent.md`, `## Cambios`:
 
-> - 2026-12-31: se cambia el comportamiento de `explorador` y `verificador` y el texto de la skill, que estaban en Fuera de alcance y en Restricciones: índices primero, citas buscadas en el texto, checks siempre en el `verificador` con la salida guardada, y tabla alineada con `repartir`. Agregar workers sigue fuera de alcance. Motivo: el uso medido entre el 2026-12-05 y el 2026-12-31. Denis: «a) Sí, los cuatro, y mostrame el plan» (`msg_972dc8815dca`), «b) No, que los checks vayan siempre al verificador» (`msg_1dcdf9ae3f05`) y el OK a este plan (`msg_8471526b975f`).
+> - 2026-12-31: se cambia el comportamiento de `explorador` y `verificador` y el texto de la skill, que estaban en Fuera de alcance y en Restricciones: índices primero, citas buscadas en el texto, checks que corre alguien que no hizo el cambio, con la salida guardada, y tabla alineada con `repartir`. Agregar workers sigue fuera de alcance. Motivo: el uso medido entre el 2026-12-05 y el 2026-12-31. Denis: «a) Sí, los cuatro, y mostrame el plan» (`msg_972dc8815dca`), «Alguien que no hizo el cambio: quien lo lanzó o, si lo hizo él mismo, el verificador» (`msg_8abcd5296be1`) y el OK a este plan (`<msg_id de la pregunta que lo aprueba>`).
 
 `orquestar/intent/spec.md`, `## Cambios`:
 
 > 2026-12-31: REQ-3 deja de exigir el comportamiento del archivo corregido en lo que enmendó el intent ese día.
 
-## B. Fuera de este repo: solo propuesta
+## B. Fuera de este repo
 
 ### B1. House rules, 8.2 (repo `house-rules`)
 
-Es el único choque de fondo: dice que los checks los corra uno mismo. La leen también Codex y Antigravity, que no tienen `verificador`; por eso habla de un agente que no implementó.
-
-Antes:
+Reemplaza el texto aprobado en `msg_c28b1b63562f`, que no se llegó a aplicar. Antes:
 
 > 8.2 Before integrating a worker's result, read the full diff, run the checks yourself
 >     and verify every source it cites.
@@ -139,12 +149,21 @@ Antes:
 Después:
 
 > 8.2 Before integrating a worker's result, read the full diff, verify every source it
->     cites and have the checks run by an agent that did not write the change (the
->     verifier subagent, if there is one; otherwise you, if you did not write it). Read
->     the exit codes and counts in the saved output, not in its summary.
->     Why: workers report green tests on wrong code, some invent sources, and whoever
->     wrote a change shares its blind spots.
+>     cites and run the checks yourself or, if you wrote any of the change, have an agent
+>     that did not write it run them. The worker still runs its own tests, but its report
+>     does not count as verification. Read the exit codes and counts in the saved output.
+>     Why: workers report green tests on wrong code, some invent sources, and nobody
+>     should be the only one to verify their own change.
 
-### B2. `CLAUDE.md` global
+### B2. `CLAUDE.md` global (repo de dotfiles), líneas 112-113
 
-No hay que tocarlo: ya manda «correr checks» al `verificador`.
+Hoy manda todos los checks al `verificador`, así que contradice lo decidido. Antes:
+
+> - Buscar, leer, resumir, cambios mecánicos y correr checks van a los subagentes de `orquestar`
+>   (`project-supervisor:explorador`, `project-supervisor:mecanico`, `project-supervisor:verificador`).
+
+Después:
+
+> - Buscar, leer, resumir y cambios mecánicos van a los subagentes de `orquestar`
+>   (`project-supervisor:explorador`, `project-supervisor:mecanico`). Los checks los corre alguien que no
+>   hizo el cambio: quien lo lanzó o, si lo hizo él mismo, `project-supervisor:verificador`.
