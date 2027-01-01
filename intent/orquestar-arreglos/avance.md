@@ -88,3 +88,12 @@ Llegó con `msg_345bf3b2f19e`: `.git/supervisar/consultas/quien-verifica-informe
 
 ## 2026-12-31 · repregunta sobre el registro
 A `msg_82d06c0c03d2` Denis contestó (`msg_8e99a1cdebc8`): «A y b, registro, guardado en la PC, en trabajo aparte y verlo en langfuse. Posta tener métricas así se ve si hay que optimizar». Nombra dos opciones, así que no es válida: va `msg_3deda52eacd0`, que la reemplaza, con su pedido como opción a. Con `a`: A6-bis entra en este plan y Langfuse con métricas arranca con un `intent.md` nuevo, en otro trabajo.
+
+## 2026-12-31 · la pregunta de los checks cambió de letras
+Vigente: `msg_8abcd5296be1` (reemplaza a `msg_d31a515739d5`, que reemplazó a `msg_3bd0ead80219`), con `gate_c3723d4e6bec` en el paso 1; `gate_fb51de2a8666` quedó resuelto por reemplazo. **Las letras de las secciones anteriores ya no valen.** Segundo informe (local): `.git/supervisar/consultas/verifica-openai-anthropic-informe.md`.
+
+- **`a` (recomendada): los corre alguien que no hizo el cambio,** es decir, quien lo lanzó o, si lo hizo él mismo, el `verificador`. Se reescriben A5 (con README y `orquestador.md`), A7, las filas y metas de checks del plan, B1 (8.2) y la línea de checks del `CLAUDE.md` global (B2, solo propuesta). Van en una sola `pregunta:` que reemplaza a `msg_8471526b975f` y a `msg_c28b1b63562f`, con los ajustes de repetición y meta. Los pasos cuyo texto cambie se cancelan y se crean de nuevo. A6 sirve igual.
+- **`b`: siempre el `verificador`.** El plan queda como está y B1 se aplica tal cual; los ajustes de repetición y meta van en una `pregunta:`.
+- En los dos casos quien implementa sigue corriendo sus pruebas: lo que no cuenta como verificación es su informe. Al encargar checks al `verificador`, pedir la suite completa y todas las fallas.
+
+Sigue abierta también `msg_3deda52eacd0` (registro y Langfuse), con `gate_ec7d587ccdfb`.
