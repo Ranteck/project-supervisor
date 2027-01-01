@@ -116,3 +116,10 @@ Denis contestó `a` a `msg_3deda52eacd0` (`msg_66122168c1d0`): registro local ah
 - **Langfuse:** intent en borrador en `intent/metricas-de-verificacion/`, para el backlog. Falta que Denis lo acepte; se le muestra con este trabajo ya en `main`, porque depende del formato del registro.
 
 **Falta una sola respuesta:** `msg_8db9f3b741ae` (`gate_49693159d96f`). Con `a`, seguir «Con las dos respuestas» de la sección anterior.
+
+## 2026-12-31 · plan aceptado y paso 1 sin cuota
+Denis aprobó el plan y los textos, con B1 y B2: `a` a `msg_8db9f3b741ae` (`msg_00ed4c3ffb71`). `gate_49693159d96f` resuelto; no quedan gates.
+
+**Pasos:** 1 `task_2faf3657bbab` · 2 `task_62a844bda7bc` · 3 `task_616ae08d837f` · 4 `task_f3a1c7e0484e`. Los viejos 2 y 4 se cancelaron porque cambió su texto. Sin traspaso: esta sesión ya es la de medium.
+
+**Paso 1 sin lanzar:** `repartir` salió con `sin_cuota` (Claude personal 23 % de la ventana de 5 horas, mínimo 24 %; las otras bolsas tampoco). No va al subagente `ejecutor`: las sesiones de prueba gastan la misma bolsa y el encargo pide xhigh. Brief: `.git/supervisar/consultas/brief-orquestar-arreglos-1.md`. Programado para la 01:14 en esta sesión (se pierde si se cierra); aviso a Denis en `msg_5e481d0f0531`.
