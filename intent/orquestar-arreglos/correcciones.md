@@ -1,5 +1,5 @@
 # Correcciones después de la revisión
-Estado: borrador · se aplican sobre `4e6a8e57` · acompaña a `plan.md` y `textos.md`
+Estado: aceptado · 2027-01-01 · Denis, `msg_f0af48ebf1bf` (a) · se aplican sobre `4e6a8e57` · acompaña a `plan.md` y `textos.md`
 
 Salen de `/code-review` y del concilio (Codex y Claude; Antigravity sin cuota), los dos «aprobado con cambios». No cambian
 quién corre los checks: arreglan el registro y frases que lo contradicen.
