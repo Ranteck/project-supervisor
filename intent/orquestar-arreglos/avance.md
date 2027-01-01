@@ -135,3 +135,8 @@ Denis aprobó el plan y los textos, con B1 y B2: `a` a `msg_8db9f3b741ae` (`msg_
 **`/code-review medium`:** cuatro importantes y cinco menores. Los importantes están reproducidos, salvo `aislado` (leído, no ejecutado): el comando del registro anota `exit=0` con un check en rojo dentro de una tubería o de una cadena con `;`, se rompe con comillas simples, no corre si la carpeta de git es de solo lectura, y la regla no pide comprobar en qué carpeta se corrió. Correcciones sin aplicar: `.git/supervisar/consultas/orq-orquestar-arreglos-correcciones.md`. Cambian texto aprobado, así que necesitan el OK de Denis. Falta cargarlos con `hallazgo` cuando esté su desenlace.
 
 **Lo próximo:** concilio a las 03:13 (Codex renueva a las 03:09; Antigravity, el 3 de enero, así que lo reemplaza Claude) sobre el diff y las correcciones; una sola `pregunta:` con todo; worker que aplica; suites; revisión de integridad.
+
+## 2027-01-01 · concilio y correcciones
+Codex (`ctx_14f1c52aa344`, GPT-6.2 Sol) y Claude (`ctx_8be98705851d`, Sonnet 5.6, en lugar de Antigravity por cuota): los dos «aprobado con cambios». **Veredicto del concilio: aprobado con cambios**, los de `correcciones.md`, que junta también los del `/code-review`. Comando final probado en 56 casos (bash y zsh; repo normal, de solo lectura, sin commits y sin repo), todos bien.
+
+**Preguntado:** `msg_f0af48ebf1bf`, con `gate_a60687918120` en el paso 2 (`task_62a844bda7bc`). Con `a`: marcar `correcciones.md` aceptado, cargar los hallazgos (`agente:aa2dddd6a6cca1887` y los dos dispatch), despachar un worker en xhigh «arreglo paso 2» con `--parent` del paso 2, revisar, suites e integridad.
