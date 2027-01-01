@@ -108,3 +108,11 @@ Denis contestó `a` a `msg_8abcd5296be1` (`msg_3fe040907401`, avisado en `msg_12
 **Cambios 1, 3, 4 y 5, sin separar:** ya están aprobados, pero tocan los mismos archivos que A5 y A6, comparten la enmienda A7 y son parte del paso 1. Adelantarlos obliga a cancelar ese paso y a correr dos veces las pruebas con sesiones reales.
 
 **Con las dos respuestas:** completar el `msg_…` en A7 y la ubicación del registro en A5 y A6, marcar `Estado: aceptado`, cancelar y crear de nuevo los pasos 2 y 4 (cambió su texto) y despachar el paso 1 en xhigh. `main` lo tiene `estado-permiso-archivado`: pedir turno antes de integrar.
+
+## 2026-12-31 · decidido el registro
+Denis contestó `a` a `msg_3deda52eacd0` (`msg_66122168c1d0`): registro local ahora y Langfuse con métricas en otro trabajo. `gate_ec7d587ccdfb` resuelto.
+
+- **A5 y A6:** el registro queda en `verificaciones/` de la carpeta local de git. Comando definitivo probado desde el texto, en bash y zsh, con un comando que pasa y otro que falla. Es la opción que `textos.md` ya describía para esta respuesta, así que no cambia lo que se pregunta en `msg_8db9f3b741ae`.
+- **Langfuse:** intent en borrador en `intent/metricas-de-verificacion/`, para el backlog. Falta que Denis lo acepte; se le muestra con este trabajo ya en `main`, porque depende del formato del registro.
+
+**Falta una sola respuesta:** `msg_8db9f3b741ae` (`gate_49693159d96f`). Con `a`, seguir «Con las dos respuestas» de la sección anterior.

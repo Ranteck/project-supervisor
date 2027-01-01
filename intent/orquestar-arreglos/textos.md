@@ -98,7 +98,7 @@ Después:
 
 Después:
 
-> - Un "listo" sin evidencia (test que pasa, build ok, captura) no cuenta. La de los checks es el registro que escribe el shell, también cuando los corrés vos: `log=$(mktemp); { echo "inicio=$(date -Is) sesion=$CLAUDE_CODE_SESSION_ID carpeta=$PWD commit=$(git rev-parse HEAD) sin_commitear=$(git status --porcelain | wc -l)"; echo '$ <comando>'; <comando>; echo "exit=$? fin=$(date -Is)"; } >"$log" 2>&1; echo "$log"`. Leé su final (`tail`) y comprobá el commit, el comando, `exit=` y los tests pasados, fallados y saltados. Si el registro falta, está cortado o no coincide con el informe, se corren otra vez.
+> - Un "listo" sin evidencia (test que pasa, build ok, captura) no cuenta. La de los checks es el registro que escribe el shell, también cuando los corrés vos: `d=$(git rev-parse --path-format=absolute --git-common-dir)/verificaciones; mkdir -p "$d"; log=$(mktemp "$d/$(date +%Y%m%d-%H%M%S)-XXXX.log"); { echo "inicio=$(date -Is) sesion=$CLAUDE_CODE_SESSION_ID carpeta=$PWD commit=$(git rev-parse HEAD) sin_commitear=$(git status --porcelain | wc -l)"; echo '$ <comando>'; <comando>; echo "exit=$? fin=$(date -Is)"; } >"$log" 2>&1; echo "$log"` (fuera de un repo, `log=$(mktemp)`). Leé su final (`tail`) y comprobá el commit, el comando, `exit=` y los tests pasados, fallados y saltados. Si el registro falta, está cortado o no coincide con el informe, se corren otra vez.
 
 `orquestar/README.md:77-78`. Antes: «Verifica lo que vuelve: revisa las citas `archivo:línea` de las que depende una decisión y hace correr los tests a un `verificador` aparte.» Después: «Verifica lo que vuelve: lee el diff, revisa las citas `archivo:línea` de las que depende una decisión y corre los tests. Si el cambio lo hizo Opus, los corre un `verificador` aparte. La salida queda guardada.»
 
@@ -114,9 +114,9 @@ Después:
 
 `orquestar/agents/verificador.md`, regla nueva después de «Corré solo los comandos del brief…»:
 
-> - Guardá la salida de cada comando en un registro, sin tuberías que tapen el código de salida: `log=$(mktemp); { echo "inicio=$(date -Is) sesion=$CLAUDE_CODE_SESSION_ID carpeta=$PWD commit=$(git rev-parse HEAD) sin_commitear=$(git status --porcelain | wc -l)"; echo '$ <comando>'; <comando>; echo "exit=$? fin=$(date -Is)"; } >"$log" 2>&1; echo "$log"`.
+> - Guardá la salida de cada comando en un registro, sin tuberías que tapen el código de salida: `d=$(git rev-parse --path-format=absolute --git-common-dir)/verificaciones; mkdir -p "$d"; log=$(mktemp "$d/$(date +%Y%m%d-%H%M%S)-XXXX.log"); { echo "inicio=$(date -Is) sesion=$CLAUDE_CODE_SESSION_ID carpeta=$PWD commit=$(git rev-parse HEAD) sin_commitear=$(git status --porcelain | wc -l)"; echo '$ <comando>'; <comando>; echo "exit=$? fin=$(date -Is)"; } >"$log" 2>&1; echo "$log"`. Fuera de un repo, `log=$(mktemp)`.
 
-Dónde queda lo decide `msg_3deda52eacd0`. Con `c`, así, en la carpeta temporal. Con `a` o `b`, en A5 y A6 `log=$(mktemp)` pasa a ser `d=$(git rev-parse --path-format=absolute --git-common-dir)/verificaciones; mkdir -p "$d"; log=$(mktemp "$d/$(date +%Y%m%d-%H%M%S)-XXXX.log")`, con «Fuera de un repo, `log=$(mktemp)`.» al final.
+El registro queda en la carpeta local de git y no se commitea (`msg_3deda52eacd0`, a).
 
 `verificador.md:18`. Antes:
 
