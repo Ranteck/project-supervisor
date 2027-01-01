@@ -86,3 +86,9 @@ release del panel y repetir las pruebas.
 - **Limpieza:** sin workers ni ramas de prueba. El worktree y la rama de este trabajo los creó el supervisor; se conservan.
 - **Para proponer aparte:** darle más tiempo a esa prueba del panel, y que el freno no pierda la respuesta ya dada si falla la segunda
   lectura de la bandeja.
+
+## 2027-01-01 · traspaso · sesión fba0e039-25c1-482a-8901-79da98f3e564
+Código integrado y entregado; los tres pasos están aceptados y el turno de `main` ya se soltó (`msg_c65c6460cec0`).
+- **Lo próximo:** esperar los dos chequeos de GitHub de `ab79c632` y mandar el `cierre:` con su resultado.
+- **Si falla uno:** leer la falla. Si es de este cambio, pedir el turno de `main` y deshacer según el plan; si no, repetirlo una vez.
+- **Hallazgos abiertos:** ninguno; lo que se propone aparte está en la sección anterior.
