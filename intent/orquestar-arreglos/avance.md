@@ -142,3 +142,24 @@ Codex (`ctx_14f1c52aa344`, GPT-6.2 Sol) y Claude (`ctx_8be98705851d`, Sonnet 5.6
 **Preguntado:** `msg_f0af48ebf1bf`, con `gate_a60687918120` en el paso 2 (`task_62a844bda7bc`). Con `a`: marcar `correcciones.md` aceptado, cargar los hallazgos (`agente:aa2dddd6a6cca1887` y los dos dispatch), despachar un worker en xhigh «arreglo paso 2» con `--parent` del paso 2, revisar, suites e integridad.
 
 **Turno de `main`:** nuestro desde `msg_0732852be20c` (`main` en `fd2a6490`). Traída a la rama sin conflictos antes de aplicar las correcciones. Falta la respuesta a `msg_f0af48ebf1bf`. Al soltar `main`, avisar al supervisor con el `cierre:`.
+
+## 2027-01-01 · traspaso · sesión 43f2bdea-9601-4779-b59e-6a95ab2510e3
+Por contexto (30 %), con un worker trabajando.
+
+**Aprobado:** `a` a `msg_f0af48ebf1bf` (`msg_67b1b1375145`): `correcciones.md` C1 a C6, la línea de `segundo-plano.md` y los riesgos. Gate resuelto; no queda ninguno abierto ni preguntas a Denis.
+
+**Hallazgos cargados:** `/code-review` en `r_8980d2dcdcc2` y concilio en `r_ee6f80128470`, con su desenlace ya decidido. Si una corrección no se aplica como dice, `hallazgo cambio`.
+
+**En curso:** «arreglo paso 2», `ctx_badd7566b58f` (`task_94617e7367ea`, `term_4b4868f5-a4e2-4982-89ee-be8263eaed94`), Sonnet 5.6 en xhigh, en este worktree. Brief: `.git/supervisar/consultas/brief-orquestar-arreglos-2.md`. Hasta su `worker_done` no se edita acá otra cosa que este archivo.
+
+**Lo próximo, en orden:**
+1. Con la entrega: leer el diff completo, comparar palabra por palabra con `correcciones.md` y comprobar que el bloque de C1 sea idéntico en los dos archivos.
+2. Traer `main` solo cuando el supervisor avise que `estado-permiso-archivado` lo soltó (`msg_8ea6a4f3fe8d`). El turno sigue siendo nuestro.
+3. Correr las tres suites con el registro nuevo (las corre el orquestador: el cambio lo hizo un worker). De a una y con carga menor que 16: lo pide el encargo; `plugin.sh` tarda 17 minutos. El guion `/tmp/oa-suites.sh` usa el comando viejo.
+4. Paso 3 (`intent/deuda.md`: sacar la fila de `explorador.md`, sumar la medición posterior, sin contar `sesiones.txt`). Después `/pr-review-toolkit:review-pr tests errors comments types`, `pruebas.py mirar`, integridad (Codex: 78 % de 5 horas y 92 % semanal a las 03:40) y prueba final.
+5. Paso 4: `freno`, integrar, B1 en `house-rules`, B2 en los dotfiles, `agent-sync`; avisar al supervisor que `main` queda libre.
+6. Ya en `main`: mostrarle a Denis `intent/metricas-de-verificacion/intent.md`, en borrador.
+
+**Avisado a Denis:** en las pruebas del paso 1 una sesión intentó lanzar un worker en el Orca real; falló y solo quedó una reserva anulada.
+
+**Aprendido:** en zsh una variable con un comando y sus argumentos no se separa en palabras: usar una función o `bash`.
