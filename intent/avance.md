@@ -923,3 +923,12 @@ Run `run_f725e4c880b7`. Plan aprobado por Denis (`msg_7151fc5fd72f`, a); permiso
 - **Contradicciones:** ninguna en las skills. «Conservá […] los sin integrar» del paso 7 rige al aceptar un paso, no en la limpieza del cierre. En segundo plano la regla no rige: `segundo-plano.md` tiene su propio cierre y el `git` de `aislado` rechaza borrar ramas sin integrar.
 - **Abierto:** `msg_a4cda23bb498`, corregir la frase del selector (`name:<nombre>`); gate `gate_60ac8c5bfdd5` sobre `task_be61ec021644`, que es la integración.
 - **Lo próximo:** con `pendientes-integridad` en `main`, traer `main`, `pruebas.py mirar`, `integridad.py correr --pedido msg_357bd76d515a`, suite completa por el `verificador`, turno de `main` y `freno`. Después, el `CLAUDE.md` global y las copias de agent-sync.
+
+## 2027-01-01 · selector, revisiones y suite · run run_1b416e9ab289 · ramas-de-prueba
+
+- **Selector:** Denis, a) en `msg_fca1187032a7` a `msg_a4cda23bb498`. Aplicado en `122e2de8`: «pasalo como `name:<nombre>`». E17, E50, E61 y E164 lo piden así.
+- **Integridad:** pasada 1 (`i_c95240a164b9`), un importante, el selector, ya corregido, y un menor; pasada 2 (`i_93f7bf3ac9fb`), sin hallazgos.
+- **Riesgo aceptado, menor:** si la copia ya existe porque falló el borrado después de hacerla, repetir la secuencia da error aunque la copia sea correcta. No pierde nada: la regla manda frenar y conservar. Evitarlo cambiaría el texto aprobado.
+- **Suite completa** sobre `6202fd44`, lanzada por el `verificador`: 2552 corridas, 0 fallas, 1 salteada, 13 exclusiones fijas (`verificaciones/20270101-153359-jMkt.log`). Después cambiaron solo esa línea, los escenarios y los registros.
+- **Sin correr:** `/code-review medium`, por ser texto ya aprobado y por la cuota.
+- **Lo próximo:** permiso de `freno`, integrar, y después el `CLAUDE.md` global y las copias de agent-sync.
