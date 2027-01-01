@@ -71,3 +71,18 @@ fijado en `70bba589`. Cada test se vio fallar antes de su arreglo.
 
 **Lo próximo:** OK de Denis por el freno, aviso de la medición de las 19:43 y turno de `main`. Si `main` cambió, traerlo, comprobar el
 release del panel y repetir las pruebas.
+
+## 2027-01-01 · merge y entrega
+- **Merge:** `98a3ed70` (previo) → `ab79c632` (nuevo), fast-forward y publicado, después de la medición de las 19:43. Permiso de
+  `freno`: `msg_63c119f489f4`, a en `msg_2842be59b133`. `main` no traía archivos en común y el release fijado siguió valiendo.
+- **Pruebas** (subagente verificador, sobre `ab79c632`, registros en `.git/verificaciones/`): 89 suites en verde (`20270101-194507-D5uW`),
+  `tests/espejos.sh` en verde (`20270101-194507-bvlI`) y panel 1.169 de 1.169 (`20270101-200046-uMaS`). En la primera corrida del panel
+  (`20270101-194507-d8uS`), la prueba de `adversario-panel.test.tsx:671` volvió a pasar su tope de 5 s con la PC cargada.
+- **Integridad:** sin tercera pasada; el código es el mismo de la segunda.
+- **Plugin:** actualizado y reiniciado; `contentHash` instalado igual al del catálogo (`e8ea8514…`), panel y bot leyendo de nuevo.
+  `estado` da el mismo resultado con el código previo y el nuevo sobre los datos de hoy.
+- **GitHub:** `53213675306` (chequeos) y `53213675378` (espejos) corren al escribir esto; su resultado va en el `cierre:`.
+- **Deshacer:** revertir el cambio neto de `98a3ed70..ab79c632`, update y restart del plugin.
+- **Limpieza:** sin workers ni ramas de prueba. El worktree y la rama de este trabajo los creó el supervisor; se conservan.
+- **Para proponer aparte:** darle más tiempo a esa prueba del panel, y que el freno no pierda la respuesta ya dada si falla la segunda
+  lectura de la bandeja.
