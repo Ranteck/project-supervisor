@@ -1,5 +1,5 @@
 # Plan: seis pendientes menores de la revisión de integridad
-Estado: borrador · 2027-01-01
+Estado: aceptado · 2027-01-01 (Denis, `msg_a82a39af8579`, a)
 
 Pedido: arreglar los seis en un solo trabajo, con plan antes (Denis, `msg_b7e41c1d066b`, a) y ahora, sin esperar a
 la renovación de cuota (`msg_0baf61a68171`, b). Arreglo chico, sin intent propio; encaja con el intent raíz
