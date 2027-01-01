@@ -187,3 +187,6 @@ Sesión nueva, mismo run (alta `msg_532774cf1501`). Entrega `bbbc854e`: diff le�
 **Preguntado:** `msg_a8357b7ab1b3`, con `gate_2062a9821053` en el paso 2: `correcciones-2.md`, D1 a D4. Con `a`: marcarlo aceptado, cargar los hallazgos (`integridad:i_40ed3bf34d41`; los dos riesgos de `r_fb615af5a458` y el menor que pasan a aplicados, con `hallazgo cambio`), worker en xhigh, revisar, suites, pasada 2 y prueba final.
 
 **Aprobado:** `a` a `msg_a8357b7ab1b3` (`msg_69c20f8fe817`): D1 a D4 y el riesgo. Gate resuelto y hallazgos cargados. El CI de la rama pasó sobre `bdf69470` (53105126279), con el chequeo nuevo del registro. Sigue el worker «arreglo paso 2: D1 a D4», en este worktree; brief en `.git/supervisar/consultas/brief-orquestar-arreglos-4.md`. Hasta su `worker_done` acá no se edita nada.
+
+## 2027-01-01 · D1 a D4 aceptados
+Entrega `90121651` (`ctx_56e6b9a9d3fc`): diff leído completo, igual a `correcciones-2.md`, más el caso del comando vacío en `check.sh`, que falla con el bloque anterior. Comillas simples: 3 de 3, leído en los registros. Siguen las suites, la pasada 2 de integridad (`--pedido` con un mensaje que suma `msg_a8357b7ab1b3`) y la prueba final.
