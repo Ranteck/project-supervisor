@@ -126,3 +126,12 @@ Denis aprobó el plan y los textos, con B1 y B2: `a` a `msg_8db9f3b741ae` (`msg_
 
 ## 2027-01-01 · paso 1 despachado
 01:14, renovada la cuota: worker `ctx_3694db780cf7` (Claude personal, Sonnet 5.6 en xhigh, `term_fd0f334a-0fd9-424f-8de4-1d9274a509a0`), en este worktree. `msg_5e481d0f0531` retirada. Mientras trabaja, acá no se edita nada más. Al recibir su `worker_done`: paso 2.
+
+## 2027-01-01 · paso 1 aceptado, paso 2 en curso
+**Entrega:** `4e6a8e57`, igual palabra por palabra a `textos.md`. Casos con sesiones reales, antes → después: índice 0 → 3, citas 0 → 3, checks de un cambio ajeno 3 → 3, de uno propio 2 → 3, registro 0 → 3. Revisado en las transcripciones. Evidencia local en `.git/supervisar/consultas/orq-orquestar-arreglos-pruebas/`; sus sesiones (`sesiones.txt`) quedan fuera de la medición posterior.
+
+**Checks corridos por el orquestador sobre ese commit:** `check.sh`, `tests/readme.sh` y `tests/plugin.sh`, los tres con `exit=0`; registros en `.git/verificaciones/`. Tres registros con `exit=127` de las 02:10 son un error del bucle que los lanzó, no de las suites.
+
+**`/code-review medium`:** cuatro importantes y cinco menores. Los importantes están reproducidos, salvo `aislado` (leído, no ejecutado): el comando del registro anota `exit=0` con un check en rojo dentro de una tubería o de una cadena con `;`, se rompe con comillas simples, no corre si la carpeta de git es de solo lectura, y la regla no pide comprobar en qué carpeta se corrió. Correcciones sin aplicar: `.git/supervisar/consultas/orq-orquestar-arreglos-correcciones.md`. Cambian texto aprobado, así que necesitan el OK de Denis. Falta cargarlos con `hallazgo` cuando esté su desenlace.
+
+**Lo próximo:** concilio a las 03:13 (Codex renueva a las 03:09; Antigravity, el 3 de enero, así que lo reemplaza Claude) sobre el diff y las correcciones; una sola `pregunta:` con todo; worker que aplica; suites; revisión de integridad.
