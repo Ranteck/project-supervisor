@@ -49,3 +49,16 @@ fijado en `70bba589`. Cada test se vio fallar antes de su arreglo.
   en `run`, una hora booleana, un mensaje de solo espacios y el pie del cartel con un espacio dentro de una palabra.
 
 **Descartado:** un `run` que no es UTF-8 no da `run_ilegible`, pero los manejadores generales ya lo atrapan y lo registran.
+
+## 2027-01-01 · audits e integridad, pasada 1
+- Audits de Unslop e Impeccable: nada que traiga este cambio. Sobre el código, sin abrir el panel: en `supervisar-orca/` solo
+  cambia `scripts/estado`.
+- Integridad (`i_67b2b0f4ee2b`, `r_bbcf1d002aad`): un aplicado. c4-7 queda en `\?(?![^\W_]|[/=&$])` (`9e5b2421`), que cuenta todo lo
+  que cuenta `main`: 0 cambios en 5.433 textos finales y 0 pérdidas en 200.000 entradas al azar. Reemplaza la de la sección anterior.
+- Descartados:
+  - Con `run` ilegible no se ordena el traspaso: lo dice el plan aceptado.
+  - Con `run` ilegible también avisa en `turno-noche`: es un aviso que no frena, igual que cuando falla git.
+  - Sin `prompt_id` se borra el pendiente: aceptado antes en `preguntas-al-panel`; este cambio no toca `sin-mandar`.
+- Riesgos aceptados: un enlace seguido de «?» y otro signo no cuenta (ya pasaba; 0 casos en los textos), un `run` vacío vale
+  como ausente y la recuperación no se distingue en el registro.
+- Fuera de estos seis, para proponer aparte: si falla la segunda lectura de la bandeja, el freno sale sin la respuesta ya dada.
