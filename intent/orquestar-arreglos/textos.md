@@ -1,5 +1,5 @@
 # Textos exactos de `orquestar-arreglos`
-Estado: borrador · A1 a A4 ya aprobados (`msg_8471526b975f`); cambian A5, A6, A7, B1 y B2 · acompaña a `plan.md` · líneas contadas en `9dbbd70d`
+Estado: aceptado con el plan · acompaña a `plan.md` · líneas contadas en `9dbbd70d`
 
 ## A. En este repo
 
@@ -130,7 +130,7 @@ Después:
 
 `orquestar/intent/intent.md`, `## Cambios`:
 
-> - 2026-12-31: se cambia el comportamiento de `explorador` y `verificador` y el texto de la skill, que estaban en Fuera de alcance y en Restricciones: índices primero, citas buscadas en el texto, checks que corre alguien que no hizo el cambio, con la salida guardada, y tabla alineada con `repartir`. Agregar workers sigue fuera de alcance. Motivo: el uso medido entre el 2026-12-05 y el 2026-12-31. Denis: «a) Sí, los cuatro, y mostrame el plan» (`msg_972dc8815dca`), «Alguien que no hizo el cambio: quien lo lanzó o, si lo hizo él mismo, el verificador» (`msg_8abcd5296be1`) y el OK a este plan (`<msg_id de la pregunta que lo aprueba>`).
+> - 2026-12-31: se cambia el comportamiento de `explorador` y `verificador` y el texto de la skill, que estaban en Fuera de alcance y en Restricciones: índices primero, citas buscadas en el texto, checks que corre alguien que no hizo el cambio, con la salida guardada, y tabla alineada con `repartir`. Agregar workers sigue fuera de alcance. Motivo: el uso medido entre el 2026-12-05 y el 2026-12-31. Denis: «a) Sí, los cuatro, y mostrame el plan» (`msg_972dc8815dca`), «Alguien que no hizo el cambio: quien lo lanzó o, si lo hizo él mismo, el verificador» (`msg_8abcd5296be1`) y el OK a este plan (`msg_8db9f3b741ae`).
 
 `orquestar/intent/spec.md`, `## Cambios`:
 
