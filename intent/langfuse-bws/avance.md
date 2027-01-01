@@ -55,3 +55,58 @@ la segunda, sin hallazgos. Lo confirmado está arreglado.
 
 **Lo próximo:** CI, prueba final, freno, turno para `main` y los pasos de Denis como `pregunta:`.
 `tests/ci.py` tarda unos 20 minutos, casi todo en `supervisar/tests`: no es un cuelgue.
+
+## 2026-12-31 · prueba final · run run_f6d60be99bee · task_caa4fc273cd4
+
+prueba final: falla · commit 58ef4ad7f02ca4daaa51d45e1153d7856639751f
+
+Falla solo el escenario 3, en dos URL inválidas. Todo lo demás pasa.
+SHA correcto, árbol limpio (también al final), nivel foco, grafos al día.
+
+python3 tests/ci.py → exit 0 (VERDE, 2534 corridas, 0 fallas, 13 excluidas, 1 salteada: pytest no está en la caché de uv)
+bash tests/supervisar-orca-copia.sh → exit 0
+orca plugin test supervisar-orca → exit 0 (1169 de 1169)
+orca plugin release-entry supervisar-orca --json → exit 0 (contentHash 9e5dd3a2…d81a igual al del catálogo)
+git subtree split --quiet --prefix=supervisar-orca HEAD → exit 0 (e0884a90…835d1c igual al commit del catálogo)
+
+E1 credencial por systemd con un .env distinto → pasa (un POST al servidor de la credencial con sus claves; destino langfuse, status 200)
+E2 ruta absoluta inexistente → pasa (exit 243, la unidad no arranca, sin POST)
+E3 vacía, sin URL, sin PUBLIC, sin SECRET (unidad) → pasa (exit 1, invalid_langfuse_config)
+E3 ilegible: no descifrable (unidad, exit 243); sin permiso, directorio, binaria (traza directo, exit 1) → pasa
+E3 URL ftp, texto, http remota, sin host, puerto 99999 (unidad) → pasa (exit 1, sin POST, sin valores)
+E3 URL http://[::1 → pasa (exit 1, sin POST, sin valores; pero es un traceback sin evento de error)
+E3 URL http://127.0.0.1:abc → falla: exit 1 y sin POST, pero traceback que imprime "nonnumeric port: 'abc'"
+E3 URL http://127.0.0.1:3000/ruta FALSA (con espacio) → falla: exit 1 y sin POST, pero traceback que imprime '/ruta FALSA/api/public/otel/v1/traces'
+E4 .env completo y sin credencial (directo y unidad) → pasa
+E4 solo URL en el .env (directo y unidad) → pasa (exit 1)
+E5 comparación, README y pasos-denis → pasa (IGUALES, DISTINTAS + servicio, NO SE PUDO COMPARAR con secreto faltante y con bws caído; ningún valor)
+E5 guardar credencial, README y pasos-denis → pasa (GUARDADA solo con las dos claves; falta una o SECRET vacía: exit 127, sin GUARDADA, ningún valor)
+E5 README up, exportar al cerrar y cada hora → pasa
+
+Sobre las dos fallas: las claves nunca salen; lo que sale es un fragmento de la URL, que es uno de los tres valores de la credencial y no es secreto. Leí "sin mostrar valores" de forma estricta; si solo cuentan las claves, no queda ninguna falla. Por el diff, la ruta del .env ya se comportaba así antes (no lo corrí sobre la base); la ruta de la credencial es nueva. Reproducir: credencial con esa URL y dos claves falsas, CREDENTIALS_DIRECTORY apuntando a su carpeta, traza <intent> --exportar.
+
+Cómo ensayé E5: HOME temporal (systemd-creds encrypt --user lo admite); <id>, <slug> y carpeta reemplazados; URL del servidor falso; agregué --setenv de las fixtures; la unidad horaria se llamó ensayo-final-* en vez de supervisar-langfuse. bws y docker falsos, así que no prueba el bws ni el compose reales. En mi primer intento de exportar, mi PATH no tenía el orca falso y la unidad llamó al orca real desde el repo de prueba (lectura, exit 1, sin POST); repetido bien.
+
+Entrega: "## Entrega y vuelta atrás" tiene los cinco campos; antes de la prueba final: tests en verde, copias iguales (cmp) y comandos en el README → cumple.
+
+Revisión de cierre (hecha por mí, contexto nuevo, sin escribir avance.md)
+plan · "si systemd entregó la credencial langfuse-export, usa esa; si no, el .env" → cumple · traza:2370-2389; E1, E4
+plan · "Con la credencial incompleta falla, en vez de mandar al colector" → cumple · traza:2394-2402; E3
+plan · "traza y su copia" → cumple · cmp sin diferencias; copia.sh exit 0
+plan · "Tests a escribir 1-3" → cumple · test_traza.py:685, 719 y el caso de solo URL; CI verde
+plan · "Pruebas existentes que cambian: Ninguna" → cumple · test_traza.py solo agrega líneas
+plan · "README, .env.example y compose.yaml (comentario)" → cumple · diff 9dbbd70d...HEAD; README sección 5
+plan · "orca-catalog.json: el release del panel" → cumple · commit y contentHash coinciden
+plan · "De la exportación horaria y la de cierre cambia solo el comando, que queda en el README" → cumple · README sección 5, corridos en E5
+plan · "La unidad no recibe el token de Bitwarden" → cumple · los comandos solo pasan LoadCredentialEncrypted y PATH
+plan · "El .env queda intacto" → no verificable · no está versionado y no lo abrí
+plan · pasos 3 a 5 y "Comprobación" posterior al merge → no verificable
+intent raíz · alcance y "Fuera de alcance" → cumple · el diff solo toca supervisar/, supervisar-orca/ e intent/
+intent raíz · "Restricciones" (no borrar, archivar ni crear repos) → cumple · el diff no hace nada de eso
+finalización · intent raíz y plan aceptados, sin spec (cambio chico), nada sin commitear → cumple
+flujo de punta a punta → cumple · E1 y E5
+deuda · código · impacto 2 · riesgo 1 · esfuerzo 1 · traza --exportar: URL de Langfuse con puerto no numérico, espacio o IPv6 mal formada termina en traceback sin evento de error y en los dos primeros imprime ese fragmento
+
+Borré mi carpeta temporal; no quedan unidades ensayo-final-*.
+
+causa: la validación de la URL no cubre los errores de urlsplit, del puerto ni los espacios; estaba en deuda.md para el .env y la credencial heredó el mismo camino · capa: test · cambio: esas URL dan invalid_langfuse_url, con un test por caso

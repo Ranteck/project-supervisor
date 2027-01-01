@@ -69,6 +69,7 @@
 | 15 | Menú de canales: el error al guardar queda al final, lejos del interruptor, repite el título y no dice qué hacer; el de estado inválido tiene tres redacciones | código | 2 | 1 | 1 | intent/menu-canales/ | — |
 | 15 | test_estado.py fija el día al cargarse: si la suite cruza la medianoche UTC (21:00 en Argentina), 11 comprobaciones fallan sin que haya un defecto; reproducido el 2026-12-29 | pruebas | 2 | 1 | 1 | intent/ | — |
 | 15 | orquestar/agents/explorador.md manda buscar con Glob/Grep primero y no nombra graphify ni codegraph entre los comandos de lectura: puede gastar más tokens. Cambia una regla de agentes: pide el OK de Denis | documentación | 2 | 1 | 1 | intent/menos-tokens/ | — |
+| 15 | traza --exportar: URL de Langfuse con puerto no numérico, espacio o IPv6 mal formada termina en traceback sin evento de error y en los dos primeros imprime ese fragmento | código | 2 | 1 | 1 | intent/langfuse-bws/ | — |
 | 12 | traza no muestra qué agente hizo una tarea si su terminal ya se cerró; metricas sí | código | 2 | 1 | 2 | intent/ | — |
 | 12 | metricas no cuenta el costo que informan los hooks de plugins sin tokens (US$ 13,7, probablemente una revisión) (Fable, msg_f347e0b92c83) | código | 2 | 1 | 2 | intent/ | — |
 | 12 | Los 30 conectores de claude.ai de la cuenta de ~/.claude siguen prendidos en todos los proyectos: relevar por cuenta y apagar los que no se usan | infraestructura | 2 | 1 | 2 | intent/menos-tokens/ | — |
