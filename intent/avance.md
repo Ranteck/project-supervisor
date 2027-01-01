@@ -909,3 +909,8 @@ Run `run_f725e4c880b7`. Plan aprobado por Denis (`msg_7151fc5fd72f`, a); permiso
 
 - **Limpieza:** borradas la rama `Ranteck/ep-adversario` (`f50b238f`, sin mergear) y su carpeta, con la `a` de Denis en `msg_ec0da66bd970`. No quedan workers activos.
 - **Cierre:** `terminado`, código en `2b7243a5`. El intent raíz no se archiva.
+
+## 2027-01-01 · arranque · run run_1b416e9ab289 · ramas-de-prueba
+
+- **Pedido:** aplicar tal cual la regla que Denis aprobó (`msg_8ebcbddb244e`, a en `msg_357bd76d515a`): `orquestador.md` de `supervisar` y su `CLAUDE.md` global. Ese texto cuenta como plan.
+- **Ramas de prueba de este trabajo:** `prueba/borrado-copia` (carpeta `prueba-borrado-copia`), creada para ensayar el borrado con copia. No guarda nada pendiente.
