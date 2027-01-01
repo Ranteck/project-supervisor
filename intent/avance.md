@@ -874,3 +874,11 @@ Run `run_f725e4c880b7`. Plan aprobado por Denis (`msg_7151fc5fd72f`, a); permiso
 - **Fuera de este arreglo** (`h_0523eab9d8d5`): una pregunta mandada desde una pestaña que despertó sin alta nueva se cierra con `missing_tab` si el handle vuelve a cambiar. Un worker lo reprodujo con el `estado` de `9dbbd70d` y un intent sin archivar: ya pasaba. Queda para proponerlo aparte, junto con los avisos mal armados de `telegram:762` («Pregunta orquestador cerrado.»).
 - **Auditorías del plugin:** sin hallazgos en `4840271e` y `efde0f29`; se repiten sobre el último commit.
 - **Suite completa:** sin resultado todavía; las corridas sobre versiones anteriores se cortaron al cambiar el código.
+
+## 2027-01-01 · verificación final y riesgo aceptado · sesión 42c68c1b-41d3-440d-988c-5b3da04a1f7f · estado-permiso-archivado
+
+- **Suite sobre `7ae9102d`** (subagente verificador): `tests/ci.py` verde, 2543 corridas, 0 fallas y 1 salteada (`test_aislado`, falta `pytest` en la caché de `uv`); plugin en Orca, 1169; `test_grafos`, 21; `test_probar_frenos`, 33.
+- **Auditorías del plugin** sobre `7ae9102d`: sin cambios pedidos (`r_5daf68b16fd2`).
+- **Integridad, pasada 3** (`r_84b7cd5fb4d9`), la última permitida: nada crítico y dos importantes. Denis los aceptó como riesgo (`msg_72be79d76009`, a en `msg_27b20107973d`):
+  - Con dos supervisores en el mismo repo, si el run se muda de pestaña y da el alta al segundo, su pregunta puede ocultarse o verse de más. Medido: 0 de 133 runs dieron el alta en más de un buzón.
+  - Un `sender_pane_key` que no es texto en un run reemplazado corta el resumen (`estado:1452`). Ya pasaba en `main`. Medido: 0 de 10 397 mensajes.
