@@ -140,3 +140,5 @@ Denis aprobó el plan y los textos, con B1 y B2: `a` a `msg_8db9f3b741ae` (`msg_
 Codex (`ctx_14f1c52aa344`, GPT-6.2 Sol) y Claude (`ctx_8be98705851d`, Sonnet 5.6, en lugar de Antigravity por cuota): los dos «aprobado con cambios». **Veredicto del concilio: aprobado con cambios**, los de `correcciones.md`, que junta también los del `/code-review`. Comando final probado en 56 casos (bash y zsh; repo normal, de solo lectura, sin commits y sin repo), todos bien.
 
 **Preguntado:** `msg_f0af48ebf1bf`, con `gate_a60687918120` en el paso 2 (`task_62a844bda7bc`). Con `a`: marcar `correcciones.md` aceptado, cargar los hallazgos (`agente:aa2dddd6a6cca1887` y los dos dispatch), despachar un worker en xhigh «arreglo paso 2» con `--parent` del paso 2, revisar, suites e integridad.
+
+**Turno de `main`:** nuestro desde `msg_0732852be20c` (`main` en `fd2a6490`). Traída a la rama sin conflictos antes de aplicar las correcciones. Falta la respuesta a `msg_f0af48ebf1bf`. Al soltar `main`, avisar al supervisor con el `cierre:`.
