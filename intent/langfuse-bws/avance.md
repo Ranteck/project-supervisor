@@ -266,3 +266,16 @@ Bitwarden y Langfuse reales, y la exportación de cada hora.
 
 **Turno:** `main` lo tiene antes `estado-permiso-archivado` (msg_78feb28b1a2c); el permiso msg_98495c8e7c1e quedó anulado. Cuando el
 supervisor dé el turno: traer `main`, volver a fijar el release, repetir las pruebas que correspondan y pedir el freno de nuevo.
+
+## 2027-01-01 · integración con main · 15f4b584
+
+Turno de `main` recibido (msg_6aca1b301332). `main` (5170f83b) entró en la rama; el único conflicto fue el catálogo y el release se volvió
+a fijar. `traza`, `test_traza.py` y `supervisar/langfuse/` quedaron iguales a los de la prueba final aprobada (7f95822d).
+
+Checks sobre 15f4b584, con el árbol limpio, corridos por el `verificador`:
+- `tests/ci.py` en 6 grupos a la vez: VERDE, 2552 corridas, 0 fallas, 13 excluidas, 1 salteada (pytest no está en la caché de uv).
+- `tests/supervisar-orca-copia.sh`: exit 0. `orca plugin test supervisar-orca`: 1169 de 1169.
+- `commit` y `contentHash` del catálogo coinciden con el release.
+
+Audits de Unslop e Impeccable (r_c1560f6608f0): el panel no cambia. Un hallazgo menor, riesgo aceptado (h_287499ca6421): con Bitwarden, si
+falta un secreto, el error de Compose manda a cargarlo en el `.env`, que ahí se ignora; se carga en Bitwarden.
