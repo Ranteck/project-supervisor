@@ -92,3 +92,7 @@ Código integrado y entregado; los tres pasos están aceptados y el turno de `ma
 - **Lo próximo:** esperar los dos chequeos de GitHub de `ab79c632` y mandar el `cierre:` con su resultado.
 - **Si falla uno:** leer la falla. Si es de este cambio, pedir el turno de `main` y deshacer según el plan; si no, repetirlo una vez.
 - **Hallazgos abiertos:** ninguno; lo que se propone aparte está en la sección anterior.
+
+## 2027-01-01 · chequeos de GitHub
+Los dos de `ab79c632` terminaron en verde: `53213675378` (espejos) a las 20:07 y `53213675306` (chequeos) a las 20:44. No queda nada
+pendiente del arreglo.
