@@ -258,3 +258,8 @@ Por contexto (30 %), con el paso 4 (`task_f3a1c7e0484e`) a medias. Sin preguntas
 5. `cierre: intent/intent.md` con `terminado` y el commit `363b4ff1`, diciendo que `main` queda libre. El intent del alta es el raíz, que no se archiva; qué hacer con la carpeta `intent/orquestar-arreglos/`, según `ai-native-sdlc`.
 
 **Aprendido:** `ls` es un alias de `eza` y un guion con `ls -t` queda esperando: usar `command ls`. `freno` ata el permiso al contenido exacto: entre `pedir` y `publicar` no se commitea nada.
+
+## 2027-01-01 · comprobación completa · sesión 5a15712b-34a5-4287-925a-4ee33d3777cd
+**Explorador instalado:** consultó graphify y CodeGraph antes que grep y buscó las dos frases con `grep -nF` (una está, la otra no; comprobado aparte). Erró un «no está»: dijo que quien llama a `integridad.frenar` no está en el repo, y es `supervisar/skills/supervisar/scripts/freno:403`, un archivo sin extensión. Es un caso solo: queda para mirar en la medición de `intent/deuda.md`, de la que se excluye esta sesión (`sesiones.txt`).
+**Copias de Codex y Antigravity:** las dos traen la 8.2 nueva y B2 (línea 497).
+**`agent-sync`:** 85 pruebas, `exit=0`, corridas por el `verificador` sobre `edfb889`. El `main.py --apply` terminó con `Codex list: TimeoutExpired`, después de copiar las reglas. No viene de este cambio: el registro del sincronizador ya lo tenía más de mil veces, y `codex plugin list --json` también se cuelga a mano (cortado a los 40 s). No se toca acá; se le avisa a Denis.
