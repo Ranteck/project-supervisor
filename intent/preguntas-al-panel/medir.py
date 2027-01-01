@@ -54,7 +54,10 @@ def leer(ruta):
         if (e.get("type") != "assistant" or not actual or not isinstance(m, dict)
                 or m.get("model") == "<synthetic>" or m.get("stop_reason") not in ("end_turn", "stop_sequence")):
             continue
-        texto = "\n".join(b.get("text", "") for b in m.get("content") or [] if b.get("type") == "text")
+        bloques = m.get("content") or []
+        if isinstance(bloques, str):
+            bloques = [{"type": "text", "text": bloques}]
+        texto = "\n".join(b.get("text", "") for b in bloques if b.get("type") == "text")
         if texto:
             turnos[actual] = (dt.datetime.fromisoformat(e["timestamp"]).astimezone(), texto, actual in mandadas)
     return titulo, turnos
