@@ -123,3 +123,6 @@ Denis aprobó el plan y los textos, con B1 y B2: `a` a `msg_8db9f3b741ae` (`msg_
 **Pasos:** 1 `task_2faf3657bbab` · 2 `task_62a844bda7bc` · 3 `task_616ae08d837f` · 4 `task_f3a1c7e0484e`. Los viejos 2 y 4 se cancelaron porque cambió su texto. Sin traspaso: esta sesión ya es la de medium.
 
 **Paso 1 sin lanzar:** `repartir` salió con `sin_cuota` (Claude personal 23 % de la ventana de 5 horas, mínimo 24 %; las otras bolsas tampoco). No va al subagente `ejecutor`: las sesiones de prueba gastan la misma bolsa y el encargo pide xhigh. Brief: `.git/supervisar/consultas/brief-orquestar-arreglos-1.md`. Programado para la 01:14 en esta sesión (se pierde si se cierra); aviso a Denis en `msg_5e481d0f0531`.
+
+## 2027-01-01 · paso 1 despachado
+01:14, renovada la cuota: worker `ctx_3694db780cf7` (Claude personal, Sonnet 5.6 en xhigh, `term_fd0f334a-0fd9-424f-8de4-1d9274a509a0`), en este worktree. `msg_5e481d0f0531` retirada. Mientras trabaja, acá no se edita nada más. Al recibir su `worker_done`: paso 2.
