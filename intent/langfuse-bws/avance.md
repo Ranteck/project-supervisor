@@ -279,3 +279,12 @@ Checks sobre 15f4b584, con el árbol limpio, corridos por el `verificador`:
 
 Audits de Unslop e Impeccable (r_c1560f6608f0): el panel no cambia. Un hallazgo menor, riesgo aceptado (h_287499ca6421): con Bitwarden, si
 falta un secreto, el error de Compose manda a cargarlo en el `.env`, que ahí se ignora; se carga en Bitwarden.
+
+## 2027-01-01 · entrega en main
+
+Permiso `msg_c61562b9a14d` (a). Los chequeos de GitHub de 5170f83b terminaron bien antes de integrar. `<previo>` 5170f83b, `<nuevo>`
+107fcadc, por avance rápido, y push hecho. Plugin actualizado y reiniciado: `running`, con el `contentHash` igual al del catálogo.
+La exportación horaria sigue con el `.env` y da `destino: langfuse, status 200`.
+
+**Lo próximo:** los pasos 1 a 3 de Denis; después, el paso 4 (relanzar `supervisar-langfuse` con la credencial, con el supervisor),
+tres horas seguidas en 200, una exportación de cierre y corregir la memoria con los comandos nuevos.
