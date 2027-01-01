@@ -190,3 +190,8 @@ Sesión nueva, mismo run (alta `msg_532774cf1501`). Entrega `bbbc854e`: diff le�
 
 ## 2027-01-01 · D1 a D4 aceptados
 Entrega `90121651` (`ctx_56e6b9a9d3fc`): diff leído completo, igual a `correcciones-2.md`, más el caso del comando vacío en `check.sh`, que falla con el bloque anterior. Comillas simples: 3 de 3, leído en los registros. Siguen las suites, la pasada 2 de integridad (`--pedido` con un mensaje que suma `msg_a8357b7ab1b3`) y la prueba final.
+
+## 2027-01-01 · paso 2 aceptado
+**Suites** sobre `323bfed2`, corridas por el orquestador con el registro: `check.sh`, `tests/readme.sh` y `tests/plugin.sh`, `exit=0` las tres.
+**Integridad, pasada 2** (`i_cc6ba097efe1`, `--pedido msg_db5234016d9b`): código correcto, sirve al objetivo, nada para arreglar. Un menor como riesgo: un comando hecho solo de espacios anota `exit=0`.
+**Sigue:** prueba final sobre el commit que trae esta sección, en el worktree `orquestar-final`. Con `aprueba`, paso 4.
