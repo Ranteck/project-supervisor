@@ -49,7 +49,6 @@ la segunda, sin hallazgos. Lo confirmado está arreglado.
 - Sin `langfuse-export` en `CREDENTIALS_DIRECTORY`, usa el `.env`: es lo que pide el plan.
 - Un secreto cargado con una segunda línea `CLAVE=valor` puede pisar la URL de la credencial.
 - `GUARDADA` también sale con valores en blanco o de ejemplo; la primera exportación los rechaza.
-- URL con `?query` o `#fragmento`: anterior al cambio, en `intent/deuda.md`.
 
 **Sin comprobar hasta después del merge:** Bitwarden real y una exportación real con la credencial.
 
@@ -112,3 +111,6 @@ Borré mi carpeta temporal; no quedan unidades ensayo-final-*.
 causa: la validación de la URL no cubre los errores de urlsplit, del puerto ni los espacios; estaba en deuda.md para el .env y la credencial heredó el mismo camino · capa: test · cambio: esas URL dan invalid_langfuse_url, con un test por caso
 
 Arreglado en af299d5c: la deuda que pedía esa prueba final no queda en `intent/deuda.md`, ni la parte del puerto de la anterior.
+
+Integridad, pasada 3 (i_8dcda57465e3): importante, una URL con `?query` o `#fragmento` informaba éxito en otra ruta. Arreglado en
+874cc445 con una sola regla que dice qué URL base vale, en lugar de sumar casos malos. Ya no quedan pasadas de integridad.

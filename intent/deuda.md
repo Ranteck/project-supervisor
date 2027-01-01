@@ -106,6 +106,5 @@
 | 10 | intent/preguntas-al-panel/medir.py se cae si un mensaje final viene como texto y no como lista. Ninguno en 6.963 mensajes finales (2026-12-31) | código | 1 | 1 | 1 | intent/preguntas-al-panel/ | — |
 | 10 | grafos: si falla graphify update en un worktree nuevo, queda el índice copiado de la carpeta principal y otro puede consultarlo como si fuera el suyo; borrar graph.json si era recién creado | código | 1 | 1 | 1 | intent/menos-tokens/ | — |
 | 10 | supervisar/supervisor.md manda abrir la sesión nueva con el perfil del alta y no dice qué hacer si un alta vieja no lo trae. Cambia una regla de agentes: pide el OK de Denis | documentación | 1 | 1 | 1 | intent/menos-tokens/ | — |
-| 10 | traza --exportar: una URL de Langfuse con ?query o #fragmento manda el POST a otra ruta y puede informar éxito | código | 1 | 1 | 1 | intent/langfuse-bws/ | — |
 | 8 | desde aislado, mirar --rama sin frenos no lista las declaradas | código | 1 | 1 | 2 | intent/tests-tocados/ | — |
 | 8 | sin-mandar sigue frenando la pestaña de un run ya cerrado si ese run mezcló altas de dos intents: estado no lo incluye en orchestrators ni en sessions. Suma la entrega del panel | código | 1 | 1 | 2 | intent/preguntas-al-panel/ | — |
