@@ -914,3 +914,12 @@ Run `run_f725e4c880b7`. Plan aprobado por Denis (`msg_7151fc5fd72f`, a); permiso
 
 - **Pedido:** aplicar tal cual la regla que Denis aprobó (`msg_8ebcbddb244e`, a en `msg_357bd76d515a`): `orquestador.md` de `supervisar` y su `CLAUDE.md` global. Ese texto cuenta como plan.
 - **Ramas de prueba de este trabajo:** `prueba/borrado-copia` (carpeta `prueba-borrado-copia`), creada para ensayar el borrado con copia. No guarda nada pendiente.
+
+## 2027-01-01 · ensayo y escenario · run run_1b416e9ab289 · ramas-de-prueba
+
+- **Ensayo en modo automático:** copia, `orca worktree rm` sin `--force` y `git branch -D` sobre `prueba/borrado-copia`, sin bloqueos. La rama se recuperó desde la copia y se volvió a borrar. Un push normal no incluye `refs/borradas/`.
+- **Borrada:** `prueba/borrado-copia`, `5258373383a1bfdb50ae0e9d681f2cfb061a9c54`. Recuperar: `git branch prueba/borrado-copia refs/borradas/prueba/borrado-copia/5258373383a1bfdb50ae0e9d681f2cfb061a9c54`.
+- **Escenario:** E164, 1/1 con Sonnet (`supervisar/tests/verde.md`).
+- **Contradicciones:** ninguna en las skills. «Conservá […] los sin integrar» del paso 7 rige al aceptar un paso, no en la limpieza del cierre. En segundo plano la regla no rige: `segundo-plano.md` tiene su propio cierre y el `git` de `aislado` rechaza borrar ramas sin integrar.
+- **Abierto:** `msg_a4cda23bb498`, corregir la frase del selector (`name:<nombre>`); gate `gate_60ac8c5bfdd5` sobre `task_be61ec021644`, que es la integración.
+- **Lo próximo:** con `pendientes-integridad` en `main`, traer `main`, `pruebas.py mirar`, `integridad.py correr --pedido msg_357bd76d515a`, suite completa por el `verificador`, turno de `main` y `freno`. Después, el `CLAUDE.md` global y las copias de agent-sync.
