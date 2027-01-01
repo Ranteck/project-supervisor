@@ -170,3 +170,13 @@ Sesión nueva, mismo run (alta `msg_532774cf1501`). Entrega `bbbc854e`: diff le�
 **Prueba de las correcciones:** casos 3 y 4, 3 de 3. El de comillas simples cumple lo que pide `correcciones.md` (bloque entero y `exit=` real) en 3 de 3; el worker contó 2 porque midió además que el comando fuera idéntico. En `correccion-comillas-3` el `verificador` cambió los `;` de adentro de las comillas por saltos de línea y lo avisó en su informe.
 
 **Riesgo que queda, menor:** «sin `;`» se puede leer como si incluyera lo que va entre comillas. No se toca el texto aprobado: el registro muestra el comando que corrió y §5 manda compararlo. Si se repite en el uso real, aclarar «fuera de las comillas».
+
+## 2027-01-01 · suites, revisión de cierre y paso 3
+**Suites** sobre `4c041566` (correcciones y `main` ya traída), corridas por el orquestador con el registro nuevo: `check.sh`, `tests/readme.sh` y `tests/plugin.sh`, `exit=0` las tres.
+
+**`/pr-review-toolkit`** (`tests errors comments`; sin `types`, porque no hay tipos), hallazgos en `r_fb615af5a458`, ninguno crítico:
+- Aplicado: ninguna prueba cubría el bloque duplicado del registro. `210c11c9` lo agrega a `orquestar/tests/check.sh`; comprobado con cuatro mutaciones propias. Solo suma chequeos. Falta verlo en `dash`, que usa el CI.
+- Riesgo: un cambio sin commitear que se edita después del check no se nota en el registro; §5 manda repetirlo.
+- Descartados: la enmienda del intent nombra la tabla alineada con `repartir`, y A3 se aprobó palabra por palabra; README:8 habla de archivos y logs, no del diff; archivar mueve una carpeta, no es un cambio que alguien pueda dar por bueno.
+
+**Paso 3:** `intent/deuda.md` sin la fila de `explorador.md` y con la medición posterior.
