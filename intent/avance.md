@@ -957,3 +957,11 @@ Run `run_f725e4c880b7`. Plan aprobado por Denis (`msg_7151fc5fd72f`, a); permiso
 - **Turno de `main`:** `pendientes-integridad` integra después de las 19:43. No comparten archivos, salvo que `main` avance entre el permiso y el merge.
 - **Chequeos de GitHub en curso:** `53187266588` (`71bf93a6`) y `53187444022` (`3fdfe892`); los de espejos, en verde.
 - **Limpieza:** no quedan workers ni ramas de prueba. La copia `refs/borradas/prueba/borrado-copia/` se conserva. El worktree y la rama de este trabajo los creó el supervisor.
+
+## 2027-01-01 · tres aclaraciones aplicadas · run run_1b416e9ab289 · ramas-de-prueba
+
+- **Aplicado:** `95f851b3`, el texto exacto aprobado en `msg_7061c6cfb5c2`.
+- **Tests de texto** (subagente verificador, sobre `95f851b3`): 202 corridos, 0 fallas (`verificaciones/20270101-163005-Y8tX.log`). `pruebas.py mirar`: sin pruebas tocadas. La suite completa no se repitió: desde la última solo cambiaron texto de la skill, escenarios y registros.
+- **`/code-review medium`** (`r_b3998d7fdd88`): nada importante; cuatro menores, riesgo aceptado porque arreglarlos cambia el texto aprobado o suma escenarios no pedidos, y ninguno borra de más: retomar un borrado cortado entre la carpeta y la rama, quién borra en segundo plano si Denis dice que sí, anotar las ramas que crea un worker, y escenarios para las tres frases.
+- **Integridad:** no corrió (`i_e26b0495b83e`): Codex sin cuota hasta las 19:22. Modo ensayo, no frena.
+- **Turno de `main`:** reservado hasta las 19:40 (`msg_c19dbf76fbaa`).
