@@ -97,3 +97,14 @@ Vigente: `msg_8abcd5296be1` (reemplaza a `msg_d31a515739d5`, que reemplazó a `m
 - En los dos casos quien implementa sigue corriendo sus pruebas: lo que no cuenta como verificación es su informe. Al encargar checks al `verificador`, pedir la suite completa y todas las fallas.
 
 Sigue abierta también `msg_3deda52eacd0` (registro y Langfuse), con `gate_ec7d587ccdfb`.
+
+## 2026-12-31 · decidido quién corre los checks
+Denis contestó `a` a `msg_8abcd5296be1` (`msg_3fe040907401`, avisado en `msg_1246af030d16`): alguien que no hizo el cambio. Deja sin efecto la `b` de `msg_1dcdf9ae3f05`.
+
+**Hecho:** `plan.md` y `textos.md` vuelven a borrador con A5, A6, A7, B1 y B2 reescritos, la regla para repetir una corrida y la meta nueva (80 % sobre un 65 % medido). La versión aceptada antes está en `1ab5b93a`. Nada aplicado.
+
+**Preguntado:** `msg_8db9f3b741ae`, con `gate_49693159d96f` en el paso 1. Reemplaza a `msg_8471526b975f` y, en el texto de la 8.2, a `msg_c28b1b63562f`. Sigue abierta `msg_3deda52eacd0` (dónde queda el registro), con `gate_ec7d587ccdfb`.
+
+**Cambios 1, 3, 4 y 5, sin separar:** ya están aprobados, pero tocan los mismos archivos que A5 y A6, comparten la enmienda A7 y son parte del paso 1. Adelantarlos obliga a cancelar ese paso y a correr dos veces las pruebas con sesiones reales.
+
+**Con las dos respuestas:** completar el `msg_…` en A7 y la ubicación del registro en A5 y A6, marcar `Estado: aceptado`, cancelar y crear de nuevo los pasos 2 y 4 (cambió su texto) y despachar el paso 1 en xhigh. `main` lo tiene `estado-permiso-archivado`: pedir turno antes de integrar.
