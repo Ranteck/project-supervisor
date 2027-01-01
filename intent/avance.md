@@ -889,3 +889,11 @@ Run `run_f725e4c880b7`. Plan aprobado por Denis (`msg_7151fc5fd72f`, a); permiso
 - **Plugin:** update y restart a las 02:48. El `contentHash` instalado es el del release (`9060deccb71c…`) y el worker quedó en `running`.
 - **Deshacer:** revertir el cambio neto de `9dbbd70d..2b7243a5`, push, update y restart; el hash previo es `0a114c538bf0…`.
 - **Falta:** el resultado de los chequeos de GitHub; borrar `Ranteck/ep-adversario` y su carpeta, que pide el OK de Denis; y el `cierre:`.
+
+## 2027-01-01 · traspaso · sesión 42c68c1b-41d3-440d-988c-5b3da04a1f7f · estado-permiso-archivado
+
+- **Hecho:** `main` y `origin/main` en `5170f83b`; turno de `main` soltado (`msg_07da82a486be`). Este commit queda solo en la rama: entra a `main` con el registro del cierre, pidiendo turno.
+- **Abierto:** `msg_9bb71a676f8c` a Denis, borrar `Ranteck/ep-adversario` y su carpeta (gate `gate_63070d144abd`, `task_77a57a700875`).
+- **Plugin tras el restart:** los errores de las 02:48:20 coinciden con el apagado del worker viejo. Después, `panel.refresh` y `bot.refresh` salen `degraded` por carpetas de otros proyectos que no existen (`project_directory_missing`); no se comprobó si ya salía así antes.
+- **Propuesto al supervisor, aparte:** `h_0523eab9d8d5` y los avisos de `telegram:762`.
+- **Lo próximo:** chequeos de GitHub de `2b7243a5` y `5170f83b` en verde, limpieza con la respuesta de Denis, registro y `cierre:`.
