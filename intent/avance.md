@@ -965,3 +965,13 @@ Run `run_f725e4c880b7`. Plan aprobado por Denis (`msg_7151fc5fd72f`, a); permiso
 - **`/code-review medium`** (`r_b3998d7fdd88`): nada importante; cuatro menores, riesgo aceptado porque arreglarlos cambia el texto aprobado o suma escenarios no pedidos, y ninguno borra de más: retomar un borrado cortado entre la carpeta y la rama, quién borra en segundo plano si Denis dice que sí, anotar las ramas que crea un worker, y escenarios para las tres frases.
 - **Integridad:** no corrió (`i_e26b0495b83e`): Codex sin cuota hasta las 19:22. Modo ensayo, no frena.
 - **Turno de `main`:** reservado hasta las 19:40 (`msg_c19dbf76fbaa`).
+
+## 2027-01-01 · merge de las tres aclaraciones y cierre · run run_1b416e9ab289 · ramas-de-prueba
+
+- **Merge:** `3fdfe892` (previo) → `74a69bd2` (nuevo), fast-forward y publicado. Permisos de `freno`: `msg_5f5464daf326` y `msg_45dda4790ede`, a en `msg_a6d6d7590bf6` y `msg_7bfdcfb37431`. `supervisar-orca/` no cambia: no hay update del plugin.
+- **Integridad,** corrige el «no corrió» de arriba: `i_5215fcf6f417` a las 19:26, con la cuota renovada, sobre `74a69bd2`; sin hallazgos (`r_7a8243339268`). La pregunta de saltearla (`msg_e5243d5ec64a`) se retiró.
+- **Hallazgos:** `h_b0d0930cb726`, `h_55abd27186e8`, `h_9a0b60869423` y `h_74fd2497a592` pasan a `aplicado`.
+- **GitHub:** en verde `53187266588` (`71bf93a6`) y `53187444022` (`3fdfe892`). Los de `74a69bd2` corren al escribir esto; su resultado va en el `cierre:`.
+- **Deshacer:** revertir el cambio neto de `3fdfe892..74a69bd2`.
+- **Limpieza:** no quedan workers ni ramas de prueba. El worktree y la rama de este trabajo los creó el supervisor; se conservan, igual que `refs/borradas/prueba/borrado-copia/`.
+- **Cierre:** `terminado`, código en `74a69bd2`. El intent raíz no se archiva.
