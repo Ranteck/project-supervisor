@@ -163,3 +163,10 @@ Por contexto (30 %), con un worker trabajando.
 **Avisado a Denis:** en las pruebas del paso 1 una sesión intentó lanzar un worker en el Orca real; falló y solo quedó una reserva anulada.
 
 **Aprendido:** en zsh una variable con un comando y sus argumentos no se separa en palabras: usar una función o `bash`.
+
+## 2027-01-01 · correcciones aceptadas
+Sesión nueva, mismo run (alta `msg_532774cf1501`). Entrega `bbbc854e`: diff leído completo, igual a `correcciones.md`; el bloque de C1 es idéntico en los tres archivos (comparado por código).
+
+**Prueba de las correcciones:** casos 3 y 4, 3 de 3. El de comillas simples cumple lo que pide `correcciones.md` (bloque entero y `exit=` real) en 3 de 3; el worker contó 2 porque midió además que el comando fuera idéntico. En `correccion-comillas-3` el `verificador` cambió los `;` de adentro de las comillas por saltos de línea y lo avisó en su informe.
+
+**Riesgo que queda, menor:** «sin `;`» se puede leer como si incluyera lo que va entre comillas. No se toca el texto aprobado: el registro muestra el comando que corrió y §5 manda compararlo. Si se repite en el uso real, aclarar «fuera de las comillas».
