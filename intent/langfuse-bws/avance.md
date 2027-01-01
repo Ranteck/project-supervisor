@@ -110,3 +110,5 @@ deuda · código · impacto 2 · riesgo 1 · esfuerzo 1 · traza --exportar: URL
 Borré mi carpeta temporal; no quedan unidades ensayo-final-*.
 
 causa: la validación de la URL no cubre los errores de urlsplit, del puerto ni los espacios; estaba en deuda.md para el .env y la credencial heredó el mismo camino · capa: test · cambio: esas URL dan invalid_langfuse_url, con un test por caso
+
+Arreglado en af299d5c: la deuda que pedía esa prueba final no queda en `intent/deuda.md`, ni la parte del puerto de la anterior.

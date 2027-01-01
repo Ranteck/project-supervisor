@@ -69,7 +69,6 @@
 | 15 | Menú de canales: el error al guardar queda al final, lejos del interruptor, repite el título y no dice qué hacer; el de estado inválido tiene tres redacciones | código | 2 | 1 | 1 | intent/menu-canales/ | — |
 | 15 | test_estado.py fija el día al cargarse: si la suite cruza la medianoche UTC (21:00 en Argentina), 11 comprobaciones fallan sin que haya un defecto; reproducido el 2026-12-29 | pruebas | 2 | 1 | 1 | intent/ | — |
 | 15 | orquestar/agents/explorador.md manda buscar con Glob/Grep primero y no nombra graphify ni codegraph entre los comandos de lectura: puede gastar más tokens. Cambia una regla de agentes: pide el OK de Denis | documentación | 2 | 1 | 1 | intent/menos-tokens/ | — |
-| 15 | traza --exportar: URL de Langfuse con puerto no numérico, espacio o IPv6 mal formada termina en traceback sin evento de error y en los dos primeros imprime ese fragmento | código | 2 | 1 | 1 | intent/langfuse-bws/ | — |
 | 12 | traza no muestra qué agente hizo una tarea si su terminal ya se cerró; metricas sí | código | 2 | 1 | 2 | intent/ | — |
 | 12 | metricas no cuenta el costo que informan los hooks de plugins sin tokens (US$ 13,7, probablemente una revisión) (Fable, msg_f347e0b92c83) | código | 2 | 1 | 2 | intent/ | — |
 | 12 | Los 30 conectores de claude.ai de la cuenta de ~/.claude siguen prendidos en todos los proyectos: relevar por cuenta y apagar los que no se usan | infraestructura | 2 | 1 | 2 | intent/menos-tokens/ | — |
@@ -98,7 +97,7 @@
 | 10 | supervisar/SKILL.md creció 194 caracteres con preguntas-al-panel y el plan (tarea 5) ponía 150 como tope | código | 1 | 1 | 1 | intent/preguntas-al-panel/ | — |
 | 10 | el README de supervisar no dice que, si no se puede comprobar el panel tras un freno, queda además un aviso | documentación | 1 | 1 | 1 | intent/preguntas-al-panel/ | — |
 | 10 | repartir/SKILL.md:101 cita intent/revision-por-riesgo/reparto-workers.md, que al archivar pasó a intent/archivo/; es una regla, su cambio pide OK | documentación | 1 | 1 | 1 | intent/revision-por-riesgo/ | — |
-| 10 | traza --exportar: un puerto mal escrito en la URL o un servidor que no contesta HTTP termina en traceback en vez del evento de error | código | 1 | 1 | 1 | intent/ | — |
+| 10 | traza --exportar: un servidor que no contesta HTTP termina en traceback en vez del evento de error | código | 1 | 1 | 1 | intent/ | — |
 | 10 | Menú de canales: sin el CLI de Orca, el cambio tarda más de un segundo y no hay aviso de «Guardando…» | código | 1 | 1 | 1 | intent/menu-canales/ | — |
 | 10 | Menú de canales: si la última lectura de proyectos falló, el interruptor espera la siguiente lectura completa (worker.ts, handler canales) | código | 1 | 1 | 1 | intent/menu-canales/ | — |
 | 10 | reconocer.py: un «?» seguido de una raya, un corchete, una etiqueta o una flecha no cuenta como pregunta y no frena ni avisa; medir.py tampoco lo ve. Ninguno en 5.381 textos finales (2026-12-31) | código | 1 | 1 | 1 | intent/preguntas-al-panel/ | — |
