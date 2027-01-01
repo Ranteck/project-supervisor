@@ -260,3 +260,9 @@ prueba final no recibió esa línea, así que la lee un revisor aparte antes de 
 
 Revisado por task_bd3655bb878c sobre fd2f9fab: legítima, con msg_a6b8752447f3 como referencia, y destrabada. Como root se saltean solo los
 casos de `chmod 000`; los demás corren.
+
+**Pendiente aceptado:** Denis aceptó cerrar con lo que solo se ve en su PC para después de integrar (`msg_b1cebf15c534`, a): el `.env` intacto,
+Bitwarden y Langfuse reales, y la exportación de cada hora.
+
+**Turno:** `main` lo tiene antes `estado-permiso-archivado` (msg_78feb28b1a2c); el permiso msg_98495c8e7c1e quedó anulado. Cuando el
+supervisor dé el turno: traer `main`, volver a fijar el release, repetir las pruebas que correspondan y pedir el freno de nuevo.
