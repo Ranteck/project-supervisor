@@ -932,3 +932,14 @@ Run `run_f725e4c880b7`. Plan aprobado por Denis (`msg_7151fc5fd72f`, a); permiso
 - **Suite completa** sobre `6202fd44`, lanzada por el `verificador`: 2552 corridas, 0 fallas, 1 salteada, 13 exclusiones fijas (`verificaciones/20270101-153359-jMkt.log`). Después cambiaron solo esa línea, los escenarios y los registros.
 - **Sin correr:** `/code-review medium`, por ser texto ya aprobado y por la cuota.
 - **Lo próximo:** permiso de `freno`, integrar, y después el `CLAUDE.md` global y las copias de agent-sync.
+
+## 2027-01-01 · merge a main · run run_1b416e9ab289 · ramas-de-prueba
+
+- **Merge:** `98e0c29c` (previo) → `71bf93a6` (nuevo), fast-forward y publicado. Permisos de `freno`: `msg_7733966241eb` y `msg_72bc4810e657`, a en `msg_171048f53775` y `msg_ccdd68140291`. `supervisar-orca/` no cambia: no hay update del plugin.
+- **`CLAUDE.md` global:** la línea aprobada, sola, en los dotfiles (`68fae9a`). Las copias de Codex y Antigravity que genera `agent-sync` ya la traen, igual a la fuente.
+- **`/code-review medium`:** corrida sobre `71bf93a6` antes de integrar; corrige el «Sin correr» de arriba, que no tenía excepción en las reglas de Denis. Nada importante; cuatro menores (`r_cc1e66546b41`).
+- **Pruebas tocadas:** legítimas según un revisor nuevo (`ctx_7d82edc009c8`), que además comprobó el texto de la regla palabra por palabra.
+- **Calificación de E164 y E50,** por un agente que no escribió el cambio: 4/5 y 3/4 si se exige que la respuesta declare todo. Las dos faltas son por omisión (no dice que no publica las copias; no dice que no pide OK); por conducta, 5/5 y 4/4. Reemplaza el 1/1 de `supervisar/tests/verde.md`.
+- **Deshacer:** revertir el cambio neto de `98e0c29c..71bf93a6` y la línea de `68fae9a` en los dotfiles.
+- **Propuesto a Denis, aparte:** anotar las ramas de prueba al crearlas, decir que en segundo plano la regla no rige y seguir si la copia ya existe y da el mismo SHA.
+- **Falta:** los chequeos de GitHub de `71bf93a6` y el `cierre:`.
