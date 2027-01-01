@@ -257,3 +257,6 @@ a la rama (solo se miraron sus metadatos).
 
 `pruebas.py mirar` frena por `supervisar/tests/test_traza.py`: solo suma líneas, pero un test nuevo trae un `skipTest` para root. La
 prueba final no recibió esa línea, así que la lee un revisor aparte antes de pedir el freno.
+
+Revisado por task_bd3655bb878c sobre fd2f9fab: legítima, con msg_a6b8752447f3 como referencia, y destrabada. Como root se saltean solo los
+casos de `chmod 000`; los demás corren.
