@@ -7,19 +7,27 @@ archivo por archivo. Denis: «Y también agregarle observabilidad y trazabilidad
 
 ## Resultado esperado
 «A y b, registro, guardado en la PC, en trabajo aparte y verlo en langfuse. Posta tener métricas así se ve si hay
-que optimizar» (`msg_8e99a1cdebc8`), confirmado con `a` en `msg_3deda52eacd0`: ver en Langfuse cuántas
-verificaciones hay, cuántas fallan y cuánto tardan.
+que optimizar» (`msg_8e99a1cdebc8`), confirmado con `a` en `msg_3deda52eacd0`.
+
+Las métricas son sobre todo para los agentes: «No es tanto para mí sino para que vos puedas sacar métricas y encontrar
+puntos de mejora u optimización» (`msg_fcbf12cef672`). Un agente puede contestar desde Langfuse, sin abrir los
+registros, cuántas verificaciones hubo, cuáles fallan más y cuáles tardan más.
+
+Propuesta, a confirmar con este intent: por cada verificación van fecha, duración, si pasó o falló, qué check fue, de
+qué trabajo y qué sesión la corrió. Sin el check, el trabajo y la sesión se ve que algo falla o tarda, pero no dónde mirar.
 
 ## Usuarios y sistemas afectados
-Denis. Los registros de `verificaciones/` en la carpeta local de git, `traza` y Langfuse.
+Los agentes que buscan qué optimizar y Denis. Los registros de `verificaciones/` en la carpeta local de git, `traza` y
+Langfuse.
 
 ## Restricciones
-- Depende de que `orquestar-arreglos` esté en `main`: el formato del registro sale de ahí.
-- Propuesta, a confirmar: lo hace un script, sin gastar tokens, y a Langfuse van solo datos elegidos, no la salida
-  completa de los comandos, que puede traer secretos.
+- El formato del registro es el que dejó `orquestar-arreglos`, ya en `main`.
+- Propuesta, a confirmar con este intent: lo hace un script, sin gastar tokens, y a Langfuse van solo los datos de
+  arriba, no la salida ni el texto completo de los comandos, que pueden traer secretos.
 
 ## Fuera de alcance
 - Cambiar quién corre los checks o el formato del registro.
+- Aplicar por su cuenta las mejoras que muestren las métricas.
 
 ## Preguntas abiertas
-- ¿Alcanza con cantidad, fallas y duración, o querés también quién la corrió y a qué trabajo pertenece?
+Ninguna.
