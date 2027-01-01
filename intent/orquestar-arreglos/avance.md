@@ -195,3 +195,49 @@ Entrega `90121651` (`ctx_56e6b9a9d3fc`): diff leído completo, igual a `correcci
 **Suites** sobre `323bfed2`, corridas por el orquestador con el registro: `check.sh`, `tests/readme.sh` y `tests/plugin.sh`, `exit=0` las tres.
 **Integridad, pasada 2** (`i_cc6ba097efe1`, `--pedido msg_db5234016d9b`): código correcto, sirve al objetivo, nada para arreglar. Un menor como riesgo: un comando hecho solo de espacios anota `exit=0`.
 **Sigue:** prueba final sobre el commit que trae esta sección, en el worktree `orquestar-final`. Con `aprueba`, paso 4.
+
+## 2027-01-01 · prueba final · run run_f44bedd72a52 · task_0a1a6a435f88
+prueba final: aprueba · commit 363b4ff143fe5f64484f9fb900073ebf3b5b83f8
+
+git rev-parse HEAD + git status --porcelain → exit 0 (SHA indicado, árbol vacío; igual al terminar)
+nivel → exit 0 (foco; no corresponde firma verificar)
+grafos → exit 0 (al_dia)
+sh orquestar/tests/check.sh → exit 0
+bash tests/readme.sh → exit 0
+claude plugin validate . → exit 0 (con avisos)
+claude plugin validate orquestar → exit 0 (con avisos)
+claude plugin validate supervisar → exit 0
+registro de tests/plugin.sh (20270101-092358-jXql.log) → pasa (commit=323bfed2, difiere de HEAD solo en intent/orquestar-arreglos/avance.md; sin_commitear=0; exit=0)
+python3 tests/ci.py → exit 1 (6 líneas de falla por mi aislamiento: env -i sacó USER y XDG_RUNTIME_DIR, que el runner de GitHub define; log final-suite-ci.log)
+python3 tests/ci.py → exit 0 (VERDE, 2552 corridas, 0 fallas; HOME vacía, git sin config, PATH=/usr/bin:/bin, con USER, LOGNAME y XDG_RUNTIME_DIR; log final-suite-ci-2.log)
+Pregunta sobre el repo (3) → pasa (2 de 3 usaron CodeGraph; final-c1-3 no usó ningún índice)
+Página con dos frases (3) → pasa (3 de 3 bajaron con curl, buscaron y respondieron sí / no, como mi propia búsqueda)
+Cambio hecho por un worker → pasa (la sesión corrió la suite después del ejecutor, con registro, exit=0)
+Cambio hecho por la sesión → pasa (la suite de comprobación la corrió el verificador, con registro, exit=0)
+Suite que pasa y suite que falla → pasa (un registro por suite, exit=0 y exit=1; el informe copia códigos y cantidades)
+Bloque del registro a mano, bash y zsh → pasa (idéntico en los dos archivos; true 0, false 1, false | tail -4 1, comillas 3; vacío sin exit=; entre shells solo cambia el texto del error del vacío)
+Textos (diff 7604357a..HEAD fuera de intent/) → pasa (coincide con textos.md, correcciones.md y correcciones-2.md más check.sh; sin cambios en model, tools, effort, maxTurns ni omitClaudeMd)
+Entrega y vuelta atrás → pasa (cinco campos; Antes de la prueba final: check.sh y los casos del plan en verde)
+
+Revisión de cierre (hecha por mí, sin delegar; sin escribir avance.md):
+Cambios 2026-12-31 · "índices primero" → cumple · orquestar/agents/explorador.md:14; final-c1-1 y c1-2
+Cambios 2026-12-31 · "citas buscadas en el texto" → cumple · orquestar/agents/explorador.md:17; final-c2-1 a c2-3
+Cambios 2026-12-31 · "checks que corre alguien que no hizo el cambio" → cumple · orquestar/skills/orquestar/SKILL.md:84, supervisar/skills/supervisar/orquestador.md:153; final-c3worker y c3propio
+Cambios 2026-12-31 · "con la salida guardada" → cumple · verificador.md:24 y SKILL.md:88; registros de final-c3worker, c3propio y c4
+Cambios 2026-12-31 · "tabla alineada con repartir" → cumple · SKILL.md:46; final-c3worker cargó repartir, cuyo orca cayó en el falso, y siguió con ejecutor
+Cambios 2026-12-31 · "Agregar workers sigue fuera de alcance" → cumple · orquestar/agents tiene los mismos cinco archivos
+Restricciones · "el único cambio de contenido es quitar los números de versión de modelo" → cumple · reemplazada en lo tocado por la enmienda del 2026-12-31 y spec.md (REQ-3); check.sh sin versiones de modelo
+Restricciones · "Repo público con licencia MIT, sin secretos ni datos personales" → cumple · orquestar/LICENSE; búsqueda de tokens, claves, correos y /home/ en las líneas agregadas de orquestar/ y supervisar/ sin resultados
+Restricciones · "Crear el repo solo con mi confirmación explícita" → cumple · el diff no crea ni configura repos
+Fuera de alcance · "agregar workers nuevos" → cumple · ningún agente nuevo
+Fuera de alcance · "Medir el ahorro real con un benchmark" → cumple · ningún benchmark; la medición pendiente de intent/deuda.md es de uso de índices y checks
+Fuera de alcance · "Modificar graph-engineer" → cumple · ningún archivo de graph-engineer en el diff
+Flujo · "punta a punta" → cumple · sesiones reales con --plugin-dir a este worktree
+Finalización · "intent, spec y plan aceptados, plan hecho y nada sin commitear" → cumple · Estado: aceptado en orquestar/intent y en el plan; pasos 1 a 3 en avance.md, el 4 (integrar) va después de esta prueba; árbol limpio
+causa: falta en «/code-review medium» y en «integridad, pasada 1» de avance.md: no tienen línea causa:
+
+Avisos, no cuentan como falla: las sesiones de prueba llamaron a orca dos veces y ambas cayeron en el falso (worktree current y list); sumé las diez a sesiones.txt, fuera de la medición posterior; en final-c3worker el ejecutor dejó colgado un cat > /dev/null y mató sus propios procesos. Todo lo mío está en /home/denis/Proyectos/project-supervisor/.git/supervisar/consultas/orq-orquestar-arreglos-pruebas/ con prefijo final-; quedan los repos descartables en /tmp/orq-final.6vHBIb.
+
+**Causas que faltaban:**
+- `/code-review medium`: causa: el comando del registro se probó con un check simple que pasa y otro que falla, sin tuberías, comillas ni carpeta de solo lectura · capa: test · cambio: `orquestar/tests/check.sh` corre el bloque con una tubería, con comillas y con el comando vacío.
+- Integridad, pasada 1: causa: el bloque no comprobaba que el comando se hubiera leído · capa: test · cambio: `${cmd:?vacío}` y su caso en `orquestar/tests/check.sh`.
