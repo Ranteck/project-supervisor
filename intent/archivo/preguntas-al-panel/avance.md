@@ -631,3 +631,13 @@ Worker `ctx_e4c52b58824b` (Sonnet medium), sobre `832d6cad`, con sesiones de Hai
   pestaña…» y deja pasar «No te necesito en la pestaña». Sin señal para volver atrás.
 - **Archivo:** `medir.py` pasa a buscar `supervisar/` un nivel más arriba, y `intent/preguntas-por-canal/medir.py`, que lo usa, apunta a `intent/archivo/`.
 - **`intent.md` queda como lo aceptó Denis:** la medida está acá y en la decisión 1; sumarla ahí pedía otros dos permisos.
+
+## 2027-01-02 · traspaso · sesión fc7a7092-dec9-4e5a-b7c1-a6990cce13d1
+Traspaso por contexto, a `claude-personal`, effort medium. Pestaña `term_57013156-4aba-4f21-afa1-e358cbd4f7ef`. Sin preguntas abiertas, workers, despertadores ni procesos de fondo. El turno de `main` es de este run (`msg_65899e2e1e5b`).
+- **Hecho:** las cuatro palabras están en `main` y `origin/main` (`bf4690f6`), instaladas y comprobadas. El archivo está commiteado en esta rama, sin integrar; `freno comprobar` dice «No requiere permiso» mientras `intent.md` no cambie.
+- **Falta, en orden:**
+  1. Suites sobre este commit, con `project-supervisor:verificador`: `python3 tests/ci.py` y `bash tests/plugin.sh`, en serie (unos 70 minutos). Hay que decirle que `ci.py` pasa mucho rato sin escribir y que no la mate: el 1/1 la cortó a los 21 minutos.
+  2. Con las dos en verde: `fetch` (si `main` avanzó, traelo antes), `freno comprobar` para integrar y publicar, avance rápido de `main` en la carpeta principal y push.
+  3. `gh run list --branch main`: `chequeos` de `bf4690f6` y del archivo; `Sincronizar espejos` de `bf4690f6` ya dio verde.
+  4. `cierre:` con la ruta del alta, que avisa que se suelta `main`, y cerrar la pestaña. La rama y el worktree los limpia el supervisor.
+- **Descartado:** anotar la medida en `intent.md` (ver arriba). Las filas de `intent/deuda.md` sobre el «?» seguido de una raya y sobre el texto plano en `medir.py` ya están resueltas por `pendientes-integridad`; las cierra ese intent.
