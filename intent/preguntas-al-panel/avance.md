@@ -604,3 +604,15 @@ Worker `ctx_e4c52b58824b` (Sonnet medium), sobre `832d6cad`, con sesiones de Hai
 - **Aparte, a `intent/deuda.md`:** `traspaso` manda y anula una pregunta de más al empezar una sesión (de `186874cc`, anterior a este intent).
 - **Quedó sin borrar:** los runs de prueba `run_dac3c23dea05` y `run_b33012d3c29c`, los transcripts `pap-check-*`, y las líneas y archivos de `traspaso` de esas sesiones.
 - **Limpieza:** borrados los worktrees y ramas `pap-final3` y `pap-instalado2`.
+
+## 2027-01-01 · la medida y cuatro palabras más · sesión fc7a7092-dec9-4e5a-b7c1-a6990cce13d1
+- **Medida de los siete días (REQ-9):** 2 pedidos fuera del panel en 102 turnos leídos, sobre 1.802; la meta era 0. Los dos son del 26/12
+  (11:29 y 20:29), del supervisor, y piden una acción; ninguno es una decisión. El control corrió en los dos y no encontró ni «?» ni una palabra
+  de su lista: «fijate» y «mandame» en uno, «te necesito» y «contame» en el otro.
+- **OK de Denis** (`msg_6644de14e1e1`, a): sumar esas cuatro palabras y terminar la tarea. Detalle en `decisiones/1-reconocer-preguntas.md`.
+  causa: la lista de pedidos no tenía esas cuatro palabras, límite aceptado en la decisión 1 · capa: control · cambio: se suman a `_RE_PEDIDO`; `test_reconocer.py` trae los dos textos y las cuatro palabras, falla antes (9 fallas) y pasa después
+- **Concilio chico** sobre `3708a83d..e919fe54` (`r_bef3b5f81c75`): Codex (`ctx_64fd66c40049`) y Gemini (`ctx_4bb2c9b14848`), los dos aprobado. Aplicados: la cita del OK
+  y el caso «No, te necesito». Riesgo aceptado: «Tampoco te necesito» frena de más.
+- **`/code-review medium`** (`r_d1f66d8ab75b`): sin importantes. Riesgo aceptado: «Te la mandé, fijate: ¿X?» deja un aviso de más, como ya pasaba con «decime».
+  Descartado: reforzar el test de `OTROS_PEDIDOS`, porque esos turnos se siguen listando.
+- **Sin prueba final nueva:** la última aprobó el 2026-12-26 (`7269f513`) y esto es una ampliación de dos líneas con su OK. `review-pr` tampoco se repite: no cambia manejo de errores ni tipos.
