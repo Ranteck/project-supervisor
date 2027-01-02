@@ -19,7 +19,7 @@ sys.dont_write_bytecode = True  # Medir no deja __pycache__ en el repo.
 sys.path.insert(0, str(AQUI.parents[1] / "supervisar" / "skills" / "supervisar" / "scripts"))
 import reconocer  # noqa: E402
 
-# Pedidos que el control no frena: se buscan para leerlos a mano.
+# Pedidos que el control no frenaba en la medida: se buscan para leerlos a mano (desde el 2027-01-01 frena tres).
 OTROS_PEDIDOS = re.compile(
     r"(?<!\w)(?:fijate|probá|mirá|revisá|elegí|contame|mandame|pasame|escribí|copiá)(?!\w)", re.IGNORECASE)
 

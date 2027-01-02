@@ -361,7 +361,7 @@ It acts only in the tabs of the flow, in a repo with a supervisor: the superviso
 **What counts as a question,** in the final text of the turn:
 
 - every sentence with `?`, rhetorical ones included, outside code and quotes (a `?` inside a URL does not count);
-- these requests, with or without `?`, in any case: `decime`, `avisame`, `confirmame`, `contestame`, `respondeme`, `necesito tu`, `necesito que`, `falta tu`, `espero tu` and `esperando tu`; the last five do not count right after `no` («no necesito que…»);
+- these requests, with or without `?`, in any case: `decime`, `contame`, `mandame`, `fijate`, `avisame`, `confirmame`, `contestame`, `respondeme`, `te necesito`, `necesito tu`, `necesito que`, `falta tu`, `espero tu` and `esperando tu`; the last six do not count right after `no` («no necesito que…»);
 - these orders, only with their accent and only at the start of a sentence or list item, or after a comma, a colon or «y»: `corré`, `corrélo`, `corrélos`, `ejecutá`, `abrí`, `entrá a`, `entrá al`, `entrá en`, `tocá`, `pegá` and `hacé clic`.
 
 A question is in the panel when an open one has the same text, or the line carries the `msg_…` of an open one. If both have inline code, that code must be identical, including case and characters such as `_` and `*`. One you answered with free text no longer counts: the panel hides it.

@@ -33,6 +33,12 @@ El 17 % es lo medido el 2026-12-24 con `medir.py` (al menos 250 de 1.446 turnos)
 con sus marcas y mayúsculas. Si una no lo trae, se compara como antes. Vale también para lo ya contestado y lo ya frenado.
 Costo aceptado: una pregunta con dos códigos, mandada conservando uno solo entre comillas invertidas, se frena de más.
 
+**Ampliación del 2027-01-01** (Denis, `msg_6644de14e1e1`, a, a `msg_5bf5638b6eb1`): también cuentan sin «?» `contame`, `mandame`, `fijate`
+y `te necesito`; este último no cuenta con un «no» justo antes, como `necesito tu`. La medida de los siete días encontró dos pedidos
+que se escaparon con esas palabras y ninguna otra forma. En esa semana habrían frenado 3 turnos más de 1.802: los dos que se escaparon
+y uno de más, «b) Algo falla (contame qué)», la opción de una pregunta ya enviada. Quedan afuera `elegí`, `mirá`, `revisá` y parecidas: con ellas,
+48 turnos frenados de más. Un pedido con otra forma se sigue escapando.
+
 ## Consecuencias
 Un agente que hace una pregunta retórica en su texto final recibe un aviso y la reescribe. Si la revisión de los siete días
 encuentra muchas escapadas, se reconsidera C solo para los turnos sin «?».

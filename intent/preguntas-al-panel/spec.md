@@ -5,6 +5,7 @@ Estado: aceptado · Firmó: Denis · `msg_c5415d5f8b7d`
   (`msg_1cde5ae41e30`).
 - **Pregunta:** en el texto final de un turno, cada frase con «?» fuera de código y citas, y cada pedido a Denis de la
   lista de `decisiones/1-reconocer-preguntas.md`.
+  Ampliación del 2027-01-01 (Denis, `msg_6644de14e1e1`, a): la lista suma `contame`, `mandame`, `fijate` y `te necesito`.
 - **Está en el panel:** hay una pregunta abierta con el mismo texto, o el agente pone al lado el `msg_…` de una abierta.
 - **Aviso de pestaña:** un renglón del panel, entre las preguntas, con un «?», que suma al contador, dice qué pestaña es
   y lleva a ella. No es una `pregunta:`: no se contesta ahí. Hay uno por pestaña, como mucho.
