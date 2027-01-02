@@ -296,3 +296,9 @@ Paso 3: Denis cargó los secretos y guardó la credencial, `IGUALES` y `GUARDADA
 Paso 4: una exportación de cierre suelta con la credencial dio `destino: langfuse, status 200`; después se relanzó `supervisar-langfuse`
 con `LoadCredentialEncrypted` (23:33) y su primera vuelta dio 200 en los cuatro intents vivos. La memoria `langfuse-cada-hora` y el
 supervisor tienen el comando nuevo. Falta: tres horas seguidas en 200.
+
+**Comprobado (2027-01-02):** tres horas seguidas de `destino: langfuse, status 200` en los cuatro intents (00:34, 01:34 y 02:35), con la
+unidad activa. Paso 4 cerrado. El `.env` sigue con fecha del 2026-12-15.
+
+**Lo próximo:** paso 5, desde el 2027-01-09: `pregunta:` a Denis sobre qué se hace con el `.env`. La recomendación del plan es sacarle los
+secretos y dejar solo la URL. Con su respuesta se cierra y se archiva.
