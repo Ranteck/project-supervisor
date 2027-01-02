@@ -616,3 +616,18 @@ Worker `ctx_e4c52b58824b` (Sonnet medium), sobre `832d6cad`, con sesiones de Hai
 - **`/code-review medium`** (`r_d1f66d8ab75b`): sin importantes. Riesgo aceptado: «Te la mandé, fijate: ¿X?» deja un aviso de más, como ya pasaba con «decime».
   Descartado: reforzar el test de `OTROS_PEDIDOS`, porque esos turnos se siguen listando.
 - **Sin prueba final nueva:** la última aprobó el 2026-12-26 (`7269f513`) y esto es una ampliación de dos líneas con su OK. `review-pr` tampoco se repite: no cambia manejo de errores ni tipos.
+- **Revisión de integridad** (`i_4e41d35f0d05`, `r_842d1c7eae88`, modo ensayo), con cada hallazgo comprobado sobre los 1.802 turnos de la semana:
+  - Riesgo aceptado: un pedido de varias palabras partido por un salto de línea («te⏎necesito») no se reconoce. Ya pasaba con «necesito tu»; ningún caso.
+  - Riesgo aceptado, a `intent/deuda.md`: `medir.py` cuenta como aviso un turno cuyo aviso se apagó después. Ningún caso, así que la medida no cambia.
+  - Aplicado: faltaba cuántas quedaron solo como aviso (REQ-9). Son 53 turnos, 28 del supervisor y 25 de orquestadores, que terminaron con el aviso de
+    pestaña, sin descontar los que mandaron la pregunta en un turno posterior.
+
+## 2027-01-02 · entrega de las cuatro palabras y cierre · sesión fc7a7092-dec9-4e5a-b7c1-a6990cce13d1
+- **Suites** sobre `869d6cf7`: los cuatro módulos del control (142), `ci.py` (2.562) y `plugin.sh` (2.366), en verde. Sobre la unión con `main` (`bf4690f6`), `ci.py`: 2.563, en verde.
+- **OK de Denis:** integrar (`msg_065424f8c3ee`, a) y publicar (`msg_3083678b3246`, a). Los dos permisos ya se gastaron.
+- **Integrado y publicado:** `<previo>` = `eb660913`, `<nuevo>` = `bf4690f65ab599d083ed88594edb4d66b875c6c1`.
+- **Instalado:** `project-supervisor` en `bf4690f65ab5`, en los dos perfiles y en los alcances usuario y proyecto. `supervisar-orca` no cambió.
+- **Comprobación:** el `sin-mandar` instalado, corrido desde la pestaña del orquestador con Orca y el run reales y el registro en otra carpeta, frena «mandame una captura» y «Te necesito en la
+  pestaña…» y deja pasar «No te necesito en la pestaña». Sin señal para volver atrás.
+- **Archivo:** `medir.py` pasa a buscar `supervisar/` un nivel más arriba, y `intent/preguntas-por-canal/medir.py`, que lo usa, apunta a `intent/archivo/`.
+- **`intent.md` queda como lo aceptó Denis:** la medida está acá y en la decisión 1; sumarla ahí pedía otros dos permisos.

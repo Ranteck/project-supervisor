@@ -27,7 +27,7 @@ import subprocess
 import sys
 
 REEMPLAZA = r"\breemplaza a\s+(msg_[\w-]+(?:[\s,]+(?:y\s+)?msg_[\w-]+)*)"
-PANEL = pathlib.Path(__file__).resolve().parents[1] / "preguntas-al-panel" / "medir.py"
+PANEL = pathlib.Path(__file__).resolve().parents[1] / "archivo" / "preguntas-al-panel" / "medir.py"
 # `optionButton` recorta a 150 y `fit` (supervisar-orca/src/bot.ts) nunca baja de la mitad (`cutAtWord` en pregunta.ts).
 MIN_RECORTE = 75
 

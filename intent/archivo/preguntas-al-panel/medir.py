@@ -16,7 +16,7 @@ import sys
 
 AQUI = pathlib.Path(__file__).resolve().parent
 sys.dont_write_bytecode = True  # Medir no deja __pycache__ en el repo.
-sys.path.insert(0, str(AQUI.parents[1] / "supervisar" / "skills" / "supervisar" / "scripts"))
+sys.path.insert(0, str(AQUI.parents[2] / "supervisar" / "skills" / "supervisar" / "scripts"))
 import reconocer  # noqa: E402
 
 # Pedidos que el control no frenaba en la medida: se buscan para leerlos a mano (desde el 2027-01-01 frena tres).
