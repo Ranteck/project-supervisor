@@ -975,3 +975,10 @@ Run `run_f725e4c880b7`. Plan aprobado por Denis (`msg_7151fc5fd72f`, a); permiso
 - **Deshacer:** revertir el cambio neto de `3fdfe892..74a69bd2`.
 - **Limpieza:** no quedan workers ni ramas de prueba. El worktree y la rama de este trabajo los creó el supervisor; se conservan, igual que `refs/borradas/prueba/borrado-copia/`.
 - **Cierre:** `terminado`, código en `74a69bd2`. El intent raíz no se archiva.
+
+### 2027-01-02 · cuenta de los tres días de `sin-eco`
+
+- Del 2026-12-30 14:06 al 2027-01-02 14:36 UTC, en los buzones de los dos supervisores con actividad: 0 de 58 envíos propios con `sin-eco` volvieron a su pestaña (antes, 99 de 113). Volvieron 3 mandados sin el script.
+- Correo ajeno leído y sin aviso: 62 de 63 aparecen en la transcripción de su supervisor. El otro (`msg_4b736ad9d26b`) no pasó por `sin-eco` y Denis lo contestó por el bot; no se sabe qué lo marcó leído.
+- Sin probar en uso real: correo ajeno que llegue mientras `sin-eco` escucha (0 casos en 59 corridas).
+- Decisión del supervisor: se cierra la fila de `intent/deuda.md`, sin hook ni receptor nuevo. Si se repiten los envíos sin el script, evaluar el hook `PreToolUse`.
