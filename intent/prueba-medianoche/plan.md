@@ -1,5 +1,5 @@
 # Plan: que las pruebas no fallen al cruzar la medianoche UTC
-Estado: borrador
+Estado: aceptado · 2027-01-01 (Denis, `msg_00fca25d93e7`, a, a `msg_218117950d5f`)
 
 Pedido: el supervisor, por su regla de `chequeos en rojo:` (`supervisor.md`, paso 8). Arreglo suelto, sin intent propio:
 no cambia el producto. Falló en https://github.com/Ranteck/project-supervisor/actions/runs/53218300559.
