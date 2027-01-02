@@ -641,3 +641,8 @@ Traspaso por contexto, a `claude-personal`, effort medium. Pestaña `term_570131
   3. `gh run list --branch main`: `chequeos` de `bf4690f6` y del archivo; `Sincronizar espejos` de `bf4690f6` ya dio verde.
   4. `cierre:` con la ruta del alta, que avisa que se suelta `main`, y cerrar la pestaña. La rama y el worktree los limpia el supervisor.
 - **Descartado:** anotar la medida en `intent.md` (ver arriba). Las filas de `intent/deuda.md` sobre el «?» seguido de una raya y sobre el texto plano en `medir.py` ya están resueltas por `pendientes-integridad`; las cierra ese intent.
+
+## 2027-01-02 · suites del archivo · sesión a49f3513-d7f8-4873-8565-62663c475456
+- **Suites** sobre `91ee0a8a`, con el verificador: `ci.py` (2.563) y `plugin.sh` (2.367), en rojo por la misma y única falla, `test_parser_avance_real_en_intent_archivo`.
+  Lee el `avance.md` de cada intent archivado, y cuatro líneas de la última prueba final de este no tienen el formato que espera.
+- **OK del supervisor** (`msg_1861821d45c1`, a, respondido en `msg_dfddd84307fc`): agregar la fila de este intent en `test_cierre.py`, como en los archivos anteriores, y repetir solo los tests de ese archivo antes de integrar. `ci.py` corre completo en GitHub después del push.
