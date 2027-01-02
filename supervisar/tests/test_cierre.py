@@ -809,6 +809,13 @@ class CierreTests(unittest.TestCase):
             "tests-tocados": ("aprueba", [
                 "línea de revisión incomprensible: - Entrega: los cinco campos",
             ]),
+            # Cerró en foco.
+            "preguntas-al-panel": ("aprueba", [
+                'línea de revisión incomprensible: Fuera de alcance · "Contestar un cartel',
+                'línea de revisión incomprensible: Fuera de alcance · "Telegram, el bot',
+                'línea de revisión incomprensible: Fuera de alcance · "Los workers:',
+                "línea de revisión con más de un veredicto posible: flujo · sin-mandar →",
+            ]),
             # Anterior al script `cierre`.
             "menos-tokens": ("aprueba", [
                 f"{FALLIDO}: configurar.py ver, aplicar interrumpido en total−2, aplicar mismo código, "

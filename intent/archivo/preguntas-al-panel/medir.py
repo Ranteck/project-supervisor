@@ -16,10 +16,10 @@ import sys
 
 AQUI = pathlib.Path(__file__).resolve().parent
 sys.dont_write_bytecode = True  # Medir no deja __pycache__ en el repo.
-sys.path.insert(0, str(AQUI.parents[1] / "supervisar" / "skills" / "supervisar" / "scripts"))
+sys.path.insert(0, str(AQUI.parents[2] / "supervisar" / "skills" / "supervisar" / "scripts"))
 import reconocer  # noqa: E402
 
-# Pedidos que el control no frena: se buscan para leerlos a mano.
+# Pedidos que el control no frenaba en la medida: se buscan para leerlos a mano (desde el 2027-01-01 frena tres).
 OTROS_PEDIDOS = re.compile(
     r"(?<!\w)(?:fijate|probá|mirá|revisá|elegí|contame|mandame|pasame|escribí|copiá)(?!\w)", re.IGNORECASE)
 
@@ -54,7 +54,10 @@ def leer(ruta):
         if (e.get("type") != "assistant" or not actual or not isinstance(m, dict)
                 or m.get("model") == "<synthetic>" or m.get("stop_reason") not in ("end_turn", "stop_sequence")):
             continue
-        texto = "\n".join(b.get("text", "") for b in m.get("content") or [] if b.get("type") == "text")
+        bloques = m.get("content") or []
+        if isinstance(bloques, str):
+            bloques = [{"type": "text", "text": bloques}]
+        texto = "\n".join(b.get("text", "") for b in bloques if b.get("type") == "text")
         if texto:
             turnos[actual] = (dt.datetime.fromisoformat(e["timestamp"]).astimezone(), texto, actual in mandadas)
     return titulo, turnos

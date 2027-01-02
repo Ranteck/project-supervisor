@@ -600,7 +600,49 @@ Worker `ctx_e4c52b58824b` (Sonnet medium), sobre `832d6cad`, con sesiones de Hai
 - **Arreglos nuevos → cumple:** con `cache` abierta, `_cache` se frenó una vez; repetir «cache» sin comillas invertidas, no.
 - **Hooks:** `traspaso` y `sin-mandar` corrieron una vez por `Stop`, también debajo de `/home/denis`. Corren desde `~/Proyectos/project-supervisor`, no desde la caché: lo que se mergea en esa carpeta ya es lo que corre.
 - **Versión probada:** a las 14:33 entró `sin-arrancar` en `main` (`b867c8aa`), que cambia `estado` y no el control. Los casos 1 a 3 corrieron antes; el 4 (14:36), ya con ese `main`.
-- **GitHub sobre `832d6cad`:** `Sincronizar espejos`, verde. `chequeos` seguía corriendo al publicar este registro, que solo cambia documentos.
+- **GitHub sobre `832d6cad`:** `Sincronizar espejos`, verde. `chequeos`, verde; también sobre `b867c8aa` y `ca1c4489` (este registro).
 - **Aparte, a `intent/deuda.md`:** `traspaso` manda y anula una pregunta de más al empezar una sesión (de `186874cc`, anterior a este intent).
 - **Quedó sin borrar:** los runs de prueba `run_dac3c23dea05` y `run_b33012d3c29c`, los transcripts `pap-check-*`, y las líneas y archivos de `traspaso` de esas sesiones.
 - **Limpieza:** borrados los worktrees y ramas `pap-final3` y `pap-instalado2`.
+
+## 2027-01-01 · la medida y cuatro palabras más · sesión fc7a7092-dec9-4e5a-b7c1-a6990cce13d1
+- **Medida de los siete días (REQ-9):** 2 pedidos fuera del panel en 102 turnos leídos, sobre 1.802; la meta era 0. Los dos son del 26/12
+  (11:29 y 20:29), del supervisor, y piden una acción; ninguno es una decisión. El control corrió en los dos y no encontró ni «?» ni una palabra
+  de su lista: «fijate» y «mandame» en uno, «te necesito» y «contame» en el otro.
+- **OK de Denis** (`msg_6644de14e1e1`, a): sumar esas cuatro palabras y terminar la tarea. Detalle en `decisiones/1-reconocer-preguntas.md`.
+  causa: la lista de pedidos no tenía esas cuatro palabras, límite aceptado en la decisión 1 · capa: control · cambio: se suman a `_RE_PEDIDO`; `test_reconocer.py` trae los dos textos y las cuatro palabras, falla antes (9 fallas) y pasa después
+- **Concilio chico** sobre `3708a83d..e919fe54` (`r_bef3b5f81c75`): Codex (`ctx_64fd66c40049`) y Gemini (`ctx_4bb2c9b14848`), los dos aprobado. Aplicados: la cita del OK
+  y el caso «No, te necesito». Riesgo aceptado: «Tampoco te necesito» frena de más.
+- **`/code-review medium`** (`r_d1f66d8ab75b`): sin importantes. Riesgo aceptado: «Te la mandé, fijate: ¿X?» deja un aviso de más, como ya pasaba con «decime».
+  Descartado: reforzar el test de `OTROS_PEDIDOS`, porque esos turnos se siguen listando.
+- **Sin prueba final nueva:** la última aprobó el 2026-12-26 (`7269f513`) y esto es una ampliación de dos líneas con su OK. `review-pr` tampoco se repite: no cambia manejo de errores ni tipos.
+- **Revisión de integridad** (`i_4e41d35f0d05`, `r_842d1c7eae88`, modo ensayo), con cada hallazgo comprobado sobre los 1.802 turnos de la semana:
+  - Riesgo aceptado: un pedido de varias palabras partido por un salto de línea («te⏎necesito») no se reconoce. Ya pasaba con «necesito tu»; ningún caso.
+  - Riesgo aceptado, a `intent/deuda.md`: `medir.py` cuenta como aviso un turno cuyo aviso se apagó después. Ningún caso, así que la medida no cambia.
+  - Aplicado: faltaba cuántas quedaron solo como aviso (REQ-9). Son 53 turnos, 28 del supervisor y 25 de orquestadores, que terminaron con el aviso de
+    pestaña, sin descontar los que mandaron la pregunta en un turno posterior.
+
+## 2027-01-02 · entrega de las cuatro palabras y cierre · sesión fc7a7092-dec9-4e5a-b7c1-a6990cce13d1
+- **Suites** sobre `869d6cf7`: los cuatro módulos del control (142), `ci.py` (2.562) y `plugin.sh` (2.366), en verde. Sobre la unión con `main` (`bf4690f6`), `ci.py`: 2.563, en verde.
+- **OK de Denis:** integrar (`msg_065424f8c3ee`, a) y publicar (`msg_3083678b3246`, a). Los dos permisos ya se gastaron.
+- **Integrado y publicado:** `<previo>` = `eb660913`, `<nuevo>` = `bf4690f65ab599d083ed88594edb4d66b875c6c1`.
+- **Instalado:** `project-supervisor` en `bf4690f65ab5`, en los dos perfiles y en los alcances usuario y proyecto. `supervisar-orca` no cambió.
+- **Comprobación:** el `sin-mandar` instalado, corrido desde la pestaña del orquestador con Orca y el run reales y el registro en otra carpeta, frena «mandame una captura» y «Te necesito en la
+  pestaña…» y deja pasar «No te necesito en la pestaña». Sin señal para volver atrás.
+- **Archivo:** `medir.py` pasa a buscar `supervisar/` un nivel más arriba, y `intent/preguntas-por-canal/medir.py`, que lo usa, apunta a `intent/archivo/`.
+- **`intent.md` queda como lo aceptó Denis:** la medida está acá y en la decisión 1; sumarla ahí pedía otros dos permisos.
+
+## 2027-01-02 · traspaso · sesión fc7a7092-dec9-4e5a-b7c1-a6990cce13d1
+Traspaso por contexto, a `claude-personal`, effort medium. Pestaña `term_57013156-4aba-4f21-afa1-e358cbd4f7ef`. Sin preguntas abiertas, workers, despertadores ni procesos de fondo. El turno de `main` es de este run (`msg_65899e2e1e5b`).
+- **Hecho:** las cuatro palabras están en `main` y `origin/main` (`bf4690f6`), instaladas y comprobadas. El archivo está commiteado en esta rama, sin integrar; `freno comprobar` dice «No requiere permiso» mientras `intent.md` no cambie.
+- **Falta, en orden:**
+  1. Suites sobre este commit, con `project-supervisor:verificador`: `python3 tests/ci.py` y `bash tests/plugin.sh`, en serie (unos 70 minutos). Hay que decirle que `ci.py` pasa mucho rato sin escribir y que no la mate: el 1/1 la cortó a los 21 minutos.
+  2. Con las dos en verde: `fetch` (si `main` avanzó, traelo antes), `freno comprobar` para integrar y publicar, avance rápido de `main` en la carpeta principal y push.
+  3. `gh run list --branch main`: `chequeos` de `bf4690f6` y del archivo; `Sincronizar espejos` de `bf4690f6` ya dio verde.
+  4. `cierre:` con la ruta del alta, que avisa que se suelta `main`, y cerrar la pestaña. La rama y el worktree los limpia el supervisor.
+- **Descartado:** anotar la medida en `intent.md` (ver arriba). Las filas de `intent/deuda.md` sobre el «?» seguido de una raya y sobre el texto plano en `medir.py` ya están resueltas por `pendientes-integridad`; las cierra ese intent.
+
+## 2027-01-02 · suites del archivo · sesión a49f3513-d7f8-4873-8565-62663c475456
+- **Suites** sobre `91ee0a8a`, con el verificador: `ci.py` (2.563) y `plugin.sh` (2.367), en rojo por la misma y única falla, `test_parser_avance_real_en_intent_archivo`.
+  Lee el `avance.md` de cada intent archivado, y cuatro líneas de la última prueba final de este no tienen el formato que espera.
+- **OK del supervisor** (`msg_1861821d45c1`, a, respondido en `msg_dfddd84307fc`): agregar la fila de este intent en `test_cierre.py`, como en los archivos anteriores, y repetir solo los tests de ese archivo antes de integrar. `ci.py` corre completo en GitHub después del push.

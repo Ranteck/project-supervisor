@@ -18,14 +18,14 @@ _RE_CITAS = tuple(re.compile(patron) for patron in (
 _RE_URL = re.compile(r"(?:https?://|www\.)[^\s<>]*[^\s<>.,;:!?)\]*_}\x01]")
 _RE_MARCADOR = re.compile(r"^\s*(?:(?:#{1,6}|[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?)+")
 _RE_FIN_DE_FRASE = re.compile(r"[.!?…]+[)\]»\"”'’*_\x01]*(?=\s|$)")
-# Un «?» pegado a una letra o un número es parte de una ruta o de una expresión.
-_EMOJIS = r"\u2300-\u27bf\u2b00-\u2bff\U0001f000-\U0001faff"
-_RE_PREGUNTA = re.compile(rf"\?(?=$|[\s()\]»\"”'’*_~.,;:!?…|\x01{_EMOJIS}])")
+# Un «?» pegado a una letra, un número, «/», «=», «&» o «$» es parte de una ruta o de una expresión. El «_» no
+# descarta nada: también cierra una cursiva o una negrita.
+_RE_PREGUNTA = re.compile(r"\?(?![^\W_]|[/=&$])")
 _RE_MARCAS = re.compile(r"[*`~]+|(?<!\w)_+|_+(?!\w)")
 # El grupo marca el pedido negado («no necesito»): solo con el «no» justo antes.
 _RE_PEDIDO = re.compile(
-    r"(?<!\w)(?:decime|avisame|confirmame|contestame|respondeme"
-    r"|(no\s+)?(?:necesito\s+tu|necesito\s+que|falta\s+tu|espero\s+tu|esperando\s+tu))(?!\w)",
+    r"(?<!\w)(?:decime|contame|mandame|fijate|avisame|confirmame|contestame|respondeme"
+    r"|(no\s+)?(?:te\s+necesito|necesito\s+tu|necesito\s+que|falta\s+tu|espero\s+tu|esperando\s+tu))(?!\w)",
     re.IGNORECASE,
 )
 # Con su tilde y solo donde puede ser una orden: «ayer abrí» no lo es.

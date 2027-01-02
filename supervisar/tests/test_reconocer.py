@@ -94,6 +94,16 @@ class BordesTest(unittest.TestCase):
             with self.subTest(texto=texto):
                 self.assertEqual(textos(texto), [])
 
+    def test_una_pregunta_seguida_de_un_signo_cualquiera_cuenta(self) -> None:
+        for texto in ("¿Sigo?—", "¿Sigo?[1]", "¿Sigo?<br>", "¿Sigo?→", "_¿Sigo?_", "__¿Sigo?__", "¿_Sigo?_ dale", "¿Sigo?_Sí o no_"):
+            with self.subTest(texto=texto):
+                self.assertTrue(textos(texto), texto)
+
+    def test_una_ruta_con_signo_no_es_pregunta(self) -> None:
+        for texto in ("Abierto x?/y acá.", "Abierto x?&y acá.", "La ruta es e.test/a?$select=n sin más."):
+            with self.subTest(texto=texto):
+                self.assertEqual(textos(texto), [])
+
     def test_un_id_pegado_a_otra_palabra_no_es_id(self) -> None:
         self.assertEqual(reconocer.frases("¿Lo borro? xmsg_ab12")[0].ids, ())
 
@@ -110,6 +120,7 @@ class PedidosTest(unittest.TestCase):
         for pedido in (
             "decime", "avisame", "confirmame", "contestame", "respondeme", "necesito tu",
             "necesito que", "falta tu", "espero tu", "esperando tu",
+            "contame", "mandame", "fijate", "te necesito",
         ):
             for texto in (f"Cuando puedas {pedido} eso.", f"{pedido.capitalize()} eso."):
                 with self.subTest(texto=texto):
@@ -117,12 +128,14 @@ class PedidosTest(unittest.TestCase):
 
     def test_un_pedido_negado_no_cuenta(self) -> None:
         for texto in ("No necesito que decidas nada.", "Ya no falta tu OK.", "no espero tu respuesta",
+                      "No te necesito en la pestaña.",
                       "No   necesito **tu OK**."):
             with self.subTest(texto):
                 self.assertEqual(textos(texto), [])
 
     def test_un_no_que_no_niega_el_pedido_no_lo_descarta(self) -> None:
         for texto in ("No, necesito tu OK.", "Si no, avisame.", "Si no avisame.", "¿No necesito que apruebes?",
+                      "No, te necesito en la pestaña.",
                       "No necesito tu OK, pero decime la rama.", "Te lo mandé en vano necesito tu OK."):
             with self.subTest(texto):
                 self.assertEqual(textos(texto), [texto])
@@ -131,6 +144,23 @@ class PedidosTest(unittest.TestCase):
         for texto in ("El script reavisame no existe.", "El campo avisameya quedó.", "Hace falta tubería."):
             with self.subTest(texto=texto):
                 self.assertEqual(textos(texto), [])
+
+    def test_los_dos_pedidos_que_se_escaparon_en_la_semana_cuentan(self) -> None:
+        self.assertEqual(
+            textos("**Cuando el panel se actualice, fijate en dos cosas:** que el recuadro «Trabajos quietos» se vea bien "
+                   "y qué dice la fila de una pestaña dormida.\n\n"
+                   "Son las dos que quedaron sin probar; si algo se ve mal, mandame una captura."),
+            ["**Cuando el panel se actualice, fijate en dos cosas:** que el recuadro «Trabajos quietos» se vea bien "
+             "y qué dice la fila de una pestaña dormida.",
+             "Son las dos que quedaron sin probar; si algo se ve mal, mandame una captura."],
+        )
+        self.assertEqual(
+            textos("Te necesito en la pestaña **`orq-ejemplo`**: está frenada por un cartel de permiso y yo no puedo "
+                   "contestarlo por vos.\n\n**Si pide otra cosa, no la aceptes** y contame qué dice."),
+            ["Te necesito en la pestaña **`orq-ejemplo`**: está frenada por un cartel de permiso y yo no puedo "
+             "contestarlo por vos.",
+             "**Si pide otra cosa, no la aceptes** y contame qué dice."],
+        )
 
     def test_ordenes_al_empezar_una_frase_item_o_tras_coma_dos_puntos_o_y(self) -> None:
         for texto in (
