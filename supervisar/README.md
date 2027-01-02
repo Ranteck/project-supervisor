@@ -78,6 +78,9 @@ that keep it light:
   (sign-on) when it starts, `pregunta` (question) when it needs your decision, `decisión`
   (decision) when you answered in its tab, and `cierre` (close) when it finishes. The supervisor
   reads progress from Orca and `intent/` when it needs it, so its context fills up more slowly.
+- **Messages to itself.** The supervisor uses `scripts/sin-eco` for its own questions (including forwarded
+  ones), decisions to its run and replies to its own questions. It handles any other mail the script
+  prints right away because Orca has already marked it as read.
 - **One supervisor per project.** Its address lives in `.git/supervisar/run`. Every worktree of
   the repo shares that `.git`, and git does not track it. An orchestrator that starts in the repo
   finds the supervisor on its own; in a repo without one, it works as usual.
@@ -90,7 +93,7 @@ that keep it light:
   Before `cierre`, the orchestrator archives the feature in `intent/archivo/` once the review
   passes or you accept the outstanding findings.
   The summary shows accepted and blocked steps, and marks a closure "sin verificar" (unverified)
-  when the run lacks that test.
+  when the run lacks that test, or the test has no check line or a failed check that was not rerun.
 - **No private notes.** The supervisor rebuilds everything from Orca and `intent/`, except for `.git/supervisar/respuestas.jsonl`, where `responder` records each reply's channel.
 - **Own branch per intent.** With a supervisor, each orchestrator works on `feat/<slug>`. The
   supervisor opens approved orchestrators there, and an orchestrator started on the main worktree
@@ -273,6 +276,19 @@ Do this once per machine, except step 2, before moving a project to `segundo-pla
    systemctl --user enable --now supervisar-freno.socket supervisar-guardia.timer
    ```
 
+   The guard notifies on the desktop (even without Orca) and sends an Orca question with `a) Visto` to each affected project's supervisor while Orca responds, once per episode. It does not send Claude mobile push notifications. An entry appears under undelivered notices if an Orca-sent episode closes without Orca accepting it for a project with a supervisor, or if Orca is down and the desktop notification fails. A reboot with open work drops the earlier episodes without listing them, since the reboot notice covers them; the ones about questions missing from the bot stay. Legacy push fields and `guardia-envios/` are ignored; previously saved rows remain and are cleared with `guardia limpiar`.
+
+   With the `bot` channel on, the guard also reports the questions that do not show up in the bot: those still open that after 10 minutes are missing from `~/.local/state/supervisar/bot-reconocidas.json`, which the Orca plugin writes. Questions already answered in free text and `a) Visto` notices do not count, and questions older than the activation count only if they were handed to the bot. One notice per project and pass, never with the question text, and not repeated while its questions stay open. If that file is invalid, stale or from another activation on two passes in a row, one notice says the bot does not confirm the overdue questions not reported yet; a question that becomes overdue later gets its own notice. If the file is missing (a plugin that has not been updated) nothing is evaluated and the pass ends `degraded` with `sin_archivo_bot`.
+
+   The guard can also tell the supervisor when the last finished `push` run of a GitHub Actions workflow on `main` did not succeed, or when it cannot be read two passes in a row. It is off by default and set per repository, in its local git config, with the workflow file name:
+
+   ```bash
+   git config --local supervisar.chequeos chequeos.yml   # on
+   git config --local --unset supervisar.chequeos        # off
+   ```
+
+   `gh` must be on the `PATH` set by `supervisar-guardia.service`, and logged in for the user that runs it.
+
 4. Certify each executor you want to use with `supervisar/tests/probar-frenos <executor>`. Repeat it when the executor, `git` or the isolation scripts change: `aislado` refuses an outdated certificate. `supervisar/tests/probar-telemetria <claude|claude-personal|codex>` runs the installed program inside `aislado` against a simulated API on loopback only, using no quota or credentials, and fails if usage does not reach the collector or if content, secrets or another destination get through the telemetry. It is separate from certification: run it too when `aislado`, the collector or one of those programs changes. Inside `aislado`, each worktree writes to its own object store (`<common>/supervisar/objetos/<worktree>`) and the host incorporates objects after recalculating their hashes: commits become visible outside before the ref moves when the `freno` socket is up; pending ones are also incorporated at launch (own store first, other worktrees' for at most 30 s, without waiting), on exit (own store only) and by `freno incorporar` on the host (all stores). Other `freno` requests do not incorporate. Uncommitted staged objects stay inside the worktree store until the next incorporation (so meanwhile `git diff --cached` outside fails on that worktree and `git gc` fails, losing nothing); without the socket (foco only) a rejected object is found only on exit, the warning shows in that tab and the branch stays incomplete outside until it is fixed; and another session in the same worktree shares that writable view (read with `GIT_OBJECT_DIRECTORY=/run/supervisar/objetos` or use another worktree to see only verified objects). The `incorporar` request (and `freno incorporar` by hand) succeeds only if everything in the store got in; otherwise the ref does not move. A file that is not the object its name says is deleted and that request fails once (`objetos_descartados`), unless it cannot be deleted: then it fails until removed by hand. Everything else is kept and blocks that worktree's refs until it gets in or is removed: an object `git` rejects (`objeto_rechazado`; only trees whose defects are all among `zeroPaddedFilemode`, `gitignoreSymlink`, `gitattributesSymlink` and `mailmapSymlink` are tolerated), one declaring more than 600 MiB (`objeto_excede_tope`), or one that could not be read or written. The message names each kept object by oid, up to ten per cause (an unreadable folder by its name, only the first failed write, nothing for what a deadline left pending). The store is named after the worktree, so a new worktree reusing a removed one's name inherits its kept object (recognition and removal in `assets/segundo-plano.md`). To unblock it, remove the object from inside the worktree, only if no commit needs it (steps in `assets/segundo-plano.md`).
 
 ### Quota reader (`repartir`)
@@ -306,12 +322,35 @@ The last readings are in `~/.local/state/supervisar-control/cuotas.json` and the
 To authorize that merge:
 
 1. In the feature's worktree, bring in the main branch and run `scripts/freno pedir --operacion integrar --destino <main branch>`. It prints the subject and the body of a question.
-2. Send them to the supervisor's run with `orca orchestration send`, and answer `a` in the panel, the bot or the supervisor chat.
+2. Send them to the supervisor's run with `orca orchestration send`. If the supervisor sends the question, prefix the command with `python3 <skill folder>/scripts/sin-eco`. Answer `a` in the panel, the bot or the supervisor chat.
 3. In the same worktree, run `scripts/freno habilitar --pregunta <msg_id>` and then `scripts/freno integrar <feature branch>`. The second command needs `supervisar-freno.socket` running (see [Setup](#setup)) and the repository's main folder on the main branch with no uncommitted changes.
 
 The approval is valid once, for that destination and that exact content: if either branch changes, ask again. It is also spent if the push does not reach the remote. When the result is «Resultado desconocido», look at the remote before you repeat the push.
 
 `scripts/freno desinstalar` removes the hooks and restores those three settings. Run it before you revert or uninstall the plugin: without the script, the hooks refuse any commit on the main branch, the revert included.
+
+### Touched tests
+
+With the `freno` hooks installed, integrating into the main branch (by merge, push, PR targeting it, or the `freno` service) also stops when a change deletes, renames, removes or edits lines in, or adds skip markers to an existing test file, or adds an entry to `tests/ci-exclusiones.txt`. New test files, purely added lines, exact reverts of the main branch's reflog, and unchanged files moved to `intent/archivo/` do not stop it.
+
+- **Declare:** in the approved `plan.md` of an intent changed by the advance, add `## Pruebas existentes que cambian` with one `` - `<path>`: <reason> `` line per exact path (no braces or wildcards), or `Ninguna.`. A renamed test is declared by its old path. Additions after approval do not count; in `foco`, if commits are squashed, what the plan says in the resulting commit is what counts. In `segundo-plano`, only a plan with a valid orchestrator signature declares tests; unsigned plans and non-delegated features declare nothing and are unblocked by their final test.
+- **Unblock:** run `scripts/pruebas.py mirar --rama <branch>` before the final test (or before integrating a fix without a plan). Restore tests no request justifies. For the rest, another agent who did not edit them reads each diff and reports `prueba tocada:` lines (the final test worker, or a read-only `revisión de pruebas <branch>` reviewer for fixes without a plan); then run `scripts/pruebas.py destrabar --worker <ctx>`. Only when approved work cannot be met without changing a test, run `scripts/pruebas.py mirar --rama <branch> --pregunta '<reason>'`, send its exact subject and body as `pregunta:`, and after Denis answers `a`, run `scripts/pruebas.py destrabar --pregunta <msg_id>`. Each receipt covers that exact content: if the test changes again, repeat. Inside `aislado`, `mirar --rama` and `destrabar` go through the `freno` service.
+- **Count:** `scripts/pruebas.py cuenta` prints blocked files grouped by path and previous content, split into `legítimas`, `restauradas`, `preguntas`, and `pendientes`. A stopped PR is not counted until you run `mirar --rama <branch>`.
+- **When to revisit removing it:** at 30 blocked files or on 2027-02-28 (if fewer than 10, wait one more month), another agent rereads 10 unblocks: if none were restored or wrongly unblocked, propose removing the check; if more than 1 in 10 needed a question, adjust it.
+
+### Integrity review
+
+An optional second opinion before code reaches the main branch: Codex (`gpt-6.3-astra`, effort `high`) reads a read-only copy, without network, and compares the change with what was asked and approved. It looks for removed features, skipped requirements, faked results, swallowed errors and weakened tests. It covers all code of an accepted intent, and loose changes to the paths `freno` protects. It needs the `freno` hooks, the `codex` CLI and `repartir`, which reserves the quota before each run.
+
+- **Modes, per repository:** `apagado` (off, the default), `ensayo` (records what it would have stopped) and `freno` (stops the integration; loose fixes only with `--sueltos`).
+- **Turn it on:** `python3 <scripts>/integridad.py pedir modo ensayo` prints a question; send its exact subject and body as `pregunta:` and, once answered `a`, run `integridad.py habilitar --pregunta <msg_id>`. `pedir modo freno` is refused until a trial passes: six cases run with `integridad.py ensayo --caso <file>` that include four seeded faults, at least three of them detected and no false critical finding. `--sueltos` also needs measured quota use.
+- **Unblock:** run `integridad.py correr --rama <branch>`. A confirmed critical finding stays blocking until a later pass sees it fixed, another non-Codex agent disproves it and Codex withdraws it (`refutar`), or the owner accepts it (`pedir aceptar <k>`). Without quota, wait, or ask the owner to skip that change (`pedir saltear --rama <branch>`). A failed or incomplete run does not count.
+- **Cost:** estimated before any trial at 23 to 52 % of a ChatGPT Plus weekly Codex quota for the author's pace of work. `integridad.py cuenta` shows what it actually used and found. In `freno`, every 20 closures or four weeks it asks to be evaluated (`evaluar`).
+- **Turn it off:** `pedir modo apagado`, answered and applied the same way. Off, the gate lets everything through. Its record is `integridad.jsonl` in the control folder of the repository.
+
+## Product questions
+
+For a 20-question trial, pure product decisions (choices a user notices that no data, measurement, or cost settles) are sent through `scripts/preguntar-producto` instead of `orca orchestration send`. The script validates that each option brings its own argument without recommendation marks, shuffles the option order, logs the agent's preferred option and reason locally before sending, and keeps both out of the message until you ask for them. If you reply asking what the agent would do, the agent re-asks with `--reemplaza <msg_id> --decir-preferida`, keeping the same options and order so both messages count once. Rephrasing or forwarding a product question uses `--reemplaza` too (through `scripts/sin-eco` for the supervisor). Other questions keep their `(recomendada)` mark, and answering "todas las recomendadas" leaves product questions open while telling you how many remain.
 
 ## Unsent questions
 
@@ -413,7 +452,7 @@ The channels are different connectors of one product: the panel, the Orca `Super
 | Panel | `supervisar-orca/src` (TypeScript) | Reads the `estado` data; always shows all questions | `sendPanelResponse` runs `responder --canal panel` | Shows «Respuesta sin confirmar» (`panel.tsx`) |
 | Bot (`Supervisor`) | `supervisar-orca/src/bot*.ts` | Relays eligible questions without a sent mark or linked chat item while `bot` is enabled | Same `sendPanelResponse`, with `--canal bot` | Shows «Envío sin confirmar» while the bot has not confirmed the item; `canal` checks for an open Home chat. Turning the bot off hides its notices; after reactivation, an earlier unconfirmed send may require an explicit retry if sending earlier questions was accepted. |
 | Telegram | `scripts/telegram` (Python service) | Publishes eligible open questions from `estado --json` while `telegram` is enabled; re-reads before answering and replies «Pregunta <reason>.» for closed ones and «La pregunta cambió.» for changed ones | **Exception, by design:** it has no terminal, so it calls `orca orchestration reply --from run:<supervisor>` itself instead of `responder`; nothing goes to `respuestas.jsonl`, and `metricas` recognizes `telegram` from that `--from` | Replies «No se pudo confirmar la respuesta en Orca.»; `canal` checks the service heartbeat (under 3 minutes, contract 2) |
-| Duet (supervisor session) | `SKILL.md`, step for `pregunta:` | Shows the question with `AskUserQuestion` only while `panel` is enabled | `responder --canal supervisor` | Warns once per enabled external channel when `canal` reports `entrega: no` or `sin verificar` |
+| Duet (supervisor session) | `supervisor.md`, step for `pregunta:` | Shows the question with `AskUserQuestion` only while `panel` is enabled | `responder --canal supervisor` | Warns once per enabled external channel when `canal` reports `entrega: no` or `sin verificar` |
 
 `scripts/canal` stores the switches and activation details in `~/.local/state/supervisar/canales.json`. Each connector checks that state before notifying; the supervisor session consults `canal`. An external connector admits new questions from its activation time and earlier open questions only after explicit approval.
 

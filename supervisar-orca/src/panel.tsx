@@ -3,6 +3,9 @@ import { atom, Badge, Box, Button, Callout, Card, Collapsible, EmptyState, Field
   Switch, Text, Toolbar, update } from 'orca'
 import type { PanelContext, PluginRequests, Tone } from 'orca'
 import type { BotStatus, Channel, ChannelsInput, ChannelsView, Conflict, ProjectView, Question, Reason, ReplyInput, Snapshot, TabNotice } from './protocol'
+import { jobName, LineDetail, lineProjectCount, LineSection, needsYou, selectedLineFila, setupLine } from './linea-panel'
+import { UNNAMED, askerName, cutAtWord, isPath, jobLabel, safeSlice, withoutReplacement } from './pregunta'
+import { until } from './wait'
 
 type PanelQuestion = Question & { recommended?: number | null; options_text?: string }
 type PanelFallen = ProjectView['caidos'][number] & { questions?: Question[] }
@@ -82,6 +85,11 @@ type BotErrorState = { message: string; place: 'top' | 'collapsible' }
 const botError = atom<BotErrorState | null>(null)
 const botRestartNotice = atom<string | null>(null)
 
+// Closed notices are persisted as text, so ones saved earlier still carry it, always at the start.
+const rewordSaved = (text: string) => text
+  .replace(`La pregunta de ${UNNAMED} `, 'La pregunta que tenías abierta ')
+  .replace(/^orq-\?, «/, 'Quien preguntó, «')
+
 function entryProjectId(id: string): string | undefined {
   try {
     const parsed: unknown = JSON.parse(id)
@@ -99,12 +107,18 @@ function currentSelectedId() {
 }
 
 let refreshSequence = 0
+let appliedRefreshSequence = 0
+let channelsLockedThrough = 0
 async function refresh(signal: AbortSignal, requested = false) {
   const sequence = ++refreshSequence
   set(loading, true)
   try {
     const snapshot = await plugin.request('pendientes', { refresh: requested }, { signal })
     if (!signal.aborted && sequence === refreshSequence) {
+      appliedRefreshSequence = sequence
+      const previousView = read(view)
+      const nextChannels = previousView && sequence <= channelsLockedThrough ? previousView.channels : snapshot.channels
+      const nextSnapshot = nextChannels === snapshot.channels ? snapshot : { ...snapshot, channels: nextChannels }
       const selectedId = currentSelectedId()
       const entries = openEntries(snapshot)
       const liveEntry = selectedId === null ? undefined : entries.find(entry => entry.id === selectedId)
@@ -123,7 +137,7 @@ async function refresh(signal: AbortSignal, requested = false) {
         // Close only after a complete read where the project was not skipped and no own send (in flight, uncertain or acknowledged) explains the disappearance.
         if (snapshot.complete && projectPresent && !ownSend) {
           const draft = read(drafts)[selectedId] ?? ''
-          const subject = prevEntry
+          const subject = prevEntry && prevEntry.item.orchestrator !== UNNAMED
             ? `La pregunta de ${prevEntry.item.orchestrator}`
             : 'La pregunta que tenías abierta'
           // A replaced question keeps its notice even without a draft, to offer the new one.
@@ -159,7 +173,7 @@ async function refresh(signal: AbortSignal, requested = false) {
           set(openEntry, null)
         }
       }
-      if (botActivation(read(view)?.channels) !== botActivation(snapshot.channels)) {
+      if (botActivation(previousView?.channels) !== botActivation(nextSnapshot.channels)) {
         set(botError, null)
         set(botRestartNotice, null)
       }
@@ -182,12 +196,21 @@ async function refresh(signal: AbortSignal, requested = false) {
         }
         return changed ? next : previous
       })
-      set(view, snapshot)
+      // The hint belongs to the tapped cartel: it leaves when the tab is unblocked, the notice comes back
+      // or another cartel shows up.
+      const before = tabNoticeOf(read(view), jumpRow)
+      const after = tabNoticeOf(snapshot, jumpRow)
+      if (before && (!after || after.since !== before.since || (before.tocado && !after.tocado))) touch()
+      set(view, nextSnapshot)
       set(error, '')
       set(readAt, Date.now())
     }
   } catch (cause) {
-    if (!signal.aborted && sequence === refreshSequence) set(error, cause instanceof Error ? cause.message : 'No se pudo actualizar el panel.')
+    if (!signal.aborted && sequence === refreshSequence) {
+      // A failed reading brings a tapped notice back, so its hint leaves.
+      if (tabNoticeOf(read(view), jumpRow)?.tocado) touch()
+      set(error, cause instanceof Error ? cause.message : 'No se pudo actualizar el panel.')
+    }
   } finally {
     if (!signal.aborted && sequence === refreshSequence) {
       set(confirming, null)
@@ -197,7 +220,8 @@ async function refresh(signal: AbortSignal, requested = false) {
 }
 
 let manual: () => Promise<void>
-export function setup({ signal, subscriptions }: PanelContext) {
+export function setup(ctx: PanelContext) {
+  const { signal, subscriptions } = ctx
   let changedWhileLoading = false
   async function readLatest(requested = false) {
     do {
@@ -213,11 +237,13 @@ export function setup({ signal, subscriptions }: PanelContext) {
     if (read(loading)) changedWhileLoading = true
     else void readLatest()
   }))
+  setupLine(ctx)
   void readLatest()
 }
 
 // Changing questions ends the previous notice and any pending "Ya resuelta" confirmation.
 function go(id: string | null, auto = false) {
+  touch()
   set(notice, null)
   set(confirming, null)
   set(autoAdvancedAt, auto ? Date.now() : 0)
@@ -260,6 +286,12 @@ function goToReplacement(id: string) {
 }
 
 function changeForm(id: string, patch: ReplyForm) {
+  touch()
+  settleForm(id, patch)
+}
+
+// For what Orca answers later: the person did nothing, so a jump made since keeps its hint.
+function settleForm(id: string, patch: ReplyForm) {
   set(notice, null)
   update(forms, previous => ({ ...previous, [id]: { ...previous[id], ...patch } }))
 }
@@ -304,7 +336,7 @@ async function respond(entry: Entry, input: ReplyInput, source?: 'draft' | numbe
     if (early?.nextEntry) go(early.nextEntry.id, true)
     const result = await plugin.request('responder', input)
     if (!result.ok && 'uncertain' in result) {
-      changeForm(id, {
+      settleForm(id, {
         sending: false,
         source: undefined,
         error: result.message,
@@ -323,7 +355,7 @@ async function respond(entry: Entry, input: ReplyInput, source?: 'draft' | numbe
     })
     if (!result.ok && 'answered' in result) {
       const draft = read(drafts)[id] ?? ''
-      const text = `${entry.item.orchestrator}, «${title(entry.item.question, 90)}»: ${result.message}` +
+      const text = `${askerName(entry.item.orchestrator, 'Quien preguntó')}, «${title(entry.item.question, 90)}»: ${result.message}` +
         (draft.trim() ? ` Tu borrador: «${draft}»` : '')
       update(closedNotices, previous => [...previous.filter(item => item.id !== id), { id, text }])
       if (!early?.nextEntry) go(null)
@@ -339,7 +371,7 @@ async function respond(entry: Entry, input: ReplyInput, source?: 'draft' | numbe
     })
     if (!early?.nextEntry) go(nextEntry?.id ?? null, Boolean(nextEntry))
     const baseNotice = input.action === 'reply'
-      ? `Enviado a ${entry.item.orchestrator}: «${title(input.body, 90)}»`
+      ? `Enviado a ${askerName(entry.item.orchestrator)}: «${title(input.body, 90)}»`
       : `Marcada como resuelta: «${title(entry.item.question, 90)}»`
     const currentEntry = openEntries(read(view), []).find(candidate => candidate.id === id && Boolean(candidate.conflict) === Boolean(entry.conflict))
     const terminal = currentEntry ? currentEntry.item.terminal : entry.item.terminal
@@ -349,7 +381,7 @@ async function respond(entry: Entry, input: ReplyInput, source?: 'draft' | numbe
       title: waiting ? 'Todavía sin leer' : 'Listo',
       tone: waiting ? 'warning' : 'success',
       text: nextEntry && !early?.nextEntry
-        ? `${sentText}. Ahora: ${nextEntry.item.orchestrator} · ${index + 1} de ${entries.length}`
+        ? `${sentText}. Ahora: ${askerName(nextEntry.item.orchestrator)} · ${index + 1} de ${entries.length}`
         : sentText,
       ...(input.action === 'reply'
         ? { below: true, entryId: id, ...(terminal ? { terminal } : {}) }
@@ -363,19 +395,9 @@ async function respond(entry: Entry, input: ReplyInput, source?: 'draft' | numbe
     const failureTitle = isTimeout
       ? 'Puede que haya llegado'
       : input.action === 'reply' ? 'No se envió' : 'No se pudo marcar como resuelta'
-    changeForm(id, { sending: false, source: undefined, error: message, errorTitle: failureTitle, uncertain: isTimeout })
+    settleForm(id, { sending: false, source: undefined, error: message, errorTitle: failureTitle, uncertain: isTimeout })
     warnElsewhere(failureTitle, message, isTimeout)
   }
-}
-
-/** Slice `text` to at most `max` UTF-16 code units without splitting a surrogate pair. */
-function safeSlice(text: string, max: number) {
-  if (max <= 0) return ''
-  if (text.length <= max) return text
-  const lead = text.charCodeAt(max - 1)
-  const trail = text.charCodeAt(max)
-  const end = lead >= 0xd800 && lead <= 0xdbff && trail >= 0xdc00 && trail <= 0xdfff ? max - 1 : max
-  return text.slice(0, end)
 }
 
 function cleanDraft(value: string) {
@@ -385,15 +407,6 @@ function cleanDraft(value: string) {
   return safeSlice(collapsed, 500)
 }
 
-/** Truncate `text` to at most `max` chars, cut at the last space (mid-word if none) plus '…'; `consumed` is the cut offset in `text`. */
-function cutAtWord(text: string, max: number): { heading: string; consumed: number } {
-  if (text.length <= max) return { heading: text, consumed: text.length }
-  const slice = safeSlice(text, max - 1)
-  const space = slice.lastIndexOf(' ')
-  const prefix = (space > 0 ? slice.slice(0, space) : slice).trimEnd()
-  return { heading: prefix + '…', consumed: prefix.length }
-}
-
 /** Up to the first line break or sentence end (., ?, ! after at least 14 chars; a period only before a capital, ¿, ¡ or at the end), then `cutAtWord` to at most `max` chars; `consumed` is the offset in `text` where the remainder begins. */
 function cutTitle(text: string, max: number): { heading: string; consumed: number } {
   const end = text.search(/\n|(?<=[\s\S]{14})(?:\.(?= [\p{Lu}¿¡]|$)|[?!](?=\s|$))/u)
@@ -401,10 +414,6 @@ function cutTitle(text: string, max: number): { heading: string; consumed: numbe
   const head = text.slice(0, headEnd).trimEnd()
   if (head.length <= max) return { heading: head, consumed: headEnd }
   return cutAtWord(head, max)
-}
-
-function withoutReplacement(question: string) {
-  return question.replace(/\s*(?:[·—–-]\s*)?(?:\(\s*reemplaza a\s+msg_[\p{L}\p{N}_-]+(?:[\s,]+(?:y\s+)?msg_[\p{L}\p{N}_-]+)*\s*\)|\breemplaza a\s+msg_[\p{L}\p{N}_-]+(?:[\s,]+(?:y\s+)?msg_[\p{L}\p{N}_-]+)*)/giu, '')
 }
 
 // The waiting line hides a question only when it holds all of it: estado cuts long ones.
@@ -426,13 +435,68 @@ function splitQuestion(question: string, max = 200): { heading: string; rest: st
 
 const isOld = (at: number) => Date.now() - at > DAY
 
-async function focusTerminal(terminal: string): Promise<string | null> {
+const ELSEWHERE = 'Si no ves la pestaña acá y tenés otra ventana de Orca, buscala ahí.'
+// Orca swaps a workspace atom when this window changes project, so a mark that survives the jump
+// says it did not. The mark is the object itself: what reaches the disk is an empty placeholder.
+export const windowMark = atom<object | null>('windowMark', null, { persist: 'workspace' })
+// The last jump, valid while the window still holds `here`. No `row`: the window followed it.
+const lastJump = atom<{ terminal: string; row: string | null; here: object } | null>(null)
+let touches = 0
+let jumpRow = ''
+
+// Drops the hint, shown or still pending: answering, typing, changing question, another jump, reopening
+// a job and its tab notice leaving. Folding, Actualizar, Cerrar aviso and the channel and bot controls keep it.
+function touch() {
+  if (read(lastJump)?.row) set(lastJump, null)
+  return ++touches
+}
+
+const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
+
+const forget = (mark: object) => {
+  if (read(windowMark) === mark) set(windowMark, null)
+}
+
+async function follow(terminal: string, row: string, mine: number, mark: object) {
+  await until(() => mine !== touches || read(windowMark) !== mark, sleep)
+  if (mine !== touches) return forget(mark)
+  const here = {}
+  set(lastJump, { terminal, row: read(windowMark) === mark ? row : null, here })
+  set(windowMark, here)
+}
+
+// `row` is where the hint goes. Resolves with the error to show there as soon as Orca answers;
+// the wait for the window goes on behind it.
+async function focusTerminal(terminal: string, row: string, since?: string): Promise<string | null> {
+  const mine = touch()
+  jumpRow = row
+  const last = read(lastJump)
+  // It followed this same jump and has not changed project since: the tab is on this one.
+  const there = last?.terminal === terminal && !last.row && read(windowMark) === last.here
+  const mark = {}
+  if (!there) set(windowMark, mark)
   try {
-    const result = await plugin.request('ir-a-pestana', { terminal })
-    return result.focused ? null : 'No se pudo enfocar la pestaña.'
+    const result = await plugin.request('ir-a-pestana', { terminal, ...(since && { since }) })
+    if (!result.focused) {
+      forget(mark)
+      return 'No se pudo enfocar la pestaña.'
+    }
+    if (!there) void follow(terminal, row, mine, mark)
+    return null
   } catch (cause) {
+    forget(mark)
     return cause instanceof Error ? cause.message : 'No se pudo enfocar la pestaña.'
   }
+}
+
+function hinted(row: string) {
+  const jump = read(lastJump)
+  return jump?.row === row && read(windowMark) === jump.here
+}
+
+function Elsewhere({ row, size = 'sm' }: { row: string; size?: 'xs' | 'sm' }) {
+  if (!hinted(row)) return null
+  return <Text size={size} tone="warning">{ELSEWHERE}</Text>
 }
 
 function Notice({ placement }: { placement?: 'above' | 'below' }) {
@@ -441,9 +505,10 @@ function Notice({ placement }: { placement?: 'above' | 'below' }) {
   if (placement === 'above' && current.below) return null
   if (placement === 'below' && !current.below) return null
   const terminal = current.terminal
+  const noticeRow = 'aviso:' + current.entryId
   async function focus() {
     if (!terminal) return
-    const failed = await focusTerminal(terminal)
+    const failed = await focusTerminal(terminal, noticeRow)
     const latest = read(notice)
     if (latest?.terminal === terminal && latest.entryId === current.entryId && latest.text === current.text) {
       set(notice, { ...latest, tabError: failed ?? undefined })
@@ -455,6 +520,7 @@ function Notice({ placement }: { placement?: 'above' | 'below' }) {
         <Box grow minWidth={0}><Text>{current.text}</Text></Box>
         <IconButton icon="terminal" label="Ir a la pestaña contestada" variant="ghost" onPress={focus} />
       </Box>
+      <Elsewhere row={noticeRow} />
       {current.tabError && <Callout tone="danger" title="No se pudo ir a la pestaña"><Text>{current.tabError}</Text></Callout>}
     </Stack> : <Text>{current.text}</Text>}
   </Callout>
@@ -496,7 +562,7 @@ function ClosedNotices() {
     const alreadyEditing = replacement && replacement.id === currentSelectedId() && (read(drafts)[replacement.id] ?? '').trim()
     return <Callout key={item.id} tone="warning" title={replaced ? 'La reemplazó otra pregunta' : 'Se cerró en otro lado'}>
       <Stack gap="xs">
-        <Text>{item.text}</Text>
+        <Text>{rewordSaved(item.text)}</Text>
         <Row justify="end" gap="xs" wrap>
           <Button size="sm" variant="ghost" onPress={() => dismissClosedNotice(item.id)}>Cerrar</Button>
           {replaced && !alreadyEditing && <Button size="sm" onPress={() => goToReplacement(item.id)}>Ir a la nueva</Button>}
@@ -506,7 +572,7 @@ function ClosedNotices() {
   })}</>
 }
 
-const botStates: Record<BotStatus['pending'][number]['state'], { label: string; detail: string }> = {
+const botStates: Record<Exclude<BotStatus['pending'][number]['state'], 'retenida'>, { label: string; detail: string }> = {
   envio_sin_confirmar: { label: 'Envío sin confirmar', detail: 'El bot todavía no confirmó el ítem.' },
   respuesta_sin_confirmar: { label: 'Respuesta sin confirmar', detail: 'No se pudo confirmar que el orquestador recibió la respuesta.' },
   rechazada: { label: 'Elección rechazada', detail: 'No se pudo enviar la elección.' },
@@ -550,14 +616,16 @@ async function controlBot(input: PluginRequests['bot']['input'], place: 'top' | 
 }
 
 function BotPending({ pending: all, entries, isBot }: { pending: BotStatus['pending']; entries: Entry[]; isBot: boolean }) {
-  const pending = isBot ? all : []
-  if (pending.length === 0) return null
+  if (!isBot || all.length === 0) return null
+  // A held question goes out by itself: there is nothing to review or retry.
+  const pending = all.flatMap(item => item.state === 'retenida' ? [] : [{ ...item, state: item.state }])
+  const held = all.length - pending.length
   const busy = read(botBusy) || read(channelsBusy)
   const retryItems = pending.filter(item => item.state === 'envio_sin_confirmar')
   const titleText = pending.length === 1
     ? 'El bot necesita que revises 1 pregunta'
     : `El bot necesita que revises ${pending.length} preguntas`
-  return <Callout tone="warning" title={titleText}>
+  return <>{pending.length > 0 && <Callout tone="warning" title={titleText}>
     <Stack gap="xs">
       <List label="Pendientes del bot">
         {pending.map(({ msgId, state, reason }) => {
@@ -582,11 +650,16 @@ function BotPending({ pending: all, entries, isBot }: { pending: BotStatus['pend
         </Row>
       })}
     </Stack>
-  </Callout>
+  </Callout>}
+  {held > 0 && <Callout tone="neutral" title={held === 1 ? '1 pregunta todavía no llegó al bot' : `${held} preguntas todavía no llegaron al bot`}>
+    <Text>{held === 1
+      ? 'Sale cuando el bot termine lo que está haciendo. También podés contestarla acá.'
+      : 'Salen cuando el bot termine lo que está haciendo. También podés contestarlas acá.'}</Text>
+  </Callout>}</>
 }
 
 const channelLabels: Record<Channel, string> = {
-  panel: 'Diálogo en la PC', bot: 'Bot de Orca', telegram: 'Telegram'
+  panel: 'Ventana en el chat del supervisor', bot: 'Bot de Orca', telegram: 'Telegram'
 }
 const channelOrder: Channel[] = ['panel', 'bot', 'telegram']
 
@@ -621,17 +694,24 @@ function ChannelWarning({ channels }: { channels: ChannelsView }) {
 
 async function changeChannel(input: ChannelsInput) {
   if (read(channelsBusy)) return
+  const startSequence = refreshSequence
   set(channelsBusy, true)
   set(channelsError, '')
   try {
-    await plugin.request('canales', input)
-    await manual()
+    const channels = await plugin.request('canales', input)
+    const previous = read(view)
+    if (previous && appliedRefreshSequence <= startSequence) {
+      if (botActivation(previous.channels) !== botActivation(channels)) {
+        set(botError, null)
+        set(botRestartNotice, null)
+      }
+      channelsLockedThrough = startSequence
+      set(view, { ...previous, channels })
+    }
   } catch (cause) {
     set(settingsOpen, true)
     set(channelsError, cause instanceof Error ? cause.message : 'No se pudo cambiar el estado de canales.')
-    if (typeof cause === 'object' && cause !== null && 'code' in cause && cause.code === 'conflict') {
-      await manual()
-    }
+    void manual()
   } finally {
     set(channelsBusy, false)
   }
@@ -658,7 +738,7 @@ function ChannelSettings({ channels, bot, entries }: { channels: ChannelsView; b
         if (cantidad === 0 || (canal !== 'bot' && canal !== 'telegram')) return null
         if (!channels.activos[canal] || channels.activos[canal]?.id !== id) return null
         return <Stack key={'anteriores:' + id} gap="xs">
-          <Text>{`¿Mandar ${cantidad === 1 ? 'la anterior' : `las ${cantidad === null ? '' : cantidad + ' '}anteriores`} ${canal === 'bot' ? 'al bot de Orca' : 'a Telegram'}?`}</Text>
+          <Text>{`¿Mandar ${canal === 'bot' ? 'al bot de Orca' : 'a Telegram'} ${cantidad === 1 ? 'la pregunta que ya estaba abierta' : `las ${cantidad === null ? '' : cantidad + ' '}preguntas que ya estaban abiertas`}?`}</Text>
           <Row>
             <Button key={id + ':si'} size="sm" disabled={busy} onPress={() => changeChannel({ op: 'anteriores', canal, id, respuesta: 'si' })}>Sí</Button>
             <Button key={id + ':no'} size="sm" disabled={busy} onPress={() => changeChannel({ op: 'anteriores', canal, id, respuesta: 'no' })}>No</Button>
@@ -687,26 +767,32 @@ function ChannelSettings({ channels, bot, entries }: { channels: ChannelsView; b
   </Card>
 }
 
-// Rows use xs, also in the quiet groups: Orca draws a Collapsible title at 14 px, the same as sm, and it cannot be enlarged.
+// The question or notice is sm and the rest of a row xs; quiet groups stay xs, under their 14 px Collapsible titles.
 function RowAge({ at }: { at: number }) {
-  return <Text size="xs"><RelativeTime at={at} format="duration" tone={isOld(at) ? 'warning' : undefined} /></Text>
+  return <Text size="xs"><RelativeTime key={at} at={at} format="duration" tone={isOld(at) ? 'warning' : undefined} /></Text>
+}
+
+// Air between rows that does not move the first line off its icon.
+function RowSpace() {
+  return <Box height={4} />
 }
 
 function QuestionRow({ entry }: { entry: Entry }) {
   const { item, conflict, id } = entry
   const at = Date.parse(item.created_at)
-  return <ListItem current={read(lastOpened) === id} onPress={() => go(id)}>
+  return <ListItem icon="agent" current={read(lastOpened) === id} onPress={() => go(id)}>
     <Box gap="xs" grow minWidth={0}>
-      <Text size="xs">{title(item.question, 90)}</Text>
+      <Text size="sm">{title(item.question, 76)}</Text>
       <Box direction="row" align="center" gap="xs" minWidth={0}>
         <Box grow minWidth={0}>
-          <Text muted size="xs" truncate>{item.orchestrator.replace(/^orq-/, '')}</Text>
+          <Text muted size="xs" truncate>{jobLabel(item.orchestrator).replace(/^orq-/, '')}</Text>
         </Box>
         {conflict && <Box shrink={false}><Badge tone="danger">Conflicto</Badge></Box>}
         <Box shrink={false}>
           <RowAge at={at} />
         </Box>
       </Box>
+      <RowSpace />
     </Box>
   </ListItem>
 }
@@ -717,6 +803,8 @@ const tabNoticeText: Record<TabNotice['kind'], string> = {
   sin_mandar: 'Te preguntó algo sin mandarlo'
 }
 const tabNoticeKey = (item: TabNotice) => item.terminal + item.kind
+const tabNoticeOf = (reading: Snapshot | null, key: string) =>
+  reading?.projects.flatMap(project => project.avisos_pestana ?? []).find(item => tabNoticeKey(item) === key)
 const tabNoticeErrors = atom<Record<string, string>>({})
 
 function TabNoticeRow({ item }: { item: TabNotice }) {
@@ -726,30 +814,33 @@ function TabNoticeRow({ item }: { item: TabNotice }) {
   async function focus() {
     set(notice, null)
     update(tabNoticeErrors, previous => ({ ...previous, [key]: '' }))
-    const message = await focusTerminal(item.terminal)
+    const message = await focusTerminal(item.terminal, key, item.since)
     if (message) update(tabNoticeErrors, previous => ({ ...previous, [key]: message }))
   }
-  return <ListItem onPress={focus}>
+  return <ListItem icon="terminal" onPress={focus}>
     <Box gap="xs" grow minWidth={0}>
-      <Box direction="row" align="center" gap="xs" minWidth={0}>
+      <Box direction="row" align="start" gap="xs" minWidth={0}>
+        <Box grow minWidth={0}><Text size="sm">{item.pide ? `Pide permiso para ${item.pide}` : tabNoticeText[item.kind]}</Text></Box>
         <Box shrink={false}><Badge tone="warning">?</Badge></Box>
-        <Box grow minWidth={0}><Text size="xs">{tabNoticeText[item.kind]}</Text></Box>
       </Box>
       <Box direction="row" align="center" gap="xs" minWidth={0}>
         <Box grow minWidth={0}>
-          <Text muted size="xs" truncate>{`${item.name.replace(/^orq-/, '')} · ir a la pestaña`}</Text>
+          <Text muted size="xs" truncate>{`${jobLabel(item.name).replace(/^orq-/, '')} · ir a la pestaña`}</Text>
         </Box>
         <Box shrink={false}>
           <RowAge at={at} />
         </Box>
       </Box>
       {failed && <Text size="xs" tone="danger">{failed}</Text>}
+      <Elsewhere row={key} size="xs" />
+      <RowSpace />
     </Box>
   </ListItem>
 }
 
 async function reopenFallen(project: ProjectView, item: PanelFallen) {
   if (item.blocked) return
+  touch()
   const key = fallenKey(project.id, item.run)
   if (openingFallen.has(key) || read(fallenStates)[key]?.opening) return
   openingFallen.add(key)
@@ -801,7 +892,7 @@ async function reopenFallen(project: ProjectView, item: PanelFallen) {
 }
 
 function fallenName(project: ProjectView, item: { intent: string }) {
-  return item.intent.replace(/^intent\//, '').replace(/\/?intent\.md$/, '') || project.name
+  return jobName(project.name, item.intent)
 }
 
 const marked = (title: string, rows: { item: { te_toca?: true } }[]) => {
@@ -814,7 +905,7 @@ function TurnLine({ turn, since }: { turn?: true; since?: string }) {
   if (!turn && !since) return null
   return <Row gap="xs" align="center" wrap>
     {turn && <Badge tone="warning">Te toca</Badge>}
-    {since && <Text muted size="xs">Avisado <RelativeTime at={Date.parse(since)} format="long" muted /></Text>}
+    {since && <Text muted size="xs">Avisado <RelativeTime key={Date.parse(since)} at={Date.parse(since)} format="long" muted /></Text>}
   </Row>
 }
 
@@ -825,7 +916,7 @@ function FallenRow({ project, item, hint }: { project: ProjectView; item: PanelF
   return <ListItem
     disabled={Boolean(blocked)}
     onPress={blocked ? undefined : () => void reopenFallen(project, item)}>
-    <Box gap="xs" grow minWidth={0}>
+    <Box gap="xs" paddingY="xs" grow minWidth={0}>
       <Text size="xs" weight="medium">{name}</Text>
       <TurnLine turn={item.te_toca} since={item.waiting_at} />
       {item.waiting && <Text size="xs">{item.waiting}</Text>}
@@ -848,8 +939,6 @@ function FallenRow({ project, item, hint }: { project: ProjectView; item: PanelF
     </Box>
   </ListItem>
 }
-
-const PATH = /^(?:[\w.@~-]+\/)+[\w.@~-]+$|^\/(?:[\w.@~-]+\/)*[\w.@~-]+$/
 
 function optionLabel(option: string) {
   const sep = option.indexOf(')')
@@ -899,19 +988,22 @@ function Detail({ entries, index, outsideQueue = false }: { entries: Entry[]; in
     return respond(entry, { project: project.id, msg_id: item.msg_id, action: 'reply', body }, sendSource)
   }
   const terminal = item.terminal
-  async function focus() {
+  // `row` selects which `Elsewhere` shows the hint.
+  // The header button's hint appears below, above the reply box.
+  async function focus(row: string) {
     if (terminal === null) return
     changeForm(id, { tabError: '' })
-    const failed = await focusTerminal(terminal)
+    const failed = await focusTerminal(terminal, row)
     if (failed) {
       if (read(sent).includes(sentKey(id, entry.conflict))) {
         update(notice, current => current?.entryId === id ? { ...current, tabError: failed } : current)
-      } else changeForm(id, { tabError: failed })
+      } else settleForm(id, { tabError: failed })
     }
   }
+  const uncertainRow = 'incierto:' + id
   const { heading, rest } = splitQuestion(withoutReplacement(item.question), 200)
   const context = item.context.trim()
-  const isPath = PATH.test(context)
+  const path = isPath(context)
   const at = Date.parse(item.created_at)
   const optionLabels = item.options.map(optionLabel)
   const matchedLabels = new Set(optionLabels.filter((label): label is string => label !== null))
@@ -936,19 +1028,19 @@ function Detail({ entries, index, outsideQueue = false }: { entries: Entry[]; in
       {Boolean(item.summary?.trim()) && <Text>{item.summary}</Text>}
       <Row gap="xs" align="center" wrap>
         <Text muted size="sm">
-          {project.name} · {item.orchestrator} ·{' '}
+          {project.name} · {jobLabel(item.orchestrator)} ·{' '}
           <RelativeTime at={at} format="long" muted={!isOld(at)} tone={isOld(at) ? 'warning' : undefined} />
         </Text>
         {conflict && <Badge tone="danger">Conflicto</Badge>}
-        <TabButton terminal={terminal} disabled={false} onPress={focus} />
+        <TabButton terminal={terminal} disabled={false} onPress={() => focus(id)} />
       </Row>
       <Separator />
-      {context && !isPath && <Box maxHeight={240} scroll="y" shrink={false}>
+      {context && !path && <Box maxHeight={240} scroll="y" shrink={false}>
         <Card>
           <Markdown content={context} />
         </Card>
       </Box>}
-      {isPath && <KeyValue items={[{ label: 'Contexto', value: context, code: true }]} />}
+      {path && <KeyValue items={[{ label: 'Contexto', value: context, code: true }]} />}
       {conflict && <Stack gap="sm">
         <Callout tone="warning" title="Respondieron distinto">
           <Text>
@@ -962,7 +1054,7 @@ function Detail({ entries, index, outsideQueue = false }: { entries: Entry[]; in
         }))} />}
       </Stack>}
       <Notice placement="above" />
-      {item.options.length ? <Field label={`Elegí una: se envía a ${item.orchestrator} al instante${draft.trim() ? ' con tu comentario. Para mandar solo el texto, usá Enviar' : ''}`}>
+      {item.options.length ? <Field label={`Elegí una: se envía a ${askerName(item.orchestrator)} al instante${draft.trim() ? ' con tu comentario. Para mandar solo el texto, usá Enviar' : ''}`}>
         <Box border radius="md">
           <List label="Opciones: elegir una la envía">{item.options.map((option, i) => {
             const label = optionLabels[i]
@@ -1010,7 +1102,8 @@ function Detail({ entries, index, outsideQueue = false }: { entries: Entry[]; in
         <Stack gap="xs">
           <Text>{error}</Text>
           {uncertain && <Text>{terminal === null ? 'Volvé a Pendientes y actualizá: si ya no está, no la reenvíes.' : 'Fijate en la pestaña si llegó antes de volver a enviar.'}</Text>}
-          {uncertain && <TabButton terminal={terminal} disabled={false} onPress={focus} />}
+          {uncertain && <TabButton terminal={terminal} disabled={false} onPress={() => focus(uncertainRow)} />}
+          {uncertain && <Elsewhere row={uncertainRow} />}
         </Stack>
       </Callout>}
       {optionError && <Callout tone="danger" title="No se pudo enviar">
@@ -1019,6 +1112,7 @@ function Detail({ entries, index, outsideQueue = false }: { entries: Entry[]; in
       {tabError && <Callout tone="danger" title="No se pudo ir a la pestaña">
         <Text>{tabError}</Text>
       </Callout>}
+      <Elsewhere row={id} />
       <Stack gap="xs">
         <Separator />
         <Box direction="row" align="center" gap="xs">
@@ -1033,7 +1127,7 @@ function Detail({ entries, index, outsideQueue = false }: { entries: Entry[]; in
         </Box>
         {draft.length >= 450 && <Text muted size="sm">{`${draft.length}/500`}</Text>}
         {read(confirming) === id && <Callout tone="warning" title="Sacar sin avisar">
-          <Text>{item.orchestrator} no recibe nada. Si todavía espera, sigue bloqueado y la pregunta deja de aparecer acá.</Text>
+          <Text>{askerName(item.orchestrator, 'Quien preguntó')} no recibe nada. Si todavía espera, sigue bloqueado y la pregunta deja de aparecer acá.</Text>
         </Callout>}
         <Row justify="end" gap="xs">
           {read(confirming) === id ? <>
@@ -1079,8 +1173,10 @@ function setProjectExpanded(projectId: string, expanded: boolean) {
   set(foldedProjects, expanded ? folded.filter(id => id !== projectId) : [...folded, projectId])
 }
 
+// A tapped notice stays in the view but is not listed, unless the last reading failed: in doubt it shows.
 const tabNoticesOf = (project: ProjectView) =>
-  [...project.avisos_pestana ?? []].sort((a, b) => Date.parse(a.since) - Date.parse(b.since))
+  (project.avisos_pestana ?? []).filter(item => !item.tocado || read(error))
+    .sort((a, b) => Date.parse(a.since) - Date.parse(b.since))
 
 function groupEntries(projects: ProjectView[], resolved: string[], submitted?: Entry) {
   const groups = projects.map(project => {
@@ -1135,14 +1231,20 @@ export default function Panel() {
   const hiddenNotices = noticeCount(projects.filter(project => folded.includes(project.id)))
   const total = entries.length + noticeCount(projects)
   const count = expanded.length + noticeCount(projects) - hiddenNotices
+  const lineFila = selectedLineFila()
+  if (lineFila) return <LineDetail fila={lineFila} showProject={lineProjectCount() > 1} pending={snapshot ? count : 0} />
   const hidden = entries.length - expanded.length + hiddenNotices
   const failed = projects.filter(project => project.error)
+  const shownGroups = groups.filter(group => group.entries.length + tabNoticesOf(group.project).length > 0)
   // A provisional read is incomplete too; if Orca also truncated it, the recheck shows that.
   const truncated = Boolean(snapshot?.incomplete && !snapshot.checking)
   const partial = truncated || failed.length > 0
   const at = read(readAt)
   const channels = snapshot?.channels
   const isBotChannel = Boolean(botActivation(channels))
+  // The hint of a tapped notice whose row is gone.
+  const jumped = read(lastJump)?.row
+  const orphan = jumped && !read(error) && tabNoticeOf(snapshot, jumped)?.tocado && hinted(jumped) ? jumped : null
 
   return <Stack gap="md">
     <Notice />
@@ -1152,7 +1254,7 @@ export default function Panel() {
     <Stack gap="xs">
       <Row justify="between" align="center">
         <Heading level={1}>
-          {!snapshot || count === 0 ? 'Preguntas pendientes' : count === 1 ? 'Te necesita 1' : 'Te necesitan ' + count}
+          {!snapshot || count === 0 ? 'Preguntas pendientes' : needsYou(count)}
         </Heading>
         <Row gap="xs">
           <IconButton icon="refresh" label="Actualizar" variant="ghost" disabled={read(loading)}
@@ -1162,10 +1264,11 @@ export default function Panel() {
         </Row>
       </Row>
       {hidden > 0 && <Text muted size="xs">{hidden} {hidden === 1 ? 'plegada' : 'plegadas'}</Text>}
-      {at !== null && <Text muted size="xs">Actualizado <RelativeTime at={at} muted /></Text>}
+      {at !== null && <Text muted size="xs">Actualizado <RelativeTime key={at} at={at} muted /></Text>}
       {channels && <Text muted size="xs">{channelLine(channels)}</Text>}
       {channels && read(settingsOpen) && <ChannelSettings channels={channels} bot={snapshot?.bot} entries={entries} />}
     </Stack>
+    <Separator />
     {!snapshot && read(loading) && <Spinner label="Leyendo proyectos" />}
     {read(error) && <Callout tone="danger" title="No se pudo actualizar">
       <Stack gap="xs">
@@ -1185,30 +1288,41 @@ export default function Panel() {
     {channels && <ChannelWarning channels={channels} />}
     {isBotChannel && read(botError)?.place === 'top' && <Callout tone="danger" title="No se pudo completar la acción del bot"><Text>{read(botError)!.message}</Text></Callout>}
     {snapshot?.bot && <BotPending pending={snapshot.bot.pending} entries={entries} isBot={isBotChannel} />}
+    {orphan && <Elsewhere row={orphan} />}
     {/* Folded projects still have pending work, so an all-folded queue is not an empty state. */}
     {snapshot && total === 0 && !partial && !snapshot.checking && !read(error) && (hasTurnBelow
       ? <EmptyState icon="bell" title="Te toca algo más abajo" description="Abrí los grupos que dicen «te toca»." />
-      : <EmptyState icon="check" title="Nadie te necesita" description="No hay preguntas ni conflictos abiertos." />)}
-    {groups.filter(group => group.entries.length + tabNoticesOf(group.project).length > 0).map(({ project, entries }) => {
-      const open = !folded.includes(project.id)
-      return <Collapsible key={project.id} title={`${project.name} · ${tabNoticesOf(project).length + entries.length}`} open={open}
-        onChange={expanded => setProjectExpanded(project.id, expanded)}>
-        {open && <List label={project.name}>
-          {tabNoticesOf(project).map(item => <TabNoticeRow key={tabNoticeKey(item)} item={item} />)}
-          {entries.map(entry => <QuestionRow key={entry.id} entry={entry} />)}
-        </List>}
-      </Collapsible>
-    })}
+      : !orphan && <EmptyState icon="check" title="Nadie te necesita" description="No hay preguntas ni conflictos abiertos." />)}
+    {shownGroups.length > 0 && <Stack gap="lg">
+      {shownGroups.map(({ project, entries }) => {
+        const open = !folded.includes(project.id)
+        // Orca does not break long words, so an unbroken run would be drawn over the fold button.
+        const label = project.name.replace(/[^\s-]{25,}/g, run => `${safeSlice(run, 23)}…`)
+        return <Stack key={project.id} gap="xs">
+          <Row justify="between" align="center">
+            <Box grow minWidth={0}>
+              <Heading level={3}>{`${label} · ${tabNoticesOf(project).length + entries.length}`}</Heading>
+            </Box>
+            <IconButton icon={open ? 'collapse' : 'expand'} size="sm" variant="ghost"
+              label={`${open ? 'Plegar' : 'Desplegar'} ${project.name}`} onPress={() => setProjectExpanded(project.id, !open)} />
+          </Row>
+          {open && <List label={project.name}>
+            {tabNoticesOf(project).map(item => <TabNoticeRow key={tabNoticeKey(item)} item={item} />)}
+            {entries.map(entry => <QuestionRow key={entry.id} entry={entry} />)}
+          </List>}
+        </Stack>
+      })}
+    </Stack>}
     {/* muted: card is the panel's own color in many themes. Under about 340 px, paddingX="md" cuts «te toca N» in Dormida. */}
     {[waiting, fallen, suspended, dormant].some(rows => rows.length > 0) &&
     <Box background="muted" border radius="md" paddingX="md" paddingY="lg" gap="md">
-      <Heading level={1}>Trabajos quietos</Heading>
+      <Heading level={3}>Trabajos quietos</Heading>
       {waiting.length > 0 && <Collapsible title={marked('En espera', waiting)}
         open={read(waitingOpen)} onChange={open => { set(notice, null); set(waitingOpen, open) }}>
         {read(waitingOpen) && <List label="Trabajos en espera">
           {waiting.map(({ project, item }) =>
             <ListItem key={fallenKey(project.id, item.run)}>
-              <Box gap="xs" grow minWidth={0}>
+              <Box gap="xs" paddingY="xs" grow minWidth={0}>
                 <Text size="xs" weight="medium">{fallenName(project, item)}</Text>
                 <TurnLine turn={item.te_toca} />
                 <Text size="xs">{item.waiting}</Text>
@@ -1244,5 +1358,6 @@ export default function Panel() {
         </List>}
       </Collapsible>}
     </Box>}
+    <LineSection />
   </Stack>
 }

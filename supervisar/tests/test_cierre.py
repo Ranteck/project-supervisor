@@ -783,6 +783,32 @@ class CierreTests(unittest.TestCase):
             "telemetria-aislado": ("aprueba", [
                 "línea de revisión incomprensible: menor · supervisar/skills/supervisar/scripts/traza:569",
             ]),
+            # Cerró en foco.
+            "revision-por-riesgo": ("aprueba", [
+                "línea de revisión incomprensible: Finalización · intent, spec, plan",
+            ]),
+            # Cerró en foco.
+            "observabilidad-panel": ("aprueba", [
+                "línea de revisión incomprensible: Pasos «Después del merge» de esta entrega →",
+                "línea de revisión incomprensible: Captura real a 371 px",
+                'línea de revisión incomprensible: Preguntas abiertas · "Ninguna" → cumple',
+                "línea de revisión incomprensible: Flujo · traza → panel → cumple en datos reales",
+            ]),
+            # Cerró en foco.
+            "aviso-frenada": ("aprueba", [
+                "línea de revisión incomprensible: - `git rev-parse HEAD` →",
+                "línea de revisión incomprensible: - `python3 .../supervisar/scripts/nivel` →",
+                "línea de revisión incomprensible: - `python3 .../supervisar/scripts/grafos` →",
+                "línea de revisión incomprensible: - `intent/aviso-frenada/plan.md:62-67` tiene",
+            ]),
+            # Cerró en foco.
+            "dividir-supervisar": ("aprueba", [
+                "línea de revisión incomprensible: claude plugin validate → no verificable",
+            ]),
+            # Cerró en foco.
+            "tests-tocados": ("aprueba", [
+                "línea de revisión incomprensible: - Entrega: los cinco campos",
+            ]),
             # Anterior al script `cierre`.
             "menos-tokens": ("aprueba", [
                 f"{FALLIDO}: configurar.py ver, aplicar interrumpido en total−2, aplicar mismo código, "

@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import signal
 import subprocess
 import sys
@@ -28,6 +29,24 @@ SIN_PRUEBAS = "no descubrió ninguna prueba"
 # Nombre de prueba: test_x, x_test, x-test, x.test o x.spec con extensión de código.
 # `-spec` y `_spec` quedan afuera porque acá "spec" es también un artefacto de intent.
 PRUEBA = re.compile(r"(test_.+|.+([._-]test|\.spec))\.(py|sh|bash|[cm]?[jt]s|[jt]sx|go|rs|rb)")
+# Lo propio de quien corre, que GitHub no tiene: identidad de git, Orca, Claude y la
+# configuración personal que lee el código del repo.
+DE_LA_PC = re.compile(
+    r"(GIT|ORCA|CLAUDE|ANTHROPIC|CODEX|SUPERVISAR)_.*|CLAUDECODE|EMAIL|ZDOTDIR"
+    r"|XDG_(CONFIG|DATA|STATE|CACHE)_HOME|GH_CONFIG_DIR|UV_CACHE_DIR"
+    r"|APAGADO_ESTADO_DIR|USO_CLAUDE_COMMAND|ESPEJOS_URL_BASE"
+    # BASH_ENV y ENV cargan un archivo de la PC que puede anteponer otro `orca`.
+    r"|BASH_ENV|ENV|OTEL_.*|GH_TOKEN|GITHUB_TOKEN|SSH_AUTH_SOCK")
+# Las rutas van escritas adentro y el intérprete es absoluto: hay tests que lo lanzan con un
+# entorno propio. Lo lanza /bin/sh porque un shebang no admite una ruta con espacios, y al
+# fallar se sigue buscando en el PATH hasta dar con el real. JSON deja los argumentos en una
+# línea.
+ORCA_FALSO = """
+import json, os, sys
+with open(sys.argv[1], "a") as file:
+    file.write(json.dumps([os.path.basename(sys.argv[2]), *sys.argv[3:]]) + "\\n")
+sys.exit("orca: la corrida de pruebas no llega al Orca real")
+"""
 
 
 def es_shell(path):
@@ -133,6 +152,10 @@ def no_se_espera(test):
     return inspect.iscoroutinefunction(metodo) or inspect.isasyncgenfunction(metodo)
 
 
+def llamadas(anotadas, desde=0):
+    return anotadas.read_text().splitlines()[desde:]
+
+
 def correr_carpeta(pedido):
     """Proceso hijo: corre los test_*.py de una carpeta y escribe el resultado."""
     pedido = json.loads(Path(pedido).read_text())
@@ -141,6 +164,31 @@ def correr_carpeta(pedido):
               "corridas": 0}
     suite = unittest.TestSuite()
     origen = {}
+    anotadas = Path(pedido["anotadas"])
+    salida["leidas"] = 0
+
+    def anotar(archivo, ident, donde=""):
+        nuevas = llamadas(anotadas, salida["leidas"])
+        salida["leidas"] += len(nuevas)
+        salida["errores"] += [[archivo, ident, f"llamó a orca{donde}: {args}"]
+                              for args in nuevas]
+
+    anterior = ""
+
+    class Resultado(unittest.TextTestResult):
+        def startTest(self, test):
+            # setUpClass, setUpModule o el cierre anterior: no hay un test al que cargarlo.
+            siguiente = " ".join(origen[test.id()])
+            hueco = f"entre {anterior} y {siguiente}" if anterior else f"antes de {siguiente}"
+            anotar(pedido["carpeta"], "", f" fuera de un test, {hueco}")
+            super().startTest(test)
+
+        def stopTest(self, test):
+            nonlocal anterior
+            super().stopTest(test)
+            anterior = " ".join(origen[test.id()])
+            anotar(*origen[test.id()])
+
     for archivo in pedido["archivos"]:
         nombre = Path(archivo).stem
         excluidas = set(pedido["excluidas"].get(archivo, ()))
@@ -155,6 +203,8 @@ def correr_carpeta(pedido):
             traceback.print_exc()
             salida["errores"].append([archivo, "", "error de importación"])
             continue
+        finally:
+            anotar(archivo, "", " al importar")
         if not tests:
             salida["errores"].append([archivo, "", SIN_PRUEBAS])
         salida["errores"] += [[archivo, name, "función suelta: unittest no la corre"]
@@ -169,7 +219,7 @@ def correr_carpeta(pedido):
                 if no_se_espera(test):
                     salida["errores"].append(
                         [archivo, corto, "async fuera de IsolatedAsyncioTestCase"])
-    resultado = unittest.TextTestRunner(verbosity=2).run(suite)
+    resultado = unittest.TextTestRunner(verbosity=2, resultclass=Resultado).run(suite)
     salida["corridas"] = resultado.testsRun
 
     def ubicar(test):
@@ -188,10 +238,29 @@ def correr_carpeta(pedido):
     Path(pedido["salida"]).write_text(json.dumps(salida))
 
 
-def lanzar(comando, raiz, log, tope):
-    """Devuelve el código de salida, o None si venció el tope."""
+def preparar(caja):
+    """Entorno limpio de una carpeta o script, y dónde quedan sus llamadas a orca."""
+    home, binarios, anotadas = caja / "home", caja / "bin", caja / "orca.log"
+    home.mkdir(parents=True)
+    binarios.mkdir()
+    anotadas.touch()
+    falso = shlex.join([sys.executable, "-I", "-c", ORCA_FALSO, str(anotadas)])
+    for name in ("orca", "orca-ide"):
+        (binarios / name).write_text(f'#!/bin/sh\nexec {falso} "$0" "$@"\n')
+        (binarios / name).chmod(0o755)
     env = {k: v for k, v in os.environ.items()
-           if k not in ("GITHUB_ACTIONS", "GITHUB_STEP_SUMMARY")}
+           if k not in ("GITHUB_ACTIONS", "GITHUB_STEP_SUMMARY")
+           and not DE_LA_PC.fullmatch(k)}
+    # useConfigOnly: sin configuración, git arma un autor con el usuario y el dominio de la PC.
+    env.update(HOME=str(home), GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull,
+               GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="user.useConfigOnly",
+               GIT_CONFIG_VALUE_0="true",
+               PATH=f"{binarios}{os.pathsep}{os.environ.get('PATH', os.defpath)}")
+    return env, anotadas
+
+
+def lanzar(comando, raiz, log, tope, env):
+    """Devuelve el código de salida, o None si venció el tope."""
     with log.open("wb") as out, subprocess.Popen(
             comando, cwd=raiz, env=env, stdin=subprocess.DEVNULL,
             stdout=out, stderr=out, start_new_session=True) as process:
@@ -200,8 +269,12 @@ def lanzar(comando, raiz, log, tope):
         except subprocess.TimeoutExpired:
             return None
         finally:
-            if process.poll() is None:
+            # También si terminó bien: lo que dejó en segundo plano llamaría a orca cuando
+            # ya no estén ni el falso ni quien lee sus llamadas.
+            try:
                 os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass  # no quedaba nadie en el grupo
 
 
 def mostrar_log(titulo, log):
@@ -253,20 +326,27 @@ def correr(raiz, partes, tope):
         for numero, (carpeta, files) in enumerate(sorted(por_carpeta.items())):
             print(f"corriendo {carpeta}", file=sys.stderr, flush=True)
             entrada, salida, log = (temp / f"{numero}.{x}" for x in ("in", "out", "log"))
+            env, anotadas = preparar(temp / f"{numero}.py")
             entrada.write_text(json.dumps({
                 "carpeta": carpeta, "archivos": files, "salida": str(salida),
+                "anotadas": str(anotadas),
                 "excluidas": {f: list(por_archivo.get(f, ())) for f in files}}))
             status = lanzar([sys.executable, str(Path(__file__).resolve()),
-                             "--hijo", str(entrada)], raiz, log, tope)
+                             "--hijo", str(entrada)], raiz, log, tope, env)
             if status != 0 or not salida.exists():
                 causa = "tiempo agotado" if status is None else "terminó sin resultado"
                 errores.append([carpeta, "", causa])
+                errores += [[carpeta, "", f"llamó a orca: {args}"]
+                            for args in llamadas(anotadas)]
                 mostrar_log(carpeta, log)
                 continue
             hijo = json.loads(salida.read_text())
             corridas += hijo["corridas"]
             salteadas += hijo["salteadas"]
             errores += hijo["errores"]
+            # Lo anotado después del último test: tearDownClass, tearDownModule o atexit.
+            errores += [[carpeta, "", f"llamó a orca después del último test: {args}"]
+                        for args in llamadas(anotadas, hijo["leidas"])]
             if hijo["errores"]:
                 mostrar_log(carpeta, log)
             for archivo in files:
@@ -293,7 +373,9 @@ def correr(raiz, partes, tope):
             log = temp / f"{numero}.sh.log"
             with (raiz / path).open(errors="replace") as file:
                 shebang = file.readline()
-            status = lanzar([*comando_shell(shebang), ruta], raiz, log, tope)
+            env, anotadas = preparar(temp / f"{numero}.sh")
+            status = lanzar([*comando_shell(shebang), ruta], raiz, log, tope, env)
+            errores += [[ruta, "", f"llamó a orca: {args}"] for args in llamadas(anotadas)]
             corridas += 1
             salteadas += [[ruta, "", line[5:].strip()]
                           for line in log.read_text(errors="replace").splitlines()

@@ -61,8 +61,21 @@ elif cmd in ("orchestration-task-list", "orchestration-worker-list"):
         print(json.dumps({"id": "fix", "ok": False, "error": {"code": "run_not_found"}}))
         sys.exit(1)
     text = path.read_text(encoding="utf-8")
+elif cmd == "orchestration-worker-show":
+    did = args[args.index("--dispatch") + 1]
+    path = fix_dir / f"{did}.json"
+    dispatch = json.loads(path.read_text()) if path.exists() else {}
+    if "error_code" in dispatch:
+        print(json.dumps({"id": "show", "ok": False, "error": {"code": dispatch["error_code"]}}))
+        sys.exit(1)
+    text = json.dumps({"id": "show", "ok": True, "result": {"dispatch": dispatch}})
 elif cmd == "terminal-list":
     text = (fix_dir / "terminal-list.json").read_text(encoding="utf-8")
+elif cmd == "worktree-ps":
+    text = json.dumps({"id": "wp", "ok": True, "result": {"worktrees": []}})
+elif cmd == "terminal-read":
+    print(json.dumps({"id": "tr", "ok": False, "error": {"code": "not_supported"}}))
+    sys.exit(1)
 else:
     print(json.dumps({"id": "fix", "ok": False, "error": {"code": "unknown_command"}}))
     sys.exit(1)
@@ -115,6 +128,9 @@ class TrazaTest(unittest.TestCase):
         self.fix_dir = self.base / "orca_fixtures"
         shutil.copytree(FIXTURES, self.fix_dir)
 
+        (self.fix_dir / "ctx_w1.json").write_text(json.dumps({
+            "dispatchedAt": "2026-12-14T10:05:00Z", "completedAt": "2026-12-14T10:07:00Z",
+        }))
         self.otel_dir = self.base / "otel"
         self.otel_dir.mkdir()
         jsonl_src = (FIXTURES / "2026-12-14.jsonl").read_text(encoding="utf-8")
@@ -156,6 +172,355 @@ class TrazaTest(unittest.TestCase):
             text=True,
             timeout=15,
         )
+
+    def _modelo(self, ahora=None):
+        traza = _cargar_traza()
+        with patch.dict(os.environ, self.env), \
+             patch.object(traza, "_resolver_repo", return_value=(self.repo, self.repo, "run_sup", "term_sup")):
+            modelo = traza._construir_modelo_traza("demo", ahora) if ahora else traza._construir_modelo_traza("demo")
+        return traza, modelo
+
+    def _mensajes(self, editar):
+        ruta = self.fix_dir / "inbox.json"
+        datos = json.loads(ruta.read_text())
+        editar(datos["result"]["messages"])
+        ruta.write_text(json.dumps(datos))
+
+    def _fechas(self, dispatch, desde, hasta):
+        (self.fix_dir / f"{dispatch}.json").write_text(json.dumps({
+            "dispatchedAt": f"2026-12-14T{desde}Z", "completedAt": f"2026-12-14T{hasta}Z",
+        }))
+
+    def _aviso(self, **campos):
+        self._mensajes(lambda ms: ms.append(dict(ms[3], id="aviso", thread_id=None, subject="aviso", **campos)))
+
+    def _evento_suelto(self, handle, hora):
+        (self.otel_dir / "2026-12-14.jsonl").write_text(json.dumps({
+            "recibido": hora, "senal": "logs", "servicio": "codex_cli_rs", "nombre": "codex.sse_event",
+            "recurso": {"orca.terminal.handle": handle}, "inicio": hora, "fin": None,
+            "atributos": {"model": "gpt-6.2-sol", "input_token_count": 10, "output_token_count": 5},
+        }) + "\n")
+
+    def _agregar_intento_anterior(self):
+        ruta = self.fix_dir / "worker-list-run_demo.json"
+        datos = json.loads(ruta.read_text())
+        workers = datos["result"]["workers"]
+        workers.append(dict(workers[0], dispatchId="anterior", agentTerminalHandle="term_ant",
+                            dispatchStatus="failed", workerState="stopped", projection={"outcome": "stopped"}))
+        datos["result"]["page"]["total"] = 2
+        ruta.write_text(json.dumps(datos))
+        (self.fix_dir / "anterior.json").write_text(json.dumps({
+            "dispatchedAt": "2026-12-14T10:05:00Z", "completedAt": "2026-12-14T10:05:05Z",
+        }))
+
+    def test_archivar_el_intent_no_retira_sus_fases(self):
+        self._git(self.repo, "config", "diff.renames", "false")
+        (self.worktree / "intent/archivo").mkdir()
+        self._git(self.worktree, "mv", "intent/demo", "intent/archivo/demo")
+        self._git(self.worktree, "commit", "-qm", "archive", date="2026-12-14T10:06:00Z")
+        _, m = self._modelo()
+        self.assertEqual([f["estado"] for f in m["fases"]], ["aceptada"] * 4)
+
+    def test_plan_movido_fuera_recreado_y_reaceptado_usa_ultima_aceptacion(self):
+        destino = self.worktree / "archivo-externo"
+        destino.mkdir()
+        self._git(self.worktree, "mv", "intent/demo/plan.md", "archivo-externo/plan.md")
+        self._git(self.worktree, "commit", "-qm", "move plan out", date="2026-12-14T10:05:00Z")
+        plan = self.worktree / "intent/demo/plan.md"
+        plan.write_text("# Plan nuevo\nEstado: borrador\n", encoding="utf-8")
+        self._git(self.worktree, "add", "intent/demo/plan.md")
+        self._git(self.worktree, "commit", "-qm", "redraft plan", date="2026-12-14T10:06:00Z")
+        plan.write_text("# Plan nuevo\nEstado: aceptado\n", encoding="utf-8")
+        self._git(self.worktree, "add", "intent/demo/plan.md")
+        self._git(self.worktree, "commit", "-qm", "reaccept plan", date="2026-12-14T10:07:00Z")
+        sha = subprocess.check_output(
+            ["git", "-C", str(self.worktree), "rev-parse", "HEAD"], text=True
+        ).strip()
+        _, m = self._modelo()
+        self.assertEqual(m["fases"][2]["estado"], "aceptada")
+        self.assertEqual(m["fases"][2]["fecha"], datetime(2026, 12, 14, 10, 7, 0, tzinfo=timezone.utc))
+        self.assertEqual(m["fases"][2]["commit"], sha)
+
+    def test_plan_movido_fuera_sin_reaceptar_no_queda_aceptado(self):
+        destino = self.worktree / "archivo-externo"
+        destino.mkdir()
+        self._git(self.worktree, "mv", "intent/demo/plan.md", "archivo-externo/plan.md")
+        self._git(self.worktree, "commit", "-qm", "move plan out", date="2026-12-14T10:05:00Z")
+        plan = self.worktree / "intent/demo/plan.md"
+        plan.write_text("# Plan nuevo\nEstado: borrador\n", encoding="utf-8")
+        self._git(self.worktree, "add", "intent/demo/plan.md")
+        self._git(self.worktree, "commit", "-qm", "redraft plan", date="2026-12-14T10:06:00Z")
+        self._mensajes(lambda ms: ms.pop(0))
+        _, m = self._modelo(datetime(2026, 12, 14, 10, 10, tzinfo=timezone.utc))
+        self.assertNotEqual(m["fases"][2]["estado"], "aceptada")
+        self.assertIsNone(m["fases"][2]["fecha"])
+        self.assertEqual(m["fase_actual"], "plan")
+
+    def test_archivar_conserva_fecha_original_con_diff_renames_true_y_false(self):
+        fechas_esperadas = [
+            datetime(2026, 12, 14, 10, 0, 30, tzinfo=timezone.utc),
+            datetime(2026, 12, 14, 10, 3, 15, tzinfo=timezone.utc),
+            datetime(2026, 12, 14, 10, 4, 30, tzinfo=timezone.utc),
+        ]
+        (self.worktree / "intent/archivo").mkdir()
+        self._git(self.worktree, "mv", "intent/demo", "intent/archivo/demo")
+        self._git(self.worktree, "commit", "-qm", "archive", date="2026-12-14T10:06:00Z")
+        for valor in ("true", "false"):
+            with self.subTest(diff_renames=valor):
+                self._git(self.repo, "config", "diff.renames", valor)
+                _, m = self._modelo()
+                self.assertEqual([f["estado"] for f in m["fases"][:3]], ["aceptada"] * 3)
+                self.assertEqual([f["fecha"] for f in m["fases"][:3]], fechas_esperadas)
+
+    def test_sin_entregar_termina_en_la_primera_senal_aunque_se_entregue_despues(self):
+        self._aviso(created_at="2026-12-14T10:04:30Z", delivered_at="2026-12-14T10:05:30Z")
+        _, m = self._modelo()
+        self.assertEqual(next(e["retenido_s"] for e in m["esperas_mensajes"] if e["id"] == "aviso"), 20)
+
+    def test_un_traspaso_no_corta_la_espera_de_un_worker(self):
+        self._aviso(to_handle="dispatch:ctx_w1", created_at="2026-12-14T10:06:59Z",
+                    delivered_at="2026-12-14T10:07:20Z")
+        self._evento_suelto("term_w1", "2026-12-14T10:07:30Z")
+        _, m = self._modelo()
+        self.assertEqual(next(e["avisado_s"] for e in m["esperas_mensajes"] if e["id"] == "aviso"), 10)
+
+    def test_senal_es_la_telemetria_de_un_intento_anterior_y_no_un_despacho(self):
+        self._agregar_intento_anterior()
+        (self.fix_dir / "ctx_w1.json").write_text(json.dumps({"dispatchedAt": "2026-12-14T10:05:20Z"}))
+        self._aviso(created_at="2026-12-14T10:05:10Z", delivered_at=None)
+        self._evento_suelto("term_ant", "2026-12-14T10:05:40Z")
+        _, m = self._modelo()
+        self.assertEqual(next(e["retenido_s"] for e in m["esperas_mensajes"] if e["id"] == "aviso"), 30)
+
+    def test_ultimo_despacho_sin_fin_no_toma_el_fin_del_anterior(self):
+        self._agregar_intento_anterior()
+        (self.fix_dir / "ctx_w1.json").write_text(json.dumps({"dispatchedAt": "2026-12-14T10:06:00Z"}))
+        ruta = self.fix_dir / "task-list-run_demo.json"
+        datos = json.loads(ruta.read_text())
+        datos["result"]["tasks"][1]["status"] = "failed"
+        ruta.write_text(json.dumps(datos))
+        _, m = self._modelo()
+        self.assertIsNone(m["participantes"][-1]["duracion_s"])
+
+    def test_reaceptacion_reemplaza_fecha_y_commit(self):
+        ruta = self.worktree / "intent/demo/plan.md"
+        for nombre, minuto in (("borrador", 5), ("aceptado", 6)):
+            ruta.write_text(f"Estado: {nombre}\n")
+            self._git(self.worktree, "commit", "-qam", nombre, date=f"2026-12-14T10:0{minuto}:00Z")
+        _, m = self._modelo()
+        self.assertEqual(m["fases"][2]["fecha"].minute, 6)
+        self.assertEqual(m["fases"][2]["duracion_s"], 165)
+
+    def test_abierto_hasta_ahora_con_pregunta_de_dos_horas(self):
+        def abrir(ms):
+            del ms[:-2]
+        self._mensajes(abrir)
+        (self.otel_dir / "2026-12-14.jsonl").write_text("")
+        ahora = datetime(2026, 12, 14, 12, 1, tzinfo=timezone.utc)
+        _, m = self._modelo(ahora)
+        self.assertEqual(m["tiempos"]["respuesta_s"], 7200)
+        self.assertEqual(m["calculado"], ahora)
+        self.assertEqual(m["fase_actual"], "implementación")
+        self.assertEqual(m["agentes"][0]["estado"], "en curso")
+        self.assertEqual(m["duracion_s"], 7260)
+
+    def test_cierre_posterior_al_alta_no_se_extiende_por_aviso(self):
+        def aviso(ms):
+            ms.insert(0, dict(ms[2], id="aviso", created_at="2026-12-14T11:08:00Z"))
+        self._mensajes(aviso)
+        _, m = self._modelo()
+        self.assertEqual(m["fin"].hour, 10)
+        self.assertEqual(m["duracion_s"], 480)
+        self.assertIsNone(m["fase_actual"])
+        self.assertEqual([f["duracion_s"] for f in m["fases"]], [30, 165, 75, 210])
+        self.assertEqual(m["fases"][-1]["fecha"], m["fin"])
+
+    def test_aceptacion_previa_no_alarga_la_primera_alta(self):
+        def mover(ms):
+            ms[-1]["created_at"] = "2026-12-14T10:01:00Z"
+        self._mensajes(mover)
+        _, m = self._modelo()
+        self.assertEqual(m["inicio"].minute, 1)
+        self.assertIsNone(m["fases"][0]["duracion_s"])
+        self.assertEqual(m["fases"][0]["fecha"].second, 30)
+        self.assertEqual(m["fases"][1]["duracion_s"], 135)
+
+    def test_entregado_a_dispatch_sin_telemetria_no_inventa_reaccion(self):
+        def aviso(ms):
+            ms.append(dict(ms[3], id="directo", thread_id=None, subject="aviso",
+                           to_handle="dispatch:ctx_w1", created_at="2026-12-14T10:04:30Z",
+                           delivered_at="2026-12-14T10:04:40Z"))
+        self._mensajes(aviso)
+        _, m = self._modelo()
+        self.assertEqual(next(e["avisado_s"] for e in m["esperas_mensajes"] if e["id"] == "directo"), 0)
+
+    def test_spec_retirado_y_plan_pendiente(self):
+        for nombre in ("plan", "spec"):
+            ruta = self.worktree / f"intent/demo/{nombre}.md"
+            ruta.write_text("Estado: borrador\n")
+        self._git(self.worktree, "commit", "-qam", "withdraw approvals", date="2026-12-14T10:05:00Z")
+        self._mensajes(lambda ms: ms.pop(0))
+        _, m = self._modelo(datetime(2026, 12, 14, 10, 10, tzinfo=timezone.utc))
+        self.assertEqual(m["fase_actual"], "spec")
+        self.assertEqual(m["fases"][1]["duracion_s"], 570)
+        self.assertEqual(m["fases"][2]["estado"], "pendiente")
+        self.assertIsNone(m["fases"][2]["fecha"])
+        self.assertIsNone(m["fases"][2]["duracion_s"])
+
+    def test_pregunta_pisa_estimado_pero_no_trabajo_medido(self):
+        def retrasar(ms):
+            ms[3].update(created_at="2026-12-14T10:06:00Z", delivered_at="2026-12-14T10:06:00Z")
+        self._mensajes(retrasar)
+        _, m = self._modelo()
+        self.assertEqual(m["reparto"]["pregunta_abierta"], 290)
+        t = m["tiempos"]
+        self.assertEqual(t["trabajando_s"] + t["respuesta_s"] + t["quieto_s"] + t["sin_causa_s"], m["duracion_s"])
+        self.assertTrue(t["aproximado"])
+
+    def test_retenido_termina_con_la_siguiente_senal_y_entregado_sin_datos_no_suma(self):
+        def avisos(ms):
+            ms.append(dict(ms[3], id="aviso", thread_id=None, subject="aviso",
+                           created_at="2026-12-14T10:04:30Z", delivered_at=None))
+            ms.append(dict(ms[3], id="entregado", thread_id=None, subject="aviso",
+                           to_handle="dispatch:ctx_w1", created_at="2026-12-14T10:05:00Z",
+                           delivered_at="2026-12-14T10:05:10Z"))
+        self._mensajes(avisos)
+        _, m = self._modelo()
+        esperas = {e["id"]: e for e in m["esperas_mensajes"]}
+        self.assertEqual(esperas["aviso"]["retenido_s"], 20)
+        self.assertEqual(esperas["entregado"]["avisado_s"], 0)
+        self.assertEqual(m["tiempos"]["quieto_s"], 110)
+
+    def test_sesiones_consecutivas_y_ultimo_estado(self):
+        def repetir(ms):
+            ms.append(dict(ms[-1], id="otra", created_at="2026-12-14T10:00:20Z"))
+        self._mensajes(repetir)
+        _, m = self._modelo()
+        self.assertEqual([(a["estado"], a["duracion_s"]) for a in m["agentes"] if a["rol"] == "orquestador"],
+                         [("traspasada", 420), ("terminada", 60)])
+
+    def test_dispatch_define_duracion_y_aceptacion_gana_al_worker_parado(self):
+        ruta = self.fix_dir / "worker-list-run_demo.json"
+        datos = json.loads(ruta.read_text())
+        worker = datos["result"]["workers"][0]
+        worker.update(workerState="stopped", dispatchStatus="failed", projection={"outcome": "stopped"})
+        ruta.write_text(json.dumps(datos))
+        (self.fix_dir / "ctx_w1.json").write_text(json.dumps({
+            "dispatchedAt": "2026-12-14T10:05:39Z", "completedAt": "2026-12-14T10:06:39Z",
+        }))
+        _, m = self._modelo()
+        w = next(a for a in m["agentes"] if a["rol"] == "worker")
+        self.assertEqual(w["duracion_s"], 60)
+        self.assertEqual((w["estado"], w["marcas"]), ("terminado", []))
+        ruta = self.fix_dir / "task-list-run_demo.json"
+        datos = json.loads(ruta.read_text())
+        datos["result"]["tasks"][1]["status"] = "blocked"
+        ruta.write_text(json.dumps(datos))
+        _, m = self._modelo()
+        self.assertEqual(m["agentes"][-1]["marcas"], ["sin_entregar"])
+        self.assertEqual(m["marcas"]["sin_entregar"], 1)
+
+    def test_marcas_por_tarea_con_despacho(self):
+        titulos = ["arreglo sin padre", "prueba final", "revisión intent/x", "revisión intent/x",
+                   "impl cancelada", "impl relanzada", "revisión intent/x"]
+        tareas, workers = [], []
+        for i, titulo in enumerate(titulos):
+            tareas.append(dict(id=str(i), task_title=titulo, status="completed",
+                               created_at=f"2026-12-14T10:0{i}:00Z", completed_at=f"2026-12-14T10:0{i}:45Z"))
+            workers.append(dict(taskId=str(i), dispatchId=f"d{i}", agentTerminalHandle=f"term_{i}",
+                                dispatchStatus="completed"))
+            (self.fix_dir / f"d{i}.json").write_text(json.dumps({
+                "dispatchedAt": f"2026-12-14T10:0{i}:10Z", "completedAt": f"2026-12-14T10:0{i}:40Z",
+            }))
+        tareas[1]["result"] = json.dumps({"body": "prueba final: falla · commit abc"})
+        tareas[4].update(status="failed", result="cancelado")
+        workers[4]["dispatchStatus"] = "stopped"
+        workers.append(dict(workers[5], dispatchId="anterior", agentTerminalHandle="term_ant",
+                            dispatchStatus="failed"))
+        (self.fix_dir / "anterior.json").write_text(json.dumps({
+            "dispatchedAt": "2026-12-14T10:04:30Z", "completedAt": "2026-12-14T10:04:50Z",
+        }))
+        tareas[6].update(created_at=tareas[2]["created_at"])
+        (self.fix_dir / "d6.json").write_text((self.fix_dir / "d2.json").read_text())
+        for tipo, filas in (("worker", workers), ("task", tareas)):
+            ruta = self.fix_dir / f"{tipo}-list-run_demo.json"
+            datos = json.loads(ruta.read_text())
+            datos["result"][tipo + "s"] = filas
+            if tipo == "worker":
+                datos["result"]["page"]["total"] = len(filas)
+            ruta.write_text(json.dumps(datos))
+        _, m = self._modelo()
+        por_titulo = [a for a in m["agentes"] if a["titulo"]]
+        self.assertEqual([a["marcas"] for a in por_titulo], [
+            ["repetido"], ["repetido"], [], ["repetido"], ["sin_entregar"], ["repetido"], [],
+        ])
+        self.assertEqual(m["marcas"], {"repetido": 4, "sin_entregar": 1})
+        self.assertEqual(por_titulo[5]["duracion_s"], 70)
+
+    def test_consultas_exigen_worktree_y_mil_tokens_incluso_en_otlp(self):
+        self._metricas_codex(("term_mil", "gpt-6.2-sol", 920, 0, 80),
+                             ("term_999", "gpt-6.2-sol", 919, 0, 80),
+                             ("term_fuera", "gpt-6.2-sol", 3000, 0, 80),
+                             ("term_sup", "gpt-6.2-sol", 6000, 0, 80))
+        ruta = self.otel_dir / "2026-12-14.jsonl"
+        eventos = [json.loads(linea) for linea in ruta.read_text().splitlines()]
+        for ev in eventos:
+            wt = self.repo if ev["recurso"]["orca.terminal.handle"] == "term_fuera" else self.worktree
+            ev["recurso"]["orca.worktree.id"] = f"repo::{wt}"
+        ruta.write_text("".join(json.dumps(ev) + "\n" for ev in eventos))
+        traza, m = self._modelo()
+        self.assertEqual([a["handle"] for a in m["participantes"] if a["rol"] == "consulta"], ["term_mil"])
+        self.assertEqual(m["consumo"]["entrada"], 920)
+        self.assertIsNone(m["agentes"][-1]["estado"])
+        self.assertIsNone(m["agentes"][-1]["titulo"])
+        spans = traza.construir_otlp_payload(m)["resourceSpans"][0]["scopeSpans"][0]["spans"]
+        self.assertEqual([self._attrs_dict(s)[genai.GEN_AI_USAGE_INPUT_TOKENS] for s in spans
+                          if s["name"] == genai.GEN_AI_OPERACION_CHAT], [920])
+
+    def test_consumo_parcial_suma_solo_valores_conocidos_y_separa_cache(self):
+        _, m = self._modelo()
+        self.assertEqual(m["consumo"], {"entrada": 530, "cache": 400, "salida": 235,
+                                        "costo_usd": 0.06, "parcial": True})
+        campos = ("entrada", "cache", "salida", "costo_usd", "parcial")
+        self.assertEqual([m["agentes"][-1]["consumo"][c] for c in campos], [None] * 4 + [True])
+        self._metricas_codex(("term_w1", "modelo-sin-tarifa", 450, 400, 50))
+        _, m = self._modelo()
+        self.assertIsNone(m["consumo"]["costo_usd"])
+        self.assertTrue(m["agentes"][-1]["consumo"]["parcial"])
+        self.assertTrue(m["consumo"]["parcial"])
+        self.assertEqual(m["consumo"]["entrada"], 50)
+
+    def test_markdown_y_otlp_usan_tramos_del_modelo_y_omiten_pendientes_sin_commit(self):
+        self._git(self.worktree, "branch", "solo-intent", "HEAD~2")
+        def abrir(ms):
+            ms.pop(0)
+            for msg in ms:
+                msg["body"] = msg["body"].replace("feat/demo", "solo-intent")
+        self._mensajes(abrir)
+        traza, m = self._modelo(datetime(2026, 12, 14, 10, 10, tzinfo=timezone.utc))
+        md = traza.render_markdown(m)
+        self.assertIn("**Consumo total", md)
+        self.assertIn("$0.0600", md)
+        self.assertIn("9m 30s", md)
+        self.assertIn("pendiente", md)
+        spans = traza.construir_otlp_payload(m)["resourceSpans"][0]["scopeSpans"][0]["spans"]
+        fases = {s["name"]: s for s in spans if s["name"].startswith("fase:")}
+        self.assertEqual(set(fases), {"fase:intent", "fase:spec"})
+        for f in m["fases"][:2]:
+            span = fases["fase:" + f["fase"]]
+            self.assertEqual(span["startTimeUnixNano"], traza._nanos_str(f["inicio"]))
+            self.assertEqual(span["endTimeUnixNano"], traza._nanos_str(f["fin"]))
+
+    def test_registro_no_expone_el_nombre_del_trabajo(self):
+        r = self._correr_traza("demo")
+        self.assertNotIn("demo", r.stderr.replace("run_demo", ""))
+        self.assertNotIn("inexistente", self._correr_traza("inexistente").stderr)
+
+    def test_despacho_sin_inicio_y_sin_telemetria_deja_duracion_nula(self):
+        (self.fix_dir / "ctx_w1.json").write_text("{}")
+        _, m = self._modelo()
+        self.assertIsNone(m["participantes"][-1]["inicio"])
+        self.assertIsNone(m["participantes"][-1]["duracion_s"])
 
     def test_linea_de_tiempo_completa_traspaso_worker_pregunta_retenido_y_cobertura(self):
         res = self._correr_traza("demo")
@@ -310,6 +675,243 @@ class TrazaTest(unittest.TestCase):
         self.assertIn(titulo, res.stdout)
         self.assertNotIn("cliente@example.test", json.dumps(payload))
         self.assertEqual(attrs[genai.GEN_AI_AGENT_NAME], {"stringValue": "worker:term_w1"})
+
+    def _credencial(self, texto):
+        carpeta = self.base / "credenciales"
+        carpeta.mkdir(exist_ok=True)
+        (carpeta / "langfuse-export").write_text(texto, encoding="utf-8")
+        return {"CREDENTIALS_DIRECTORY": str(carpeta)}
+
+    def test_exportar_con_credencial_de_systemd_no_usa_el_env(self):
+        auth = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, format, *args):
+                return
+
+            def do_POST(self):
+                self.rfile.read(int(self.headers.get("Content-Length", "0")))
+                auth.append(self.headers.get("Authorization"))
+                self.send_response(200)
+                self.end_headers()
+
+        srv = HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        puerto_env, recibidos_env = self._servidor_registro()
+        self._config_langfuse(self.repo, f"http://127.0.0.1:{puerto_env}")
+        extra = self._credencial(
+            f"SUPERVISAR_LANGFUSE_URL=http://127.0.0.1:{srv.server_port}\n"
+            "SUPERVISAR_LANGFUSE_PUBLIC_KEY=pk-lf-credencial\n"
+            "SUPERVISAR_LANGFUSE_SECRET_KEY=sk-lf-credencial\n")
+        res = self._correr_traza("demo", "--exportar", extra_env=extra)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(auth, ["Basic " + base64.b64encode(b"pk-lf-credencial:sk-lf-credencial").decode("ascii")])
+        self.assertEqual(recibidos_env, [])
+        self.assertNotIn("sk-lf-credencial", res.stderr)
+
+        (self.base / "credenciales/langfuse-export").unlink()
+        res = self._correr_traza("demo", "--exportar", extra_env=extra)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(recibidos_env, ["/api/public/otel/v1/traces"])
+
+    def test_exportar_con_credencial_invalida_falla_sin_caer_al_env_ni_al_colector(self):
+        puerto, recibidos = self._servidor_registro()
+        url = f"SUPERVISAR_LANGFUSE_URL=http://127.0.0.1:{puerto}\n"
+        publica = "SUPERVISAR_LANGFUSE_PUBLIC_KEY=pk-lf-prueba\n"
+        secreta = "SUPERVISAR_LANGFUSE_SECRET_KEY=sk-lf-secreto-prueba\n"
+        casos = {
+            "vacia": "",
+            "incompleta": url,
+            "sin URL": publica + secreta,
+            "sin pública": url + secreta,
+            "sin secreta": url + publica,
+            "placeholder pública": url + "SUPERVISAR_LANGFUSE_PUBLIC_KEY=pk-lf-CHANGE_ME\n" + secreta,
+            "placeholder secreta": url + publica + "SUPERVISAR_LANGFUSE_SECRET_KEY=sk-lf-CHANGE_ME\n",
+        }
+
+        def comprobar(caso):
+            extra = self._credencial(casos[caso])
+            extra["SUPERVISAR_OTEL_PORT"] = str(puerto)
+            res = self._correr_traza("demo", "--exportar", extra_env=extra)
+            self.assertNotEqual(res.returncode, 0, res.stderr)
+            evento = json.loads(res.stderr.strip().splitlines()[-1])
+            self.assertEqual(evento["code"], "invalid_langfuse_config")
+            self.assertEqual(evento["operation"], "leer credencial Langfuse")
+            self.assertNotIn("sk-lf-secreto-prueba", res.stderr)
+            self.assertEqual(recibidos, [])
+
+        for con_env in (False, True):
+            if con_env:
+                self._config_langfuse(self.repo, f"http://127.0.0.1:{puerto}")
+            for caso in casos:
+                with self.subTest(caso=caso, con_env=con_env):
+                    comprobar(caso)
+
+    def test_exportar_con_url_invalida_identifica_la_credencial_en_el_log(self):
+        for url in ("ftp://localhost", "http://example.test"):
+            with self.subTest(url=url):
+                extra = self._credencial(
+                    f"SUPERVISAR_LANGFUSE_URL={url}\n"
+                    "SUPERVISAR_LANGFUSE_PUBLIC_KEY=pk-lf-prueba\n"
+                    "SUPERVISAR_LANGFUSE_SECRET_KEY=sk-lf-secreto-prueba\n")
+                res = self._correr_traza("demo", "--exportar", extra_env=extra)
+                self.assertNotEqual(res.returncode, 0, res.stderr)
+                evento = json.loads(res.stderr.strip().splitlines()[-1])
+                self.assertEqual(evento["code"], "invalid_langfuse_url")
+                self.assertEqual(evento["operation"], "validar URL Langfuse de la credencial")
+                self.assertNotIn("sk-lf-secreto-prueba", res.stderr)
+
+    def test_exportar_con_url_mal_formada_falla_sin_mandar_nada_ni_mostrarla(self):
+        puerto, recibidos = self._servidor_registro()
+        puerto_colector, recibidos_colector = self._servidor_registro()
+        casos = {
+            "IPv6 sin cerrar": ("http://[::1", "[::1"),
+            "puerto no numérico": ("http://127.0.0.1:puertoFALSO", "puertoFALSO"),
+            "puerto fuera de rango": ("http://127.0.0.1:99999", "99999"),
+            "espacio": (f"http://127.0.0.1:{puerto}/ruta FALSA", "FALSA"),
+            "tabulación": (f"http://127.0.0.1:{puerto}/ruta\tFALSA", "FALSA"),
+            "consulta": (f"http://127.0.0.1:{puerto}/base?consultaFALSA=1", "consultaFALSA"),
+            "fragmento": (f"http://127.0.0.1:{puerto}/base#anclaFALSA", "anclaFALSA"),
+            "ruta con eñe": (f"http://127.0.0.1:{puerto}/campaña", "campa"),
+            "ruta con tilde": (f"http://127.0.0.1:{puerto}/producción", "producci"),
+            "host con %20": ("https://mi%20langfuse.example", "mi%20langfuse"),
+            "usuario en la URL": (f"http://usuarioFALSO@127.0.0.1:{puerto}", "usuarioFALSO"),
+        }
+        fuentes = (("credencial", "validar URL Langfuse de la credencial"), (".env", "validar URL Langfuse"))
+        for fuente, operacion in fuentes:
+            for caso, (url, fragmento) in casos.items():
+                with self.subTest(caso=caso, fuente=fuente):
+                    extra = {}
+                    if fuente == "credencial":
+                        extra = self._credencial(
+                            f"SUPERVISAR_LANGFUSE_URL={url}\n"
+                            "SUPERVISAR_LANGFUSE_PUBLIC_KEY=pk-lf-prueba\n"
+                            "SUPERVISAR_LANGFUSE_SECRET_KEY=sk-lf-prueba\n")
+                    else:
+                        shutil.rmtree(self.repo / "supervisar/langfuse", ignore_errors=True)
+                        self._config_langfuse(self.repo, url)
+                    extra["SUPERVISAR_OTEL_PORT"] = str(puerto_colector)
+                    res = self._correr_traza("demo", "--exportar", extra_env=extra)
+                    self.assertEqual(res.returncode, 1, res.stderr)
+                    self.assertNotIn("Traceback", res.stderr)
+                    self.assertNotIn(fragmento, res.stdout + res.stderr)
+                    evento = json.loads(res.stderr.strip().splitlines()[-1])
+                    self.assertEqual(evento["code"], "invalid_langfuse_url")
+                    self.assertEqual(evento["operation"], operacion)
+                    self.assertEqual(recibidos, [])
+                    self.assertEqual(recibidos_colector, [])
+
+    def test_exportar_con_host_que_idna_rechaza_falla_como_error_de_conexion(self):
+        for host in ("x..invalid", "a" * 64 + ".invalid"):
+            for fuente in ("credencial", ".env"):
+                with self.subTest(host=host, fuente=fuente):
+                    extra = {}
+                    if fuente == "credencial":
+                        extra = self._credencial(
+                            f"SUPERVISAR_LANGFUSE_URL=https://{host}\n"
+                            "SUPERVISAR_LANGFUSE_PUBLIC_KEY=pk-lf-prueba\n"
+                            "SUPERVISAR_LANGFUSE_SECRET_KEY=sk-lf-prueba\n")
+                    else:
+                        shutil.rmtree(self.repo / "supervisar/langfuse", ignore_errors=True)
+                        self._config_langfuse(self.repo, f"https://{host}")
+                    extra["no_proxy"] = "*"  # un proxy del entorno evitaría el idna local
+                    self._comprobar_error_de_conexion(extra, "langfuse", host)
+
+    def test_exportar_a_un_servidor_que_no_habla_http_falla_como_error_de_conexion(self):
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                self.rfile.read(int(self.headers.get("Content-Length", "0")))
+                self.wfile.write(b"basuraFALSA\r\n")
+
+        srv = HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        with self.subTest(destino="colector"):
+            self._comprobar_error_de_conexion(
+                {"SUPERVISAR_OTEL_PORT": str(srv.server_port)}, "colector", "basuraFALSA")
+        with self.subTest(destino="langfuse"):
+            self._config_langfuse(self.repo, f"http://127.0.0.1:{srv.server_port}")
+            self._comprobar_error_de_conexion({}, "langfuse", "basuraFALSA")
+
+    def _comprobar_error_de_conexion(self, extra, destino, fragmento):
+        res = self._correr_traza("demo", "--exportar", extra_env=extra)
+        self.assertEqual(res.returncode, 1, res.stderr)
+        self.assertNotIn("Traceback", res.stderr)
+        self.assertNotIn(fragmento, res.stdout + res.stderr)
+        evento = json.loads(res.stderr.strip().splitlines()[-1])
+        self.assertEqual(evento["code"], "export_connection_error")
+        self.assertEqual(evento["operation"], f"exportar {destino}")
+
+    def test_resolver_destino_acepta_las_url_base_validas(self):
+        traza = _cargar_traza()
+        entorno = {k: v for k, v in os.environ.items() if k != "CREDENTIALS_DIRECTORY"}
+        for url in ("http://127.0.0.1:3000", "http://localhost:3000/", "http://[::1]:3000",
+                    "https://langfuse.example.org", "https://host_interno.example:8443/base/",
+                    "HTTPS://langfuse.example.org"):
+            with self.subTest(url=url):
+                shutil.rmtree(self.repo / "supervisar/langfuse", ignore_errors=True)
+                self._config_langfuse(self.repo, url)
+                with patch.dict(os.environ, entorno, clear=True):
+                    endpoint, _, destino = traza._resolver_destino_export(self.repo)
+                self.assertEqual(endpoint, url.rstrip("/") + "/api/public/otel/v1/traces")
+                self.assertEqual(destino, "langfuse")
+
+    def test_exportar_a_url_con_ruta_base_y_barra_final(self):
+        puerto, recibidos = self._servidor_registro()
+        self._config_langfuse(self.repo, f"http://127.0.0.1:{puerto}/base/")
+        res = self._correr_traza("demo", "--exportar")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(recibidos, ["/base/api/public/otel/v1/traces"])
+
+    def test_exportar_con_credencial_ilegible_falla_sin_caer_al_env_ni_al_colector(self):
+        puerto_env, recibidos_env = self._servidor_registro()
+        puerto_colector, recibidos_colector = self._servidor_registro()
+        es_root = hasattr(os, "geteuid") and os.geteuid() == 0
+
+        def restaurar(carpeta, credencial, restaurar_archivo):
+            if carpeta.exists():
+                os.chmod(carpeta, 0o700)
+            if restaurar_archivo and credencial.exists():
+                os.chmod(credencial, 0o600)
+
+        casos = ("carpeta sin permisos", "archivo sin permisos", "directorio", "utf8 invalido")
+        for con_env in (False, True):
+            if con_env:
+                self._config_langfuse(self.repo, f"http://127.0.0.1:{puerto_env}")
+            for caso in casos:
+                with self.subTest(caso=caso, con_env=con_env):
+                    if es_root and "sin permisos" in caso:
+                        self.skipTest("como root, chmod 000 no impide leer")
+                    carpeta = self.base / f"cred-{caso.replace(' ', '-')}-{'env' if con_env else 'sin'}"
+                    carpeta.mkdir()
+                    credencial = carpeta / "langfuse-export"
+                    restaurar_archivo = caso == "archivo sin permisos"
+                    self.addCleanup(restaurar, carpeta, credencial, restaurar_archivo)
+                    if caso == "carpeta sin permisos":
+                        credencial.write_text("SUPERVISAR_LANGFUSE_SECRET_KEY=sk-lf-secreto-prueba\n", encoding="utf-8")
+                        os.chmod(carpeta, 0)
+                    elif caso == "archivo sin permisos":
+                        credencial.write_text("SUPERVISAR_LANGFUSE_SECRET_KEY=sk-lf-secreto-prueba\n", encoding="utf-8")
+                        os.chmod(credencial, 0)
+                    elif caso == "directorio":
+                        credencial.mkdir()
+                    elif caso == "utf8 invalido":
+                        credencial.write_bytes(b"SUPERVISAR_LANGFUSE_SECRET_KEY=sk-lf-secreto-prueba\n\xff\xfe\n")
+                    extra = {
+                        "CREDENTIALS_DIRECTORY": str(carpeta),
+                        "SUPERVISAR_OTEL_PORT": str(puerto_colector),
+                    }
+                    res = self._correr_traza("demo", "--exportar", extra_env=extra)
+                    self.assertNotEqual(res.returncode, 0, res.stderr)
+                    evento = json.loads(res.stderr.strip().splitlines()[-1])
+                    self.assertEqual(evento["code"], "langfuse_credential_unreadable")
+                    self.assertEqual(evento["operation"], "leer credencial Langfuse")
+                    self.assertNotIn("sk-lf-secreto-prueba", res.stderr)
+                    self.assertEqual(recibidos_env, [])
+                    self.assertEqual(recibidos_colector, [])
 
     def test_denis_en_pestana_consulta_sin_tarea_codex_con_y_sin_tarifa_y_retenido_abierto(self):
         # Escenario adicional: pregunta respondida por Denis en la pestaña (decisión:),
@@ -510,6 +1112,90 @@ class TrazaTest(unittest.TestCase):
         self.assertEqual(ev_deg["outcome"], "degraded")
         self.assertEqual(ev_deg["code"], "partial_telemetry")
         self.assertEqual(ev_deg["invalid_telemetry_lines"], 1)
+
+    def _servidor_registro(self):
+        """Servidor local que anota cada pedido; rechaza los CONNECT de un proxy."""
+        recibidos = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, format, *args):
+                return
+
+            def do_POST(self):
+                self.rfile.read(int(self.headers.get("Content-Length", "0")))
+                recibidos.append(self.path)
+                self.send_response(200)
+                self.end_headers()
+
+            def do_CONNECT(self):
+                recibidos.append(self.path)
+                self.send_error(403)
+
+        srv = HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        return srv.server_port, recibidos
+
+    def _config_langfuse(self, raiz, url):
+        env_dir = raiz / "supervisar/langfuse"
+        env_dir.mkdir(parents=True)
+        (env_dir / ".env").write_text(
+            f"SUPERVISAR_LANGFUSE_URL={url}\n"
+            "SUPERVISAR_LANGFUSE_PUBLIC_KEY=pk-lf-prueba\n"
+            "SUPERVISAR_LANGFUSE_SECRET_KEY=sk-lf-prueba\n",
+            encoding="utf-8",
+        )
+
+    def _usar_proxy(self, puerto):
+        for clave in [c for c in self.env if c.lower().endswith("_proxy")]:
+            del self.env[clave]
+        for clave in ("http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY"):
+            self.env[clave] = f"http://127.0.0.1:{puerto}"
+
+    def test_exportar_desde_worktree_usa_la_configuracion_de_la_carpeta_principal(self):
+        puerto_a, recibidos_a = self._servidor_registro()
+        puerto_b, recibidos_b = self._servidor_registro()
+        self._config_langfuse(self.worktree, f"http://127.0.0.1:{puerto_a}")
+        self._config_langfuse(self.repo, f"http://127.0.0.1:{puerto_b}")
+        res = self._correr_traza("demo", "--exportar", cwd=self.worktree)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(recibidos_b, ["/api/public/otel/v1/traces"])
+        self.assertEqual(recibidos_a, [])
+
+    def test_exportar_desde_worktree_sin_configuracion_principal_usa_el_colector(self):
+        puerto_a, recibidos_a = self._servidor_registro()
+        puerto_colector, recibidos_colector = self._servidor_registro()
+        self._config_langfuse(self.worktree, f"http://127.0.0.1:{puerto_a}")
+        res = self._correr_traza("demo", "--exportar", cwd=self.worktree,
+                                 extra_env={"SUPERVISAR_OTEL_PORT": str(puerto_colector)})
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(recibidos_colector, ["/v1/traces"])
+        self.assertEqual(recibidos_a, [])
+
+    def test_exportar_a_loopback_va_directo(self):
+        puerto_proxy, recibidos_proxy = self._servidor_registro()
+        puerto, recibidos = self._servidor_registro()
+        self._usar_proxy(puerto_proxy)
+        extra = {"SUPERVISAR_OTEL_PORT": str(puerto)}
+        for destino, ruta in (("colector", "/v1/traces"), ("langfuse", "/api/public/otel/v1/traces")):
+            with self.subTest(destino=destino):
+                if destino == "langfuse":
+                    self._config_langfuse(self.repo, f"http://127.0.0.1:{puerto}")
+                recibidos.clear()
+                recibidos_proxy.clear()
+                res = self._correr_traza("demo", "--exportar", extra_env=extra)
+                self.assertEqual(res.returncode, 0, res.stderr)
+                self.assertEqual(recibidos_proxy, [])
+                self.assertEqual(recibidos, [ruta])
+
+    def test_exportar_fuera_de_loopback_usa_el_proxy_del_entorno(self):
+        puerto_proxy, recibidos_proxy = self._servidor_registro()
+        self._usar_proxy(puerto_proxy)
+        self._config_langfuse(self.repo, "https://langfuse.invalid")
+        res = self._correr_traza("demo", "--exportar")
+        self.assertEqual(res.returncode, 1, res.stderr)
+        self.assertEqual(recibidos_proxy, ["langfuse.invalid:443"])
 
     def test_exportar_sin_colector_registra_error_de_conexion(self):
         with socket.socket() as sin_colector:
@@ -867,7 +1553,7 @@ class TrazaTest(unittest.TestCase):
                 self.assertEqual(res.returncode, 0, res.stderr)
                 self.assertIn(f"| {titulo} | `term_w1` | worker |", res.stdout)
 
-    def _evento_codex_worker(self, handle="term_w1", **atributos):
+    def _evento_codex_worker(self, handle="term_w1", worktree=None, **atributos):
         ruta = self.otel_dir / "2026-12-14.jsonl"
         evento = {
             "recibido": "2026-12-14T10:06:00Z",
@@ -883,6 +1569,8 @@ class TrazaTest(unittest.TestCase):
                 **atributos,
             },
         }
+        if worktree:
+            evento["recurso"]["orca.worktree.id"] = f"repo::{worktree}"
         with ruta.open("a", encoding="utf-8") as archivo:
             archivo.write(json.dumps(evento) + "\n")
 
@@ -1069,6 +1757,9 @@ class TrazaTest(unittest.TestCase):
                 },
             ], "page": {"limit": 100, "total": 4, "hasMore": False, "nextCursor": None}},
         }), encoding="utf-8")
+        for did, desde, hasta in (("ctx_r1", "10:05:00", "10:05:30"), ("ctx_r2", "10:05:40", "10:07:00"),
+                                  ("ctx_r3", "10:05:10", "10:05:40"), ("ctx_r4", "10:05:50", "10:07:30")):
+            self._fechas(did, desde, hasta)
         (self.otel_dir / "2026-12-14.jsonl").write_text("", encoding="utf-8")
         self._evento_codex_worker("term_r1_codex")
 
@@ -1181,11 +1872,11 @@ class TrazaTest(unittest.TestCase):
         self.assertEqual(res.returncode, 0, res.stderr)
         out = res.stdout
 
-        self.assertIn("`term_otro_orq` | otro orquestador", out)
-        self.assertIn("intent/otro/intent.md", out)
+        self.assertNotIn("term_otro_orq", out)
+        self.assertNotIn("intent/otro/intent.md", out)
         self.assertNotIn("`term_otro_orq` | consulta", out)
         self.assertNotIn("consulta term_otro_orq", out)
-        self.assertIn("`term_consulta_real` | consulta", out)
+        self.assertNotIn("term_consulta_real", out)
 
     def test_sesion_vieja_del_supervisor_no_es_consulta_ni_lleva_tokens_al_export(self):
         traza = _cargar_traza()
@@ -1207,7 +1898,7 @@ class TrazaTest(unittest.TestCase):
             _msg("msg_real", "term_consulta_real", "run:run_demo", "8.4: diseño listo"),
         ]
         for term, tokens in (("term_sup_vieja", 7771), ("term_consulta_real", 5551)):
-            self._evento_codex_worker(handle=term, input_token_count=tokens)
+            self._evento_codex_worker(handle=term, input_token_count=tokens, worktree=self.worktree)
         with patch.dict("os.environ", self.env, clear=False), \
              patch.object(traza, "_resolver_repo", return_value=(self.repo, self.repo, "run_sup", "term_sup")), \
              patch.object(traza.estado, "inbox", return_value=inbox_msgs), \
@@ -1651,6 +2342,7 @@ class TrazaTest(unittest.TestCase):
         datos["result"]["workers"].append(segundo)
         datos["result"]["page"]["total"] = 2
         ruta.write_text(json.dumps(datos), encoding="utf-8")
+        self._fechas("ctx_w2", "10:07:10", "10:07:40")
         self._metricas_codex()
         self._tokens_codex(200, 40, recibido="2026-12-14T10:07:03Z")
         self._tokens_codex(400, 80, recibido="2026-12-14T10:07:45Z")
@@ -1683,7 +2375,9 @@ class TrazaTest(unittest.TestCase):
         self._duracion_codex()
         out = self._salida_traza()
         self.assertIn("| sin datos | sin datos | sin datos | 900 ms |", out)
-        self.assertNotIn("parcial", out)
+        self.assertIn("Consumo total", out)
+        self.assertIn("parcial", out)
+        self.assertNotIn("estimado, parcial", out)
 
     def test_codex_reintento_interrumpido_deja_el_total_parcial(self):
         ruta = self.fix_dir / "worker-list-run_demo.json"
@@ -1727,6 +2421,434 @@ class TrazaTest(unittest.TestCase):
         ruta.write_text(json.dumps(datos), encoding="utf-8")
         self.assertIn("| codex | gpt-6.2-sol | sin datos | sin datos | sin datos |", self._salida_traza())
 
+    def test_recientes_json_abierto_cerrado_6_dias_archivado_y_excluye_8_dias(self):
+        from datetime import timedelta
+        ahora = datetime.now(timezone.utc).replace(microsecond=0)
+        ts = lambda delta: (ahora + delta).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        def _msg(mid, run_id, de, a, asunto, cuerpo, creado, seq):
+            return {
+                "id": mid, "run_id": run_id, "delivery_contract": "current_delivery",
+                "from_handle": de, "to_handle": a, "subject": asunto, "body": cuerpo,
+                "type": "status", "priority": "normal", "thread_id": None, "payload": None,
+                "read": 1, "sequence": seq, "created_at": creado, "delivered_at": creado,
+            }
+
+        # Intent archivado en disco (cerrado hace 6 días)
+        arch_dir = self.repo / "intent/archivo/arch6"
+        arch_dir.mkdir(parents=True)
+        (arch_dir / "intent.md").write_text("# Archivado\nEstado: aceptado\n", encoding="utf-8")
+        # Worktree del abierto
+        wt_abierto = self.repo / "abierto"
+        wt_abierto.mkdir()
+
+        mensajes = [
+            _msg("m_old_a", "run_abierto_viejo", "term_old", "run:run_sup",
+                 "alta: intent/abierto/intent.md",
+                 f"proyecto: {wt_abierto} · rama: feat/abierto · run: run_abierto_viejo · perfil: claude",
+                 ts(timedelta(days=-3)), 1),
+            _msg("m_old_c", "run_abierto_viejo", "term_old", "run:run_sup",
+                 "cierre: intent/abierto/intent.md", "resultado: terminado · " + "a" * 40,
+                 ts(timedelta(days=-2)), 2),
+            _msg("m_ab_a", "run_abierto", "term_ab", "run:run_sup",
+                 "alta: intent/abierto/intent.md",
+                 f"proyecto: {wt_abierto} · rama: feat/abierto · run: run_abierto · perfil: claude",
+                 ts(timedelta(hours=-2)), 3),
+            _msg("m_arch_a", "run_arch6", "term_arch", "run:run_sup",
+                 "alta: intent/arch6/intent.md",
+                 f"proyecto: {self.repo}/arch6 · rama: feat/arch6 · run: run_arch6 · perfil: claude",
+                 ts(timedelta(days=-7)), 4),
+            _msg("m_arch_c", "run_arch6", "term_arch", "run:run_sup",
+                 "cierre: intent/arch6/intent.md", "resultado: terminado · " + "b" * 40,
+                 ts(timedelta(days=-6)), 5),
+            _msg("m_aban_a", "run_aband3", "term_aban", "run:run_sup",
+                 "alta: intent/aband3/intent.md",
+                 f"proyecto: {self.repo}/aband3 · rama: feat/aband3 · run: run_aband3 · perfil: claude",
+                 ts(timedelta(days=-4)), 6),
+            _msg("m_aban_c", "run_aband3", "term_aban", "run:run_sup",
+                 "cierre: intent/aband3/intent.md", "resultado: abandonado",
+                 ts(timedelta(days=-3)), 7),
+            _msg("m_v8_a", "run_viejo8", "term_v8", "run:run_sup",
+                 "alta: intent/viejo8/intent.md",
+                 f"proyecto: {self.repo}/viejo8 · rama: feat/viejo8 · run: run_viejo8 · perfil: claude",
+                 ts(timedelta(days=-9)), 8),
+            _msg("m_v8_c", "run_viejo8", "term_v8", "run:run_sup",
+                 "cierre: intent/viejo8/intent.md", "resultado: terminado · " + "c" * 40,
+                 ts(timedelta(days=-8)), 9),
+        ]
+        (self.fix_dir / "inbox.json").write_text(json.dumps({
+            "id": "fix", "ok": True, "result": {"messages": mensajes, "count": len(mensajes)},
+        }), encoding="utf-8")
+        (self.fix_dir / "terminal-list.json").write_text(json.dumps({
+            "id": "fix", "ok": True, "result": {"terminals": [
+                {"handle": "term_sup", "worktreePath": str(self.repo)},
+                {"handle": "term_ab", "worktreePath": str(wt_abierto)},
+            ]},
+        }), encoding="utf-8")
+        for run_id in ("run_abierto", "run_abierto_viejo", "run_arch6", "run_aband3", "run_viejo8"):
+            (self.fix_dir / f"task-list-{run_id}.json").write_text(json.dumps({
+                "id": "t", "ok": True, "result": {"tasks": []},
+            }), encoding="utf-8")
+
+        res = self._correr_traza("--recientes", "--json")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        data = json.loads(res.stdout)
+        self.assertEqual(set(data.keys()), {"version", "trabajos"})
+        self.assertEqual(data["version"], 1)
+        for item in data["trabajos"]:
+            self.assertEqual(set(item.keys()), {"run", "intent", "estado", "cerrado"})
+        por_run = {item["run"]: item for item in data["trabajos"]}
+        self.assertEqual(set(por_run.keys()), {"run_abierto", "run_arch6", "run_aband3"})
+        self.assertEqual(por_run["run_abierto"]["intent"], "intent/abierto/intent.md")
+        self.assertEqual(por_run["run_abierto"]["estado"], "abierto")
+        self.assertIsNone(por_run["run_abierto"]["cerrado"])
+        self.assertEqual(por_run["run_arch6"]["estado"], "terminado")
+        self.assertEqual(por_run["run_arch6"]["cerrado"], ts(timedelta(days=-6)))
+        self.assertEqual(por_run["run_aband3"]["estado"], "abandonado")
+        self.assertEqual(por_run["run_aband3"]["cerrado"], ts(timedelta(days=-3)))
+
+    def test_recientes_json_sin_supervisor_devuelve_lista_vacia(self):
+        sin_sup = self.base / "sin_sup"
+        sin_sup.mkdir()
+        self._git(sin_sup, "init", "-q", "-b", "main")
+        self._git(sin_sup, "config", "user.name", "Fixture")
+        self._git(sin_sup, "config", "user.email", "fixture@example.test")
+        (sin_sup / "README.md").write_text("x\n", encoding="utf-8")
+        self._git(sin_sup, "add", "README.md")
+        self._git(sin_sup, "commit", "-qm", "init", date="2026-12-14T10:00:00Z")
+
+        res = self._correr_traza("--recientes", "--json", cwd=sin_sup)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(json.loads(res.stdout), {"version": 1, "trabajos": []})
+
+    def test_json_claves_contrato_y_paridad_con_markdown(self):
+        res_md = self._correr_traza("intent/demo/intent.md")
+        res_js = self._correr_traza("intent/demo/intent.md", "--json")
+        self.assertEqual(res_md.returncode, 0, res_md.stderr)
+        self.assertEqual(res_js.returncode, 0, res_js.stderr)
+        data = json.loads(res_js.stdout)
+
+        # Exact keys from decisiones/1-contrato-de-la-linea.md
+        self.assertEqual(set(data.keys()), {
+            "version", "run", "intent", "trace_id", "estado", "calculado", "inicio",
+            "duracion_s", "fase_actual", "fases", "tiempos", "consumo", "marcas", "agentes", "incompleto",
+        })
+        self.assertEqual(data["version"], 1)
+        self.assertEqual(data["run"], "run_demo")
+        self.assertEqual(data["intent"], "intent/demo/intent.md")
+        self.assertEqual(data["estado"], "terminado")
+        self.assertIsNone(data["fase_actual"])
+        self.assertEqual(set(data["tiempos"].keys()), {
+            "trabajando_s", "respuesta_s", "quieto_s", "sin_causa_s", "aproximado",
+        })
+        consumo_keys = {"entrada", "cache", "salida", "costo_usd", "parcial"}
+        self.assertEqual(set(data["consumo"].keys()), consumo_keys)
+        self.assertEqual(set(data["marcas"].keys()), {"sin_entregar", "repetido"})
+        for fase in data["fases"]:
+            self.assertEqual(set(fase.keys()), {"fase", "estado", "fecha", "duracion_s"})
+        self.assertEqual(len(data["agentes"]), 3)
+        for agente in data["agentes"]:
+            self.assertEqual(set(agente.keys()), {
+                "id", "rol", "titulo", "estado", "inicio", "duracion_s",
+                "aproximada", "consumo", "marcas",
+            })
+            self.assertEqual(set(agente["consumo"].keys()), consumo_keys)
+            self.assertRegex(agente["id"], r"^[0-9a-f]{16}$")
+
+        # Parity with Markdown (same trace_id, duration, times, consumption)
+        self.assertIn(f"**Trace ID:** `{data['trace_id']}`", res_md.stdout)
+        self.assertIn("**Total:** 8m 0s", res_md.stdout)
+        self.assertEqual(data["duracion_s"], 480)
+        self.assertEqual(data["tiempos"], {
+            "trabajando_s": 170, "respuesta_s": 120, "quieto_s": 80,
+            "sin_causa_s": 110, "aproximado": True,
+        })
+        self.assertIn("**Trabajando:** 2m 50s", res_md.stdout)
+        self.assertIn("**Pregunta abierta:** 2m 0s", res_md.stdout)
+        self.assertIn("**Agente quieto:** 1m 20s", res_md.stdout)
+        self.assertIn("**Sin causa:** 1m 50s", res_md.stdout)
+        self.assertIn(f"entrada sin caché: {data['consumo']['entrada']}", res_md.stdout)
+        self.assertIn(f"caché: {data['consumo']['cache']}", res_md.stdout)
+        self.assertIn(f"salida: {data['consumo']['salida']}", res_md.stdout)
+        self.assertIn(f"${data['consumo']['costo_usd']:.4f}", res_md.stdout)
+
+    def test_json_sin_senuelos_ni_langfuse_ni_colector(self):
+        senuelos = {
+            "pregunta": "SENUELO_PREGUNTA_9f1a",
+            "respuesta": "SENUELO_RESPUESTA_8e2b",
+            "mensaje": "SENUELO_MENSAJE_7d3c",
+            "cierre": "SENUELO_CIERRE_6c4d",
+        }
+        def editar(ms):
+            for m in ms:
+                if m["id"] == "msg_q1":
+                    m["subject"] = f"pregunta: {senuelos['pregunta']}?"
+                    m["body"] = f"opciones: a) si · b) no · contexto: {senuelos['pregunta']}"
+                elif m["id"] == "msg_re_1":
+                    m["subject"] = f"Re: pregunta: {senuelos['pregunta']}?"
+                    m["body"] = f"a) {senuelos['respuesta']}"
+                elif m["id"] == "msg_cierre_demo":
+                    m["body"] = f"resultado: terminado · {senuelos['cierre']}"
+            ms.append(dict(ms[3], id="msg_extra_senuelo", thread_id=None,
+                           subject=f"aviso: {senuelos['mensaje']}", body=senuelos["mensaje"]))
+        self._mensajes(editar)
+
+        # Ensure no Langfuse env and collector port is closed
+        with socket.socket() as closed_sock:
+            closed_sock.bind(("127.0.0.1", 0))
+            closed_port = closed_sock.getsockname()[1]
+        res = self._correr_traza(
+            "intent/demo/intent.md", "--json",
+            extra_env={"SUPERVISAR_OTEL_PORT": str(closed_port)},
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        data = json.loads(res.stdout)
+        self.assertEqual(data["version"], 1)
+        for valor in senuelos.values():
+            self.assertNotIn(valor, res.stdout)
+            self.assertNotIn(valor, res.stderr)
+
+    def test_json_sin_handles_con_sesion_y_consulta_reales(self):
+        self._metricas_codex(("term_consulta_real", "gpt-6.2-sol", 1200, 100, 300))
+        ruta = self.otel_dir / "2026-12-14.jsonl"
+        ev = json.loads(ruta.read_text(encoding="utf-8").splitlines()[0])
+        ev["recurso"]["orca.worktree.id"] = f"repo::{self.worktree}"
+        ruta.write_text(json.dumps(ev) + "\n", encoding="utf-8")
+
+        res = self._correr_traza("intent/demo/intent.md", "--json")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertNotIn("term_", res.stdout)
+        self.assertNotIn("term_", res.stderr)
+
+        traza = _cargar_traza()
+        data = json.loads(res.stdout)
+        roles = [a["rol"] for a in data["agentes"]]
+        self.assertIn("orquestador", roles)
+        self.assertIn("consulta", roles)
+        consulta = next(a for a in data["agentes"] if a["rol"] == "consulta")
+        self.assertEqual(consulta["id"], traza.span_id_para_registro("consulta:run_demo:term_consulta_real"))
+        self.assertIsNone(consulta["titulo"])
+        self.assertIsNone(consulta["estado"])
+        for a in data["agentes"]:
+            if a["rol"] == "orquestador":
+                self.assertIsNone(a["titulo"])
+
+    def test_json_rutas_colisionadas_a_b_y_a_guion_b(self):
+        def _msg(mid, run_id, de, asunto, cuerpo, creado, seq):
+            return {
+                "id": mid, "run_id": run_id, "delivery_contract": "current_delivery",
+                "from_handle": de, "to_handle": "run:run_sup", "subject": asunto, "body": cuerpo,
+                "type": "status", "priority": "normal", "thread_id": None, "payload": None,
+                "read": 1, "sequence": seq, "created_at": creado, "delivered_at": creado,
+            }
+
+        mensajes = [
+            _msg("m_ab_a", "run_slash", "term_slash", "alta: intent/a/b/intent.md",
+                 f"proyecto: {self.repo}/a-b-slash · rama: feat/slash · run: run_slash · perfil: claude",
+                 "2026-12-14T10:00:00Z", 1),
+            _msg("m_ab_c", "run_slash", "term_slash", "cierre: intent/a/b/intent.md",
+                 "resultado: terminado · abc1234", "2026-12-14T10:05:00Z", 2),
+            _msg("m_dash_a", "run_dash", "term_dash", "alta: intent/a-b/intent.md",
+                 f"proyecto: {self.repo}/a-b-dash · rama: feat/dash · run: run_dash · perfil: claude",
+                 "2026-12-14T10:00:00Z", 3),
+            _msg("m_dash_c", "run_dash", "term_dash", "cierre: intent/a-b/intent.md",
+                 "resultado: terminado · def5678", "2026-12-14T10:06:00Z", 4),
+        ]
+        (self.fix_dir / "inbox.json").write_text(json.dumps({
+            "id": "fix", "ok": True, "result": {"messages": mensajes, "count": len(mensajes)},
+        }), encoding="utf-8")
+        for run_id in ("run_slash", "run_dash"):
+            (self.fix_dir / f"task-list-{run_id}.json").write_text(
+                json.dumps({"id": "t", "ok": True, "result": {"tasks": []}}), encoding="utf-8"
+            )
+            (self.fix_dir / f"worker-list-{run_id}.json").write_text(
+                json.dumps({"id": "w", "ok": True, "result": {
+                    "workers": [], "page": {"limit": 100, "total": 0, "hasMore": False, "nextCursor": None},
+                }}), encoding="utf-8"
+            )
+
+        r_slash = self._correr_traza("intent/a/b/intent.md", "--json")
+        r_dash = self._correr_traza("intent/a-b/intent.md", "--json")
+        self.assertEqual(r_slash.returncode, 0, r_slash.stderr)
+        self.assertEqual(r_dash.returncode, 0, r_dash.stderr)
+        d_slash = json.loads(r_slash.stdout)
+        d_dash = json.loads(r_dash.stdout)
+        self.assertEqual((d_slash["run"], d_slash["intent"]), ("run_slash", "intent/a/b/intent.md"))
+        self.assertEqual((d_dash["run"], d_dash["intent"]), ("run_dash", "intent/a-b/intent.md"))
+
+    def test_json_error_stdout_vacio_y_evento_en_stderr(self):
+        r = self._correr_traza("intent/inexistente/intent.md", "--json")
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(r.stdout, "")
+        ev = json.loads(r.stderr.strip().splitlines()[-1])
+        self.assertEqual(ev["outcome"], "error")
+        self.assertEqual(ev["code"], "intent_not_found")
+        self.assertNotIn("inexistente", r.stderr)
+
+        r_rec = self._correr_traza("--recientes")
+        self.assertNotEqual(r_rec.returncode, 0)
+        self.assertEqual(r_rec.stdout, "")
+
+
+    def test_fases_no_dependen_de_los_prefijos_del_diff_configurados(self):
+        _, antes = self._modelo()
+        for clave in ("diff.noprefix", "diff.mnemonicPrefix"):
+            with self.subTest(clave):
+                self._git(self.repo, "config", clave, "true")
+                try:
+                    _, despues = self._modelo()
+                    self.assertEqual(despues["fases"], antes["fases"])
+                finally:
+                    self._git(self.repo, "config", "--unset", clave)
+
+    def _commit_plan(self, texto, minuto):
+        (self.worktree / "intent/demo/plan.md").write_text(texto, encoding="utf-8")
+        self._git(self.worktree, "commit", "-qam", f"plan {minuto}", date=f"2026-12-14T10:{minuto}:00Z")
+
+    def _fase_plan(self):
+        with patch.dict(os.environ, self.env):
+            fases = _cargar_traza()._fases_git(self.repo, "intent/demo/intent.md", "feat/demo", "t")
+        return next((f for f in fases if f["fase"] == "plan"), None)
+
+    MENCIONES = (
+        "- marcar `Estado: aceptado` al firmar\n"
+        "El artefacto pasa a Estado: aceptado con la firma.\n"
+        "`Estado: aceptado`\n"
+        "Finalización · «intent y plan en Estado: aceptado»\n"
+        "Autor: Denis · Nota: «Estado: aceptado» solo citado\n"
+    )
+
+    def test_una_mencion_del_estado_aceptado_no_acepta(self):
+        self._commit_plan("# Plan\nEstado: borrador\n", "05")
+        self._commit_plan("# Plan\nEstado: borrador\n" + self.MENCIONES, "06")
+        self.assertIsNone(self._fase_plan())
+
+    def test_borrar_una_mencion_no_retira_la_aceptacion(self):
+        self._commit_plan("# Plan\nEstado: aceptado\n\ncuerpo\n\n" + self.MENCIONES, "05")
+        self._commit_plan("# Plan\nEstado: aceptado\n\ncuerpo\n", "06")
+        self.assertEqual(self._fase_plan()["fecha"].minute, 4)
+
+    def test_las_cabeceras_reales_aceptan(self):
+        cabeceras = (
+            "Estado: aceptado · Firmó: orquestador",
+            "Estado: aceptado (`msg_1`, a)",
+            "Estado: aceptado por Denis el 2026-12-14",
+            "Autor: Denis · Estado: aceptado · Fecha: 2026-12-14",
+        )
+        for i, cabecera in enumerate(cabeceras):
+            with self.subTest(cabecera=cabecera):
+                self._commit_plan(f"# Plan {i}\nEstado: borrador\n", f"{10 + 2 * i}")
+                self._commit_plan(f"# Plan {i}\n{cabecera}\n", f"{11 + 2 * i}")
+                self.assertEqual(self._fase_plan()["fecha"].minute, 11 + 2 * i)
+
+    def test_intento_anterior_en_la_misma_terminal_no_deja_el_consumo_parcial(self):
+        ruta = self.fix_dir / "worker-list-run_demo.json"
+        datos = json.loads(ruta.read_text())
+        workers = datos["result"]["workers"]
+        workers.append(dict(workers[0], dispatchId="anterior", dispatchStatus="failed",
+                            workerState="stopped", projection={"outcome": "stopped"}))
+        datos["result"]["page"]["total"] = 2
+        ruta.write_text(json.dumps(datos))
+        self._metricas_codex(("term_w1", "gpt-6.2-sol", 200, 20, 40))
+        _, m = self._modelo()
+        worker = next(a for a in m["agentes"] if a["rol"] == "worker")
+        self.assertFalse(worker["consumo"]["parcial"])
+        self.assertIn("repetido", worker["marcas"])
+        self.assertEqual(next(c["reintentos"] for c in m["consumos"] if c["rol"] == "worker"), 1)
+
+    def _sin_workers(self):
+        for tipo in ("task", "worker"):
+            ruta = self.fix_dir / f"{tipo}-list-run_demo.json"
+            datos = json.loads(ruta.read_text())
+            datos["result"][tipo + "s"] = []
+            if tipo == "worker":
+                datos["result"]["page"]["total"] = 0
+            ruta.write_text(json.dumps(datos))
+
+    def _json(self):
+        res = self._correr_traza("demo", "--json")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        return json.loads(res.stdout)
+
+    def test_json_incompleto_si_orca_ya_no_tiene_el_run(self):
+        self._sin_workers()
+        datos = self._json()
+        self.assertEqual((datos["incompleto"], datos["consumo"]["parcial"]), (False, False))
+        for fuente in ("task-list", "worker-list"):
+            with self.subTest(fuente=fuente):
+                ruta = self.fix_dir / f"{fuente}-run_demo.json"
+                guardado = ruta.read_text()
+                ruta.unlink()
+                datos = self._json()
+                self.assertEqual((datos["incompleto"], datos["consumo"]["parcial"]), (True, True))
+                ruta.write_text(guardado)
+
+    def test_telemetria_invalida_deja_el_consumo_parcial(self):
+        self._sin_workers()
+        self.assertFalse(self._json()["consumo"]["parcial"])
+        with (self.otel_dir / "2026-12-14.jsonl").open("a", encoding="utf-8") as archivo:
+            archivo.write("{json-roto\n")
+        self.assertTrue(self._json()["consumo"]["parcial"])
+
+    def test_otlp_exporta_la_fase_aceptada_antes_de_la_primera_alta(self):
+        def mover(ms):
+            ms[-1]["created_at"] = "2026-12-14T10:01:00Z"
+        self._mensajes(mover)
+        traza, m = self._modelo()
+        intent = m["fases"][0]
+        spans = traza.construir_otlp_payload(m)["resourceSpans"][0]["scopeSpans"][0]["spans"]
+        span = next((s for s in spans if s["name"] == "fase:intent"), None)
+        self.assertIsNotNone(span)
+        fecha = traza._nanos_str(intent["fecha"])
+        self.assertEqual((span["startTimeUnixNano"], span["endTimeUnixNano"]), (fecha, fecha))
+        self.assertEqual(self._attrs_dict(span)["orca.commit"], intent["commit"])
+
+    def test_worker_activo_en_un_trabajo_abierto_dura_hasta_ahora(self):
+        self._mensajes(lambda ms: ms.pop(0))
+        for tipo, cambios in (("task", {"status": "dispatched"}),
+                              ("worker", {"dispatchStatus": "dispatched", "workerState": "working",
+                                          "projection": {"outcome": "in_progress"}})):
+            ruta = self.fix_dir / f"{tipo}-list-run_demo.json"
+            datos = json.loads(ruta.read_text())
+            datos["result"][tipo + "s"][-1].update(cambios)
+            ruta.write_text(json.dumps(datos))
+        (self.fix_dir / "ctx_w1.json").write_text(json.dumps({"dispatchedAt": "2026-12-14T10:05:00Z"}))
+        _, m = self._modelo(datetime(2026, 12, 14, 10, 10, tzinfo=timezone.utc))
+        worker = m["agentes"][-1]
+        self.assertEqual((worker["estado"], worker["marcas"], worker["duracion_s"]), ("trabajando", [], 300))
+
+    def test_abandonado_con_plan_aceptado_no_tiene_implementacion(self):
+        self._mensajes(lambda ms: ms[0].update(body="resultado: abandonado · abc1234"))
+        _, m = self._modelo()
+        self.assertEqual(m["fases"][2]["estado"], "aceptada")
+        implementacion = m["fases"][3]
+        self.assertEqual((implementacion["estado"], implementacion["fecha"], implementacion["duracion_s"]),
+                         ("no aplica", None, None))
+        self.assertIsNone(m["fase_actual"])
+
+    def test_un_traspaso_corta_la_espera_de_la_sesion_vieja(self):
+        for entregado, delivered, avisado in (("10:05:10", "10:05:10", 110), ("10:07:20", None, 0)):
+            with self.subTest(entregado=entregado):
+                original = (self.fix_dir / "inbox.json").read_text()
+                self._aviso(created_at="2026-12-14T10:05:00Z", delivered_at=f"2026-12-14T{entregado}Z")
+                _, m = self._modelo()
+                espera = next(e for e in m["esperas_mensajes"] if e["id"] == "aviso")
+                self.assertEqual(
+                    (espera["delivered_at"].strftime("%H:%M:%S") if espera["delivered_at"] else None,
+                     espera["avisado_s"]), (delivered, avisado))
+                (self.fix_dir / "inbox.json").write_text(original)
+
+    def test_worker_show_sin_el_despacho_deja_la_duracion_nula_y_otro_error_corta(self):
+        ruta = self.fix_dir / "ctx_w1.json"
+        ruta.write_text(json.dumps({"error_code": "dispatch_not_found"}))
+        self.assertIsNone(next(a for a in self._json()["agentes"] if a["rol"] == "worker")["duracion_s"])
+        ruta.write_text(json.dumps({"error_code": "runtime_unavailable"}))
+        res = self._correr_traza("demo", "--json")
+        self.assertEqual((res.returncode, res.stdout), (1, ""))
+
+    def test_json_marca_aproximada_solo_sin_telemetria(self):
+        aproximadas = {(a["rol"], a["aproximada"]) for a in self._json()["agentes"]}
+        self.assertEqual(aproximadas, {("worker", True), ("orquestador", False)})
 
 if __name__ == "__main__":
     unittest.main()

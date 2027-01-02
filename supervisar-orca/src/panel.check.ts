@@ -106,7 +106,8 @@ export default defineCheck({
           { msgId: 'msg_largo', state: 'envio_sin_confirmar' },
           { msgId: 'msg_ruta', state: 'respuesta_sin_confirmar', reason: 'fallo_envio' },
           { msgId: 'msg_vieja', state: 'sin_chat' },
-          { msgId: 'msg_cerrada', state: 'rechazada', reason: 'respondida' }
+          { msgId: 'msg_cerrada', state: 'rechazada', reason: 'respondida' },
+          { msgId: 'msg_retenida', state: 'retenida' }
         ] }
       }
     }
@@ -155,7 +156,7 @@ export default defineCheck({
   'avisos-de-pestana': {
     requests: {
       pendientes: snapshot(project('alpha', { questions: [largo], avisos_pestana: [
-        { terminal: 'term_permiso', name: 'orq-importar', kind: 'permiso', since: hoursAgo(3) },
+        { terminal: 'term_permiso', name: 'orq-importar', kind: 'permiso', since: hoursAgo(3), pide: 'correr git push' },
         { terminal: 'term_auto', name: 'sup-alpha', kind: 'auto_mode', since: hoursAgo(2) },
         { terminal: 'term_texto', name: 'orq-exportar', kind: 'sin_mandar', since: hoursAgo(1) }
       ] }))

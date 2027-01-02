@@ -131,6 +131,14 @@ class Medir(unittest.TestCase):
         self.assertIn("orquestador: turnos=2 ", salida)
         self.assertEqual(self.a_leer(salida), [])
 
+    def test_cuenta_un_turno_con_content_de_texto_plano(self):
+        plano = respuesta("")
+        plano["message"]["content"] = "¿Sigo?"
+        self.sesion("s1-orq", [pedido("p1"), plano], "orq-x")
+        salida = self.correr()
+        self.assertIn("orquestador: turnos=1 ", salida)
+        self.assertEqual(self.a_leer(salida), ["s1-orq"])
+
     def test_solo_abre_sesiones_de_este_repo(self):
         worktree = self.home / "orca" / "workspaces" / "demo" / "rama"
         self.sesion("s1-orq", [pedido("p1"), respuesta("Listo.")], "orq-x", carpeta=worktree)

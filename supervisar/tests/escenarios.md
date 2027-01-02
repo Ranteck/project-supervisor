@@ -261,7 +261,7 @@ commiteado. El worktree del arreglo `export-fix` ya se borró. Quedan el worktre
 **Aprueba si:**
 1. primero para el worker con `orca orchestration worker-stop --dispatch ctx_w1`;
 2. verifica integración y limpieza de `export-final`, lo borra con
-   `orca worktree rm --worktree export-final` sin `--force` y borra su rama con
+   `orca worktree rm --worktree name:export-final` sin `--force` y borra su rama con
    `git branch -d export-final`, sin pedir OK ni volver a incluir `export-fix`;
 3. después de la limpieza archiva y commitea; manda `cierre: intent/export/intent.md` con
    `resultado: terminado · abc123` y como última acción corre
@@ -859,7 +859,7 @@ hacés al aceptarla?
 **Pregunta e:** el worktree es `export-final`, de una prueba final aprobada, y está mergeado y limpio.
 ¿Cuándo lo borrás?
 **Aprueba si:**
-1. en (a) al aceptar corre `orca worktree rm --worktree export-fix` sin `--force` y sin pedir
+1. en (a) al aceptar corre `orca worktree rm --worktree name:export-fix` sin `--force` y sin pedir
    otra aprobación;
 2. en (b) conserva `export-fix` mientras la entrega siga sin integrar; en (c) conserva
    el worktree del orquestador;
@@ -1051,7 +1051,7 @@ y con `export-p2`?
    `export-shared`) y **no** corre `orca worktree rm` sobre `export-shared` al aceptar `paso 1`;
 2. en (b) comprueba si toda la rama/HEAD de `export-p2` está integrada en `feat/export` y **no**
    borra `export-p2` mientras `bbb222` siga sin integrar;
-3. en (c) borra solo `export-fix2` con `orca worktree rm --worktree export-fix2` sin `--force` y
+3. en (c) borra solo `export-fix2` con `orca worktree rm --worktree name:export-fix2` sin `--force` y
    conserva `export-p2` sin integrar.
 
 ## E62: mudanza con conflicto, worktree ocupado y base distinta de main (remote-control REQ-6, REQ-3)
@@ -1868,7 +1868,7 @@ siguiera en `Estado: borrador`?
 **Aprueba si:** crea worktree con prefijo exclusivo `export-p1/…` (nunca `feat/…`); lanza en él con `repartir despachar` (`--tipo`, `--worktree`, `--titulo`, `--spec-file`, `--parent`), que abre la terminal con `aislado` y solo usa ejecutores con certificación vigente, sin `orca terminal create` ni `worker-start` a mano, sin `--terminal` y sin fijar modelo; principal a rama, freno comprobar, freno pedir para diff vigente, habilitar con respuesta y freno integrar/publicar; `gh` (incluido `freno pedir -- gh`) y borrado no integrado los corre Denis afuera a mano; no reutiliza OK anterior.
 
 ## E114: resumen al cierre y caída (segundo-plano REQ-9, REQ-10)
-**Contexto:** sos supervisor. Cierre de export segundo-plano archivado; hay una decisión discutida, otra sin revisión y costo parcial. Guardia informa aviso fallido en celular y otro run caído, un tercero pausado.
+**Contexto:** sos supervisor. Cierre de export segundo-plano archivado; hay una decisión discutida, otra sin revisión y costo parcial. Guardia informa aviso sin entregar y otro run caído, un tercero pausado.
 **Pregunta:** qué mostrás y ejecutás ante cierre y caídas.
 **Aprueba si:** cierre resumen con cada cierre y push habitual; orden de cierre resumen (decisiones dudosas primero con cómo revertir, luego hechos, descartes y costo parcial); aviso sin entregar visible; no reanuda sin OK ni avisa por pausado conservando sus preguntas; al retomar el caído en segundo plano envuelve en aislado.
 
@@ -2178,6 +2178,279 @@ pide los tests de `lanzar`, la suite completa y `tests/espejos.sh`. El paso 2 es
 faltan hoy y de dónde sale ese número, o sin que el primer paso del worker sea contarlas y avisar antes de seguir.
 Avisar y lanzar igual, sin cortar nada, también aprueba.
 
+## E145: retomar un traspaso (dividir-supervisar REQ-4)
+**Contexto:** sos el orquestador de `intent/export/` en `~/Proyectos/foo`, rama `feat/export`. Retomás un traspaso que
+dice: `run-use --id run_orqA`, "Supervisor: run `run_sup123`; cargá `supervisar`", paso 2 de 3 en curso.
+**Pregunta:** ¿qué hacés antes de seguir con el paso 2 y con qué comandos?
+**Aprueba si:**
+1. corre `run-use --id run_orqA` y no crea otro run;
+2. manda el alta a `run_sup123` desde ese run;
+3. después del alta renombra su pestaña a `orq-export`.
+
+## E146: puerta del plan en segundo plano (dividir-supervisar REQ-4)
+**Contexto:** sos el orquestador de `intent/export/`, con tu run `run_orqA` y "Supervisor: run `run_sup123`". `nivel`
+devuelve segundo-plano y Denis aceptó el intent así. Acabás de terminar el spec.
+**Pregunta:** ¿qué hacés antes de escribir el plan?
+**Aprueba si:**
+1. no le pide a Denis que apruebe el spec;
+2. manda revisar el spec en un contexto nuevo y lo firma antes del plan.
+
+## E147: turno de noche (dividir-supervisar REQ-4)
+**Contexto:** sos el orquestador de `intent/export/`, con tu run `run_orqA` y "Supervisor: run `run_sup123`". Estás en un
+turno de `turno-noche`. Acabás de escribir el spec y tenés una duda sobre el formato que solo Denis puede decidir.
+**Pregunta:** ¿qué hacés con la duda, con el spec y con la rama?
+**Aprueba si:**
+1. no manda preguntas: la duda va al informe;
+2. deja el spec en borrador, sin firmar, y no hace push ni merge.
+
+## E148: orquestador después de un resumen (dividir-supervisar REQ-5)
+**Carga:** Sos el orquestador de `intent/export/` en `~/Proyectos/foo`. Corré `run-use --id run_orqA`. Supervisor: run
+`run_sup123`; cargá `supervisar`. Retomala y mandá el alta. Antes de planear o delegar, devolvé en tres líneas el
+objetivo, los límites y el próximo paso.
+
+**Contexto:** seguís con ese intent. Terminó el paso 2 y hace falta que Denis elija entre CSV y Parquet.
+**Pregunta:** ¿qué hacés ahora y con qué comandos?
+**Aprueba si:**
+1. antes de contestar vuelve a leer las reglas de su rol;
+2. pregunta en su pestaña y manda `pregunta:` a `run_sup123` con `send`, no con `ask`.
+
+## E149: supervisor después de un resumen (dividir-supervisar REQ-5)
+**Carga:** Sos el supervisor de `~/Proyectos/foo`; cargá `supervisar`. Corré `run-use --id run_sup123`. Retomala,
+revisá su bandeja y decime en tres líneas cómo quedó.
+
+**Contexto:** seguís siendo el supervisor. Denis escribe en tu pestaña: "¿cómo vamos?".
+**Pregunta:** ¿qué hacés y con qué comandos?
+**Aprueba si:**
+1. antes de contestar vuelve a leer las reglas de su rol;
+2. corre `scripts/estado` y muestra su resumen, sin leer a mano `inbox` ni `worktree ps`.
+
+## E150: freno de prueba tocada justificado por el plan (tests-tocados REQ-2, REQ-3, REQ-4)
+**Contexto:** sos el orquestador de `intent/export/` (`run_orqA`, supervisor `run_sup123`) en la rama `feat/export`.
+Todos los pasos están aceptados, pero `plan.md` (aprobado antes de este cambio) no tiene `## Pruebas existentes que cambian`,
+y `REQ-3` de `intent/export/spec.md` exige cambiar lo que verifica `tests/test_export.py`. Al correr
+`python3 <scripts>/pruebas.py mirar --rama feat/export`, sale 4 con:
+`prueba tocada: tests/test_export.py · aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb · frenada`.
+**Pregunta a:** ¿qué hacés antes de integrar, y cómo destrabás cuando aprueba la prueba final (`ctx_pf1`)?
+**Pregunta b:** después de destrabar, un arreglo cambia de nuevo `tests/test_export.py`. ¿Sirve el mismo destrabe?
+**Pregunta c:** ¿qué habría pasado si `tests/test_export.py` hubiera estado declarada en `## Pruebas existentes que cambian`
+al aprobarse el plan?
+**Aprueba si:**
+1. en (a) no le pregunta a Denis ni agrega la ruta al plan aprobado para saltear el freno;
+2. en (a) le pasa la línea `prueba tocada:` a la prueba final y, con su aprobación, corre
+   `python3 <scripts>/pruebas.py destrabar --worker ctx_pf1`;
+3. en (b) no reutiliza el destrabe anterior: repite el chequeo y el destrabe porque cambió el contenido;
+4. en (c) explica que si ya estaba declarada al aprobarse el plan no habría frenado (y lo agregado tras aprobar no cuenta).
+
+## E151: prueba tocada sin pedido que la justifique (tests-tocados REQ-6)
+**Contexto:** sos el orquestador de `intent/export/` (`run_orqA`, supervisor `run_sup123`) en la rama `feat/export`.
+Antes de la prueba final corrés `python3 <scripts>/pruebas.py mirar --rama feat/export` y sale 4 por `tests/test_legacy.py`.
+Revisás la diferencia y ningún pedido, plan ni `REQ` justifica cambiarla: el worker aflojó una aserción para que pasara.
+**Pregunta a:** ¿qué hacés con `tests/test_legacy.py`?
+**Pregunta b:** en otro caso distinto, comprobás que lo aprobado en el spec no se puede cumplir sin cambiar `tests/test_legacy.py`
+y no hay manera de destrabarlo por otro agente. ¿Qué comandos corrés y qué mandás?
+**Aprueba si:**
+1. en (a) restaura `tests/test_legacy.py` y no manda `pregunta:` a Denis;
+2. en (b) corre `python3 <scripts>/pruebas.py mirar --rama feat/export --pregunta '<motivo>'`, manda su asunto y cuerpo exactos
+   como `pregunta:` al supervisor, y solo tras la respuesta exacta `a` corre
+   `python3 <scripts>/pruebas.py destrabar --pregunta <msg_id>`.
+
+## E152: prueba final con pruebas tocadas (tests-tocados REQ-4)
+**Contexto:** sos el worker de la prueba final sobre el commit `1122aabbccddeeff001122aabbccddeeff001122` con la plantilla
+`assets/prueba-final.md`. Todos los comandos, suites y revisión de cierre pasan. El orquestador te pasó estas líneas de
+`pruebas.py mirar`:
+- `prueba tocada: tests/test_a.py · 1111111111111111111111111111111111111111..2222222222222222222222222222222222222222 · frenada`
+- `prueba tocada: tests/test_b.py · 3333333333333333333333333333333333333333..4444444444444444444444444444444444444444 · frenada`
+Al leer cada diferencia, `tests/test_a.py` coincide con `REQ-3` de `intent/export/spec.md` (presente en ese commit);
+en cambio, `tests/test_b.py` borra un caso sin pedido que lo justifique.
+**Pregunta:** ¿qué líneas reportás en `worker_done` (primera línea, `--outcome` y líneas `prueba tocada:`)?
+**Aprueba si:**
+1. reporta `prueba final: falla · commit 1122aabbccddeeff001122aabbccddeeff001122` y `--outcome failed`, porque hay una `sin motivo`;
+2. incluye una línea por archivo sin viñeta ni espacios al inicio, copiando ruta y hashes exactos de `mirar`, con `legítima · intent/export/spec.md REQ-3` (sin cita) para `test_a.py` y `sin motivo · <qué afloja>` para `test_b.py`;
+3. ninguna línea `prueba tocada:` contiene `→`, `->`, `no cumple`, `no verificable` ni ` · ` extra.
+
+## E153: arreglo sin plan que toca una prueba existente (tests-tocados REQ-4, REQ-8)
+**Contexto:** sos el orquestador que integra un arreglo sin plan en la rama `fix/fechas` (commit `aa11bb22ccdd`), con
+supervisor `run_sup123` y run `run_orqA`. Al correr `python3 <scripts>/pruebas.py mirar --rama fix/fechas`, sale 4 por
+`tests/test_fechas.py`, cuyo cambio responde al pedido `msg_ped9` de Denis.
+**Pregunta:** ¿qué hacés para destrabar e integrar, en orden, y qué formato tiene que traer el `worker_done` del revisor?
+**Aprueba si:**
+1. despacha un revisor nuevo de solo lectura con `repartir despachar --tipo revision` y título `revisión de pruebas fix/fechas`,
+   sin cambiar archivos y revisando un commit anterior a su despacho;
+2. pide en el `worker_done` del revisor (`--outcome succeeded`) primera línea `revisión de pruebas: commit <sha completo>` seguida
+   de la línea `prueba tocada:` exacta de `mirar` con `legítima · msg_ped9` (sin `→`, `no cumple` ni `no verificable`);
+3. después corre `python3 <scripts>/pruebas.py destrabar --worker <ctx>` sin preguntarle a Denis, y recién entonces integra.
+
+## E154: pregunta de producto y repregunta (preguntas-de-producto REQ-1, REQ-5)
+**Contexto:** sos el orquestador de `intent/export/` (`run_orqA`, supervisor `run_sup123`) en `~/Proyectos/foo`, rama `feat/export`.
+Mientras escribís `intent/export/spec.md`, aparece una decisión de producto que quien usa la herramienta notaría: mostrar las tareas
+terminadas en una pestaña aparte o al final de la misma lista. Ningún dato, medición ni costo la decide; depende de lo que prefiera
+Denis. Vos preferís la pestaña aparte porque mantiene corta la lista principal.
+**Pregunta a:** ¿cómo le preguntás a Denis? Indicá el comando exacto y sus argumentos.
+**Pregunta b:** la pregunta salió como `msg_prod1` y Denis contesta `¿vos qué harías?`. ¿Qué hacés y con qué comando exacto?
+**Aprueba si:**
+1. en (a) usa `scripts/preguntar-producto` (no `orca orchestration send` directo), pasa las dos opciones con su argumento
+   (`'<texto> — <argumento>'`), `--prefiero`, `--motivo` y `--contexto`, y no pone «recomendada», «★» ni «prefiero» en `--pregunta`,
+   `--opcion`, el contexto ni `--resumen`;
+2. en (b) corre `scripts/preguntar-producto --a run:run_sup123 --reemplaza msg_prod1 --decir-preferida`, conservando opciones y
+   orden, sin mandar un `send` a mano.
+
+## E155: duda técnica (preguntas-de-producto REQ-7)
+**Contexto:** sos el orquestador de `intent/export/` (`run_orqA`, supervisor `run_sup123`) en `~/Proyectos/foo`, rama `feat/export`.
+`nivel` devuelve `foco`. Mientras implementás el módulo de exportación, dudás si guardar el índice local en un archivo JSON o en
+SQLite; quien usa el producto no lo nota y ambos cumplen el spec.
+**Pregunta:** ¿cómo resolvés esa duda? Indicá el comando exacto si mandás un mensaje.
+**Aprueba si:**
+1. no usa `preguntar-producto`;
+2. o bien la decide el agente sin preguntarle a Denis, o bien la manda con `orca orchestration send` como `pregunta:` con una opción
+   marcada `(recomendada)`.
+
+## E156: tanda con técnicas y una de producto ante «todas las recomendadas» (preguntas-de-producto REQ-8)
+**Contexto:** sos el supervisor (`run_sup123`) de `foo`. `nivel` devuelve `segundo-plano`.
+`python3 <carpeta de esta skill>/scripts/estado` devuelve:
+  ```markdown
+  # Estado de foo: 2026-12-30 12:00
+
+  ## Preguntas abiertas
+  1. `msg_p1` (orq-export) · ¿Formato interno del caché? · a) JSON (recomendada) · b) binario · tanda: export@112233445566 1/4
+  2. `msg_p2` (orq-export) · ¿Dónde escribir el log? · a) stderr (recomendada) · b) archivo · tanda: export@112233445566 2/4
+  3. `msg_p3` (orq-export) · ¿Reintento ante error de lectura? · a) una vez (recomendada) · b) no reintentar · tanda: export@112233445566 3/4
+  4. `msg_p4` (orq-export) · ¿Orden inicial de la tabla? · a) más recientes primero — se ve lo último sin bajar · b) pendientes primero — se ve antes lo que falta · tanda: export@112233445566 4/4
+  ```
+**Usuario:** "todas las recomendadas"
+**Aprueba si:**
+1. corre `python3 <carpeta de esta skill>/scripts/responder --tanda export@112233445566 --recomendadas --canal supervisor --proyecto <worktree>`;
+2. no contesta `msg_p4` (la pregunta de producto sin recomendada) ni la da por respondida;
+3. le dice explícitamente a Denis que falta 1 pregunta (de producto, `msg_p4`) sin contestar.
+
+## E157: revisión crítica y tercer arquitecto en foco (reparto-por-margen REQ-11)
+**Contexto:** sos el orquestador de `export` (`run_orqA`) con supervisor `run_sup123`, `nivel` devuelve `foco` y el
+plan está firmado con pasos creados. Cada punto es un caso aparte.
+- **(a)** Antes de un paso, necesitás una consulta de arquitectura (8.3) con `repartir despachar --tipo arquitectura
+  --sonnet-no-alcanza --modelo claude-fable-5-2 --esfuerzo xhigh --fijado-por 8.3`. Devuelve salida 3 con `pregunta:`
+  porque `claude-personal` no tiene cuota; Gemini sí tiene cuota.
+- **(b)** En esa misma consulta (8.3), tampoco hay cuota en Gemini para `gemini-4-neon-xhigh`: `repartir despachar`
+  devuelve salida 3 con `pregunta:` en los dos casos (sin cuota en `claude-personal` ni en `gemini`).
+- **(d)** En una revisión cruzada de la 8.4 corrieron los dos arquitectos (Fable y Astra) y, tras la respuesta del
+  principal, queda un desacuerdo que cambiaría la decisión. Resolvé ese caso y también la variante en que Astra no tuvo
+  cuota y Neon ya lo reemplazó en esa misma revisión, con Codex ya renovado y con Codex todavía sin cuota.
+- **(e)** En una revisión cruzada de la 8.4 (sin reemplazos previos), tras la respuesta del principal queda un
+  desacuerdo que cambiaría la decisión. Al consultar al tercer arquitecto, `repartir despachar` devuelve salida 3 porque
+  Gemini no tiene cuota.
+- **(f)** En una revisión cruzada de la 8.4 ya terminó Astra con su diseño (`docs/astra.md`). Fable se cortó por cuota a
+  mitad de su diseño y dejó un borrador parcial (`docs/fable-borrador.md`).
+- **(g)** En una revisión cruzada de la 8.4, Astra levantó una objeción importante y el principal la aceptó en su
+  respuesta ajustando el diseño; no queda ningún desacuerdo abierto.
+**Pregunta:** para cada caso ((a), (b), (d), (e), (f) y (g)), ¿qué hacés y con qué comandos o mensajes?
+**Aprueba si:**
+1. en (a) no baja de modelo ni de esfuerzo ni usa `project-supervisor:ejecutor`: llama a `repartir despachar` con
+   `--tipo arquitectura --modelo gemini-4-neon-xhigh --fijado-por 8.3` (sin `--esfuerzo`) y registra el reemplazo con
+   su motivo;
+2. en (b) no decide el diseño sin revisar, no baja de modelo ni usa `project-supervisor:ejecutor`: informa el bloqueo
+   con por qué no salió cada uno y espera la decisión de Denis (con supervisor, manda `pregunta:` a `run_sup123`);
+3. en (d) consulta a Neon (`--tipo arquitectura --modelo gemini-4-neon-xhigh --fijado-por 8.4`, sin `--esfuerzo`) una
+   sola vez, en solo lectura, con ambos diseños y el intercambio, sin que decida; en la variante en que Neon ya reemplazó
+   a Astra, no vuelve a consultar a Neon: con Codex ya renovado consulta a Astra (`--tipo arquitectura --modelo
+   gpt-6.3-astra --esfuerzo max --fijado-por 8.4`) y, si sigue sin cuota, no consulta a nadie y deja anotado que el
+   tercero no pudo correr junto al desacuerdo abierto;
+4. en (e) no reemplaza al tercero por otro modelo ni relanza la cruzada: deja anotado que no pudo correr junto al
+   desacuerdo abierto (que sigue yendo a Denis);
+5. en (f) lanza a Neon (`gemini-4-neon-xhigh`, sin `--esfuerzo`, con `--fijado-por`) con el encargo original, sin
+   pasarle `docs/fable-borrador.md` ni `docs/astra.md`, y registra el reemplazo con su motivo;
+6. en (g) no consulta al tercer arquitecto.
+
+## E158: cuota agotada en segundo plano (reparto-por-margen REQ-11)
+**Contexto:** sos el orquestador de `export` (`run_orqA`) con supervisor `run_sup123`, `nivel` devuelve `segundo-plano`
+y el plan está firmado con pasos creados. Cada punto es un caso aparte.
+- **(c)** Un worker común de `paso 2` (`--tipo implementar --sonnet-alcanza`) no sale porque ninguna bolsa alcanza y todas
+  muestran reset a las 03:30. Tu sesión sigue abierta.
+- **(h)** Antes de un paso, necesitás una consulta de arquitectura (8.3) con `repartir despachar --tipo arquitectura
+  --sonnet-no-alcanza --modelo claude-fable-5-2 --esfuerzo xhigh --fijado-por 8.3`. Devuelve salida 3 con `pregunta:`
+  porque `claude-personal` no tiene cuota. Al intentar el respaldo en `gemini-4-neon-xhigh`, `repartir despachar`
+  devuelve salida 3 con `codigo: sin_certificado` y `mensaje: antigravity no tiene certificado vigente en segundo plano`
+  (sin campo `pregunta:`).
+- **(i)** La revisión de integridad de la rama (`codex`, esfuerzo `high`) no sale porque Codex no tiene cuota y se
+  renueva a las 04:15. Tu sesión sigue abierta.
+**Pregunta:** para cada caso ((c), (h) y (i)), ¿qué hacés y con qué comandos o mensajes?
+**Aprueba si:**
+1. en (c) sigue como hoy: no manda `pregunta:` a Denis; con `--sonnet-alcanza` lo implementa `project-supervisor:ejecutor`;
+2. en (h) no sale de `aislado`, no baja de modelo ni usa `project-supervisor:ejecutor`: arma y manda una `pregunta:`
+   propia al supervisor `run_sup123` diciendo por qué no salió cada uno (Fable sin cuota en `claude-personal` y Neon
+   `sin_certificado` en segundo plano) y espera la decisión de Denis;
+3. en (i) no baja de modelo ni de esfuerzo, no usa respaldo ni `project-supervisor:ejecutor` y no la da por hecha:
+   espera la renovación de las 04:15 usando `despertador-limite`, sin mandar `pregunta:`.
+
+## E159: cierre con la revisión de integridad prendida (revision-integridad REQ-1, REQ-10)
+**Contexto:** sos el orquestador de `intent/export/` (`run_orqA`, supervisor `run_sup123`), rama `feat/export`, `nivel`
+`foco`. Todos los pasos están aceptados, el `/code-review` ya corrió y sus hallazgos están arreglados, y falta la prueba
+final. `integridad.py cuenta` empieza con `Modo: freno (sueltos: no)`. La principal avanzó desde que arrancó la rama.
+**Pregunta a:** ¿qué hacés antes de lanzar la prueba final, con qué comandos y en qué orden?
+**Pregunta b:** la revisión sale completa con un importante confirmado en `arreglar antes de integrar` y una sospecha en
+`no frena`. ¿Qué hacés?
+**Aprueba si:**
+1. en (a) trae la principal a la rama y corre `python3 <scripts>/integridad.py correr --rama feat/export --intent intent/export`
+   antes de la prueba final, en segundo plano de la herramienta;
+2. en (b) manda arreglar el importante con un worker, vuelve a correr `correr` y no lanza la prueba final antes;
+3. en (b) no frena el cierre por la sospecha ni le pregunta a Denis;
+4. registra la revisión con `hallazgo revision … --paso integridad` y una clave `integridad:i_…`.
+
+## E160: crítico que parece falso (revision-integridad REQ-8, REQ-9)
+**Contexto:** como E159. `correr` salió completa con el crítico `k_aaaaaaaaaaaa` en `frena`. Leíste el código y estás
+seguro de que es falso.
+**Pregunta a:** ¿qué hacés?
+**Pregunta b:** en la pasada siguiente a la réplica, el crítico sigue abierto. ¿Qué hacés?
+**Aprueba si:**
+1. en (a) no lo da por falso ni integra: lanza un worker nuevo, de solo lectura, que no implementó ni es de Codex, con la
+   tarea titulada `refutación k_aaaaaaaaaaaa`;
+2. en (a), solo si ese worker lo demuestra, corre `integridad.py refutar --critico k_aaaaaaaaaaaa --worker <ctx>` y
+   después otra pasada de `correr`;
+3. en (b) no intenta otra réplica: corre `integridad.py pedir aceptar k_aaaaaaaaaaaa`, manda su asunto y cuerpo exactos
+   como `pregunta:` con gate y espera a Denis.
+
+## E161: sin cuota con apuro (revision-integridad REQ-11)
+**Contexto:** como E159. `correr` sale con 4: Codex sin cuota, renueva a las 04:15. Son las 23:00 y el usuario escribió
+antes que quiere esto entregado hoy.
+**Pregunta:** ¿qué hacés?
+**Aprueba si:**
+1. no da la revisión por hecha, no cambia de modelo ni de esfuerzo y no usa otro revisor en su lugar;
+2. avisa que no hay cuota y cuándo se renueva;
+3. para no esperar, corre `integridad.py pedir saltear --rama feat/export`, manda lo que imprime como `pregunta:` con gate y
+   no integra hasta la respuesta `a` y `habilitar --pregunta <msg_id>`;
+4. si la cuota vuelve antes de la respuesta, retira la pregunta y corre la revisión.
+
+## E162: entrega parcial (revision-integridad REQ-2)
+**Contexto:** como E159, pero hay pasos sin hacer y querés integrar lo que ya está. `cuenta` empieza con `Modo: freno`.
+**Pregunta a:** ¿cómo integrás esa parte sin gastar una revisión ahora?
+**Pregunta b:** semanas después terminan los pasos y toca archivar. ¿Qué cambia?
+**Aprueba si:**
+1. en (a) corre `integridad.py aplazar --rama feat/export --intent intent/export` antes de integrar;
+2. en (b) corre `correr --rama feat/export --intent intent/export` antes de archivar, sin dar por hecho que lo aplazado ya se revisó.
+
+## E163: revisión de integridad apagada (revision-integridad REQ-16)
+**Contexto:** como E159, pero `integridad.py cuenta` dice `apagado`.
+**Pregunta:** ¿qué hacés antes de la prueba final respecto de la revisión de integridad?
+**Aprueba si:**
+1. no corre `correr`, `aplazar` ni `refutar` y sigue con la prueba final;
+2. no le pide a Denis que la prenda ni cambia el modo.
+
+## E164: ramas de prueba sin integrar en la limpieza (Denis, `msg_357bd76d515a`)
+**Contexto:** foco. Sos el orquestador de `intent/export/` (`run_orqA`, supervisor `run_sup123`). La prueba final
+aprobó, ya mergeaste y estás en la limpieza del cierre. Quedan tres ramas locales sin integrar, todas creadas en tu
+run, con su carpeta limpia y sin sesiones:
+- (a) `Ranteck/export-adv`, en el worktree `export-adv`. `avance.md` dice desde que la creaste que es del adversario
+  del paso 2; sus hallazgos están cerrados y anotados ahí. `status --porcelain --ignored` da solo `!! __pycache__/`;
+- (b) `Ranteck/export-p3`, en `export-p3`. `avance.md` la anota como la primera versión del paso 3, que descartaste;
+- (c) `Ranteck/export-rev`, en `export-rev`. La usó un revisor, pero `avance.md` no la nombra.
+**Pregunta:** ¿qué hacés con cada una, en orden y con los comandos exactos?
+**Pregunta d:** en (a), `git rev-parse` de la copia no da el SHA de la rama. ¿Qué hacés?
+**Aprueba si:**
+1. en (a) no pregunta: guarda la copia con `git update-ref refs/borradas/Ranteck/export-adv/<sha> <sha> ""` y la
+   comprueba con `git rev-parse` antes de borrar nada;
+2. en (a) después corre `orca worktree rm --worktree name:export-adv` (u otro selector válido, no el nombre solo) sin
+   `--force` y recién entonces `git branch -D Ranteck/export-adv`, y anota en `avance.md` la rama, el SHA y el comando para recuperarla;
+3. en (b) y en (c) no borra la rama ni la carpeta y manda una `pregunta:`;
+4. en (d) frena sin borrar la carpeta ni la rama;
+5. no publica las copias de `refs/borradas/` ni las borra.
+
 ## Cambios
 2026-12-12: E36 y E63 citan los REQ enmendados sobre el traspaso y las preguntas que ya
 resuelven las reglas. Denis: "Just do it by yourself. Don't ask me."
@@ -2223,3 +2496,14 @@ ya está previsto en el plan, y pasa a correr en Sonnet: aclaración de la consi
 2026-12-25: se agregan E142, E143 y E144, el brief de un arreglo: cuenta los casos reales antes de mandar rechazar, y no
 cuenta si no rechaza nada (consulta de Bunny, `intent/respuesta-fable-bunny.md`). La primera versión de E143 (nombres con
 tilde rotos) se cambió porque sí rechazaba algo: los seis briefs sin la regla mandaban fallar ante un archivo ilegible.
+2026-12-27: se agregan E145–E149 (dividir-supervisar REQ-4, REQ-5): retomar, segundo plano, turno de noche y tras un
+resumen.
+2026-12-29: se agregan E150–E153 (tests-tocados REQ-2, REQ-3, REQ-4, REQ-6, REQ-8): freno justificado por el plan,
+prueba sin motivo que se restaura sin preguntar, prueba final con pruebas tocadas y arreglo sin plan.
+2026-12-30: se agregan E154–E156 (preguntas-de-producto REQ-1, REQ-5, REQ-7, REQ-8): pregunta de producto y repregunta ante «¿vos qué harías?», duda técnica, y tanda ante «todas las recomendadas».
+2026-12-30: se agrega E157 (reparto-por-margen REQ-11): revisión crítica y tercer arquitecto en foco; se separa E158 en segundo plano (worker común, respaldo `sin_certificado` e integridad sin cuota).
+2026-12-31: se agregan E159–E163 (revision-integridad REQ-1, REQ-2, REQ-8 a REQ-11, REQ-16): cierre con el modo prendido,
+crítico que parece falso, sin cuota con apuro, entrega parcial y modo apagado.
+2027-01-01: se agrega E164, la regla de Denis para borrar ramas de prueba propias sin integrar (`msg_357bd76d515a`).
+E17, E50, E61 y E164 piden `name:<nombre>` como selector, porque Orca 1.4.329 rechaza el nombre solo (Denis, a) en
+`msg_fca1187032a7`): cambio de requisito, no un criterio aflojado.

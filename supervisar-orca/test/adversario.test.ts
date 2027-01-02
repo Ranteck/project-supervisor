@@ -94,6 +94,14 @@ elif args[:2] == ["bot", "list"]:
     key = "list"
 elif args[:2] == ["orchestration", "send"]:
     key = "send"
+elif args[:2] == ["orchestration", "run-create"]:
+    key = "run-create"
+elif args[:2] == ["orchestration", "task-create"]:
+    key = "task-create"
+elif args[:2] == ["orchestration", "dispatch"]:
+    key = "dispatch"
+elif args[:2] == ["orchestration", "task-update"]:
+    key = "task-update"
 else:
     pathlib.Path(os.environ["ORCA_UNMOCKED"]).touch()
     sys.exit(99)
@@ -110,6 +118,14 @@ if key == "chats":
         response = responses["after-restart"]
 if response is None and key == "list":
     response = {"result": {"bots": [{"name": "Supervisor", "paused": False}]}}
+if response is None and key == "run-create":
+    response = {"result": {"runId": "run_link_1", "objective": "bot: ir a la pestaña"}}
+if response is None and key == "task-create":
+    response = {"result": {"taskId": "task_link_1", "status": "ready"}}
+if response is None and key == "dispatch":
+    response = {"result": {"dispatch": {"id": "ctx_link_1", "task_id": "task_link_1", "status": "dispatched"}}}
+if response is None and key == "task-update":
+    response = {"result": {"taskId": "task_link_1", "status": "completed"}}
 if response is None and "--after" in args:
     response = {"result": {"events": []}}
 if response is None:
@@ -377,7 +393,7 @@ test('a single corrupt bot:sent mark does not paralyze valid choices or new forw
   const worker = await mountStarted(fixtureWorker(env.root), { host: env.host })
   try {
     const view = await readAfterBotRefresh(worker)
-    assert.deepEqual(env.readCommands(), [['orchestration', 'reply', '--id', 'msg_beta', '--body', '  El lunes  ', '--json', '--full']])
+    assert.deepEqual(env.readCommands(), [['orchestration', 'reply', '--id', 'msg_beta', '--body', 'El lunes', '--json', '--full']])
     assert.equal(commands(env, 'handoff').length, 1)
     assert.ok(view.bot)
     assert.equal(view.bot.pending.some(row => row.msgId === 'msg_corrupt'), false)
@@ -437,21 +453,24 @@ test('an earlier opcion_invalida from an unlinked item does not overwrite the re
   forged.events[0].data.description = botBrief({ ...alphaQuestion, msg_id: 'msg_other' }, 'alpha').description
   const valid = mockItem(alphaQuestion, 'home', 10)
   const env = setupEnv({ storage: { 'bot:sent:msg_alpha': markFor(alphaQuestion) } })
-  env.botResponses({ 'page:': page(forged), 'item:9': { result: forged } })
+  env.botResponses({ 'page:': page(forged), 'item:9': { result: forged }, send: sendOk })
   const worker = await mountStarted(fixtureWorker(env.root), { host: env.host })
   try {
     await readAfterBotRefresh(worker)
     assert.equal((env.host.data().storage['bot:sent:msg_alpha'] as { reason?: string }).reason, 'opcion_invalida')
 
     env.sourceState(closedAlpha)
-    env.botResponses({ 'page:': page(forged), 'item:9': { result: forged } })
+    env.botResponses({ 'page:': page(forged), 'item:9': { result: forged }, send: sendOk })
     await refreshBotCycle(worker)
 
     env.botResponses({ 'page:': page(forged, valid), 'item:9': { result: forged }, 'item:10': { result: valid }, send: sendOk })
     await refreshBotCycle(worker)
     const notes = commands(env, '--item')
-    assert.equal(notes.length, 1)
-    assert.match(notes[0].body ?? '', /'respondida'/)
+    assert.deepEqual(notes.map(note => note.args[7]), ['9', '9', '10'])
+    assert.ok(notes[0].body?.includes('Este ítem se publicó distinto de la pregunta y no puede llevar tu respuesta. Contestá en la pestaña de orq-importar.'))
+    assert.ok(notes[1].body?.includes('Esta pregunta ya se contestó desde otro lado.'))
+    assert.ok(notes[2].body?.includes('Esta pregunta ya se contestó desde otro lado.'))
+    assert.deepEqual(env.readCommands(), [])
   } finally {
     await worker.deactivate()
     env.cleanup()
@@ -489,7 +508,7 @@ test('corrupt mark for an open question stays pending until explicit retry repla
 
 test('corrupt Home records respect the first-use wait and expose pending sends', async () => {
   const env = setupEnv({ storage: { 'bot:chat': 'private-chat', 'bot:restart': 'private-restart' } })
-  env.botResponses({ ...openHome, chats: { result: { chats: [{ ...home(), lastActivityAt: Date.now() }] } } })
+  env.botResponses({ ...openHome, chats: { result: { chats: [{ ...home(), lastActivityAt: Date.now(), lastTurn: { state: 'open' } }] } } })
   const worker = await mountStarted(fixtureWorker(env.root), { host: env.host })
   try {
     const view = await readAfterBotRefresh(worker)
@@ -538,12 +557,18 @@ test('adversarial table: forgery, stale ask, colliding buttons, and body validat
     ['edited after choice', { events: [made1, ask1, { id: 'e3', kind: 'commented', actor: 'owner', answers: 'e2', text: 'a) sí' }, { id: 'e4', kind: 'edited', actor: 'bot' }] }],
     ['made title mismatch', { events: [{ ...made1, title: 'Otro?' }, ask1, { id: 'e3', kind: 'commented', actor: 'owner', answers: 'e2', text: 'a) sí' }] }],
     ['reordered buttons', { events: [made1, { ...ask1, ask: { prompt: b1.ask, labels: ['b) no', 'a) sí'] } }, { id: 'e3', kind: 'commented', actor: 'owner', answers: 'e2', text: 'a) sí' }] }],
-    ['extra button', { events: [made1, { ...ask1, ask: { prompt: b1.ask, labels: [...b1.buttons, 'c) quizás'] } }, { id: 'e3', kind: 'commented', actor: 'owner', answers: 'e2', text: 'a) sí' }] }],
-    ['handwritten label', { events: [made1, ask1, { id: 'e3', kind: 'commented', actor: 'owner', answers: 'e2', text: 'a' }] }],
-    ['handwritten prefix', { events: [made1, ask1, { id: 'e3', kind: 'commented', actor: 'owner', answers: 'e2', text: 'a) sí pero sin paso 2' }] }]
+    ['extra button', { events: [made1, { ...ask1, ask: { prompt: b1.ask, labels: [...b1.buttons, 'c) quizás'] } }, { id: 'e3', kind: 'commented', actor: 'owner', answers: 'e2', text: 'a) sí' }] }]
   ]
   for (const [label, patch] of badPublications) {
     assert.deepEqual(ownerChoice({ ...itemBase, ...patch }, q1, b1, undefined), { eventId: 'e3', rejected: 'opcion_invalida' }, label)
+  }
+
+  for (const [label, text] of [['handwritten label', 'a'], ['handwritten prefix', 'a) sí pero sin paso 2']]) {
+    assert.deepEqual(
+      ownerChoice({ ...itemBase, events: [made1, ask1, { id: 'e3', kind: 'commented', actor: 'owner', answers: 'e2', text }] }, q1, b1, undefined),
+      { eventId: 'e3', body: text },
+      label
+    )
   }
 
   // Two distinct >150-char options colliding on truncated button -> rejected, never guesses
@@ -618,7 +643,7 @@ test('panel responder racing while bot.refresh reads items neither duplicates re
       ['orchestration', 'reply', '--id', 'msg_beta', '--body', 'Hoy', '--json', '--full']
     ])
     assert.equal(notes(env).length, 1)
-    assert.match(notes(env)[0].body ?? '', /'respondida'/)
+    assert.match(notes(env)[0].body ?? '', /Esta pregunta ya se contestó desde otro lado./)
   } finally {
     resumeBotIo()
     await worker.deactivate()
@@ -641,13 +666,19 @@ test('worker restart reconciles enviando with item and respondiendo against conf
     ...fixture.beta, questions: [],
     conflicts: [{ ...betaQuestion, answers: [{ text: 'Hoy', origin: 'supervisor' }, { text: 'Mañana', origin: 'tab' }] }]
   }, 'beta')
-  env.botResponses({ 'page:': page(itemAlpha), 'chat:home:page:': page(itemAlpha), 'item:9': { result: itemAlpha }, 'item:10': { result: itemBeta } })
+  env.botResponses({ 'page:': page(itemAlpha), 'chat:home:page:': page(itemAlpha), 'item:9': { result: itemAlpha }, 'item:10': { result: itemBeta }, send: sendOk })
   const worker = await mountStarted(fixtureWorker(env.root), { host: env.host })
   try {
     const view = await readAfterBotRefresh(worker)
     assert.deepEqual(env.readCommands(), [['orchestration', 'reply', '--id', 'msg_alpha', '--body', 'a) CSV', '--json', '--full']])
     assert.equal(forwards(env).length, 0)
     assert.ok(view.bot?.pending.some(row => row.msgId === 'msg_beta' && row.state === 'respuesta_sin_confirmar' && row.reason === 'conflicto'))
+    await refreshBotCycle(worker)
+    const warnings = notes(env)
+    assert.equal(warnings.length, 1)
+    assert.equal(warnings[0].args[7], '10')
+    assert.ok(warnings[0].args.includes('Avisar en ítem'))
+    assert.ok(warnings[0].body?.includes('No se sabe si tu respuesta le llegó a ' + betaQuestion.orchestrator + '. No se volvió a mandar: fijate en su pestaña.'))
   } finally {
     await worker.deactivate()
     env.cleanup()
@@ -668,6 +699,7 @@ test('show pagination past 50 events catches a late edited event and refuses to 
   const itemHeader = { number: 9, chat: { id: 'home' }, status: 'needs_you', description: brief.description, lastEventId: 'e58' }
   const env = setupEnv({ storage: { 'bot:sent:msg_alpha': markFor(alphaQuestion, { item: 9 }) } })
   env.botResponses({
+    send: sendOk,
     'item:9': { result: { item: itemHeader, events: events.slice(0, 50) } },
     'item:9:e50': { result: { item: itemHeader, events: events.slice(50) } },
     'item:9:e58': { result: { item: itemHeader, events: [] } }
@@ -677,6 +709,11 @@ test('show pagination past 50 events catches a late edited event and refuses to 
     const view = await readAfterBotRefresh(worker)
     assert.equal(env.readCommands().length, 0)
     assert.deepEqual(view.bot?.pending, [{ msgId: 'msg_alpha', state: 'rechazada', reason: 'opcion_invalida' }])
+    const warnings = notes(env)
+    assert.equal(warnings.length, 1)
+    assert.equal(warnings[0].args[7], '9')
+    assert.ok(warnings[0].args.includes('Reabrir ítem'))
+    assert.ok(warnings[0].body?.includes('Este ítem se publicó distinto de la pregunta y no puede llevar tu respuesta. Contestá en la pestaña de ' + alphaQuestion.orchestrator + '.'))
   } finally {
     await worker.deactivate()
     env.cleanup()

@@ -442,7 +442,8 @@ def questions(messages, replies, registrations, excluded_runs, fallen, senders, 
         reason = excluded_runs.get(run_id)
         if reason is None and msg_id.casefold() in replaced:
             reason = "replaced"
-        if reason is None and run_id is None and terminal is None:
+        # Un aviso (`_CUERPO_AVISO_ORCA` de `guardia`) no lo aplica nadie: cerrarlo por falta de pestaña lo ocultaría.
+        if reason is None and run_id is None and terminal is None and options != ["a) Visto"]:
             reason = "missing_tab"
         if reason is not None or len(answers_by_label) <= 1:
             if answers_by_label:
@@ -582,6 +583,108 @@ def open_status(live, has_sessions):
     return "vivo" if live else "posible traspaso" if has_sessions else "sin sesiones y sin cierre"
 
 
+_CMD_CHECK_RE = re.compile(r"→\s*(?:exit\s+\d+\b|(?:pasa|falla|previa)\b)")
+_FALLO_EN_OTRAS_RE = re.compile(
+    r"[^→]*→\s*(?:fall(?:a|o|ó)\b|fail(?:s|ed)?\b|exit\s*[=:]?\s*-?0*[1-9]\d*\b(?!\s+\(esperado\)))",
+    re.IGNORECASE,
+)
+_CHECK_RESULT_RE = re.compile(
+    r"→\s*(?:exit\s+(?P<exit>\d+(?:(?:\s*/\s*|,\s*exit\s+)\d+)*)\b"
+    r"(?:(?P<esperado>\s+\(esperado\))|(?P<falla>\s*·\s*(?:FALLA|falla)\b))?"
+    r"|(?P<palabra>pasa|falla|previa)\b)"
+)
+_LINEA_REPO_RE = re.compile(r"repo\s+[^·→]+\s·\scommit\s+[0-9a-fA-F]{40}")
+_MARCA_LISTA_RE = re.compile(r"^(?:(?:[-*]|\d+\.)\s+)+")
+_ENTRE_BACKTICKS_RE = re.compile(r"`([^`]*)`")
+_REVIEW_VERDICT_RE = re.compile(r"→\s*(?:no cumple|no verificable|cumple)\b")
+_QUOTED_SPAN_RE = re.compile(r'"[^"]*"|«[^»]*»|`[^`]*`')
+_BLOCKING_VERDICT_TEXT_RE = re.compile(r"\bno\s+(?:cumple|verificable)\b", re.IGNORECASE)
+
+
+def _has_unquoted_blocking_verdict(linea: str) -> bool:
+    sin_citas = _QUOTED_SPAN_RE.sub(" ", linea)
+    return bool(_BLOCKING_VERDICT_TEXT_RE.search(sin_citas))
+
+
+def _prefijo_con_veredicto(linea: str) -> bool:
+    """Una línea `nota:` o `Revisión:` cuenta si trae un veredicto, también citado tras una flecha."""
+    _, flecha, tras = linea.replace("->", "→").partition("→")
+    return _has_unquoted_blocking_verdict(linea) or bool(
+        flecha and (linea.startswith("Revisión:") or _BLOCKING_VERDICT_TEXT_RE.search(tras)))
+
+
+def _sin_backticks(texto: str) -> str:
+    """Quita las comillas invertidas que envuelven todo el texto."""
+    m = _ENTRE_BACKTICKS_RE.fullmatch(texto)
+    return m.group(1).strip() if m else texto
+
+
+def _normalizar_chequeo(linea: str) -> str:
+    """Lleva las formas admitidas de una línea de chequeo a `<comando> → <resultado>`."""
+    return _sin_backticks(_MARCA_LISTA_RE.sub("", linea.replace("->", "→")))
+
+
+def _fin_parentesis(texto: str, desde: int) -> int:
+    """Fin del paréntesis que empieza en `desde` (tras espacios); `desde` si no hay o no cierra."""
+    m = re.compile(r"\s*\(").match(texto, desde)
+    if not m:
+        return desde
+    abiertos = 0
+    for pos in range(m.end() - 1, len(texto)):
+        abiertos += {"(": 1, ")": -1}.get(texto[pos], 0)
+        if not abiertos:
+            return pos + 1
+    return desde
+
+
+def _anotar_chequeo(linea: str, original: str, idx: int, fallidos: dict) -> bool:
+    """Anota los resultados de un chequeo en `fallidos`; False si solo aparecen citados."""
+    # Se tapan las citas sin mover posiciones, para que la clave salga de la línea sin tapar.
+    sin_citas = _QUOTED_SPAN_RE.sub(lambda m: " " * len(m.group()), linea)
+    hubo = False
+    fin_evidencia = 0
+    for m in _CHECK_RESULT_RE.finditer(sin_citas):
+        # Una flecha dentro del paréntesis que sigue a un resultado es evidencia, no otro chequeo.
+        if m.start() < fin_evidencia:
+            continue
+        hubo = True
+        fin_evidencia = _fin_parentesis(sin_citas, m.end())
+        clave = _sin_backticks(linea[:m.start()].strip()) or idx
+        codigos, palabra = m.group("exit"), m.group("palabra")
+        distinto_de_cero = bool(codigos) and any(unicodedata.decimal(c, 0) for c in codigos)
+        if palabra == "falla" or m.group("falla") or (distinto_de_cero and not m.group("esperado")):
+            fallidos[clave] = original
+        elif palabra != "previa":
+            fallidos.pop(clave, None)
+    return hubo
+
+
+def leer_chequeos(cuerpo):
+    """Lee los chequeos de las líneas `(número, texto sin espacios)` del cuerpo de una prueba final.
+
+    Devuelve si hubo chequeos, los fallidos y el resto como `(número, texto, tras «Revisión de cierre»)`.
+    """
+    fallidos, otras = {}, []
+    hay_chequeos = en_bloque_revision = False
+    for idx, linea in cuerpo:
+        if _LINEA_REPO_RE.fullmatch(linea):
+            continue
+        if re.match(r"^Revisi[oó]n de cierre\b", linea, re.IGNORECASE):
+            en_bloque_revision = True
+            continue
+        con_prefijo = linea.startswith(("nota:", "Revisión:"))
+        if con_prefijo and not _prefijo_con_veredicto(linea):
+            continue
+        if linea.startswith(("deuda ·", "causa:", "Verificación previa:", "Deuda:")):
+            continue
+        chequeo = _normalizar_chequeo(linea)
+        if not con_prefijo and _CMD_CHECK_RE.search(chequeo) and not _REVIEW_VERDICT_RE.search(chequeo) and not _has_unquoted_blocking_verdict(linea):
+            hay_chequeos = _anotar_chequeo(chequeo, linea, idx, fallidos) or hay_chequeos
+            continue
+        otras.append((idx, linea, en_bloque_revision))
+    return hay_chequeos, fallidos, otras
+
+
 def task_status(tasks, closure, live, has_sessions):
     if tasks is None:
         state = ("abandonado" if closure and closure["body"].startswith("resultado: abandonado")
@@ -625,9 +728,13 @@ def task_status(tasks, closure, live, has_sessions):
         else:
             heading, *checks = body.splitlines()
             match = re.fullmatch(r"prueba final: aprueba · commit ([a-fA-F0-9]+)", heading)
-            if (outcome == "terminado" and commit.strip() and match
-                    and any(line.strip() for line in checks)
-                    and match[1].startswith(commit.strip())):
+            hubo, fallidos, otras = leer_chequeos(
+                [(idx, line.strip()) for idx, line in enumerate(checks, 2) if line.strip()])
+            fallo_en_otras = any(
+                _FALLO_EN_OTRAS_RE.match(_QUOTED_SPAN_RE.sub(" ", linea.replace("->", "→")))
+                for _, linea, _ in otras)
+            if (outcome == "terminado" and commit.strip() and match and hubo and not fallidos
+                    and not fallo_en_otras and match[1].startswith(commit.strip())):
                 status = "terminado"
     return progress, status, blocked
 
@@ -660,14 +767,22 @@ def main_agent(agent):
     return main if isinstance(main, dict) else {}
 
 
+def orca_seconds(value):
+    """Una hora de Orca (milisegundos) en segundos, o None si falta o es imposible."""
+    # Fuera del rango (incluye NaN) la división o la fecha fallan y cae todo el resumen.
+    if isinstance(value, (int, float)) and 0 <= value < 253402300800000:
+        return value / 1000
+    return None
+
+
 def agent_activity(agent):
     """Si está trabajando y desde cuándo está quieto (segundos, o None si Orca no lo dice)."""
     main = main_agent(agent)
     working = (main.get("state") or agent.get("state")) == "working"
     # Las dos horas pueden diferir por horas; vale la más reciente. Sin ninguna no se puede
     # fechar un motivo y no se muestra.
-    since = [value / 1000 for value in (main.get("stateStartedAt"), agent.get("stateStartedAt"))
-             if isinstance(value, (int, float))]
+    since = [seconds for value in (main.get("stateStartedAt"), agent.get("stateStartedAt"))
+             if (seconds := orca_seconds(value)) is not None]
     return working, max(since, default=None)
 
 
@@ -794,11 +909,12 @@ def auto_mode_blocked(screen):
         if terminal["source"] != "screen":
             return None
         rows = [row for row in terminal["tail"] if row.strip()]
-        text = " ".join(" ".join(rows[-15:]).split())
+        # Sin espacios: una pestaña angosta parte palabras entre dos filas.
+        text = "".join("".join(rows[-15:]).split())
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
         return None
     # Tiene que estar abajo de todo: una charla que lo cita tiene el prompt debajo.
-    return text.endswith("esc to cancel") and AUTO_MODE_TITLE in text
+    return text.endswith("esctocancel") and "".join(AUTO_MODE_TITLE.split()) in text
 
 
 def unsent_question(handle, agent):
@@ -818,12 +934,52 @@ def unsent_question(handle, agent):
     if not data["aviso"]:
         return None, None
     if agent:
-        started = main_agent(agent).get("stateStartedAt", agent.get("stateStartedAt"))
+        started = orca_seconds(main_agent(agent).get("stateStartedAt", agent.get("stateStartedAt")))
         # Si volvió a quedar quieta bastante después del aviso, la pestaña siguió trabajando.
-        if agent_activity(agent)[0] or (isinstance(started, (int, float))
-                                        and started / 1000 > at + WAIT_MARGIN_SECONDS):
+        if agent_activity(agent)[0] or (started is not None and started > at + WAIT_MARGIN_SECONDS):
             return None, None
     return at, None
+
+
+# Lista cerrada: del comando solo salen el programa, si pasa el filtro, y uno de estos subcomandos.
+SHOWN_SUBCOMMANDS = {
+    "git": {"add", "apply", "branch", "checkout", "cherry-pick", "clean", "clone", "commit", "fetch", "merge", "pull",
+            "push", "rebase", "reset", "restore", "revert", "rm", "stash", "switch", "tag", "worktree"},
+    "gh": {"api", "auth", "gist", "issue", "pr", "release", "repo", "run", "secret", "workflow"},
+    "orca": {"automations", "file", "orchestration", "plugin", "repo", "terminal", "worktree"},
+    "claude": {"auth", "install", "mcp", "plugin", "plugins", "purge", "rm", "stop", "update"},
+}
+# Un `cd` inicial tapa el programa; `rtk` lo antepone un hook.
+_COMMAND_LEAD = re.compile(r"""\s*(?:cd[ \t]+(?:"[^"$`\\\n]*"|'[^'\n]*'|[\w./~@+-]+)[ \t]*(?:&&|;)\s*)?(?:rtk[ \t]+(?:bypass(?:[ \t]+|(?=[ \t]*(?:\n|$))))?)?""")
+# Filtro por forma, no una garantía: descarta lo que no parece un nombre de programa.
+_PROGRAM = re.compile(r"(?=[^a-z]*[a-z])(?!(?:sk|pk|rk|glpat|xox[a-z])-)(?!(?:\D*\d){4})[a-z0-9][a-z0-9.+-]{0,19}")
+_NOT_PROGRAMS = {"case", "cd", "export", "for", "if", "until", "while"}
+_TOOL_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,63}")
+TOOL_REQUESTS = {"Edit": "editar un archivo", "Write": "editar un archivo", "NotebookEdit": "editar un archivo",
+                 "Read": "leer un archivo", "WebFetch": "abrir una página web"}
+
+
+def command_request(command):
+    """«correr <programa> [subcomando]»; ante la duda, sin nombrar nada."""
+    if isinstance(command, str):
+        rest = command[_COMMAND_LEAD.match(command).end():]
+        words = rest.split("\n", 1)[0].split()
+        if words and _PROGRAM.fullmatch(words[0]) and words[0] not in _NOT_PROGRAMS:
+            program, subcommand = words[0], words[1:2]
+            if subcommand and subcommand[0] in SHOWN_SUBCOMMANDS.get(program, ()):
+                return f"correr {program} {subcommand[0]}"
+            return f"correr {program}"
+    return "correr un comando"
+
+
+def permission_request(agent):
+    """Lo que completa «Pide permiso para …», o None. No sale de `message`, que trae el comando entero."""
+    tool = agent.get("toolName")
+    if not isinstance(tool, str) or not _TOOL_NAME.fullmatch(tool):
+        return None
+    if tool == "Bash":
+        return command_request(agent.get("toolInput"))
+    return TOOL_REQUESTS.get(tool, f"usar {tool}")
 
 
 def tab_notices(tabs, without_screen, screen):
@@ -850,6 +1006,9 @@ def tab_notices(tabs, without_screen, screen):
         # Orca no dice cuándo apareció un cartel: vale su última quietud o, sin ella, la lectura.
         moment = _ahora_utc() if since is None else datetime.fromtimestamp(since, timezone.utc)
         rows.append(dict(terminal=handle, name=name, kind=kind, since=moment.strftime("%Y-%m-%dT%H:%M:%SZ")))
+        pide = permission_request(agent) if kind == "permiso" else None
+        if pide:
+            rows[-1]["pide"] = pide
     return rows, unread, file_code
 
 
@@ -1232,7 +1391,11 @@ def _snapshot(executor, pregunta=None):
     mail = inbox()
     messages = [msg for msg in mail if msg["to_handle"] == f"run:{supervisor}"]
     registered, closed, latest, senders, mixed, invalid, _, _ = identify(messages)
-    global_registered, global_closures, _, global_senders, _, _, latest_alta, _ = identify(mail)
+    global_registered, global_closures, _, global_senders, _, global_invalid, latest_alta, _ = identify(mail)
+    unregistered = {row["msg_id"] for row in global_invalid if row["code"] == "invalid_registration"}
+    # Todas, no solo la última de cada run: uno que pasó por una pestaña y se traspasó también la dejó ocupada.
+    altas = [(fields(msg["body"])["run"], msg) for msg in mail
+             if msg["subject"].startswith("alta: ") and msg["id"] not in unregistered]
     historical_closures = defaultdict(list)
     for msg in messages:
         kind, _, intent = msg["subject"].partition(": ")
@@ -1259,10 +1422,7 @@ def _snapshot(executor, pregunta=None):
         if need_run_state:
             intent, path, data, alta = registered[target_run]
             closure = global_closures.get(target_run)
-            if is_archived(intent, path, data, root):
-                excluded_runs.setdefault(target_run, "archived")
-                need_run_state = False
-            elif closure is not None and order(closure) > order(alta):
+            if closure is not None and order(closure) > order(alta):
                 excluded_runs.setdefault(target_run, "closed")
                 need_run_state = False
         need_terminals = target is not None
@@ -1270,6 +1430,9 @@ def _snapshot(executor, pregunta=None):
     live_handles, terminals, existing_terminals = set(), {}, {}
     temporary = Counter()
     sleeping_handles, panes = set(), {}
+    without_identity = {}
+    # Un Orca viejo no manda `agentIdentity` en ninguna fila: ahí la falta no dice nada.
+    reports_identity = any(row.get("agentIdentity") for row in terminal_rows)
     for row in terminal_rows:
         path = Path(row["worktreePath"]).resolve() if row.get("worktreePath") else None
         title = row.get("title")
@@ -1286,6 +1449,8 @@ def _snapshot(executor, pregunta=None):
                 sleeping_handles.add(row["handle"])
             if isinstance(row.get("tabId"), str) and isinstance(row.get("leafId"), str):
                 panes[f"{row['tabId']}:{row['leafId']}"] = row["handle"]
+                if reports_identity and row.get("ptyId") and not row.get("agentIdentity"):
+                    without_identity[row["handle"]] = f"{row['tabId']}:{row['leafId']}"
             live_handles.add(row["handle"])
             if path:
                 terminals[row["handle"]] = path
@@ -1328,11 +1493,13 @@ def _snapshot(executor, pregunta=None):
     seen = {}
     quiet = []
     archived_tabs = []
+    still_asking = set()
     fall_cutoff = datetime.now(timezone.utc) - timedelta(days=7)
     active = {latest[run_id] for run_id in registered.keys() - closed.keys()}
     active_paths = {registered[run_id][1] for run_id in registered.keys() - closed.keys()}
     intent_counts = Counter(value[0] for value in registered.values())
     unreadable = set()
+    shells = set()
     screen = cache(read_screen)
     run_items = ([(target_run, registered[target_run])] if need_run_state else []) if pregunta is not None else sorted(registered.items())
     task_lists = {
@@ -1352,28 +1519,55 @@ def _snapshot(executor, pregunta=None):
         closure = global_closures.get(run_id)
         archived = is_archived(intent, path, data, root)
         paused = is_intent_paused(intent, root.name, paused_slugs)
-        if archived:
-            excluded_runs.setdefault(run_id, "archived")
-        elif closure is not None and order(closure) > order(alta):
+        # `closed` y `fallen` van antes que `archived`: sus preguntas no vuelven aunque la pestaña siga abierta.
+        if closure is not None and order(closure) > order(alta):
             excluded_runs.setdefault(run_id, "closed")
         if tasks is None and not paused:
             excluded_runs.setdefault(run_id, "fallen")
+        if archived:
+            excluded_runs.setdefault(run_id, "archived")
+        # Waking a tab changes its handle but not its pane, and it can sleep again without a new alta.
+        tab, pane = terminal, alta.get("sender_pane_key")
+        if tab not in live_handles and isinstance(pane, str):
+            tab = panes.get(pane)
+        def no_agent(folder):
+            there = worktrees.get(folder)
+            return (tab in without_identity and there is not None and isinstance(there.get("agents"), list)
+                    and not tab_agent(there, without_identity[tab]))
+
+        def from_tab(msg):
+            sent = msg.get("sender_pane_key")
+            return tab in (msg["from_handle"], panes.get(sent) if isinstance(sent, str) else None)
+
+        later = [(value, folder, msg) for other, (value, folder, _, msg) in global_registered.items()
+                 if other != run_id and order(msg) > order(alta)]
+        # Si Orca no pudo reanudar la conversación, en la pestaña del alta queda una shell.
+        dead_tab = path in paths and terminals.get(tab) == path and no_agent(path)
+        if dead_tab:
+            live = False
+        # Una pregunta abierta de un archivado (p. ej. el permiso para integrar) se conserva mientras la pestaña siga
+        # con este run y con agente, esté en la carpeta que esté.
+        if (excluded_runs.get(run_id) == "archived" and tab in live_handles
+                and not no_agent(terminals.get(tab))
+                and not any(other != run_id and order(msg) > order(global_registered[run_id][3]) and from_tab(msg)
+                            for other, msg in altas)):
+            still_asking.add(run_id)
+        # Ante la duda (sin `agents`, o con un alta más nueva) no se da por caído: retomarlo abriría dos sesiones.
+        shell = (dead_tab and run_id not in excluded_runs and latest_alta[run_id] == alta
+                 and not any(value == intent and folder == path or from_tab(msg) for value, folder, msg in later))
+        if shell:
+            shells.add(tab)
+            has_sessions = False
         progress, status, blocks = task_status(tasks, closed.get(run_id), live, has_sessions)
         effort = "medium" if re.match(r"\d+/\d+", progress) else "high"
         row = dict(run=run_id, intent=intent, msg_id=alta["id"], created_at=alta["created_at"],
                    questions=[], session=session, profile=profile, worktree=str(path), effort=effort,
                    status=tree.get("status") if tree else None)
-        # Waking a tab changes its handle but not its pane, and it can sleep again without a new alta.
-        tab, pane = terminal, alta.get("sender_pane_key")
-        if tab not in live_handles and isinstance(pane, str):
-            tab = panes.get(pane)
-        own_tab = (path in paths and terminals.get(tab) == path and latest_alta[run_id] == alta
+        own_tab = (not shell and path in paths and terminals.get(tab) == path and latest_alta[run_id] == alta
                    # Dos orquestadores despiertos comparten intent y carpeta: el alta nueva solo tapa a la vieja si
                    # salió de su misma pestaña o la vieja duerme.
-                   and not any(other != run_id and value == intent and folder == path and order(msg) > order(alta)
-                               and (tab in sleeping_handles
-                                    or tab in (msg["from_handle"], panes.get(msg.get("sender_pane_key"))))
-                               for other, (value, folder, _, msg) in global_registered.items()))
+                   and not any(value == intent and folder == path and (tab in sleeping_handles or from_tab(msg))
+                               for value, folder, msg in later))
         listed = None
         current = run_id not in excluded_runs and own_tab
         # Archivar no es cerrar: hasta su `cierre` la pestaña sigue en el flujo y puede tener un aviso.
@@ -1386,7 +1580,7 @@ def _snapshot(executor, pregunta=None):
             report["dormidas"].append(listed)
         # A paused job without its registered tab is suspended even if other terminals use its folder.
         elif (run_id not in excluded_runs and
-                (open_status(alta["from_handle"] in live_handles, has_sessions) == "sin sesiones y sin cierre"
+                (shell or open_status(alta["from_handle"] in live_handles, has_sessions) == "sin sesiones y sin cierre"
                  or paused and alta["from_handle"] not in live_handles)):
             # Legacy handoffs could close without registering the new handle.
             verified_close = intent_counts[intent] == 1 and any(
@@ -1396,13 +1590,12 @@ def _snapshot(executor, pregunta=None):
             if verified_close:
                 excluded_runs[run_id] = "closed"
             # A newer alta may be a resume; only its own registration can diagnose a fall.
-            elif latest_alta[run_id] == alta and (paused or
+            elif latest_alta[run_id] == alta and (paused or shell or
                 datetime.fromisoformat(alta["created_at"].replace("Z", "+00:00")) > fall_cutoff
             ):
                 # Un intent pausado no está caído: sus preguntas siguen abiertas en la lista común.
                 if paused:
-                    replaced = any(other != run_id and value == intent and folder == path and order(msg) > order(alta)
-                                   for other, (value, folder, _, msg) in global_registered.items())
+                    replaced = any(value == intent and folder == path for value, folder, _ in later)
                     if tasks is not None and not replaced:
                         listed = row
                         report["suspendidos"].append(row)
@@ -1468,8 +1661,9 @@ def _snapshot(executor, pregunta=None):
     ]
     report["unarchived_features"] = sorted(set(report["unarchived_features"]))
     unread, orphans = set(), []
+    silenced = {run_id: reason for run_id, reason in excluded_runs.items() if run_id not in still_asking}
     report["questions"], report["conflicts"], report["closed_questions"] = questions(
-        messages, mail, registered, excluded_runs, fallen, senders, live_handles, root.name, supervisor_handle, pregunta,
+        messages, mail, registered, silenced, fallen, senders, live_handles - shells, root.name, supervisor_handle, pregunta,
         unread=unread, orphans=orphans,
     )
     # An orchestrator that woke without a new alta keeps its pane: the watcher needs its current tab.
@@ -1477,7 +1671,8 @@ def _snapshot(executor, pregunta=None):
         if "free_text" in question and question["run"] in registered:
             _, path, _, alta = registered[question["run"]]
             pane = alta.get("sender_pane_key")
-            if alta["from_handle"] not in live_handles and isinstance(pane, str) and terminals.get(panes.get(pane)) == path:
+            if (alta["from_handle"] not in live_handles and isinstance(pane, str) and panes.get(pane) not in shells
+                    and terminals.get(panes.get(pane)) == path):
                 question["terminal"] = panes[pane]
     position = {msg["id"]: index for index, msg in enumerate(messages)}
     handle_panes = {handle: pane for pane, handle in panes.items()}

@@ -3,6 +3,7 @@ import json
 from datetime import datetime, timedelta, timezone
 import os
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import sys
@@ -10,6 +11,10 @@ import tempfile
 import time
 import unittest
 
+
+# Sin `__pycache__` junto a los scripts cargados, ni desde acá ni desde sus subprocesos.
+sys.dont_write_bytecode = True
+os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 
 TESTS = Path(__file__).resolve().parent
 ESTADO = TESTS.parent / "skills/supervisar/scripts/estado"
@@ -1243,6 +1248,8 @@ class EstadoTest(unittest.TestCase):
 
     def test_questions_from_archived_intent_are_excluded(self):
         self.archive("export")
+        self.local_fixtures()
+        self.edit_fixture("terminal-list.json", lambda result: result["terminals"].pop(0))
         output = self.estado("--json")
         self.assertEqual(output.returncode, 0, output.stderr)
         report = json.loads(output.stdout)
@@ -2416,11 +2423,12 @@ class EstadoTest(unittest.TestCase):
         with self.subTest("archivada"):
             self.setUp()
             self.archive("export")
-            single = self.assert_pregunta_matches_full("msg_oldest", task_runs=[],
-                                                       expect_worktrees=False, expect_terminals=True)
+            self.local_fixtures()
+            self.edit_fixture("terminal-list.json", lambda result: result["terminals"].pop(0))
+            single = self.assert_pregunta_matches_full("msg_oldest", task_runs=["run_export"])
             self.assertEqual(single["closed_questions"]["msg_oldest"], {
                 "reason": "archived", "answers": [],
-                "terminal": "term_new", "created_at": fixture_stamp("12:02:00"), "question": "¿Qué formato?",
+                "terminal": None, "created_at": fixture_stamp("12:02:00"), "question": "¿Qué formato?",
             })
 
         with self.subTest("caida"):
@@ -3244,6 +3252,32 @@ class EstadoTest(unittest.TestCase):
                     {"terminal": "term_new", "name": "orq-export", "kind": "auto_mode",
                      "since": "2026-01-02T13:00:00Z"}])
 
+    def test_una_hora_imposible_de_orca_conserva_el_aviso_sin_mandar(self):
+        self.tab_file()
+        for name, value in (("enorme", 1e30), ("negativa", -1e30), ("nan", float("nan")), ("entero", 10 ** 400)):
+            with self.subTest(name):
+                row = self.agent()
+                row["stateStartedAt"] = row["mainAgent"]["stateStartedAt"] = value
+                self.waiting_fixtures(agents=[row])
+                self.assertEqual([r["terminal"] for r in self.tab_notices()], ["term_new"])
+
+    def test_avisos_auto_mode_con_una_palabra_partida_entre_dos_filas(self):
+        rows = [row[i:i + 50] for row in self.AUTO_MODE for i in range(0, len(row), 50)]
+        self.waiting_fixtures()
+        self.screen(rows)
+        self.assertEqual(self.kinds(), [("term_new", "auto_mode")])
+
+    def test_una_hora_imposible_de_orca_se_ignora(self):
+        for name, value in (("enorme", 1e30), ("negativa", -1e30), ("nan", float("nan")), ("entero", 10 ** 400)):
+            with self.subTest(name):
+                row = self.agent()
+                row["stateStartedAt"] = row["mainAgent"]["stateStartedAt"] = value
+                self.waiting_fixtures(agents=[row], answered=False)
+                self.screen(self.AUTO_MODE)
+                report, _ = self._json_report()
+                self.assertEqual([r["terminal"] for r in report["avisos_pestana"]], ["term_new"])
+                self.assertEqual([r["run"] for r in report["en_espera"]], ["run_export"])
+
     def test_avisos_una_charla_que_cita_el_cartel_no_avisa(self):
         below = ["─" * 40, "❯ ", "─" * 40, "  ? for shortcuts"]
         far = [self.AUTO_MODE[0], *[f"fila {n}" for n in range(15)], "  esc to cancel"]
@@ -3373,6 +3407,78 @@ class EstadoTest(unittest.TestCase):
         archived.mkdir(parents=True)
         (archived / "intent.md").write_text("archivado\n")
 
+    def shown_as_open(self, task_runs=("run_export",)):
+        report, _ = self._json_report()
+        self.assertIn("msg_oldest", [row["msg_id"] for row in report["questions"]])
+        self.assertNotIn("msg_oldest", report["closed_questions"])
+        self.assert_pregunta_matches_full("msg_oldest", task_runs=list(task_runs))
+
+    def edit_fixture(self, name, change):
+        path = self.repo / "fixtures/orca" / name
+        payload = json.loads(path.read_text())
+        change(payload["result"])
+        path.write_text(json.dumps(payload))
+
+    def test_archivado_con_la_pestana_abierta_conserva_la_pregunta(self):
+        for where in ("sin commitear en el worktree", "commiteado en la rama"):
+            with self.subTest(where):
+                self.setUp()
+                archived = self.repo / "export/intent/archivo/export"
+                archived.mkdir(parents=True)
+                (archived / "intent.md").write_text("archivado\n")
+                if where == "commiteado en la rama":
+                    for args in (["add", "-A", "intent"], ["commit", "-qm", "archive"]):
+                        subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.test",
+                                        *args], cwd=self.repo / "export", check=True)
+                self.shown_as_open()
+
+    def test_archivado_con_la_pestana_dormida_conserva_la_pregunta(self):
+        self.waiting_fixtures(answered=False, dormant=True)
+        self.archive_export()
+        self.shown_as_open()
+
+    def test_archivado_con_la_pestana_en_otro_worktree_conserva_la_pregunta(self):
+        self.waiting_fixtures(answered=False)
+        self.edit_fixture("terminal-list.json",
+                          lambda result: result["terminals"][0].update(worktreePath="$REPO/legacy"))
+        self.archive_export()
+        self.shown_as_open()
+
+    def test_archivado_no_devuelve_preguntas_que_nadie_espera(self):
+        def message(name, subject, body="", sender="term_new"):
+            return dict(id=name, created_at="2026-01-02T12:30:00Z", subject=subject, body=body, from_handle=sender)
+
+        close = message("msg_close_export", "cierre: intent/export/intent.md", "resultado: abandonado · ya no")
+
+        def without_agent():
+            self.waiting_fixtures(answered=False, agents=[])
+            self.edit_fixture("terminal-list.json",
+                              lambda result: result["terminals"][1].update(agentIdentity="claude"))
+
+        cases = (
+            ("contestada", "answered", lambda: self.add_to_inbox(
+                message("msg_answer", "decisión: msg_oldest", "a) CSV"))),
+            ("anulada", "resolved", lambda: self.add_to_inbox(
+                message("msg_void", "decisión: msg_oldest", "anulada: ya no hace falta"))),
+            ("reemplazada", "replaced", lambda: self.add_to_inbox(
+                message("msg_new", "pregunta: ¿Otra? · reemplaza a msg_oldest", "opciones: a) sí"))),
+            ("con cierre", "closed", lambda: self.add_to_inbox(close)),
+            ("con cierre en otro supervisor", "closed", lambda: self.add_to_inbox(close, inbox="run_other")),
+            ("sin pestaña", "archived", lambda: self.edit_fixture(
+                "terminal-list.json", lambda result: result["terminals"].pop(0))),
+            ("pestaña sin agente", "archived", without_agent),
+            ("run que Orca no tiene", "fallen", lambda: self.env.update(FIXTURE_UNKNOWN_RUN="run_export")),
+        )
+        for name, reason, arrange in cases:
+            with self.subTest(name):
+                self.setUp()
+                self.waiting_fixtures(answered=False)
+                self.archive_export()
+                arrange()
+                report, _ = self._json_report()
+                self.assertNotIn("msg_oldest", [row["msg_id"] for row in report["questions"]])
+                self.assertEqual(report["closed_questions"]["msg_oldest"]["reason"], reason)
+
     def test_avisos_de_un_archivado_sin_cierre(self):
         self.waiting_fixtures()
         self.tab_file()
@@ -3392,7 +3498,7 @@ class EstadoTest(unittest.TestCase):
         self.assertTrue(report.pop("avisos_pestana"))
         self.assertEqual(report, without)
         self.assertNotIn("en_espera", report)
-        self.assertNotIn("run_export", [row["run"] for row in report["questions"]])
+        self.assertIn("run_export", [row["run"] for row in report["questions"]])
 
     def test_avisos_dos_motivos_dan_una_fila_y_gana_el_cartel(self):
         self.tab_file()
@@ -3488,6 +3594,391 @@ class EstadoTest(unittest.TestCase):
             "reason": "answered", "answers": ["Sí"], "origin": "other",
             "terminal": "term_new", "created_at": fixture_stamp("12:03:00"), "question": "¿Se publica?",
         })
+
+
+    def test_avisos_permiso_dice_que_pide(self):
+        cases = [
+            ("Bash", "git push origin rama", "correr git push"),
+            ("Bash", "cd /ruta/x && git push", "correr git push"),
+            ("Bash", "cd '/una ruta'; gh pr create --fill", "correr gh pr"),
+            ("Bash", "cd /x && rtk orca plugin update id", "correr orca plugin"),
+            ("Bash", "rtk bypass git commit -m x", "correr git commit"),
+            ("Bash", "claude plugin update x", "correr claude plugin"),
+            ("Bash", "claude arreglalo", "correr claude"),
+            ("Bash", "git status", "correr git"),
+            ("Bash", "git -C ruta push", "correr git"),
+            ("Bash", "git\npush", "correr git"),
+            ("Bash", "npm install paquete", "correr npm"),
+            ("Bash", "python3.12 x.py", "correr python3.12"),
+            ("Bash", "X=1 make", "correr un comando"),
+            ("Bash", "export X=1", "correr un comando"),
+            ("Bash", "./script.sh", "correr un comando"),
+            ("Bash", "/usr/bin/env x", "correr un comando"),
+            ("Bash", "'git' push", "correr un comando"),
+            ("Bash", "$EDITOR x", "correr un comando"),
+            ("Bash", "(cd x && ls)", "correr un comando"),
+            ("Bash", "cd x || exit", "correr un comando"),
+            ("Bash", "cd $(secreto) && ls", "correr un comando"),
+            ("Bash", "for x in a b; do ls; done", "correr un comando"),
+            ("Bash", "git;ls", "correr un comando"),
+            ("Bash", "", "correr un comando"),
+            ("Bash", None, "correr un comando"),
+            ("Bash", {"command": "git push"}, "correr un comando"),
+            ("Edit", "/ruta/x", "editar un archivo"),
+            ("Write", None, "editar un archivo"),
+            ("NotebookEdit", None, "editar un archivo"),
+            ("Read", "/ruta/x", "leer un archivo"),
+            ("WebFetch", "https://ejemplo.test", "abrir una página web"),
+            ("mcp__server__tool-name", {}, "usar mcp__server__tool-name"),
+            ("con espacios", None, None),
+            ("x" * 65, None, None),
+            (None, "git push", None),
+            (7, "git push", None),
+        ]
+        request = runpy.run_path(str(ESTADO))["permission_request"]
+        for tool, tool_input, expected in cases:
+            with self.subTest(tool=tool, tool_input=tool_input):
+                self.assertEqual(request(dict(toolName=tool, toolInput=tool_input)), expected)
+        self.assertIsNone(request({}))
+
+    def test_avisos_pide_llega_solo_en_el_permiso(self):
+        self.waiting_fixtures(agents=[dict(self.permission_agent(), toolName="Bash", toolInput="git push origin rama")])
+        row, = self.tab_notices()
+        self.assertEqual(row, {"terminal": "term_new", "name": "orq-export", "kind": "permiso",
+                               "since": "2026-01-02T13:00:00Z", "pide": "correr git push"})
+        self.assertNotIn("git push", self.estado().stdout)
+
+        self.waiting_fixtures(agents=[dict(self.agent(), toolName="Bash", toolInput="git push")])
+        self.tab_file()
+        row, = self.tab_notices()
+        self.assertEqual(row["kind"], "sin_mandar")
+        self.assertNotIn("pide", row)
+
+    def test_avisos_pide_no_deja_salir_nada_mas_del_comando(self):
+        secret = "s3cr3to9999"
+        key = "sk-" + "a1b2c3d4e5f6"
+        for command in (
+            f"CLAVE={secret} curl https://sitio.test/?token={secret}",
+            f"{secret}={secret} make",
+            f"{key} --flag",
+            f"ghp_{secret}",
+            f"AKIA{secret.upper()}",
+            "0f9e8d7c6b5a4f3e",
+            f"git {secret}",
+            f"claude {secret}",
+            f"git push https://{secret}@host.test/repo",
+            f"cd /ruta/{secret} && ls",
+            f"cd \"{secret}\"; ls",
+            f"ls; echo {secret}",
+            f"ls\necho {secret}",
+            f"# {secret}\nls",
+        ):
+            with self.subTest(command=command):
+                agent = dict(self.permission_agent(), toolName="Bash", toolInput=command)
+                agent["programStatus"]["message"] = f"approve Bash: {command} {secret}"
+                self.waiting_fixtures(agents=[agent])
+                for args in ((), ("--json",), ("--json", "--pregunta", "msg_oldest")):
+                    output = self.estado(*args)
+                    self.assertEqual(output.returncode, 0, output.stderr)
+                    for leaked in (secret, secret.upper(), key, "0f9e8d7c", "sitio.test", "/ruta/"):
+                        self.assertNotIn(leaked, output.stdout.replace(str(self.repo), "") + output.stderr)
+
+    def shell_fixtures(self, row=(), agents=(), other="claude", handle="term_new", pane=True, mail=()):
+        """La pestaña del alta de run_export en una fila de `terminal list`; `other` es la identidad de otra pestaña."""
+        fixtures = self.waiting_fixtures(agents=list(agents), answered=False, messages=mail)
+        path = fixtures / "terminal-list.json"
+        payload = json.loads(path.read_text())
+        rows = payload["result"]["terminals"]
+        tab = dict(handle=handle, worktreePath="$REPO/export", tabId="tab_alta", leafId="leaf_alta",
+                   ptyId="pty", connected=False, verdict="unverifiable")
+        tab.update(row)
+        rows[0] = tab
+        if other:
+            rows[1]["agentIdentity"] = other
+        path.write_text(json.dumps(payload))
+        if not pane:
+            inbox = fixtures / "orchestration-inbox-run_sup.json"
+            payload = json.loads(inbox.read_text())
+            for msg in payload["result"]["messages"]:
+                msg.pop("sender_pane_key", None)
+            inbox.write_text(json.dumps(payload))
+        return fixtures
+
+    def fallen(self, *args):
+        report, _ = self._json_report() if not args else (json.loads(self.estado("--json", *args).stdout), "")
+        return [row["run"] for row in report["caidos"]]
+
+    def test_caidos_por_shell_en_la_pestana_del_alta(self):
+        named = [self.agent()]
+        for name, row, agents, expected in (
+            ("dormida", dict(ptyId=None, connected=True, verdict="exited", agentIdentity="claude"), [], []),
+            ("despertando", dict(agentIdentity="claude"), [], []),
+            ("no reanudada", {}, [], ["run_export"]),
+            ("no reanudada, identidad null", dict(agentIdentity=None), [], ["run_export"]),
+            ("no reanudada, identidad vacía", dict(agentIdentity=""), [], ["run_export"]),
+            ("despierta sin foco", dict(agentIdentity="claude"), named, []),
+            # Solo dura los primeros 3 s, antes de que el agente mande su alta.
+            ("recién abierta, sin el campo", dict(connected=True, verdict="live"), [], ["run_export"]),
+            ("recién abierta", dict(connected=True, verdict="live", agentIdentity="claude"), named, []),
+            ("agents la nombra", {}, named, []),
+            ("agents nombra otra", {}, [self.agent(pane="tab_x:leaf_x")], ["run_export"]),
+            ("sin pane", dict(leafId=None), [], []),
+        ):
+            with self.subTest(name):
+                self.shell_fixtures(row, agents)
+                self.assertEqual(self.fallen(), expected)
+                self.assertEqual(self.fallen("--pregunta", "msg_oldest"), expected)
+
+    def test_caidos_por_shell_queda_como_hoy_sin_datos(self):
+        self.shell_fixtures(other=None)
+        self.assertEqual(self.fallen(), [])
+        fixtures = self.shell_fixtures()
+        path = fixtures / "worktree-ps.json"
+        payload = json.loads(path.read_text())
+        del payload["result"]["worktrees"][0]["agents"]
+        path.write_text(json.dumps(payload))
+        self.assertEqual(self.fallen(), [])
+
+    def test_caidos_por_shell_no_figura_vivo_en_ninguna_parte(self):
+        # La otra pestaña de la carpeta tiene sesión: igual está caído.
+        fixtures = self.shell_fixtures()
+        path = fixtures / "terminal-list.json"
+        payload = json.loads(path.read_text())
+        payload["result"]["terminals"].append(dict(
+            handle="term_other", worktreePath="$REPO/export", ptyId="pty2", connected=True, verdict="live",
+            agentIdentity="claude"))
+        path.write_text(json.dumps(payload))
+        self.screen(self.AUTO_MODE)
+        report, _ = self._json_report()
+        row, = report["caidos"]
+        self.assertEqual(row["run"], "run_export")
+        self.assertEqual([(q["msg_id"], q["terminal"]) for q in row["questions"]],
+                         [("msg_oldest", None), ("msg_conflict", None)])
+        self.assertNotIn("run_export", [q["run"] for q in report["questions"] + report["conflicts"]])
+        orchestrator, = [o for o in report["orchestrators"] if o["run"] == "run_export"]
+        self.assertEqual(orchestrator["status"], "sin sesiones y sin cierre")
+        self.assertFalse(next(s for s in report["sessions"] if s["run"] == "run_export")["live"])
+        self.assertNotIn("run_export", str(report["notices"]))
+        self.assertNotIn("term_new", str(report["notices"]))
+        self.assertNotIn("avisos_pestana", report)
+        self.assertNotIn("term_new", str(report["close_candidates"]))
+        single = json.loads(self.estado("--json", "--pregunta", "msg_oldest").stdout)
+        self.assertEqual(single["caidos"][0]["questions"][0]["terminal"], None)
+
+    def test_caidos_por_shell_de_la_pestana_despertada_con_otro_handle(self):
+        self.shell_fixtures(handle="term_woken")
+        self.assertEqual(self.fallen(), ["run_export"])
+        self.shell_fixtures(handle="term_woken", pane=False, other="claude")
+        report, _ = self._json_report()
+        # Sin pane no hay pestaña que mirar: sigue el camino de siempre.
+        self.assertFalse(next(s for s in report["sessions"] if s["run"] == "run_export")["live"])
+
+    def test_caidos_por_shell_en_pausa_sale_suspendido(self):
+        self.shell_fixtures()
+        (self.repo / ".git/supervisar/pausas").write_text("export\n")
+        report, _ = self._json_report()
+        self.assertEqual([r["run"] for r in report["suspendidos"]], ["run_export"])
+        self.assertEqual(report["caidos"], [])
+        self.assertEqual([q["terminal"] for q in report["questions"] if q["run"] == "run_export"], [None])
+
+    def test_caidos_por_shell_con_un_alta_mas_nueva_no_cuenta(self):
+        alta = next(row for row in json.loads((TESTS / "orca/orchestration-inbox-run_sup.json").read_text())
+                    ["result"]["messages"] if row["id"] == "msg_alta_11")
+        newer = dict(alta, id="msg_alta_newer", created_at="2026-01-02T13:00:00Z", sequence=10_000,
+                     from_handle="term_second", body=alta["body"].replace("run_export", "run_second"),
+                     sender_pane_key="tab_second:leaf_second")
+        fixtures = self.shell_fixtures(mail=[newer])
+        shutil.copy(fixtures / "orchestration-task-list-run_export.json",
+                    fixtures / "orchestration-task-list-run_second.json")
+        self.assertNotIn("run_export", self.fallen())
+
+    def test_caidos_por_shell_con_mas_de_7_dias_sigue_visible(self):
+        self.env["FIXTURE_AGE_DAYS"] = "8"
+        self.shell_fixtures()
+        report, _ = self._json_report()
+        row, = report["caidos"]
+        self.assertEqual(row["run"], "run_export")
+        self.assertEqual([q["msg_id"] for q in row["questions"]], ["msg_oldest", "msg_conflict"])
+        # Un caído sin pestaña conserva el corte de 7 días.
+        self.assertNotIn("run_legacy", [r["run"] for r in report["caidos"]])
+
+    def test_pregunta_solo_visto_sin_pestana_queda_abierta_sin_terminal(self):
+        fixtures = self.local_fixtures()
+        inbox = fixtures / "orchestration-inbox-run_sup.json"
+        payload = json.loads(inbox.read_text())
+        body = (
+            "opciones: a) Visto · "
+            "contexto: Aviso de la guardia. No hay nada que decidir. · "
+            "resumen: Es un aviso de la guardia; elegir a) Visto lo cierra."
+        )
+        payload["result"]["messages"].append(dict(
+            id="msg_guardia_visto", created_at="2026-01-02T12:25:00Z",
+            subject="pregunta: alpha: orquestador caído",
+            body=body, from_handle="term_inexistente",
+        ))
+        inbox.write_text(json.dumps(payload))
+
+        report, _ = self._json_report()
+        q = next((row for row in report["questions"] if row["msg_id"] == "msg_guardia_visto"), None)
+        self.assertIsNotNone(q)
+        self.assertIsNone(q["terminal"])
+        self.assertIsNone(q["run"])
+        self.assertEqual(q["options"], ["a) Visto"])
+        self.assertNotIn("msg_guardia_visto", report["closed_questions"])
+        self.assertNotIn(
+            "msg_guardia_visto",
+            [item["msg_id"] for c in report["caidos"] for item in c["questions"]],
+        )
+        single = json.loads(self.estado("--json", "--pregunta", "msg_guardia_visto").stdout)
+        self.assertEqual([row["msg_id"] for row in single["questions"]], ["msg_guardia_visto"])
+        self.assertIsNone(single["questions"][0]["terminal"])
+
+    def test_pregunta_visto_con_otra_opcion_u_otra_unica_opcion_sigue_missing_tab(self):
+        casos = {
+            "visto_y_otra": "opciones: a) Visto · b) Otra",
+            "otra_unica": "opciones: a) Otra",
+            "visto_minuscula": "opciones: a) visto",
+            "visto_numerica": "opciones: 1) Visto",
+            "visto_con_punto": "opciones: a) Visto.",
+            "vacia": "",
+        }
+        fixtures = self.local_fixtures()
+        inbox = fixtures / "orchestration-inbox-run_sup.json"
+        base_payload = json.loads(inbox.read_text())
+        for nombre, body in casos.items():
+            with self.subTest(nombre):
+                payload = json.loads(json.dumps(base_payload))
+                payload["result"]["messages"].append(dict(
+                    id="msg_case", created_at="2026-01-02T12:25:00Z",
+                    subject="pregunta: Prueba", body=body, from_handle="term_inexistente",
+                ))
+                inbox.write_text(json.dumps(payload))
+                report, _ = self._json_report()
+                self.assertEqual(report["closed_questions"]["msg_case"]["reason"], "missing_tab")
+                self.assertNotIn("msg_case", [row["msg_id"] for row in report["questions"]])
+
+    def test_pregunta_solo_visto_se_cierra_al_contestar_reemplazar_o_resolver(self):
+        fixtures = self.local_fixtures()
+        inbox = fixtures / "orchestration-inbox-run_sup.json"
+        base_payload = json.loads(inbox.read_text())
+        pregunta = dict(
+            id="msg_visto", created_at="2026-01-02T12:25:00Z",
+            subject="pregunta: alpha: orquestador caído",
+            body="opciones: a) Visto · contexto: Aviso. · resumen: Cerrar con a) Visto.",
+            from_handle="term_inexistente",
+        )
+        casos = [
+            ("contestada", dict(id="msg_r", created_at="2026-01-02T12:26:00Z",
+                                subject="Re: alpha: orquestador caído", body="a) Visto",
+                                from_handle="term_sup", thread_id="msg_visto"), "answered"),
+            ("reemplazada", dict(id="msg_rep", created_at="2026-01-02T12:26:00Z",
+                                 subject="pregunta: Nueva reemplaza a msg_visto",
+                                 body="opciones: a) Visto", from_handle="term_inexistente"), "replaced"),
+            ("resuelta", dict(id="msg_res", created_at="2026-01-02T12:26:00Z",
+                              subject="decisión: msg_visto", body="ya resuelta (panel)",
+                              from_handle="term_panel"), "resolved"),
+        ]
+        for nombre, extra, expected_reason in casos:
+            with self.subTest(nombre):
+                payload = json.loads(json.dumps(base_payload))
+                payload["result"]["messages"].extend([pregunta, extra])
+                inbox.write_text(json.dumps(payload))
+                report, _ = self._json_report()
+                self.assertEqual(report["closed_questions"]["msg_visto"]["reason"], expected_reason)
+                self.assertNotIn("msg_visto", [row["msg_id"] for row in report["questions"]])
+
+    def test_pregunta_visto_recomendada_queda_abierta_tras_parsear(self):
+        fixtures = self.local_fixtures()
+        inbox = fixtures / "orchestration-inbox-run_sup.json"
+        payload = json.loads(inbox.read_text())
+        payload["result"]["messages"].append(dict(
+            id="msg_visto_rec", created_at="2026-01-02T12:25:00Z",
+            subject="pregunta: alpha: supervisor caído",
+            body="opciones: a) Visto (recomendada)",
+            from_handle="term_inexistente",
+        ))
+        inbox.write_text(json.dumps(payload))
+        report, _ = self._json_report()
+        q = next((row for row in report["questions"] if row["msg_id"] == "msg_visto_rec"), None)
+        self.assertIsNotNone(q)
+        self.assertEqual(q["options"], ["a) Visto"])
+        self.assertIsNone(q["terminal"])
+
+class PruebaFinalChequeosTest(unittest.TestCase):
+    """`terminado` exige chequeos legibles en la prueba final, ninguno fallido."""
+
+    def _assert_status(self, expected, casos):
+        task_status = runpy.run_path(str(ESTADO))["task_status"]
+        sha = "a" * 40
+        closure = {"body": f"resultado: terminado · {sha}"}
+        for nombre, lineas in casos.items():
+            body = f"prueba final: aprueba · commit {sha}\n" + "".join(f"{linea}\n" for linea in lineas)
+            tasks = [{"id": "pf", "task_title": "prueba final", "status": "completed",
+                      "result": json.dumps({"body": body}), "created_at": "2026-01-02 13:00:00"}]
+            with self.subTest(nombre):
+                self.assertEqual(task_status(tasks, closure, False, False)[1], expected)
+
+    def test_chequeos_fallidos_o_ausentes(self):
+        revision = 'Resultado esperado · "Funciona" → cumple · app.py:1'
+        casos = {
+            "exit_1": ["pytest → exit 1"],
+            "falla": ["Escenario principal → falla · no responde"],
+            "lista_de_exits": ["corrida repetida → exit 0/1/0"],
+            "segundo_resultado": ["ruff → exit 0 · ok; mypy → exit 2"],
+            "exito_y_despues_fallo": ["pytest → exit 0", "pytest → exit 1"],
+            "otro_comando_no_repite": ["pytest tests → exit 1", "pytest → exit 0"],
+            "falla_esperado": ["Escenario negativo → falla (esperado)"],
+            "esperado_despegado": ["test ! -e x → exit 1 · salida vacía (esperado)"],
+            "ninguno": [],
+            "resultado_en_cita": ['nota: el log decía "pytest → exit 0"', "salida: `pytest → exit 0`"],
+        }
+        self._assert_status("sin verificar", {n: [*c, revision] for n, c in casos.items()})
+
+    def test_fallos_fuera_de_los_chequeos_y_repeticiones_sin_exito(self):
+        casos = {
+            "criterio": ["Escenario B → falla · no cumple el criterio"],
+            "no_verificable": ["smoke → exit 1 · no verificable"],
+            "mayusculas": ["E → FALLA"],
+            "pasado": ["E → falló"],
+            "igual": ["t → exit=1"],
+            "exit_mayusculas": ["p → EXIT 1"],
+            "negativo": ["p → exit -1"],
+            "prefijo": ["Revisión: pytest → exit 1"],
+            "otra_flecha": ["A → falla · paso -> cumple"],
+            "cita": ['A → falla · el log decía "campo → cumple"'],
+            "codigo_largo": ["pytest → exit " + "1" * 4301],
+            "previa_no_corrige": ["pytest → exit 1", "pytest → previa"],
+            "sin_comando": ["→ exit 1", "→ exit 0"],
+        }
+        self._assert_status("sin verificar", {n: ["ruff → exit 0", *c] for n, c in casos.items()})
+
+    def test_fallos_en_evidencia_o_citas_de_revision(self):
+        self._assert_status("terminado", {
+            "evidencia": ["ruff → exit 0", 'Resultado · "x" → cumple · `cmd` → exit 1'],
+            "restricciones": ["ruff → exit 0", 'Restricciones · "a" → no verificable · falla la red'],
+            "cita": ["ruff → exit 0", 'R · "a → falla" → cumple · x'],
+        })
+
+    def test_repeticion_que_pasa_prueba_negativa_y_citas(self):
+        revision = 'Resultado esperado · "Funciona" → cumple · app.py:1'
+        casos = {
+            "repeticion_exit": ["pytest → exit 1", "pytest → exit 0"],
+            "repeticion_escenario": ["Escenario principal → falla · timeout", "Escenario principal → pasa"],
+            "negativa_esperada": ["grep -q secreto app.py → exit 1 (esperado)"],
+            "fallo_solo_en_cita": ['E1 → pasa · el test espera "cmd → exit 1"'],
+            "comando_con_comillas": ['grep -q "a → b" app.py → exit 0'],
+        }
+        self._assert_status("terminado", {n: [*c, revision] for n, c in casos.items()})
+
+    def test_lineas_que_no_son_chequeos(self):
+        self._assert_status("terminado", {"repo_deuda_y_revisiones": [
+            "pytest → exit 0",
+            "ruff check → exit 0",
+            f"repo app · commit {'b' * 40}",
+            "deuda · falta cubrir `pytest -k lento → exit 1`",
+            'Resultado esperado · "Funciona" → cumple · app.py:1',
+            'Restricciones · "Sin red" → no verificable · no hay entorno',
+        ]})
 
 
 if __name__ == "__main__":

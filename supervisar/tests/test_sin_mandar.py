@@ -6,6 +6,7 @@ import importlib.util
 import io
 import json
 import os
+import shlex
 from pathlib import Path
 import stat
 import subprocess
@@ -149,9 +150,34 @@ class FrenoTest(SinMandarBase):
 
     def test_la_linea_del_comando_dice_que_ese_run_es_lo_que_denis_lee(self) -> None:
         lineas = self.assert_bloquea(self.correr(PREGUNTA)).split("\n")
-        presenta = lineas[next(i for i, linea in enumerate(lineas) if linea.startswith("orca ")) - 1]
+        prefijo = f"python3 {shlex.quote(str(SCRIPT.with_name('sin-eco')))} orca orchestration send "
+        presenta = lineas[next(i for i, linea in enumerate(lineas) if linea.startswith(prefijo)) - 1]
 
         self.assertIn("run:run_sup es lo que Denis lee en el panel", presenta)
+
+    def test_orquestador_manda_directo(self) -> None:
+        self.como_orquestador()
+        self.orca["messages"] = [self.alta_orquestador()]
+        motivo = self.assert_bloquea(self.correr(PREGUNTA))
+        self.assertIn("\norca orchestration send --to run:run_sup ", motivo)
+        self.assertNotIn("sin-eco", motivo)
+
+    def test_motivo_incluye_comando_de_producto(self) -> None:
+        prog = shlex.quote(str(SCRIPT.with_name("preguntar-producto")))
+        sin_eco = shlex.quote(str(SCRIPT.with_name("sin-eco")))
+
+        motivo_sup = self.assert_bloquea(self.correr(PREGUNTA))
+        linea_sup = next(linea for linea in motivo_sup.splitlines() if "preguntar-producto" in linea)
+        self.assertIn(f"python3 {sin_eco} python3 {prog} --a run:run_sup ", linea_sup)
+        for flag in ("--pregunta ", "--opcion ", "--prefiero ", "--motivo ", "--contexto "):
+            self.assertIn(flag, linea_sup)
+
+        self.como_orquestador()
+        self.orca["messages"] = [self.alta_orquestador()]
+        motivo_orq = self.assert_bloquea(self.correr(PREGUNTA, prompt_id="p2"))
+        linea_orq = next(linea for linea in motivo_orq.splitlines() if "preguntar-producto" in linea)
+        self.assertIn(f"python3 {prog} --a run:run_sup ", linea_orq)
+        self.assertNotIn("sin-eco", linea_orq)
 
     def test_si_insiste_termina_y_queda_el_aviso_sin_el_texto(self) -> None:
         self.correr(PREGUNTA)
@@ -536,7 +562,7 @@ class FrenoTest(SinMandarBase):
     def test_plantilla_del_freno_preserva_backticks_dolar_y_comilla_simple_en_bash(self) -> None:
         motivo = self.assert_bloquea(self.correr(PREGUNTA))
         self.assertIn("Una comilla simple adentro se escribe '\\''.", motivo)
-        comando = next(linea for linea in motivo.splitlines() if linea.startswith("orca "))
+        comando = next(linea for linea in motivo.splitlines() if linea.startswith("python3 "))
         pregunta_rara = "¿Corro `uname` y $(echo EXPANDIDO) o 'otra'?"
         cuerpo_raro = "opciones: a) `id` · b) $(echo NO) · contexto: 'a.md'"
         linea = (
@@ -545,8 +571,11 @@ class FrenoTest(SinMandarBase):
             .replace("opciones: a) <texto> · b) <texto> · contexto: <archivo> · resumen: <opcional>",
                      cuerpo_raro.replace("'", r"'\''"))
         )
+        (self.bin / "orca").write_text(
+            '#!/bin/bash\nif [[ $2 == run-current ]]; then echo \'{"result":{"runId":null}}\'; '
+            'else printf "%s\\0" "$@"; fi\n')
         salida = subprocess.run(
-            ["bash", "-c", 'orca() { printf "%s\\0" "$@"; }\n' + linea],
+            ["bash", "-c", linea], env={**os.environ, "PATH": f"{self.bin}:{os.environ['PATH']}"},
             capture_output=True, text=True, check=True,
         )
         args = [item for item in salida.stdout.split("\0") if item]
@@ -997,6 +1026,24 @@ class ContestadaTest(SinMandarBase):
         self.assertNotIn("Denis ya contestó", motivo)
         self.assertIn("no autoriza nada más", motivo)
 
+    def test_la_respuesta_cortada_lo_avisa_y_la_que_entra_justa_va_entera(self) -> None:
+        condicion = " Pero NO publiques"
+        justa = "x" * (300 - len(condicion)) + condicion
+        for cuerpo, texto, prompt_id, dato in (
+            ("x" * 300 + condicion, PREGUNTA, "p1", "x" * 300 + "… (cortada)"),
+            (justa, "¿Entonces? (msg_hecha)", "p2", justa),
+        ):
+            with self.subTest(largo=len(cuerpo)):
+                self.orca["messages"] = [
+                    mensaje("msg_hecha", f"pregunta: {PREGUNTA}"),
+                    mensaje("msg_resp", "decisión: msg_hecha", cuerpo=cuerpo, minuto=2),
+                ]
+
+                motivo = self.assert_bloquea(self.correr(texto, prompt_id=prompt_id))
+
+                linea = next(l for l in motivo.splitlines() if l.startswith("- msg_hecha: "))
+                self.assertEqual(linea, f'- msg_hecha: "{dato}"')
+
     def test_el_orquestador_se_bloquea_sin_la_respuesta(self) -> None:
         self.como_orquestador()
         self.orca["messages"] = [self.alta_orquestador()]
@@ -1007,6 +1054,37 @@ class ContestadaTest(SinMandarBase):
         self.assertNotIn("sí, borralo", motivo)
         self.assertNotIn("msg_hecha", motivo)
         self.assertEqual(self.registro()[-1]["rol"], "orquestador")
+
+
+class ArchivadoTest(SinMandarBase):
+    def test_archivado_frena_y_la_mandada_queda_abierta_en_estado(self) -> None:
+        other = self.root / "otro-worktree"
+        subprocess.run(["git", "-C", str(self.repo), "worktree", "add", "-qb", "feat/otro", str(other)], check=True)
+        archived = self.repo / "intent/archivo/demo"
+        archived.mkdir(parents=True)
+        (archived / "intent.md").write_text("archivado\n", encoding="utf-8")
+        for folder in (self.repo, other):
+            with self.subTest(folder=folder.name):
+                self.archivo("term_orq").unlink(missing_ok=True)
+                self.como_orquestador()
+                self.orca["terminals"][1]["worktreePath"] = str(folder)
+                self.orca["messages"] = [self.alta_orquestador()]
+                self.assert_bloquea(self.correr(PREGUNTA, handle="term_orq", prompt_id=folder.name))
+
+                freno = self.leer_archivo("term_orq")["at"]
+                creada = datetime.fromtimestamp(int(freno), timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                self.orca["messages"].append(
+                    {**mensaje("msg_nueva", f"pregunta: {PREGUNTA}", de="term_orq"), "created_at": creada})
+                self.assertEqual(self.correr("Listo.", handle="term_orq", prompt_id=folder.name), {})
+                self.assertIs(self.leer_archivo("term_orq")["pendiente"], False)
+
+                (self.bin / "orca.json").write_text(json.dumps(self.orca), encoding="utf-8")
+                res = subprocess.run(
+                    [sys.executable, "-B", str(SCRIPT.with_name("estado")), "--json"], cwd=self.repo,
+                    env={**os.environ, "HOME": str(self.home), "PATH": f"{self.bin}{os.pathsep}{os.environ['PATH']}"},
+                    capture_output=True, text=True, timeout=25)
+                self.assertEqual(res.returncode, 0, res.stderr)
+                self.assertEqual([q["msg_id"] for q in json.loads(res.stdout)["questions"]], ["msg_nueva"])
 
 
 class FueraDelFlujoTest(SinMandarBase):
@@ -1030,6 +1108,16 @@ class FueraDelFlujoTest(SinMandarBase):
         (self.repo / ".git/supervisar/run").unlink()
         self.assert_nada()
         self.assertEqual(self.calls(), [])
+
+    def test_con_run_ilegible_avisa_que_no_pudo_comprobar(self) -> None:
+        # Una carpeta en su lugar: quitar permisos no falla si la prueba corre como root.
+        run = self.repo / ".git/supervisar/run"
+        run.unlink()
+        run.mkdir()
+        salida = self.correr(PREGUNTA)
+        self.assertIn(SIN_COMPROBAR, salida.get("systemMessage", ""), salida)
+        evento = self.registro()[-1]
+        self.assertEqual((evento["outcome"], evento["codigo"]), ("sin_comprobar", "run_ilegible"))
 
     def test_sin_run_o_con_run_de_otro_objetivo(self) -> None:
         for run_current in ({"runId": None, "objective": None}, {"runId": "run_x", "objective": "otra cosa"}):

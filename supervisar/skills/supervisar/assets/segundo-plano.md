@@ -25,16 +25,19 @@ y su respuesta registrada) contra el historial en
    `python3 <scripts>/firma huella intent/<slug>/intent.md`. Enviá todas las preguntas abiertas
    juntas, cada una por el protocolo `pregunta:`, con cuerpo
    `opciones: a) … (recomendada) · b) … · contexto: intent/<slug>/intent.md · tanda: <slug>@<huella12> <k>/<n>`.
+   Las de producto de la tanda (criterio en `SKILL.md`) van con `scripts/preguntar-producto` y
+   `--tanda '<slug>@<huella12> <k>/<n>'`, sin marca.
    No agregues frenos ni aprobación a esa tanda. Si no hay dudas, dejá en `## Preguntas abiertas` del
    intent commiteado una única línea, `Ninguna.`: así `firma intent` acepta que no haya tanda; con otra
    redacción, más líneas o sin la sección, puede rechazar.
    Una repregunta conserva el número y la huella
    originales. No cierres una tanda hasta que `estado --json` muestre todos sus números contestados
    sin conflicto. Si Denis respondió 3 de 5, quedan 2 abiertas.
-2. Supervisor: presentá la tanda completa con recomendadas. Solo ante «todas las recomendadas»,
+2. Supervisor: presentá la tanda completa con recomendadas (las de producto sin marca). Solo ante «todas las recomendadas»,
    `python3 <scripts>/responder --tanda <slug>@<huella12> --recomendadas --canal supervisor --proyecto <worktree>`.
    Solo contesta abiertas con recomendada y sin conflicto de esa tanda; los frenos y la aprobación
-   son preguntas separadas. Las demás respuestas van por el protocolo habitual. Para firmas y
+   son preguntas separadas. Tras correrlo, decile a Denis cuántas preguntas de producto faltan sin
+   contestar (las abiertas de esa tanda sin recomendada). Las demás respuestas van por el protocolo habitual. Para firmas y
    frenos, qué respuesta autoriza está en `SKILL.md` de supervisar.
 3. Tras la tanda (o sin tanda si no hay dudas), incorporá las respuestas al intent y commitealo como borrador. Pedí a Denis el OK
    aparte, con `opciones: a) Aceptar · b) Rechazar · contexto: intent/<slug>/intent.md · versión: <huella12 vigente> · resumen: …`.
@@ -87,7 +90,7 @@ Quien la manda mantiene abierto su intent hasta la respuesta de Denis.
 
 Solo cuenta la respuesta de Denis por el panel, el bot o el supervisor. Si contesta en la pestaña
 del orquestador, pedile que responda por uno de esos canales; nadie manda `decisión:` por esa respuesta, tampoco el
-supervisor (excepción al paso 3 de `SKILL.md`), porque dejaría la pregunta trabada.
+supervisor (excepción al paso 3 de `supervisor.md`), porque dejaría la pregunta trabada.
 Si la pregunta quedó cerrada, anulada, en conflicto o con una respuesta no válida, mandá otra con
 el mismo comienzo de asunto (`pregunta: regresión crítica: …` o `pregunta: regresión importante: …`,
 nunca `pregunta: conflicto`) y ` · reemplaza a <msg_id>` al final; vale la respuesta a la nueva.
@@ -101,7 +104,7 @@ quien recibe la respuesta avisa a cada run `vivo` de `estado`, con
 reintentar la firma pendiente. Con b) en una importante no hay firmas que reanudar.
 
 Con a), en las dos, quien recibe la respuesta avisa al supervisor con asunto `decisión: <msg_id>` y
-cuerpo `a) volver a foco`, aunque haya llegado por `reply` (excepción a `SKILL.md`); ante ese aviso o
+cuerpo `a) volver a foco`, aunque haya llegado por `reply` (excepción a `orquestador.md`); ante ese aviso o
 si la respuesta pasó por él, el supervisor corre `python3 <scripts>/nivel fijar foco --proyecto <worktree>`.
 En una crítica no se firma hasta entonces, y el orquestador vuelve a firmar cuando Denis, después de
 ese paso por foco, pone otra vez el proyecto en `segundo-plano`. En foco las aprobaciones pendientes
@@ -252,12 +255,19 @@ flujo final, elevá a Denis la pregunta con `punto: <sección> · "<cita>"`,
 salga 0. Lo demás no verificable se muestra al principio del resumen.
 
 Traé la principal a tu rama (git merge de la ref local desde el worktree de feature `<slug>/orq`), resolvé
-conflictos, corré los checks y repetí prueba final ante cualquier cambio fuera de `intent/` respecto
+conflictos, corré los checks (si resolviste vos alguno, los corre el `verificador` u otro agente) y repetí prueba final ante cualquier cambio fuera de `intent/` respecto
 del commit probado (como exige `cierre frena`) o si cambiaron criterios, comandos o restricciones
 del plan o del intent, aunque solo cambie `intent/`.
 Con la principal contenida en la rama, cierre frena 0, diff definitivo y permiso según freno:
 `python3 <scripts>/freno comprobar --operacion integrar --destino <principal>`, pedir si requiere,
 y `python3 <scripts>/freno integrar <rama feature>`. Nunca hagas git merge en la carpeta principal.
+Desde `aislado`, `pruebas.py mirar --rama <rama>` y `pruebas.py destrabar` corren por el servicio de
+`freno` (flujo en `orquestador.md`, paso 8). Una feature no delegada, o un plan sin firma, no declara
+pruebas tocadas: la destraba su prueba final.
+En la revisión de integridad (`orquestador.md`, paso 8), desde `aislado`, `integridad.py` va por el servicio de `freno`,
+salvo `alcance`, que corre ahí mismo, y `ensayo` y `evaluar`, que son de foco (pedilos con `pregunta:`). Ahí `correr` contesta enseguida y nadie avisa
+cuando termina: dejá en segundo plano de tu herramienta un comando que repita `estado --rama <rama>` cada minuto mientras
+diga «corriendo». Los hallazgos salen en el `journalctl` que nombra al lanzar.
 Si avanzó la principal entre la comprobación y la operación, repetí desde traerla y verificar.
 `python3 <scripts>/freno publicar <principal>` publica la principal ya integrada sin permiso nuevo
 (conserva la autorización habitual). Publicar un cambio protegido sin integrar a `origin/<principal>`
@@ -267,7 +277,8 @@ hace Denis), registro de SHAs y vuelta atrás. Orden del cierre tras integrar y 
 1. Limpieza de workers: pará workers sin `released`, retirá sus worktrees limpios y limpiá sus
    ramas integradas con `freno limpiar <rama>` (nunca borres un worktree pendiente; si no se puede
    limpiar, preguntá).
-2. Archivo: mové `intent/<feature>/` a `intent/archivo/<feature>/` y commitealo en tu rama de trabajo.
+2. Archivo: mové `intent/<feature>/` a `intent/archivo/<feature>/` y commitealo en tu rama de trabajo. Antes de
+   integrarlo, corré las pruebas que pide `ai-native-sdlc`.
 3. Integración del archivo: traé la principal si avanzó, corré `freno comprobar`, `freno integrar <rama feature>`
    (y `freno publicar <principal>` si corresponde), inspeccionando su diff.
 4. Cierre y limpieza final: enviá el `cierre:` habitual según la skill y cerrá tu pestaña solo

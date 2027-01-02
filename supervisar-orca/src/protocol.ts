@@ -52,7 +52,11 @@ export type Dormant = Fallen & { terminal: string }
 export type Waiting = Turn & { run: string; intent: string; waiting: string; waiting_msg?: string }
 
 // A tab of the flow that needs Denis and left no question to answer; it never carries the tab's text.
-export type TabNotice = { terminal: string; name: string; kind: 'permiso' | 'auto_mode' | 'sin_mandar'; since: string }
+export type TabNotice = { terminal: string; name: string; kind: 'permiso' | 'auto_mode' | 'sin_mandar'; since: string
+  // What a permission asks for, to complete «Pide permiso para …».
+  pide?: string
+  // Tapped less than three minutes ago: still in the view, not shown.
+  tocado?: true }
 
 export type ProjectView = {
   id: string
@@ -104,15 +108,23 @@ export type BotEvent = {
   answers?: string
   text?: string
   textLength?: number
+  rawText?: string
+  images?: string[]
   title?: string
   description?: string
+  doneMeans?: string
+  at?: number
+  fields?: string[]
 }
 
 export type BotItem = {
   number: number
   status: string
   chatId: string
+  title?: string
   description: string
+  doneMeans: string
+  lastEventId?: string
   events: BotEvent[]
 }
 
@@ -124,10 +136,59 @@ export type BotStatus = {
   stale: string[]
   pending: {
     msgId: string
-    state: 'envio_sin_confirmar' | 'respuesta_sin_confirmar' | 'rechazada' | 'sin_chat'
+    state: 'envio_sin_confirmar' | 'respuesta_sin_confirmar' | 'rechazada' | 'sin_chat' | 'retenida'
     reason?: Reason
   }[]
 }
+
+// Timeline contract: the JSON of `traza <intent path> --json`. A null is "no data", never zero.
+export type LineaConsumo = { entrada: number | null; cache: number | null; salida: number | null; costo_usd: number | null; parcial: boolean }
+
+export type LineaFase = {
+  fase: 'intent' | 'spec' | 'plan' | 'implementación'
+  estado: 'aceptada' | 'en curso' | 'pendiente' | 'no aplica'
+  fecha: string | null
+  duracion_s: number | null
+}
+
+export type LineaAgente = {
+  id: string
+  rol: 'orquestador' | 'worker' | 'concilio' | 'consulta' | 'prueba final'
+  titulo: string | null
+  estado: 'trabajando' | 'terminado' | 'sin_entregar' | 'en curso' | 'traspasada' | 'terminada' | null
+  inicio: string | null
+  duracion_s: number | null
+  aproximada: boolean
+  consumo: LineaConsumo
+  marcas: ('sin_entregar' | 'repetido')[]
+}
+
+export type LineaTrabajo = {
+  version: 1
+  run: string
+  intent: string
+  trace_id: string
+  estado: 'abierto' | 'terminado' | 'abandonado'
+  calculado: string
+  inicio: string
+  duracion_s: number
+  fase_actual: LineaFase['fase'] | null
+  fases: LineaFase[]
+  tiempos: { trabajando_s: number; respuesta_s: number; quieto_s: number; sin_causa_s: number; aproximado: boolean }
+  consumo: LineaConsumo
+  marcas: { sin_entregar: number; repetido: number }
+  agentes: LineaAgente[]
+  // Orca no longer keeps the run's tasks or workers. Absent means false.
+  incompleto?: boolean
+}
+
+export type LineaFila = { project: string; projectName: string; run: string; intent: string; cerrado: string | null
+  trabajo?: LineaTrabajo; error?: string; calculando?: true }
+
+// `calculado`: start of the last round that could list the projects, even if some failed. `error`: the Orca command is
+// missing, the project list could not be read, or some project could not be read (named).
+// The other rows still come. A row with an error keeps its last good `trabajo`, if it had one.
+export type Linea = { filas: LineaFila[]; calculado: string | null; error?: string }
 
 declare module 'orca' {
   interface PluginRequests {
@@ -135,10 +196,12 @@ declare module 'orca' {
     bot: { input: { retry?: string; newChat?: true }; output: BotStatus }
     pendientes: { input: { refresh?: boolean }; output: Snapshot }
     responder: { input: ReplyInput; output: { ok: true; waiting?: true } | { ok: false; uncertain: true; message: string } | { ok: false; answered: true; message: string } }
-    'ir-a-pestana': { input: { terminal: string }; output: { focused: boolean } }
+    'ir-a-pestana': { input: { terminal: string; since?: string }; output: { focused: boolean } }
     reabrir: { input: { project: string; run: string }; output: { opened: boolean; focused: boolean; notified?: false } }
+    linea: { input: Record<string, never>; output: Linea }
   }
   interface PluginPanelEvents {
     'pendientes.changed': { ok: boolean }
+    'linea.changed': { ok: boolean }
   }
 }
