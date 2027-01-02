@@ -23,3 +23,19 @@ otras corridas en paralelo falló `test_propios_repartidos_entre_receptores_sin_
 `test_receptor_reabierto_falla` y `test_reabre_tras_cada_ajeno`. Hay que avisarle al supervisor en el cierre.
 
 **Lo próximo:** paso 2. El turno de `main` lo tenía orq-preguntas-al-panel: pedírselo al supervisor recién en el paso 4.
+
+## 2027-01-01 · pasos 2 y 3 · sesión 16043d00-910d-4122-96ca-1c497bfdab00
+**Checks (paso 2):** los corrió un `verificador` sobre `e5a4a024`; leí los 14 registros, todos con salida 0 y sin cambios sueltos.
+- `python3 tests/ci.py supervisar/tests`: 2.355 pruebas, sin fallas. No corrieron 11 excluidas de `ci-exclusiones.txt` y una salteada de
+  `test_aislado.py`.
+- Los cuatro archivos con la medianoche al 30, 50 y 70 %: sin fallas.
+- Agregado: `test_sin_mandar.py` y `test_traza.py` con `FIXTURE_TODAY` en el día anterior, porque heredan esa variable y además leen el reloj:
+  188 pruebas, sin fallas.
+
+**Revisiones (paso 3)**
+- `/code-review medium`: nada que frene. Un menor, aceptado como riesgo (`h_d3264211c2a3`): la prueba nueva no avisa si `fixture_stamp` o `DAY`
+  vuelven a leer el reloj.
+- Pruebas tocadas: las tres legítimas (`ctx_27a6b6173330`), destrabadas.
+- `freno`: no requiere permiso. `integridad.py`: no hay archivos en alcance.
+
+**Lo próximo:** paso 4, con el turno de `main` pedido al supervisor.
