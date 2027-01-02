@@ -288,3 +288,11 @@ La exportación horaria sigue con el `.env` y da `destino: langfuse, status 200`
 
 **Lo próximo:** los pasos 1 a 3 de Denis; después, el paso 4 (relanzar `supervisar-langfuse` con la credencial, con el supervisor),
 tres horas seguidas en 200, una exportación de cierre y corregir la memoria con los comandos nuevos.
+
+## 2027-01-01 · pasos 3 y 4
+
+Paso 3: Denis cargó los secretos y guardó la credencial, `IGUALES` y `GUARDADA` (`msg_62fba12462e4`, a).
+
+Paso 4: una exportación de cierre suelta con la credencial dio `destino: langfuse, status 200`; después se relanzó `supervisar-langfuse`
+con `LoadCredentialEncrypted` (23:33) y su primera vuelta dio 200 en los cuatro intents vivos. La memoria `langfuse-cada-hora` y el
+supervisor tienen el comando nuevo. Falta: tres horas seguidas en 200.
